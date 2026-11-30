@@ -246,7 +246,13 @@ Los datos se guardan **por usuario** en `%APPDATA%\McServerLauncher\`
 - `settings.json` — ajustes globales (idioma, clave secreta del agente de Playit, última versión vista…).
   Ambos JSON se escriben de forma **atómica** (`AtomicJsonFile`): la versión anterior se conserva
   como `.bak`, y un archivo corrupto se aparta como `.bad` y se recupera desde el `.bak` cuando es
-  posible (avisando al usuario al arrancar en vez de perder la lista en silencio).
+  posible (avisando al usuario al arrancar en vez de perder la lista en silencio). Un archivo que no se
+  puede *abrir* (lo tiene un antivirus, faltan permisos) no está corrupto: se reintenta durante medio
+  segundo, se deja donde está y no se escribe encima en lo que queda de sesión. Mientras la lista de
+  servidores esté en cualquiera de esos estados, no se poda nada de lo guardado por servidor (historial
+  de jugadores, libros de contenido, historial de memoria). `whitelist.json` y `banned-players.json`, en
+  la carpeta del servidor, siguen la misma regla: se escriben al lado y se mueven encima
+  (`PlayerFiles.Write`), y nunca se reescriben si no se pudieron leer.
 - `java\` — las versiones de Java que instala la app (Temurin/Adoptium).
 - `logs\` — el log de consola persistente (`launcher-yyyy-MM-dd.log`, se poda a los 14 días, 50 MB al día como mucho), y
   `crash-*.log` de `CrashLog` cuando una excepción se escapa de todo manejador (se guardan las 20 más

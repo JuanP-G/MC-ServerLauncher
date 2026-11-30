@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text;
 
 namespace McServerLauncher.Services;
 
@@ -17,6 +18,17 @@ public static class PlayerFiles
     /// <summary>The full path of one of the lists for the server in <paramref name="serverFolder"/>.</summary>
     public static string PathOf(string serverFolder, string fileName) =>
         Path.Combine(FolderOf(serverFolder), fileName);
+
+    /// <summary>
+    /// Replaces one of the lists in a single step: written beside it and moved over it, so a cut
+    /// leaves the old list or the new one, never half of one.
+    /// </summary>
+    public static void Write(string path, string json)
+    {
+        var tmp = path + ".tmp";
+        File.WriteAllText(tmp, json, new UTF8Encoding(false));
+        File.Move(tmp, path, overwrite: true);
+    }
 
     /// <summary>The folder the lists are in.</summary>
     public static string FolderOf(string serverFolder) =>

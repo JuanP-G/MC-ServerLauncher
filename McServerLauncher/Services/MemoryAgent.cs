@@ -171,25 +171,27 @@ public static partial class MemoryAgent
     private static partial Regex LoadError();
 
     /// <summary>True when this Java has refused this agent before.</summary>
-    public static bool HasFailed(int javaMajor, string hash) => ReadFailures().Contains(Key(javaMajor, hash));
+    public static bool HasFailed(int javaMajor, string hash) =>
+        ReadFailures().Failures.Contains(Key(javaMajor, hash));
 
     /// <summary>Notes that this Java could not load this agent, so no start uses it again.</summary>
     public static void RecordFailure(int javaMajor, string hash)
     {
         try
         {
-            var failures = ReadFailures();
-            if (!failures.Add(Key(javaMajor, hash))) return;
+            var (failures, readable) = ReadFailures();
+            if (!readable || !failures.Add(Key(javaMajor, hash))) return;
             Directory.CreateDirectory(Path.GetDirectoryName(FailuresPath)!);
             AtomicJsonFile.Write(FailuresPath, failures.OrderBy(f => f, StringComparer.Ordinal).ToList());
         }
         catch { /* not being able to note it only means the next start tries once more */ }
     }
 
-    private static HashSet<string> ReadFailures()
+    private static (HashSet<string> Failures, bool Readable) ReadFailures()
     {
-        var (loaded, _) = AtomicJsonFile.Load<List<string>>(FailuresPath);
-        return new HashSet<string>(loaded ?? [], StringComparer.Ordinal);
+        var (loaded, outcome) = AtomicJsonFile.Load<List<string>>(FailuresPath);
+        return (new HashSet<string>(loaded ?? [], StringComparer.Ordinal),
+            outcome != AtomicJsonFile.LoadOutcome.Unreadable);
     }
 
     private static string Key(int javaMajor, string hash) => $"java{javaMajor}:{hash}";

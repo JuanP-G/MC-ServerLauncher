@@ -1587,4 +1587,8 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Discord_PlayersFmt" xml:space="preserve"><value>{0} jugadores conectados</value></data>
   <data name="Discord_Found" xml:space="preserve"><value>Discord detectado.</value></data>
   <data name="Discord_Waiting" xml:space="preserve"><value>Se activará cuando abras Discord.</value></data>
+  <data name="Msg_FileUnreadableFmt" xml:space="preserve"><value>No se pudo leer este archivo; puede que otro programa (por ejemplo, el antivirus) lo tenga abierto. Para no perder lo que contiene, no se guardará nada en él durante esta sesión. Cierra la app y vuelve a abrirla.&#10;&#10;{0}</value></data>
+  <data name="Title_FileUnreadable" xml:space="preserve"><value>No se pudo leer un archivo</value></data>
+  <data name="Msg_ListUnreadableFmt" xml:space="preserve"><value>No se pudo leer {0}, así que no se ha cambiado. Comprueba que ningún otro programa lo tenga abierto y que su contenido sea correcto.</value></data>
+  <data name="Msg_BanListError" xml:space="preserve"><value>Error en la lista de baneados: {0}</value></data>
 </root>
