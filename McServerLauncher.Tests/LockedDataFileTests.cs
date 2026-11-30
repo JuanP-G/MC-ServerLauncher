@@ -57,20 +57,22 @@ public sealed class LockedDataFileTests : IDisposable
     }
 
     [Fact]
-    public async Task ALockThatLetsGoIsWaitedFor()
+    public void ALockThatLetsGoIsWaitedFor()
     {
         TwoSaves();
         var held = Hold(PathTo("servers.json"));
-        var release = Task.Run(async () =>
+        // A thread of its own: a busy pool must not decide how long the file stays held.
+        var release = new Thread(() =>
         {
-            await Task.Delay(150);
+            Thread.Sleep(50);
             held.Dispose();
         });
+        release.Start();
 
         var storage = new ServerStorageService(_dir);
         Assert.Equal(2, storage.Load().Count);
         Assert.Equal(AtomicJsonFile.LoadOutcome.Ok, storage.LastLoadOutcome);
-        await release;
+        release.Join();
     }
 
     [Fact]

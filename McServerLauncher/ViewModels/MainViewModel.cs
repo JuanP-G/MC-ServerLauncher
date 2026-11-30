@@ -296,7 +296,14 @@ public partial class MainViewModel : ObservableObject
 
         // Make the saved notification preferences the app-wide defaults for this session.
         NotificationPreferences.Global = _appSettings.Notifications;
-        PlayerHistoryPreferences.Current = _appSettings.PlayerHistory.Clamped();
+        // Unread settings do not say how long the history is kept, so nothing of it is dropped.
+        PlayerHistoryPreferences.Current = _settings.LastLoadOutcome == AtomicJsonFile.LoadOutcome.Unreadable
+            ? new PlayerHistorySettings
+            {
+                RetentionDays = PlayerHistorySettings.MaxDays,
+                MaxEventsPerPlayer = PlayerHistorySettings.MaxEvents
+            }
+            : _appSettings.PlayerHistory.Clamped();
         MemoryPreferences.DedicatedMachine = _appSettings.DedicatedServerMachine;
         MemoryPreferences.AgentEnabled = _appSettings.MemoryAgentEnabled;
         ApplyConsoleColours();
