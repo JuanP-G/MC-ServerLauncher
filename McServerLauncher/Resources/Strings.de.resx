@@ -148,6 +148,8 @@
   <data name="Pk_Agent_Downloading" xml:space="preserve"><value>Playit-Agent wird heruntergeladen… (nur beim ersten Mal)</value></data>
   <data name="Pk_Agent_Starting" xml:space="preserve"><value>Agent wird gestartet…</value></data>
   <data name="Pk_Agent_Failed" xml:space="preserve"><value>Agent konnte nicht gestartet werden: {0}</value></data>
+  <data name="Pk_Agent_ExitedFmt" xml:space="preserve"><value>er wurde beim Start beendet (Code {0}). Einzelheiten stehen im Protokoll des Launchers.</value></data>
+  <data name="Pk_Agent_Exited" xml:space="preserve"><value>er wurde beim Start beendet. Einzelheiten stehen im Protokoll des Launchers.</value></data>
   <data name="Pk_Agent_Unsupported" xml:space="preserve"><value>Dein System kann den Agenten nicht automatisch ausführen; starte Playit selbst.</value></data>
   <data name="Pk_Agent_Retry" xml:space="preserve"><value>Erneut versuchen</value></data>
   <data name="Pk_SettingsDesc" xml:space="preserve"><value>Verbinde dein Playit-Konto, um Tunnel automatisch zu erstellen und zu verwalten. Du fügst nur einen Code ein — kein Schlüssel nötig.</value></data>

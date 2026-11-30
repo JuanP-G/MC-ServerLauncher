@@ -439,6 +439,11 @@ public class WorldBackupService
         }
     }
 
+    /// <summary>
+    /// Drops the record of which backup the world is a copy of, so the next start or stop copies it.
+    /// </summary>
+    internal void ForgetLastBackup(ServerConfig config) => FileCleanup.TryDelete(StatePath(config));
+
     private bool AcceptsRemoteCommands(ServerConfig config) =>
         _properties.Read(config.PropertiesPath).TryGetValue("enable-rcon", out var rcon)
         && string.Equals(rcon.Trim(), "true", StringComparison.OrdinalIgnoreCase);

@@ -97,6 +97,21 @@ public class BackupWhilePlayingTests : IDisposable
         Assert.Equal("save-on", console.Sent[^1]);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task OnlyAConfirmedSaveCountsAsTheWorldAsItIsNow(bool confirmed)
+    {
+        var console = new FakeConsole { Answer = confirmed };
+        var service = new WorldBackupService();
+        var config = ServerWithAWorld();
+
+        var zip = await LiveWorldBackup.RunAsync(service, config, "auto", console.Send, console.WaitForSave);
+
+        Assert.True(File.Exists(zip));   // the copy is kept either way
+        Assert.Equal(confirmed, service.IsUpToDate(config));
+    }
+
     [Fact]
     public async Task TheListenerIsStartedBeforeTheCommandItWaitsFor()
     {
