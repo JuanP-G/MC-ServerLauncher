@@ -5,7 +5,8 @@ namespace McServerLauncher.Services;
 
 /// <summary>
 /// A TCP listener that holds a stopped server's port and cannot be turned against the app: a cap on
-/// connections, a thread of their own for each, a stall timeout and a deadline on every one.
+/// connections (in all and from one address), a thread of their own for each, a stall timeout and a
+/// deadline on every one.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -45,7 +46,19 @@ internal sealed class BoundedTcpListener : IDisposable
     /// <summary>Enough for a household; past this someone is not trying to play.</summary>
     internal const int MaxConcurrentConnections = 16;
 
+    /// <summary>
+    /// How many of those one address may hold, so that one machine cannot take them all. A client
+    /// asking for the status and logging in needs two. This computer is not counted: everybody who
+    /// comes through a Playit tunnel arrives from it.
+    /// </summary>
+    internal const int MaxConnectionsPerAddress = 4;
+
+    /// <summary>The wait after an accept fails, so a socket that keeps failing does not spin.</summary>
+    private static readonly TimeSpan AcceptRetryDelay = TimeSpan.FromSeconds(1);
+
     private readonly Action<NetworkStream> _serve;
+    private readonly object _gate = new();
+    private readonly Dictionary<IPAddress, int> _openByAddress = new();
     private TcpListener? _listener;
     private CancellationTokenSource? _cts;
     private int _open;
@@ -60,7 +73,19 @@ internal sealed class BoundedTcpListener : IDisposable
     /// </summary>
     internal TimeSpan ConnectionDeadline { get; set; } = TimeSpan.FromMilliseconds(ConnectionDeadlineMs);
 
+    /// <summary>How a connection is accepted; a test makes it fail. Production never touches it.</summary>
+    internal Func<TcpListener, CancellationToken, ValueTask<TcpClient>> Accept { get; set; } =
+        (listener, ct) => listener.AcceptTcpClientAsync(ct);
+
     public bool IsListening => _listener is not null;
+
+    /// <summary>Whether another connection from <paramref name="address"/> is taken.</summary>
+    /// <param name="address">Where it comes from.</param>
+    /// <param name="open">The connections open now, from anywhere.</param>
+    /// <param name="openFromAddress">Those of them from <paramref name="address"/>.</param>
+    internal static bool Admits(IPAddress address, int open, int openFromAddress) =>
+        open < MaxConcurrentConnections
+        && (IPAddress.IsLoopback(address) || openFromAddress < MaxConnectionsPerAddress);
 
     /// <summary>
     /// Starts accepting on <paramref name="port"/>. Returns false when the port cannot be bound (a
@@ -106,15 +131,32 @@ internal sealed class BoundedTcpListener : IDisposable
 
     private async Task AcceptLoopAsync(TcpListener listener, CancellationToken ct)
     {
+        var failing = false;
         while (!ct.IsCancellationRequested)
         {
             TcpClient client;
-            try { client = await listener.AcceptTcpClientAsync(ct); }
-            catch { return; }   // stopped, or the socket died
-
-            if (Interlocked.Increment(ref _open) > MaxConcurrentConnections)
+            try
             {
-                Interlocked.Decrement(ref _open);
+                client = await Accept(listener, ct);
+                failing = false;
+            }
+            catch (Exception ex)
+            {
+                if (ct.IsCancellationRequested) return;   // stopped
+
+                // Anything else used to end the loop for good, with the port still taken and the
+                // server impossible to wake. Said once for each run of failures.
+                if (!failing)
+                    Safe.Note("Wake", "Could not accept a connection, retrying", ex);
+                failing = true;
+
+                try { await Task.Delay(AcceptRetryDelay, ct); }
+                catch (OperationCanceledException) { return; }
+                continue;
+            }
+
+            if (!TryEnter(client, out var address))
+            {
                 try { client.Close(); } catch { /* nothing to do */ }
                 continue;
             }
@@ -125,10 +167,45 @@ internal sealed class BoundedTcpListener : IDisposable
                 catch { /* malformed client: it just gets no answer */ }
                 finally
                 {
-                    Interlocked.Decrement(ref _open);
+                    Leave(address);
                     try { client.Close(); } catch { /* already gone */ }
                 }
             }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        }
+    }
+
+    /// <summary>Takes a slot for <paramref name="client"/>, if there is one for it.</summary>
+    private bool TryEnter(TcpClient client, out IPAddress address)
+    {
+        address = IPAddress.None;
+        try
+        {
+            if (client.Client.RemoteEndPoint is IPEndPoint from) address = from.Address;
+        }
+        catch (Exception ex) when (ex is SocketException or ObjectDisposedException)
+        {
+            return false;   // gone before it could be served
+        }
+
+        lock (_gate)
+        {
+            var fromAddress = _openByAddress.GetValueOrDefault(address);
+            if (!Admits(address, _open, fromAddress)) return false;
+
+            _open++;
+            _openByAddress[address] = fromAddress + 1;
+            return true;
+        }
+    }
+
+    private void Leave(IPAddress address)
+    {
+        lock (_gate)
+        {
+            _open--;
+            var left = _openByAddress.GetValueOrDefault(address) - 1;
+            if (left > 0) _openByAddress[address] = left;
+            else _openByAddress.Remove(address);
         }
     }
 

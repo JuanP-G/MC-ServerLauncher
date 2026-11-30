@@ -1523,7 +1523,9 @@ abierta, así que despertar con una petición de estado arrancaría el servidor 
 gente que ni siquiera está jugando. Con un túnel de Playit este socket es accesible desde internet,
 así que todo lo que lee se trata como hostil: longitudes acotadas, una fecha límite por conexión y un
 tope de cuántas hay a la vez. Esto último es `BoundedTcpListener`, que comparten este listener y el de
-Bedrock de más abajo: el tope, un hilo propio por conexión, el tiempo de espera de lectura y la fecha
+Bedrock de más abajo: el tope (dieciséis, y cuatro desde una misma dirección, para que una sola máquina
+no pueda quedarse con todas; este ordenador no cuenta, porque todo el que entra por un túnel de Playit
+llega desde él), un bucle de aceptación que apunta el fallo y reintenta en vez de terminar, un hilo propio por conexión, el tiempo de espera de lectura y la fecha
 límite viven en un solo sitio, y cada listener solo dice qué habla por la conexión.
 
 **Quién puede despertarlo** lo decide `WakePolicy`. El listener lee el nombre del Login Start del
@@ -1533,7 +1535,8 @@ blanca. Los escáneres que buscan servidores de Minecraft entran por rutina, y c
 servidor y la copia que va delante del arranque. El nombre es el que dice el cliente: Mojang solo lo
 verifica cuando el servidor de verdad atiende la conexión, así que quien conozca un nombre de la lista
 puede despertarlo igualmente, y luego el servidor lo echa. La regla frena a los escáneres, que es para
-lo que está; no es un control de acceso. Sin lista blanca no cambia nada, y
+lo que está; no es un control de acceso. Sin lista blanca no cambia nada, y si los ajustes del servidor no se
+pueden leer no lo despierta nadie hasta que se pueda.
 `ServerConfig.WakeOnlyForWhitelist` (activado de serie, una casilla bajo *Encenderlo cuando alguien
 intente entrar*) deja al dueño abrirlo a cualquiera igualmente.
 

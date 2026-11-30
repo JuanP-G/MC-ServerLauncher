@@ -1454,7 +1454,9 @@ the multiplayer screen is open, so waking on a status request would start the se
 for people who are not even playing. With a Playit tunnel this socket is reachable from the internet,
 so everything it reads is treated as hostile: bounded lengths, a deadline per connection, and a cap
 on how many there are at once. That last part is `BoundedTcpListener`, shared by this listener and the
-Bedrock one below: the cap, a thread of its own per connection, the stall timeout and the deadline live
+Bedrock one below: the cap (sixteen, and four from one address, so that one machine cannot take them
+all; this computer is not counted, because everybody who comes through a Playit tunnel arrives from
+it), an accept loop that logs a failure and retries instead of ending, a thread of its own per connection, the stall timeout and the deadline live
 in one place, and each listener only says what it speaks on the connection.
 
 **Who may wake it** is `WakePolicy`. The listener reads the name from the client's Login Start and
@@ -1464,7 +1466,8 @@ matter of routine, and each of them used to start the server and the backup in f
 The name is the one the client claims: Mojang only verifies it once the real server handles the
 login, so somebody who knows a listed name can still wake the server, and is then turned away by it.
 The rule stops the scanners, which is what it is for; it is not access control. Without a whitelist
-nothing changes, and `ServerConfig.WakeOnlyForWhitelist` (on by default, a box
+nothing changes, and if the server's settings cannot be read nobody wakes it until they can.
+`ServerConfig.WakeOnlyForWhitelist` (on by default, a box
 under *Start it when someone tries to join*) lets the owner open it to anyone anyway.
 
 **Bedrock players wake it too**, through `NetherNetWakeListener`, when the server has crossplay. Since
