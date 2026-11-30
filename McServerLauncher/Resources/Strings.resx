@@ -194,6 +194,8 @@
   <data name="Pk_Agent_Downloading" xml:space="preserve"><value>Descargando el agente de Playit… (solo la primera vez)</value></data>
   <data name="Pk_Agent_Starting" xml:space="preserve"><value>Iniciando el agente…</value></data>
   <data name="Pk_Agent_Failed" xml:space="preserve"><value>No se pudo iniciar el agente: {0}</value></data>
+  <data name="Pk_Agent_ExitedFmt" xml:space="preserve"><value>se cerró al arrancar (código {0}). El detalle está en el registro del launcher.</value></data>
+  <data name="Pk_Agent_Exited" xml:space="preserve"><value>se cerró al arrancar. El detalle está en el registro del launcher.</value></data>
   <data name="Pk_Agent_Unsupported" xml:space="preserve"><value>Tu sistema no puede ejecutar el agente automáticamente; ejecuta Playit por tu cuenta.</value></data>
   <data name="Pk_Agent_Retry" xml:space="preserve"><value>Reintentar</value></data>
   <data name="Pk_SettingsDesc" xml:space="preserve"><value>Conecta tu cuenta de Playit para crear y gestionar túneles automáticamente. Solo tienes que pegar un código; no hace falta ninguna clave.</value></data>

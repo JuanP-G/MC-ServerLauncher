@@ -1326,7 +1326,9 @@ escribe en él da una copia rota. Antes se le pide a Minecraft que lo suelte: `s
 `save-all flush`, esperar a que el servidor diga `Saved the game` (lo reconoce `SaveConfirmation`,
 anclado tras el prefijo del log para que un jugador no pueda falsearlo por el chat), zip, `save-on`.
 El último paso va en un `finally`: una copia que falla es una molestia, pero un servidor al que se le
-queda el guardado apagado pierde todo lo jugado hasta que alguien lo reinicie.
+queda el guardado apagado pierde todo lo jugado hasta que alguien lo reinicie. Si la confirmación no
+llega en 30 s se copia igualmente, pero esa copia no queda anotada como el mundo actual, así que la
+siguiente parada o arranque vuelve a copiar.
 
 `BackupSchedule` decide cuándo toca la siguiente automática, y responde `Skip` cuando el intervalo ha
 pasado pero nadie ha jugado desde la anterior — un servidor encendido toda la noche casi no cambia,
