@@ -286,6 +286,9 @@ mundo. No hay rutas fijas del equipo en el código.
   pasa por `SendCommand`, que solo encola la línea: un único lector la escribe en la entrada del proceso, en
   orden y con un flush por línea, y `StopAsync` encola su `stop` detrás y espera esa escritura. Una JVM
   congelada que no lee congelaba con ella la ventana, porque la escritura ocurría en el hilo de quien llamaba.
+  El plazo de la parada cubre también esa escritura, así que un servidor que ya no lee se mata igualmente. Un
+  servidor Java cuenta como `Running` solo con su propio mensaje `Done (…s)!`, anclado al principio del mensaje
+  de la línea (`IsReadyLine`), y el paso desde `Starting` toma el mismo candado que una parada.
 - **Quién libera qué.** Cerrar no es el final: tras una actualización fallida la app vuelve con los mismos
   view models, así que `ShutdownAsync` / `Shutdown()` paran el trabajo pero no sueltan nada. La liberación
   ocurre en el único camino terminal, `MainViewModel.ForgetServerAsync` → `ServerViewModel.Dispose()`, que
@@ -791,7 +794,8 @@ flowchart TD
 primero suelta el listener del encendido bajo demanda (tiene el puerto del servidor) y después:
 
 1. **Puerto** — refresca puerto/info; si el puerto está ocupado, ofrece liberarlo (`PortService` +
-   `TryFreePortAsync`). Un auto-reinicio no pregunta: se rinde y lo dice en la consola.
+   `TryFreePortAsync`). Un auto-reinicio no pregunta: se rinde y lo dice en la consola. Si quien lo tiene
+   es el propio launcher (otro servidor que espera jugadores ahí), no se ofrece cerrar nada.
 2. **Ruta** — `TryFixRejectedPathAsync`: Paper y Purpur se niegan a arrancar desde una carpeta cuya
    ruta tiene un carácter que no saben manejar (`BukkitPathRule`), y la app ofrece renombrar la
    carpeta en vez de dejar que falle.

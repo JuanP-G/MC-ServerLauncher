@@ -190,7 +190,7 @@ public sealed class PlayitAgentRunner : IDisposable
     /// True when an agent is already up with this secret. One running with another secret is killed
     /// here (a reconnect with a different account), so the start that follows replaces it.
     /// </summary>
-    private bool AlreadyRunningWith(string secretKey)
+    internal bool AlreadyRunningWith(string secretKey)
     {
         lock (_lock)
         {
@@ -225,17 +225,47 @@ public sealed class PlayitAgentRunner : IDisposable
         proc.ErrorDataReceived += OnAgentLine;
         proc.Exited += (sender, _) => OnAgentExited(sender, myGen);
 
+        StartProcess(proc, secretKey, DeleteSecretFile);
+
+        ConsiderRunningOnceItStaysUp(myGen);
+    }
+
+    /// <summary>Takes <paramref name="proc"/> as the agent and starts it; forgets it if that fails.</summary>
+    /// <remarks>
+    /// A process that never started cannot be asked whether it has exited: keeping it made every
+    /// later start throw until the app was restarted, with the secret left on disk. The caller passes
+    /// how to delete that file, so a test does not delete the real one.
+    /// </remarks>
+    internal void StartProcess(Process proc, string secretKey, Action deleteSecret)
+    {
         lock (_lock)
         {
             _process = proc;
             _runningSecret = secretKey;
         }
         SetState(AgentRunState.Starting);
-        proc.Start();
-        proc.BeginOutputReadLine();
-        proc.BeginErrorReadLine();
-
-        ConsiderRunningOnceItStaysUp(myGen);
+        try
+        {
+            proc.Start();
+            proc.BeginOutputReadLine();
+            proc.BeginErrorReadLine();
+        }
+        catch
+        {
+            try { proc.Kill(entireProcessTree: true); }
+            catch { /* it never started */ }
+            lock (_lock)
+            {
+                if (_process == proc)
+                {
+                    _process = null;
+                    _runningSecret = null;
+                }
+            }
+            proc.Dispose();
+            deleteSecret();
+            throw;
+        }
     }
 
     /// <summary>How the agent is launched: its output captured, no window, secret by file.</summary>

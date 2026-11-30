@@ -276,7 +276,9 @@ are no hard-coded machine paths.
   `SendCommand`, which only queues the line: a single reader writes the queue to the process's input in
   order and flushes each line, and `StopAsync` queues its `stop` behind them and waits for that write. A JVM
   that is frozen and not reading used to freeze the window with it, because the write happened on the caller's
-  thread.
+  thread. The stop's deadline covers that write too, so a server that no longer reads is still killed.
+  A Java server counts as `Running` only on its own `Done (…s)!` message, anchored to the start of the
+  line's message (`IsReadyLine`), and the move from `Starting` takes the same lock as a stop.
 - **Who disposes what.** Shutting down is not the end: after a failed update the app comes back with the same
   view models, so `ShutdownAsync` / `Shutdown()` stop work but release nothing. Disposal happens on the one
   terminal path, `MainViewModel.ForgetServerAsync` → `ServerViewModel.Dispose()`, which releases the process
@@ -761,7 +763,8 @@ flowchart TD
 otherwise lets go of the wake-on-demand listener first (it holds the server's port), then:
 
 1. **Port** — refresh port/info; if the port is busy, offer to free it (`PortService` +
-   `TryFreePortAsync`). An auto-restart does not ask: it gives up and says so in the console.
+   `TryFreePortAsync`). An auto-restart does not ask: it gives up and says so in the console. When the
+   holder is the launcher itself (another server waiting for players there), nothing is offered.
 2. **Path** — `TryFixRejectedPathAsync`: Paper and Purpur refuse to start from a folder whose path
    has a character they cannot handle (`BukkitPathRule`), and the app offers to rename the folder
    rather than let it fail.
