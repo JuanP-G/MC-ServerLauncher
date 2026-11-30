@@ -74,9 +74,23 @@ public class BackupLinkedFoldersTests : IDisposable
         Link(Path.Combine(World, "away"), Outside);
         Link(Path.Combine(Outside, "back"), World);
 
-        var zip = await new WorldBackupService().CreateBackupAsync(Config, "manual");
+        // With a limit: when this went wrong it did not fail, it never finished.
+        var zip = await Task.Run(() => new WorldBackupService().CreateBackupAsync(Config, "manual"))
+            .WaitAsync(TimeSpan.FromSeconds(30));
 
         Assert.Equal(new[] { "away/r.0.0.mca", "level.dat" }, Names(zip!));
+    }
+
+    [Fact]
+    public async Task ALinkInADimensionBesideTheWorldIsNamedByItsFolder()
+    {
+        var nether = Directory.CreateDirectory(World + "_nether").FullName;
+        Link(Path.Combine(nether, "DIM-1"), Outside);
+        var log = new Lines();
+
+        await new WorldBackupService().CreateBackupAsync(Config, "manual", log);
+
+        Assert.Contains(Localizer.Format("Msg_BackupLinkedFoldersFmt", "world_nether/DIM-1"), log.All);
     }
 
     [Fact]

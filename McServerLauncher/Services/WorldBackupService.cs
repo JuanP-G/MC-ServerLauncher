@@ -304,14 +304,14 @@ public class WorldBackupService
         string zipPath, ISet<string> linked, CancellationToken ct)
     {
         using var zip = ZipFile.Open(zipPath, ZipArchiveMode.Create);
-        ZipFolder(zip, worldDir, "", linked, ct);
+        ZipFolder(zip, worldDir, "", "", linked, ct);
         foreach (var (suffix, folder) in dimensions)
-            ZipFolder(zip, folder, DimensionsRoot + "/" + suffix + "/", linked, ct);
+            ZipFolder(zip, folder, DimensionsRoot + "/" + suffix + "/", Path.GetFileName(folder) + "/", linked, ct);
     }
 
     /// <summary>Adds one folder of the world to the zip, under <paramref name="prefix"/>.</summary>
-    private void ZipFolder(ZipArchive zip, string folder, string prefix, ISet<string> linked,
-        CancellationToken ct)
+    private void ZipFolder(ZipArchive zip, string folder, string prefix, string shownPrefix,
+        ISet<string> linked, CancellationToken ct)
     {
         foreach (var (name, entry) in WorldEntries(folder))
         {
@@ -319,7 +319,7 @@ public class WorldBackupService
 
             if (entry is DirectoryInfo dir)
             {
-                if (dir.LinkTarget is not null) linked.Add(prefix + name);
+                if (dir.LinkTarget is not null) linked.Add(shownPrefix + name);
 
                 // Kept only when empty, as CreateFromDirectory does: a folder with files in it comes
                 // back with them.
