@@ -212,27 +212,42 @@ public sealed class WakeOnDemandController : IDisposable
 
     /// <summary>Whether <paramref name="player"/> may wake this server.</summary>
     /// <remarks>
+    /// <para>
     /// Nothing is said in the console about a refusal: the ones worth refusing are scanners, and
     /// they come by the hundred.
+    /// </para>
+    /// <para>
+    /// When the settings cannot be read, nobody is let through: not knowing whether there is a
+    /// whitelist is not the same as there being none. It used to wake for anyone. The next Join
+    /// reads them again.
+    /// </para>
     /// </remarks>
     private bool MayWake(string? player)
     {
+        // The owner opened it to anyone: no file can change the answer.
+        if (!_config.WakeOnlyForWhitelist) return true;
+
         try
         {
+            // Pumpkin's reader answers an unreadable file with its defaults (no whitelist), so
+            // the file is opened here first.
+            if (PumpkinConfig.StandsInFor(_config.PropertiesPath))
+                File.OpenRead(PumpkinConfig.PathIn(_config.FolderPath)).Dispose();
+
             var props = _properties.Read(_config.PropertiesPath);
             var whitelistOn = ServerPropertiesService.GetBool(props, "white-list", fallback: false);
 
-            // The two lists are only read when they can change the answer.
-            if (!whitelistOn || !_config.WakeOnlyForWhitelist) return true;
+            // The two lists are only read when they can change the answer. An unreadable one is
+            // read as empty, which lets nobody in through it.
+            if (!whitelistOn) return true;
 
             return WakePolicy.Allows(player, whitelistOn, _config.WakeOnlyForWhitelist,
                 _whitelist.ReadNames(_config.FolderPath), _players.ReadOps(_config.FolderPath));
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // The files could not be read this instant: behave as before this rule existed rather
-            // than lock everybody out of their own server.
-            return true;
+            Safe.Note("Wake", _config.Name + " was not woken: its settings could not be read", ex);
+            return false;
         }
     }
 }

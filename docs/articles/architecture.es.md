@@ -1523,7 +1523,9 @@ abierta, así que despertar con una petición de estado arrancaría el servidor 
 gente que ni siquiera está jugando. Con un túnel de Playit este socket es accesible desde internet,
 así que todo lo que lee se trata como hostil: longitudes acotadas, una fecha límite por conexión y un
 tope de cuántas hay a la vez. Esto último es `BoundedTcpListener`, que comparten este listener y el de
-Bedrock de más abajo: el tope, un hilo propio por conexión, el tiempo de espera de lectura y la fecha
+Bedrock de más abajo: el tope (dieciséis, y cuatro desde una misma dirección, para que una sola máquina
+no pueda quedarse con todas; este ordenador no cuenta, porque todo el que entra por un túnel de Playit
+llega desde él), un bucle de aceptación que apunta el fallo y reintenta en vez de terminar, un hilo propio por conexión, el tiempo de espera de lectura y la fecha
 límite viven en un solo sitio, y cada listener solo dice qué habla por la conexión.
 
 **Quién puede despertarlo** lo decide `WakePolicy`. El listener lee el nombre del Login Start del
@@ -1533,7 +1535,8 @@ blanca. Los escáneres que buscan servidores de Minecraft entran por rutina, y c
 servidor y la copia que va delante del arranque. El nombre es el que dice el cliente: Mojang solo lo
 verifica cuando el servidor de verdad atiende la conexión, así que quien conozca un nombre de la lista
 puede despertarlo igualmente, y luego el servidor lo echa. La regla frena a los escáneres, que es para
-lo que está; no es un control de acceso. Sin lista blanca no cambia nada, y
+lo que está; no es un control de acceso. Sin lista blanca no cambia nada, y si los ajustes del servidor no se
+pueden leer no lo despierta nadie hasta que se pueda.
 `ServerConfig.WakeOnlyForWhitelist` (activado de serie, una casilla bajo *Encenderlo cuando alguien
 intente entrar*) deja al dueño abrirlo a cualquiera igualmente.
 
@@ -1558,7 +1561,8 @@ RakNet y nada más: un *unconnected ping* (lo que manda el cliente para pintar s
 cuya primera línea es el nombre del servidor y el aviso de «dormido», y no despierta nada; un *open
 connection request* (lo que manda al pulsar Entrar) despierta el servidor y no se contesta, porque a
 ese nivel no hay forma de decir «arrancando, vuelve a intentarlo»: el cliente se rinde a los pocos
-segundos y el jugador entra cuando Geyser ya está en marcha. UDP añade un problema que TCP no tiene:
+segundos y el jugador entra cuando Geyser ya está en marcha. Como el bucle de aceptación de TCP, el de
+recepción apunta un fallo y reintenta al segundo hasta que se para. UDP añade un problema que TCP no tiene:
 la dirección de origen se puede falsificar, así que todo lo que contesta se puede apuntar a un
 tercero. Por eso el pong es pequeño y está racionado (veinte por segundo), un intento de entrar solo
 cuenta si lleva la marca mágica de RakNet y el relleno que manda un cliente real (un paquete
