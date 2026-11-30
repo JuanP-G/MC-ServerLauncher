@@ -823,18 +823,36 @@ public class WorldBackupService
         try { DeleteFolder(outgoing); } catch { /* cleared by the next restore */ }
     }
 
+    /// <summary>Deletes a folder and what is in it, never what a link inside it points to.</summary>
+    /// <remarks>
+    /// On Windows the links are removed first, one by one: a recursive delete that meets a junction
+    /// reports an error and leaves the folder behind, and which error depends on the machine.
+    /// </remarks>
     private static void DeleteFolder(string path)
     {
         if (!Directory.Exists(path)) return;
-        try
+
+        if (OperatingSystem.IsWindows())
         {
-            Directory.Delete(path, recursive: true);
+            var folder = new DirectoryInfo(path);
+            if (folder.LinkTarget is not null)
+            {
+                folder.Delete();
+                return;
+            }
+            Unlink(folder);
         }
-        catch (UnauthorizedAccessException) when (Directory.Exists(path))
+
+        Directory.Delete(path, recursive: true);
+    }
+
+    /// <summary>Removes the directory links at any depth below <paramref name="folder"/>.</summary>
+    private static void Unlink(DirectoryInfo folder)
+    {
+        foreach (var dir in folder.EnumerateDirectories())
         {
-            // With a junction inside, Windows removes the link (never what it points to) and then
-            // reports "access denied"; a second pass takes what is left. Anything else throws again.
-            Directory.Delete(path, recursive: true);
+            if (dir.LinkTarget is null) Unlink(dir);
+            else dir.Delete();   // not recursive: the link goes, what it points to stays
         }
     }
 }
