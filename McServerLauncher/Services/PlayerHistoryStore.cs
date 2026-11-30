@@ -155,7 +155,7 @@ public sealed class PlayerHistoryStore : IDisposable
             var rec = GetOrAdd(key, e.Player);
             Apply(rec, e.Kind, atUtc);
             _dirty = true;   // the summary changed even if the event line below cannot be written
-            TrimPlayers(keep: key, slack: _maxPlayers / 10);
+            DeleteEventsOf(TrimPlayers(keep: key, slack: _maxPlayers / 10));
 
             if (!TryAppend(key, line)) return;
             rec.EventCount++;
@@ -209,7 +209,7 @@ public sealed class PlayerHistoryStore : IDisposable
             if (rec.Uuid == uuid) return;
             rec.Uuid = uuid;
             _dirty = true;
-            TrimPlayers(keep: Key(player), slack: _maxPlayers / 10);
+            DeleteEventsOf(TrimPlayers(keep: Key(player), slack: _maxPlayers / 10));
         }
     }
 
@@ -369,6 +369,7 @@ public sealed class PlayerHistoryStore : IDisposable
     /// </summary>
     public void Prune()
     {
+        List<string> trimmed;
         lock (_lock)
         {
             var settings = _settings();
@@ -385,8 +386,11 @@ public sealed class PlayerHistoryStore : IDisposable
                 }
                 Compact(key, rec, settings.MaxEventsPerPlayer, cutoff);
             }
-            TrimPlayers(keep: null, slack: 0);
+            trimmed = TrimPlayers(keep: null, slack: 0);
         }
+        // Outside the lock: a history already swollen means thousands of files, and the thread
+        // reading the server's output waits on the lock, with the server waiting on that thread.
+        DeleteEventsOf(trimmed);
         Flush();
     }
 
@@ -397,9 +401,10 @@ public sealed class PlayerHistoryStore : IDisposable
     /// </summary>
     /// <param name="keep">The player being recorded right now, never the one forgotten.</param>
     /// <param name="slack">Room above the limit, so the sorting is not done for every new name.</param>
-    private void TrimPlayers(string? keep, int slack)
+    /// <returns>Who was forgotten, whose events <see cref="DeleteEventsOf"/> still has to delete.</returns>
+    private List<string> TrimPlayers(string? keep, int slack)
     {
-        if (_index.Players.Count <= _maxPlayers + slack) return;
+        if (_index.Players.Count <= _maxPlayers + slack) return [];
 
         var leaving = _index.Players
             .Where(p => p.Key != keep)
@@ -415,9 +420,22 @@ public sealed class PlayerHistoryStore : IDisposable
         {
             _index.Players.Remove(key);
             _importSeen?.Remove(key);
-            FileCleanup.TryDelete(EventsPath(key));
         }
         _dirty = true;
+        return leaving;
+    }
+
+    /// <summary>Deletes the events of forgotten players, one at a time so the lock is never held long.</summary>
+    private void DeleteEventsOf(List<string> keys)
+    {
+        foreach (var key in keys)
+        {
+            lock (_lock)
+            {
+                // Back since it was forgotten: the file is theirs again.
+                if (!_index.Players.ContainsKey(key)) FileCleanup.TryDelete(EventsPath(key));
+            }
+        }
     }
 
     /// <summary>

@@ -27,6 +27,17 @@ public class PlayerHistoryCapTests : IDisposable
     private int EventFiles() => Directory.GetFiles(Path.Combine(_dir, "events")).Length;
 
     [Fact]
+    public void AServerKeepsALimitedNumberOfPlayers()
+    {
+        using var store = new PlayerHistoryStore(_dir, () => new PlayerHistorySettings(), () => _now);
+
+        // UUID lines only: no events file each, so this stays quick.
+        for (var i = 0; i < 2300; i++) store.RecordUuid($"bot{i}", $"uuid-{i}");
+
+        Assert.InRange(store.Players().Count, 2000, 2200);
+    }
+
+    [Fact]
     public void ASwarmIsTrimmedAndTheRegularsStay()
     {
         using var store = Store(20);
