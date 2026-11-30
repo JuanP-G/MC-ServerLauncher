@@ -88,6 +88,7 @@ public sealed class ContentLedgerStore
         Open.GetOrAdd(Path.Combine(RootDirectory, serverId), dir => new ContentLedgerStore(dir));
 
     private readonly string _path;
+    private readonly bool _readOnly;   // the file could not be opened: never write over it
     private readonly object _lock = new();
 
     public ContentLedgerStore(string directory)
@@ -96,7 +97,8 @@ public sealed class ContentLedgerStore
 
         // A missing or unreadable file is an empty ledger. Nothing in it is worth refusing to open
         // the Mods tab over.
-        var (loaded, _) = AtomicJsonFile.Load<ContentLedger>(_path);
+        var (loaded, outcome) = AtomicJsonFile.Load<ContentLedger>(_path);
+        _readOnly = outcome == AtomicJsonFile.LoadOutcome.Unreadable;
         Current = Normalise(loaded ?? new ContentLedger());
     }
 
@@ -111,6 +113,7 @@ public sealed class ContentLedgerStore
     {
         lock (_lock)
         {
+            if (_readOnly) return;
             Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
             AtomicJsonFile.Write(_path, Current);
         }

@@ -1542,4 +1542,8 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Discord_PlayersFmt" xml:space="preserve"><value>{0} Spieler online</value></data>
   <data name="Discord_Found" xml:space="preserve"><value>Discord erkannt.</value></data>
   <data name="Discord_Waiting" xml:space="preserve"><value>Startet, sobald du Discord öffnest.</value></data>
+  <data name="Msg_FileUnreadableFmt" xml:space="preserve"><value>Diese Datei konnte nicht gelesen werden; vielleicht hat ein anderes Programm (zum Beispiel ein Virenscanner) sie geöffnet. Damit nichts daraus verloren geht, wird in dieser Sitzung nichts darin gespeichert. Schließe die App und öffne sie erneut.&#10;&#10;{0}</value></data>
+  <data name="Title_FileUnreadable" xml:space="preserve"><value>Eine Datei konnte nicht gelesen werden</value></data>
+  <data name="Msg_ListUnreadableFmt" xml:space="preserve"><value>{0} konnte nicht gelesen werden und wurde deshalb nicht geändert. Prüfe, dass kein anderes Programm die Datei geöffnet hat und ihr Inhalt gültig ist.</value></data>
+  <data name="Msg_BanListError" xml:space="preserve"><value>Fehler in der Sperrliste: {0}</value></data>
 </root>

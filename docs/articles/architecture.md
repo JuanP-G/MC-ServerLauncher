@@ -238,7 +238,12 @@ and macOS):
 - `settings.json` — global settings (language, Playit agent secret key, last-seen version…).
   Both JSON files are written **atomically** (`AtomicJsonFile`): the previous version is kept as
   `.bak`, and a corrupt file is quarantined as `.bad` and recovered from the `.bak` when possible
-  (the user is warned at startup instead of silently losing the list).
+  (the user is warned at startup instead of silently losing the list). A file that cannot be *opened*
+  (an antivirus holding it, no permission) is not a corrupt one: it is retried for half a second, left
+  where it is, and nothing is written over it for the rest of the session. While the server list is in
+  any of those states, nothing kept per server (player history, ledgers, memory history) is pruned.
+  `whitelist.json` and `banned-players.json` in a server folder follow the same rule: written beside
+  and moved over (`PlayerFiles.Write`), and never rewritten when they could not be read.
 - `java\` — Java runtimes the app installs (Temurin/Adoptium).
 - `logs\` — the persistent console log (`launcher-yyyy-MM-dd.log`, pruned after 14 days, at most 50 MB a day), and
   `crash-*.log` from `CrashLog` when an exception escapes every handler (the newest 20 are kept). It is

@@ -1542,4 +1542,8 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Discord_PlayersFmt" xml:space="preserve"><value>{0} jogadores ligados</value></data>
   <data name="Discord_Found" xml:space="preserve"><value>Discord detetado.</value></data>
   <data name="Discord_Waiting" xml:space="preserve"><value>Começa quando abrires o Discord.</value></data>
+  <data name="Msg_FileUnreadableFmt" xml:space="preserve"><value>Não foi possível ler este ficheiro; pode ser que outro programa (um antivírus, por exemplo) o tenha aberto. Para não perder o que contém, nada será guardado nele durante esta sessão. Fecha a app e volta a abri-la.&#10;&#10;{0}</value></data>
+  <data name="Title_FileUnreadable" xml:space="preserve"><value>Não foi possível ler um ficheiro</value></data>
+  <data name="Msg_ListUnreadableFmt" xml:space="preserve"><value>Não foi possível ler {0}, por isso não foi alterado. Verifica que nenhum outro programa o tem aberto e que o seu conteúdo é válido.</value></data>
+  <data name="Msg_BanListError" xml:space="preserve"><value>Erro na lista de banidos: {0}</value></data>
 </root>

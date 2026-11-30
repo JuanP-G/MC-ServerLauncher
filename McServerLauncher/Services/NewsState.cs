@@ -75,6 +75,7 @@ public sealed class NewsState
     }
 
     private readonly string _path;
+    private readonly bool _readOnly;   // the file could not be opened: never write over it
     private readonly Keys _read;
     private readonly Keys _closed;
     private readonly Keys _toasted;
@@ -86,8 +87,12 @@ public sealed class NewsState
         _path = path ?? AppPaths.In("news-state.json");
 
         Data? loaded = null;
-        try { (loaded, _) = AtomicJsonFile.Load<Data>(_path); }
-        catch { /* unreadable: start empty */ }
+        try
+        {
+            (loaded, var outcome) = AtomicJsonFile.Load<Data>(_path);
+            _readOnly = outcome == AtomicJsonFile.LoadOutcome.Unreadable;
+        }
+        catch { /* unexpected: start empty */ }
 
         _read = new Keys(loaded?.Read, MaxKeys);
         _closed = new Keys(loaded?.Closed, MaxClosed);
@@ -129,6 +134,7 @@ public sealed class NewsState
 
     private void Save()
     {
+        if (_readOnly) return;
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_path)!);

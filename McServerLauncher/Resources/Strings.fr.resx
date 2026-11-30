@@ -1542,4 +1542,8 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Discord_PlayersFmt" xml:space="preserve"><value>{0} joueurs connectés</value></data>
   <data name="Discord_Found" xml:space="preserve"><value>Discord détecté.</value></data>
   <data name="Discord_Waiting" xml:space="preserve"><value>S'activera à l'ouverture de Discord.</value></data>
+  <data name="Msg_FileUnreadableFmt" xml:space="preserve"><value>Impossible de lire ce fichier : un autre programme (un antivirus, par exemple) le garde peut-être ouvert. Pour ne rien perdre de son contenu, rien n'y sera enregistré pendant cette session. Ferme l'app et rouvre-la.&#10;&#10;{0}</value></data>
+  <data name="Title_FileUnreadable" xml:space="preserve"><value>Impossible de lire un fichier</value></data>
+  <data name="Msg_ListUnreadableFmt" xml:space="preserve"><value>Impossible de lire {0} : il n'a donc pas été modifié. Vérifie qu'aucun autre programme ne le garde ouvert et que son contenu est valide.</value></data>
+  <data name="Msg_BanListError" xml:space="preserve"><value>Erreur dans la liste des bannis : {0}</value></data>
 </root>
