@@ -180,7 +180,7 @@ public class WorldBackupService
         SweepPartials(dir);
         // The folder's own name, not level-name: "worlds/survival" would otherwise put a slash in
         // the file name and the zip in a folder that does not exist.
-        var fileName = $"{Path.GetFileName(worldDir)}-{DateTime.Now:yyyyMMdd-HHmmss}--{trigger}.zip";
+        var fileName = FreeName(dir, $"{Path.GetFileName(worldDir)}-{Now():yyyyMMdd-HHmmss}", trigger);
         var zipPath = Path.Combine(dir, fileName);
 
         log?.Report(Localizer.Format("Msg_BackupCreatingFmt", levelName));
@@ -199,6 +199,21 @@ public class WorldBackupService
         WriteState(config, new BackupState(fileName, fingerprint));
         PruneOldBackups(config, protectFromPruning);
         return zipPath;
+    }
+
+    /// <summary>The clock the file names come from; a test stops it. Production never touches it.</summary>
+    internal Func<DateTime> Now { get; set; } = () => DateTime.Now;
+
+    /// <summary>
+    /// The name for a new backup. The names go down to the second, so a second copy within one gets a
+    /// number before the trigger instead of failing because the file is there.
+    /// </summary>
+    private static string FreeName(string backupsDir, string stem, string trigger)
+    {
+        var name = $"{stem}--{trigger}.zip";
+        for (var n = 2; File.Exists(Path.Combine(backupsDir, name)); n++)
+            name = $"{stem}-{n}--{trigger}.zip";
+        return name;
     }
 
     /// <summary>What a backup is called while it is being written.</summary>
