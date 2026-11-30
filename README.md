@@ -356,7 +356,7 @@ When there's a new version, a banner appears at the top: **Update** downloads it
   that sleeps and wakes with nobody coming in does not pile up copies of the same world. Backups you take by
   hand are counted separately, so the clock never deletes them. The **Backups** tab shows each pile against
   its limit, the space they take and when the next one is due, lists them by day and marks the one the next backup will replace.
-  **Back up now** and one-click **Restore**.
+  **Back up now** and one-click **Restore**. Folders you linked into the world (a junction or a symbolic link) are included, and become ordinary folders if you restore.
 - **How much room it takes** — under the server's status, what its folder takes on disk; in
   **Configure → Storage**, how much of it is the world, the backups, the mods or plugins and the logs, with a
   button to open the folder. Measured in the background, while it runs too.

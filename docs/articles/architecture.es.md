@@ -1281,6 +1281,13 @@ desde Paper las sigue teniendo) y entran en el zip bajo una carpeta reservada,
 anterior se restaura igual que antes y no toca las dimensiones que haya en disco
 (`BukkitDimensionBackupTests`).
 
+**Las carpetas enlazadas** (junctions, enlaces simbólicos) se siguen: quien haya llevado `region` o una
+dimensión a otro disco la tiene igualmente en la copia, y la consola las nombra cada vez
+(`Msg_BackupLinkedFoldersFmt`). Al restaurar quedan carpetas normales en su lugar, dentro del mundo; lo que
+apuntaban los enlaces se queda como estaba. Uno que vuelve a una carpeta que se está leyendo se salta:
+antes daba vueltas hasta que la ruta era demasiado larga y fallaba la copia entera
+(`BackupLinkedFoldersTests`).
+
 Un zip se escribe como `<nombre>.zip.tmp` y solo pasa a `.zip` cuando está completo: una copia cortada
 (la app que se cierra, un fallo que el reintento no cubre) se quedaba en la lista como una copia más.
 Cualquier fallo borra el temporal, y la siguiente copia barre los que dejó una ejecución caída. Las

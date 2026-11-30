@@ -191,10 +191,13 @@ public class WorldBackupService
         // only means the next start makes one copy too many, which is the safe side to be wrong on.
         var dimensions = DimensionsBeside(config.FolderPath, levelName);
         var fingerprint = await Task.Run(() => Fingerprint(worldDir, dimensions), ct);
-        await Task.Run(() => CreateZipWithRetry(worldDir, dimensions, zipPath, ct), ct);
+        var linked = new SortedSet<string>(StringComparer.Ordinal);
+        await Task.Run(() => CreateZipWithRetry(worldDir, dimensions, zipPath, linked, ct), ct);
 
         var sizeMb = new FileInfo(zipPath).Length / (1024.0 * 1024.0);
         log?.Report(Localizer.Format("Msg_BackupCreatedFmt", sizeMb.ToString("0.#")));
+        if (linked.Count > 0)
+            log?.Report(Localizer.Format("Msg_BackupLinkedFoldersFmt", string.Join(", ", linked)));
 
         WriteState(config, new BackupState(fileName, fingerprint));
         PruneOldBackups(config, protectFromPruning);
@@ -247,14 +250,14 @@ public class WorldBackupService
     /// whole.
     /// </remarks>
     private void CreateZipWithRetry(string worldDir, IReadOnlyList<(string Suffix, string Folder)> dimensions,
-        string zipPath, CancellationToken ct)
+        string zipPath, ISet<string> linked, CancellationToken ct)
     {
         var partial = zipPath + PartialSuffix;
         try
         {
             try
             {
-                ZipWorld(worldDir, dimensions, partial, ct);
+                ZipWorld(worldDir, dimensions, partial, linked, ct);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -262,7 +265,7 @@ public class WorldBackupService
                 // the scanner holds the file, so both take the retry path.
                 FileCleanup.TryDelete(partial);
                 Thread.Sleep(1000);
-                ZipWorld(worldDir, dimensions, partial, ct);
+                ZipWorld(worldDir, dimensions, partial, linked, ct);
             }
 
             ct.ThrowIfCancellationRequested();   // cancelled during the last file: still not a backup
@@ -298,16 +301,17 @@ public class WorldBackupService
     /// </para>
     /// </remarks>
     private void ZipWorld(string worldDir, IReadOnlyList<(string Suffix, string Folder)> dimensions,
-        string zipPath, CancellationToken ct)
+        string zipPath, ISet<string> linked, CancellationToken ct)
     {
         using var zip = ZipFile.Open(zipPath, ZipArchiveMode.Create);
-        ZipFolder(zip, worldDir, "", ct);
+        ZipFolder(zip, worldDir, "", linked, ct);
         foreach (var (suffix, folder) in dimensions)
-            ZipFolder(zip, folder, DimensionsRoot + "/" + suffix + "/", ct);
+            ZipFolder(zip, folder, DimensionsRoot + "/" + suffix + "/", linked, ct);
     }
 
     /// <summary>Adds one folder of the world to the zip, under <paramref name="prefix"/>.</summary>
-    private void ZipFolder(ZipArchive zip, string folder, string prefix, CancellationToken ct)
+    private void ZipFolder(ZipArchive zip, string folder, string prefix, ISet<string> linked,
+        CancellationToken ct)
     {
         foreach (var (name, entry) in WorldEntries(folder))
         {
@@ -315,6 +319,8 @@ public class WorldBackupService
 
             if (entry is DirectoryInfo dir)
             {
+                if (dir.LinkTarget is not null) linked.Add(prefix + name);
+
                 // Kept only when empty, as CreateFromDirectory does: a folder with files in it comes
                 // back with them.
                 if (!dir.EnumerateFileSystemInfos().Any())
@@ -338,20 +344,63 @@ public class WorldBackupService
     /// the folder (with <c>/</c>).
     /// </summary>
     /// <remarks>
+    /// <para>
     /// Without <c>session.lock</c>, and without a <see cref="DimensionsRoot"/> folder an older version
     /// of the app may have unpacked into the world when it restored a newer zip.
+    /// </para>
+    /// <para>
+    /// Linked folders (junctions, symbolic links) are followed: somebody who moved <c>region</c> or a
+    /// dimension to another disk still wants it in the copy. Except one that leads back to a folder
+    /// being read, which would go round until the path was too long and fail the whole backup.
+    /// </para>
     /// </remarks>
     private static IEnumerable<(string Name, FileSystemInfo Entry)> WorldEntries(string folder)
     {
-        var all = new DirectoryInfo(folder).EnumerateFileSystemInfos("*", SearchOption.AllDirectories);
-        foreach (var entry in all)
+        var top = new DirectoryInfo(folder);
+        return Walk(top, "", new List<string> { RealPath(top) });
+    }
+
+    /// <summary>One level of <see cref="WorldEntries"/> and what is below it.</summary>
+    /// <param name="open">The real paths of the folders being read, from the top down to this one.</param>
+    private static IEnumerable<(string Name, FileSystemInfo Entry)> Walk(DirectoryInfo folder, string prefix,
+        List<string> open)
+    {
+        foreach (var entry in folder.EnumerateFileSystemInfos())
         {
-            var name = Path.GetRelativePath(folder, entry.FullName).Replace(Path.DirectorySeparatorChar, '/');
+            var name = prefix + entry.Name;
             if (string.Equals(name, SessionLock, StringComparison.OrdinalIgnoreCase)) continue;
-            if (name == DimensionsRoot || name.StartsWith(DimensionsRoot + "/", StringComparison.Ordinal))
+            if (name == DimensionsRoot) continue;
+
+            if (entry is not DirectoryInfo dir)
+            {
+                yield return (name, entry);
                 continue;
+            }
+
+            var real = dir.LinkTarget is null ? Path.Combine(open[^1], dir.Name) : RealPath(dir);
+            if (dir.LinkTarget is not null && open.Any(o => IsSameOrInside(o, real))) continue;
+
             yield return (name, entry);
+
+            open.Add(real);
+            foreach (var below in Walk(dir, name + "/", open)) yield return below;
+            open.RemoveAt(open.Count - 1);
         }
+    }
+
+    /// <summary>Where a folder really is: the end of the chain when it is a link.</summary>
+    private static string RealPath(DirectoryInfo dir) =>
+        Path.TrimEndingDirectorySeparator(
+            (dir.LinkTarget is null ? null : dir.ResolveLinkTarget(returnFinalTarget: true))?.FullName
+            ?? dir.FullName);
+
+    /// <summary>Whether <paramref name="path"/> is <paramref name="folder"/> or somewhere inside it.</summary>
+    private static bool IsSameOrInside(string path, string folder)
+    {
+        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        return string.Equals(path, folder, comparison)
+               || path.StartsWith(Path.EndsInDirectorySeparator(folder) ? folder : folder + Path.DirectorySeparatorChar,
+                   comparison);
     }
 
     /// <summary>A file's time as a zip can hold it: between 1980 and 2107.</summary>
@@ -776,6 +825,16 @@ public class WorldBackupService
 
     private static void DeleteFolder(string path)
     {
-        if (Directory.Exists(path)) Directory.Delete(path, recursive: true);
+        if (!Directory.Exists(path)) return;
+        try
+        {
+            Directory.Delete(path, recursive: true);
+        }
+        catch (UnauthorizedAccessException) when (Directory.Exists(path))
+        {
+            // With a junction inside, Windows removes the link (never what it points to) and then
+            // reports "access denied"; a second pass takes what is left. Anything else throws again.
+            Directory.Delete(path, recursive: true);
+        }
     }
 }
