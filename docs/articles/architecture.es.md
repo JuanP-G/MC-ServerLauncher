@@ -280,6 +280,9 @@ mundo. No hay rutas fijas del equipo en el código.
   pasa por `SendCommand`, que solo encola la línea: un único lector la escribe en la entrada del proceso, en
   orden y con un flush por línea, y `StopAsync` encola su `stop` detrás y espera esa escritura. Una JVM
   congelada que no lee congelaba con ella la ventana, porque la escritura ocurría en el hilo de quien llamaba.
+  El plazo de la parada cubre también esa escritura, así que un servidor que ya no lee se mata igualmente. Un
+  servidor Java cuenta como `Running` solo con su propio mensaje `Done (…s)!`, anclado al principio del mensaje
+  de la línea (`IsReadyLine`), y el paso desde `Starting` toma el mismo candado que una parada.
 - **Quién libera qué.** Cerrar no es el final: tras una actualización fallida la app vuelve con los mismos
   view models, así que `ShutdownAsync` / `Shutdown()` paran el trabajo pero no sueltan nada. La liberación
   ocurre en el único camino terminal, `MainViewModel.ForgetServerAsync` → `ServerViewModel.Dispose()`, que

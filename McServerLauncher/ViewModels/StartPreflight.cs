@@ -351,6 +351,15 @@ public sealed class StartPreflight
     private async Task<bool> TryFreePortAsync(int port)
     {
         var pid = _ports.GetListeningPid(port);
+
+        // The launcher itself holds it when another server is waiting for players on that port.
+        // Closing "the process" would close the app and every server in it.
+        if (pid == Environment.ProcessId)
+        {
+            _host.Say(Localizer.Format("Msg_PortHeldByLauncher", port));
+            return false;
+        }
+
         var (procDesc, isJava) = DescribeHolder(pid);
 
         // A Java holding the port is most likely a server left running when the app closed badly,

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Text.RegularExpressions;
 using System.Threading.Channels;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
@@ -11,7 +12,7 @@ namespace McServerLauncher.Services;
 /// startup, clean shutdown (sending "stop" over stdin), command sending and
 /// re-emitting the console output in real time.
 /// </summary>
-public sealed class ServerProcessManager : IDisposable
+public sealed partial class ServerProcessManager : IDisposable
 {
     private Process? _process;
     private readonly object _lock = new();
@@ -277,11 +278,39 @@ public sealed class ServerProcessManager : IDisposable
             OnNativeOutput(line);
             return;
         }
-        // Vanilla/Fabric/Forge/Paper all log a line like
-        // `[12:00:00] [Server thread/INFO]: Done (3.2s)! For help, type "help"` when ready.
-        if (State == ServerState.Starting && line.Contains("Done (", StringComparison.Ordinal))
-            State = ServerState.Running;
+        if (IsReadyLine(line))
+            PromoteToRunning();
         OutputReceived?.Invoke(line, ConsoleSource.Stdout);
+    }
+
+    /// <summary>Whether a Java server says here that it finished loading.</summary>
+    /// <remarks>
+    /// Vanilla, Fabric, Forge and Paper log <c>[…]: Done (3.2s)! For help, type "help"</c>, and
+    /// versions before 1.7 <c>… [INFO] Done (…)!</c>. Anchored to the start of the message, like
+    /// every other detector: "Done (" anywhere in a line let any mod or plugin that printed it mark
+    /// the server as running while it was still loading.
+    /// </remarks>
+    internal static bool IsReadyLine(string line) =>
+        ReadyMessage().IsMatch(ConsoleLineClassifier.MessageBody(line) ?? OldPrefix().Replace(line, ""));
+
+    [GeneratedRegex(@"^Done \([\d.,]+n?s\)!")]
+    private static partial Regex ReadyMessage();
+
+    [GeneratedRegex(@"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \[INFO\] ")]
+    private static partial Regex OldPrefix();
+
+    /// <summary>Starting becomes Running; anything else stays as it is.</summary>
+    /// <remarks>
+    /// Checked and set under the lock <see cref="StopAsync"/> takes: a Stop that landed between the
+    /// two used to be overwritten with Running, and the shutdown then looked like a crash.
+    /// </remarks>
+    private void PromoteToRunning()
+    {
+        lock (_lock)
+        {
+            if (State == ServerState.Starting)
+                State = ServerState.Running;
+        }
     }
 
     /// <summary>
@@ -298,14 +327,14 @@ public sealed class ServerProcessManager : IDisposable
             {
                 // Set before the state, so whoever reacts to Running already finds the answer.
                 _nativeFormatRecognised = true;
-                State = ServerState.Running;
+                PromoteToRunning();
             }
             else if (PumpkinConsole.LooksReady(line.Text))
             {
                 // Running, in a log format the app cannot follow players in. Said once, where the
                 // owner will see it, because what follows from it is invisible: this run is never
                 // stopped for being empty.
-                State = ServerState.Running;
+                PromoteToRunning();
                 OutputReceived?.Invoke(line.Text, ConsoleSource.Stdout);
                 OutputReceived?.Invoke(Localizer.Get("Msg_PumpkinLogFormat"), ConsoleSource.Launcher);
                 return;
@@ -448,13 +477,14 @@ public sealed class ServerProcessManager : IDisposable
             OutputReceived?.Invoke(Localizer.Get("Msg_StoppingSaving"), ConsoleSource.Launcher);
 
             // Behind whatever was queued ahead of it, and awaited: a pipe that cannot be written to
-            // goes straight to the kill below instead of waiting out the whole timeout.
+            // goes straight to the kill below instead of waiting out the whole timeout. The deadline
+            // covers the writing too: a server that has stopped reading its input leaves the pipe
+            // full and the write waiting, and Stop never came back.
+            using var cts = new CancellationTokenSource(timeout);
             var written = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             if (commands is null || !commands.TryWrite(new StdinLine("stop", written)))
                 throw new InvalidOperationException("The server's input is closed.");
-            await written.Task;
-
-            using var cts = new CancellationTokenSource(timeout);
+            await written.Task.WaitAsync(cts.Token);
             await proc.WaitForExitAsync(cts.Token);
         }
         catch (OperationCanceledException)

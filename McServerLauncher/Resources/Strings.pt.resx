@@ -1541,4 +1541,5 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Discord_PlayersFmt" xml:space="preserve"><value>{0} jogadores ligados</value></data>
   <data name="Discord_Found" xml:space="preserve"><value>Discord detetado.</value></data>
   <data name="Discord_Waiting" xml:space="preserve"><value>Começa quando abrires o Discord.</value></data>
+  <data name="Msg_PortHeldByLauncher" xml:space="preserve"><value>A porta {0} está a ser usada pelo próprio launcher, normalmente por outro servidor que espera jogadores nela. Muda a porta de um dos dois ou desativa o arranque a pedido do outro.</value></data>
 </root>

@@ -1541,4 +1541,5 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Discord_PlayersFmt" xml:space="preserve"><value>{0} Spieler online</value></data>
   <data name="Discord_Found" xml:space="preserve"><value>Discord erkannt.</value></data>
   <data name="Discord_Waiting" xml:space="preserve"><value>Startet, sobald du Discord öffnest.</value></data>
+  <data name="Msg_PortHeldByLauncher" xml:space="preserve"><value>Port {0} wird vom Launcher selbst belegt, meist von einem anderen Server, der darauf auf Spieler wartet. Ändere den Port eines der beiden oder schalte beim anderen den Start bei Bedarf aus.</value></data>
 </root>

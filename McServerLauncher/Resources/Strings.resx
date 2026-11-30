@@ -1587,4 +1587,5 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Discord_PlayersFmt" xml:space="preserve"><value>{0} jugadores conectados</value></data>
   <data name="Discord_Found" xml:space="preserve"><value>Discord detectado.</value></data>
   <data name="Discord_Waiting" xml:space="preserve"><value>Se activará cuando abras Discord.</value></data>
+  <data name="Msg_PortHeldByLauncher" xml:space="preserve"><value>El puerto {0} lo está usando el propio launcher, normalmente otro servidor que espera jugadores en ese puerto. Cambia el puerto de uno de los dos o desactiva el arranque bajo demanda del otro.</value></data>
 </root>
