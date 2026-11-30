@@ -362,7 +362,9 @@ are no hard-coded machine paths.
   player history. One parser turns a log line into something a player did, built from the console's own
   detectors (`NameBefore`, `ChatOf`, `DeathMessageDetector`), and serves both the live console and the
   import, so the two cannot disagree. It never reads the login line, which is the one carrying the IP, so the
-  history cannot keep one — `AnIpAddressNeverReachesTheDisk` checks the bytes on disk. A Bedrock player's
+  history cannot keep one — `AnIpAddressNeverReachesTheDisk` checks the bytes on disk. A server keeps at
+  most 2,000 players (`PlayerHistoryStore.DefaultMaxPlayers`, trimmed once a tenth over): those not on the
+  server who played least go first, so a swarm of bots cannot grow it without end or push out the regulars. A Bedrock player's
   name carries the server's Floodgate prefix, which is a dot unless the owner changed `username-prefix`:
   **`FloodgateConfig`** reads it from Floodgate's own config (`plugins/floodgate/` for the plugin,
   `config/floodgate/` for the mod) once per start, and the view model hands it to every detector, so a

@@ -69,6 +69,11 @@ public static class PlayerHistoryPreferences
 /// address the server logs at every login is never read, so it cannot be stored.
 /// </para>
 /// <para>
+/// The number of players is bounded too (<see cref="DefaultMaxPlayers"/>): a server open to the
+/// internet can be joined by thousands of made-up names, each a record, a file and a heavier index
+/// to rewrite. Those who played least go first, so the swarm goes and the regulars stay.
+/// </para>
+/// <para>
 /// Every public member takes the one lock: the live console records from the UI thread, the import
 /// from a background one, and the settings dialog can clear everything at any moment.
 /// </para>
@@ -93,6 +98,10 @@ public sealed class PlayerHistoryStore : IDisposable
     /// </remarks>
     internal static bool IsOpen(string serverId) => Open.ContainsKey(serverId);
 
+    /// <summary>The players kept per server; a tenth more may pile up before they are trimmed.</summary>
+    public const int DefaultMaxPlayers = 2000;
+
+    private readonly int _maxPlayers;
     private readonly object _lock = new();
     private readonly string _directory;
     private readonly Func<PlayerHistorySettings> _settings;
@@ -105,8 +114,9 @@ public sealed class PlayerHistoryStore : IDisposable
     private Dictionary<string, HashSet<string>>? _importSeen;
 
     public PlayerHistoryStore(string directory, Func<PlayerHistorySettings>? settings = null,
-        Func<DateTime>? utcNow = null)
+        Func<DateTime>? utcNow = null, int maxPlayers = DefaultMaxPlayers)
     {
+        _maxPlayers = maxPlayers;
         _directory = directory;
         _settings = settings ?? (() => PlayerHistoryPreferences.Current.Clamped());
         _utcNow = utcNow ?? (() => DateTime.UtcNow);
@@ -145,6 +155,7 @@ public sealed class PlayerHistoryStore : IDisposable
             var rec = GetOrAdd(key, e.Player);
             Apply(rec, e.Kind, atUtc);
             _dirty = true;   // the summary changed even if the event line below cannot be written
+            TrimPlayers(keep: key, slack: _maxPlayers / 10);
 
             if (!TryAppend(key, line)) return;
             rec.EventCount++;
@@ -198,6 +209,7 @@ public sealed class PlayerHistoryStore : IDisposable
             if (rec.Uuid == uuid) return;
             rec.Uuid = uuid;
             _dirty = true;
+            TrimPlayers(keep: Key(player), slack: _maxPlayers / 10);
         }
     }
 
@@ -373,8 +385,39 @@ public sealed class PlayerHistoryStore : IDisposable
                 }
                 Compact(key, rec, settings.MaxEventsPerPlayer, cutoff);
             }
+            TrimPlayers(keep: null, slack: 0);
         }
         Flush();
+    }
+
+    /// <summary>
+    /// Once there are more than the limit plus <paramref name="slack"/>, forgets down to the limit:
+    /// whoever is not on the server first, then the least time played, the fewest messages and the
+    /// longest unseen. Under <see cref="_lock"/>.
+    /// </summary>
+    /// <param name="keep">The player being recorded right now, never the one forgotten.</param>
+    /// <param name="slack">Room above the limit, so the sorting is not done for every new name.</param>
+    private void TrimPlayers(string? keep, int slack)
+    {
+        if (_index.Players.Count <= _maxPlayers + slack) return;
+
+        var leaving = _index.Players
+            .Where(p => p.Key != keep)
+            .OrderBy(p => p.Value.OpenSince is not null)
+            .ThenBy(p => p.Value.SecondsPlayed)
+            .ThenBy(p => p.Value.Messages)
+            .ThenBy(p => p.Value.LastSeen ?? DateTime.MinValue)
+            .Take(_index.Players.Count - _maxPlayers)
+            .Select(p => p.Key)
+            .ToList();
+
+        foreach (var key in leaving)
+        {
+            _index.Players.Remove(key);
+            _importSeen?.Remove(key);
+            FileCleanup.TryDelete(EventsPath(key));
+        }
+        _dirty = true;
     }
 
     /// <summary>
