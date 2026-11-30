@@ -758,7 +758,8 @@ flowchart TD
 otherwise lets go of the wake-on-demand listener first (it holds the server's port), then:
 
 1. **Port** — refresh port/info; if the port is busy, offer to free it (`PortService` +
-   `TryFreePortAsync`). An auto-restart does not ask: it gives up and says so in the console.
+   `TryFreePortAsync`). An auto-restart does not ask: it gives up and says so in the console. When the
+   holder is the launcher itself (another server waiting for players there), nothing is offered.
 2. **Path** — `TryFixRejectedPathAsync`: Paper and Purpur refuse to start from a folder whose path
    has a character they cannot handle (`BukkitPathRule`), and the app offers to rename the folder
    rather than let it fail.

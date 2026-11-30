@@ -378,6 +378,7 @@
   <data name="Msg_OtherApp" xml:space="preserve"><value>une autre application</value></data>
   <data name="Msg_PortBusyTitle" xml:space="preserve"><value>Port occupé</value></data>
   <data name="Msg_PortBusyConfirm" xml:space="preserve"><value>Le port {0} est déjà utilisé par {1}. Cela arrive souvent si un serveur précédent est resté bloqué. Veux-tu fermer ce processus et démarrer le serveur ?</value></data>
+  <data name="Msg_PortHeldByLauncher" xml:space="preserve"><value>Le port {0} est utilisé par le launcher lui-même, en général par un autre serveur qui y attend des joueurs. Change le port de l'un des deux, ou désactive le démarrage à la demande de l'autre.</value></data>
   <data name="Msg_PortBusyJavaNote" xml:space="preserve"><value>On dirait un serveur Minecraft resté allumé. Le fermer ainsi n'enregistre pas le monde : la dernière progression peut être perdue. Si tu peux, rejoins-le et tape /stop avant.</value></data>
   <data name="Msg_UpdateAvailableFmt" xml:space="preserve"><value>Une mise à jour est disponible : version {0}.</value></data>
   <data name="Msg_IconCreateError" xml:space="preserve"><value>Impossible de créer l'icône : {0}</value></data>
@@ -1541,5 +1542,4 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Discord_PlayersFmt" xml:space="preserve"><value>{0} joueurs connectés</value></data>
   <data name="Discord_Found" xml:space="preserve"><value>Discord détecté.</value></data>
   <data name="Discord_Waiting" xml:space="preserve"><value>S'activera à l'ouverture de Discord.</value></data>
-  <data name="Msg_PortHeldByLauncher" xml:space="preserve"><value>Le port {0} est utilisé par le launcher lui-même, en général par un autre serveur qui y attend des joueurs. Change le port de l'un des deux, ou désactive le démarrage à la demande de l'autre.</value></data>
 </root>

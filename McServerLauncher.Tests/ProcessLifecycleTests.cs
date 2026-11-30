@@ -76,6 +76,8 @@ public class ProcessLifecycleTests : IDisposable
     [InlineData("[12:00:00] [Server thread/INFO]: Done (3.200s)! For help, type \"help\"")]
     [InlineData("[12:00:00 INFO]: Done (17,042s)! For help, type \"help\"")]
     [InlineData("[12:00:00] [Server thread/INFO] [minecraft/DedicatedServer]: Done (41.5s)! For help, type \"help\"")]
+    [InlineData("[12:00:00] [Server thread/INFO] (Minecraft) Done (3.2s)! For help, type \"help\"")]
+    [InlineData("[12Jun2026 12:00:00.123] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (9.1s)!")]
     [InlineData("2013-04-01 12:00:00 [INFO] Done (6212544000ns)! For help, type \"help\" or \"?\"")]
     public void TheServersOwnDoneLineMeansReady(string line) => Assert.True(ServerProcessManager.IsReadyLine(line));
 
@@ -122,6 +124,8 @@ public class ProcessLifecycleTests : IDisposable
         try
         {
             var port = ((IPEndPoint)holder.LocalEndpoint).Port;
+            // The precondition, so a platform that cannot tell the holder fails saying so.
+            Assert.Equal(Environment.ProcessId, new PortService().GetListeningPid(port));
             File.WriteAllText(Path.Combine(_dir, "server.properties"), $"server-port={port}\n");
             var said = new List<string>();
             var preflight = new StartPreflight(new ServerConfig { Name = "Test", FolderPath = _dir },

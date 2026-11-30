@@ -788,7 +788,8 @@ flowchart TD
 primero suelta el listener del encendido bajo demanda (tiene el puerto del servidor) y después:
 
 1. **Puerto** — refresca puerto/info; si el puerto está ocupado, ofrece liberarlo (`PortService` +
-   `TryFreePortAsync`). Un auto-reinicio no pregunta: se rinde y lo dice en la consola.
+   `TryFreePortAsync`). Un auto-reinicio no pregunta: se rinde y lo dice en la consola. Si quien lo tiene
+   es el propio launcher (otro servidor que espera jugadores ahí), no se ofrece cerrar nada.
 2. **Ruta** — `TryFixRejectedPathAsync`: Paper y Purpur se niegan a arrancar desde una carpeta cuya
    ruta tiene un carácter que no saben manejar (`BukkitPathRule`), y la app ofrece renombrar la
    carpeta en vez de dejar que falle.

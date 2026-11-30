@@ -286,7 +286,8 @@ public sealed partial class ServerProcessManager : IDisposable
     /// <summary>Whether a Java server says here that it finished loading.</summary>
     /// <remarks>
     /// Vanilla, Fabric, Forge and Paper log <c>[…]: Done (3.2s)! For help, type "help"</c>, and
-    /// versions before 1.7 <c>… [INFO] Done (…)!</c>. Anchored to the start of the message, like
+    /// versions before 1.7 <c>… [INFO] Done (…)!</c>; a log4j layout that names the logger,
+    /// <c>[…/INFO] (Minecraft) Done (…)!</c>, is accepted too. Anchored to the start of the message, like
     /// every other detector: "Done (" anywhere in a line let any mod or plugin that printed it mark
     /// the server as running while it was still loading.
     /// </remarks>
@@ -296,7 +297,8 @@ public sealed partial class ServerProcessManager : IDisposable
     [GeneratedRegex(@"^Done \([\d.,]+n?s\)!")]
     private static partial Regex ReadyMessage();
 
-    [GeneratedRegex(@"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \[INFO\] ")]
+    // The two shapes with no "]: ": before 1.7, and a layout with the logger in brackets.
+    [GeneratedRegex(@"^(?:\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \[INFO\] |\[[\d:]+\] \[[^\]]*/INFO\] \([^)<>]*\) )")]
     private static partial Regex OldPrefix();
 
     /// <summary>Starting becomes Running; anything else stays as it is.</summary>
