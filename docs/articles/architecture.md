@@ -1490,7 +1490,8 @@ else: an *unconnected ping* (what the client sends to draw its list) gets a pong
 the server's name and the "asleep" notice, and wakes nothing; an *open connection request* (what it
 sends when Join is pressed) wakes the server and is not answered, because nothing at that level can
 say "starting, try again" — the client gives up after a few seconds and the player joins once Geyser
-is up. UDP adds a problem TCP does not have: the sender's address can be forged, so anything that
+is up. Like the TCP accept loop, its receive loop logs a failure and retries a second later until it is
+stopped. UDP adds a problem TCP does not have: the sender's address can be forged, so anything that
 answers can be aimed at a third party. So the pong is small and rationed (twenty a second), a join
 request counts only with RakNet's magic and the padding a real client sends (a forged one-byte packet
 has neither), and the wake is rationed too. Not verified with a real RakNet client: the tests speak

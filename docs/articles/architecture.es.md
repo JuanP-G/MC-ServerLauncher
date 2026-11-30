@@ -1561,7 +1561,8 @@ RakNet y nada más: un *unconnected ping* (lo que manda el cliente para pintar s
 cuya primera línea es el nombre del servidor y el aviso de «dormido», y no despierta nada; un *open
 connection request* (lo que manda al pulsar Entrar) despierta el servidor y no se contesta, porque a
 ese nivel no hay forma de decir «arrancando, vuelve a intentarlo»: el cliente se rinde a los pocos
-segundos y el jugador entra cuando Geyser ya está en marcha. UDP añade un problema que TCP no tiene:
+segundos y el jugador entra cuando Geyser ya está en marcha. Como el bucle de aceptación de TCP, el de
+recepción apunta un fallo y reintenta al segundo hasta que se para. UDP añade un problema que TCP no tiene:
 la dirección de origen se puede falsificar, así que todo lo que contesta se puede apuntar a un
 tercero. Por eso el pong es pequeño y está racionado (veinte por segundo), un intento de entrar solo
 cuenta si lleva la marca mágica de RakNet y el relleno que manda un cliente real (un paquete
