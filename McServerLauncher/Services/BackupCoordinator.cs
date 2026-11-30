@@ -390,15 +390,18 @@ internal sealed class BackupCoordinator : IDisposable
             var wasPlayed = _playedSinceBackup;
             _playedSinceBackup = _host.PlayersOnline > 0;
             string? zip = null;
+            var unconfirmed = false;
             try
             {
                 zip = await LiveWorldBackup.RunAsync(_service, Config, trigger, _host.SendToConsole,
-                    timeout => WaitForSaveAsync(timeout, copying.Token), log, copying.Token);
+                    timeout => WaitForSaveAsync(timeout, copying.Token), log, copying.Token,
+                    () => unconfirmed = true);
                 return zip;
             }
             finally
             {
                 if (zip is null) _playedSinceBackup |= wasPlayed;   // nothing was copied: nothing is covered
+                if (unconfirmed) _playedSinceBackup = true;         // copied, maybe halfway through a save
             }
         }
         finally

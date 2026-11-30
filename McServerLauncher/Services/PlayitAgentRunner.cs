@@ -5,8 +5,8 @@ using System.Linq;
 using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
-using System.Text.RegularExpressions;
 using System.Threading;
+using McServerLauncher.Localization;
 
 namespace McServerLauncher.Services;
 
@@ -61,7 +61,6 @@ public sealed class PlayitAgentRunner : IDisposable
     private string? _lastSecret; // last secret we were asked to run (for HasSecret / RetryAsync)
     private bool _reachedRunning;
     private int _generation; // bumped on each start/stop so a replaced or intentionally-killed process is ignored
-    private readonly List<string> _recentOutput = new();
 
     public AgentRunState State { get; private set; } = AgentRunState.Stopped;
 
@@ -207,7 +206,7 @@ public sealed class PlayitAgentRunner : IDisposable
     {
         int myGen;
         LastError = null;
-        lock (_lock) { _reachedRunning = false; _recentOutput.Clear(); myGen = ++_generation; }
+        lock (_lock) { _reachedRunning = false; myGen = ++_generation; }
         var exe = await EnsureBinaryAsync();
 
         // A playitd from a previous session (ungraceful exit, app killed, closed to tray then
@@ -309,20 +308,18 @@ public sealed class PlayitAgentRunner : IDisposable
         }
         if (!startupFailure) { SetState(AgentRunState.Stopped); return; }
 
-        // Exited can fire before the last stdout/stderr callbacks do; give them a moment to
-        // drain so we can surface playitd's own last words as the failure reason.
-        _ = Task.Delay(400).ContinueWith(_ =>
-        {
-            List<string> lines;
-            lock (_lock)
-            {
-                if (myGen != _generation) return; // a new start began meanwhile
-                lines = new List<string>(_recentOutput);
-            }
-            LastError = BuildFailureReason(lines, exitCode);
-            SetState(AgentRunState.Failed);
-        });
+        LastError = FailureReason(exitCode);
+        SetState(AgentRunState.Failed);
     }
+
+    /// <summary>Why an agent that never came up is shown as failed, in the app's language.</summary>
+    /// <remarks>
+    /// The card used to show the agent's own last log lines: English, written for its developers,
+    /// inside a translated sentence. Every line it prints is already in the launcher's log.
+    /// </remarks>
+    internal static string FailureReason(int? exitCode) => exitCode is { } code
+        ? Localizer.Format("Pk_Agent_ExitedFmt", code)
+        : Localizer.Get("Pk_Agent_Exited");
 
     /// <summary>Consider it running once it stays up briefly (it keeps a persistent control connection).</summary>
     private void ConsiderRunningOnceItStaysUp(int myGen) =>
@@ -440,39 +437,6 @@ public sealed class PlayitAgentRunner : IDisposable
     {
         if (string.IsNullOrWhiteSpace(e.Data)) return;
         ConsoleLogService.Shared.Log("Playit", e.Data);
-        lock (_lock)
-        {
-            _recentOutput.Add(e.Data);
-            if (_recentOutput.Count > 12) _recentOutput.RemoveAt(0);
-        }
-    }
-
-    // Strips playitd's log prefix ("2026-…Z ERROR playitd::daemon: ") to leave the human message.
-    private static readonly Regex LogPrefix =
-        new(@"^\S+Z\s+(TRACE|DEBUG|INFO|WARN|ERROR)\s+[\w:]+:\s*",
-            RegexOptions.IgnoreCase | RegexOptions.Compiled);
-
-    /// <summary>Turns playitd's raw output into a short, human-readable failure reason for the UI.</summary>
-    private static string BuildFailureReason(List<string> rawLines, int? exitCode)
-    {
-        var cleaned = rawLines
-            .Select(l => LogPrefix.Replace(l, "").Trim())
-            .Where(l => l.Length > 0)
-            .ToList();
-
-        // Prefer the lines that actually explain the failure.
-        var errs = cleaned.Where(l =>
-            l.Contains("error", StringComparison.OrdinalIgnoreCase) ||
-            l.Contains("invalid", StringComparison.OrdinalIgnoreCase) ||
-            l.Contains("failed", StringComparison.OrdinalIgnoreCase)).ToList();
-
-        var pick = (errs.Count > 0 ? errs : cleaned).TakeLast(2).ToList();
-        var msg = string.Join(" — ", pick);
-
-        // If nothing informative was captured, at least report the exit code so it isn't a black box.
-        if (msg.Length == 0)
-            msg = exitCode is int c ? $"the agent exited (code {c})" : "the agent stopped unexpectedly";
-        return msg;
     }
 
     /// <summary>

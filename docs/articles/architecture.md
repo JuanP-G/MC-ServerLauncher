@@ -1268,7 +1268,8 @@ writing to gives a torn copy. It asks Minecraft to let go of it first — `save-
 wait for the server to say `Saved the game` (recognised by `SaveConfirmation`, anchored after the log
 prefix so a player cannot fake it in chat), zip, `save-on`. The last step is in a `finally`: a failed
 backup is an annoyance, but a server left with saving switched off loses everything played until
-somebody restarts it.
+somebody restarts it. If the confirmation does not come within 30 s the world is copied anyway, but
+that copy is not recorded as the current world, so the next stop or start copies again.
 
 `BackupSchedule` decides when the next automatic one is due, and answers `Skip` when the interval has
 run out but nobody has played since the last one — a server left running overnight barely changes, so
