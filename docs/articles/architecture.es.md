@@ -377,7 +377,9 @@ mundo. No hay rutas fijas del equipo en el código.
   los detectores de la propia consola (`NameBefore`, `ChatOf`, `DeathMessageDetector`), y sirve tanto a la
   consola en directo como a la importación, así que no pueden discrepar. Nunca lee la línea de login, que es
   la que lleva la IP, así que el historial no puede guardarla — `AnIpAddressNeverReachesTheDisk` lo comprueba
-  en los bytes del disco. El nombre de un jugador de Bedrock lleva el prefijo de Floodgate del servidor, que es
+  en los bytes del disco. Un servidor guarda como mucho 2.000 jugadores (`PlayerHistoryStore.DefaultMaxPlayers`,
+  se recorta al pasarse en una décima): se van primero los que no están dentro y menos han jugado, así que un
+  enjambre de bots no lo hace crecer sin fin ni echa a los habituales. El nombre de un jugador de Bedrock lleva el prefijo de Floodgate del servidor, que es
   un punto salvo que el dueño cambie `username-prefix`: **`FloodgateConfig`** lo lee del config del propio
   Floodgate (`plugins/floodgate/` para el plugin, `config/floodgate/` para el mod) una vez por arranque, y el
   view model se lo pasa a cada detector, así que un servidor con `*` ve a `*Steve` entrar, hablar y morir como

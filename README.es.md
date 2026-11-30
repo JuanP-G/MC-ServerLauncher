@@ -326,7 +326,7 @@ Cuando hay una versión nueva sale un aviso arriba: **Actualizar** la descarga, 
 - **Historial de jugadores** — todos los que han entrado alguna vez, con su última conexión. Su ficha:
   entradas y salidas, chat, muertes y logros, tiempo jugado, bloques minados y objetos usados —con su
   porcentaje— y curiosidades (saltos, daño, lo recorrido a pie, volando y con elytra). Se rellena la primera vez
-  con los logs antiguos, ocupa poco (500 eventos y 90 días por jugador de serie) y se queda en tu equipo. **La IP
+  con los logs antiguos, ocupa poco (500 eventos y 90 días por jugador de serie, y unos 2.000 jugadores como mucho por servidor) y se queda en tu equipo. **La IP
   no se guarda nunca.**
 - **Consola legible** — cada línea con su color (errores, avisos, chat, entradas y salidas, comandos, y lo
   que dice la app aparte de lo que dice el servidor), **un filtro por categoría con su contador** y lo que

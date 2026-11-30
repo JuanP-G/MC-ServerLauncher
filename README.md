@@ -324,7 +324,7 @@ When there's a new version, a banner appears at the top: **Update** downloads it
 - **Player history** — everyone who has ever joined, with their last connection. Their profile: joins and
   leaves, chat, deaths and advancements, time played, blocks broken and items used — each with its share — and
   odds and ends (jumps, damage, distance on foot, flying and by elytra). Filled from the old logs the first
-  time, kept small (500 events and 90 days per player by default) and on your computer only. **IP addresses are
+  time, kept small (500 events and 90 days per player by default, and at most about 2,000 players per server) and on your computer only. **IP addresses are
   never kept.**
 - **A console you can read** — every line coloured for what it is (errors, warnings, chat, joins and leaves,
   commands, and what the app says told apart from what the server says), **a filter per category with its own
