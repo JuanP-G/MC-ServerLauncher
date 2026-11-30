@@ -58,9 +58,23 @@ public class ServerStorageService
         return list ?? new List<ServerConfig>();
     }
 
+    /// <summary>Where the list of servers is kept.</summary>
+    public string FilePath => _filePath;
+
     /// <summary>Saves the list of servers (atomically; the previous version is kept as ".bak").</summary>
+    /// <remarks>
+    /// Does nothing after a load that could not read the file: the list in memory is then not the
+    /// one on disk, and writing it would replace every server with what was added since.
+    /// </remarks>
     public void Save(IEnumerable<ServerConfig> servers)
     {
+        if (LastLoadOutcome == AtomicJsonFile.LoadOutcome.Unreadable)
+        {
+            ConsoleLogService.Shared.Log("Launcher",
+                "servers.json could not be read at startup; not overwriting it.");
+            return;
+        }
+
         Directory.CreateDirectory(_dataDir);
         AtomicJsonFile.Write(_filePath, servers.ToList(), JsonOptions);
     }

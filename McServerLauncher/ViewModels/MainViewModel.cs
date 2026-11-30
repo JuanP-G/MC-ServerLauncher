@@ -375,12 +375,19 @@ public partial class MainViewModel : ObservableObject
         // While it is on, the sign-in entry follows this copy of the app (see Refresh).
         _ = Task.Run(LoginStartupService.Refresh);
 
-        // The history of servers no longer in the list, once it is past the retention period.
-        var liveIds = Servers.Select(s => s.Config.Id).ToList();
-        var days = PlayerHistoryPreferences.Current.RetentionDays;
-        _ = Task.Run(() => PlayerHistoryStore.PruneOrphans(liveIds, DateTime.UtcNow, days));
-        _ = Task.Run(() => ContentLedgerStore.PruneOrphans(liveIds));   // and their cleanup dates
-        _ = Task.Run(() => MemoryHistoryStore.PruneOrphans(liveIds)); // and what was learned of their memory
+        // The history of servers no longer in the list, once it is past the retention period. Only
+        // when the list is the real one: after a load that failed or fell back to the backup, servers
+        // that do exist would look gone and lose what was kept about them. The same for the settings,
+        // which say how long the user keeps it.
+        if (_storage.LastLoadOutcome == AtomicJsonFile.LoadOutcome.Ok)
+        {
+            var liveIds = Servers.Select(s => s.Config.Id).ToList();
+            var days = PlayerHistoryPreferences.Current.RetentionDays;
+            if (_settings.LastLoadOutcome == AtomicJsonFile.LoadOutcome.Ok)
+                _ = Task.Run(() => PlayerHistoryStore.PruneOrphans(liveIds, DateTime.UtcNow, days));
+            _ = Task.Run(() => ContentLedgerStore.PruneOrphans(liveIds));   // and their cleanup dates
+            _ = Task.Run(() => MemoryHistoryStore.PruneOrphans(liveIds)); // and what was learned of their memory
+        }
 
         _ = CheckForUpdatesAsync();
         _ = Tunnels.PrefetchAsync();
@@ -779,9 +786,21 @@ public partial class MainViewModel : ObservableObject
     /// </summary>
     public async Task WarnIfServersFileWasCorruptAsync(Window owner)
     {
-        var outcome = _storage.LastLoadOutcome;
-        if (outcome == AtomicJsonFile.LoadOutcome.Ok || _corruptWarned) return;
+        if (_corruptWarned) return;
         _corruptWarned = true;
+
+        // A file that could not be opened is not a damaged one, and the user can do something about it.
+        var unreadable = new[]
+        {
+            (_storage.LastLoadOutcome, _storage.FilePath),
+            (_settings.LastLoadOutcome, _settings.FilePath)
+        };
+        foreach (var (_, path) in unreadable.Where(f => f.Item1 == AtomicJsonFile.LoadOutcome.Unreadable))
+            await Dialogs.Current.ShowAsync(Localizer.Format("Msg_FileUnreadableFmt", path),
+                Localizer.Get("Title_FileUnreadable"), owner);
+
+        var outcome = _storage.LastLoadOutcome;
+        if (outcome is AtomicJsonFile.LoadOutcome.Ok or AtomicJsonFile.LoadOutcome.Unreadable) return;
 
         var key = outcome == AtomicJsonFile.LoadOutcome.RecoveredFromBackup
             ? "Msg_ServersRecoveredFmt"

@@ -1,7 +1,7 @@
 using System.IO;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using McServerLauncher.Localization;
 
 namespace McServerLauncher.Services;
 
@@ -63,6 +63,7 @@ public class PlayersService
     /// <summary>
     /// Removes a player (by name) from banned-players.json. Returns true if any was removed.
     /// </summary>
+    /// <exception cref="UserFacingException">The file could not be read, understood or replaced.</exception>
     public bool Unban(string folder, string name)
     {
         var path = PlayerFiles.PathOf(folder, "banned-players.json");
@@ -80,14 +81,15 @@ public class PlayersService
                 array.Remove(node);
 
             if (toRemove.Count > 0)
-                File.WriteAllText(path, array.ToJsonString(new JsonSerializerOptions { WriteIndented = true }),
-                    new UTF8Encoding(false));
+                PlayerFiles.Write(path, array.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
 
             return toRemove.Count > 0;
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException
+                                       or JsonException or InvalidOperationException)
         {
-            return false;
+            throw new UserFacingException(
+                Localizer.Format("Msg_ListUnreadableFmt", "banned-players.json"), ex);
         }
     }
 }

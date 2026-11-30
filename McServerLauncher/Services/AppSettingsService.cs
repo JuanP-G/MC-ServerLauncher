@@ -26,13 +26,20 @@ public class AppSettingsService
     /// </summary>
     public bool LastSaveCouldNotProtectKey { get; private set; }
 
+    /// <summary>What happened with settings.json on the last <see cref="Load"/>.</summary>
+    public AtomicJsonFile.LoadOutcome LastLoadOutcome { get; private set; } = AtomicJsonFile.LoadOutcome.Ok;
+
+    /// <summary>Where the settings are kept.</summary>
+    public string FilePath => _filePath;
+
     public AppSettings Load()
     {
         try
         {
             // Corrupt file → the last good ".bak" copy is restored automatically; if there is none,
             // falling back to defaults is fine for settings (nothing irreplaceable lives here).
-            var (loaded, _) = AtomicJsonFile.Load<AppSettings>(_filePath, JsonOptions);
+            var (loaded, outcome) = AtomicJsonFile.Load<AppSettings>(_filePath, JsonOptions);
+            LastLoadOutcome = outcome;
             var settings = loaded ?? new AppSettings();
 
             // A file from before the notices were toned down still holds the old default colours.
@@ -84,8 +91,20 @@ public class AppSettingsService
         }
     }
 
+    /// <summary>Writes the settings.</summary>
+    /// <remarks>
+    /// Does nothing after a load that could not read the file: the caller then holds the defaults,
+    /// and writing them would drop the Playit key and every preference the file still has.
+    /// </remarks>
     public void Save(AppSettings settings)
     {
+        if (LastLoadOutcome == AtomicJsonFile.LoadOutcome.Unreadable)
+        {
+            ConsoleLogService.Shared.Log("Launcher",
+                "settings.json could not be read; not overwriting it.");
+            return;
+        }
+
         Directory.CreateDirectory(_dataDir);
 
         // Write a copy with the secrets protected, so the caller's instance keeps the usable

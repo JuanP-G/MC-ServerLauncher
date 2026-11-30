@@ -33,27 +33,35 @@ public class WhitelistService
     /// <summary>Returns the names of the players in the whitelist.</summary>
     public List<string> ReadNames(string folder)
     {
-        var entries = ReadEntries(folder);
+        List<Entry> entries;
+        try { entries = ReadEntries(folder); }
+        catch (UserFacingException) { return new List<string>(); } // only shown: nothing is written from it
         return entries.Select(e => e.Name).Where(n => !string.IsNullOrWhiteSpace(n)).ToList();
     }
 
-    private List<Entry> ReadEntries(string folder)
+    /// <summary>The entries of the list; none when there is no file or it is empty.</summary>
+    /// <exception cref="UserFacingException">
+    /// The file is there and could not be read or understood. Returning an empty list instead made
+    /// the next change write a list with that one player and nobody else.
+    /// </exception>
+    private static List<Entry> ReadEntries(string folder)
     {
         var path = PathOf(folder);
         if (!File.Exists(path)) return new List<Entry>();
         try
         {
-            return JsonSerializer.Deserialize<List<Entry>>(File.ReadAllText(path)) ?? new List<Entry>();
+            var json = File.ReadAllText(path);
+            if (string.IsNullOrWhiteSpace(json)) return new List<Entry>();
+            return JsonSerializer.Deserialize<List<Entry>>(json) ?? new List<Entry>();
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
-            return new List<Entry>();
+            throw new UserFacingException(Localizer.Format("Msg_ListUnreadableFmt", "whitelist.json"), ex);
         }
     }
 
-    private void WriteEntries(string folder, List<Entry> entries)
-        => File.WriteAllText(PathOf(folder), JsonSerializer.Serialize(entries, JsonOptions),
-            new UTF8Encoding(false));
+    private static void WriteEntries(string folder, List<Entry> entries)
+        => PlayerFiles.Write(PathOf(folder), JsonSerializer.Serialize(entries, JsonOptions));
 
     /// <summary>Adds a player to whitelist.json (resolving their UUID). Does not duplicate.</summary>
     public async Task AddAsync(string folder, string name, bool onlineMode, CancellationToken ct = default)
@@ -70,6 +78,9 @@ public class WhitelistService
             throw new UserFacingException(
                 Localizer.Format("Msg_PlayerNotFoundMojang", name));
 
+        entries = ReadEntries(folder); // the file may have changed while Mojang was answering
+        if (entries.Any(e => e.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+            return;
         entries.Add(new Entry { Uuid = uuid, Name = name });
         WriteEntries(folder, entries);
     }
