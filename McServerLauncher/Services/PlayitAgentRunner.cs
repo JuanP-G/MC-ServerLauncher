@@ -64,6 +64,9 @@ public sealed class PlayitAgentRunner : IDisposable
 
     public AgentRunState State { get; private set; } = AgentRunState.Stopped;
 
+    /// <summary>Where the binary comes from, for a test that must not download one. Null: the real download.</summary>
+    internal Func<Task<string>>? BinaryProvider { get; set; }
+
     /// <summary>Human-readable reason for the last <see cref="AgentRunState.Failed"/> (for the UI).</summary>
     public string? LastError { get; private set; }
 
@@ -207,7 +210,14 @@ public sealed class PlayitAgentRunner : IDisposable
         int myGen;
         LastError = null;
         lock (_lock) { _reachedRunning = false; myGen = ++_generation; }
-        var exe = await EnsureBinaryAsync();
+        var exe = await (BinaryProvider?.Invoke() ?? EnsureBinaryAsync());
+
+        // Disconnected while it was downloading: Stop bumped the generation, and the key it cleared is
+        // not ours any more. Launching now would run an agent for an account the user just left.
+        lock (_lock)
+        {
+            if (myGen != _generation) return;
+        }
 
         // A playitd from a previous session (ungraceful exit, app killed, closed to tray then
         // terminated…) may still be listening on our private pipe; playitd would then refuse

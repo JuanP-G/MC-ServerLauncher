@@ -42,6 +42,15 @@ public class PlayitApiException : Exception
     public bool IsReadOnlyRefusal => Message.Contains("NotAllowedWithReadOnly",
         StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// Playit looked for the tunnel and did not find it, which for a probe with an id nobody has
+    /// means the key was allowed to try. Any other failure (a busy server, a rate limit) says nothing
+    /// about the key and must not be remembered as a yes.
+    /// </summary>
+    public bool IsTunnelNotFound => !IsAuthError
+        && ((ErrorType?.Contains("NotFound", StringComparison.OrdinalIgnoreCase) ?? false)
+            || Message.Contains("TunnelNotFound", StringComparison.OrdinalIgnoreCase));
+
     /// <summary>True when the text names a rejected or missing key.</summary>
     internal static bool LooksLikeKeyProblem(string? text) =>
         !string.IsNullOrEmpty(text) &&
@@ -626,7 +635,7 @@ public class PlayitApiService
         {
             Writable[key] = false;
         }
-        catch (PlayitApiException ex) when (!ex.IsAuthError)
+        catch (PlayitApiException ex) when (ex.IsTunnelNotFound)
         {
             Writable[key] = true;                      // "TunnelNotFound": allowed, and nothing touched
         }

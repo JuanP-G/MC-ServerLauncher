@@ -297,7 +297,9 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   prueba de conexión y el temporizador de inactividad. `PlayitManager` y `PlayitAgentRunner` son compartidos por
   todos los servidores y viven lo que la app, así que ningún servidor los libera. Los fallos que la app sobrevive
   a propósito (una entrada de caché corrupta, una consulta de puertos que no se pudo hacer) van al registro con
-  `Safe.Note(area, qué, error)` en vez de un `catch` vacío.
+  `Safe.Note(area, qué, error)` en vez de un `catch` vacío. El ejecutor del agente comprueba tras la
+  descarga que el usuario no se haya desconectado entretanto, y `CanManageTunnelsAsync` recuerda un sí solo
+  para el «tunnel not found» de Playit, no para cualquier fallo que no sea de autenticación.
 - **`JavaService`** — detecta los Java instalados y, si ninguno es compatible, descarga el JRE
   Temurin (Adoptium) adecuado para la arquitectura. Elige el Java instalado más cercano al requerido (el
   exacto, o el menor que sea más nuevo), no el primero que encuentra, y un `java` a secas se busca en el
