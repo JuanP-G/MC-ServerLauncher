@@ -22,6 +22,8 @@ archivos `.bat`, ventanas de consola ni configuraciones a mano**.
   <a href="https://juanp-g.github.io/MC-ServerLauncher/docs/"><img src="docs/media/buttons/docs-es.svg" width="250" alt="Documentación: guía y referencia de API"></a>
 </p>
 
+<p align="center">¿Te está sirviendo? <b>Una estrella en este repositorio</b> (arriba a la derecha) es gratis y ayuda a que otras personas lo encuentren.</p>
+
 ## Qué puedes hacer
 
 <table>

@@ -478,6 +478,9 @@ line icons in `docs/media/icons/` (24 px, `#2da44e`), the way the feature grid i
    (`dist/…Setup-X.Y.Z.exe.sig2` and `.sig`; it asks for the signing key's password). Without the key it warns
    and skips the signature — see [Signed updates](signing.md).
 4. Create the release with **all four** assets and **bilingual** notes:
+   - Title it `MC Server Launcher X.Y.Z — Spanish / English`: the website's version list shows the half of
+     its language. Add the German, French and Brazilian Portuguese titles to `web/_i18n/releases.json`,
+     run `python web/_i18n/build.py` and commit; until then those pages show the English one.
    ```powershell
    gh release create vX.Y.Z dist/MC-ServerLauncher-Setup-X.Y.Z.exe dist/SHA256SUMS.txt dist/MC-ServerLauncher-Setup-X.Y.Z.exe.sig2 dist/MC-ServerLauncher-Setup-X.Y.Z.exe.sig
    ```
