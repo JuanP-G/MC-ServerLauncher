@@ -1597,4 +1597,8 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Title_FileUnreadable" xml:space="preserve"><value>No se pudo leer un archivo</value></data>
   <data name="Msg_ListUnreadableFmt" xml:space="preserve"><value>No se pudo leer {0}, así que no se ha cambiado. Comprueba que ningún otro programa lo tenga abierto y que su contenido sea correcto.</value></data>
   <data name="Msg_BanListError" xml:space="preserve"><value>Error en la lista de baneados: {0}</value></data>
+  <data name="Playit_TunnelDisabled" xml:space="preserve"><value>Túnel desactivado</value></data>
+  <data name="Tunnel_StateDisabled" xml:space="preserve"><value>Este túnel está desactivado en Playit: actívalo en la web de Playit.</value></data>
+  <data name="Tunnel_StateAppAgentOff" xml:space="preserve"><value>El túnel es del agente de la app, que está parado: nadie podrá entrar hasta que arranque (mira Túneles).</value></data>
+  <data name="Tunnel_StateInstalledOff" xml:space="preserve"><value>El túnel es del Playit instalado en este equipo, que está parado: inícialo desde Túneles.</value></data>
 </root>

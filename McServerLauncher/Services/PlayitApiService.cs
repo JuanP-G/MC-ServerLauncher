@@ -112,12 +112,22 @@ public class PlayitApiService
     /// </remarks>
     public record PlayitTunnel(
         string Id, string Name, int LocalPort, string? AssignedDomain, string? CustomDomain,
-        string Proto = "tcp", int PublicPort = 0, string AgentId = "", bool Disabled = false)
+        string Proto = "tcp", int PublicPort = 0, string AgentId = "", bool Disabled = false, TunnelOwner Owner = TunnelOwner.Unknown)
     {
         public string? Address => string.IsNullOrEmpty(CustomDomain) ? AssignedDomain : CustomDomain;
 
         /// <summary>True for the Bedrock half of a crossplay server.</summary>
         public bool IsUdp => string.Equals(Proto, "udp", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Which of the two agents on this machine a tunnel belongs to.</summary>
+    public enum TunnelOwner
+    {
+        Unknown,
+        /// <summary>The agent the app runs itself (setup code).</summary>
+        App,
+        /// <summary>The Playit the user installed.</summary>
+        Installed
     }
 
     /// <summary>A tunnel Playit has accepted but not allocated yet. It has no local port to match on.</summary>
@@ -429,11 +439,17 @@ public class PlayitApiService
         tunnels.FirstOrDefault(t => t.LocalPort == localPort && t.IsUdp == udp);
 
     private Task<List<PlayitTunnel>> StartTunnelFetch() => Task.Run(() =>
-        FetchFromEveryKeyAsync(KnownKeys(), async key =>
+    {
+        string? app;
+        lock (SecretLock) { app = AgentKey; }
+        return FetchFromEveryKeyAsync(KnownKeys(), async key =>
         {
+            // Each key answers for one agent only, so the key says whose tunnels these are.
+            var owner = key == app ? TunnelOwner.App : TunnelOwner.Installed;
             var (_, tunnels) = await GetRunDataAsync(key, CancellationToken.None);
-            return tunnels;
-        }));
+            return tunnels.Select(t => t with { Owner = owner }).ToList();
+        });
+    });
 
     /// <summary>
     /// Every key this machine can read the account with: the app's own agent and the one the user

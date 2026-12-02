@@ -277,7 +277,8 @@ Cuando hay una versión nueva sale un aviso arriba: **Actualizar** la descarga, 
 - **Abre tu servidor a Internet con Playit.gg** — conecta tu cuenta desde **Túneles** pegando un **código de
   configuración** de un solo uso. La app **crea el túnel y ejecuta el agente de Playit por ti** — **tú no
   instalas nada** — y la dirección **aparece sola** en segundos. La app no contiene ningún secreto propio (la
-  credencial vive en un pequeño proxy).
+  credencial vive en un pequeño proxy). El panel del servidor sigue al agente dueño de su túnel, y avisa si
+  ese está parado o el túnel desactivado.
 - **Túneles** — todos los túneles de tu cuenta en una tabla: marca los que no llevan a nada, los repetidos y
   los puertos compartidos, con un botón para arreglar cada uno, y deja renombrarlos o borrarlos.
 - **Red de Playit** — una línea en **Túneles** dice si la red de Playit va bien y por dónde sales;
