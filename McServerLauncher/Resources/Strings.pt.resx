@@ -280,6 +280,7 @@
   <data name="Notif_TestBody" xml:space="preserve"><value>Notificação de exemplo: é assim que vão aparecer os avisos dos teus servidores.</value></data>
   <data name="Msg_BackupCreatingFmt" xml:space="preserve"><value>[Launcher] A criar cópia de segurança de "{0}"...</value></data>
   <data name="Msg_BackupCreatedFmt" xml:space="preserve"><value>[Launcher] Cópia de segurança criada ({0} MB).</value></data>
+  <data name="Msg_BackupLinkedFoldersFmt" xml:space="preserve"><value>[Launcher] A cópia inclui pastas ligadas, que apontam para outro sítio do disco: {0}. Ao restaurá-la serão pastas normais dentro do mundo.</value></data>
   <data name="Msg_BackupSkippedUnchanged" xml:space="preserve"><value>[Launcher] Cópia de segurança ignorada: ninguém mexeu no mundo desde a última.</value></data>
   <data name="Msg_BackupSafetyNet" xml:space="preserve"><value>[Launcher] A guardar uma cópia do estado atual antes de restaurar (caso queiras desfazer)...</value></data>
   <data name="Msg_BackupRestoring" xml:space="preserve"><value>[Launcher] A restaurar a cópia de segurança...</value></data>
