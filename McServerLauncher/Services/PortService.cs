@@ -125,17 +125,6 @@ public class PortService
 
     // --- Identify the PID listening on a port (to free it) ---
 
-    [StructLayout(LayoutKind.Sequential)]
-    private struct MibTcpRowOwnerPid
-    {
-        public uint State;
-        public uint LocalAddr;
-        public uint LocalPort;
-        public uint RemoteAddr;
-        public uint RemotePort;
-        public uint OwningPid;
-    }
-
     // System DLL, looked up in System32 only: never beside the exe or on PATH, where one could be planted.
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("iphlpapi.dll", SetLastError = true)]
@@ -143,6 +132,7 @@ public class PortService
         int ulAf, int tableClass, int reserved);
 
     private const int AF_INET = 2;
+    private const int AF_INET6 = 23;
     private const uint ErrorInsufficientBuffer = 122;
     private const int TCP_TABLE_OWNER_PID_LISTENER = 3;
 
@@ -181,32 +171,38 @@ public class PortService
         return null;
     }
 
+    // The IPv4 table, then the IPv6 one: a server that listens on [::] (and so, dual-stack, on both)
+    // is only in the second, and the port dialog could not say who held it.
+    // Row layouts: MIB_TCPROW_OWNER_PID (24 bytes: port at 8, pid at 20) and MIB_TCP6ROW_OWNER_PID
+    // (56 bytes: 16-byte address, scope, port at 20, remote address and scope, state, pid at 52).
     [SupportedOSPlatform("windows")]
     private static int? GetListeningPidWindows(int port)
+        => ListeningPidIn(AF_INET, port, rowSize: 24, portOffset: 8, pidOffset: 20)
+           ?? ListeningPidIn(AF_INET6, port, rowSize: 56, portOffset: 20, pidOffset: 52);
+
+    [SupportedOSPlatform("windows")]
+    private static int? ListeningPidIn(int family, int port, int rowSize, int portOffset, int pidOffset)
     {
         // The first call only asks how big the table is; "buffer too small" is its normal answer.
         // Any other failure means the table cannot be read at all.
         var size = 0;
-        var probe = GetExtendedTcpTable(IntPtr.Zero, ref size, true, AF_INET, TCP_TABLE_OWNER_PID_LISTENER, 0);
+        var probe = GetExtendedTcpTable(IntPtr.Zero, ref size, true, family, TCP_TABLE_OWNER_PID_LISTENER, 0);
         if (probe != ErrorInsufficientBuffer || size <= 0) return null;
 
         var buffer = Marshal.AllocHGlobal(size);
         try
         {
-            if (GetExtendedTcpTable(buffer, ref size, true, AF_INET, TCP_TABLE_OWNER_PID_LISTENER, 0) != 0)
+            if (GetExtendedTcpTable(buffer, ref size, true, family, TCP_TABLE_OWNER_PID_LISTENER, 0) != 0)
                 return null;
 
             var count = Marshal.ReadInt32(buffer);
-            var rowPtr = IntPtr.Add(buffer, 4);
-            var rowSize = Marshal.SizeOf<MibTcpRowOwnerPid>();
-
             for (var i = 0; i < count; i++)
             {
-                var row = Marshal.PtrToStructure<MibTcpRowOwnerPid>(rowPtr);
-                var localPort = (int)(((row.LocalPort & 0xFF) << 8) | ((row.LocalPort & 0xFF00) >> 8));
+                var row = IntPtr.Add(buffer, 4 + i * rowSize);
+                var raw = (uint)Marshal.ReadInt32(row, portOffset);
+                var localPort = (int)(((raw & 0xFF) << 8) | ((raw & 0xFF00) >> 8));
                 if (localPort == port)
-                    return (int)row.OwningPid;
-                rowPtr = IntPtr.Add(rowPtr, rowSize);
+                    return Marshal.ReadInt32(row, pidOffset);
             }
         }
         finally
