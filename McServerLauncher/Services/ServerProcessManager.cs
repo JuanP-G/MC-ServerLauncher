@@ -395,9 +395,18 @@ public sealed partial class ServerProcessManager : IDisposable
         {
             if (_process is null || _process.HasExited)
                 return;
-            _commands?.TryWrite(new StdinLine(command));
+            _commands?.TryWrite(new StdinLine(OneLine(command)));
         }
     }
+
+    /// <summary>A command with its line breaks turned into spaces: one command, never two.</summary>
+    /// <remarks>
+    /// The server reads its input a line at a time, so a break inside a command would run what follows
+    /// it as a command of its own: a name or a pasted text with <c>\n</c> in it was a way to type
+    /// <c>op</c> into the console. Every caller goes through here.
+    /// </remarks>
+    internal static string OneLine(string command) =>
+        command.Replace('\r', ' ').Replace('\n', ' ');
 
     /// <summary>Starts writing what <see cref="SendCommand"/> queues, for the process just started.</summary>
     private void StartCommandPump(Process process)

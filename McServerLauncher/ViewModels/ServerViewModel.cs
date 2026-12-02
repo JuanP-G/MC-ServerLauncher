@@ -1430,7 +1430,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     [RelayCommand(CanExecute = nameof(CanSend))]
     private void SendCommand()
     {
-        var cmd = CommandText.Trim();
+        var cmd = ServerProcessManager.OneLine(CommandText).Trim();   // what the console shows is what is sent
         if (cmd.Length == 0) return;
         DisarmProbe();   // what they asked for must reach them, not the probe
         OnConsoleLine("> " + cmd, ConsoleLineKind.Command);
