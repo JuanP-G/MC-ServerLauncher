@@ -1557,4 +1557,8 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Tunnel_StateInstalledOff" xml:space="preserve"><value>Ce tunnel appartient au Playit installé sur cet ordinateur, qui est arrêté : démarrez-le depuis Tunnels.</value></data>
   <data name="Discord_GetApp" xml:space="preserve"><value>Télécharger l'appli</value></data>
   <data name="Discord_ViewGitHub" xml:space="preserve"><value>Voir sur GitHub</value></data>
+  <data name="Tun_Hint_Disabled" xml:space="preserve"><value>Désactivé dans Playit : activez-le sur leur site.</value></data>
+  <data name="Tun_Hint_AppAgentOff" xml:space="preserve"><value>Son agent (celui de l’application) est arrêté.</value></data>
+  <data name="Tun_Hint_InstalledOff" xml:space="preserve"><value>Son agent (le Playit installé sur cet ordinateur) est arrêté.</value></data>
+  <data name="Tun_Summary_DownFmt" xml:space="preserve"><value>Tunnels hors service : {0}</value></data>
 </root>

@@ -1557,4 +1557,8 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Tunnel_StateInstalledOff" xml:space="preserve"><value>Este túnel pertence ao Playit instalado neste computador, que está parado: inicie-o em Túneis.</value></data>
   <data name="Discord_GetApp" xml:space="preserve"><value>Transferir a app</value></data>
   <data name="Discord_ViewGitHub" xml:space="preserve"><value>Ver no GitHub</value></data>
+  <data name="Tun_Hint_Disabled" xml:space="preserve"><value>Desativado no Playit: ative-o no site deles.</value></data>
+  <data name="Tun_Hint_AppAgentOff" xml:space="preserve"><value>O agente dele (o da aplicação) está parado.</value></data>
+  <data name="Tun_Hint_InstalledOff" xml:space="preserve"><value>O agente dele (o Playit instalado neste computador) está parado.</value></data>
+  <data name="Tun_Summary_DownFmt" xml:space="preserve"><value>Túneis sem funcionar: {0}</value></data>
 </root>
