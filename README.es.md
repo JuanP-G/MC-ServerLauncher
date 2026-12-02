@@ -285,7 +285,8 @@ Cuando hay una versión nueva sale un aviso arriba: **Actualizar** la descarga, 
 - **Prueba de conexión** — **Probar conexión** en la tarjeta de Playit mide cada tramo por separado —tu
   servidor, tu internet (latencia, bajada y subida, con Cloudflare), el túnel de Java y el de Bedrock— y dice
   en una frase si el retraso viene de tu PC, de tu línea o del túnel. Los detalles técnicos (mín/media/máx,
-  jitter, pérdida, pico de transmisión, muestras) están a un clic, con un informe para copiar.
+  jitter, pérdida, pico de transmisión, muestras) están a un clic, con un informe para copiar. La parte de
+  velocidad gasta hasta unos 35 MB de datos, conviene saberlo en una conexión de datos medidos.
 - **Jugar también desde Bedrock** — una casilla instala Geyser y Floodgate, elige un puerto UDP libre, crea
   el segundo túnel (UDP) y configura el puerto público que Geyser debe anunciar. El puerto de Bedrock se cambia
   en la configuración de cada servidor (Red y acceso), y nunca se le da el mismo a dos. Los jugadores de
