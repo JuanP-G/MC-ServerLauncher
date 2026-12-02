@@ -327,7 +327,8 @@ are no hard-coded machine paths.
   service. `PlayitConnection` is the shared connect/disconnect flow used by the tunnel buttons and
   the Tunnels section.
 - **`PortService`** — checks which TCP ports are in use, finds a free one, and (via P/Invoke) finds
-  the PID listening on a port so a stuck server can be freed.
+  the PID listening on a port so a stuck server can be freed (on Windows in the IPv4 table and then the
+  IPv6 one, since a server on `[::]` is only in the second).
 - **`ServerPropertiesService`**, **`PlayersService`**, **`WhitelistService`** — read/write the
   server's files (`server.properties`, `ops.json`, `banned-players.json`, `whitelist.json`). A new server's
   `server.properties` is written with `white-list=false`: Minecraft 26.3 changed its own default to `true`,
@@ -1137,6 +1138,10 @@ repeated. A speed test that measured nothing says so rather than blaming lag. Th
 network page goes away and when the server is shut down, and each step goes back to its own name. The
 report it copies is in the app's language.
 
+The test only runs when asked, and the speed part moves real data: up to 25 MB down and 10 MB up (each
+direction also stops after 6 seconds), with no check for a metered connection. The SRV record is only looked
+up for the server's tunnel address, and is followed as the game itself would follow it.
+
 ### In-app update + what's-new
 On startup `MainViewModel.CheckForUpdatesAsync` asks `UpdateService` for the newest release and the
 asset for this platform. The **Update** button (`UpdateNowCommand`) downloads it, verifies it against
@@ -1407,6 +1412,11 @@ verb and Windows shows its own confirmation, which nothing inside the app can re
 it is coming. The command line is built only from the port, an `int` checked against 1-65535, `cmd`
 is started from `System32` with that as its working directory so `netsh` is never found elsewhere, and
 the outcome is judged by reading the rules again rather than by the exit code of a chain of commands.
+
+The width of the rule is a decision, not an oversight: every profile, because Windows usually classes a VPN
+such as Radmin or Hamachi as a public network and those are the players the button is for; no program,
+because a server may change Java; and no address filter, because the players' addresses are not known in
+advance. It is only created when the user presses the button, for one port, and the same button removes it.
 
 The card only offers the button; the launcher also says so when it matters. A one-line **notice** on the
 server's page (`ServerViewModel.Firewall.cs`) appears only when the firewall would really turn Bedrock

@@ -285,7 +285,8 @@ When there's a new version, a banner appears at the top: **Update** downloads it
 - **Connection test** — **Test connection** on the Playit card measures each stretch on its own — your
   server, your internet (latency, download and upload, via Cloudflare), the Java tunnel and the Bedrock one —
   and says in one sentence whether lag comes from your PC, your line or the tunnel. The technical details
-  (min/avg/max, jitter, loss, peak throughput, samples) are one click away, with a report to copy.
+  (min/avg/max, jitter, loss, peak throughput, samples) are one click away, with a report to copy. The speed
+  part uses up to about 35 MB of data, worth knowing on a metered connection.
 - **Play from Bedrock too** — one checkbox installs Geyser and Floodgate, picks a free UDP port, creates the
   second (UDP) tunnel and sets the public port Geyser must advertise. The Bedrock port is changed in each
   server's settings, and two servers are never given the same one. Bedrock players show up in the player
