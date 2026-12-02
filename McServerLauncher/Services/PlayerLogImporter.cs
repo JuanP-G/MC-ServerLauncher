@@ -46,26 +46,21 @@ public static partial class PlayerLogImporter
         {
             if (Directory.Exists(logs))
             {
-                var archived = Directory.EnumerateFiles(logs, "*.log.gz")
-                    .Select(f => (File: f, Name: ArchiveName().Match(Path.GetFileName(f))))
-                    .Where(x => x.Name.Success)
-                    .OrderBy(x => x.Name.Groups[1].Value, StringComparer.Ordinal)
-                    .ThenBy(x => int.Parse(x.Name.Groups[2].Value, CultureInfo.InvariantCulture));
-
-                foreach (var (file, name) in archived)
+                foreach (var (file, day) in ArchivedLogs(logs))
                 {
                     ct.ThrowIfCancellationRequested();
-                    var day = DateTime.ParseExact(name.Groups[1].Value, "yyyy-MM-dd",
-                        CultureInfo.InvariantCulture);
-                    count += ImportLines(ReadGzip(file), day, store, floodgatePrefix);
+                    count += ImportLines(ReadLines(file, gzip: true), day, store, floodgatePrefix);
                 }
 
                 var latest = Path.Combine(logs, "latest.log");
                 if (!serverRunning && File.Exists(latest))
                 {
-                    var lines = ReadText(latest);
+                    // Read twice, once to count the midnights and once to import, rather than kept:
+                    // a log can be far bigger than anything worth holding in memory.
                     var endDay = File.GetLastWriteTime(latest).Date;
-                    count += ImportLines(lines, endDay.AddDays(-Midnights(lines)), store, floodgatePrefix);
+                    var midnights = Midnights(ReadLines(latest, gzip: false));
+                    count += ImportLines(ReadLines(latest, gzip: false), endDay.AddDays(-midnights), store,
+                        floodgatePrefix);
                 }
             }
         }
@@ -82,7 +77,7 @@ public static partial class PlayerLogImporter
     /// <summary>
     /// Records the player events in one log, whose first line is on <paramref name="startDay"/>.
     /// </summary>
-    internal static int ImportLines(IReadOnlyList<string> lines, DateTime startDay, PlayerHistoryStore store,
+    internal static int ImportLines(IEnumerable<string> lines, DateTime startDay, PlayerHistoryStore store,
         string floodgatePrefix = PlayerNames.DefaultFloodgatePrefix)
     {
         var online = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -121,7 +116,7 @@ public static partial class PlayerLogImporter
     }
 
     /// <summary>How many times the clock goes backwards in a log: the midnights it crosses.</summary>
-    internal static int Midnights(IReadOnlyList<string> lines)
+    internal static int Midnights(IEnumerable<string> lines)
     {
         var count = 0;
         TimeSpan? previous = null;
@@ -147,40 +142,54 @@ public static partial class PlayerLogImporter
         return h < 24 && min < 60 && s < 60 ? new TimeSpan(h, min, s) : null;
     }
 
-    private static List<string> ReadGzip(string path)
+    /// <summary>
+    /// The server's archived logs, oldest first, with the day each began. A file whose name only looks
+    /// like one (a day that does not exist, a number too big) is not a log of the server's: it is
+    /// skipped, where it used to stop the whole import and mark it done.
+    /// </summary>
+    private static IEnumerable<(string File, DateTime Day)> ArchivedLogs(string logs)
     {
-        try
+        var found = new List<(string File, DateTime Day, int Index)>();
+        foreach (var file in Directory.EnumerateFiles(logs, "*.log.gz"))
         {
-            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            using var gz = new GZipStream(fs, CompressionMode.Decompress);
-            using var reader = new StreamReader(gz, Encoding.UTF8);
-            return ReadAll(reader);
+            var name = ArchiveName().Match(Path.GetFileName(file));
+            if (!name.Success) continue;
+            if (!DateTime.TryParseExact(name.Groups[1].Value, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out var day)) continue;
+            if (!int.TryParse(name.Groups[2].Value, NumberStyles.None, CultureInfo.InvariantCulture,
+                    out var index)) continue;
+            found.Add((file, day, index));
         }
-        catch
+        return found.OrderBy(f => f.Day).ThenBy(f => f.Index).Select(f => (f.File, f.Day));
+    }
+
+    /// <summary>
+    /// The lines of a log, one at a time. A file that cannot be opened has none, and one that breaks
+    /// halfway (a damaged archive) ends where it breaks, with what was read before kept.
+    /// </summary>
+    private static IEnumerable<string> ReadLines(string path, bool gzip)
+    {
+        using var file = TryOpen(path);
+        if (file is null) yield break;
+
+        using Stream data = gzip ? new GZipStream(file, CompressionMode.Decompress) : file;
+        using var reader = new StreamReader(data, Encoding.UTF8);
+        while (true)
         {
-            return new List<string>();   // a damaged archive is skipped, not fatal
+            string? line = null;
+            var broken = false;
+            try { line = reader.ReadLine(); }
+            catch (Exception ex) when (ex is IOException or InvalidDataException) { broken = true; }
+
+            if (broken || line is null) yield break;
+            yield return line;
         }
     }
 
-    private static List<string> ReadText(string path)
+    private static FileStream? TryOpen(string path)
     {
-        try
-        {
-            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            using var reader = new StreamReader(fs, Encoding.UTF8);
-            return ReadAll(reader);
-        }
-        catch
-        {
-            return new List<string>();
-        }
-    }
-
-    private static List<string> ReadAll(StreamReader reader)
-    {
-        var lines = new List<string>();
-        while (reader.ReadLine() is { } line) lines.Add(line);
-        return lines;
+        try { return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
     }
 
     [GeneratedRegex(@"^(\d{4}-\d{2}-\d{2})-(\d+)\.log\.gz$")]

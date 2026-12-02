@@ -273,7 +273,8 @@ are no hard-coded machine paths.
   sending `stop` (with a kill fallback). The kill waits `ServerViewModel.StopTimeout` (60 s), one
   value for the Stop button, Restart and closing or updating the app — closing used to allow fifteen
   seconds, less than a large modpack needs to save. Whatever is typed to the server goes through
-  `SendCommand`, which only queues the line: a single reader writes the queue to the process's input in
+  `SendCommand`, which turns any line break inside the command into a space (the server reads its input a
+  line at a time, so a break was a second command) and only queues the line: a single reader writes the queue to the process's input in
   order and flushes each line, and `StopAsync` queues its `stop` behind them and waits for that write. A JVM
   that is frozen and not reading used to freeze the window with it, because the write happened on the caller's
   thread. The stop's deadline covers that write too, so a server that no longer reads is still killed.
@@ -364,7 +365,9 @@ are no hard-coded machine paths.
   import, so the two cannot disagree. It never reads the login line, which is the one carrying the IP, so the
   history cannot keep one — `AnIpAddressNeverReachesTheDisk` checks the bytes on disk. A server keeps at
   most 2,000 players (`PlayerHistoryStore.DefaultMaxPlayers`, trimmed once a tenth over): those not on the
-  server who played least go first, so a swarm of bots cannot grow it without end or push out the regulars. A Bedrock player's
+  server who played least go first, so a swarm of bots cannot grow it without end or push out the regulars. The importer reads each log a
+  line at a time instead of loading it whole, skips a file whose name only looks like a log's (it used to
+  stop the import and mark it done), and ends a damaged archive where it breaks, keeping what came before. A Bedrock player's
   name carries the server's Floodgate prefix, which is a dot unless the owner changed `username-prefix`:
   **`FloodgateConfig`** reads it from Floodgate's own config (`plugins/floodgate/` for the plugin,
   `config/floodgate/` for the mod) once per start, and the view model hands it to every detector, so a
@@ -1108,7 +1111,10 @@ verdict:
 - **this machine's internet** — a bare TCP round trip to Cloudflare, then a download and an upload
   timed against `speed.cloudflare.com` (no account, random bytes up);
 - **the Java tunnel** — SLP to the public address, its port taken from the `_minecraft._tcp` SRV
-  record asked of Cloudflare's DNS over HTTPS, since .NET has no SRV lookup;
+  record asked of Cloudflare's DNS over HTTPS, since .NET has no SRV lookup. The address is split as
+  `host`, `host:port`, `[v6]:port` or a bare IPv6 address, a port outside 1–65535 is not a port, an
+  address with no name skips the lookup, and a string inside the reply cannot be longer than the packet
+  that carries it (`ConnectionProbe.ReadString`);
 - **the Bedrock tunnel** — a RakNet unconnected ping, with crossplay on. The name is resolved once,
   asynchronously (`ConnectionProbe.ResolveAsync`): `UdpClient.Connect` with a name looks it up
   synchronously on the UI thread, once per ping.
