@@ -5,6 +5,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using McServerLauncher.Localization;
 
 namespace McServerLauncher.Services;
 
@@ -70,6 +71,11 @@ internal static class DiscordIpc
                 ["details"] = activity.Details,
                 ["timestamps"] = new JsonObject { ["start"] = activity.StartUnixSeconds },
                 ["assets"] = assets,
+                // Discord shows every viewer the same label, so it is in the app's language, like the
+                // rest of the card. Two buttons is its maximum, 32 characters each label's.
+                ["buttons"] = new JsonArray(
+                    Button(Localizer.Get("Discord_GetApp"), AppLinks.Website),
+                    Button(Localizer.Get("Discord_ViewGitHub"), AppLinks.Repository)),
             };
             if (activity.State is not null) card["state"] = activity.State;
             args["activity"] = card;
@@ -82,6 +88,9 @@ internal static class DiscordIpc
             ["nonce"] = Guid.NewGuid().ToString(),
         }.ToJsonString();
     }
+
+    private static JsonObject Button(string label, string url) =>
+        new() { ["label"] = label, ["url"] = url };
 
     /// <summary>The event name of an answer ("READY", "ERROR"), or null.</summary>
     internal static string? EventOf(string json)

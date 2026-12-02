@@ -718,6 +718,8 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   le pasa un `DiscordActivity` cada 5 segundos, lo que respeta el límite de Discord y encuentra un Discord
   abierto después. `DiscordActivity.For` es el único sitio que decide qué sale del equipo: no tiene parámetro
   para la dirección ni para los nombres de jugadores. Que no haya Discord es normal, nunca un error.
+  Los dos botones de la tarjeta (web y repositorio, de `AppLinks`) van en el idioma de la app, como el
+  resto: Discord no puede enseñar a cada persona el suyo.
 - **`LoginStartupService`** — abre la app al iniciar sesión: la clave `Run` del usuario en Windows, una
   entrada de autostart XDG en Linux y un LaunchAgent en macOS, que lanzan esta copia con `--login`. Si está
   activado se lee del sistema cada vez, nunca se guarda, porque el usuario puede quitarlo desde fuera (el
