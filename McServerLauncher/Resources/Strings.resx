@@ -967,6 +967,7 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="MultiVersion_Hint" xml:space="preserve"><value>Instala ViaVersion y ViaBackwards. Hacen falta los dos: uno deja entrar a quien tiene una versión más nueva que el servidor, y el otro a quien la tiene más antigua.</value></data>
   <data name="MultiVersion_Unsupported" xml:space="preserve"><value>Solo en servidores de plugins (Paper o Purpur). En los de mods, el propio cargador ya exige que la versión coincida.</value></data>
   <data name="Msg_ContentArchivedFmt" xml:space="preserve"><value>Los mods que había se han movido a la carpeta «{0}»: el nuevo tipo de servidor no los lee. Si vuelves atrás, ahí siguen.</value></data>
+  <data name="Msg_ContentRestoredFmt" xml:space="preserve"><value>Ha fallado el cambio: los mods se han devuelto a la carpeta de antes (estaban en «{0}»).</value></data>
   <data name="Msg_BukkitPathFmt" xml:space="preserve"><value>Los servidores Paper y Purpur no arrancan si la ruta de la carpeta contiene el carácter «{0}». Cambia el nombre de la carpeta (y el del servidor, si es de donde sale) quitando ese carácter. Los servidores de mods no tienen esta limitación.</value></data>
   <data name="Msg_BukkitPathUnknown" xml:space="preserve"><value>Paper y Purpur no arrancan si la ruta de la carpeta contiene «+» o «!». Cambia el nombre de la carpeta quitando ese carácter.</value></data>
   <data name="Msg_BukkitPathRenameTitle" xml:space="preserve"><value>Hay que renombrar la carpeta</value></data>
