@@ -280,6 +280,7 @@
   <data name="Notif_TestBody" xml:space="preserve"><value>Notification d'exemple : voici à quoi ressembleront les alertes de tes serveurs.</value></data>
   <data name="Msg_BackupCreatingFmt" xml:space="preserve"><value>[Launcher] Création d'une sauvegarde de "{0}"...</value></data>
   <data name="Msg_BackupCreatedFmt" xml:space="preserve"><value>[Launcher] Sauvegarde créée ({0} Mo).</value></data>
+  <data name="Msg_BackupLinkedFoldersFmt" xml:space="preserve"><value>[Launcher] La sauvegarde inclut des dossiers liés, qui pointent ailleurs sur le disque : {0}. Après restauration, ce seront des dossiers normaux dans le monde.</value></data>
   <data name="Msg_BackupSkippedUnchanged" xml:space="preserve"><value>[Launcher] Sauvegarde ignorée : personne n'a touché au monde depuis la dernière.</value></data>
   <data name="Msg_BackupSafetyNet" xml:space="preserve"><value>[Launcher] Enregistrement d'une copie de l'état actuel avant la restauration (au cas où tu voudrais l'annuler)...</value></data>
   <data name="Msg_BackupRestoring" xml:space="preserve"><value>[Launcher] Restauration de la sauvegarde...</value></data>

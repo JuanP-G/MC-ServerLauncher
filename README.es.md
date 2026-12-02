@@ -359,7 +359,7 @@ Cuando hay una versión nueva sale un aviso arriba: **Actualizar** la descarga, 
   salta, también la de arrancar y la de parar, así que un servidor que se duerme y se despierta sin que entre
   nadie no acumula copias del mismo mundo. Las que haces a mano se cuentan aparte, así que el reloj nunca las
   borra. La pestaña **Copias** enseña cada montón frente a su cupo, el espacio que ocupan y cuándo toca la
-  próxima, las ordena por días y marca la que la próxima copia sustituirá. **Copia ahora** y **Restaurar** con un clic.
+  próxima, las ordena por días y marca la que la próxima copia sustituirá. **Copia ahora** y **Restaurar** con un clic. Las carpetas que hayas enlazado dentro del mundo (junction o enlace simbólico) van incluidas, y al restaurar quedan como carpetas normales.
 - **Cuánto ocupa** — bajo el estado del servidor, lo que ocupa su carpeta en el disco; en
   **Configurar → Almacenamiento**, cuánto es el mundo, las copias, los mods o plugins y los registros, con un
   botón para abrir la carpeta. Se mide en segundo plano, también con el servidor encendido.

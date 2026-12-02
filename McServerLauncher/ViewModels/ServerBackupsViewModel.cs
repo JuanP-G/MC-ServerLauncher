@@ -300,8 +300,16 @@ public partial class ServerBackupsViewModel : ObservableObject
             Localizer.Get("Tip_DeleteBackup"));
         if (!confirmed) return;
 
-        try { File.Delete(item.FilePath); }
-        catch { /* best-effort */ }
+        try
+        {
+            File.Delete(item.FilePath);
+            StatusText = string.Empty;
+        }
+        catch (Exception ex)
+        {
+            // It stays in the list, so say why: it used to look as if the button did nothing.
+            StatusText = Localizer.Format("Msg_ErrorFmt", ErrorMessages.Describe(ex));
+        }
         Refresh();
     }
 }
@@ -329,7 +337,6 @@ public partial class BackupItemViewModel : ObservableObject
     public string FileName { get; }
     public DateTime CreatedAt { get; }
     public long SizeBytes { get; }
-    public string CreatedAtText { get; }
     public string SizeText { get; }
     public string TriggerText { get; }
 
@@ -358,7 +365,6 @@ public partial class BackupItemViewModel : ObservableObject
         FileName = info.FileName;
         CreatedAt = info.CreatedAt;
         SizeBytes = info.SizeBytes;
-        CreatedAtText = info.CreatedAt.ToString("g");
         SizeText = ByteSize.Format(info.SizeBytes);
         IsAutomatic = WorldBackupService.IsAutomatic(info.Trigger);
         IsManual = WorldBackupService.IsTheUsers(info.Trigger);

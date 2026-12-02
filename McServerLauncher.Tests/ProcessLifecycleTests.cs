@@ -12,6 +12,7 @@ namespace McServerLauncher.Tests;
 /// not called ready too early, an agent that can be retried, and an app that does not offer to kill
 /// itself.
 /// </summary>
+[Collection("avalonia")]   // it swaps Dialogs.Current, as BackupLowsTests does
 public class ProcessLifecycleTests : IDisposable
 {
     /// <summary>Says no to everything, and counts what it was asked.</summary>

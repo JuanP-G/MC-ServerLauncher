@@ -1225,6 +1225,12 @@ under a reserved folder, `.mcserverlauncher-dimensions/_nether|_the_end/`, with 
 still at the root — so every older zip restores exactly as before, and leaves the dimensions on disk
 alone (`BukkitDimensionBackupTests`).
 
+**Linked folders** (junctions, symbolic links) are followed: somebody who moved `region` or a dimension to
+another disk still gets it in the copy, and the console names them each time (`Msg_BackupLinkedFoldersFmt`).
+A restore puts ordinary folders in their place, inside the world; what the links pointed to is left as it
+was. One that leads back to a folder being read is skipped: it used to go round until the path was too long
+and fail the whole backup (`BackupLinkedFoldersTests`).
+
 A zip is written as `<name>.zip.tmp` and only renamed to `.zip` once complete: a copy cut short (the
 app closing, a failure the retry does not cover) used to stay in the list as a backup. Any failure
 deletes the temporary file, and leftovers of a crashed run are swept by the next copy. File dates
