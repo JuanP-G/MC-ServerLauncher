@@ -1555,4 +1555,6 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Tunnel_StateDisabled" xml:space="preserve"><value>Ce tunnel est désactivé sur Playit : activez-le sur le site de Playit.</value></data>
   <data name="Tunnel_StateAppAgentOff" xml:space="preserve"><value>Ce tunnel appartient à l'agent de l'application, qui est arrêté : personne ne pourra entrer tant qu'il n'a pas démarré (voir Tunnels).</value></data>
   <data name="Tunnel_StateInstalledOff" xml:space="preserve"><value>Ce tunnel appartient au Playit installé sur cet ordinateur, qui est arrêté : démarrez-le depuis Tunnels.</value></data>
+  <data name="Discord_GetApp" xml:space="preserve"><value>Télécharger l'appli</value></data>
+  <data name="Discord_ViewGitHub" xml:space="preserve"><value>Voir sur GitHub</value></data>
 </root>

@@ -1555,4 +1555,6 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Tunnel_StateDisabled" xml:space="preserve"><value>Este túnel está desativado no Playit: ative-o no site do Playit.</value></data>
   <data name="Tunnel_StateAppAgentOff" xml:space="preserve"><value>Este túnel pertence ao agente da aplicação, que está parado: ninguém consegue entrar até ele arrancar (ver Túneis).</value></data>
   <data name="Tunnel_StateInstalledOff" xml:space="preserve"><value>Este túnel pertence ao Playit instalado neste computador, que está parado: inicie-o em Túneis.</value></data>
+  <data name="Discord_GetApp" xml:space="preserve"><value>Transferir a app</value></data>
+  <data name="Discord_ViewGitHub" xml:space="preserve"><value>Ver no GitHub</value></data>
 </root>
