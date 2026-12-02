@@ -319,6 +319,9 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   *Rendimiento: la tarjeta, la banda y las soluciones*).
 - **`MinecraftVersionService`** — lee el manifiesto de versiones de Mojang, resuelve la URL del
   `server.jar` y la versión de Java necesaria, y descarga archivos.
+- **Estado de cada túnel**: `PlayitApiService` guarda el agente que informó de él y si está apagado; los
+  pendientes se leen aparte y no se crea un segundo túnel mientras haya uno pendiente con el mismo nombre y
+  protocolo.
 - **`PlayitApiService`** / **`PlayitPartnerService`** / **`PlayitManager`** — hablan con Playit.gg.
   `PlayitPartnerService` ejecuta el flujo de **código de configuración** de terceros (`create_agent`)
   para obtener una **clave secreta de agente autogestionado por usuario** a partir de un código que

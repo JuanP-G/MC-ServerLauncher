@@ -112,13 +112,19 @@ public class PlayitApiService
     /// </remarks>
     public record PlayitTunnel(
         string Id, string Name, int LocalPort, string? AssignedDomain, string? CustomDomain,
-        string Proto = "tcp", int PublicPort = 0)
+        string Proto = "tcp", int PublicPort = 0, string AgentId = "", bool Disabled = false)
     {
         public string? Address => string.IsNullOrEmpty(CustomDomain) ? AssignedDomain : CustomDomain;
 
         /// <summary>True for the Bedrock half of a crossplay server.</summary>
         public bool IsUdp => string.Equals(Proto, "udp", StringComparison.OrdinalIgnoreCase);
     }
+
+    /// <summary>A tunnel Playit has accepted but not allocated yet. It has no local port to match on.</summary>
+    public record PendingTunnel(string Id, string Name, string Proto, bool Disabled);
+
+    /// <summary>What one agent reports: its id, its tunnels and the ones still being allocated.</summary>
+    public record AgentRunData(string AgentId, List<PlayitTunnel> Tunnels, List<PendingTunnel> Pending);
 
     // --- secret_key cache (EFI-1) ---
     // Every ServerViewModel used to re-read playit.toml from disk on each tunnel refresh; the key
@@ -251,7 +257,19 @@ public class PlayitApiService
     public async Task<(string AgentId, List<PlayitTunnel> Tunnels)> GetRunDataAsync(string key,
         CancellationToken ct = default)
     {
-        var data = await PostWithAuthFallbackAsync("/agents/rundata", key, "", ct);
+        var data = await ReadRunDataAsync(key, ct);
+        return (data.AgentId, data.Tunnels);
+    }
+
+    private async Task<AgentRunData> ReadRunDataAsync(string key, CancellationToken ct) =>
+        ParseRunData(await PostWithAuthFallbackAsync("/agents/rundata", key, "", ct));
+
+    /// <summary>
+    /// Reads the <c>data</c> of an <c>/agents/rundata</c> reply, following the structures in Playit's
+    /// agent source (<c>AgentRunData</c>). Internal so it can be pinned by a test.
+    /// </summary>
+    internal static AgentRunData ParseRunData(JsonElement data)
+    {
         var agentId = data.TryGetProperty("agent_id", out var a) ? a.GetString() ?? "" : "";
 
         var list = new List<PlayitTunnel>();
@@ -273,11 +291,37 @@ public class PlayitApiService
                     range.TryGetProperty("from", out var from) && from.TryGetInt32(out var fp))
                     publicPort = fp;
 
-                list.Add(new PlayitTunnel(id, name, localPort, assigned, custom, proto, publicPort));
+                // "disabled" is absent or null for a working tunnel, and says who switched it off otherwise.
+                var disabled = t.TryGetProperty("disabled", out var off)
+                    && off.ValueKind is not (JsonValueKind.Null or JsonValueKind.False);
+
+                list.Add(new PlayitTunnel(id, name, localPort, assigned, custom, proto, publicPort,
+                    agentId, disabled));
             }
         }
-        return (agentId, list);
+
+        var pending = new List<PendingTunnel>();
+        if (data.TryGetProperty("pending", out var waiting) && waiting.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var p in waiting.EnumerateArray())
+            {
+                pending.Add(new PendingTunnel(
+                    p.TryGetProperty("id", out var i) ? i.GetString() ?? "" : "",
+                    p.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "",
+                    p.TryGetProperty("proto", out var pr) ? pr.GetString() ?? "tcp" : "tcp",
+                    p.TryGetProperty("is_disabled", out var off) && off.ValueKind == JsonValueKind.True));
+            }
+        }
+        return new AgentRunData(agentId, list, pending);
     }
+
+    /// <summary>
+    /// Whether a tunnel with this name and protocol is still being allocated. A pending tunnel has no
+    /// local port yet, so the name the app would give it is all there is to recognise it by.
+    /// </summary>
+    internal static bool IsPending(IEnumerable<PendingTunnel> pending, string name, string portType) =>
+        pending.Any(p => string.Equals(p.Name, name, StringComparison.Ordinal)
+            && string.Equals(p.Proto, portType, StringComparison.OrdinalIgnoreCase));
 
     // --- Shared tunnel-list cache (EFI-1) ---
     // Every ServerViewModel refreshes its tunnel address every ~30 s; with N servers that used to
@@ -542,7 +586,7 @@ public class PlayitApiService
 
         var (tunnelType, portType) = Wire(edition);
 
-        var (agentId, tunnels) = await GetRunDataAsync(key, ct);
+        var (agentId, tunnels, pending) = await ReadRunDataAsync(key, ct);
 
         // Matched on protocol too: a crossplay server has two tunnels, and on a machine where the
         // Java and Bedrock local ports happened to coincide, matching on the port alone would see
@@ -550,6 +594,11 @@ public class PlayitApiService
         // lookup, so there is one answer to "is this the same tunnel" and not four of them.
         var udp = string.Equals(portType, "udp", StringComparison.OrdinalIgnoreCase);
         if (Match(tunnels, localPort, udp) is not null)
+            return false;
+
+        // One that Playit has not allocated yet (the account is over its port limit, say) is not in
+        // the list above; creating another one every time the server starts only adds to the queue.
+        if (IsPending(pending, name, portType))
             return false;
 
         // The other agent's tunnels count too: one made there is the server's tunnel as much as one
