@@ -288,7 +288,9 @@ are no hard-coded machine paths.
   no server disposes them. Failures the app survives on purpose (a corrupt cache entry, a port query that did
   not run) go to the log through `Safe.Note(area, what, error)` instead of an empty `catch`.
 - **`JavaService`** — detects installed Java versions and, if none is compatible, downloads the
-  right Temurin (Adoptium) JRE for the architecture. Used both when creating and when starting a
+  right Temurin (Adoptium) JRE for the architecture. It picks the installed Java closest to what is
+  required (the exact one, else the smallest newer), not the first found, and a bare `java` is looked
+  up on the PATH so its version is remembered like any other. Used both when creating and when starting a
   server. Each server asks its own `JavaService`, so the download of a given Java (by major version)
   goes through one process-wide gate: two servers starting together used to share one archive path and
   one `.partial` folder and delete what the other was writing. It runs `java -version` and `which`
