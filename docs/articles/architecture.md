@@ -579,7 +579,9 @@ are no hard-coded machine paths.
 - **`ConsoleLogService`** — mirrors every console line to `%APPDATA%\McServerLauncher\logs\` so the
   history survives restarts (14-day retention, checked each time the day changes and not only at
   start-up, since the app can live in the tray for weeks; and a 50 MB ceiling per day, past which one
-  line says so and nothing more is written until the next — `ConsoleLogLimitsTests`).
+  line says so and nothing more is written until the next — `ConsoleLogLimitsTests`). A folder that cannot
+  be opened is retried once a minute, not on every line, and a line that arrives after `Dispose` does not
+  reopen the file.
 - **`ProcessStatsService`** — samples CPU/RAM of the running `java` process for the live stats and the
   `Sparkline` mini-charts.
 - **`ToastService`** — shows the app's own pop-up notifications — always-on-top Avalonia windows in
