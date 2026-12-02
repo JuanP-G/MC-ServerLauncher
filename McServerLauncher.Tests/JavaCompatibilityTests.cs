@@ -13,6 +13,41 @@ namespace McServerLauncher.Tests;
 /// </remarks>
 public class JavaCompatibilityTests
 {
+    [Fact]
+    public void ThePickedJavaIsTheClosestNotTheFirstFound()
+    {
+        var installed = new[]
+        {
+            new JavaService.JavaInstall("a", 25), new JavaService.JavaInstall("b", 21),
+            new JavaService.JavaInstall("c", 17), new JavaService.JavaInstall("d", 8),
+        };
+
+        Assert.Equal("b", JavaService.PickClosest(installed, 21)!.Path);   // exact, though 25 came first
+        Assert.Equal("a", JavaService.PickClosest(installed, 22)!.Path);   // nothing between
+        Assert.Equal("c", JavaService.PickClosest(installed, 17)!.Path);
+        Assert.Equal("d", JavaService.PickClosest(installed, 8)!.Path);    // 8 is only ever exact
+        Assert.Null(JavaService.PickClosest(installed, 26));
+    }
+
+    [Fact]
+    public void ABareJavaIsFoundOnThePath()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "mcl-path-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var name = OperatingSystem.IsWindows() ? "java.exe" : "java";
+            File.WriteAllText(Path.Combine(dir, name), "");
+            var path = "/nowhere" + Path.PathSeparator + dir;
+
+            Assert.Equal(Path.Combine(dir, name), JavaService.OnPath("java", path));
+            Assert.Null(JavaService.OnPath("javac", path));
+            Assert.Null(JavaService.OnPath("java", null));
+            Assert.Null(JavaService.OnPath(Path.Combine(dir, name), path));   // a path is not looked up
+        }
+        finally { Directory.Delete(dir, recursive: true); }
+    }
+
     [Theory]
     [InlineData(8, 8, true)]
     [InlineData(17, 8, false)]     // old servers want exactly 8
