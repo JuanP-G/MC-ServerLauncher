@@ -22,6 +22,8 @@ files, black console windows or editing config files by hand**.
   <a href="https://juanp-g.github.io/MC-ServerLauncher/docs/"><img src="docs/media/buttons/docs-en.svg" width="250" alt="Documentation: guide and API reference"></a>
 </p>
 
+<p align="center">Finding it useful? <b>A star on this repository</b> (top right) is free and helps other people discover it.</p>
+
 ## What you can do
 
 <table>
