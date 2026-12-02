@@ -15,7 +15,8 @@ public sealed record TunnelHost(
     Action<TunnelAddressState> SetState,
     Action<string?> SetAddress,
     Action<string> Say,
-    Action<Action> RunOnUi);
+    Action<Action> RunOnUi,
+    Action<PlayitApiService.PlayitTunnel?>? SetTunnel = null);
 
 /// <summary>
 /// Finds out, and keeps up to date, the public address a server's Playit tunnel has — and makes the
@@ -69,8 +70,10 @@ public sealed class TunnelAddressTracker
                 return;
             }
 
+            var tunnel = PlayitApiService.Match(tunnels!, port.Value, udp: false);
             _host.RunOnUi(() =>
             {
+                _host.SetTunnel?.Invoke(tunnel);
                 // A tunnel still waiting for its address keeps nothing stale either: it is new.
                 _host.SetAddress(found.Address);
                 _host.SetState(found.State);

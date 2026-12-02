@@ -170,7 +170,23 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         OnPropertyChanged(nameof(TunnelStateText));
 
     /// <summary>One line saying what is happening, so the box is never blank without a reason.</summary>
-    public string TunnelStateText => Localizer.Get(TunnelAddressStates.KeyFor(TunnelState));
+    public string TunnelStateText => Localizer.Get(
+        (TunnelState == TunnelAddressState.Ready
+            ? PlayitStatus.ProblemKey(_tunnelOwner, _tunnelDisabled, _agent.State, _playit.State)
+            : null)
+        ?? TunnelAddressStates.KeyFor(TunnelState));
+
+    // Whose the server's tunnel is and whether it is switched off, from the last lookup.
+    private PlayitApiService.TunnelOwner _tunnelOwner;
+    private bool _tunnelDisabled;
+
+    private void SetTunnel(PlayitApiService.PlayitTunnel? tunnel)
+    {
+        _tunnelOwner = tunnel?.Owner ?? PlayitApiService.TunnelOwner.Unknown;
+        _tunnelDisabled = tunnel?.Disabled ?? false;
+        if (_tunnelOwner == PlayitApiService.TunnelOwner.Installed) _playit.RefreshState();
+        RefreshPlayit();
+    }
 
     [ObservableProperty]
     private string _commandText = string.Empty;
@@ -454,7 +470,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             SetState: state => TunnelState = state,
             SetAddress: address => TunnelAddress = address,
             Say: line => OnConsoleLine(line),
-            RunOnUi: RunOnUi));
+            RunOnUi: RunOnUi,
+            SetTunnel: SetTunnel));
 
     private IdleShutdownController CreateIdleShutdown() =>
         new(new IdleHost(
@@ -659,7 +676,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         // The system's own Playit service only matters when the app's agent is not the one in use:
         // asking it otherwise meant a systemctl every three seconds, per server, for an answer the
         // panel then ignored.
-        if (!_agent.HasSecret) _playit.RefreshState();
+        if (!_agent.HasSecret || _tunnelOwner == PlayitApiService.TunnelOwner.Installed)
+            _playit.RefreshState();
         // Every ~30 s (10 ticks of 3 s; ~5 min while in the tray) refresh the tunnel address.
         if (++_playitTickCounter % 10 == 0)
         {
@@ -671,8 +689,19 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     /// <summary>Recomputes the tunnel status/signal from whichever data-plane is in play.</summary>
     private void RefreshPlayit()
     {
-        PlayitState = PlayitStatus.Effective(_agent.HasSecret, _agent.State, _playit.State);
-        PlayitStatusText = PlayitStatus.Text(_agent.HasSecret, _agent.State, PlayitState, _playit.IsInstalled);
+        PlayitState = PlayitStatus.Effective(_tunnelOwner, _tunnelDisabled,
+            _agent.HasSecret, _agent.State, _playit.State);
+        // The wording follows the same agent the state does.
+        var appAgent = _tunnelOwner switch
+        {
+            PlayitApiService.TunnelOwner.App => true,
+            PlayitApiService.TunnelOwner.Installed => false,
+            _ => _agent.HasSecret
+        };
+        PlayitStatusText = _tunnelDisabled
+            ? Localizer.Get("Playit_TunnelDisabled")
+            : PlayitStatus.Text(appAgent, _agent.State, PlayitState, _playit.IsInstalled);
+        OnPropertyChanged(nameof(TunnelStateText));
         UpdateSignal();
     }
 

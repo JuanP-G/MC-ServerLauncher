@@ -1551,4 +1551,8 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Title_FileUnreadable" xml:space="preserve"><value>Não foi possível ler um ficheiro</value></data>
   <data name="Msg_ListUnreadableFmt" xml:space="preserve"><value>Não foi possível ler {0}, por isso não foi alterado. Verifica que nenhum outro programa o tem aberto e que o seu conteúdo é válido.</value></data>
   <data name="Msg_BanListError" xml:space="preserve"><value>Erro na lista de banidos: {0}</value></data>
+  <data name="Playit_TunnelDisabled" xml:space="preserve"><value>Túnel desativado</value></data>
+  <data name="Tunnel_StateDisabled" xml:space="preserve"><value>Este túnel está desativado no Playit: ative-o no site do Playit.</value></data>
+  <data name="Tunnel_StateAppAgentOff" xml:space="preserve"><value>Este túnel pertence ao agente da aplicação, que está parado: ninguém consegue entrar até ele arrancar (ver Túneis).</value></data>
+  <data name="Tunnel_StateInstalledOff" xml:space="preserve"><value>Este túnel pertence ao Playit instalado neste computador, que está parado: inicie-o em Túneis.</value></data>
 </root>

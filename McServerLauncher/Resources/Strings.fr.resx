@@ -1551,4 +1551,8 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Title_FileUnreadable" xml:space="preserve"><value>Impossible de lire un fichier</value></data>
   <data name="Msg_ListUnreadableFmt" xml:space="preserve"><value>Impossible de lire {0} : il n'a donc pas été modifié. Vérifie qu'aucun autre programme ne le garde ouvert et que son contenu est valide.</value></data>
   <data name="Msg_BanListError" xml:space="preserve"><value>Erreur dans la liste des bannis : {0}</value></data>
+  <data name="Playit_TunnelDisabled" xml:space="preserve"><value>Tunnel désactivé</value></data>
+  <data name="Tunnel_StateDisabled" xml:space="preserve"><value>Ce tunnel est désactivé sur Playit : activez-le sur le site de Playit.</value></data>
+  <data name="Tunnel_StateAppAgentOff" xml:space="preserve"><value>Ce tunnel appartient à l'agent de l'application, qui est arrêté : personne ne pourra entrer tant qu'il n'a pas démarré (voir Tunnels).</value></data>
+  <data name="Tunnel_StateInstalledOff" xml:space="preserve"><value>Ce tunnel appartient au Playit installé sur cet ordinateur, qui est arrêté : démarrez-le depuis Tunnels.</value></data>
 </root>

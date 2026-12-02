@@ -322,6 +322,8 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
 - **Estado de cada túnel**: `PlayitApiService` guarda el agente que informó de él y si está apagado; los
   pendientes se leen aparte y no se crea un segundo túnel mientras haya uno pendiente con el mismo nombre y
   protocolo.
+- **De quién es el túnel**: el panel del servidor sigue al agente dueño de su túnel Java (el de la app o el
+  instalado) y avisa si ese está parado o el túnel desactivado (`PlayitStatus`).
 - **`PlayitApiService`** / **`PlayitPartnerService`** / **`PlayitManager`** — hablan con Playit.gg.
   `PlayitPartnerService` ejecuta el flujo de **código de configuración** de terceros (`create_agent`)
   para obtener una **clave secreta de agente autogestionado por usuario** a partir de un código que
