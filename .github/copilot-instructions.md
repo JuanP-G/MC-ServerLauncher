@@ -11,7 +11,7 @@ people. Concretely, before you run `gh pr create` (or write any PR text):
 - the **title** is `type(scope): what changes` in English, lower case, with an English scope
   (`feat(wake): a Bedrock player now wakes the server too`);
 - the **description** follows `.github/pull_request_template.md`, in English;
-- **commit messages stay in Spanish** (see below) — only the pull request is English;
+- **commit messages are in English too** (see below);
 - the same goes for replies to issues and comments on a pull request.
 If you are about to open a PR with Spanish text, translate it first.
 
@@ -108,26 +108,26 @@ repeating, plus the ones a tool can't check:
 - `.gitattributes` settles line endings; never hand-convert a file's line endings in a change.
 
 ## Commits, PRs and issues
-**Conventional Commits, written in Spanish.** `tipo(ámbito): asunto` — lower case, no full stop,
+**Conventional Commits, written in English.** `type(scope): subject` — lower case, no full stop,
 ~70 chars. The subject describes the **problem or the result, not the mechanism**: the diff already
 says which lines moved.
 
-- Good: `fix(bedrock): el puerto que no aparecía, y los túneles que se pisaban`
-- Bad: `fix(bedrock): cambiar PickBedrockPort para usar accountTunnels`
+- Good: `fix(bedrock): the port that did not show up, and the tunnels that overwrote each other`
+- Bad: `fix(bedrock): change PickBedrockPort to use accountTunnels`
 
 Types: `feat` · `fix` · `seg` (security — its own type, because "what changed about that since the
 last audit?" has to be answerable from `git log --grep '^seg'`) · `perf` · `refactor` · `docs` ·
 `test` · `ci` · `chore` · `release` (always `release: X.Y.Z`, no scope).
 
-Scopes are the Spanish feature area, one spelling per concept; the canonical list is in
+Scopes are the English feature area, one spelling per concept; the canonical list is in
 `docs/articles/contributing.md`. **Reuse one before inventing one.**
 
-Body: Spanish, 80 columns, on anything non-trivial — what happened before and why it was a real
+Body: English, 80 columns, on anything non-trivial — what happened before and why it was a real
 problem, what it does now, why this way and what was rejected. `.gitmessage` is the template
 (`git config commit.template .gitmessage`).
 
 A **PR title has the shape of a commit subject** (same types), and its description that of a commit
-body — but **in English**, with an English scope, unlike the commits themselves. **Issue titles are
+body — also **in English**. **Issue titles are
 free** when a person opens them (the forms in `.github/ISSUE_TEMPLATE/` ask for almost nothing: one
 required box, in Spanish or English); whoever triages one gives it the `type(scope):` shape. The app's
 "Report a bug" button opens the bug form with the version and the OS filled in (`AppLinks.NewBugReport`).

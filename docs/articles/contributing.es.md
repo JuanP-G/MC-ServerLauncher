@@ -307,13 +307,15 @@ Cada una está aquí porque saltársela publicó un fallo que ninguna prueba pil
 ## Commits, pull requests e issues
 
 Todo lo que se escribe sobre un cambio sigue una misma forma, para que `git log` se lea como un
-historial de decisiones y no como una lista de ediciones. Es **Conventional Commits, en español**:
+historial de decisiones y no como una lista de ediciones. Es **Conventional Commits, en inglés** (los commits
+anteriores a esta regla están en
+español y se quedan como están):
 
 ```
-tipo(ámbito): qué cambia, contado como se lo contarías a alguien
+type(scope): what changes, told the way you would tell someone
 
-Qué pasaba antes, y por qué era un problema de verdad. Qué hace ahora. Por qué
-así y no de la otra forma, con lo que se descartó.
+What happened before, and why it was a real problem. What it does now. Why this
+way and not the other, with what was rejected.
 
 Closes #12
 ```
@@ -326,15 +328,15 @@ git config commit.template .gitmessage
 
 ### El asunto
 
-En español, en minúscula, sin punto final, unos **70 caracteres** (90 como tope). Describe el
+En inglés, en minúscula, sin punto final, unos **70 caracteres** (90 como tope). Describe el
 **problema o el resultado, no el mecanismo** — qué líneas se han movido ya lo dice el diff:
 
 | | |
 |---|---|
-| **Bien** | `fix(bedrock): el puerto que no aparecía, y los túneles que se pisaban` |
-| **Mal** | `fix(bedrock): cambiar PickBedrockPort para usar accountTunnels` |
+| **Bien** | `fix(bedrock): the port that did not show up, and the tunnels that overwrote each other` |
+| **Mal** | `fix(bedrock): change PickBedrockPort to use accountTunnels` |
 
-Dos cosas relacionadas se unen con `, y`. Si no caben en una frase, son dos commits.
+Dos cosas relacionadas se unen con `, and`. Si no caben en una frase, son dos commits.
 
 ### Tipos
 
@@ -359,20 +361,20 @@ hace de la última y qué encontró cada una: [Auditorías del código](auditing
 
 ### Ámbitos
 
-El área funcional, en español, opcional. Usa uno que ya exista antes de inventar otro, y usa **una
+El área funcional, en inglés, opcional. Usa uno que ya exista antes de inventar otro, y usa **una
 sola forma por concepto** — en el historial hay `notif` y `notificaciones`, que es exactamente para
 lo que está esta lista:
 
-`consola` · `mods` · `tienda` · `jugadores` · `servidor` · `tipos` · `crossplay` · `bedrock` ·
-`playit` · `java` · `paper` · `forge` · `fabric` · `puertos` · `backups` · `avisos` · `colores` ·
-`actualizaciones` · `novedades` · `ajustes` · `nombres` · `seguridad` · `datos` · `ui` · `web` · `tests` ·
-`ci` · `release` · `red` · `memoria` · `despertar` · `rendimiento` · `discord`
+`console` · `mods` · `store` · `players` · `server` · `types` · `crossplay` · `bedrock` ·
+`playit` · `java` · `paper` · `forge` · `fabric` · `ports` · `backups` · `notifications` · `colours` ·
+`updates` · `news` · `settings` · `names` · `security` · `data` · `ui` · `web` · `tests` ·
+`ci` · `release` · `network` · `memory` · `wake` · `performance` · `discord`
 
 ¿Añades uno que se va a repetir? Añádelo a esta lista en el mismo commit.
 
 ### El cuerpo
 
-En español, a **80 columnas**, y se espera en todo lo que no sea trivial. Escribe lo que un
+En inglés, a **80 columnas**, y se espera en todo lo que no sea trivial. Escribe lo que un
 `git blame` dentro de dos años necesita y no puede sacar del diff: cuál era el comportamiento
 anterior, por qué era un problema de verdad, y qué descartaste por el camino. El historial que ya
 hay es la referencia — `git show bf6453a` es un buen ejemplo que leer antes de escribir el primero.
@@ -383,14 +385,10 @@ Los pies son `Closes #12`, `Refs #12`, o `BREAKING CHANGE:` con qué se rompe y 
 
 - **El título y la descripción se escriben en inglés. Siempre.** Da igual el idioma del issue, de los
   commits o de la conversación: un pull request tiene que poder leerlo cualquiera que siga el
-  proyecto, y eso incluye a los asistentes de IA, que deben cumplir la misma regla. (Los mensajes de
-  commit siguen en español; solo el pull request va en inglés.)
-- **El título tiene la forma del asunto de un commit** — mismos tipos, con el ámbito en inglés:
-  `feat(wake): a Bedrock player now wakes the server too`. El ámbito es el área de la funcionalidad
-  (`console`, `mods`, `store`, `players`, `server`, `types`, `crossplay`, `bedrock`, `playit`, `java`,
-  `paper`, `forge`, `fabric`, `ports`, `backups`, `notifications`, `colours`, `updates`, `news`,
-  `settings`, `names`, `security`, `data`, `ui`, `web`, `tests`, `ci`, `wake`, `memory`, `network`, `performance`, `discord`); usa uno que ya
-  exista.
+  proyecto, y eso incluye a los asistentes de IA, que deben cumplir la misma regla. Los mensajes de
+  commit siguen la misma regla.
+- **El título tiene la forma del asunto de un commit** — mismos tipos y ámbitos:
+  `feat(wake): a Bedrock player now wakes the server too`.
   `.github/pull_request_template.md` rellena el resto, la lista de comprobación incluida.
 - La descripción es el cuerpo del commit que habrías escrito para toda la rama.
 - Una idea por pull request. El commit de mezcla es `Merge pull request #N from ...`, con el título
@@ -402,7 +400,7 @@ Los pies son `Closes #12`, `Refs #12`, o `BREAKING CHANGE:` con qué se rompe y 
 
 Abrir uno pasa por un formulario (`.github/ISSUE_TEMPLATE/`), uno para un fallo y otro para una
 propuesta, cada uno en español y en inglés. **El título es libre**: quien abre el issue escribe uno
-corto y llano, sin el prefijo `tipo(ámbito):`. Quien lo tría le da la forma del repositorio
+corto y llano, sin el prefijo `type(scope):`. Quien lo tría le da la forma del repositorio
 (`fix(ámbito): ...`, `feat(ámbito): ...`) antes de ponerse con él, para que `git log` y las auditorías
 lo encuentren. Los formularios piden lo mínimo: un solo cuadro obligatorio y el resto opcional.
 

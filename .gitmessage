@@ -1,14 +1,14 @@
 
-# tipo(ámbito): qué cambia, contado como se lo contarías a alguien
+# type(scope): what changes, told the way you would tell someone (en inglés)
 #
 # ---------------------------------------------------------------------------
 # ASUNTO (la línea de arriba)
-#   tipo(ámbito): asunto          — el ámbito es opcional; los dos puntos no
-#   En español, en minúscula, sin punto final, unos 70 caracteres (90 como tope).
+#   type(scope): subject          — el ámbito es opcional; los dos puntos no
+#   En inglés, en minúscula, sin punto final, unos 70 caracteres (90 como tope).
 #   Describe el PROBLEMA o el resultado, no el mecanismo:
-#     sí   fix(bedrock): el puerto que no aparecía, y los túneles que se pisaban
-#     no   fix(bedrock): cambiar PickBedrockPort para usar accountTunnels
-#   Dos cosas en un commit se unen con ", y" — pero si no encajan en una frase,
+#     sí   fix(bedrock): the port that did not show up
+#     no   fix(bedrock): change PickBedrockPort to use accountTunnels
+#   Dos cosas en un commit se unen con ", and" — pero si no encajan en una frase,
 #   son dos commits.
 #
 # TIPOS
@@ -24,15 +24,16 @@
 #   chore     lo que no entra arriba: dependencias, tooling, limpieza
 #   release   subir la versión y sacarla. Siempre "release: X.Y.Z", sin ámbito
 #
-# ÁMBITOS habituales (en español, singular o plural pero UNO por concepto)
-#   consola, mods, tienda, jugadores, servidor, tipos, crossplay, bedrock,
-#   playit, java, paper, forge, fabric, puertos, backups, avisos, colores,
-#   actualizaciones, ajustes, nombres, seguridad, datos, ui, web, tests, ci
+# ÁMBITOS habituales (en inglés, UNO por concepto)
+#   console, mods, store, players, server, types, crossplay, bedrock,
+#   playit, java, paper, forge, fabric, ports, backups, notifications, colours,
+#   updates, news, settings, names, security, data, ui, web, tests, ci,
+#   network, memory, wake, performance, discord
 #   Si tu ámbito no está y va a repetirse, añádelo a la lista de
 #   docs/articles/contributing.md en el mismo commit.
 #
 # CUERPO (separado por una línea en blanco)
-#   En español, a 80 columnas. Obligatorio salvo en cambios triviales.
+#   En inglés, a 80 columnas. Obligatorio salvo en cambios triviales.
 #   El orden que funciona aquí:
 #     1. Qué pasaba antes, y por qué era un problema de verdad.
 #     2. Qué hace ahora.
