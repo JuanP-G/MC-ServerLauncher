@@ -286,7 +286,9 @@ are no hard-coded machine paths.
   manager, the backup coordinator, the Mods and Performance-solutions pages, the connection test and the idle
   timer. `PlayitManager` and `PlayitAgentRunner` are shared by every server and live as long as the app, so
   no server disposes them. Failures the app survives on purpose (a corrupt cache entry, a port query that did
-  not run) go to the log through `Safe.Note(area, what, error)` instead of an empty `catch`.
+  not run) go to the log through `Safe.Note(area, what, error)` instead of an empty `catch`. The agent
+  runner checks after its download that the user has not disconnected meanwhile, and `CanManageTunnelsAsync`
+  remembers a yes only for Playit's "tunnel not found", not for any failure that is not an auth error.
 - **`JavaService`** — detects installed Java versions and, if none is compatible, downloads the
   right Temurin (Adoptium) JRE for the architecture. It picks the installed Java closest to what is
   required (the exact one, else the smallest newer), not the first found, and a bare `java` is looked
@@ -1725,7 +1727,11 @@ thrown away — so updating one mod out of five made the other four disappear un
 They are kept keyed by the jar's enabled path (so disabling a mod keeps its update) and stamped with
 the size and write time the check saw (so a jar replaced by hand is not offered an update found for
 the file it used to be), and dropped if the server's loader or Minecraft version changes, since every
-answer was for something else. **Update all** walks them one after another through the same code the
+answer was for something else. A check the store could not answer leaves them as they were (it used to
+clear them first, which left an **Update all** button with nothing behind it), and a jar that vanishes
+while the store is being asked is skipped instead of throwing. Windows refuses to rename a jar the
+running server has open, so toggling it says so rather than flipping the switch back with no reason.
+**Update all** walks them one after another through the same code the
 row's button uses, with the list disabled meanwhile; a jar in use stops the batch, because it means
 the server is running and every other one would fail the same way.
 

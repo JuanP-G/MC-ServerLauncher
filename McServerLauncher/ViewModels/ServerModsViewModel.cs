@@ -965,7 +965,12 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
             File.Move(mod.FilePath, newFile);
             RecordToggle(newFile, nowEnabled: !mod.IsEnabled);
         }
-        catch { /* ignore; the refresh below resyncs the toggle with the real file state */ }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Windows will not rename a jar the running server has open. Saying nothing made the
+            // switch look broken: it flipped back on the refresh below with no reason given.
+            Notify(Localizer.Format("Msg_ModToggleFailedFmt", mod.FileName), failed: true);
+        }
         RefreshInstalledMods();
     }
 
@@ -1350,6 +1355,9 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
                 return false;
 
             case ModInstaller.Outcome.Failed:
+                // The jar may already be in the folder (a dependency failed after it was written):
+                // the list has to show what is really there, not what it showed before the click.
+                RefreshInstalledMods();
                 Notify(Localizer.Format("Msg_InstallErrorFmt", result.Error), failed: true);
                 return false;
         }
