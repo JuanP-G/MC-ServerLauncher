@@ -598,7 +598,9 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
 - **`ConsoleLogService`** — copia cada línea de consola a `%APPDATA%\McServerLauncher\logs\` para que
   el historial sobreviva a los reinicios (retención de 14 días, comprobada cada vez que cambia el día y no
   solo al arrancar, porque la app puede vivir semanas en la bandeja; y un tope de 50 MB al día, pasado el
-  cual una línea lo dice y no se escribe nada más hasta el siguiente — `ConsoleLogLimitsTests`).
+  cual una línea lo dice y no se escribe nada más hasta el siguiente — `ConsoleLogLimitsTests`). Una carpeta
+  que no se puede abrir se reintenta una vez por minuto, no en cada línea, y una línea que llega tras
+  `Dispose` no reabre el archivo.
 - **`ProcessStatsService`** — muestrea CPU/RAM del proceso `java` en marcha para las estadísticas en
   vivo y las mini-gráficas `Sparkline`.
 - **`ToastService`** — muestra notificaciones emergentes propias — ventanas de Avalonia siempre
