@@ -325,7 +325,8 @@ are no hard-coded machine paths.
   service. `PlayitConnection` is the shared connect/disconnect flow used by the tunnel buttons and
   the Tunnels section.
 - **`PortService`** — checks which TCP ports are in use, finds a free one, and (via P/Invoke) finds
-  the PID listening on a port so a stuck server can be freed.
+  the PID listening on a port so a stuck server can be freed (on Windows in the IPv4 table and then the
+  IPv6 one, since a server on `[::]` is only in the second).
 - **`ServerPropertiesService`**, **`PlayersService`**, **`WhitelistService`** — read/write the
   server's files (`server.properties`, `ops.json`, `banned-players.json`, `whitelist.json`). A new server's
   `server.properties` is written with `white-list=false`: Minecraft 26.3 changed its own default to `true`,
