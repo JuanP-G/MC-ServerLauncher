@@ -308,8 +308,7 @@ Cada una está aquí porque saltársela publicó un fallo que ninguna prueba pil
 
 Todo lo que se escribe sobre un cambio sigue una misma forma, para que `git log` se lea como un
 historial de decisiones y no como una lista de ediciones. Es **Conventional Commits, en inglés** (los commits
-anteriores a esta regla están en
-español y se quedan como están):
+anteriores a esta regla están en español y se quedan como están):
 
 ```
 type(scope): what changes, told the way you would tell someone
