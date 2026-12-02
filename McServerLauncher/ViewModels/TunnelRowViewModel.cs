@@ -17,6 +17,8 @@ public partial class TunnelRowViewModel : ObservableObject
 {
     private static readonly IBrush Ok = new ImmutableSolidColorBrush(Color.Parse(NotificationPalette.DefaultSuccess));
     private static readonly IBrush Warn = new ImmutableSolidColorBrush(Color.Parse(NotificationPalette.DefaultWarning));
+    private static readonly IBrush Off = new ImmutableSolidColorBrush(Color.Parse(NotificationPalette.DefaultError));
+    private static readonly IBrush Idle = new ImmutableSolidColorBrush(Color.Parse("#8B949E"));
     private static readonly IBrush NoTint = Brushes.Transparent;
     private static readonly IBrush WarnTint = new ImmutableSolidColorBrush(Color.Parse("#22" + NotificationPalette.DefaultWarning[1..]));
 
@@ -59,10 +61,37 @@ public partial class TunnelRowViewModel : ObservableObject
         : string.Join(", ", _row.Owners.Select(o => o.Name));
 
     public bool IsProblem => _row.Health != TunnelHealth.Ok;
-    public IBrush DotBrush => IsProblem ? Warn : Ok;
-    public IBrush RowBackground => IsProblem ? WarnTint : NoTint;
 
-    public string? HintText => _row.Health switch
+    /// <summary>
+    /// What keeps this tunnel from carrying players: switched off in Playit, or its agent stopped.
+    /// </summary>
+    private string? DownKey => PlayitStatus.ProblemKey(_row.Tunnel.Owner, _row.Tunnel.Disabled,
+        PlayitAgentRunner.Shared.State, PlayitManager.Shared.State) switch
+    {
+        "Tunnel_StateDisabled" => "Tun_Hint_Disabled",
+        "Tunnel_StateAppAgentOff" => "Tun_Hint_AppAgentOff",
+        "Tunnel_StateInstalledOff" => "Tun_Hint_InstalledOff",
+        _ => null,
+    };
+
+    public bool IsDown => DownKey is not null;
+    public bool NeedsAttention => IsProblem || IsDown;
+
+    // The colours Playit's own site uses: red for switched off, grey for an agent that is not there.
+    public IBrush DotBrush => _row.Tunnel.Disabled ? Off : IsDown ? Idle : IsProblem ? Warn : Ok;
+    public IBrush RowBackground => NeedsAttention ? WarnTint : NoTint;
+
+    internal void RaiseState()
+    {
+        OnPropertyChanged(nameof(IsDown));
+        OnPropertyChanged(nameof(NeedsAttention));
+        OnPropertyChanged(nameof(DotBrush));
+        OnPropertyChanged(nameof(RowBackground));
+        OnPropertyChanged(nameof(HintText));
+        OnPropertyChanged(nameof(HasHint));
+    }
+
+    public string? HintText => DownKey is { } down ? Localizer.Get(down) : _row.Health switch
     {
         TunnelHealth.Orphan => Localizer.Get("Tun_Hint_Orphan"),
         TunnelHealth.Duplicate => Localizer.Get("Tun_Hint_Duplicate"),
@@ -104,12 +133,12 @@ public partial class TunnelRowViewModel : ObservableObject
         var name = EditName?.Trim();
         IsEditing = false;
         if (string.IsNullOrEmpty(name) || name == _row.Tunnel.Name) return;
-        await _owner.RenameAsync(Id, name);
+        await _owner.RenameAsync(Id, _row.Tunnel.Name, name);
     }
 
     [RelayCommand]
     private Task UseSuggested() =>
-        SuggestedName is { } name ? _owner.RenameAsync(Id, name) : Task.CompletedTask;
+        SuggestedName is { } name ? _owner.RenameAsync(Id, _row.Tunnel.Name, name) : Task.CompletedTask;
 
     [RelayCommand]
     private Task Copy() => _owner.CopyAsync(Address);

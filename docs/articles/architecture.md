@@ -310,7 +310,10 @@ are no hard-coded machine paths.
   download URL and the required Java version, and downloads files.
 - **State of each tunnel**: `PlayitApiService` keeps the agent that reported it and whether it is switched
   off; pending ones are read apart, and no second tunnel is created while one with the same name and
-  protocol is pending.
+  protocol is pending. The tunnels table tags each
+  tunnel with the agent whose key read it, and `RecentRenames` keeps an accepted name while replies lag.
+- **Whose tunnel it is**: the server's panel follows the agent that owns its Java tunnel (the app's or the
+  installed one) and says when that one is stopped or the tunnel is disabled (`PlayitStatus`).
 - **`PlayitApiService`** / **`PlayitPartnerService`** / **`PlayitManager`** — talk to Playit.gg.
   `PlayitPartnerService` runs the third-party **setup-code** flow (`create_agent`) to mint a
   **per-user self-managed agent secret key** from a code the user pastes. The partner **Api-Key is

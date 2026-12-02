@@ -56,4 +56,35 @@ public static class PlayitStatus
             _ => Localizer.Get(systemInstalled ? "Playit_Stopped" : "Playit_NotInstalled")
         };
     }
+
+    /// <summary>
+    /// Whether the data plane of one tunnel is up: the agent that owns it decides, not whichever one
+    /// the app happens to use. A tunnel that is switched off is down whatever its agent does.
+    /// </summary>
+    public static PlayitState Effective(PlayitApiService.TunnelOwner owner, bool disabled,
+        bool agentHasSecret, AgentRunState agent, PlayitState system)
+    {
+        if (disabled) return PlayitState.Stopped;
+        return owner switch
+        {
+            PlayitApiService.TunnelOwner.App => Effective(true, agent, system),
+            PlayitApiService.TunnelOwner.Installed => system,
+            _ => Effective(agentHasSecret, agent, system)
+        };
+    }
+
+    /// <summary>
+    /// The resource key of what stops this tunnel from carrying players, or null when nothing does
+    /// (or its agent is on its way up).
+    /// </summary>
+    public static string? ProblemKey(PlayitApiService.TunnelOwner owner, bool disabled,
+        AgentRunState agent, PlayitState system) =>
+        disabled ? "Tunnel_StateDisabled"
+        : owner == PlayitApiService.TunnelOwner.App
+            && agent is not (AgentRunState.Running or AgentRunState.Starting or AgentRunState.Downloading)
+            ? "Tunnel_StateAppAgentOff"
+        : owner == PlayitApiService.TunnelOwner.Installed
+            && system is not (PlayitState.Running or PlayitState.Starting)
+            ? "Tunnel_StateInstalledOff"
+        : null;
 }

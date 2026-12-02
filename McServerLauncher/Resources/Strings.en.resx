@@ -1551,6 +1551,14 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Title_FileUnreadable" xml:space="preserve"><value>A file could not be read</value></data>
   <data name="Msg_ListUnreadableFmt" xml:space="preserve"><value>{0} could not be read, so it has not been changed. Check that no other program has it open and that its content is valid.</value></data>
   <data name="Msg_BanListError" xml:space="preserve"><value>Ban list error: {0}</value></data>
+  <data name="Playit_TunnelDisabled" xml:space="preserve"><value>Tunnel disabled</value></data>
+  <data name="Tunnel_StateDisabled" xml:space="preserve"><value>This tunnel is disabled on Playit: enable it on the Playit website.</value></data>
+  <data name="Tunnel_StateAppAgentOff" xml:space="preserve"><value>This tunnel belongs to the app's agent, which is not running: nobody can join until it starts (see Tunnels).</value></data>
+  <data name="Tunnel_StateInstalledOff" xml:space="preserve"><value>This tunnel belongs to the Playit installed on this computer, which is not running: start it from Tunnels.</value></data>
   <data name="Discord_GetApp" xml:space="preserve"><value>Get the app</value></data>
   <data name="Discord_ViewGitHub" xml:space="preserve"><value>View on GitHub</value></data>
+  <data name="Tun_Hint_Disabled" xml:space="preserve"><value>Disabled in Playit: enable it on their website.</value></data>
+  <data name="Tun_Hint_AppAgentOff" xml:space="preserve"><value>Its agent (the app's) is stopped.</value></data>
+  <data name="Tun_Hint_InstalledOff" xml:space="preserve"><value>Its agent (the Playit installed on this computer) is stopped.</value></data>
+  <data name="Tun_Summary_DownFmt" xml:space="preserve"><value>Tunnels not working: {0}</value></data>
 </root>
