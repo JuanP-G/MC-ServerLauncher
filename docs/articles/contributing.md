@@ -286,13 +286,14 @@ Each of these is here because breaking it shipped a bug that no test caught at t
 ## Commits, pull requests and issues
 
 Everything written about a change follows one shape, so that `git log` reads as a history of
-decisions rather than a list of edits. It is **Conventional Commits, in Spanish**:
+decisions rather than a list of edits. It is **Conventional Commits, in English** (commits made
+before this rule are in Spanish and stay as they are):
 
 ```
-tipo(ámbito): qué cambia, contado como se lo contarías a alguien
+type(scope): what changes, told the way you would tell someone
 
-Qué pasaba antes, y por qué era un problema de verdad. Qué hace ahora. Por qué
-así y no de la otra forma, con lo que se descartó.
+What happened before, and why it was a real problem. What it does now. Why this
+way and not the other, with what was rejected.
 
 Closes #12
 ```
@@ -305,15 +306,15 @@ git config commit.template .gitmessage
 
 ### The subject line
 
-In Spanish, lower case, no full stop, about **70 characters** (90 is the ceiling). It describes the
+In English, lower case, no full stop, about **70 characters** (90 is the ceiling). It describes the
 **problem or the result, not the mechanism** — the diff already says which lines moved:
 
 | | |
 |---|---|
-| **Good** | `fix(bedrock): el puerto que no aparecía, y los túneles que se pisaban` |
-| **Bad** | `fix(bedrock): cambiar PickBedrockPort para usar accountTunnels` |
+| **Good** | `fix(bedrock): the port that did not show up, and the tunnels that overwrote each other` |
+| **Bad** | `fix(bedrock): change PickBedrockPort to use accountTunnels` |
 
-Two related things join with `, y`. If they will not fit in one sentence, they are two commits.
+Two related things join with `, and`. If they will not fit in one sentence, they are two commits.
 
 ### Types
 
@@ -338,20 +339,20 @@ what each one found: [Code audits](auditing.md).
 
 ### Scopes
 
-The feature area, in Spanish, optional. Use one that already exists before inventing one, and use
+The feature area, in English, optional. Use one that already exists before inventing one, and use
 **one spelling per concept** — the history has both `notif` and `notificaciones`, which is exactly
 what this list is for:
 
-`consola` · `mods` · `tienda` · `jugadores` · `servidor` · `tipos` · `crossplay` · `bedrock` ·
-`playit` · `java` · `paper` · `forge` · `fabric` · `puertos` · `backups` · `avisos` · `colores` ·
-`actualizaciones` · `novedades` · `ajustes` · `nombres` · `seguridad` · `datos` · `ui` · `web` · `tests` ·
-`ci` · `release` · `red` · `memoria` · `despertar` · `rendimiento` · `discord`
+`console` · `mods` · `store` · `players` · `server` · `types` · `crossplay` · `bedrock` ·
+`playit` · `java` · `paper` · `forge` · `fabric` · `ports` · `backups` · `notifications` · `colours` ·
+`updates` · `news` · `settings` · `names` · `security` · `data` · `ui` · `web` · `tests` ·
+`ci` · `release` · `network` · `memory` · `wake` · `performance` · `discord`
 
 Adding one that will recur? Add it to this list in the same commit.
 
 ### The body
 
-In Spanish, wrapped at **80 columns**, and expected on anything that is not trivial. Write what a
+In English, wrapped at **80 columns**, and expected on anything that is not trivial. Write what a
 `git blame` two years from now needs and cannot get from the diff: what the old behaviour was, why
 it was a real problem, and what you rejected on the way. The existing history is the reference —
 `git show bf6453a` is a good one to read before writing your first.
@@ -362,13 +363,10 @@ Footers are `Closes #12`, `Refs #12`, or `BREAKING CHANGE:` with what breaks and
 
 - **Title and description are written in English. Always.** Whatever language the issue, the commits
   or the conversation were in — a pull request has to be readable by anyone who follows the project,
-  and that includes AI assistants, who have to follow the same rule. (Commit messages stay in
-  Spanish; only the pull request is English.)
-- **The title has the shape of a commit subject** — same types, with the scope in English:
-  `feat(wake): a Bedrock player now wakes the server too`. The scope is the feature area (`console`,
-  `mods`, `store`, `players`, `server`, `types`, `crossplay`, `bedrock`, `playit`, `java`, `paper`,
-  `forge`, `fabric`, `ports`, `backups`, `notifications`, `colours`, `updates`, `news`, `settings`,
-  `names`, `security`, `data`, `ui`, `web`, `tests`, `ci`, `wake`, `memory`, `network`, `performance`, `discord`); use one that exists.
+  and that includes AI assistants, who have to follow the same rule. Commit messages follow the
+  same rule.
+- **The title has the shape of a commit subject** — same types and scopes:
+  `feat(wake): a Bedrock player now wakes the server too`.
   `.github/pull_request_template.md` fills in the rest, including the checklist.
 - The description is the body of the commit you would have written for the whole branch.
 - One idea per pull request. The merge commit is `Merge pull request #N from ...`, with the title as

@@ -49,7 +49,7 @@ Comments and identifiers are in English; only what the user reads is translated.
 
 ## Writing it down
 
-Commits are **Conventional Commits in Spanish** — `tipo(ámbito): asunto`, describing the problem
+Commits are **Conventional Commits in English** — `type(scope): subject`, describing the problem
 rather than the mechanism, with a body that says what happened before and why this way. Turn on the
 template once and it will guide you:
 
@@ -116,7 +116,7 @@ Los comentarios y los nombres del código van en inglés; solo se traduce lo que
 
 ## Cómo se escribe
 
-Los commits son **Conventional Commits en español** — `tipo(ámbito): asunto`, describiendo el
+Los commits son **Conventional Commits en inglés** — `type(scope): subject`, describiendo el
 problema y no el mecanismo, con un cuerpo que cuenta qué pasaba antes y por qué se ha hecho así.
 Activa la plantilla una vez y te va guiando:
 
