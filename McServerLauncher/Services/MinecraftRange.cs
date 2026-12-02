@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace McServerLauncher.Services;
@@ -161,7 +162,7 @@ public static class MinecraftRange
 
         var numbers = new int[4];
         for (var i = 0; i < parts.Length; i++)
-            if (!int.TryParse(parts[i], out numbers[i])) return null;
+            if (!int.TryParse(parts[i], NumberStyles.None, CultureInfo.InvariantCulture, out numbers[i])) return null;
 
         return new Version(numbers[0], numbers[1], numbers[2], numbers[3]);
     }

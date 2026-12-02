@@ -283,7 +283,8 @@ mundo. No hay rutas fijas del equipo en el código.
   limpia enviando `stop` (con kill de respaldo). El kill espera `ServerViewModel.StopTimeout` (60 s),
   el mismo valor para el botón Parar, Reiniciar y cerrar o actualizar la app; al cerrar se daban
   quince segundos, menos de lo que un modpack grande necesita para guardar. Lo que se escribe al servidor
-  pasa por `SendCommand`, que solo encola la línea: un único lector la escribe en la entrada del proceso, en
+  pasa por `SendCommand`, que convierte en espacio cualquier salto de línea del comando (el servidor lee su
+entrada línea a línea, así que un salto era un segundo comando) y solo encola la línea: un único lector la escribe en la entrada del proceso, en
   orden y con un flush por línea, y `StopAsync` encola su `stop` detrás y espera esa escritura. Una JVM
   congelada que no lee congelaba con ella la ventana, porque la escritura ocurría en el hilo de quien llamaba.
   El plazo de la parada cubre también esa escritura, así que un servidor que ya no lee se mata igualmente. Un
@@ -379,7 +380,7 @@ mundo. No hay rutas fijas del equipo en el código.
   la que lleva la IP, así que el historial no puede guardarla — `AnIpAddressNeverReachesTheDisk` lo comprueba
   en los bytes del disco. Un servidor guarda como mucho 2.000 jugadores (`PlayerHistoryStore.DefaultMaxPlayers`,
   se recorta al pasarse en una décima): se van primero los que no están dentro y menos han jugado, así que un
-  enjambre de bots no lo hace crecer sin fin ni echa a los habituales. El nombre de un jugador de Bedrock lleva el prefijo de Floodgate del servidor, que es
+  enjambre de bots no lo hace crecer sin fin ni echa a los habituales. El importador lee cada log línea a línea en vez de cargarlo entero, se salta un archivo cuyo nombre solo parece el de un log (antes paraba la importación y la daba por hecha) y corta un archivo dañado donde se rompe, conservando lo anterior. El nombre de un jugador de Bedrock lleva el prefijo de Floodgate del servidor, que es
   un punto salvo que el dueño cambie `username-prefix`: **`FloodgateConfig`** lo lee del config del propio
   Floodgate (`plugins/floodgate/` para el plugin, `config/floodgate/` para el mod) una vez por arranque, y el
   view model se lo pasa a cada detector, así que un servidor con `*` ve a `*Steve` entrar, hablar y morir como
@@ -1158,7 +1159,10 @@ veredicto:
 - **el internet de este equipo** — una ida y vuelta TCP a Cloudflare, y luego una bajada y una
   subida cronometradas contra `speed.cloudflare.com` (sin cuenta; lo que sube son bytes al azar);
 - **el túnel de Java** — SLP a la dirección pública, con el puerto del registro SRV
-  `_minecraft._tcp` preguntado al DNS sobre HTTPS de Cloudflare, porque .NET no resuelve SRV;
+  `_minecraft._tcp` preguntado al DNS sobre HTTPS de Cloudflare, porque .NET no resuelve SRV. La dirección
+  se parte como `host`, `host:puerto`, `[v6]:puerto` o una IPv6 sola, un puerto fuera de 1–65535 no es un
+  puerto, una dirección sin nombre se salta la consulta, y una cadena de la respuesta no puede ser más
+  larga que el paquete que la trae (`ConnectionProbe.ReadString`);
 - **el túnel de Bedrock** — un ping RakNet sin conexión, si hay crossplay. El nombre se resuelve una
   vez y en asíncrono (`ConnectionProbe.ResolveAsync`): `UdpClient.Connect` con un nombre lo busca de
   forma síncrona en el hilo de la interfaz, una vez por ping.
