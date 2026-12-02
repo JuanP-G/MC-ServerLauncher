@@ -325,7 +325,7 @@ public sealed class StartPreflight
             // Refuse rather than merge into something that already exists: a folder of that name
             // may be another server, and Directory.Move would fail halfway or bury it.
             if (Directory.Exists(suggestion) || File.Exists(suggestion))
-                throw new IOException(Localizer.Format(
+                throw new UserFacingException(Localizer.Format(
                     "Msg_BukkitPathRenameExists", Path.GetFileName(suggestion)));
 
             Directory.Move(Config.FolderPath, suggestion);
