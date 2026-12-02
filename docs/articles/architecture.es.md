@@ -299,7 +299,9 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   a propósito (una entrada de caché corrupta, una consulta de puertos que no se pudo hacer) van al registro con
   `Safe.Note(area, qué, error)` en vez de un `catch` vacío.
 - **`JavaService`** — detecta los Java instalados y, si ninguno es compatible, descarga el JRE
-  Temurin (Adoptium) adecuado para la arquitectura. Se usa al crear y al iniciar un servidor. Cada
+  Temurin (Adoptium) adecuado para la arquitectura. Elige el Java instalado más cercano al requerido (el
+  exacto, o el menor que sea más nuevo), no el primero que encuentra, y un `java` a secas se busca en el
+  PATH para recordar su versión como la de cualquier otro. Se usa al crear y al iniciar un servidor. Cada
   servidor pide su propio `JavaService`, así que la descarga de una Java (por versión mayor) pasa por una
   puerta común a todo el proceso: dos servidores que arrancaban a la vez compartían el archivo y la
   carpeta `.partial`, y cada uno borraba lo que escribía el otro. `java -version` y `which` se lanzan con
