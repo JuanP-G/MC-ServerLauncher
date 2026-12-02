@@ -173,12 +173,56 @@ public partial class JavaService
         return runtime;
     }
 
-    /// <summary>The file behind a Java path, to stamp what it answered with. Null for a bare "java".</summary>
+    /// <summary>The file behind a Java path, to stamp what it answered with. A bare "java" is looked up on the PATH.</summary>
     private static FileInfo? StampOf(string javaExe)
     {
-        try { return File.Exists(javaExe) ? new FileInfo(javaExe) : null; }
+        try
+        {
+            if (File.Exists(javaExe)) return new FileInfo(javaExe);
+            return OnPath(javaExe, Environment.GetEnvironmentVariable("PATH")) is { } found
+                ? new FileInfo(found)
+                : null;
+        }
         catch { return null; /* an unusable path: asked, not remembered */ }
     }
+
+    /// <summary>
+    /// The file a bare command name would run from <paramref name="pathVariable"/>, or null when
+    /// <paramref name="name"/> is a path already or nothing on the PATH has that name.
+    /// </summary>
+    /// <remarks>
+    /// Without this a server whose Java is just "java" asked for its version on every start, on the
+    /// UI thread and inside the process manager's lock; with it the background decision that runs
+    /// first leaves the answer remembered for the start.
+    /// </remarks>
+    internal static string? OnPath(string name, string? pathVariable)
+    {
+        if (string.IsNullOrWhiteSpace(name) || name.IndexOfAny(['/', '\\']) >= 0
+            || string.IsNullOrEmpty(pathVariable)) return null;
+
+        var file = OperatingSystem.IsWindows() && !name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+            ? name + ".exe"
+            : name;
+        foreach (var dir in pathVariable.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var candidate = Path.Combine(dir.Trim().Trim('"'), file);
+            if (File.Exists(candidate)) return candidate;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// The installed Java closest to what is required: the exact one, otherwise the smallest newer one.
+    /// </summary>
+    /// <remarks>
+    /// The first compatible one in the order the folders were found used to win, so a machine with
+    /// 25 listed before 21 ran a Java 21 server on 25 and kept the mods that break there.
+    /// </remarks>
+    internal static JavaInstall? PickClosest(IEnumerable<JavaInstall> installed, int required)
+        => installed.Where(i => IsCompatible(i.Major, required))
+            .OrderBy(i => Math.Abs(i.Major - required))
+            .ThenBy(i => i.Major)
+            .FirstOrDefault();
 
     /// <summary>Reads what <c>java -version</c> printed.</summary>
     /// <remarks>
@@ -344,7 +388,7 @@ public partial class JavaService
     {
         // Off the caller's thread: it starts a JVM per installation found, and the caller is the UI.
         var installed = await Task.Run(DetectInstalled, ct);
-        var match = installed.FirstOrDefault(i => IsCompatible(i.Major, requiredMajor));
+        var match = PickClosest(installed, requiredMajor);
         if (match is not null)
         {
             log?.Report(Localizer.Format("Msg_JavaCompatibleFound", match.Major));
