@@ -87,6 +87,38 @@ public class ConsoleLogLimitsTests : IDisposable
         Assert.DoesNotContain("after a restart", Read(_now));
     }
 
+    [Fact]
+    public void ALineAfterDisposeDoesNotReopenTheFile()
+    {
+        var log = Service();
+        log.Log("s", "before");
+        log.Dispose();
+
+        log.Log("s", "after dispose");
+
+        Assert.DoesNotContain("after dispose", Read(_now));
+    }
+
+    [Fact]
+    public void AFolderThatCannotBeOpenedIsNotRetriedOnEveryLine()
+    {
+        // A file where the logs folder should be: creating the folder always fails.
+        File.WriteAllText(_dir, "not a folder");
+        var calls = 0;
+        using var log = new ConsoleLogService(_dir, () => { calls++; return _now; }, 1024);
+
+        for (var i = 0; i < 20; i++) log.Log("s", "line " + i);
+        var whileWaiting = calls;
+
+        _now = _now.AddMinutes(2);
+        log.Log("s", "later");
+
+        // One clock reading per line, and none of the scanning in between; after the wait it tries again.
+        Assert.Equal(20, whileWaiting);
+        Assert.True(calls > whileWaiting);
+        File.Delete(_dir);
+    }
+
     public void Dispose()
     {
         try { Directory.Delete(_dir, recursive: true); } catch { /* best-effort */ }
