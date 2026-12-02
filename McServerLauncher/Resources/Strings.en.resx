@@ -935,6 +935,7 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Msg_HydraulicReady" xml:space="preserve"><value>Ready: Bedrock players will see the blocks and items the mods add.</value></data>
   <data name="Msg_HydraulicFabricApiPresent" xml:space="preserve"><value>Fabric API is already installed; leaving it as it is.</value></data>
   <data name="Msg_ContentInUseFmt" xml:space="preserve"><value>Could not replace {0}: the server is using it. Stop the server and try again.</value></data>
+  <data name="Msg_ModToggleFailedFmt" xml:space="preserve"><value>Could not enable or disable {0}: the server is using it. Stop the server and try again.</value></data>
   <data name="Hydraulic_Check" xml:space="preserve"><value>Let Bedrock players see the blocks and items that mods add</value></data>
   <data name="Hydraulic_Hint" xml:space="preserve"><value>Installs Hydraulic (from GeyserMC too) and Fabric API. Without it, people joining from Bedrock reach the server but cannot see anything the mods add. Its own authors call it very early development.</value></data>
   <data name="Hydraulic_Unsupported" xml:space="preserve"><value>Fabric only. Hydraulic stopped publishing NeoForge builds in February 2026 and its module is still out of the build; if you want mods and Bedrock together, Fabric is today the only loader with support.</value></data>
