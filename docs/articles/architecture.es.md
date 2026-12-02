@@ -338,7 +338,8 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   consulta/arranca/detiene el servicio de fondo (Windows/systemd). `PlayitConnection` es el flujo
   compartido de conectar/desconectar que usan los botones de túnel y la sección Túneles.
 - **`PortService`** — comprueba qué puertos TCP están en uso, encuentra uno libre y (vía P/Invoke)
-  localiza el PID que escucha en un puerto para liberar un servidor colgado.
+  localiza el PID que escucha en un puerto para liberar un servidor colgado (en Windows en la tabla IPv4 y
+  luego en la IPv6, porque un servidor en `[::]` solo está en la segunda).
 - **`ServerPropertiesService`**, **`PlayersService`**, **`WhitelistService`** — leen/escriben los
   archivos del servidor (`server.properties`, `ops.json`, `banned-players.json`, `whitelist.json`). El
   `server.properties` de un servidor nuevo se escribe con `white-list=false`: Minecraft 26.3 cambió su valor por
@@ -1185,6 +1186,11 @@ Una prueba de velocidad que no midió nada lo dice en vez de culpar al retraso. 
 cuando la página de red desaparece y cuando el servidor se apaga del todo, y cada paso vuelve a su
 nombre. El informe que copia va en el idioma de la app.
 
+La prueba solo se ejecuta cuando se pide, y la parte de velocidad mueve datos de verdad: hasta 25 MB de
+bajada y 10 MB de subida (cada sentido se corta además a los 6 segundos), sin comprobar si la conexión es de
+datos medidos. El registro SRV solo se consulta para la dirección del túnel del servidor, y se sigue como
+lo seguiría el propio juego.
+
 ### Actualización in-app + novedades
 Al arrancar, `MainViewModel.CheckForUpdatesAsync` pide a `UpdateService` la release más nueva y el
 asset de esta plataforma. El botón **Actualizar** (`UpdateNowCommand`) lo descarga, lo verifica
@@ -1472,6 +1478,12 @@ sustituir; la tarjeta avisa de que va a salir. La línea de comandos se construy
 un `int` comprobado entre 1 y 65535; `cmd` se arranca desde `System32` con esa carpeta como directorio
 de trabajo para que `netsh` no se encuentre en otro sitio, y el resultado se juzga volviendo a leer
 las reglas, no por el código de salida de una cadena de comandos.
+
+La amplitud de la regla es una decisión, no un descuido: todos los perfiles, porque Windows suele clasificar
+una VPN como Radmin o Hamachi como red pública y esos son los jugadores para los que existe el botón; sin
+programa, porque un servidor puede cambiar de Java; y sin filtro de direcciones, porque las de los
+jugadores no se saben de antemano. Solo se crea cuando el usuario pulsa el botón, para un puerto, y el
+mismo botón la quita.
 
 La tarjeta solo ofrece el botón; el launcher también avisa cuando importa. Una **franja** de una línea en
 la página del servidor (`ServerViewModel.Firewall.cs`) aparece solo cuando el firewall de verdad dejaría

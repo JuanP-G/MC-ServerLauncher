@@ -111,6 +111,24 @@ public class ProcessLifecycleTests : IDisposable
         Assert.True(deleted);
     }
 
+    [Theory]
+    [InlineData(false)]   // [::], which also takes IPv4 when dual-stack
+    [InlineData(true)]    // [::1] only
+    public void AnIPv6ListenerIsTracedToItsProcess(bool loopbackOnly)
+    {
+        if (!OperatingSystem.IsWindows() || !Socket.OSSupportsIPv6) return;   // the table that changed
+
+        var holder = new TcpListener(loopbackOnly ? IPAddress.IPv6Loopback : IPAddress.IPv6Any, 0);
+        holder.Start();
+        try
+        {
+            var port = ((IPEndPoint)holder.LocalEndpoint).Port;
+
+            Assert.Equal(Environment.ProcessId, new PortService().GetListeningPid(port));
+        }
+        finally { holder.Stop(); }
+    }
+
     [Fact]
     public async Task APortTheLauncherItselfHoldsIsNeverOfferedForClosing()
     {
