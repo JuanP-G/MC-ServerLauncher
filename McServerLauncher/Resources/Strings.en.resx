@@ -921,6 +921,7 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="MultiVersion_Hint" xml:space="preserve"><value>Installs ViaVersion and ViaBackwards. Both are needed: one lets in players on a version newer than the server, the other players on an older one.</value></data>
   <data name="MultiVersion_Unsupported" xml:space="preserve"><value>Plugin servers only (Paper or Purpur). On mod loaders the loader itself already requires the version to match.</value></data>
   <data name="Msg_ContentArchivedFmt" xml:space="preserve"><value>The content that was installed has been moved to the “{0}” folder: the new server type does not read it. If you convert back, it is still there.</value></data>
+  <data name="Msg_ContentRestoredFmt" xml:space="preserve"><value>The change failed: the mods have been put back in their folder (they were in “{0}”).</value></data>
   <data name="Msg_BukkitPathFmt" xml:space="preserve"><value>Paper and Purpur servers will not start when the folder path contains the character “{0}”. Rename the folder (and the server, if that is where the name comes from) without it. Mod-loader servers do not have this limitation.</value></data>
   <data name="Msg_BukkitPathUnknown" xml:space="preserve"><value>Paper and Purpur will not start when the folder path contains “+” or “!”. Rename the folder without that character.</value></data>
   <data name="Msg_BukkitPathRenameTitle" xml:space="preserve"><value>The folder has to be renamed</value></data>

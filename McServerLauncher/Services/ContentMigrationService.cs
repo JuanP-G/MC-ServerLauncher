@@ -65,4 +65,37 @@ public static class ContentMigrationService
         Directory.Move(source, target);
         return Path.GetFileName(target);
     }
+
+    /// <summary>
+    /// Puts back what <see cref="ArchiveIfFamilyChanged"/> moved aside, for an install that failed.
+    /// </summary>
+    /// <remarks>
+    /// Without it a failed loader change left the server with no mods at all: they sat in the
+    /// archive and the next start found an empty folder. Does nothing when the original folder has
+    /// jars again — something else put them there, and overwriting that is worse.
+    /// </remarks>
+    /// <returns>True when the folder is back where it was.</returns>
+    public static bool RestoreArchived(string folder, ServerType from, string archivedName)
+    {
+        try
+        {
+            var archive = Path.Combine(folder, archivedName);
+            if (!Directory.Exists(archive)) return false;
+
+            var original = Path.Combine(folder, ServerTypeCatalog.ContentFolder(from));
+            if (Directory.Exists(original))
+            {
+                // A loader leaves empty subfolders behind; only real content blocks the way back.
+                if (Directory.EnumerateFiles(original, "*", SearchOption.AllDirectories).Any()) return false;
+                Directory.Delete(original, recursive: true);
+            }
+
+            Directory.Move(archive, original);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
 }

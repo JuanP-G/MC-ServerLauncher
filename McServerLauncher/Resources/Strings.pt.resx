@@ -921,6 +921,7 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="MultiVersion_Hint" xml:space="preserve"><value>Instala o ViaVersion e o ViaBackwards. São precisos os dois: um deixa entrar quem tem uma versão mais recente que o servidor, o outro quem a tem mais antiga.</value></data>
   <data name="MultiVersion_Unsupported" xml:space="preserve"><value>Só em servidores de plugins (Paper ou Purpur). Nos de mods, o próprio carregador já exige que a versão coincida.</value></data>
   <data name="Msg_ContentArchivedFmt" xml:space="preserve"><value>O conteúdo que estava instalado foi movido para a pasta “{0}”: o novo tipo de servidor não o lê. Se voltares atrás, continua lá.</value></data>
+  <data name="Msg_ContentRestoredFmt" xml:space="preserve"><value>A mudança falhou: os mods foram devolvidos à pasta de antes (estavam em “{0}”).</value></data>
   <data name="Msg_BukkitPathFmt" xml:space="preserve"><value>Os servidores Paper e Purpur não arrancam se o caminho da pasta contiver o carácter “{0}”. Muda o nome da pasta (e o do servidor, se é de onde vem) sem esse carácter. Os servidores de mods não têm esta limitação.</value></data>
   <data name="Msg_BukkitPathUnknown" xml:space="preserve"><value>O Paper e o Purpur não arrancam se o caminho da pasta contiver “+” ou “!”. Muda o nome da pasta sem esse carácter.</value></data>
   <data name="Msg_BukkitPathRenameTitle" xml:space="preserve"><value>É preciso mudar o nome da pasta</value></data>
