@@ -73,13 +73,10 @@ internal sealed class ModUpdater
     /// </summary>
     public async Task<CheckResult> CheckAsync(IReadOnlyCollection<ModItem> mods, CancellationToken ct)
     {
-        _pending.Begin();
-
-        // Map each jar's SHA-1 to its ModItem (disabled ones included) and clear any prior flag.
+        // Map each jar's SHA-1 to its ModItem (disabled ones included).
         var byHash = new Dictionary<string, ModItem>(StringComparer.OrdinalIgnoreCase);
         foreach (var mod in mods)
         {
-            mod.Update = null;
             try
             {
                 byHash[await _index.Hashes.Sha1Async(mod.FilePath, ct)] = mod;
@@ -89,7 +86,13 @@ internal sealed class ModUpdater
 
         var latest = await _store.GetLatestVersionsByHashAsync(byHash.Keys, _config.Type,
             _config.GameVersion, ct);
+        // No answer: what the last check found stays as it was. Clearing it first left a button
+        // offering "Update all (N)" for updates the list no longer showed.
         if (latest is null) return new CheckResult(CouldAsk: false, 0, byHash.Keys);
+
+        // An answer: it replaces the previous check's flags.
+        _pending.Begin();
+        foreach (var mod in mods) mod.Update = null;
 
         var updates = 0;
         foreach (var (installedHash, version) in latest)
