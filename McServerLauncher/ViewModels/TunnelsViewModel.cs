@@ -58,8 +58,8 @@ public partial class TunnelsViewModel : ObservableObject
         _owner = owner;
         _configure = configure;
 
-        PlayitAgentRunner.Shared.StateChanged += _ => Dispatcher.UIThread.Post(RaiseAccount);
-        PlayitManager.Shared.StateChanged += _ => Dispatcher.UIThread.Post(RaiseAccount);
+        PlayitAgentRunner.Shared.StateChanged += _ => Dispatcher.UIThread.Post(OnAgentsChanged);
+        PlayitManager.Shared.StateChanged += _ => Dispatcher.UIThread.Post(OnAgentsChanged);
         Network = new PlayitNetworkViewModel(CopyAsync);
     }
 
@@ -181,6 +181,14 @@ public partial class TunnelsViewModel : ObservableObject
     public IReadOnlyList<TunnelLaneViewModel> Lanes =>
         Card().Lanes.Select(l => new TunnelLaneViewModel(l, BrushOf(l.Level), this)).ToList();
 
+    // A row says whether the agent that owns its tunnel is running, so it follows the agents too.
+    private void OnAgentsChanged()
+    {
+        RaiseAccount();
+        foreach (var row in Rows) row.RaiseState();
+        RaiseSummary();
+    }
+
     private void RaiseAccount()
     {
         OnPropertyChanged(nameof(IsConnected));
@@ -262,14 +270,16 @@ public partial class TunnelsViewModel : ObservableObject
         ? Localizer.Get("Tun_Loading")
         : LastRead is { } at ? Localizer.Format("Tun_LastReadFmt", at.ToString("t")) : "";
 
-    public bool AllGood => Rows.Count > 0 && Rows.All(r => !r.IsProblem)
+    public bool AllGood => Rows.Count > 0 && Rows.All(r => !r.NeedsAttention)
         && !Suggestions.Any(s => s.IsProblem);
 
     public string SummaryText => Rows.Count == 0
         ? ""
         : Suggestions.Count(s => s.IsProblem) is var n and > 0
             ? Localizer.Format("Tun_Summary_ProblemsFmt", n)
-            : Localizer.Get("Tun_Summary_Ok");
+            : Rows.Count(r => r.IsDown) is var down and > 0
+                ? Localizer.Format("Tun_Summary_DownFmt", down)
+                : Localizer.Get("Tun_Summary_Ok");
 
     public IBrush SummaryBrush => AllGood ? Green : Amber;
 
@@ -342,7 +352,7 @@ public partial class TunnelsViewModel : ObservableObject
             try
             {
                 return ((List<PlayitApiService.PlayitTunnel>?)(await _api.GetRunDataAsync(source.Key))
-                .Tunnels, (Exception?)null);
+                    .Tunnels, (Exception?)null);
             }
             catch (Exception ex) { return (null, ex); }
         }));
@@ -377,13 +387,26 @@ public partial class TunnelsViewModel : ObservableObject
             foreach (var tunnel in list)
             {
                 if (!string.IsNullOrEmpty(tunnel.Id) && keyFor.ContainsKey(tunnel.Id)) continue;
-                tunnels.Add(tunnel);
+                // Each key answers for one agent only, so the way in says whose tunnel this is.
+                tunnels.Add(tunnel with { Owner = OwnerOf(source.Kind) });
                 if (!string.IsNullOrEmpty(tunnel.Id)) keyFor[tunnel.Id] = source.Key;
             }
         }
 
         return new Reading(tunnels, keyFor, working, refused, working.Count == 0 ? last : null);
     }
+
+    private static PlayitApiService.TunnelOwner OwnerOf(PlayitConnection.SourceKind kind) => kind switch
+    {
+        PlayitConnection.SourceKind.AppAgent => PlayitApiService.TunnelOwner.App,
+        PlayitConnection.SourceKind.InstalledAgent => PlayitApiService.TunnelOwner.Installed,
+        _ => PlayitApiService.TunnelOwner.Unknown,
+    };
+
+    /// <summary>For tests: whose each merged tunnel is.</summary>
+    internal static List<PlayitApiService.TunnelOwner> OwnersForTest(
+        IReadOnlyList<(PlayitConnection.Source Source, List<PlayitApiService.PlayitTunnel>? Tunnels,
+            Exception? Error)> answers) => Merge(answers).Tunnels.Select(t => t.Owner).ToList();
 
     /// <summary>For tests: <see cref="Merge"/> reduced to what it decides.</summary>
     internal static (List<string> TunnelIds, Dictionary<string, string> KeyFor, List<string> Working,
@@ -469,7 +492,10 @@ public partial class TunnelsViewModel : ObservableObject
                 return;
             }
 
-            ShowReport(TunnelInventory.Build(reading.Tunnels, Snapshot()));
+            // Before the rows are drawn: until asked, the installed service counts as stopped.
+            await PlayitManager.Shared.RefreshStateAsync(force: true);
+
+            ShowReport(TunnelInventory.Build(_renames.Apply(reading.Tunnels, DateTime.UtcNow), Snapshot()));
 
             // The one thing synced without asking: each server's remembered address follows what the
             // account says. The servers already do this every 30 s; doing it now means a change made
@@ -527,10 +553,17 @@ public partial class TunnelsViewModel : ObservableObject
         await RefreshAsync();
     }
 
-    internal Task RenameAsync(string tunnelId, string name) =>
+    // Renames Playit has accepted and its next replies may not show yet.
+    private readonly RecentRenames _renames = new();
+
+    internal Task RenameAsync(string tunnelId, string oldName, string name) =>
         ChangeAsync(async key =>
         {
-            try { await _api.RenameTunnelAsync(key, tunnelId, name); }
+            try
+            {
+                await _api.RenameTunnelAsync(key, tunnelId, name);
+                _renames.Add(tunnelId, oldName, name.Trim(), DateTime.UtcNow);
+            }
             catch (PlayitApiException ex)
             {
                 // Said as what to do next, not as what the API said: renaming is the one change here

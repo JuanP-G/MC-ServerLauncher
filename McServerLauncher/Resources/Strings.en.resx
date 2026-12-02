@@ -1557,4 +1557,8 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Tunnel_StateInstalledOff" xml:space="preserve"><value>This tunnel belongs to the Playit installed on this computer, which is not running: start it from Tunnels.</value></data>
   <data name="Discord_GetApp" xml:space="preserve"><value>Get the app</value></data>
   <data name="Discord_ViewGitHub" xml:space="preserve"><value>View on GitHub</value></data>
+  <data name="Tun_Hint_Disabled" xml:space="preserve"><value>Disabled in Playit: enable it on their website.</value></data>
+  <data name="Tun_Hint_AppAgentOff" xml:space="preserve"><value>Its agent (the app's) is stopped.</value></data>
+  <data name="Tun_Hint_InstalledOff" xml:space="preserve"><value>Its agent (the Playit installed on this computer) is stopped.</value></data>
+  <data name="Tun_Summary_DownFmt" xml:space="preserve"><value>Tunnels not working: {0}</value></data>
 </root>
