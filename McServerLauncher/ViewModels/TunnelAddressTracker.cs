@@ -10,6 +10,7 @@ namespace McServerLauncher.ViewModels;
 /// <param name="SetAddress">Shows the public address.</param>
 /// <param name="Say">Writes a line in the server's console.</param>
 /// <param name="RunOnUi">Runs something on the UI thread; lookups finish on another.</param>
+/// <param name="SetTunnel">Hands over the tunnel found, which says whose it is and whether it is off.</param>
 public sealed record TunnelHost(
     Func<TunnelAddressState> State,
     Action<TunnelAddressState> SetState,
