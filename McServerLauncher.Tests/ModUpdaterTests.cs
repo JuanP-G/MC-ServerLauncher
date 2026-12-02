@@ -87,6 +87,34 @@ public class ModUpdaterTests : IDisposable
     }
 
     [Fact]
+    public async Task AnOfflineCheckKeepsWhatTheLastOneFound()
+    {
+        var mod = Jar("lithium-1.0.jar");
+        var sha = FakeModrinthStore.Sha1Of(mod.FilePath);
+        _store.LatestByHash = new() { [sha] = FakeModrinthStore.Version("lithium", "lithium-2.0.jar", "newsha") };
+        await _updater.CheckAsync([mod], CancellationToken.None);
+        Assert.NotNull(mod.Update);
+
+        _store.LatestByHash = null;
+        var result = await _updater.CheckAsync([mod], CancellationToken.None);
+
+        // Clearing the flags with no answer left an "Update all (N)" button with nothing behind it.
+        Assert.False(result.CouldAsk);
+        Assert.NotNull(mod.Update);
+        Assert.NotNull(_pending.For(mod.FilePath));
+    }
+
+    [Fact]
+    public void ARememberedUpdateForAJarThatIsGoneIsIgnored()
+    {
+        var path = Path.Combine(Mods, "gone.jar");
+
+        _pending.Remember(path, new ModUpdateInfo("2.0.0", "https://cdn.example/x.jar", "x.jar", null, null));
+
+        Assert.Null(_pending.For(path));
+    }
+
+    [Fact]
     public async Task UpdatingReplacesTheOldJarWithTheVerifiedNewOne()
     {
         var mod = Jar("lithium-1.0.jar");
