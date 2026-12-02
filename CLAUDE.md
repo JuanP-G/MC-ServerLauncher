@@ -49,6 +49,8 @@ out. When unsure, treat it as security and ask. Details: "Publishing" in `docs/a
 - `web/news.json` **expires** (60 days, written by `tools\signing\sign-news.ps1`): renew it, raising `seq`,
   at every release and before its date, even with nothing to announce, or every app shows "the list has
   expired". Only the maintainer can sign it; never edit the file without signing it again (a test checks).
+- A release is titled `MC Server Launcher X.Y.Z — Spanish / English`, and its German, French and Portuguese
+  titles go in `web/_i18n/releases.json` (then `build.py`), or those web pages list it in English.
 - A server type that is not Java (Pumpkin) is `Native` in `ServerTypeCatalog`: ask `IsNative` instead of
   assuming a JVM or a `server.properties`, and never let the idle shutdown trust a console format it
   does not recognise ("Adding a server type" in `.github/copilot-instructions.md`).

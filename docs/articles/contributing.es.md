@@ -507,6 +507,10 @@ la rejilla de funciones de `README.md`.
    (`dist/…Setup-X.Y.Z.exe.sig2` y `.sig`; pide la contraseña de la clave de firma). Sin la clave avisa y se
    salta la firma — ver [Actualizaciones firmadas](signing.es.md).
 4. Crea la release con **los cuatro** assets y notas **bilingües**:
+   - Titúlala `MC Server Launcher X.Y.Z — español / inglés`: el listado de versiones de la web enseña la
+     mitad de su idioma. Añade los títulos en alemán, francés y portugués de Brasil a
+     `web/_i18n/releases.json`, ejecuta `python web/_i18n/build.py` y haz commit; hasta entonces esas
+     páginas enseñan el inglés.
    ```powershell
    gh release create vX.Y.Z dist/MC-ServerLauncher-Setup-X.Y.Z.exe dist/SHA256SUMS.txt dist/MC-ServerLauncher-Setup-X.Y.Z.exe.sig2 dist/MC-ServerLauncher-Setup-X.Y.Z.exe.sig
    ```

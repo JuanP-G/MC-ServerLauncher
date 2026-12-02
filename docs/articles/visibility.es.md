@@ -63,6 +63,24 @@ haya fotos de esa antigüedad), visitas al repositorio y de dónde vienen. Los C
 - **Listados con tráfico propio**: Softpedia, MajorGeeks, SourceForge, Flathub (para el AppImage).
 - **Comunidades**: r/admincraft, r/Minecraft (con las normas de autopromoción de cada una), Modrinth.
 
+## El nombre de la marca en los buscadores
+
+Medido el 2026-12-02. Buscando «mc server launcher» la web sale entre las primeras (posición media 2,4 en
+Search Console a tres meses). Escrito junto, «mcserverlauncher», Google propone la grafía separada y, si se
+insiste en la junta, la web no sale en la primera página: ese nombre exacto es de otro proyecto
+([MCServerLauncher](https://github.com/MCSLTeam/MCServerLauncher-Future), de MCSLTeam). Bing sí la pone
+primera. Lo que se hizo en la web: `alternateName` con la grafía «MC Server Launcher» en los datos estructurados, la
+pregunta «¿Qué es MC Server Launcher?» (que aclara que no tiene relación con MCSL) y enlaces al canal de YouTube y a AlternativeTo (`sameAs`). Eso no
+garantiza ganar el nombre junto; lo que más pesa son los enlaces y menciones desde otros sitios, y un
+dominio propio con la marca.
+
+## Estrellas en GitHub
+
+Se piden con un enlace, sin más: bajo las descargas y al final de la portada (eventos
+`descargas-estrella` y `final-estrella` en GoatCounter) y en el README. No se dan estrellas
+automáticamente: haría falta permiso de escritura en la cuenta de cada persona, va contra las normas de
+GitHub sobre actividad no auténtica y rompe la confianza que se busca al no llevar telemetría.
+
 ## Guías para búsquedas concretas
 
 La landing compite por «servidor de Minecraft», una búsqueda muy disputada. Las guías apuntan a

@@ -1,0 +1,43 @@
+{
+  "_comment": "Títulos de las versiones para el listado de la portada en alemán, francés y portugués de Brasil. En GitHub cada release se titula «MC Server Launcher X — título en español / título en inglés»: la portada española enseña la primera mitad, la inglesa la segunda, y estas tres salen de aquí. Al publicar una versión se añade su entrada y se ejecuta build.py; mientras falte, esos idiomas enseñan el título inglés.",
+  "v1.23.2": {
+    "de": "Playit auf dem neuesten Stand und sein Netzwerk unter „Tunnel“",
+    "fr": "Playit à jour et son réseau dans Tunnels",
+    "pt": "Playit atualizado e a rede dele em Túneis"
+  },
+  "v1.23.1": {
+    "de": "Speicherplatz, Start bei der Anmeldung und Befehle, die sich vervollständigen",
+    "fr": "Espace disque, ouverture à la connexion et commandes qui se complètent",
+    "pt": "Espaço em disco, abrir ao iniciar sessão e comandos que se completam"
+  },
+  "v1.23.0": {
+    "de": "Neuigkeiten, Pumpkin und zuverlässigere Tunnel",
+    "fr": "Nouveautés, Pumpkin et des tunnels plus fiables",
+    "pt": "Novidades, Pumpkin e túneis mais confiáveis"
+  },
+  "v1.22.0": {
+    "de": "Klarere Tunnel und Avalonia 12",
+    "fr": "Des tunnels plus clairs et Avalonia 12",
+    "pt": "Túneis mais claros e Avalonia 12"
+  },
+  "v1.21.6": {
+    "de": "Auch Bedrock weckt den Server auf",
+    "fr": "Bedrock réveille aussi le serveur",
+    "pt": "O Bedrock também acorda o servidor"
+  },
+  "v1.21.5": {
+    "de": "Der „Nur Client“-Button passt jetzt ganz hinein",
+    "fr": "Le bouton « client uniquement » tient en entier",
+    "pt": "O botão «só cliente» cabe inteiro"
+  },
+  "v1.21.4": {
+    "de": "Die Suche weiß, was du schon hast",
+    "fr": "La recherche sait ce que tu as déjà",
+    "pt": "A busca sabe o que você já tem"
+  },
+  "v1.21.3": {
+    "de": "Dezentere Benachrichtigungen",
+    "fr": "Des notifications sobres",
+    "pt": "Avisos discretos"
+  }
+}
