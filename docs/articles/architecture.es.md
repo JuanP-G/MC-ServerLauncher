@@ -223,7 +223,7 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 > textos que enlaza la pantalla.
 > - **Servicios que usa más de una pantalla.** `ServerProvisioningService` (crear un servidor o
 >   adoptar una carpeta: el panel de nuevo servidor solo lee su formulario), `LoaderChangeService`
->   (convertir un servidor a otro cargador) y `AppUpdateCoordinator` (descargar, verificar y dejar
+>   (convertir un servidor a otro cargador; si la instalación falla, devuelve los mods que apartó) y `AppUpdateCoordinator` (descargar, verificar y dejar
 >   lista una actualización detrás de `IUpdateSource`, de modo que la ventana solo cuenta las
 >   fases). `PlayitStatus` y `ReachabilitySignal` son las respuestas puras a «cómo se ve el túnel» y
 >   «¿pueden entrar?».
@@ -1699,7 +1699,9 @@ significaría que la app nunca ejerce el mecanismo que lo sustituyó.
 `ServerModsViewModel.ExportModpack` es el selector de archivos y nada más; `ModpackExporter.BuildAsync`
 (al que reenvía `BuildModpackAsync`) recibe una ruta, así que la parte que merece pruebas corre sin ventana. `ModpackWriter` monta el zip entrada
 a entrada, leyendo cada jar de donde ya está —antes montaba una copia del paquete entero bajo
-`%TEMP%`— y escribiendo cada archivo de texto con sus propios finales de línea. El paquete lleva los
+`%TEMP%`— y escribiendo cada archivo de texto con sus propios finales de línea. Lo monta en `<destino>.part` y lo
+mueve sobre el archivo final solo cuando está entero, así que una exportación fallida deja intacto el
+paquete anterior. El paquete lleva los
 jars y un archivo de instrucciones traducido que nombra el servidor, su tipo y su versión de
 Minecraft, y los pasos para ese tipo. Es la respuesta a "¿qué les mando a mis amigos para que puedan
 entrar?", que si no significa explicar la instalación de un cargador por chat.
