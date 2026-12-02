@@ -338,12 +338,35 @@ public static class DesktopShortcutService
     {
         using var p = Process.Start(psi)
             ?? throw new UserFacingException(Localizer.Get("Msg_ShortcutFailed"));
-        var error = psi.RedirectStandardError ? p.StandardError.ReadToEnd() : string.Empty;
-        p.WaitForExit(15000);
 
-        if (!p.HasExited || p.ExitCode != 0)
-            throw new UserFacingException(
-                Localizer.Format("Msg_ShortcutFailedFmt", error.Trim()));
+        // Read the error on the side: ReadToEnd before the wait never returned for a hung PowerShell,
+        // so the 15 seconds below did not protect anything.
+        var errorTask = psi.RedirectStandardError ? p.StandardError.ReadToEndAsync() : null;
+        if (!p.WaitForExit(15000))
+        {
+            try { p.Kill(entireProcessTree: true); } catch { /* it ended meanwhile */ }
+            throw new UserFacingException(Localizer.Get("Msg_ShortcutFailed"));
+        }
+        if (p.ExitCode == 0) return;
+
+        var detail = Readable(errorTask);
+        throw new UserFacingException(detail.Length == 0
+            ? Localizer.Get("Msg_ShortcutFailed")
+            : Localizer.Format("Msg_ShortcutFailedFmt", detail));
+    }
+
+    /// <summary>
+    /// What PowerShell wrote to its error stream, or nothing when that is its serialized-XML form
+    /// (<c>#&lt; CLIXML</c>), which is not text anyone should be shown.
+    /// </summary>
+    internal static string Readable(Task<string>? errorTask)
+    {
+        var text = string.Empty;
+        try { if (errorTask is not null && errorTask.Wait(2000)) text = errorTask.Result.Trim(); }
+        catch { /* the stream closed under us */ }
+        return text.StartsWith("#< CLIXML", StringComparison.Ordinal) || text.StartsWith('<')
+            ? string.Empty
+            : text;
     }
 
     /// <summary>Quotes a path for a .desktop <c>Exec=</c> line, where spaces separate arguments.</summary>

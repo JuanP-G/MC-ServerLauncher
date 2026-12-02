@@ -46,6 +46,12 @@ public sealed class ConsoleLogService : IDisposable
     private DateOnly _writerDate;
     private long _writtenToday;
     private bool _full;
+    private bool _disposed;
+
+    // When the file cannot be opened (a read-only folder, a full disk) every line used to repeat the
+    // whole attempt: scan the folder, create it, open the file. Now one failure waits a minute.
+    private static readonly TimeSpan RetryAfterFailure = TimeSpan.FromMinutes(1);
+    private DateTime _retryAt = DateTime.MinValue;
 
     // Flushing to disk once per interval instead of per line (EFI-5): a verbose server used to
     // pay a synchronous disk flush for every console line. Losing at most the last couple of
@@ -74,8 +80,20 @@ public sealed class ConsoleLogService : IDisposable
         {
             lock (_lock)
             {
+                // A line that arrives after Dispose must not reopen the file: nothing would flush it.
+                if (_disposed) return;
+
                 var now = _now();
-                EnsureWriterForToday(now);
+                if (now < _retryAt) return;
+                try
+                {
+                    EnsureWriterForToday(now);
+                }
+                catch
+                {
+                    _retryAt = now + RetryAfterFailure;
+                    return;
+                }
                 if (_full) return;
 
                 var entry = $"[{now:HH:mm:ss}] [{serverName}] {line}";
@@ -158,6 +176,7 @@ public sealed class ConsoleLogService : IDisposable
         _flushTimer.Dispose();
         lock (_lock)
         {
+            _disposed = true;
             try { _writer?.Dispose(); } catch { /* going away */ }
             _writer = null;
         }
