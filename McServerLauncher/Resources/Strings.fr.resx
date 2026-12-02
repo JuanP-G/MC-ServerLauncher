@@ -1551,4 +1551,6 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Title_FileUnreadable" xml:space="preserve"><value>Impossible de lire un fichier</value></data>
   <data name="Msg_ListUnreadableFmt" xml:space="preserve"><value>Impossible de lire {0} : il n'a donc pas été modifié. Vérifie qu'aucun autre programme ne le garde ouvert et que son contenu est valide.</value></data>
   <data name="Msg_BanListError" xml:space="preserve"><value>Erreur dans la liste des bannis : {0}</value></data>
+  <data name="Discord_GetApp" xml:space="preserve"><value>Télécharger l'appli</value></data>
+  <data name="Discord_ViewGitHub" xml:space="preserve"><value>Voir sur GitHub</value></data>
 </root>
