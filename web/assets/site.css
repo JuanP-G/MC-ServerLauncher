@@ -294,6 +294,14 @@ a.card:hover h3{color:#1B1B1B}
 .all-releases{text-align:center; margin-top:20px; color:#CBD8E8; font-size:14px}
 .all-releases:hover{color:var(--mc-hover)}
 
+/* Petición de estrella: debajo de las descargas y, en una línea, bajo el botón del cierre. */
+.star-ask{display:grid; gap:14px; justify-items:center; text-align:center; margin-top:34px}
+.star-ask p{color:#E2ECF6; background:rgba(0,0,0,.6); padding:8px 16px}
+.star-link{margin-top:20px; font-size:14px}
+.star-link a{display:inline-flex; align-items:center; gap:8px; color:#E2ECF6; background:rgba(0,0,0,.6); padding:8px 14px; text-decoration:underline}
+.star-link a:hover{color:var(--mc-hover)}
+.star-link .i{width:16px; height:16px; fill:currentColor}
+
 /* ---------- FAQ ---------- */
 /* Paneles oscuros como el fondo del chat; las preguntas, largas, van en letra normal. */
 .faq{max-width:900px; margin:44px auto 0; display:grid; gap:10px; text-align:left}
