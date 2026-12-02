@@ -336,7 +336,8 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   consulta/arranca/detiene el servicio de fondo (Windows/systemd). `PlayitConnection` es el flujo
   compartido de conectar/desconectar que usan los botones de túnel y la sección Túneles.
 - **`PortService`** — comprueba qué puertos TCP están en uso, encuentra uno libre y (vía P/Invoke)
-  localiza el PID que escucha en un puerto para liberar un servidor colgado.
+  localiza el PID que escucha en un puerto para liberar un servidor colgado (en Windows en la tabla IPv4 y
+  luego en la IPv6, porque un servidor en `[::]` solo está en la segunda).
 - **`ServerPropertiesService`**, **`PlayersService`**, **`WhitelistService`** — leen/escriben los
   archivos del servidor (`server.properties`, `ops.json`, `banned-players.json`, `whitelist.json`). El
   `server.properties` de un servidor nuevo se escribe con `white-list=false`: Minecraft 26.3 cambió su valor por
