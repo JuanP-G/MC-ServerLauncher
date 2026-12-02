@@ -119,6 +119,15 @@ public class PlayitRepliesTests
         Assert.True(e.IsReadOnlyRefusal);
     }
 
+    [Theory]
+    [InlineData("TunnelNotFound", "TunnelNotFound", true)]
+    [InlineData("fail", "tunnel not found: TunnelNotFound", true)]
+    [InlineData("fail", "ServiceUnavailable", false)]
+    [InlineData("fail", "RateLimited", false)]
+    [InlineData("auth", "InvalidAgentKey", false)]
+    public void OnlyANotFoundAnswerToTheProbeCountsAsAllowed(string type, string message, bool expected) =>
+        Assert.Equal(expected, new PlayitApiException(type, message).IsTunnelNotFound);
+
     [Fact]
     public void ARejectedKeyIsNotReadOnly()
     {
