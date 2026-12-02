@@ -275,7 +275,8 @@ When there's a new version, a banner appears at the top: **Update** downloads it
 - **Share to the Internet with Playit.gg** — connect your account from **Tunnels** by pasting a one-time
   **setup code**. The app **creates the tunnel and runs the Playit agent for you** — **you install nothing** —
   and the address **appears on its own** within seconds. The app ships no secret of its own (the credential
-  lives in a small proxy).
+  lives in a small proxy). The server's panel follows the agent that owns its tunnel, and says when that one
+  is stopped or the tunnel is disabled. The tunnels table shows the same for each one.
 - **Tunnels** — every tunnel on your account in one table: it flags the ones that lead nowhere, the duplicates
   and the shared ports, with a button to fix each one, and lets you rename or delete them.
 - **Playit network** — a line in **Tunnels** says whether Playit's network is healthy and where you

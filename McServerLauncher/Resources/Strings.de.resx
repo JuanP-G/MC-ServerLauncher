@@ -1551,6 +1551,14 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Title_FileUnreadable" xml:space="preserve"><value>Eine Datei konnte nicht gelesen werden</value></data>
   <data name="Msg_ListUnreadableFmt" xml:space="preserve"><value>{0} konnte nicht gelesen werden und wurde deshalb nicht geändert. Prüfe, dass kein anderes Programm die Datei geöffnet hat und ihr Inhalt gültig ist.</value></data>
   <data name="Msg_BanListError" xml:space="preserve"><value>Fehler in der Sperrliste: {0}</value></data>
+  <data name="Playit_TunnelDisabled" xml:space="preserve"><value>Tunnel deaktiviert</value></data>
+  <data name="Tunnel_StateDisabled" xml:space="preserve"><value>Dieser Tunnel ist bei Playit deaktiviert: Aktiviere ihn auf der Playit-Website.</value></data>
+  <data name="Tunnel_StateAppAgentOff" xml:space="preserve"><value>Dieser Tunnel gehört zum Agenten der App, der nicht läuft: Bis er startet, kann niemand beitreten (siehe Tunnel).</value></data>
+  <data name="Tunnel_StateInstalledOff" xml:space="preserve"><value>Dieser Tunnel gehört zum auf diesem Computer installierten Playit, das nicht läuft: Starte es unter Tunnel.</value></data>
   <data name="Discord_GetApp" xml:space="preserve"><value>App herunterladen</value></data>
   <data name="Discord_ViewGitHub" xml:space="preserve"><value>Auf GitHub ansehen</value></data>
+  <data name="Tun_Hint_Disabled" xml:space="preserve"><value>In Playit deaktiviert: auf deren Website aktivieren.</value></data>
+  <data name="Tun_Hint_AppAgentOff" xml:space="preserve"><value>Sein Agent (der der App) ist gestoppt.</value></data>
+  <data name="Tun_Hint_InstalledOff" xml:space="preserve"><value>Sein Agent (das auf diesem Computer installierte Playit) ist gestoppt.</value></data>
+  <data name="Tun_Summary_DownFmt" xml:space="preserve"><value>Tunnel ohne Funktion: {0}</value></data>
 </root>

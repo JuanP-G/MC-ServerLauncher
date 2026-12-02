@@ -19,7 +19,7 @@ public class PlayitRunDataTests
             {"agent_id":"agent-1","tunnels":[
               {"id":"a","local_port":25565,"disabled":null},
               {"id":"b","local_port":25566},
-              {"id":"c","local_port":25567,"disabled":"by-user"}]}
+              {"id":"c","local_port":25567,"disabled":"ByUser"}]}
             """);
 
         Assert.All(data.Tunnels, t => Assert.Equal("agent-1", t.AgentId));
