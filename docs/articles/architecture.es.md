@@ -297,7 +297,9 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   prueba de conexión y el temporizador de inactividad. `PlayitManager` y `PlayitAgentRunner` son compartidos por
   todos los servidores y viven lo que la app, así que ningún servidor los libera. Los fallos que la app sobrevive
   a propósito (una entrada de caché corrupta, una consulta de puertos que no se pudo hacer) van al registro con
-  `Safe.Note(area, qué, error)` en vez de un `catch` vacío.
+  `Safe.Note(area, qué, error)` en vez de un `catch` vacío. El ejecutor del agente comprueba tras la
+  descarga que el usuario no se haya desconectado entretanto, y `CanManageTunnelsAsync` recuerda un sí solo
+  para el «tunnel not found» de Playit, no para cualquier fallo que no sea de autenticación.
 - **`JavaService`** — detecta los Java instalados y, si ninguno es compatible, descarga el JRE
   Temurin (Adoptium) adecuado para la arquitectura. Elige el Java instalado más cercano al requerido (el
   exacto, o el menor que sea más nuevo), no el primero que encuentra, y un `java` a secas se busca en el
@@ -1810,7 +1812,11 @@ otros cuatro hasta la siguiente comprobación. Se guardan por la ruta del jar ac
 un mod conserva su actualización) y con el tamaño y la fecha que vio la comprobación (así un jar
 cambiado a mano no recibe la actualización encontrada para el archivo que era), y se descartan si
 cambian el cargador o la versión de Minecraft del servidor, porque todas las respuestas eran para otra
-cosa. **Actualizar todas** las recorre una detrás de otra por el mismo código que el botón de cada
+cosa. Una comprobación que la tienda no pudo responder los deja como estaban (antes los borraba
+primero, y quedaba un botón de **Actualizar todas** sin nada detrás), y un jar que desaparece mientras
+se pregunta a la tienda se salta en vez de lanzar una excepción. Windows no deja renombrar un jar que el
+servidor en marcha tiene abierto, así que activarlo lo dice en vez de devolver el interruptor sin
+explicación. **Actualizar todas** las recorre una detrás de otra por el mismo código que el botón de cada
 fila, con la lista desactivada mientras tanto; un jar en uso para la tanda, porque significa que el
 servidor está en marcha y todos los demás fallarían igual.
 

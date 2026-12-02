@@ -47,6 +47,7 @@ public partial class TunnelsViewModel : ObservableObject
     private readonly PlayitApiService _api = new();
     private readonly ServerPropertiesService _props = new();
     private bool _busy;
+    private bool _refreshAgain;   // asked while one was running: one more follows
 
     public TunnelsViewModel(ObservableCollection<ServerViewModel> servers, AppSettings appSettings,
         AppSettingsService settingsService, Func<Window?> owner, Func<ServerViewModel, Task> configure)
@@ -439,7 +440,8 @@ public partial class TunnelsViewModel : ObservableObject
     {
         PlayitManager.Shared.RefreshState();   // whether the installed service is on, before the card says
         RaiseAccount();
-        if (!IsConnected || _busy) return;
+        if (!IsConnected) return;
+        if (_busy) { _refreshAgain = true; return; }
 
         _busy = true;
         IsLoading = true;
@@ -486,6 +488,13 @@ public partial class TunnelsViewModel : ObservableObject
             _hasReading = true;   // answered or failed, the checking is over
             RaiseAccount();
             RaiseSummary();
+
+            // The button pressed during an automatic reading used to do nothing visible.
+            if (_refreshAgain)
+            {
+                _refreshAgain = false;
+                _ = RefreshAsync();
+            }
         }
     }
 

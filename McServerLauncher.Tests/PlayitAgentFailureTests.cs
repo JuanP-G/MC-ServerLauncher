@@ -7,6 +7,24 @@ namespace McServerLauncher.Tests;
 public class PlayitAgentFailureTests
 {
     [Fact]
+    public async Task DisconnectingDuringTheDownloadLaunchesNothing()
+    {
+        using var runner = new PlayitAgentRunner();
+        if (!runner.PlatformSupported) return;
+        var download = new TaskCompletionSource<string>();
+        runner.BinaryProvider = () => download.Task;
+
+        var start = runner.StartAsync("secret");
+        runner.Stop();                                    // the user disconnects while it downloads
+        download.SetResult(Path.Combine(Path.GetTempPath(), "no-such-playitd.exe"));
+        await start.WaitAsync(TimeSpan.FromSeconds(30));
+
+        // Launching would have failed on the missing file and left the state at Failed.
+        Assert.Equal(AgentRunState.Stopped, runner.State);
+        Assert.False(runner.HasSecret);
+    }
+
+    [Fact]
     public void TheExitCodeIsToldInTheAppsLanguage()
     {
         Assert.Equal(Localizer.Format("Pk_Agent_ExitedFmt", 3), PlayitAgentRunner.FailureReason(3));
