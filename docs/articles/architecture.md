@@ -308,6 +308,9 @@ are no hard-coded machine paths.
   card, the band and the solutions*).
 - **`MinecraftVersionService`** — reads Mojang's version manifest, resolves the `server.jar`
   download URL and the required Java version, and downloads files.
+- **State of each tunnel**: `PlayitApiService` keeps the agent that reported it and whether it is switched
+  off; pending ones are read apart, and no second tunnel is created while one with the same name and
+  protocol is pending.
 - **`PlayitApiService`** / **`PlayitPartnerService`** / **`PlayitManager`** — talk to Playit.gg.
   `PlayitPartnerService` runs the third-party **setup-code** flow (`create_agent`) to mint a
   **per-user self-managed agent secret key** from a code the user pastes. The partner **Api-Key is
