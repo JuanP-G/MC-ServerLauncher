@@ -1551,4 +1551,6 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Title_FileUnreadable" xml:space="preserve"><value>Não foi possível ler um ficheiro</value></data>
   <data name="Msg_ListUnreadableFmt" xml:space="preserve"><value>Não foi possível ler {0}, por isso não foi alterado. Verifica que nenhum outro programa o tem aberto e que o seu conteúdo é válido.</value></data>
   <data name="Msg_BanListError" xml:space="preserve"><value>Erro na lista de banidos: {0}</value></data>
+  <data name="Discord_GetApp" xml:space="preserve"><value>Transferir a app</value></data>
+  <data name="Discord_ViewGitHub" xml:space="preserve"><value>Ver no GitHub</value></data>
 </root>

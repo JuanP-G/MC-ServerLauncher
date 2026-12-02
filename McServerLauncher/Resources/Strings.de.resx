@@ -1551,4 +1551,6 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Title_FileUnreadable" xml:space="preserve"><value>Eine Datei konnte nicht gelesen werden</value></data>
   <data name="Msg_ListUnreadableFmt" xml:space="preserve"><value>{0} konnte nicht gelesen werden und wurde deshalb nicht geändert. Prüfe, dass kein anderes Programm die Datei geöffnet hat und ihr Inhalt gültig ist.</value></data>
   <data name="Msg_BanListError" xml:space="preserve"><value>Fehler in der Sperrliste: {0}</value></data>
+  <data name="Discord_GetApp" xml:space="preserve"><value>App herunterladen</value></data>
+  <data name="Discord_ViewGitHub" xml:space="preserve"><value>Auf GitHub ansehen</value></data>
 </root>
