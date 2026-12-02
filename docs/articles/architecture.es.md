@@ -1811,7 +1811,11 @@ otros cuatro hasta la siguiente comprobación. Se guardan por la ruta del jar ac
 un mod conserva su actualización) y con el tamaño y la fecha que vio la comprobación (así un jar
 cambiado a mano no recibe la actualización encontrada para el archivo que era), y se descartan si
 cambian el cargador o la versión de Minecraft del servidor, porque todas las respuestas eran para otra
-cosa. **Actualizar todas** las recorre una detrás de otra por el mismo código que el botón de cada
+cosa. Una comprobación que la tienda no pudo responder los deja como estaban (antes los borraba
+primero, y quedaba un botón de **Actualizar todas** sin nada detrás), y un jar que desaparece mientras
+se pregunta a la tienda se salta en vez de lanzar una excepción. Windows no deja renombrar un jar que el
+servidor en marcha tiene abierto, así que activarlo lo dice en vez de devolver el interruptor sin
+explicación. **Actualizar todas** las recorre una detrás de otra por el mismo código que el botón de cada
 fila, con la lista desactivada mientras tanto; un jar en uso para la tanda, porque significa que el
 servidor está en marcha y todos los demás fallarían igual.
 
