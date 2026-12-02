@@ -381,7 +381,8 @@ Cuando hay una versión nueva sale un aviso arriba: **Actualizar** la descarga, 
   bandeja.
 - **Presencia en Discord** — si Discord está abierto, tu perfil muestra lo que alojas: un servidor con su
   nombre, tipo, versión y jugadores; varios, solo cuántos son. Nunca la dirección ni los nombres de los
-  jugadores, y nada mientras no haya ninguno encendido. Se activa sola, avisa la primera vez y se apaga en
+  jugadores, y nada mientras no haya ninguno encendido. Quien la vea tiene además dos botones, **Descargar la app**
+  y **Ver en GitHub**. Toda la tarjeta sale en el idioma de tu app (puede que Discord no te enseñe tus botones). Se activa sola, avisa la primera vez y se apaga en
   **Ajustes → General**.
 - **Se actualiza sola en las tres plataformas** — la descarga se **verifica contra su SHA-256 publicado** antes
   de instalarla, y después la sección **Novedades** cuenta qué ha cambiado.

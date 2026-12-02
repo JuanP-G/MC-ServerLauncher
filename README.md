@@ -377,7 +377,8 @@ When there's a new version, a banner appears at the top: **Update** downloads it
   straight into the tray.
 - **Discord presence** — if Discord is running, your profile shows what you are hosting: one server with its
   name, type, version and players; several with only how many there are. Never the address or the players'
-  names, and nothing while no server is up. It switches itself on, says so the first time, and can be turned
+  names, and nothing while no server is up. Others also get two buttons, **Get the app** and **View on GitHub**.
+  The whole card is in your app's language (Discord may not show you your own buttons). It switches itself on, says so the first time, and can be turned
   off in **Settings → General**.
 - **Updates itself on all three platforms** — the download is **checked against its published SHA-256** before
   it is installed, and the **What's new** section then tells you what changed.
