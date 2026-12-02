@@ -921,6 +921,7 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="MultiVersion_Hint" xml:space="preserve"><value>Installiert ViaVersion und ViaBackwards. Beide werden gebraucht: eines lässt Spieler mit einer neueren Version als der Server herein, das andere jene mit einer älteren.</value></data>
   <data name="MultiVersion_Unsupported" xml:space="preserve"><value>Nur auf Plugin-Servern (Paper oder Purpur). Bei Mod-Loadern verlangt der Loader ohnehin, dass die Version übereinstimmt.</value></data>
   <data name="Msg_ContentArchivedFmt" xml:space="preserve"><value>Die installierten Inhalte wurden in den Ordner „{0}“ verschoben: Die neue Serverart liest ihn nicht. Wenn du zurückwechselst, ist alles noch da.</value></data>
+  <data name="Msg_ContentRestoredFmt" xml:space="preserve"><value>Der Wechsel ist fehlgeschlagen: Die Mods wurden in ihren Ordner zurückgelegt (sie lagen in „{0}“).</value></data>
   <data name="Msg_BukkitPathFmt" xml:space="preserve"><value>Paper- und Purpur-Server starten nicht, wenn der Ordnerpfad das Zeichen „{0}“ enthält. Benenne den Ordner um (und den Server, falls der Name daher kommt) — ohne dieses Zeichen. Mod-Loader-Server haben diese Einschränkung nicht.</value></data>
   <data name="Msg_BukkitPathUnknown" xml:space="preserve"><value>Paper und Purpur starten nicht, wenn der Ordnerpfad „+“ oder „!“ enthält. Benenne den Ordner ohne dieses Zeichen um.</value></data>
   <data name="Msg_BukkitPathRenameTitle" xml:space="preserve"><value>Der Ordner muss umbenannt werden</value></data>

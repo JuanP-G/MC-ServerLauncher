@@ -400,6 +400,8 @@ public class CrossplayService
     /// Geyser's comment says a plugin Floodgate is picked up automatically. The mod version is not:
     /// it writes to <c>config/floodgate/key.pem</c> while Geyser looks beside its own config and
     /// finds nothing. The relative path is what Geyser resolves, so that is what gets written.
+    /// The plugin build keeps its key under <c>plugins/floodgate</c> instead, so a Paper or Purpur
+    /// server gets that path — the modded one would point Geyser at a folder that does not exist.
     /// </remarks>
     internal static string? FloodgateKeyPath(ServerConfig config)
     {
@@ -407,7 +409,9 @@ public class CrossplayService
         if (geyserConfig is null) return null;
 
         var geyserDir = Path.GetDirectoryName(geyserConfig)!;
-        var key = Path.Combine(config.FolderPath, "config", "floodgate", "key.pem");
+        var key = FloodgateComesFromModrinth(config.Type)
+            ? Path.Combine(config.FolderPath, "config", "floodgate", "key.pem")
+            : Path.Combine(config.FolderPath, "plugins", "floodgate", "key.pem");
 
         // Forward slashes: this goes into a YAML value that Geyser reads on every platform, and a
         // Windows backslash in there is an escape waiting to be misread.
