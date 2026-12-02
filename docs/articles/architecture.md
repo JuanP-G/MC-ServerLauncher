@@ -217,7 +217,7 @@ The project (`McServerLauncher/`) is organized by responsibility:
 > `ServerViewModel` keeps of them is the timer and the strings the screen binds to.
 > - **Services used by more than one screen.** `ServerProvisioningService` (create a server or adopt
 >   a folder: the new-server panel only reads its form), `LoaderChangeService` (convert a server to
->   another loader) and `AppUpdateCoordinator` (download, verify and stage an update behind
+>   another loader; if the install fails, the mods it set aside go back) and `AppUpdateCoordinator` (download, verify and stage an update behind
 >   `IUpdateSource`, so the window only reports phases). `PlayitStatus` and `ReachabilitySignal` are
 >   the pure answers to "what does the tunnel look like" and "can people reach this".
 > - **Small shared helpers.** `AppPaths` (the data folders), `AppHttp` (the one place an
@@ -1620,7 +1620,8 @@ mechanism that replaced it.
 `ServerModsViewModel.ExportModpack` is the file picker and nothing else; `ModpackExporter.BuildAsync`
 (which `BuildModpackAsync` forwards to) takes a path, so the part worth testing runs without a window. `ModpackWriter` builds the zip entry by entry,
 reading each jar where it already sits — it used to assemble a copy of the whole pack under `%TEMP%`
-first — and writing each text file with its own line endings. The pack carries the jars and a
+first — and writing each text file with its own line endings. It builds into `<dest>.part` and moves it over the
+final file only when whole, so a failed export leaves the previous pack untouched. The pack carries the jars and a
 localized instructions file naming the server, its type, its Minecraft version and the steps for that
 type. It is the answer to "what do I send my friends so they can join?", which otherwise means
 explaining a loader install over chat.
