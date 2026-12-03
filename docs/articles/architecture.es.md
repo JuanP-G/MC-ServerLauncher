@@ -60,6 +60,10 @@ El primer mapa partió del que [GitDiagram](https://gitdiagram.com/juanp-g/mc-se
 cuenta; se completaron las conexiones que dejó fuera y se comprobó cada flecha contra el código. Lo que
 pasa al arrancar un servidor tiene su propio mapa en [Arrancar un servidor](#arrancar-un-servidor).
 
+**El stack**: con qué está hecha cada capa y cómo se hablan. La [versión interactiva](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.es.html) deja tocar cada pieza para ver sus archivos y tests, y trae los diagramas de secuencia de las funciones principales.
+
+[![El stack](../diagrams/img/stack.es.svg)](../diagrams/img/stack.es.svg)
+
 ## Capas
 
 El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
@@ -855,6 +859,12 @@ ejecutarse, con un único `AddRange` (un modpack cargando imprime miles, y una t
 ventana fuera a tirones). Las líneas de la propia app se escriben en el hilo de la interfaz y aparecen al
 instante (`ConsoleBatchingTests`).
 
+El mapa de arriba muestra las decisiones; el diagrama de secuencia de abajo, qué envía cada capa a la siguiente.
+
+**Diagrama de secuencia: arrancar un servidor.** Qué envía y recibe cada capa, paso a paso. [Versión interactiva](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.es.html#flow-start-server), con la línea de código de cada paso.
+
+[![Arrancar un servidor](../diagrams/img/start-server.es.svg)](../diagrams/img/start-server.es.svg)
+
 ### Memoria: automática o manual
 Cada servidor tiene un `MemoryMode`. **Automática** (la de serie) deja que la app dimensione el heap;
 **Manual** pasa `-Xms{MinRamGb}G -Xmx{MaxRamGb}G` igual que siempre. La decisión es `MemoryProfile.Plan`,
@@ -1110,6 +1120,14 @@ arrancan una animación de estilo corta, y el halo de la marca que late en Noved
 > animación se queda en su primer fotograma sin avisar. Solo porcentajes enteros y sin `KeySpline`
 > (la curva se dibuja con más fotogramas); `MotionTests` lo comprueba.
 
+### Crear un servidor
+
+`ServerProvisioningService` resuelve la versión, consigue el Java, instala el servidor y escribe sus primeros archivos.
+
+**Diagrama de secuencia: crear un servidor.** Qué envía y recibe cada capa, paso a paso. [Versión interactiva](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.es.html#flow-create-server), con la línea de código de cada paso.
+
+[![Crear un servidor](../diagrams/img/create-server.es.svg)](../diagrams/img/create-server.es.svg)
+
 ### Java automático
 Al **crear**, `NewServerView` pide a `MinecraftVersionService` el Java necesario y llama a
 `JavaService.EnsureJavaAsync`. Al **iniciar**, `ServerViewModel` lee la versión de Java embebida en
@@ -1171,6 +1189,14 @@ los hashes de los assets que usa la app y los pasos para actualizar
 (`tools/playit-agent/check-release.sh`). Avisa cuando aparece un asset `playitd-` junto a uno que usa
 la app, que es como la 2.0 convirtió el asset de Windows en el CLI. La actualización sigue siendo a
 mano.
+
+**Diagrama de secuencia: conectar Playit.** Qué envía y recibe cada capa, paso a paso. [Versión interactiva](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.es.html#flow-connect-playit), con la línea de código de cada paso.
+
+[![Conectar Playit](../diagrams/img/connect-playit.es.svg)](../diagrams/img/connect-playit.es.svg)
+
+**Diagrama de secuencia: crear el túnel.** Qué envía y recibe cada capa, paso a paso. [Versión interactiva](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.es.html#flow-create-tunnel), con la línea de código de cada paso.
+
+[![Crear el túnel](../diagrams/img/create-tunnel.es.svg)](../diagrams/img/create-tunnel.es.svg)
 
 ### Prueba de conexión
 La página de red de la configuración (y **Probar conexión** en la tarjeta de Playit del detalle, que
@@ -1254,6 +1280,10 @@ en ejecución con `AppSettings.LastVersionSeen` y, si el usuario ha actualizado,
 versión anterior con la que comparar, ni con los anuncios apagados. Las notas eran antes una ventana
 (`WhatsNewDialog`); una tarjeta de la sección avisa a quien actualizó desde entonces de que se han
 movido y apunta a Ajustes (`AppSettings.NewsMoveNoticeSeen` recuerda la respuesta).
+
+**Diagrama de secuencia: actualizar la app.** Qué envía y recibe cada capa, paso a paso. [Versión interactiva](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.es.html#flow-update-app), con la línea de código de cada paso.
+
+[![Actualizar la app](../diagrams/img/update-app.es.svg)](../diagrams/img/update-app.es.svg)
 
 ### Anuncios: el archivo de avisos firmado
 El proyecto puede decirle a todas las apps instaladas que algo está pasando (una caída de Playit, un asunto
@@ -1417,6 +1447,10 @@ frente a su cupo, el espacio que ocupan y cuándo toca la próxima (`ServerViewM
 solo con el servidor en marcha, que es cuando empieza el reloj), las ordena por días en el idioma de la
 app con un filtro y marca la más antigua de un montón lleno como la que su próxima copia
 borrará. Los campos de retención y del reloj le llegan por `ConfigEffect.ReloadBackups`.
+
+**Diagrama de secuencia: copiar el mundo con el servidor encendido.** Qué envía y recibe cada capa, paso a paso. [Versión interactiva](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.es.html#flow-live-backup), con la línea de código de cada paso.
+
+[![Copiar el mundo con el servidor encendido](../diagrams/img/live-backup.es.svg)](../diagrams/img/live-backup.es.svg)
 
 ### Auto-reinicio tras un crash
 Cuando un servidor se cierra inesperadamente, `ServerProcessManager` emite su evento `UnexpectedExit`
@@ -1640,6 +1674,10 @@ entrar.
 Dormirse y despertarse sin que nadie entre **no deja copias**: la parada ve que nadie ha jugado y el
 arranque encuentra el mundo igual que en la última copia (ver *Copias del mundo*).
 
+**Diagrama de secuencia: despertar un servidor dormido.** Qué envía y recibe cada capa, paso a paso. [Versión interactiva](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.es.html#flow-wake-server), con la línea de código de cada paso.
+
+[![Despertar un servidor dormido](../diagrams/img/wake-server.es.svg)](../diagrams/img/wake-server.es.svg)
+
 ### La tienda: búsqueda, etiquetas y lenguaje llano
 `ServerModsViewModel` (con `StoreBrowser`, que arma la consulta y sabe cuál respuesta es la vigente) pide a `ModrinthService` resultados ya filtrados por el cargador y la versión
 del servidor — un resultado que el servidor no puede ejecutar es peor que ninguno, porque se instala
@@ -1705,6 +1743,10 @@ conexión. `ImageCache` decodifica cada imagen al tamaño al que se dibuja —ic
 su lado más largo como mucho, capturas a 1600— leyendo antes las dimensiones de la cabecera, así que una imagen que
 dice tener decenas de miles de píxeles de lado se rechaza en vez de decodificarse, y su caché en memoria
 tiene un presupuesto de 96 MB además del tope de entradas (`ImageCacheBudgetTests`).
+
+**Diagrama de secuencia: instalar un mod.** Qué envía y recibe cada capa, paso a paso. [Versión interactiva](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.es.html#flow-install-mod), con la línea de código de cada paso.
+
+[![Instalar un mod](../diagrams/img/install-mod.es.svg)](../diagrams/img/install-mod.es.svg)
 
 ### Cambiar el tipo de un servidor
 La página **Tipo y versión** de la configuración (`LoaderSection`) convierte el servidor en el sitio, **conservando el mundo**: de

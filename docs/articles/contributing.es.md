@@ -274,6 +274,13 @@ Cada una está aquí porque saltársela publicó un fallo que ninguna prueba pil
   línea `Created-By` con su propia versión, así que dos máquinas dan dos jars; el script escribe un zip
   determinista, y `agent.yml` más una prueba fallan si el jar del repositorio y su SHA-256 dejan de
   coincidir con lo que compila el código. Tras tocar `agent/src/`, ejecútalo y sube los dos archivos.
+- **Los diagramas de arquitectura se generan desde `docs/diagrams/diagrams.json`.** Tiene los dos idiomas
+  y, para cada paso, el archivo y el texto del código al que corresponde. Si un cambio mueve o renombra ese
+  código, o cambia lo que un recorrido envía o recibe, edita el archivo, ejecuta
+  `python docs/diagrams/build.py` y haz commit de `docs/diagrams/img/`. `DiagramReferenceTests` falla si una
+  referencia desaparece, y el trabajo `diagrams` de `tests.yml` si las imágenes difieren de una generación
+  limpia. La prueba no sabe si un recorrido ahora hace otra cosa: eso le toca a quien lo cambia. Las páginas
+  interactivas se generan al publicar.
 - **Las páginas traducidas de la web se generan y se suben: ejecuta `python web/_i18n/build.py` tras tocar
   `web/index.html`, `web/_i18n/strings.json`, `web/assets/site.js` o `site.css`.** El script escribe
   `web/en`, `de`, `fr`, `pt`, las guías y el `?v=` de cada archivo con huella; un trabajo `web-pages` de
