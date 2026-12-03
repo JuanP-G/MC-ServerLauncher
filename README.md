@@ -281,7 +281,8 @@ When there's a new version, a banner appears at the top: **Update** downloads it
 - **Tunnels** — every tunnel on your account in one table: it flags the ones that lead nowhere, the duplicates
   and the shared ports, with a button to fix each one, and lets you rename, delete, disable or enable them. Each row names the
   agent that carries it, says why it has no address and warns when Playit announces it will disable or remove it.
-  The account card says what Playit reports as wrong with the account or an agent (email not verified, agent disabled…). It shows how many ports your account is using, does not
+  The account card says what Playit reports as wrong with the account or an agent (email not verified, agent disabled…) and shows
+  Playit's own messages, with a button to settle them on playit.gg. It shows how many ports your account is using, does not
   create a tunnel that would not fit, links to Playit Premium (with the price Playit gives) when none are left,
   and refreshes itself while open.
 - **Playit network** — a line in **Tunnels** says whether Playit's network is healthy and where you

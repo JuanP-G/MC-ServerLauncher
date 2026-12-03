@@ -83,6 +83,19 @@
                                          Foreground="{StaticResource SemanticWarn}" FontSize="12"
                                          TextWrapping="Wrap" />
 
+                    <ItemsControl ItemsSource="{Binding Notices}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                                    <SelectableTextBlock Text="{Binding Message}" Foreground="{StaticResource SemanticWarn}"
+                                                         FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Content="{loc:Loc Tun_Notice_Open}" Command="{Binding OpenCommand}"
+                                            IsVisible="{Binding HasLink}" Margin="12,0,0,0" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
                     <TextBlock Text="{Binding PortsText}" IsVisible="{Binding HasPorts}" Foreground="{Binding PortsBrush}"
                                FontSize="12" Margin="0,0,0,8" TextWrapping="Wrap" />
                     <Button Content="{Binding PremiumText}" Command="{Binding OpenPremiumCommand}"
