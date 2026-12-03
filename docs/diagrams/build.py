@@ -25,7 +25,7 @@ LOGOS = json.loads((HERE / 'logos.json').read_text(encoding='utf-8'))
 
 UI = {
     'en': {
-        'title': 'MC Server Launcher: the stack and its flows', 'other': 'Español', 'part1': 'I. The stack',
+        'title': 'MC Server Launcher: the stack and its flows', 'back': 'Back to the documentation', 'other': 'Español', 'part1': 'I. The stack',
         'part2': 'II. Flow by flow', 'built': 'Built from commit', 'all': 'Everything', 'where': 'Where do I change it?',
         'stacklead': 'A native .NET 10 + Avalonia app (no Electron). Select a piece to see its connections, or pick a tour.',
         'howto': 'How to read it',
@@ -40,7 +40,7 @@ UI = {
         'scope': 'Calls, paths, fields and messages come from reading the code of that commit. Each figure is a summary and does not show every branch.',
     },
     'es': {
-        'title': 'MC Server Launcher: el stack y sus recorridos', 'other': 'English', 'part1': 'I. El stack',
+        'title': 'MC Server Launcher: el stack y sus recorridos', 'back': 'Volver a la documentación', 'other': 'English', 'part1': 'I. El stack',
         'part2': 'II. Función a función', 'built': 'Generado desde el commit', 'all': 'Todo', 'where': '¿Dónde toco?',
         'stacklead': 'App nativa .NET 10 + Avalonia (sin Electron). Selecciona una pieza para ver sus conexiones, o elige un recorrido.',
         'howto': 'Cómo se lee',
@@ -365,12 +365,14 @@ def page(lang, sha):
     payload = json.dumps(script_data, ensure_ascii=False).replace('</', '<\\/')
 
     other = 'index.es.html' if lang == 'en' else 'index.html'
+    back = '../articles/architecture.html' if lang == 'en' else '../articles/architecture.es.html'
     toc = ''.join(f'<li><a href="#flow-{f["id"]}">{esc(tr(f["title"], lang))}</a></li>' for f in DATA['flows'])
     legend = ''.join(f'<span><i class="{k}"></i>{ui[k]}</span>' for k in ('call', 'ret', 'net', 'ipc', 'io', 'alt'))
     sections = ''.join(flow_section(f, i, lang, blob) for i, f in enumerate(DATA['flows'], 1))
     return f'''<!DOCTYPE html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{ui['title']}</title><style>{PAGE_CSS}</style></head><body><main>
+<p><a href="{back}">&larr; {ui['back']}</a></p>
 <h1>{ui['title']}</h1>
 <p class="mut">{ui['built']} <a href="{REPO}/commit/{sha}"><code>{sha[:7]}</code></a> · <a href="{other}">{ui['other']}</a> · <a href="#part-1">{ui['part1']}</a> · <a href="#part-2">{ui['part2']}</a></p>
 <h2 id="part-1">{ui['part1']}</h2><p class="mut">{ui['stacklead']}</p>
