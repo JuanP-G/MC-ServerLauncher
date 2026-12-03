@@ -171,6 +171,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
     /// <summary>One line saying what is happening, so the box is never blank without a reason.</summary>
     public string TunnelStateText => Localizer.Get(
+        // A tunnel Playit is not serving has no address to wait for: say why instead.
+        PlayitStatus.BlockedKey(_tunnelBlocked) ??
         (TunnelState == TunnelAddressState.Ready
             ? PlayitStatus.ProblemKey(_tunnelOwner, _tunnelDisabled, _agent.State, _playit.State)
             : null)
@@ -179,11 +181,13 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     // Whose the server's tunnel is and whether it is switched off, from the last lookup.
     private PlayitApiService.TunnelOwner _tunnelOwner;
     private bool _tunnelDisabled;
+    private string? _tunnelBlocked;
 
     private void SetTunnel(PlayitApiService.PlayitTunnel? tunnel)
     {
         _tunnelOwner = tunnel?.Owner ?? PlayitApiService.TunnelOwner.Unknown;
-        _tunnelDisabled = tunnel?.Disabled ?? false;
+        _tunnelBlocked = tunnel?.Blocked;
+        _tunnelDisabled = (tunnel?.Disabled ?? false) || (tunnel?.IsRefused ?? false);
         if (_tunnelOwner == PlayitApiService.TunnelOwner.Installed) _playit.RefreshState();
         RefreshPlayit();
     }

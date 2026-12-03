@@ -73,6 +73,16 @@ public static class PlayitStatus
         };
     }
 
+    /// <summary>The resource key that says why Playit is not serving a tunnel; null when it is.</summary>
+    public static string? BlockedKey(string? reason) => reason switch
+    {
+        null => null,
+        "over-port-limit" => "Tun_Block_OverLimit",
+        "requires-premium" => "Tun_Block_Premium",
+        PlayitApiService.PendingReason => "Tun_Block_Pending",
+        _ => "Tun_Block_Other",
+    };
+
     /// <summary>
     /// The resource key of what stops this tunnel from carrying players, or null when nothing does
     /// (or its agent is on its way up).
