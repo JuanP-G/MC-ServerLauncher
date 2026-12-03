@@ -73,6 +73,23 @@ public static class PlayitStatus
         };
     }
 
+    /// <summary>What to say about a tunnel Playit has announced it will switch off or remove.</summary>
+    public static string ExpiryText(PlayitApiService.ExpireNotice notice, DateTimeOffset now)
+    {
+        static string Day(DateTimeOffset at) => at.ToLocalTime().ToString("g");
+
+        var text = now < notice.DisableAt
+            ? Localizer.Format("Tun_Expiry_DisableFmt", Day(notice.DisableAt), Day(notice.RemoveAt))
+            : Localizer.Format("Tun_Expiry_RemoveFmt", Day(notice.RemoveAt));
+        var why = notice.Reason switch
+        {
+            "requires-premium" => "Tun_Expiry_Premium",
+            "over-port-limit" => "Tun_Expiry_OverLimit",
+            _ => null,
+        };
+        return why is null ? text : text + " " + Localizer.Get(why);
+    }
+
     /// <summary>The resource key that says why Playit is not serving a tunnel; null when it is.</summary>
     public static string? BlockedKey(string? reason) => reason switch
     {
