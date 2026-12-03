@@ -192,7 +192,14 @@ public partial class ServerViewModel
 
             int? publicPort = null;
             if (Config.PlayitEnabled && !string.IsNullOrEmpty(playitKey))
-                publicPort = await EnsureBedrockTunnelAsync(playitKey!, portWasAlreadyOurs);
+            {
+                // A tunnel that cannot be made (no free port) must not leave Geyser half set up.
+                try { publicPort = await EnsureBedrockTunnelAsync(playitKey!, portWasAlreadyOurs); }
+                catch (UserFacingException ex)
+                {
+                    OnConsoleLine(Localizer.Format("Msg_TunnelCreateError", ErrorMessages.Describe(ex)));
+                }
+            }
             else
                 OnConsoleLine(Localizer.Get("Msg_CrossplayNoTunnel"));
 
