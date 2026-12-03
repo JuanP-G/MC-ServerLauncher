@@ -44,6 +44,28 @@ public class PlayitNoticeTests
     }
 
     [Fact]
+    public void TheList_SaysWhetherATunnelIsSwitchedOff()
+    {
+        var ports = PlayitApiService.ParsePorts(Json("""
+            {"tunnels":[
+              {"id":"off","active":false,"alloc":{"status":"allocated","data":{}},"origin":{"data":{"local_port":1,"agent_id":"a"}}},
+              {"id":"on","active":true,"alloc":{"status":"allocated","data":{}},"origin":{"data":{"local_port":2,"agent_id":"a"}}}
+            ]}
+            """));
+        // The run data still says the second one is off: the list is newer.
+        var running = new List<PlayitApiService.PlayitTunnel> { new("on", "", 2, null, null, Disabled: true) };
+
+        var tunnels = PlayitApiService.WithBlocked(running, ports, "a");
+
+        Assert.True(tunnels.Single(t => t.Id == "off").Disabled);
+        Assert.False(tunnels.Single(t => t.Id == "on").Disabled);
+    }
+
+    [Fact]
+    public void TheEnableRequest_NamesTheTunnelAndTheState() =>
+        Assert.Equal("""{"tunnel_id":"t1","enabled":false}""", PlayitApiService.EnableBody("t1", false));
+
+    [Fact]
     public void ExpiryText_SaysOnlyWhatIsStillToCome()
     {
         var notice = new PlayitApiService.ExpireNotice(

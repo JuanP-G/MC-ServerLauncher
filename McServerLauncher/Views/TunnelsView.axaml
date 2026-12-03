@@ -253,6 +253,14 @@
                                                     <ic:FluentIcon Icon="Edit" FontSize="15" />
                                                 </Button>
                                                 <Button Padding="6,4" Background="Transparent" BorderThickness="0"
+                                                        IsVisible="{Binding CanToggle}" Command="{Binding ToggleCommand}"
+                                                        ToolTip.Tip="{Binding ToggleTip}">
+                                                    <Panel>
+                                                        <ic:FluentIcon Icon="Pause" FontSize="15" IsVisible="{Binding IsSwitchedOn}" />
+                                                        <ic:FluentIcon Icon="Play" FontSize="15" IsVisible="{Binding IsSwitchedOff}" />
+                                                    </Panel>
+                                                </Button>
+                                                <Button Padding="6,4" Background="Transparent" BorderThickness="0"
                                                         Command="{Binding DeleteCommand}" ToolTip.Tip="{Binding DeleteTip}">
                                                     <ic:FluentIcon Icon="Delete" FontSize="15" />
                                                 </Button>
