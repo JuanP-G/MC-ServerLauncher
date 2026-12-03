@@ -1571,4 +1571,16 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Remove_Working" xml:space="preserve"><value>Removing… this can take a while.</value></data>
   <data name="Remove_Done" xml:space="preserve"><value>Removal finished.</value></data>
   <data name="Tun_ColAgent" xml:space="preserve"><value>Agent</value></data>
+  <data name="Pa_Account_Email" xml:space="preserve"><value>Verify the email address of your account on playit.gg.</value></data>
+  <data name="Pa_Account_Guest" xml:space="preserve"><value>Your Playit account is a guest account: complete it on playit.gg.</value></data>
+  <data name="Pa_Account_Banned" xml:space="preserve"><value>Playit has banned this account.</value></data>
+  <data name="Pa_Account_Delete" xml:space="preserve"><value>Your Playit account is scheduled for deletion.</value></data>
+  <data name="Pa_Account_Message" xml:space="preserve"><value>Playit has a message for you: see it on playit.gg.</value></data>
+  <data name="Pa_Account_AgentLimitFmt" xml:space="preserve"><value>{0}: the account has more agents than Playit allows.</value></data>
+  <data name="Pa_Account_AgentOffFmt" xml:space="preserve"><value>{0}: this agent is disabled on Playit.</value></data>
+  <data name="Tun_Expiry_DisableFmt" xml:space="preserve"><value>Playit will disable this tunnel on {0} and remove it on {1}.</value></data>
+  <data name="Tun_Expiry_RemoveFmt" xml:space="preserve"><value>Playit will remove this tunnel on {0}.</value></data>
+  <data name="Tun_Expiry_Premium" xml:space="preserve"><value>It needs Playit Premium.</value></data>
+  <data name="Tun_Expiry_OverLimit" xml:space="preserve"><value>The account is over its port limit.</value></data>
+  <data name="Tun_Summary_ExpiringFmt" xml:space="preserve"><value>Tunnels about to expire: {0}</value></data>
 </root>

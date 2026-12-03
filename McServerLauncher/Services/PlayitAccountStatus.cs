@@ -25,7 +25,11 @@ public sealed record AccountLane(string Name, string How, AccountLevel Level, bo
     IReadOnlyList<LaneAction> Actions, bool Accent = false);
 
 /// <summary>The card's headline and its ways in.</summary>
-public sealed record AccountCard(string Headline, AccountLevel Level, IReadOnlyList<AccountLane> Lanes);
+public sealed record AccountCard(string Headline, AccountLevel Level, IReadOnlyList<AccountLane> Lanes)
+{
+    /// <summary>What Playit says is wrong with the account or an agent, one line each; "" when nothing.</summary>
+    public string Notice { get; init; } = "";
+}
 
 /// <summary>
 /// What the Playit account card says, worked out from facts about this machine and the last reading.
@@ -66,7 +70,14 @@ public static class PlayitAccountStatus
         PlayitState ServiceState = PlayitState.Stopped, bool InstalledRefused = false,
         bool InstalledReadOnly = false,
         bool HasSavedKey = false, bool SavedRefused = false,
-        bool Checking = false);
+        bool Checking = false)
+    {
+        /// <summary>
+        /// The account status each way in was answered with; <c>NameKey</c> is the resource key of
+        /// that way's name.
+        /// </summary>
+        public IReadOnlyList<(string NameKey, string Status)> Statuses { get; init; } = [];
+    }
 
     public static AccountCard Build(Input i)
     {
@@ -75,8 +86,31 @@ public static class PlayitAccountStatus
         if (i.HasSavedKey) lanes.Add(SavedLane(i));
 
         var (headline, level) = Headline(i, anyWay);
-        return new AccountCard(headline, level, lanes);
+        // Amber only for what can stop players: an unverified email would otherwise keep it amber for good.
+        var notices = Notices(i);
+        if (level == AccountLevel.Ok && i.Statuses.Any(s => StopsTraffic(s.Status))) level = AccountLevel.Warn;
+        return new AccountCard(headline, level, lanes) { Notice = string.Join("\n", notices) };
     }
+
+    private static bool StopsTraffic(string status) =>
+        status is "banned" or "agent-disabled" or "agent-over-limit" or "account-delete-scheduled";
+
+    // A status this version does not know says nothing: better than showing the person Playit's word.
+    private static List<string> Notices(Input i) => i.Statuses
+        .Select(s => s.Status switch
+        {
+            "email-not-verified" => Localizer.Get("Pa_Account_Email"),
+            "guest" => Localizer.Get("Pa_Account_Guest"),
+            "banned" => Localizer.Get("Pa_Account_Banned"),
+            "account-delete-scheduled" => Localizer.Get("Pa_Account_Delete"),
+            "has-message" => Localizer.Get("Pa_Account_Message"),
+            "agent-over-limit" => Localizer.Format("Pa_Account_AgentLimitFmt", Localizer.Get(s.NameKey)),
+            "agent-disabled" => Localizer.Format("Pa_Account_AgentOffFmt", Localizer.Get(s.NameKey)),
+            _ => null,
+        })
+        .OfType<string>()
+        .Distinct()
+        .ToList();
 
     private static (string, AccountLevel) Headline(Input i, bool anyWay)
     {

@@ -1571,4 +1571,16 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Remove_Working" xml:space="preserve"><value>A remover… pode demorar um pouco.</value></data>
   <data name="Remove_Done" xml:space="preserve"><value>Remoção terminada.</value></data>
   <data name="Tun_ColAgent" xml:space="preserve"><value>Agente</value></data>
+  <data name="Pa_Account_Email" xml:space="preserve"><value>Confirma o email da tua conta em playit.gg.</value></data>
+  <data name="Pa_Account_Guest" xml:space="preserve"><value>A tua conta Playit é de convidado: completa-a em playit.gg.</value></data>
+  <data name="Pa_Account_Banned" xml:space="preserve"><value>A Playit bloqueou esta conta.</value></data>
+  <data name="Pa_Account_Delete" xml:space="preserve"><value>A tua conta Playit está marcada para ser eliminada.</value></data>
+  <data name="Pa_Account_Message" xml:space="preserve"><value>A Playit tem uma mensagem para ti: vê-a em playit.gg.</value></data>
+  <data name="Pa_Account_AgentLimitFmt" xml:space="preserve"><value>{0}: a conta tem mais agentes do que a Playit permite.</value></data>
+  <data name="Pa_Account_AgentOffFmt" xml:space="preserve"><value>{0}: este agente está desativado na Playit.</value></data>
+  <data name="Tun_Expiry_DisableFmt" xml:space="preserve"><value>A Playit vai desativar este túnel em {0} e removê-lo em {1}.</value></data>
+  <data name="Tun_Expiry_RemoveFmt" xml:space="preserve"><value>A Playit vai remover este túnel em {0}.</value></data>
+  <data name="Tun_Expiry_Premium" xml:space="preserve"><value>Precisa do Playit Premium.</value></data>
+  <data name="Tun_Expiry_OverLimit" xml:space="preserve"><value>A conta ultrapassa o limite de portas.</value></data>
+  <data name="Tun_Summary_ExpiringFmt" xml:space="preserve"><value>Túneis prestes a expirar: {0}</value></data>
 </root>
