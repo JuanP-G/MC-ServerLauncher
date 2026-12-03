@@ -1168,8 +1168,8 @@ verdict:
   address with no name skips the lookup, and a string inside the reply cannot be longer than the packet
   that carries it (`ConnectionProbe.ReadString`);
 - **Bedrock** — with crossplay on, a TCP connect to Geyser's NetherNet signalling on this machine. Not
-  through the tunnel: the one the app creates carries RakNet over UDP, which current clients no longer
-  speak, so with a tunnel the step warns instead of passing. With `signaling.mode: nxs` nothing listens
+  through the tunnel: with a tunnel but built-in signaling, Geyser is not set up for it, so the step warns
+  instead of passing. With `signaling.mode: nxs` nothing listens
   locally and the step is skipped; with `hybrid` the warning is left out.
 
 Only the ping's echo is timed, as the game does: the status JSON carries the favicon and through a
@@ -1424,8 +1424,9 @@ verified install path as any other mod or plugin) so it understands Bedrock clie
 Modrinth carries the Fabric and NeoForge builds, and only GeyserMC's own downloads site
 (`GeyserDownloadsApi`) carries the Spigot one Paper and Purpur need.
 
-Then the **second tunnel**: Java is TCP and Bedrock is UDP, and one cannot carry the other, so
-`MainViewModel` creates a UDP tunnel alongside the Java one. `CrossplayService.PickBedrockPort`
+Then, for a server that asked for it
+(`BedrockNetherNet`), the **second tunnel**: Java is TCP and Bedrock is UDP, and one cannot carry the other,
+so `MainViewModel` creates a `nethernet` tunnel alongside the Java one. `CrossplayService.PickBedrockPort`
 chooses the local port (19132 is only a starting point — it is taken as soon as there are two
 servers), avoiding both the ports other registered servers hold and the ones the user's Playit
 account already has. A crossplay server left on port 0 really uses 19132, and
@@ -1441,11 +1442,18 @@ the launcher is the only component that knows both numbers because it created th
 sets **`transport`** to `nethernet`: Bedrock 26.60 and later connects over nothing else. The launcher used
 to write `both` without a `webrtc-port`; RakNet and NetherNet each need their own UDP port, so Geyser
 logged "NetherNet will not start!" and ran RakNet alone. Such a `both` is replaced, as is a missing,
-commented-out or `raknet` value; `nethernet`, and `both` with a distinct `webrtc-port`, are kept. The
-Playit tunnel the app creates is still a RakNet one, so current clients cannot join through it. A NetherNet
-tunnel added by hand does take them: `signaling.mode: nxs`, `nxs.endpoint` and `nxs.token` from the tunnel's
-page and `stun-discovery: false`, none of which `RepairConfig` touches (tried with Geyser 2.12.1 from the
-hosting PC, not from another network). `RepairConfig`
+commented-out or `raknet` value; `nethernet`, and `both` with a distinct `webrtc-port`, are kept.
+
+Behind a **NetherNet tunnel** there is no `broadcast-port`. `GeyserConfigService.SetPlayitSignaling` writes
+`signaling.mode: nxs`, Playit's endpoint, the tunnel's token, `stun-discovery: false` and
+`advanced.nxs.assisted-joins: true` (without it nobody outside the network connects). The token is read from
+`/tunnels/list` and written only into Geyser's config: it is never on `PlayitTunnel`, in `servers.json` or in
+the console. Switching the option off restores `builtin`; `RepairConfig` never touches signaling. The old
+`minecraft-bedrock` tunnel can share local port and protocol with the new one, so `PlayitApiService.Match`
+ignores it, the Tunnels screen offers to delete it, and removing the server deletes both. Players type port
+19132 whatever the tunnel shows. Tried by hand only from the hosting PC.
+
+`RepairConfig`
 re-applies all this when a reinstall resets the file, and says in the console which of the two
 things it changed.
 
@@ -1497,8 +1505,8 @@ problem and only stays away for that one.
 Two kinds of network are left out so that the notice does not nag people with no problem. One whose adapters
 only have self-assigned addresses (169.254.x.x, a VPN that is not signed in) is never named. And when
 Geyser's config sends players through a Playit NetherNet tunnel (`signaling.mode` `nxs` or `hybrid` with a
-`playit.gg` or `ply.gg` endpoint), only public networks are reported, which is where a VPN usually lands. The RakNet
-tunnel the app creates does not count, because current clients cannot join through it. A server reached
+`playit.gg` or `ply.gg` endpoint), only public networks are reported, which is where a VPN usually lands. An old RakNet
+tunnel does not count, because current clients cannot join through it. A server reached
 only in some other way the launcher cannot see is what the dismissal is for.
 
 How well any of it works is a property of the server type, not a promise: `ServerTypeCatalog` carries
@@ -1570,7 +1578,8 @@ So the controller holds that TCP port as well (unless it is the Java port, which
 answers `GET /v1/join` with the server's status, and treats `POST /v1/join/{id}` — the client's
 offer — as the join. The offer itself cannot be answered for real, because that is a WebRTC handshake
 with a signed identity, so the POST is refused with a 503 and the player tries again a few seconds
-later, when Geyser is up. Two choices worth knowing: the GET alone does not wake anything, for the
+later, when Geyser is up. A player coming through a Playit NetherNet tunnel arrives by Playit's signaling instead of
+that TCP port, so they are not expected to wake it (not tried). Two choices worth knowing: the GET alone does not wake anything, for the
 same reason a Java ping does not; and `WakePolicy` is not asked, because the player's name is inside
 that signed identity and is not read here, so a Bedrock join wakes the server even when it only starts
 for its whitelist. The Bedrock scanners that exist send a RakNet ping, not this exchange.
