@@ -183,6 +183,10 @@ something visual use the line icons in `docs/media/icons/`, as the README featur
 - **The translated web pages are generated and committed**: after touching `web/index.html`,
   `web/_i18n/strings.json`, `web/assets/site.js` or `site.css`, run `python web/_i18n/build.py` and commit
   the result; the `web-pages` job in `tests.yml` fails if the committed pages differ from a fresh build.
+- **The architecture diagrams are generated from `docs/diagrams/diagrams.json`**, in both languages. When
+  a change moves or renames code a diagram cites, or changes what a flow sends or receives, edit that file,
+  run `python docs/diagrams/build.py` and commit `docs/diagrams/img/`. `DiagramReferenceTests` fails when a
+  cited file or line of code is gone, and the `diagrams` job in `tests.yml` when the images are stale.
 - **A fake shared between tests returns snapshots**, not the live list the code under test is writing.
 - **Read what the loader reads**: jars inside jars (`META-INF/jars/`, `META-INF/jarjar/`) and
   libraries the loader bundles (`mixinextras`) count as installed.

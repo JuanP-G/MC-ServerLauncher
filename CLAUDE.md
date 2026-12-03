@@ -46,6 +46,8 @@ out. When unsure, treat it as security and ask. Details: "Publishing" in `docs/a
   `architecture.md` + `architecture.es.md`, and so on). The checklist is in the pull request template.
 - The translated web pages are generated: after touching `web/index.html`, `web/_i18n/strings.json`,
   `web/assets/site.js` or `site.css`, run `python web/_i18n/build.py` and commit what it writes (CI checks).
+- The architecture diagrams are generated from `docs/diagrams/diagrams.json`: after changing code a flow
+  cites or what it sends, edit it, run `python docs/diagrams/build.py` and commit `docs/diagrams/img/`.
 - `web/news.json` **expires** (60 days, written by `tools\signing\sign-news.ps1`): renew it, raising `seq`,
   at every release and before its date, even with nothing to announce, or every app shows "the list has
   expired". Only the maintainer can sign it; never edit the file without signing it again (a test checks).

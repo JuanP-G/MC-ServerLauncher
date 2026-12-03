@@ -261,6 +261,12 @@ Each of these is here because breaking it shipped a bug that no test caught at t
   `web/en`, `de`, `fr`, `pt`, the guides and the `?v=` hash of every fingerprinted file; a `web-pages`
   job in `tests.yml` regenerates them on a clean checkout and fails on any difference, so a source
   edited without the generator cannot reach `main`.
+- **The architecture diagrams are generated from `docs/diagrams/diagrams.json`.** It holds both languages
+  and, for every step, the file and the text of the code it stands for. When a change moves or renames that
+  code, or changes what a flow sends or receives, edit the file, run `python docs/diagrams/build.py` and
+  commit `docs/diagrams/img/`. `DiagramReferenceTests` fails when a reference is gone, and the `diagrams`
+  job in `tests.yml` when the images differ from a fresh build. The test cannot tell that a flow now does
+  something else: that is on whoever changes it. The interactive pages are built on deploy.
 - **A fake that tests share must hand out copies.** `FakeBackupHost.Lines` was the live list, and a test
   that enumerated it while a copy was still reporting progress failed now and then with "Collection was
   modified". A property that a test reads while the code under test is still writing returns a snapshot.
