@@ -60,6 +60,9 @@ public static class ContentManifest
         /// </remarks>
         public string? Id { get; init; }
 
+        /// <summary>True when what is here was read from a <c>fabric.mod.json</c>.</summary>
+        public bool FromFabricJson { get; init; }
+
         /// <summary>The name the jar shows people, if it declares one.</summary>
         public string? Name { get; init; }
 
@@ -155,14 +158,28 @@ public static class ContentManifest
         "bukkit", "spigot", "paper", "purpur", "server"      // Bukkit and its descendants
     };
 
-    /// <summary>Reads a jar's manifest. Never throws: an unreadable jar declares nothing.</summary>
-    public static Manifest Read(string jarPath)
+    /// <summary>
+    /// Reads a jar's manifest with no server in mind: a jar with several formats reads as Fabric.
+    /// Anything about a particular server uses <see cref="Read(string, ServerType)"/>.
+    /// </summary>
+    public static Manifest Read(string jarPath) => Read(jarPath, ServerType.Fabric);
+
+    /// <summary>
+    /// Reads a jar's manifest as a server of this type would. Never throws: an unreadable jar
+    /// declares nothing.
+    /// </summary>
+    /// <remarks>
+    /// Some jars are universal: ViaVersion and ViaBackwards carry both <c>plugin.yml</c> and
+    /// <c>fabric.mod.json</c>, and only the second asks for <c>viafabric</c>. Read as Fabric on a
+    /// Paper server, they held up the start over a mod that server would never load.
+    /// </remarks>
+    public static Manifest Read(string jarPath, ServerType type)
     {
         var name = Path.GetFileName(jarPath);
         try
         {
             using var zip = ZipFile.OpenRead(jarPath);
-            return FromArchive(zip, name, depth: 0);
+            return FromArchive(zip, name, type, depth: 0);
         }
         catch
         {
@@ -197,20 +214,15 @@ public static class ContentManifest
     /// requirements in would invent missing dependencies, which is the very failure this fixes.
     /// </para>
     /// </remarks>
-    private static Manifest FromArchive(ZipArchive zip, string name, int depth)
+    private static Manifest FromArchive(ZipArchive zip, string name, ServerType type, int depth)
     {
-        // In the order they are likely to be found, and stopping at the first that says anything:
-        // a jar shipping two formats is one jar, not two.
-        var own = FromFabric(zip, name)
-            ?? FromPluginYml(zip, name)
-            ?? FromModsToml(zip, name)
-            ?? Manifest.Empty(name);
+        var own = OwnManifest(zip, name, type);
 
         if (depth >= MaxNesting) return own;
 
         var bundled = zip.Entries
             .Where(IsNestedJar)
-            .SelectMany(entry => ProvidedByNested(entry, depth + 1))
+            .SelectMany(entry => ProvidedByNested(entry, type, depth + 1))
             .ToList();
 
         if (bundled.Count == 0) return own;
@@ -228,6 +240,24 @@ public static class ContentManifest
         return own with { Provides = provides, Requires = requires, OwnProvides = own.Provides };
     }
 
+    /// <summary>
+    /// The one format that counts: a jar shipping two is one jar, not two. The server's own comes
+    /// first; a jar that does not have it is read from whatever else it carries.
+    /// </summary>
+    private static Manifest OwnManifest(ZipArchive zip, string name, ServerType type)
+    {
+        var found = type switch
+        {
+            ServerType.Paper or ServerType.Purpur =>
+                FromPluginYml(zip, name) ?? FromFabric(zip, name) ?? FromModsToml(zip, name),
+            ServerType.Forge or ServerType.NeoForge =>
+                FromModsToml(zip, name) ?? FromFabric(zip, name) ?? FromPluginYml(zip, name),
+            _ => FromFabric(zip, name) ?? FromPluginYml(zip, name) ?? FromModsToml(zip, name)
+        };
+
+        return found ?? Manifest.Empty(name);
+    }
+
     /// <summary>Where the two loaders put the jars they carry inside another jar.</summary>
     /// <remarks>
     /// Matched on the location both loaders use rather than on each one's index file, so a nested
@@ -240,7 +270,7 @@ public static class ContentManifest
          entry.FullName.StartsWith("META-INF/jarjar/", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The ids a jar inside a jar answers to. Empty if it cannot be read.</summary>
-    private static IReadOnlyList<string> ProvidedByNested(ZipArchiveEntry entry, int depth)
+    private static IReadOnlyList<string> ProvidedByNested(ZipArchiveEntry entry, ServerType type, int depth)
     {
         if (entry.Length > MaxNestedBytes) return Array.Empty<string>();
 
@@ -252,7 +282,7 @@ public static class ContentManifest
             buffer.Position = 0;
 
             using var inner = new ZipArchive(buffer, ZipArchiveMode.Read);
-            return FromArchive(inner, Path.GetFileName(entry.FullName), depth).Provides;
+            return FromArchive(inner, Path.GetFileName(entry.FullName), type, depth).Provides;
         }
         catch
         {
@@ -267,12 +297,12 @@ public static class ContentManifest
     /// disabled mod neither provides anything nor needs anything, and counting it would both hide a
     /// real gap and invent a fake one.
     /// </remarks>
-    public static IReadOnlyList<Manifest> ReadFolder(string folder)
+    public static IReadOnlyList<Manifest> ReadFolder(string folder, ServerType type)
     {
         if (!Directory.Exists(folder)) return Array.Empty<Manifest>();
 
         return Directory.EnumerateFiles(folder, "*.jar", SearchOption.TopDirectoryOnly)
-            .Select(Read)
+            .Select(path => Read(path, type))
             .ToList();
     }
 
@@ -371,6 +401,7 @@ public static class ContentManifest
         return Build(fileName, provides, requires) with
         {
             Side = side,
+            FromFabricJson = true,
             Id = Clean(ownId),
             Name = Clean(display),
             References = CleanList(references)
