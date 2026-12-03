@@ -1218,8 +1218,8 @@ veredicto:
   puerto, una dirección sin nombre se salta la consulta, y una cadena de la respuesta no puede ser más
   larga que el paquete que la trae (`ConnectionProbe.ReadString`);
 - **Bedrock** — con crossplay, una conexión TCP a la señalización NetherNet de Geyser en este equipo. No
-  por el túnel: el que crea la app lleva RakNet sobre UDP, que los clientes actuales ya no hablan, así que
-  con túnel el paso avisa en vez de aprobar. Con `signaling.mode: nxs` no escucha nada en local y el paso
+  por el túnel: con túnel pero señalización integrada, Geyser no está preparado para él, así que el paso
+  avisa en vez de aprobar. Con `signaling.mode: nxs` no escucha nada en local y el paso
   se salta; con `hybrid` se omite el aviso.
 
 Solo se cronometra el eco del ping, como hace el juego: el JSON de estado lleva el icono y a través de
@@ -1490,8 +1490,9 @@ Bedrock, y **Floodgate** para que esos jugadores no tengan que tener cada uno Mi
 Floodgate se parte según el origen: Modrinth lleva las builds de Fabric y NeoForge, y solo la web de
 descargas de GeyserMC (`GeyserDownloadsApi`) lleva la de Spigot que necesitan Paper y Purpur.
 
-Después, el **segundo túnel**: Java es TCP y Bedrock es UDP, y uno no puede llevar al otro, así que
-`MainViewModel` crea un túnel UDP junto al de Java. `CrossplayService.PickBedrockPort` elige el
+Después, en un servidor que lo haya pedido (`BedrockNetherNet`), el **segundo túnel**: Java es TCP
+y Bedrock es UDP, y uno no puede llevar al otro, así que `MainViewModel` crea un túnel `nethernet` junto al
+de Java. `CrossplayService.PickBedrockPort` elige el
 puerto local (19132 es solo un punto de partida — se ocupa en cuanto hay dos servidores), evitando
 tanto los puertos de otros servidores registrados como los que ya tiene la cuenta de Playit del
 usuario. Un servidor con crossplay que se queda en el puerto 0 usa de verdad el 19132, y
@@ -1508,10 +1509,19 @@ creó el túnel. También pone **`transport`** en `nethernet`: Bedrock 26.60 y p
 El launcher escribía `both` sin `webrtc-port`; RakNet y NetherNet necesitan cada uno su puerto UDP, así que
 Geyser escribía «NetherNet will not start!» y arrancaba solo RakNet. Ese `both` se sustituye, igual que un
 valor que falte, esté comentado o sea `raknet`; `nethernet`, y `both` con un `webrtc-port` distinto, se
-respetan. El túnel de Playit que crea la app sigue siendo de RakNet, así que los clientes actuales no
-pueden entrar por él. Uno de NetherNet añadido a mano sí los admite: `signaling.mode: nxs`, `nxs.endpoint` y
-`nxs.token` de la página del túnel y `stun-discovery: false`, y `RepairConfig` no toca nada de eso (probado con
-Geyser 2.12.1 desde el PC que aloja el servidor, no desde otra red). `RepairConfig` vuelve a aplicarlo todo cuando una reinstalación resetea el
+respetan.
+
+Detrás de un **túnel NetherNet** no hay `broadcast-port`. `GeyserConfigService.SetPlayitSignaling` escribe
+`signaling.mode: nxs`, la dirección de Playit, el token del túnel, `stun-discovery: false` y
+`advanced.nxs.assisted-joins: true` (sin él nadie de fuera de la red conecta). El token se lee de
+`/tunnels/list` y solo se escribe en la configuración de Geyser: nunca está en `PlayitTunnel`, en
+`servers.json` ni en la consola. Al apagar la opción vuelve a `builtin`; `RepairConfig` no toca la
+señalización. El túnel antiguo `minecraft-bedrock` puede compartir puerto local y protocolo con el nuevo, así
+que `PlayitApiService.Match` lo ignora, la pantalla de Túneles ofrece borrarlo y al quitar el servidor se
+borran los dos. Los jugadores escriben el puerto 19132 muestre lo que muestre el túnel. Solo probado a mano
+desde el PC que aloja el servidor.
+
+`RepairConfig` vuelve a aplicarlo todo cuando una reinstalación resetea el
 archivo, y dice en la consola cuál de las dos cosas cambió.
 
 Ningún archivo de configuración puede abrir el Firewall de Windows, y es lo otro con lo que tropiezan
@@ -1567,7 +1577,7 @@ Dos tipos de red se dejan fuera para que el aviso no moleste a quien no tiene ni
 adaptadores solo tienen direcciones autoasignadas (169.254.x.x, una VPN sin sesión iniciada) no se nombra
 nunca. Y cuando la configuración de Geyser manda a los jugadores por un túnel NetherNet de Playit
 (`signaling.mode` `nxs` o `hybrid` con un `endpoint` de `playit.gg` o `ply.gg`), solo se avisa de las redes públicas,
-que es donde suele caer una VPN. El túnel RakNet que crea la app no cuenta, porque los clientes actuales no
+que es donde suele caer una VPN. Un túnel RakNet antiguo no cuenta, porque los clientes actuales no
 pueden entrar por él. Para un servidor al que se llega solo de otra forma que el launcher no puede ver está
 el descarte.
 
@@ -1648,6 +1658,8 @@ decisiones que conviene conocer: el GET solo no despierta nada, por lo mismo que
 tampoco; y no se consulta `WakePolicy`, porque el nombre del jugador va dentro de esa identidad firmada
 y aquí no se lee, así que un intento de Bedrock despierta el servidor aunque este solo se encienda para
 su lista blanca. Los escáneres de Bedrock que existen mandan un ping RakNet, no este intercambio.
+Un jugador que entra por un túnel NetherNet de Playit llega por la señalización de Playit y no por ese
+puerto TCP, así que no se espera que lo despierte (sin probar).
 
 **El cliente de Bedrock que habla RakNet** —uno antiguo, y las plataformas que aún lo usen— es cosa de
 `RakNetWakeListener`, en el lado UDP del mismo número de puerto. Hasta que existió, ese cliente veía

@@ -224,7 +224,7 @@ When there's a new version, a banner appears at the top: **Update** downloads it
   name isn't verified until the server is up, which then turns away anyone borrowing one. With crossplay, a
   Bedrock player trying to join wakes it too, whitelist or not (their name can't be read at that point),
   whether their client connects the new way (NetherNet) or the old one (RakNet, which only gets in if you keep
-  it in Geyser's config); the first attempt is refused and they join a few seconds later. Per server and
+  it in Geyser's config; neither is expected to work through the NetherNet tunnel); the first attempt is refused and they join a few seconds later. Per server and
   **off by default**.
 - **Starts with the app, and the app with the computer** — mark a server **Start when the app opens** and it
   comes up every time the launcher does; turn on **Open with Windows** in Settings (sign-in on Linux and
@@ -294,8 +294,8 @@ When there's a new version, a banner appears at the top: **Update** downloads it
   your line or the tunnel. The technical details
   (min/avg/max, jitter, loss, peak throughput, samples) are one click away, with a report to copy. The speed
   part uses up to about 35 MB of data, worth knowing on a metered connection.
-- **Play from Bedrock too** — one checkbox installs Geyser and Floodgate, picks a free UDP port, creates the
-  second (UDP) tunnel and sets the public port Geyser must advertise. The Bedrock port is changed in each
+- **Play from Bedrock too** — one checkbox installs Geyser and Floodgate, picks a free UDP port and
+  configures Geyser. The Bedrock port is changed in each
   server's settings, and two servers are never given the same one. Bedrock players show up in the player
   list and the history under the name Floodgate gives them, whatever prefix you set in its config (`.` by
   default, `*` and the like too). It depends on the server type:
@@ -310,11 +310,11 @@ When there's a new version, a banner appears at the top: **Update** downloads it
 
 - **Bedrock without touching Geyser or Windows** — the app writes Geyser's `transport` as `nethernet`, which
   Bedrock 26.60 and later need, and puts it back if a reinstall resets it (`both` is kept if you gave NetherNet
-  a `webrtc-port` of its own). **Through Playit, the app cannot set up current Bedrock yet:**
-  the tunnel it creates is the old RakNet kind. You can add a NetherNet one yourself on playit.gg
-  (*Minecraft Bedrock*, *With Geyser*, experimental) and copy what its *Configuration help* gives into Geyser's
-  `config.yml`; tried from the hosting PC, not yet from another network. Players on your network, over a VPN or
-  with the port forwarded need none of that. On Windows, the server's
+  a `webrtc-port` of its own). **For players outside your network**, switch on the **NetherNet
+  tunnel** on the server's Crossplay page (needs Playit; off by default): the app creates the tunnel and sets
+  Geyser up by itself, and players type the tunnel's address with port 19132. Playit calls it experimental, it
+  takes one UDP port of your account, and with it a Bedrock player cannot wake a sleeping server. Not yet
+  tried from another network. Players on your network, over a VPN or with the port forwarded need none of that. On Windows, the server's
   **Crossplay** page has a **Windows Firewall** card that opens Bedrock's port for TCP and UDP on every network
   with one button (Windows asks you to confirm as administrator): the prompt Windows shows for `java.exe`
   usually covers only the private network, and Radmin or Hamachi count as public. A one-line notice on the
