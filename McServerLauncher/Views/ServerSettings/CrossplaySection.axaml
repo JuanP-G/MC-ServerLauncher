@@ -24,6 +24,18 @@
             </StackPanel>
         </Border>
 
+        <!-- Bedrock from outside the network. Only with Playit, and only with crossplay on. -->
+        <Border x:Name="NetherNetCard" Classes="card">
+            <StackPanel IsEnabled="{Binding CrossplayEnabled}">
+                <DockPanel Classes="setting">
+                    <ToggleSwitch Classes="ctl" IsChecked="{Binding BedrockNetherNet, Mode=TwoWay}" />
+                    <TextBlock Text="{loc:Loc NetherNet_Check}" Classes="title" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBlock Classes="desc" Text="{loc:Loc NetherNet_Hint}" />
+                <TextBlock Classes="desc warn" Text="{loc:Loc NetherNet_Warning}" />
+            </StackPanel>
+        </Border>
+
         <!-- Windows only, and only for a server whose crossplay is already saved: the port it names is
              the saved one. Acts at once, not on Save. The administrator prompt is Windows' own and
              cannot be replaced by anything inside the app, so the text says it is coming. -->

@@ -37,7 +37,7 @@ public class ServerConfigFormatTests : IDisposable
         "JavaPath", "MemoryMode", "MinRamGb", "MaxRamGb", "ExtraJvmArgs", "PlayitEnabled", "TunnelAddress",
         "BackupsEnabled", "BackupRetention", "AutoBackupEnabled", "BackupIntervalMinutes",
         "ManualBackupRetention", "IdleShutdownMinutes", "WakeOnDemand", "WakeOnlyForWhitelist",
-        "StartWithApp", "CrossplayEnabled",
+        "StartWithApp", "CrossplayEnabled", "BedrockNetherNet",
         "BedrockModContentEnabled", "MultiVersionEnabled", "BedrockPort", "FirewallNoticeDismissed",
         "UseCustomNotifications",
         "Notifications", "LastKnownSeed"

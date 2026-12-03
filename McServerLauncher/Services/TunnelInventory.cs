@@ -8,7 +8,8 @@ namespace McServerLauncher.Services;
 /// crossplay is off (a server without Bedrock owns no UDP tunnel); <c>PlayitEnabled</c> says whether
 /// the server is meant to be reached through Playit at all.
 /// </summary>
-public sealed record ServerPorts(string Id, string Name, int? JavaPort, int? BedrockPort, bool PlayitEnabled);
+public sealed record ServerPorts(string Id, string Name, int? JavaPort, int? BedrockPort, bool PlayitEnabled,
+    bool NetherNet = false);
 
 /// <summary>How a tunnel stands against the servers on this machine.</summary>
 public enum TunnelHealth
@@ -40,8 +41,11 @@ public enum TunnelSuggestionKind
     /// <summary>A server meant for Playit has no Java tunnel.</summary>
     CreateJava,
 
-    /// <summary>A crossplay server has no Bedrock tunnel.</summary>
+    /// <summary>A crossplay server that asked for NetherNet has no Bedrock tunnel.</summary>
     CreateBedrock,
+
+    /// <summary>Delete the old RakNet tunnel of a server that moved to NetherNet.</summary>
+    DeleteLegacyBedrock,
 }
 
 /// <summary>
@@ -129,6 +133,9 @@ public static class TunnelInventory
 
             if (owners.Count == 0)
                 suggestions.Add(new(TunnelSuggestionKind.DeleteOrphan, tunnel.Id, null, DisplayName(tunnel)));
+            else if (tunnel.IsLegacyBedrock && owners.Any(o => o.NetherNet))
+                suggestions.Add(new(TunnelSuggestionKind.DeleteLegacyBedrock, tunnel.Id, owners[0].Id,
+                    tunnel.Address ?? DisplayName(tunnel), owners[0].Name));
             else if (copies.Count > 1 && !ReferenceEquals(tunnel, keeper))
                 // Named by its address, not its name: the two copies usually carry the same name, and
                 // "delete Survival2" would not say which one.
@@ -158,7 +165,7 @@ public static class TunnelInventory
                 suggestions.Add(new(TunnelSuggestionKind.CreateJava, null, server.Id, server.Name,
                     Port: java));
 
-            if (server.BedrockPort is { } bedrock && !tunnels.Any(t => t.IsUdp && t.LocalPort == bedrock))
+            if (server.NetherNet && server.BedrockPort is { } bedrock && Match(tunnels, bedrock, udp: true) is null)
                 suggestions.Add(new(TunnelSuggestionKind.CreateBedrock, null, server.Id, server.Name,
                     Udp: true, Port: bedrock));
         }
@@ -209,7 +216,7 @@ public static class TunnelInventory
         servers.Where(s => (tunnel.IsUdp ? s.BedrockPort : s.JavaPort) == tunnel.LocalPort).ToList();
 
     private static bool SameTunnel(PlayitTunnel a, PlayitTunnel b) =>
-        a.LocalPort == b.LocalPort && a.IsUdp == b.IsUdp;
+        a.LocalPort == b.LocalPort && a.IsUdp == b.IsUdp && a.IsLegacyBedrock == b.IsLegacyBedrock;
 
     private static PlayitTunnel KeeperAmong(List<PlayitTunnel> copies, List<ServerPorts> owners)
     {

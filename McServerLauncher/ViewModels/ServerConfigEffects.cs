@@ -203,6 +203,8 @@ public static class ServerConfigEffects
             new[] { nameof(ServerViewModel.IsCrossplayOn), nameof(ServerViewModel.ShowFirewallNotice) }, None,
             ConfigEffect.RestartWakeListener | ConfigEffect.RecheckFirewall),
 
+        Unshown(nameof(ServerConfig.BedrockNetherNet),
+            "only the settings page shows it; saving applies it"),
         Unshown(nameof(ServerConfig.BedrockModContentEnabled),
             "A record of an install that already happened; the Mods tab shows the jars themselves."),
         Unshown(nameof(ServerConfig.MultiVersionEnabled),
