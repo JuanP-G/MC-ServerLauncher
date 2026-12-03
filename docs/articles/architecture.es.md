@@ -331,6 +331,8 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   instalado) y avisa si ese está parado o el túnel desactivado (`PlayitStatus`).
 - **Activar y desactivar un túnel**: `/tunnels/enable` (la clave de la app puede). Un túnel apagado sigue
   asignado y sin motivo; la señal que se usa es el `active: false` de la lista, porque los datos del agente van con retraso.
+- **Mensajes de Playit**: solo `/v1/agents/rundata` trae `notices`; Túneles lo lee cada cinco minutos y solo
+  sigue un `resolve_link` si es una página https de `playit.gg`.
 - **Avisos de Playit**: el `account_status` de los datos del agente son las líneas ámbar de la tarjeta de
   la cuenta (`PlayitAccountStatus`; un valor desconocido no dice nada), y el `expire_notice` de la lista, el
   aviso en la fila del túnel (`PlayitStatus.ExpiryText`).

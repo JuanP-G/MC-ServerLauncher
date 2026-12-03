@@ -66,6 +66,34 @@ public class PlayitNoticeTests
         Assert.Equal("""{"tunnel_id":"t1","enabled":false}""", PlayitApiService.EnableBody("t1", false));
 
     [Fact]
+    public void Notices_KeepTheirMessageAndOnlyPlayitsLinks()
+    {
+        var notices = PlayitApiService.ParseNotices(Json("""
+            {"notices":[
+              {"priority":"x","message":"Verify your email","resolve_link":"https://playit.gg/account"},
+              {"message":"Elsewhere","resolve_link":"https://example.com/"},
+              {"message":"  "},
+              {"resolve_link":"https://playit.gg/"}
+            ]}
+            """));
+
+        Assert.Equal(
+            [new PlayitApiService.PlayitNotice("Verify your email", "https://playit.gg/account"),
+             new PlayitApiService.PlayitNotice("Elsewhere", null)], notices);
+    }
+
+    [Theory]
+    [InlineData("http://playit.gg/x")]
+    [InlineData("https://notplayit.gg/x")]
+    [InlineData("https://playit.gg.example.com/x")]
+    [InlineData("https://playit.gg@example.com/x")]
+    [InlineData("file:///c:/windows")]
+    [InlineData("/account")]
+    [InlineData(null)]
+    public void ALinkThatIsNotAPlayitPage_IsNotFollowed(string? link) =>
+        Assert.Null(PlayitApiService.PlayitLink(link));
+
+    [Fact]
     public void ExpiryText_SaysOnlyWhatIsStillToCome()
     {
         var notice = new PlayitApiService.ExpireNotice(
