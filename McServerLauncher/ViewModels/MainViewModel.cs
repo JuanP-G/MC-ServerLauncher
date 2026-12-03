@@ -206,11 +206,12 @@ public partial class MainViewModel : ObservableObject
     {
         if (!SettingsLetGo()) return;
         Section = AppSection.Tunnels;
-        // Read when the screen opens, never on a timer: the account is another machine's data, and
-        // asking for it while nobody is looking would spend requests on an answer no one reads. The
-        // one exception is the reading just after start (Tunnels.PrefetchAsync), so the first opening
+        // Read when the screen opens and then only while it stays in front of somebody: asking for the
+        // account when nobody is looking would spend requests on an answer no one reads. The one
+        // exception is the reading just after start (Tunnels.PrefetchAsync), so the first opening
         // shows a table straight away; this one then refreshes it without emptying it.
         _ = Tunnels.RefreshAsync();
+        Tunnels.Follow(() => IsTunnelsSection);
         // Playit's network the same way: measured on opening (if the last time is a few minutes old).
         Tunnels.OnShown();
     }
@@ -1183,6 +1184,11 @@ public partial class MainViewModel : ObservableObject
         if (!await dialog.ShowDialog<bool>(Owner))
             return;
 
+        var name = server.Name;
+        var slow = dialog.DeleteTunnel || dialog.DeleteFiles;
+        // Playit can take a while and a world longer: without a word it looks like nothing happened.
+        if (slow) SayRemoving(name, "Remove_Working");
+
         await ForgetServerAsync(server);
 
         if (dialog.DeleteTunnel)
@@ -1190,7 +1196,13 @@ public partial class MainViewModel : ObservableObject
 
         if (dialog.DeleteFiles)
             await RemovedServerLeftovers.DeleteFolderAsync(folder);
+
+        if (slow) SayRemoving(name, "Remove_Done");
     }
+
+    private static void SayRemoving(string server, string messageKey) =>
+        ToastService.Shared.Notify(Localizer.Get("Remove_Head"), server, Localizer.Get(messageKey),
+            FluentIcons.Common.Icon.Delete, NotificationLevel.Info, NotificationPreferences.Global);
 
     /// <summary>Stops <paramref name="server"/>, takes it off the list and saves the list.</summary>
     /// <remarks>

@@ -47,6 +47,9 @@ public partial class TunnelRowViewModel : ObservableObject
     public string ProtoText => _row.Tunnel.IsUdp ? "UDP" : "TCP";
     public int LocalPort => _row.Tunnel.LocalPort;
 
+    /// <summary>The agent that carries this tunnel, as it is called on playit.gg.</summary>
+    public string AgentText => string.IsNullOrWhiteSpace(_row.Tunnel.AgentName) ? "—" : _row.Tunnel.AgentName;
+
     /// <summary>
     /// Where players connect. Bedrock has no SRV record, so its port is part of what they type.
     /// </summary>
@@ -65,7 +68,7 @@ public partial class TunnelRowViewModel : ObservableObject
     /// <summary>
     /// What keeps this tunnel from carrying players: switched off in Playit, or its agent stopped.
     /// </summary>
-    private string? DownKey => PlayitStatus.ProblemKey(_row.Tunnel.Owner, _row.Tunnel.Disabled,
+    private string? DownKey => (_row.Tunnel.IsRefused ? PlayitStatus.BlockedKey(_row.Tunnel.Blocked) : null) ?? PlayitStatus.ProblemKey(_row.Tunnel.Owner, _row.Tunnel.Disabled,
         PlayitAgentRunner.Shared.State, PlayitManager.Shared.State) switch
     {
         "Tunnel_StateDisabled" => "Tun_Hint_Disabled",
@@ -75,10 +78,13 @@ public partial class TunnelRowViewModel : ObservableObject
     };
 
     public bool IsDown => DownKey is not null;
+
+    // Playit has not published it yet: worth saying, not a fault.
+    private bool IsWaiting => _row.Tunnel.Blocked == PlayitApiService.PendingReason;
     public bool NeedsAttention => IsProblem || IsDown;
 
     // The colours Playit's own site uses: red for switched off, grey for an agent that is not there.
-    public IBrush DotBrush => _row.Tunnel.Disabled ? Off : IsDown ? Idle : IsProblem ? Warn : Ok;
+    public IBrush DotBrush => _row.Tunnel.Disabled || _row.Tunnel.IsRefused ? Off : IsDown || IsWaiting ? Idle : IsProblem ? Warn : Ok;
     public IBrush RowBackground => NeedsAttention ? WarnTint : NoTint;
 
     internal void RaiseState()
@@ -91,7 +97,8 @@ public partial class TunnelRowViewModel : ObservableObject
         OnPropertyChanged(nameof(HasHint));
     }
 
-    public string? HintText => DownKey is { } down ? Localizer.Get(down) : _row.Health switch
+    public string? HintText => DownKey is { } down ? Localizer.Get(down)
+        : IsWaiting ? Localizer.Get("Tun_Block_Pending") : _row.Health switch
     {
         TunnelHealth.Orphan => Localizer.Get("Tun_Hint_Orphan"),
         TunnelHealth.Duplicate => Localizer.Get("Tun_Hint_Duplicate"),

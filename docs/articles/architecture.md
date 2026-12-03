@@ -314,6 +314,11 @@ are no hard-coded machine paths.
   tunnel with the agent whose key read it, and `RecentRenames` keeps an accepted name while replies lag.
 - **Whose tunnel it is**: the server's panel follows the agent that owns its Java tunnel (the app's or the
   installed one) and says when that one is stopped or the tunnel is disabled (`PlayitStatus`).
+- **What the account's list adds**: `/tunnels/list` (both agent keys may read it) gives the port limits, each
+  agent's name and why a tunnel is not served. It also decides which tunnels exist and their address, because
+  the run data lags behind; if it cannot be read, the run data is used alone. `PlayitPremium` reads the public
+  `/shop/prices` (no key). The open table is re-read every few seconds. Public addresses cannot be changed:
+  Playit refuses the agent keys on `/domains/assign`.
 - **`PlayitApiService`** / **`PlayitPartnerService`** / **`PlayitManager`** — talk to Playit.gg.
   `PlayitPartnerService` runs the third-party **setup-code** flow (`create_agent`) to mint a
   **per-user self-managed agent secret key** from a code the user pastes. The partner **Api-Key is

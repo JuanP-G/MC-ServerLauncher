@@ -18,6 +18,7 @@ public static class AppLinks
     /// <summary>The community server on Discord: a permanent invite to its welcome channel.</summary>
     public const string Discord = "https://discord.gg/zS6u7CPxh8";
     public const string PlayitTunnels = "https://playit.gg/account/tunnels";
+    public const string PlayitUpgrade = "https://playit.gg/account/upgrade";
 
     /// <summary>Mojang's own address for the Minecraft EULA, the one the server names in eula.txt.</summary>
     public const string MinecraftEula = "https://aka.ms/MinecraftEULA";

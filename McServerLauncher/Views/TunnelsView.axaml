@@ -79,6 +79,11 @@
                         </Border>
                     </StackPanel>
 
+                    <TextBlock Text="{Binding PortsText}" IsVisible="{Binding HasPorts}" Foreground="{Binding PortsBrush}"
+                               FontSize="12" Margin="0,0,0,8" TextWrapping="Wrap" />
+                    <Button Content="{Binding PremiumText}" Command="{Binding OpenPremiumCommand}"
+                            IsVisible="{Binding OfferPremium}" HorizontalAlignment="Left" Margin="0,0,0,8" />
+
                     <ItemsControl ItemsSource="{Binding Lanes}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -181,12 +186,13 @@
             <!-- Every tunnel on the account -->
             <Border Classes="card" Margin="0" Padding="8" IsVisible="{Binding IsConnected}">
                 <StackPanel>
-                    <Grid ColumnDefinitions="22,1.3*,1.7*,48,64,1.1*,104" Margin="8,2,8,6">
+                    <Grid ColumnDefinitions="22,1.3*,1.7*,48,64,1.1*,1.1*,104" Margin="8,2,8,6">
                         <TextBlock Grid.Column="1" Text="{loc:Loc Tun_ColName}" Classes="statLabel" />
                         <TextBlock Grid.Column="2" Text="{loc:Loc Tun_ColAddress}" Classes="statLabel" />
                         <TextBlock Grid.Column="3" Text="{loc:Loc Tun_ColType}" Classes="statLabel" />
                         <TextBlock Grid.Column="4" Text="{loc:Loc Tun_ColPort}" Classes="statLabel" />
                         <TextBlock Grid.Column="5" Text="{loc:Loc Tun_ColServer}" Classes="statLabel" />
+                        <TextBlock Grid.Column="6" Text="{loc:Loc Tun_ColAgent}" Classes="statLabel" />
                     </Grid>
 
                     <ItemsControl ItemsSource="{Binding Rows}">
@@ -195,7 +201,7 @@
                                 <Border Padding="8,6" CornerRadius="6" Margin="0,0,0,2" Background="{Binding RowBackground}"
                                         controls:MarqueeText.IsHoverScope="True">
                                     <StackPanel>
-                                        <Grid ColumnDefinitions="22,1.3*,1.7*,48,64,1.1*,104">
+                                        <Grid ColumnDefinitions="22,1.3*,1.7*,48,64,1.1*,1.1*,104">
                                             <Ellipse Width="8" Height="8" Fill="{Binding DotBrush}" HorizontalAlignment="Left"
                                                      VerticalAlignment="Center" />
 
@@ -229,8 +235,9 @@
                                             <TextBlock Grid.Column="3" Text="{Binding ProtoText}" VerticalAlignment="Center" Opacity="0.8" />
                                             <TextBlock Grid.Column="4" Text="{Binding LocalPort}" VerticalAlignment="Center" Opacity="0.8" />
                                             <controls:MarqueeText Grid.Column="5" Text="{Binding ServerText}" VerticalAlignment="Center" />
+                                            <controls:MarqueeText Grid.Column="6" Text="{Binding AgentText}" VerticalAlignment="Center" />
 
-                                            <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right"
+                                            <StackPanel Grid.Column="7" Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right"
                                                         VerticalAlignment="Center">
                                                 <Button Padding="6,4" Background="Transparent" BorderThickness="0"
                                                         IsEnabled="{Binding HasAddress}" Command="{Binding CopyCommand}"

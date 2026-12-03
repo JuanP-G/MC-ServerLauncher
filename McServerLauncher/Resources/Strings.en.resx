@@ -1561,4 +1561,16 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Tun_Hint_AppAgentOff" xml:space="preserve"><value>Its agent (the app's) is stopped.</value></data>
   <data name="Tun_Hint_InstalledOff" xml:space="preserve"><value>Its agent (the Playit installed on this computer) is stopped.</value></data>
   <data name="Tun_Summary_DownFmt" xml:space="preserve"><value>Tunnels not working: {0}</value></data>
+  <data name="Tun_Block_OverLimit" xml:space="preserve"><value>No address: your Playit account is over its port limit.</value></data>
+  <data name="Tun_Block_Premium" xml:space="preserve"><value>No address: this tunnel needs Playit Premium.</value></data>
+  <data name="Tun_Block_Pending" xml:space="preserve"><value>Playit has not given it an address yet.</value></data>
+  <data name="Tun_Block_Other" xml:space="preserve"><value>Playit is not serving this tunnel: see why on their website.</value></data>
+  <data name="Tun_PortsFmt" xml:space="preserve"><value>Ports used on Playit: TCP {0} of {1} · UDP {2} of {3}</value></data>
+  <data name="Msg_PlayitPortLimitFmt" xml:space="preserve"><value>No free {0} ports on your Playit account ({1} of {2}). Delete a tunnel you don't use or upgrade your plan.</value></data>
+  <data name="Tun_Premium" xml:space="preserve"><value>See Playit Premium</value></data>
+  <data name="Tun_PremiumPriceFmt" xml:space="preserve"><value>More ports with Playit Premium, {0} a month</value></data>
+  <data name="Remove_Head" xml:space="preserve"><value>Remove server</value></data>
+  <data name="Remove_Working" xml:space="preserve"><value>Removing… this can take a while.</value></data>
+  <data name="Remove_Done" xml:space="preserve"><value>Removal finished.</value></data>
+  <data name="Tun_ColAgent" xml:space="preserve"><value>Agent</value></data>
 </root>

@@ -1561,4 +1561,16 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Tun_Hint_AppAgentOff" xml:space="preserve"><value>O agente dele (o da aplicação) está parado.</value></data>
   <data name="Tun_Hint_InstalledOff" xml:space="preserve"><value>O agente dele (o Playit instalado neste computador) está parado.</value></data>
   <data name="Tun_Summary_DownFmt" xml:space="preserve"><value>Túneis sem funcionar: {0}</value></data>
+  <data name="Tun_Block_OverLimit" xml:space="preserve"><value>Sem endereço: a sua conta Playit ultrapassou o limite de portas.</value></data>
+  <data name="Tun_Block_Premium" xml:space="preserve"><value>Sem endereço: este túnel precisa do Playit Premium.</value></data>
+  <data name="Tun_Block_Pending" xml:space="preserve"><value>O Playit ainda não lhe deu um endereço.</value></data>
+  <data name="Tun_Block_Other" xml:space="preserve"><value>O Playit não está a servir este túnel: veja o motivo no site deles.</value></data>
+  <data name="Tun_PortsFmt" xml:space="preserve"><value>Portas usadas no Playit: TCP {0} de {1} · UDP {2} de {3}</value></data>
+  <data name="Msg_PlayitPortLimitFmt" xml:space="preserve"><value>Não há portas {0} livres na sua conta Playit ({1} de {2}). Apague um túnel que não use ou mude de plano.</value></data>
+  <data name="Tun_Premium" xml:space="preserve"><value>Ver o Playit Premium</value></data>
+  <data name="Tun_PremiumPriceFmt" xml:space="preserve"><value>Mais portas com o Playit Premium, {0} por mês</value></data>
+  <data name="Remove_Head" xml:space="preserve"><value>Remover servidor</value></data>
+  <data name="Remove_Working" xml:space="preserve"><value>A remover… pode demorar um pouco.</value></data>
+  <data name="Remove_Done" xml:space="preserve"><value>Remoção terminada.</value></data>
+  <data name="Tun_ColAgent" xml:space="preserve"><value>Agente</value></data>
 </root>
