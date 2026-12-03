@@ -141,6 +141,7 @@ public partial class TunnelsViewModel : ObservableObject
     private IReadOnlyList<PlayitConnection.Source> Sources() => PlayitConnection.Sources(_appSettings);
 
     // What the last reading found out about each way in.
+    private List<(string, string)> _statuses = new();
     private readonly HashSet<PlayitConnection.SourceKind> _refused = new();
     private readonly Dictionary<string, string> _keyFor = new();
     private List<string> _workingKeys = new();
@@ -200,7 +201,10 @@ public partial class TunnelsViewModel : ObservableObject
             InstalledReadOnly: installed is not null && IsReadOnly(installed),
             HasSavedKey: Has(PlayitConnection.SourceKind.SavedKey),
             SavedRefused: _refused.Contains(PlayitConnection.SourceKind.SavedKey),
-            Checking: sources.Count > 0 && !_hasReading));
+            Checking: sources.Count > 0 && !_hasReading)
+        {
+            Statuses = _statuses,
+        });
     }
 
     /// <summary>The headline: whether the account is connected and whether any agent is carrying traffic.</summary>
@@ -208,6 +212,10 @@ public partial class TunnelsViewModel : ObservableObject
 
     /// <summary>The headline's dot: grey with nothing to say, then green, amber or red.</summary>
     public IBrush AccountBrush => BrushOf(Card().Level);
+
+    /// <summary>What Playit says is wrong with the account, shown under the headline.</summary>
+    public string AccountNotice => Card().Notice;
+    public bool HasAccountNotice => AccountNotice.Length > 0;
 
     /// <summary>One line for each way in, so it is clear which one is in use and in what state.</summary>
     public IReadOnlyList<TunnelLaneViewModel> Lanes =>
@@ -227,6 +235,8 @@ public partial class TunnelsViewModel : ObservableObject
         OnPropertyChanged(nameof(IsNotConnected));
         OnPropertyChanged(nameof(AccountHeadline));
         OnPropertyChanged(nameof(AccountBrush));
+        OnPropertyChanged(nameof(AccountNotice));
+        OnPropertyChanged(nameof(HasAccountNotice));
         OnPropertyChanged(nameof(Lanes));
         OnPropertyChanged(nameof(ShowEmpty));
     }
@@ -247,6 +257,7 @@ public partial class TunnelsViewModel : ObservableObject
         PlayitConnection.Disconnect(_appSettings, _settingsService);
         Rows.Clear();
         Suggestions.Clear();
+        _statuses.Clear();
         _drawn = "";
         Ports = null;
         RaiseSummary();
@@ -313,7 +324,9 @@ public partial class TunnelsViewModel : ObservableObject
             ? Localizer.Format("Tun_Summary_ProblemsFmt", n)
             : Rows.Count(r => r.IsDown) is var down and > 0
                 ? Localizer.Format("Tun_Summary_DownFmt", down)
-                : Localizer.Get("Tun_Summary_Ok");
+                : Rows.Count(r => r.IsExpiring) is var expiring and > 0
+                    ? Localizer.Format("Tun_Summary_ExpiringFmt", expiring)
+                    : Localizer.Get("Tun_Summary_Ok");
 
     public IBrush SummaryBrush => AllGood ? Green : Amber;
 
@@ -382,17 +395,23 @@ public partial class TunnelsViewModel : ObservableObject
     {
         var sources = Sources().ToList();
         PlayitApiService.AccountPorts? latest = null;
-        var answers = await Task.WhenAll(sources.Select(async source =>
+        var statuses = new string[sources.Count];
+        var answers = await Task.WhenAll(sources.Select(async (source, index) =>
         {
             try
             {
-                var (tunnels, ports) = await _api.GetAgentTunnelsAsync(source.Key);
+                var (tunnels, ports, status) = await _api.GetAgentTunnelsAsync(source.Key);
+                statuses[index] = status;
                 if (ports is not null) latest = ports;   // the limits are the account's, whoever asks
                 return ((List<PlayitApiService.PlayitTunnel>?)tunnels, (Exception?)null);
             }
             catch (Exception ex) { return (null, ex); }
         }));
         var reading = Merge(sources.Zip(answers, (s, a) => (s, a.Item1, a.Item2)).ToList());
+        // Not part of the reading: it says nothing about the tunnels. A reading that got nowhere keeps
+        // what the last one said.
+        if (reading.Error is null)
+            _statuses = sources.Select((s, n) => (NameKeyOf(s.Kind), statuses[n] ?? "")).ToList();
         Ports = latest ?? Ports;
         _ = ReadPremiumPriceAsync();
         return reading;
@@ -434,6 +453,13 @@ public partial class TunnelsViewModel : ObservableObject
 
         return new Reading(tunnels, keyFor, working, refused, working.Count == 0 ? last : null);
     }
+
+    private static string NameKeyOf(PlayitConnection.SourceKind kind) => kind switch
+    {
+        PlayitConnection.SourceKind.AppAgent => "Pa_App_Name",
+        PlayitConnection.SourceKind.InstalledAgent => "Pa_Inst_Name",
+        _ => "Pa_Saved_Name",
+    };
 
     private static PlayitApiService.TunnelOwner OwnerOf(PlayitConnection.SourceKind kind) => kind switch
     {
