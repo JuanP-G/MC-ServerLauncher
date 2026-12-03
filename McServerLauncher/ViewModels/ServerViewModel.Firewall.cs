@@ -99,7 +99,7 @@ public partial class ServerViewModel
     }
 
     /// <summary>
-    /// Whether Geyser's config sends players through a Playit tunnel. The app's own RakNet tunnel
+    /// Whether Geyser's config sends players through a Playit tunnel. An old RakNet tunnel
     /// does not count: current Bedrock clients cannot join through it, so the network is their way in.
     /// </summary>
     private bool HasPlayitNetherNetTunnel()
