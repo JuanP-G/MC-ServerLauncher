@@ -32,23 +32,23 @@ public sealed class PlayitAgentRunner : IDisposable
     // without matching hashes refuses to run, and one that doesn't match the registered variant fails
     // create_agent (AgentVariantVersionNotFound).
     public const int VersionMajor = 2;
-    public const int VersionMinor = 0;
-    public const int VersionPatch = 2;
+    public const int VersionMinor = 1;
+    public const int VersionPatch = 0;
 
     // GitHub release tag for the pinned version (derived, so the numbers above are the only source).
     private static readonly string AgentVersion = $"v{VersionMajor}.{VersionMinor}.{VersionPatch}";
 
-    // Pinned SHA-256 of each v2.0.2 release asset we may download. The agent binary runs with the
+    // Pinned SHA-256 of each v2.1.0 release asset we may download. The agent binary runs with the
     // user's key and is the highest-privilege code the app fetches, so — like every other download
     // (Mojang/Adoptium/Paper/Modrinth and our own installer) — it is checksum-verified before running.
     // Because AgentVersion is pinned, these are known constants; bump them whenever AgentVersion changes.
     internal static readonly IReadOnlyDictionary<string, string> AssetSha256 =
         new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["playitd-windows-x86_64-signed.exe"] = "6e62da9f56a3bcf72e0c62c29e94609c847cc9b110c460f68b20035525985238",
-            ["playitd-windows-x86-signed.exe"] = "612f9ffd2b876e18951dd2c8fb87b2e1dd4f4252b45d1829ad4da88e2253ec88",
-            ["playit-linux-amd64"] = "9d27a8dbb4d2d8a7107fcabfa33028c789a30a64c97a36447fe4afb94e08dde9",
-            ["playit-linux-aarch64"] = "aed86fc2b82a772ca0e1d5cddec6c3123f96e12a099f7ae45aaa59a9a430a2cd",
+            ["playitd-windows-x86_64-signed.exe"] = "0d41b44091894fa9f4648264bf6a5dd3e11d17ba2ebcb9ebf7f5f5e0d7613fd6",
+            ["playitd-windows-x86-signed.exe"] = "bd4fbe12b3fb47e404b5947732c0c15736613ba17dc5191d3aab283a075a3a39",
+            ["playit-linux-amd64"] = "86f36c295f281b575269c216d58268c4ebdb7efa7fe9d012542295cc7d043e24",
+            ["playit-linux-aarch64"] = "b72725a627685e0064ba3c5ccf3ac5ba45278620e3fc1bba1bb5d9f8ec40a538",
         };
 
     private static readonly HttpClient Http = AppHttp.Create(TimeSpan.FromMinutes(5));
