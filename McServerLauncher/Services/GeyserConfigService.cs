@@ -213,6 +213,23 @@ public static class GeyserConfigService
         return ValueIn(lines, section.Start, section.End, "mode") ?? "builtin";
     }
 
+    private static readonly string[] PlayitDomains = ["playit.gg", "ply.gg"];
+
+    /// <summary>
+    /// Whether players come in through a Playit NetherNet tunnel: external signalling (<c>nxs</c> or
+    /// <c>hybrid</c>) pointed at Playit. Other signalling services only introduce the two ends, and
+    /// the players still connect to this computer.
+    /// </summary>
+    public static bool UsesPlayitSignaling(string yaml)
+    {
+        if (SignalingMode(yaml) is not ("nxs" or "hybrid")) return false;
+
+        var lines = yaml.Replace("\r\n", "\n").Split('\n').ToList();
+        return FindSection(lines, "bedrock:") is { } section
+               && Uri.TryCreate(ValueIn(lines, section.Start, section.End, "endpoint"), UriKind.Absolute, out var endpoint)
+               && PlayitDomains.Any(d => endpoint.Host == d || endpoint.Host.EndsWith("." + d, StringComparison.Ordinal));
+    }
+
     /// <summary>
     /// Whether RakNet and NetherNet were given different UDP ports, which <c>both</c> needs. An
     /// absent or zero <c>webrtc-port</c> means the Bedrock port, which RakNet already holds.

@@ -229,6 +229,30 @@ public class FirewallNoticeTests(AvaloniaFixture ui) : IDisposable
         });
     }
 
+    [Theory]
+    [InlineData("nxs", "https://nethernet.playit.gg", Private, false)]
+    [InlineData("hybrid", "https://nethernet.playit.gg", Private, false)]
+    [InlineData("nxs", "https://nethernet.ply.gg", Private, false)]
+    [InlineData("nxs", "https://nethernet.playit.gg", Public, true)]
+    [InlineData("builtin", "https://nethernet.playit.gg", Private, true)]
+    [InlineData("nxs", "https://agent.warden.cloud", Private, true)]
+    public void APlayitNetherNetTunnelQuietensPrivateNetworksOnly(string mode, string endpoint, int profile, bool shown)
+    {
+        if (!WindowsFirewallService.IsSupported) return;
+        ui.Run(() =>
+        {
+            var vm = Server(new FakeFirewall(allow: [], networks: [new FirewallNetwork("Home", profile)]));
+            var config = GeyserConfigService.ConfigPath(_folder, ServerType.Paper)!;
+            Directory.CreateDirectory(Path.GetDirectoryName(config)!);
+            File.WriteAllText(config,
+                $"bedrock:\n  port: {Port}\n  signaling:\n    mode: {mode}\n    nxs:\n      endpoint: {endpoint}\njava:\n  auth-type: floodgate\n");
+
+            Settle(vm.RefreshFirewallNoticeAsync());
+
+            Assert.Equal(shown, vm.ShowFirewallNotice);
+        });
+    }
+
     /// <summary>A firewall made of lists, with the commands the notice runs recorded.</summary>
     private sealed class FakeFirewall(
         FirewallRule[] allow, FirewallNetwork[] networks, FirewallRule[]? block = null) : IFirewallBackend

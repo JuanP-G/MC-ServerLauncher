@@ -59,6 +59,10 @@ The first map started from the one [GitDiagram](https://gitdiagram.com/juanp-g/m
 by itself; the wiring it left out was filled in and every arrow checked against the code. What happens
 when a server is started has its own map under [Starting a server](#starting-a-server).
 
+**The stack**: what each layer is built with and how they talk. In the [interactive version](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.html) every piece opens its files and tests, and the sequence diagrams of the main functions follow.
+
+[![The stack](../diagrams/img/stack.en.svg)](../diagrams/img/stack.en.svg)
+
 ## Layers
 
 The project (`McServerLauncher/`) is organized by responsibility:
@@ -826,6 +830,12 @@ process's threads are queued and one dispatcher job takes all that arrived befor
 with a single `AddRange` (a loading modpack prints thousands, and one job per line made the window
 stutter). The app's own lines are written on the UI thread and appear at once (`ConsoleBatchingTests`).
 
+The chart above shows the decisions; the sequence diagram below shows what each layer sends to the next.
+
+**Sequence diagram: starting a server.** What each layer sends and receives, step by step. [Interactive version](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.html#flow-start-server), with the line of code behind every step.
+
+[![Starting a server](../diagrams/img/start-server.en.svg)](../diagrams/img/start-server.en.svg)
+
 ### Memory: automatic or manual
 Each server has a `MemoryMode`. **Automatic** (the default) lets the app size the heap; **Manual** passes
 `-Xms{MinRamGb}G -Xmx{MaxRamGb}G` exactly as the app always did. The decision is
@@ -1069,6 +1079,14 @@ of the pulsing mark on What's new (`Border.newspulse`) is there too.
 > animation silently stays on its first frame. Whole-number cues only, no `KeySpline` (draw the curve
 > with more keyframes); `MotionTests` checks it.
 
+### Creating a server
+
+`ServerProvisioningService` resolves the version, gets the Java, installs the server and writes its first files.
+
+**Sequence diagram: creating a server.** What each layer sends and receives, step by step. [Interactive version](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.html#flow-create-server), with the line of code behind every step.
+
+[![Creating a server](../diagrams/img/create-server.en.svg)](../diagrams/img/create-server.en.svg)
+
 ### Java auto-install
 At **create** time, `NewServerView` asks `MinecraftVersionService` for the required Java major
 and calls `JavaService.EnsureJavaAsync`. At **start** time, `ServerViewModel` reads the Java version
@@ -1126,6 +1144,14 @@ for Playit's latest stable release and, when it is newer than the pin, opens an 
 owner with the release, the digests of the assets the app uses and the steps to update
 (`tools/playit-agent/check-release.sh`). It warns when a `playitd-` asset appears next to one the app
 uses, which is how 2.0 turned the Windows asset into the CLI. The update itself stays manual.
+
+**Sequence diagram: connecting Playit.** What each layer sends and receives, step by step. [Interactive version](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.html#flow-connect-playit), with the line of code behind every step.
+
+[![Connecting Playit](../diagrams/img/connect-playit.en.svg)](../diagrams/img/connect-playit.en.svg)
+
+**Sequence diagram: creating the tunnel.** What each layer sends and receives, step by step. [Interactive version](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.html#flow-create-tunnel), with the line of code behind every step.
+
+[![Creating the tunnel](../diagrams/img/create-tunnel.en.svg)](../diagrams/img/create-tunnel.en.svg)
 
 ### Connection test
 The network page of a server's settings (and **Test connection** on the detail's Playit card, which
@@ -1204,6 +1230,10 @@ every version they hadn't seen unfolded and tagged *New* (`NewsBoard`, from `Cha
 nothing on a new install, which has no earlier version to compare with, nor with the announcements off.
 The notes used to be a window (`WhatsNewDialog`); a card in the section tells whoever updated from that
 time that they moved, and points to Settings (`AppSettings.NewsMoveNoticeSeen` remembers the answer).
+
+**Sequence diagram: updating the app.** What each layer sends and receives, step by step. [Interactive version](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.html#flow-update-app), with the line of code behind every step.
+
+[![Updating the app](../diagrams/img/update-app.en.svg)](../diagrams/img/update-app.en.svg)
 
 ### Announcements: the signed notices file
 The project can tell every installed app that something is going on (an outage of Playit, a security
@@ -1359,6 +1389,10 @@ server is up: the clock starts then), lists them by day in the app's language
 under a filter, and marks the oldest of a full pile as the one its next backup will delete. The
 retention and timer fields feed it through `ConfigEffect.ReloadBackups`.
 
+**Sequence diagram: backing up a running world.** What each layer sends and receives, step by step. [Interactive version](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.html#flow-live-backup), with the line of code behind every step.
+
+[![Backing up a running world](../diagrams/img/live-backup.en.svg)](../diagrams/img/live-backup.en.svg)
+
 ### Auto-restart after a crash
 When a server exits unexpectedly, `ServerProcessManager` raises its `UnexpectedExit` event and
 `ServerViewModel` restarts it within a budget (a few attempts inside a stability window) to avoid
@@ -1458,8 +1492,14 @@ listen (a server that runs without listening on the port yet is never blamed on 
 crossplay or the port change. It names the networks, can fix the missing-rule case with the same
 administrator prompt as the card, and can be dismissed with "Not needed": the dismissal is stored as a
 signature of the problem (`ServerConfig.FirewallNoticeDismissed`), so the notice returns for a different
-problem and only stays away for that one. A server reached through a tunnel alone is not affected by the
-firewall at all and the launcher cannot tell, which is what the dismissal is for.
+problem and only stays away for that one.
+
+Two kinds of network are left out so that the notice does not nag people with no problem. One whose adapters
+only have self-assigned addresses (169.254.x.x, a VPN that is not signed in) is never named. And when
+Geyser's config sends players through a Playit NetherNet tunnel (`signaling.mode` `nxs` or `hybrid` with a
+`playit.gg` or `ply.gg` endpoint), only public networks are reported, which is where a VPN usually lands. The RakNet
+tunnel the app creates does not count, because current clients cannot join through it. A server reached
+only in some other way the launcher cannot see is what the dismissal is for.
 
 How well any of it works is a property of the server type, not a promise: `ServerTypeCatalog` carries
 a three-valued `CrossplayLevel` and the new-server panel and the Crossplay settings page show the caveat before the
@@ -1562,6 +1602,10 @@ instead of 2 and logs in the same way; the listener treats both as a join.
 A sleep and a wake with nobody coming in leave **no backups**: the stop sees nobody played and the
 start finds the world still the last backup's (see *World backups*).
 
+**Sequence diagram: waking a sleeping server.** What each layer sends and receives, step by step. [Interactive version](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.html#flow-wake-server), with the line of code behind every step.
+
+[![Waking a sleeping server](../diagrams/img/wake-server.en.svg)](../diagrams/img/wake-server.en.svg)
+
 ### The store: search, tags and plain language
 `ServerModsViewModel` (through `StoreBrowser`, which builds the query and knows which answer is the current one) asks `ModrinthService` for results already filtered by the server's loader and
 game version — a result the server cannot run is worse than no result, because it installs and then
@@ -1622,6 +1666,10 @@ make a project already seen open with no connection. `ImageCache` decodes each i
 drawn — icons and thumbnails 256 px on their longest side at most, screenshots 1600 — reading the dimensions from the
 header first, so an image claiming tens of thousands of pixels a side is refused instead of decoded, and
 its memory cache has a 96 MB budget as well as a count (`ImageCacheBudgetTests`).
+
+**Sequence diagram: installing a mod.** What each layer sends and receives, step by step. [Interactive version](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.html#flow-install-mod), with the line of code behind every step.
+
+[![Installing a mod](../diagrams/img/install-mod.en.svg)](../diagrams/img/install-mod.en.svg)
 
 ### Changing a server's type
 The **Type and version** page of a server's settings (`LoaderSection`) converts it in place, **keeping the world**: Vanilla into a
