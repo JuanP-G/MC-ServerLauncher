@@ -114,10 +114,20 @@ public class PlayitApiService
     public record PlayitTunnel(
         string Id, string Name, int LocalPort, string? AssignedDomain, string? CustomDomain,
         string Proto = "tcp", int PublicPort = 0, string AgentId = "", bool Disabled = false,
-        TunnelOwner Owner = TunnelOwner.Unknown, string? Blocked = null, string AgentName = "")
+        TunnelOwner Owner = TunnelOwner.Unknown, string? Blocked = null, string AgentName = "",
+        string Type = "")
     {
         /// <summary>What Playit announced it will do to this tunnel, or null.</summary>
         public ExpireNotice? Expiry { get; init; }
+
+        /// <summary>A tunnel for Bedrock 26.60 and later. Its token is never kept on this record.</summary>
+        public bool IsNetherNet => Type is NetherNetType or "nethernet-with-signaling";
+
+        /// <summary>
+        /// The old RakNet Bedrock tunnel. Current clients cannot join through it, so it is never taken
+        /// for a server's Bedrock tunnel, although it shares its port and protocol with the new one.
+        /// </summary>
+        public bool IsLegacyBedrock => Type == "minecraft-bedrock";
 
         /// <summary>True when Playit refuses to serve it. One still waiting for its address is not.</summary>
         public bool IsRefused => Blocked is not null && Blocked != PendingReason;
@@ -126,6 +136,47 @@ public class PlayitApiService
 
         /// <summary>True for the Bedrock half of a crossplay server.</summary>
         public bool IsUdp => string.Equals(Proto, "udp", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>The tunnel type the app creates for Bedrock.</summary>
+    public const string NetherNetType = "nethernet";
+
+    /// <summary>The port Bedrock players type with a NetherNet tunnel, whatever port the tunnel shows.</summary>
+    public const int NetherNetPlayerPort = 19132;
+
+    /// <summary>
+    /// The token Geyser needs for a NetherNet tunnel, or null. A secret: it goes into Geyser's config and
+    /// nowhere else.
+    /// </summary>
+    public async Task<string?> TryGetNetherNetTokenAsync(string tunnelId, CancellationToken ct = default)
+    {
+        foreach (var key in KnownKeys())
+        {
+            try
+            {
+                var data = await PostWithAuthFallbackAsync("/tunnels/list", key, "{}", ct);
+                if (ParseNetherNetToken(data, tunnelId) is { } token) return token;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+            {
+                // The other key may still answer.
+            }
+        }
+        return null;
+    }
+
+    /// <summary>One tunnel's token in a <c>/tunnels/list</c> reply. Internal so a test can pin it.</summary>
+    internal static string? ParseNetherNetToken(JsonElement data, string tunnelId)
+    {
+        if (!data.TryGetProperty("tunnels", out var tunnels) || tunnels.ValueKind != JsonValueKind.Array)
+            return null;
+
+        foreach (var t in tunnels.EnumerateArray())
+            if (t.TryGetProperty("id", out var id) && id.GetString() == tunnelId
+                && t.TryGetProperty("nethernet_token", out var token) && token.ValueKind == JsonValueKind.String)
+                return token.GetString() is { Length: > 0 } value ? value : null;
+
+        return null;
     }
 
     /// <summary>Which of the two agents on this machine a tunnel belongs to.</summary>
@@ -233,7 +284,7 @@ public class PlayitApiService
                         listedId, Text(t, "name") ?? "", Number(from, "local_port"),
                         served ? Text(given, "assigned_domain") : null, null, Text(t, "port_type") ?? "tcp",
                         served ? Number(given, "port_start") : 0, Text(from, "agent_id") ?? "",
-                        AgentName: agentName));
+                        AgentName: agentName, Type: Text(t, "tunnel_type") ?? ""));
                 }
                 var reason = Text(Child(alloc, "data"), "reason") ?? Text(t, "disabled_reason");
                 if (reason is null && status is "pending" or "disabled") reason = PendingReason;
@@ -251,7 +302,8 @@ public class PlayitApiService
 
                 blocked.Add(new PlayitTunnel(
                     Text(t, "id") ?? "", Text(t, "name") ?? "", Number(origin, "local_port"), null, null,
-                    Text(t, "port_type") ?? "tcp", AgentId: Text(origin, "agent_id") ?? "", Blocked: reason, AgentName: agentName));
+                    Text(t, "port_type") ?? "tcp", AgentId: Text(origin, "agent_id") ?? "", Blocked: reason, AgentName: agentName,
+                    Type: Text(t, "tunnel_type") ?? ""));
             }
         }
         return new AccountPorts(tcp, udp, blocked)
@@ -303,6 +355,7 @@ public class PlayitApiService
                 LocalPort = now.LocalPort > 0 ? now.LocalPort : tunnel.LocalPort,
                 AssignedDomain = now.AssignedDomain ?? tunnel.AssignedDomain,
                 PublicPort = now.PublicPort > 0 ? now.PublicPort : tunnel.PublicPort,
+                Type = now.Type.Length > 0 ? now.Type : tunnel.Type,
             });
         }
 
@@ -504,8 +557,11 @@ public class PlayitApiService
                 var disabled = t.TryGetProperty("disabled", out var off)
                     && off.ValueKind is not (JsonValueKind.Null or JsonValueKind.False);
 
+                var type = t.TryGetProperty("tunnel_type", out var tt) && tt.ValueKind == JsonValueKind.String
+                    ? tt.GetString() ?? "" : "";
+
                 list.Add(new PlayitTunnel(id, name, localPort, assigned, custom, proto, publicPort,
-                    agentId, disabled));
+                    agentId, disabled, Type: type));
             }
         }
 
@@ -636,8 +692,15 @@ public class PlayitApiService
     /// delete did not, so deleting could pick a tunnel that merely shared the port number. Both go
     /// through this now, and it is small enough to test on its own.
     /// </remarks>
-    internal static PlayitTunnel? Match(IEnumerable<PlayitTunnel> tunnels, int localPort, bool udp) =>
-        tunnels.FirstOrDefault(t => t.LocalPort == localPort && t.IsUdp == udp);
+    /// <remarks>
+    /// An old RakNet tunnel never matches, and a NetherNet one wins over any other UDP tunnel: Playit
+    /// lets both sit on the same local port.
+    /// </remarks>
+    internal static PlayitTunnel? Match(IEnumerable<PlayitTunnel> tunnels, int localPort, bool udp,
+        bool legacy = false) =>
+        tunnels.Where(t => t.LocalPort == localPort && t.IsUdp == udp && t.IsLegacyBedrock == legacy)
+            .OrderByDescending(t => t.IsNetherNet)
+            .FirstOrDefault();
 
     private Task<List<PlayitTunnel>> StartTunnelFetch() => Task.Run(() =>
     {
@@ -770,7 +833,7 @@ public class PlayitApiService
 
     /// <summary>Which edition a tunnel carries: they are different protocols, not a preference.</summary>
     /// <remarks>
-    /// Java is TCP and Bedrock is UDP, so a crossplay server genuinely needs two tunnels — a TCP
+    /// Java is TCP and Bedrock is UDP (NetherNet), so a crossplay server genuinely needs two tunnels — a TCP
     /// tunnel carries no Bedrock traffic at all. The identifiers below are playit's own, taken from
     /// their agent's source rather than guessed; a wrong one creates a tunnel that looks fine in
     /// their dashboard and silently carries nothing.
@@ -786,7 +849,7 @@ public class PlayitApiService
     /// </summary>
     internal static (string Type, string Port) Wire(TunnelEdition edition) => edition switch
     {
-        TunnelEdition.Bedrock => ("minecraft-bedrock", "udp"),
+        TunnelEdition.Bedrock => (NetherNetType, "udp"),
         _ => ("minecraft-java", "tcp")
     };
 
@@ -877,13 +940,26 @@ public class PlayitApiService
             throw new UserFacingException(Localizer.Get("Msg_MissingWriteKey"));
 
         var (tunnels, _, _) = await GetAgentTunnelsAsync(key, ct);
-        var match = Match(tunnels, localPort, udp);
-        if (match is null || string.IsNullOrEmpty(match.Id)) return false;
+        var matches = TunnelsToDelete(tunnels, localPort, udp);
+        if (matches.Count == 0) return false;
 
-        var body = new JsonObject { ["tunnel_id"] = match.Id }.ToJsonString();
-        await PostWithAuthFallbackAsync("/tunnels/delete", key, body, ct);
+        foreach (var match in matches)
+        {
+            var body = new JsonObject { ["tunnel_id"] = match.Id }.ToJsonString();
+            await PostWithAuthFallbackAsync("/tunnels/delete", key, body, ct);
+        }
         InvalidateTunnelCache(); // so the next address refresh stops showing the deleted tunnel
         return true;
+    }
+
+    /// <summary>A server's tunnel on this port, and for Bedrock its old RakNet one as well.</summary>
+    internal static List<PlayitTunnel> TunnelsToDelete(IReadOnlyList<PlayitTunnel> tunnels, int localPort,
+        bool udp)
+    {
+        var found = new List<PlayitTunnel>();
+        if (Match(tunnels, localPort, udp) is { } current) found.Add(current);
+        if (udp && Match(tunnels, localPort, udp, legacy: true) is { } old) found.Add(old);
+        return found.Where(t => !string.IsNullOrEmpty(t.Id)).ToList();
     }
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> Writable = new();

@@ -263,6 +263,13 @@ public partial class ServerConfig : ObservableObject
     [ObservableProperty]
     private bool _crossplayEnabled;
 
+    /// <summary>
+    /// Whether Bedrock players outside the network come in through a Playit NetherNet tunnel. Off until
+    /// asked for: Playit calls it experimental.
+    /// </summary>
+    [ObservableProperty]
+    private bool _bedrockNetherNet;
+
     /// <summary>Whether Hydraulic is installed, so Bedrock players see what the mods add.</summary>
     /// <remarks>
     /// Separate from <see cref="CrossplayEnabled"/> because it answers a different question. Geyser

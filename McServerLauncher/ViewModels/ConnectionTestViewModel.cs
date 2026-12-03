@@ -338,9 +338,9 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
     /// Bedrock, on a crossplay server: whether Geyser takes NetherNet connections on this machine.
     /// </summary>
     /// <remarks>
-    /// Not through the tunnel: the one the app creates carries RakNet over UDP, which Bedrock 26.60
-    /// and later no longer speak, and NetherNet opens with TCP. A RakNet ping through it used to
-    /// show green for a server no current client could join.
+    /// Not through the tunnel: players behind a NetherNet one arrive by Playit's signaling, which
+    /// nothing here can dial. A ping through the old RakNet tunnel used to show green for a server
+    /// no current client could join.
     /// </remarks>
     private async Task TestBedrockAsync(RunState run, CancellationToken ct)
     {
