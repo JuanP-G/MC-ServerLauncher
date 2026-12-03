@@ -352,7 +352,7 @@ public class ContentManifestTests : IDisposable
 
             // Counting a disabled jar would both invent a gap it cannot cause and hide one it used
             // to fill. Skipping it is the entire meaning of the extension.
-            Assert.Empty(ContentManifest.ReadFolder(folder));
+            Assert.Empty(ContentManifest.ReadFolder(folder, Models.ServerType.Fabric));
         }
         finally
         {
@@ -364,7 +364,7 @@ public class ContentManifestTests : IDisposable
     public void AnEmptyOrMissingFolderIsFine()
     {
         Assert.Empty(ContentManifest.ReadFolder(
-            Path.Combine(Path.GetTempPath(), "mcl-cm-nope-" + Guid.NewGuid().ToString("N"))));
+            Path.Combine(Path.GetTempPath(), "mcl-cm-nope-" + Guid.NewGuid().ToString("N")), Models.ServerType.Paper));
     }
 
     // --- Its own id and name ---

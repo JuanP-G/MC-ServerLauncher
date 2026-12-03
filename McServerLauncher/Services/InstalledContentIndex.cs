@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using McServerLauncher.Models;
 using McServerLauncher.Models.Modrinth;
 
 namespace McServerLauncher.Services;
@@ -162,8 +163,8 @@ public sealed class InstalledContentIndex
     /// check rightly does not: a <c>.jar.disabled</c> loads nothing.
     /// </para>
     /// </remarks>
-    public static HashSet<string> ModIdsProvidedIn(string folder) =>
-        ContentManifest.ReadFolder(folder)
+    public static HashSet<string> ModIdsProvidedIn(string folder, ServerType type) =>
+        ContentManifest.ReadFolder(folder, type)
             .SelectMany(m => m.Provides)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 }

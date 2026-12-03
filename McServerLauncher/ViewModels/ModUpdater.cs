@@ -221,7 +221,7 @@ internal sealed class ModUpdater
 
             var (outcome, _) = ContentReplacement.ApplyDownloadedUpdate(modsFolder, enabledPath,
                 mod.FilePath, wasDisabled, replacesAFile, update.ProjectId, projectByPath,
-                _index.Manifests.Read);
+                jar => _index.Manifests.Read(jar, _config.Type));
 
             if (outcome == ContentReplacement.UpdateOutcome.Updated)
             {

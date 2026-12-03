@@ -298,7 +298,8 @@ public class CrossplayService
         log?.Report(Localizer.Format("Msg_CrossplayInstallingFmt", "Floodgate",
             $"{artifact.Version}-b{artifact.Build}"));
 
-        await ContentInstall.InstallFromGeyserAsync(artifact, folder, "Floodgate", alsoCheck: null, ct);
+        await ContentInstall.InstallFromGeyserAsync(artifact, folder, "Floodgate", ServerType.Paper,
+            alsoCheck: null, ct);
     }
 
     /// <summary>
