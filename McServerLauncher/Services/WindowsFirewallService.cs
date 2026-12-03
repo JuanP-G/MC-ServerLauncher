@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
 namespace McServerLauncher.Services;
@@ -132,25 +133,30 @@ public sealed class WindowsFirewallService
     /// </summary>
     /// <param name="port">The server's Bedrock port.</param>
     /// <param name="owners">The programs that listen on it, which a rule for one program must match.</param>
+    /// <param name="publicOnly">Report public networks only: see <see cref="FirewallDiagnosis.Diagnose"/>.</param>
     /// <returns>Nothing when the firewall cannot be read: it never guesses a problem.</returns>
-    public FirewallFinding Diagnose(int port, IReadOnlyList<FirewallOwner> owners)
+    public FirewallFinding Diagnose(int port, IReadOnlyList<FirewallOwner> owners, bool publicOnly = false)
     {
         if (!IsSupported) return FirewallFinding.Nothing;
-        try { return FirewallDiagnosis.Diagnose(port, owners, _backend.ReadInputs()); }
+        try { return FirewallDiagnosis.Diagnose(port, owners, _backend.ReadInputs(), publicOnly); }
         catch (Exception e) when (e is not OperationCanceledException)
         {
             return FirewallFinding.Nothing;
         }
     }
 
-    /// <summary>Whether something is accepting TCP connections on <paramref name="port"/> from outside this computer.</summary>
-    /// <remarks>Geyser answers on the Bedrock port over TCP, so a server that runs and does not is not up yet.</remarks>
+    /// <summary>Whether something listens on <paramref name="port"/>, TCP or UDP, for others than this computer.</summary>
+    /// <remarks>
+    /// A server that runs and does neither is not up yet. Both count because it depends on Geyser's
+    /// signalling: the built-in one listens over TCP, and with an external one only UDP is open.
+    /// </remarks>
     public static bool IsListening(int port)
     {
         try
         {
-            return System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties()
-                .GetActiveTcpListeners()
+            var properties = System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties();
+            return properties.GetActiveTcpListeners()
+                .Concat(properties.GetActiveUdpListeners())
                 .Any(e => e.Port == port && !System.Net.IPAddress.IsLoopback(e.Address));
         }
         catch (Exception) { return false; }
@@ -342,10 +348,46 @@ public sealed class WindowsFirewallService
             dynamic manager = Activator.CreateInstance(type)!;
 
             var networks = new List<FirewallNetwork>();
+            var adapters = System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces();
             foreach (dynamic network in manager.GetNetworks(1))   // 1: the connected ones
                 networks.Add(new FirewallNetwork((string)network.GetName(),
-                    FirewallDiagnosis.ProfileOf((int)network.GetCategory())));
+                    FirewallDiagnosis.ProfileOf((int)network.GetCategory()),
+                    IsReachable(network, adapters)));
             return networks;
+        }
+
+        private static bool IsReachable(dynamic network, System.Net.NetworkInformation.NetworkInterface[] adapters)
+        {
+            try
+            {
+                var addresses = new List<System.Net.IPAddress>();
+                foreach (dynamic connection in network.GetNetworkConnections())
+                {
+                    // A GUID does not survive late binding ("value does not fall within the expected
+                    // range"), so this one call goes through the declared interface.
+                    var id = ((INetworkConnection)(object)connection).GetAdapterId();
+                    foreach (var adapter in adapters)
+                        if (Guid.TryParse(adapter.Id, out var other) && other == id)
+                            addresses.AddRange(adapter.GetIPProperties().UnicastAddresses.Select(a => a.Address));
+                }
+                return FirewallDiagnosis.HasUsableAddress(addresses);
+            }
+            catch (Exception)
+            {
+                return true;   // cannot tell: better to warn than to hide a real block
+            }
+        }
+
+        /// <summary>The start of the Network List Manager's connection interface, in vtable order.</summary>
+        [ComImport, Guid("DCB00005-570F-4A9B-8D69-199FDBA5723B"), InterfaceType(ComInterfaceType.InterfaceIsDual)]
+        private interface INetworkConnection
+        {
+            [return: MarshalAs(UnmanagedType.IDispatch)] object GetNetwork();
+            bool IsConnectedToInternet { [return: MarshalAs(UnmanagedType.VariantBool)] get; }
+            bool IsConnected { [return: MarshalAs(UnmanagedType.VariantBool)] get; }
+            int GetConnectivity();
+            Guid GetConnectionId();
+            Guid GetAdapterId();
         }
 
         private static dynamic NewPolicy()
