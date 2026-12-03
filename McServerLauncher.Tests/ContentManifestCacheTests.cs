@@ -20,8 +20,8 @@ public class ContentManifestCacheTests : IDisposable
         var renamed = Path.Combine(_dir, "renamed.jar");
         File.WriteAllText(kept, "not a zip");
         File.WriteAllText(renamed, "not a zip");
-        cache.Read(kept);
-        cache.Read(renamed);
+        cache.Read(kept, Models.ServerType.Fabric);
+        cache.Read(renamed, Models.ServerType.Fabric);
 
         cache.ForgetAllBut(new[] { kept });
 

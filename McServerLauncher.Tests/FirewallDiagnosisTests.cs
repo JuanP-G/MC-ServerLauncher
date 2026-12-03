@@ -41,6 +41,37 @@ public class FirewallDiagnosisTests
         FirewallDiagnosis.Diagnose(Port, owners.Length == 0 ? [JavaOwner] : owners,
             new FirewallInputs(allow, block ?? [], profiles ?? EveryProfileBlocks(), networks));
 
+    // --- networks nobody comes through ---
+
+    [Fact]
+    public void ANetworkWithOnlyASelfAssignedAddressIsLeftOut()
+    {
+        var finding = Run([], [new("Tailscale", Private, Reachable: false), new("Home", Private)]);
+
+        Assert.Equal(["Home"], finding.Networks);
+    }
+
+    [Theory]
+    [InlineData(false, "169.254.83.107")]
+    [InlineData(false, "169.254.1.1", "fe80::1")]
+    [InlineData(true, "169.254.1.1", "192.168.1.48")]
+    [InlineData(true, "26.10.20.30")]
+    [InlineData(true, "fe80::1")]   // no IPv4 to judge by
+    [InlineData(true)]
+    public void OnlyAllLinkLocalAddressesMakeANetworkUnreachable(bool usable, params string[] addresses) =>
+        Assert.Equal(usable, FirewallDiagnosis.HasUsableAddress(addresses.Select(System.Net.IPAddress.Parse)));
+
+    [Fact]
+    public void WithATunnelOnlyPublicNetworksAreReported()
+    {
+        var inputs = new FirewallInputs([], [], EveryProfileBlocks(),
+            [new("Home", Private), new("Radmin VPN", Public), new("Office", Domain)]);
+
+        var finding = FirewallDiagnosis.Diagnose(Port, [JavaOwner], inputs, publicOnly: true);
+
+        Assert.Equal(["Radmin VPN"], finding.Networks);
+    }
+
     // --- the case of the issue ---
 
     [Fact]
