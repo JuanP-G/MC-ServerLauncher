@@ -1593,4 +1593,5 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Msg_NetherNetReady" xml:space="preserve"><value>Geyser ist jetzt für den NetherNet-Tunnel eingerichtet.</value></data>
   <data name="Msg_NetherNetNoToken" xml:space="preserve"><value>Playit hat das Token des NetherNet-Tunnels noch nicht geliefert; es wird erneut angefragt.</value></data>
   <data name="Tun_Fix_LegacyBedrockFmt" xml:space="preserve"><value>{0} ist der alte Bedrock-Tunnel von „{1}“: aktuelle Clients kommen darüber nicht rein.</value></data>
+  <data name="Tun_Notice_Open" xml:space="preserve"><value>Auf playit.gg lösen</value></data>
 </root>

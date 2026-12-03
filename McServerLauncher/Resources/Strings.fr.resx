@@ -1593,4 +1593,5 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Msg_NetherNetReady" xml:space="preserve"><value>Geyser est maintenant configuré pour le tunnel NetherNet.</value></data>
   <data name="Msg_NetherNetNoToken" xml:space="preserve"><value>Playit n'a pas encore fourni le jeton du tunnel NetherNet ; il sera redemandé.</value></data>
   <data name="Tun_Fix_LegacyBedrockFmt" xml:space="preserve"><value>{0} est l'ancien tunnel Bedrock de « {1} » : les clients actuels ne peuvent pas l'utiliser.</value></data>
+  <data name="Tun_Notice_Open" xml:space="preserve"><value>Régler sur playit.gg</value></data>
 </root>
