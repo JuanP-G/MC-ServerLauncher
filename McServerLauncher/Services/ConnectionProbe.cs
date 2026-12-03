@@ -55,7 +55,7 @@ public sealed record Throughput(double Mbps, double PeakBytesPerSecond, long Byt
 }
 
 /// <summary>
-/// The measurements behind the connection test: a Minecraft status ping, a Bedrock (RakNet) ping, a
+/// The measurements behind the connection test: a Minecraft status ping, a
 /// bare TCP round trip, and a download and an upload to time the line.
 /// </summary>
 /// <remarks>
@@ -343,71 +343,6 @@ public static class ConnectionProbe
         }
         catch (Exception) { /* not the reply expected */ }
         return null;
-    }
-
-    // ---------------------------------------------------------------- Bedrock
-
-    private static readonly byte[] RakNetMagic =
-        [0x00, 0xff, 0xff, 0x00, 0xfe, 0xfe, 0xfe, 0xfe, 0xfd, 0xfd, 0xfd, 0xfd, 0x12, 0x34, 0x56, 0x78];
-
-    /// <summary>
-    /// What <paramref name="host"/> points to, or null when it does not resolve: asked once and
-    /// without holding the thread, to be pinged as often as needed.
-    /// </summary>
-    /// <remarks>
-    /// <see cref="UdpClient.Connect(string, int)"/> resolves the name itself, synchronously, and the
-    /// test pings eight times from the UI thread: eight lookups that froze the window while each
-    /// waited on a slow DNS. TCP does not need this — its <c>ConnectAsync</c> resolves asynchronously,
-    /// and the Java ping must keep the name, which Playit's edge routes by.
-    /// </remarks>
-    public static async Task<IPAddress?> ResolveAsync(string host, CancellationToken ct = default)
-    {
-        if (IPAddress.TryParse(host, out var literal)) return literal;
-        try
-        {
-            var all = await Dns.GetHostAddressesAsync(host, ct);
-            return all.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork)
-                   ?? all.FirstOrDefault();
-        }
-        catch (Exception) when (!ct.IsCancellationRequested)
-        {
-            return null;
-        }
-    }
-
-    /// <summary>
-    /// A RakNet unconnected ping, which is what the Bedrock client sends to fill its server list.
-    /// Milliseconds, or null when nothing answered in time. The address comes already resolved: see
-    /// <see cref="ResolveAsync"/>.
-    /// </summary>
-    public static async Task<double?> PingBedrockAsync(IPEndPoint server, TimeSpan timeout,
-        CancellationToken ct = default)
-    {
-        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        cts.CancelAfter(timeout);
-        try
-        {
-            using var udp = new UdpClient(server.AddressFamily);
-            udp.Connect(server);
-            var packet = new byte[33];
-            packet[0] = 0x01;
-            BinaryPrimitives.WriteInt64BigEndian(packet.AsSpan(1), Environment.TickCount64);
-            RakNetMagic.CopyTo(packet, 9);
-            BinaryPrimitives.WriteInt64BigEndian(packet.AsSpan(25), Random.Shared.NextInt64());
-
-            var watch = Stopwatch.StartNew();
-            await udp.SendAsync(packet, cts.Token);
-            while (true)
-            {
-                var reply = await udp.ReceiveAsync(cts.Token);
-                if (reply.Buffer.Length > 0
-                    && reply.Buffer[0] == 0x1c) return watch.Elapsed.TotalMilliseconds;
-            }
-        }
-        catch (Exception) when (!ct.IsCancellationRequested)
-        {
-            return null;
-        }
     }
 
     // ---------------------------------------------------------------- the line
