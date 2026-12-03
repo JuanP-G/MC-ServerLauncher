@@ -329,6 +329,8 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   túnel con el agente cuya clave lo leyó, y `RecentRenames` mantiene un nombre aceptado mientras la respuesta se retrasa.
 - **De quién es el túnel**: el panel del servidor sigue al agente dueño de su túnel Java (el de la app o el
   instalado) y avisa si ese está parado o el túnel desactivado (`PlayitStatus`).
+- **Activar y desactivar un túnel**: `/tunnels/enable` (la clave de la app puede). Un túnel apagado sigue
+  asignado y sin motivo; la señal que se usa es el `active: false` de la lista, porque los datos del agente van con retraso.
 - **Avisos de Playit**: el `account_status` de los datos del agente son las líneas ámbar de la tarjeta de
   la cuenta (`PlayitAccountStatus`; un valor desconocido no dice nada), y el `expire_notice` de la lista, el
   aviso en la fila del túnel (`PlayitStatus.ExpiryText`).
