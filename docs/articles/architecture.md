@@ -1455,8 +1455,14 @@ listen (a server that runs without listening on the port yet is never blamed on 
 crossplay or the port change. It names the networks, can fix the missing-rule case with the same
 administrator prompt as the card, and can be dismissed with "Not needed": the dismissal is stored as a
 signature of the problem (`ServerConfig.FirewallNoticeDismissed`), so the notice returns for a different
-problem and only stays away for that one. A server reached through a tunnel alone is not affected by the
-firewall at all and the launcher cannot tell, which is what the dismissal is for.
+problem and only stays away for that one.
+
+Two kinds of network are left out so that the notice does not nag people with no problem. One whose adapters
+only have self-assigned addresses (169.254.x.x, a VPN that is not signed in) is never named. And when
+Geyser's config sends players through a Playit NetherNet tunnel (`signaling.mode` `nxs` or `hybrid` with a
+`playit.gg` or `ply.gg` endpoint), only public networks are reported, which is where a VPN usually lands. The RakNet
+tunnel the app creates does not count, because current clients cannot join through it. A server reached
+only in some other way the launcher cannot see is what the dismissal is for.
 
 How well any of it works is a property of the server type, not a promise: `ServerTypeCatalog` carries
 a three-valued `CrossplayLevel` and the new-server panel and the Crossplay settings page show the caveat before the

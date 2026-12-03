@@ -1522,8 +1522,15 @@ arranque cuando Geyser ha tenido tiempo de escuchar (un servidor que corre sin e
 nunca se achaca al firewall) y cuando cambian crossplay o el puerto. Nombra las redes, puede arreglar el
 caso de regla que falta con la misma confirmación de administrador que la tarjeta, y se descarta con «No me
 hace falta»: el descarte se guarda como firma del problema (`ServerConfig.FirewallNoticeDismissed`), así
-que el aviso vuelve ante un problema distinto y solo se calla para ese. Un servidor al que se llega solo por
-túnel no depende del firewall y el launcher no puede saberlo; para eso está el descarte.
+que el aviso vuelve ante un problema distinto y solo se calla para ese.
+
+Dos tipos de red se dejan fuera para que el aviso no moleste a quien no tiene ningún problema. Una cuyos
+adaptadores solo tienen direcciones autoasignadas (169.254.x.x, una VPN sin sesión iniciada) no se nombra
+nunca. Y cuando la configuración de Geyser manda a los jugadores por un túnel NetherNet de Playit
+(`signaling.mode` `nxs` o `hybrid` con un `endpoint` de `playit.gg` o `ply.gg`), solo se avisa de las redes públicas,
+que es donde suele caer una VPN. El túnel RakNet que crea la app no cuenta, porque los clientes actuales no
+pueden entrar por él. Para un servidor al que se llega solo de otra forma que el launcher no puede ver está
+el descarte.
 
 Lo bien que funcione todo esto es una propiedad del tipo de servidor, no una promesa:
 `ServerTypeCatalog` lleva un `CrossplayLevel` de tres valores, y el panel de nuevo servidor y la
