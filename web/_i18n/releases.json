@@ -1,5 +1,10 @@
 {
   "_comment": "Títulos de las versiones para el listado de la portada en alemán, francés y portugués de Brasil. En GitHub cada release se titula «MC Server Launcher X — título en español / título en inglés»: la portada española enseña la primera mitad, la inglesa la segunda, y estas tres salen de aquí. Al publicar una versión se añade su entrada y se ejecuta build.py; mientras falte, esos idiomas enseñan el título inglés.",
+  "v1.23.3": {
+    "de": "Discord-Status, Bedrock 26.60 und Weihnachten",
+    "fr": "Présence Discord, Bedrock 26.60 et Noël",
+    "pt": "Presença no Discord, Bedrock 26.60 e Natal"
+  },
   "v1.23.2": {
     "de": "Playit auf dem neuesten Stand und sein Netzwerk unter „Tunnel“",
     "fr": "Playit à jour et son réseau dans Tunnels",
