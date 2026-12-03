@@ -323,7 +323,8 @@ Cuando hay una versión nueva sale un aviso arriba: **Actualizar** la descarga, 
   muestra para `java.exe` suele cubrir solo la red privada, y Radmin o Hamachi cuentan como pública. Una franja
   de una línea en la página del servidor aparece solo cuando el firewall de verdad dejaría fuera a los jugadores
   de Bedrock en una red a la que estás conectado: nombra la red y ofrece el mismo botón, o abre la consola del
-  firewall de Windows cuando una regla bloquea el puerto. **No me hace falta** la oculta para ese problema.
+  firewall de Windows cuando una regla bloquea el puerto. Una red sin dirección real se ignora, y con un túnel
+  NetherNet de Playit solo se mencionan las redes públicas. **No me hace falta** la oculta para ese problema.
 - **Que los de Bedrock vean el contenido de los mods** — en **Fabric**, otra casilla instala Hydraulic (de
   GeyserMC) y Fabric API. Sus autores lo consideran de desarrollo muy temprano, y la app lo dice.
 - **Jugar desde otras versiones de Minecraft** — una casilla instala ViaVersion y ViaBackwards (solo en

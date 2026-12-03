@@ -37,6 +37,11 @@ jobs:
       - name: Install DocFX
         run: dotnet tool install -g docfx
 
+      # The interactive diagrams link to the exact line of each step, so they are built from the
+      # commit being published instead of being committed. Before DocFX, whose menu links to them.
+      - name: Generate the architecture diagram pages
+        run: python docs/diagrams/build.py --site docs/diagrams --sha ${{ github.sha }}
+
       - name: Build documentation
         run: docfx docs/docfx.json
 

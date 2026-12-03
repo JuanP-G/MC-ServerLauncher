@@ -38,3 +38,12 @@ not covered by this project's licence:
 
 Bundled libraries and fonts used by the application keep their own licences,
 listed in the project's NuGet dependencies.
+
+The architecture diagrams under docs/diagrams/ show the logos of some of the technologies and
+services the project uses, only to identify them. They are the marks of their owners, are not
+covered by this project's licence and imply no endorsement:
+
+  * Avalonia, CommunityToolkit.Mvvm, .NET   the icons shipped in their NuGet packages
+  * Discord, Modrinth, GitHub,              drawings from Simple Icons 15.0.0 (CC0), https://simpleicons.org
+    Actions, Cloudflare Workers
+  * Minecraft's grass block                 a Mojang Studios texture
