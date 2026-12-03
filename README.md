@@ -223,8 +223,9 @@ When there's a new version, a banner appears at the top: **Update** downloads it
   on it is not stopped even if their joining never showed in the console. If the server has a whitelist, only names on it (or ops) wake it, so internet scanners don't — the
   name isn't verified until the server is up, which then turns away anyone borrowing one. With crossplay, a
   Bedrock player trying to join wakes it too, whitelist or not (their name can't be read at that point),
-  whether their client connects the new way (NetherNet) or the old one (RakNet); the first attempt is
-  refused and they join a few seconds later. Per server and **off by default**.
+  whether their client connects the new way (NetherNet) or the old one (RakNet, which only gets in if you keep
+  it in Geyser's config); the first attempt is refused and they join a few seconds later. Per server and
+  **off by default**.
 - **Starts with the app, and the app with the computer** — mark a server **Start when the app opens** and it
   comes up every time the launcher does; turn on **Open with Windows** in Settings (sign-in on Linux and
   macOS) and the launcher opens by itself, hidden in the tray if you like, so after a restart those servers
@@ -287,8 +288,9 @@ When there's a new version, a banner appears at the top: **Update** downloads it
   answers, and which ones are rerouted (served from another datacenter) or not answering. Your region is
   marked, and **Copy ping test** gives you a link to send a friend who lags. No account needed.
 - **Connection test** — **Test connection** on the Playit card measures each stretch on its own — your
-  server, your internet (latency, download and upload, via Cloudflare), the Java tunnel and the Bedrock one —
-  and says in one sentence whether lag comes from your PC, your line or the tunnel. The technical details
+  server, your internet (latency, download and upload, via Cloudflare), the Java tunnel and, with crossplay,
+  whether Geyser is taking Bedrock connections on this PC — and says in one sentence whether lag comes from your PC,
+  your line or the tunnel. The technical details
   (min/avg/max, jitter, loss, peak throughput, samples) are one click away, with a report to copy. The speed
   part uses up to about 35 MB of data, worth knowing on a metered connection.
 - **Play from Bedrock too** — one checkbox installs Geyser and Floodgate, picks a free UDP port, creates the
@@ -305,8 +307,13 @@ When there's a new version, a banner appears at the top: **Update** downloads it
   | **Vanilla**, **Forge** | **No** | Geyser publishes no build for them. |
   | **Pumpkin** | **By itself** | It speaks Bedrock natively, so no Geyser is installed. Its Bedrock support is still in development. |
 
-- **Bedrock without touching Geyser or Windows** — the app writes Geyser's `transport` as `both`, which the
-  current Bedrock (NetherNet) needs, and puts it back if a reinstall resets it. On Windows, the server's
+- **Bedrock without touching Geyser or Windows** — the app writes Geyser's `transport` as `nethernet`, which
+  Bedrock 26.60 and later need, and puts it back if a reinstall resets it (`both` is kept if you gave NetherNet
+  a `webrtc-port` of its own). **Through Playit, the app cannot set up current Bedrock yet:**
+  the tunnel it creates is the old RakNet kind. You can add a NetherNet one yourself on playit.gg
+  (*Minecraft Bedrock*, *With Geyser*, experimental) and copy what its *Configuration help* gives into Geyser's
+  `config.yml`; tried from the hosting PC, not yet from another network. Players on your network, over a VPN or
+  with the port forwarded need none of that. On Windows, the server's
   **Crossplay** page has a **Windows Firewall** card that opens Bedrock's port for TCP and UDP on every network
   with one button (Windows asks you to confirm as administrator): the prompt Windows shows for `java.exe`
   usually covers only the private network, and Radmin or Hamachi count as public. A one-line notice on the

@@ -75,8 +75,8 @@ public static class GeyserConfigService
             "# Written by MC Server Launcher. Geyser fills in everything else on first start.",
             "bedrock:",
             $"  port: {bedrockPort}",
-            "  # NetherNet is how Bedrock 26.60 and later connects, and what the launcher's wake-on-demand",
-            "  # answers on. \"both\" keeps the old RakNet connection for clients that still use it.",
+            "  # NetherNet is how Bedrock 26.60 and later connects. \"both\" also keeps the old RakNet",
+            "  # connection, but only with a \"webrtc-port\" different from the port above.",
             $"  transport: {WantedTransport}",
         };
 
@@ -162,8 +162,8 @@ public static class GeyserConfigService
         return string.Join(newline, lines);
     }
 
-    /// <summary>The transport the launcher writes: NetherNet for new clients, RakNet for old ones.</summary>
-    public const string WantedTransport = "both";
+    /// <summary>The transport the launcher writes: the only one Bedrock 26.60 and later speak.</summary>
+    public const string WantedTransport = "nethernet";
 
     /// <summary>
     /// Makes sure Geyser accepts NetherNet connections, which Bedrock 26.60 and later require.
@@ -171,15 +171,16 @@ public static class GeyserConfigService
     /// <param name="yaml">The current contents of config.yml.</param>
     /// <remarks>
     /// <para>
-    /// Geyser does not turn this on by itself: a server whose config did not say <c>nethernet</c>
-    /// or <c>both</c> turned every current Bedrock client away, and the launcher's wake-on-demand
-    /// has nothing to answer on, because NetherNet's signalling is a TCP listener Geyser only opens
-    /// in that mode. Nothing in the app or in Geyser's log said so; a user found it by hand.
+    /// The launcher used to write <c>both</c> without a <c>webrtc-port</c>. RakNet and NetherNet
+    /// each need their own UDP port, and an unset <c>webrtc-port</c> means "the Bedrock port", so
+    /// Geyser logged "NetherNet will not start!", carried on with RakNet alone and turned every
+    /// current client away.
     /// </para>
     /// <para>
-    /// Only a missing, commented-out or <c>raknet</c> value is replaced. <c>nethernet</c> and
-    /// <c>both</c> are somebody's choice and stay, so this never fights a config fixed by hand.
-    /// Same line surgery as <see cref="SetBedrockPorts"/>, so Geyser's comments survive.
+    /// So a missing, commented-out or <c>raknet</c> value is replaced, and so is a <c>both</c> that
+    /// cannot work. <c>nethernet</c>, and <c>both</c> with a UDP port of its own, are somebody's
+    /// choice and stay. Same line surgery as <see cref="SetBedrockPorts"/>, so Geyser's comments
+    /// survive.
     /// </para>
     /// </remarks>
     public static string SetTransport(string yaml)
@@ -191,16 +192,50 @@ public static class GeyserConfigService
         if (section is null) return yaml;   // SetBedrockPorts adds a whole section, transport included
 
         var (start, end) = section.Value;
-        var live = IndexOfKey(lines, start, end, "transport", commented: false);
-        if (live >= 0)
-        {
-            var current = lines[live].TrimStart()["transport:".Length..].Split('#')[0]
-                .Trim().Trim('"', '\'').ToLowerInvariant();
-            if (current is "nethernet" or "both") return yaml;
-        }
+        var current = ValueIn(lines, start, end, "transport");
+        if (current == "nethernet") return yaml;
+        if (current == "both" && HasOwnWebRtcPort(lines, start, end)) return yaml;
 
         SetKey(lines, start, end, "transport", WantedTransport);
         return string.Join(newline, lines);
+    }
+
+    /// <summary>
+    /// How Geyser is told to take NetherNet connections: <c>builtin</c> (its own listener on the
+    /// Bedrock port, over TCP), <c>nxs</c> (an external service) or <c>hybrid</c> (both).
+    /// </summary>
+    public static string SignalingMode(string yaml)
+    {
+        var lines = yaml.Replace("\r\n", "\n").Split('\n').ToList();
+        if (FindSection(lines, "bedrock:") is not { } section) return "builtin";
+
+        // "mode" only appears under "signaling:" inside this section.
+        return ValueIn(lines, section.Start, section.End, "mode") ?? "builtin";
+    }
+
+    /// <summary>
+    /// Whether RakNet and NetherNet were given different UDP ports, which <c>both</c> needs. An
+    /// absent or zero <c>webrtc-port</c> means the Bedrock port, which RakNet already holds.
+    /// </summary>
+    private static bool HasOwnWebRtcPort(List<string> lines, int start, int end)
+    {
+        if (!int.TryParse(ValueIn(lines, start, end, "webrtc-port"), out var webRtc) || webRtc <= 0)
+            return false;
+
+        if (!int.TryParse(ValueIn(lines, start, end, "port"), out var port))
+            port = CrossplayService.DefaultBedrockPort;
+
+        return webRtc != port;
+    }
+
+    /// <summary>A live key's value, lower case, without quotes or a trailing comment; null if absent.</summary>
+    private static string? ValueIn(List<string> lines, int start, int end, string key)
+    {
+        var index = IndexOfKey(lines, start, end, key, commented: false);
+        return index < 0
+            ? null
+            : lines[index].TrimStart()[(key.Length + 1)..].Split('#')[0].Trim().Trim('"', '\'')
+                .ToLowerInvariant();
     }
 
     /// <summary>The java section as written into a config that has none.</summary>

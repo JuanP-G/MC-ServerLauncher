@@ -705,8 +705,8 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
 
 ### Servicios de apoyo
 
-- **`ConnectionProbe`** — las mediciones de la prueba de conexión: un ping de estado de Minecraft, un
-  ping RakNet, una ida y vuelta TCP, una bajada y una subida cronometradas y la consulta SRV por DNS
+- **`ConnectionProbe`** — las mediciones de la prueba de conexión: un ping de estado de Minecraft, una
+  ida y vuelta TCP, una bajada y una subida cronometradas y la consulta SRV por DNS
   sobre HTTPS. Ver *Prueba de conexión* más abajo.
 - **`AppSettingsService`** / **`ServerStorageService`** — los dos dueños del JSON de la app:
   `settings.json` y `servers.json`. Ambos pasan por `AtomicJsonFile` y ambos informan de qué pasó al
@@ -1183,9 +1183,10 @@ veredicto:
   se parte como `host`, `host:puerto`, `[v6]:puerto` o una IPv6 sola, un puerto fuera de 1–65535 no es un
   puerto, una dirección sin nombre se salta la consulta, y una cadena de la respuesta no puede ser más
   larga que el paquete que la trae (`ConnectionProbe.ReadString`);
-- **el túnel de Bedrock** — un ping RakNet sin conexión, si hay crossplay. El nombre se resuelve una
-  vez y en asíncrono (`ConnectionProbe.ResolveAsync`): `UdpClient.Connect` con un nombre lo busca de
-  forma síncrona en el hilo de la interfaz, una vez por ping.
+- **Bedrock** — con crossplay, una conexión TCP a la señalización NetherNet de Geyser en este equipo. No
+  por el túnel: el que crea la app lleva RakNet sobre UDP, que los clientes actuales ya no hablan, así que
+  con túnel el paso avisa en vez de aprobar. Con `signaling.mode: nxs` no escucha nada en local y el paso
+  se salta; con `hybrid` se omite el aviso.
 
 Solo se cronometra el eco del ping, como hace el juego: el JSON de estado lleva el icono y a través de
 un túnel mide transferencia, no latencia. **Todo saludo lleva un número de protocolo real, nunca el
@@ -1461,11 +1462,14 @@ Por último, `GeyserConfigService` escribe lo que Geyser no puede deducir solo: 
 servidor con Floodgate que se queda en `online` rechaza a todos los jugadores de Bedrock), el puerto
 UDP local y **`broadcast-port`** — detrás de un túnel, el puerto al que se conecta la gente es el
 público del túnel, y el launcher es el único componente que conoce los dos números porque es quien
-creó el túnel. También pone **`transport`** en `both`: Bedrock 26.60 y posteriores se conecta por
-NetherNet, cuya señalización es un listener TCP en el puerto de Bedrock, y un Geyser que se queda
-solo en RakNet no acepta a esos clientes (el autor del issue 108 tuvo que cambiarlo a mano). Un valor
-que el usuario ya eligió (`nethernet` o `both`) se respeta; solo se sustituye uno que falte, esté
-comentado o sea `raknet`. `RepairConfig` vuelve a aplicarlo todo cuando una reinstalación resetea el
+creó el túnel. También pone **`transport`** en `nethernet`: Bedrock 26.60 y posteriores no se conectan de otra forma.
+El launcher escribía `both` sin `webrtc-port`; RakNet y NetherNet necesitan cada uno su puerto UDP, así que
+Geyser escribía «NetherNet will not start!» y arrancaba solo RakNet. Ese `both` se sustituye, igual que un
+valor que falte, esté comentado o sea `raknet`; `nethernet`, y `both` con un `webrtc-port` distinto, se
+respetan. El túnel de Playit que crea la app sigue siendo de RakNet, así que los clientes actuales no
+pueden entrar por él. Uno de NetherNet añadido a mano sí los admite: `signaling.mode: nxs`, `nxs.endpoint` y
+`nxs.token` de la página del túnel y `stun-discovery: false`, y `RepairConfig` no toca nada de eso (probado con
+Geyser 2.12.1 desde el PC que aloja el servidor, no desde otra red). `RepairConfig` vuelve a aplicarlo todo cuando una reinstalación resetea el
 archivo, y dice en la consola cuál de las dos cosas cambió.
 
 Ningún archivo de configuración puede abrir el Firewall de Windows, y es lo otro con lo que tropiezan

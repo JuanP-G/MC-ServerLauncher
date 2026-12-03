@@ -1047,7 +1047,7 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Set_General" xml:space="preserve"><value>Allgemein</value></data>
   <data name="Set_Colors" xml:space="preserve"><value>Farben</value></data>
   <data name="Cfg_BedrockPort" xml:space="preserve"><value>Bedrock-Port (Crossplay)</value></data>
-  <data name="Cfg_BedrockPortDesc" xml:space="preserve"><value>UDP-Port, auf dem Geyser Bedrock-Spieler empfängt. Wenn du ihn änderst, muss der Bedrock-Tunnel von Playit auf denselben Port zeigen.</value></data>
+  <data name="Cfg_BedrockPortDesc" xml:space="preserve"><value>Geysers Port für Bedrock-Spieler (TCP und UDP). Wenn du ihn änderst, müssen Portfreigabe oder Tunnel auf denselben Port zeigen.</value></data>
   <data name="Cfg_BedrockPortRange" xml:space="preserve"><value>Wähle einen Port zwischen 1024 und 65535.</value></data>
   <data name="Cfg_BedrockPortTakenFmt" xml:space="preserve"><value>Diesen Port nutzt bereits {0}. Wähle einen anderen.</value></data>
   <data name="Cfg_JavaPortTakenFmt" xml:space="preserve"><value>Diesen Port verwendet bereits {0}. Zwei Server auf demselben Port können nicht gleichzeitig laufen; wähle einen anderen.</value></data>
@@ -1265,14 +1265,12 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Net_StepLocal" xml:space="preserve"><value>Dein Server</value></data>
   <data name="Net_StepInternet" xml:space="preserve"><value>Dein Internet</value></data>
   <data name="Net_StepTunnel" xml:space="preserve"><value>Playit-Tunnel (Java)</value></data>
-  <data name="Net_StepBedrock" xml:space="preserve"><value>Playit-Tunnel (Bedrock)</value></data>
+  <data name="Net_StepBedrock" xml:space="preserve"><value>Bedrock (Geyser)</value></data>
   <data name="Net_LocalOff" xml:space="preserve"><value>Der Server ist aus</value></data>
   <data name="Net_LocalOffDetail" xml:space="preserve"><value>Starte ihn, um ihn zu testen.</value></data>
   <data name="Net_NeedsServer" xml:space="preserve"><value>Braucht einen laufenden Server.</value></data>
   <data name="Net_NoTunnel" xml:space="preserve"><value>Kein Playit-Tunnel</value></data>
   <data name="Net_NoTunnelDetail" xml:space="preserve"><value>Dieser Server hat keine Playit-Adresse: Man kommt nur aus deinem Netzwerk hinein.</value></data>
-  <data name="Net_NoBedrock" xml:space="preserve"><value>Kein Bedrock-Tunnel</value></data>
-  <data name="Net_NoBedrockDetail" xml:space="preserve"><value>Für diesen Server gibt es noch keine öffentliche Bedrock-Adresse.</value></data>
   <data name="Net_LocalGood" xml:space="preserve"><value>Der Server antwortet</value></data>
   <data name="Net_LocalGoodDetail" xml:space="preserve"><value>Dein PC antwortet Minecraft sofort.</value></data>
   <data name="Net_LocalFair" xml:space="preserve"><value>Der Server antwortet langsam</value></data>
@@ -1300,14 +1298,14 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Net_TunnelBadDetail" xml:space="preserve"><value>Die Verzögerung kommt vom Tunnel, nicht vom PC. Versuche eine andere Region in Playit oder später erneut.</value></data>
   <data name="Net_TunnelNoReply" xml:space="preserve"><value>Der Tunnel antwortet nicht</value></data>
   <data name="Net_TunnelNoReplyDetail" xml:space="preserve"><value>Von außen ist der Server nicht erreichbar: Prüfe, ob der Playit-Agent verbunden ist (Bereich Tunnel).</value></data>
-  <data name="Net_BedrockGood" xml:space="preserve"><value>Bedrock ist gut</value></data>
-  <data name="Net_BedrockGoodDetail" xml:space="preserve"><value>Handy- und Konsolenspieler kommen schnell herein.</value></data>
-  <data name="Net_BedrockFair" xml:space="preserve"><value>Bedrock ist etwas langsam</value></data>
-  <data name="Net_BedrockFairDetail" xml:space="preserve"><value>Der Bedrock-Tunnel fügt Verzögerung hinzu. Versuche eine andere Region in Playit.</value></data>
-  <data name="Net_BedrockBad" xml:space="preserve"><value>Bedrock ist langsam</value></data>
-  <data name="Net_BedrockBadDetail" xml:space="preserve"><value>Der Bedrock-Tunnel ist langsam oder verliert Pakete. Versuche eine andere Region in Playit.</value></data>
-  <data name="Net_BedrockNoReply" xml:space="preserve"><value>Bedrock antwortet nicht</value></data>
-  <data name="Net_BedrockNoReplyDetail" xml:space="preserve"><value>Bedrock kommt nicht herein: Prüfe, ob Geyser gestartet ist und der UDP-Tunnel existiert.</value></data>
+  <data name="Net_BedrockOk" xml:space="preserve"><value>Bedrock ist bereit</value></data>
+  <data name="Net_BedrockOkDetail" xml:space="preserve"><value>Geyser nimmt auf diesem PC NetherNet-Verbindungen an.</value></data>
+  <data name="Net_BedrockLanOnly" xml:space="preserve"><value>Bedrock: nicht über Playit</value></data>
+  <data name="Net_BedrockLanOnlyDetail" xml:space="preserve"><value>Spieler in deinem Netzwerk, per VPN oder mit Portfreigabe können beitreten. Der Playit-Tunnel, den die App anlegt, ist die alte Art (RakNet), die das aktuelle Bedrock nicht nutzt.</value></data>
+  <data name="Net_BedrockOff" xml:space="preserve"><value>Geyser nimmt Bedrock nicht an</value></data>
+  <data name="Net_BedrockOffDetail" xml:space="preserve"><value>Auf dem Bedrock-Port lauscht nichts: Starte den Server neu und suche in der Konsole nach NetherNet-Fehlern.</value></data>
+  <data name="Net_BedrockExternal" xml:space="preserve"><value>Bedrock nicht geprüft</value></data>
+  <data name="Net_BedrockExternalDetail" xml:space="preserve"><value>Geyser nutzt einen externen Signalisierungsdienst, den die App nicht prüfen kann.</value></data>
   <data name="Net_VerdictGood" xml:space="preserve"><value>Alles gut. Wenn es bei jemandem langsam ist, liegt es an seiner Verbindung.</value></data>
   <data name="Net_VerdictPartial" xml:space="preserve"><value>Was getestet werden konnte, ist gut.</value></data>
   <data name="Net_VerdictFmt" xml:space="preserve"><value>{0}. {1}</value></data>
@@ -1324,7 +1322,7 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Net_RowLocal" xml:space="preserve"><value>Lokaler Server (SLP)</value></data>
   <data name="Net_RowInternet" xml:space="preserve"><value>Internet (Cloudflare)</value></data>
   <data name="Net_RowTunnel" xml:space="preserve"><value>Java-Tunnel (SLP)</value></data>
-  <data name="Net_RowBedrock" xml:space="preserve"><value>Bedrock-Tunnel (RakNet)</value></data>
+  <data name="Net_RowBedrock" xml:space="preserve"><value>Bedrock (NetherNet, dieser PC)</value></data>
   <data name="Net_Download" xml:space="preserve"><value>Download</value></data>
   <data name="Net_Upload" xml:space="preserve"><value>Upload</value></data>
   <data name="Net_Peak" xml:space="preserve"><value>Spitzen-Upload</value></data>

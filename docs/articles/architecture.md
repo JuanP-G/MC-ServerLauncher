@@ -682,7 +682,7 @@ are no hard-coded machine paths.
 ### Supporting services
 
 - **`ConnectionProbe`** — the measurements behind the connection test: a Minecraft status ping, a
-  RakNet ping, a TCP round trip, a timed download and upload, and the SRV lookup over DNS over
+  TCP round trip, a timed download and upload, and the SRV lookup over DNS over
   HTTPS. See *Connection test* below.
 - **`AppSettingsService`** / **`ServerStorageService`** — the two owners of the app's JSON:
   `settings.json` and `servers.json`. Both go through `AtomicJsonFile` and both report what happened
@@ -1135,9 +1135,10 @@ verdict:
   `host`, `host:port`, `[v6]:port` or a bare IPv6 address, a port outside 1–65535 is not a port, an
   address with no name skips the lookup, and a string inside the reply cannot be longer than the packet
   that carries it (`ConnectionProbe.ReadString`);
-- **the Bedrock tunnel** — a RakNet unconnected ping, with crossplay on. The name is resolved once,
-  asynchronously (`ConnectionProbe.ResolveAsync`): `UdpClient.Connect` with a name looks it up
-  synchronously on the UI thread, once per ping.
+- **Bedrock** — with crossplay on, a TCP connect to Geyser's NetherNet signalling on this machine. Not
+  through the tunnel: the one the app creates carries RakNet over UDP, which current clients no longer
+  speak, so with a tunnel the step warns instead of passing. With `signaling.mode: nxs` nothing listens
+  locally and the step is skipped; with `hybrid` the warning is left out.
 
 Only the ping's echo is timed, as the game does: the status JSON carries the favicon and through a
 tunnel it measures transfer, not latency. **Every handshake carries a real protocol number, never
@@ -1397,10 +1398,14 @@ Finally `GeyserConfigService` writes what Geyser cannot work out for itself: `au
 with Floodgate left on `online` turns every Bedrock player away), the local UDP port, and
 **`broadcast-port`** — behind a tunnel the port players connect to is the tunnel's public one, and
 the launcher is the only component that knows both numbers because it created the tunnel. It also
-sets **`transport`** to `both`: Bedrock 26.60 and later connects over NetherNet, whose signalling is
-a TCP listener on the Bedrock port, and a Geyser left on RakNet alone does not accept those clients
-(issue 108's author had to edit this by hand). A value the user already chose (`nethernet` or
-`both`) is kept; only a missing, commented-out or `raknet` one is replaced. `RepairConfig`
+sets **`transport`** to `nethernet`: Bedrock 26.60 and later connects over nothing else. The launcher used
+to write `both` without a `webrtc-port`; RakNet and NetherNet each need their own UDP port, so Geyser
+logged "NetherNet will not start!" and ran RakNet alone. Such a `both` is replaced, as is a missing,
+commented-out or `raknet` value; `nethernet`, and `both` with a distinct `webrtc-port`, are kept. The
+Playit tunnel the app creates is still a RakNet one, so current clients cannot join through it. A NetherNet
+tunnel added by hand does take them: `signaling.mode: nxs`, `nxs.endpoint` and `nxs.token` from the tunnel's
+page and `stun-discovery: false`, none of which `RepairConfig` touches (tried with Geyser 2.12.1 from the
+hosting PC, not from another network). `RepairConfig`
 re-applies all this when a reinstall resets the file, and says in the console which of the two
 things it changed.
 

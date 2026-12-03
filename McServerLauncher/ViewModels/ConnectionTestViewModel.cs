@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.Net;
 using System.Text;
 using Avalonia;
 using Avalonia.Input.Platform;
@@ -18,7 +17,7 @@ namespace McServerLauncher.ViewModels;
 /// <remarks>
 /// <para>
 /// It measures the stretches a player's packets cross one at a time — the server alone, this
-/// machine's internet, the Playit tunnel for Java, and the one for Bedrock — and each lights up as it
+/// machine's internet, the Playit tunnel for Java, and Geyser for Bedrock — and each lights up as it
 /// finishes, with a sentence that says what it means. Whoever knows nothing about networks reads the
 /// sentences; whoever does opens the details, with every round trip's minimum, average, maximum,
 /// jitter and loss, the line's speed and peak, the samples, and a report to copy.
@@ -220,7 +219,7 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
             await TestLocalServerAsync(run, ct);
             await TestInternetAsync(run, ct);
             await TestJavaTunnelAsync(run, ct);
-            await TestBedrockTunnelAsync(run, ct);
+            await TestBedrockAsync(run, ct);
 
             ShowSamples(run);
             Conclude();
@@ -335,34 +334,70 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
         Rows.Add(ProbeRow.From(Localizer.Get("Net_RowTunnel"), run.Tunnel));
     }
 
-    /// <summary>The Bedrock tunnel, on a crossplay server: a UDP ping to the public address.</summary>
-    private async Task TestBedrockTunnelAsync(RunState run, CancellationToken ct)
+    /// <summary>
+    /// Bedrock, on a crossplay server: whether Geyser takes NetherNet connections on this machine.
+    /// </summary>
+    /// <remarks>
+    /// Not through the tunnel: the one the app creates carries RakNet over UDP, which Bedrock 26.60
+    /// and later no longer speak, and NetherNet opens with TCP. A RakNet ping through it used to
+    /// show green for a server no current client could join.
+    /// </remarks>
+    private async Task TestBedrockAsync(RunState run, CancellationToken ct)
     {
         if (!Steps.Contains(BedrockStep)) return;
 
-        var host = _server.BedrockHost;
-        if (string.IsNullOrWhiteSpace(host) || !int.TryParse(_server.BedrockPortText, out var bedrockPort))
-        {
-            BedrockStep.Set(StepState.Skipped, Localizer.Get("Net_NoBedrock"), Localizer.Get("Net_NoBedrockDetail"));
-            return;
-        }
         if (!run.ServerRunning)
         {
             BedrockStep.Set(StepState.Skipped, Localizer.Get("Net_StepBedrock"), Localizer.Get("Net_NeedsServer"));
             return;
         }
 
-        BedrockStep.Set(StepState.Running, Localizer.Get("Net_StepBedrock"), Localizer.Get("Net_Measuring"));
-        run.Addresses.Add($"{Localizer.Get("Net_RowBedrock")}: {host}:{bedrockPort}");
+        var signaling = ReadSignalingMode();
+        if (signaling == "nxs")
+        {
+            // Nothing listens here: the players go through somebody else's service.
+            BedrockStep.Set(StepState.Skipped, Localizer.Get("Net_BedrockExternal"),
+                Localizer.Get("Net_BedrockExternalDetail"));
+            return;
+        }
 
-        // A name that does not resolve is a tunnel nobody can reach: every ping lost.
-        var bedrock = await ConnectionProbe.ResolveAsync(host, ct) is { } ip
-            ? await ConnectionProbe.SampleAsync(
-                c => ConnectionProbe.PingBedrockAsync(new IPEndPoint(ip, bedrockPort), Wait, c),
-                Samples, Gap, Live(BedrockStep), ct)
-            : new LatencyStats(Array.Empty<double>(), Samples);
-        Judge(BedrockStep, bedrock, good: 80, fair: 180, "Net_Bedrock");
-        Rows.Add(ProbeRow.From(Localizer.Get("Net_RowBedrock"), bedrock));
+        var port = CrossplayService.BoundBedrockPort(_server.Config) ?? CrossplayService.DefaultBedrockPort;
+        BedrockStep.Set(StepState.Running, Localizer.Get("Net_StepBedrock"), Localizer.Get("Net_Measuring"));
+        run.Addresses.Add($"{Localizer.Get("Net_RowBedrock")}: 127.0.0.1:{port}");
+
+        var local = await ConnectionProbe.SampleAsync(
+            c => ConnectionProbe.TcpRoundTripAsync("127.0.0.1", port, Wait, c),
+            Samples, Gap, Live(BedrockStep), ct);
+        var (state, key) = JudgeBedrock(local.AnyReply,
+            hasTunnel: !string.IsNullOrWhiteSpace(_server.BedrockHost), signaling);
+        BedrockStep.Set(state, Localizer.Get(key), Localizer.Get(key + "Detail"),
+            local.AnyReply ? $"TCP {port}" : Localizer.Get("Net_NoAnswer"));
+        Rows.Add(ProbeRow.From(Localizer.Get("Net_RowBedrock"), local));
+    }
+
+    /// <summary>What the Bedrock step says, as a state and the key of its sentence.</summary>
+    /// <remarks>With <c>hybrid</c> signaling the tunnel may well be a NetherNet one, so no warning.</remarks>
+    internal static (StepState State, string Key) JudgeBedrock(bool listening, bool hasTunnel, string signaling)
+    {
+        if (!listening) return (StepState.Bad, "Net_BedrockOff");
+        return hasTunnel && signaling != "hybrid"
+            ? (StepState.Fair, "Net_BedrockLanOnly")
+            : (StepState.Good, "Net_BedrockOk");
+    }
+
+    private string ReadSignalingMode()
+    {
+        var path = GeyserConfigService.ConfigPath(_server.Config.FolderPath, _server.Config.Type);
+        try
+        {
+            return path is not null && File.Exists(path)
+                ? GeyserConfigService.SignalingMode(File.ReadAllText(path))
+                : "builtin";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return "builtin";
+        }
     }
 
     /// <summary>The chart of round trips, and the one line saying what the server is.</summary>
