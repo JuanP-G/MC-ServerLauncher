@@ -173,7 +173,8 @@ tarjeta es `card_title` / `card_desc` y la ruta es la del slug en español) y ej
 `python web/_i18n/build.py`. `ping-indexnow.py` la recoge sola. Los bloques disponibles son `h2`, `p`, `ul`,
 `tip`, `steps` y `table` (cuatro columnas máximo; en el móvil se apila). Con `"howto": false` la guía no
 genera `HowTo`; si no, este usa su último bloque `steps`. Cambia `modified` cuando la edites de
-verdad: es lo que ve el sitemap.
+verdad: es lo que ve el sitemap. Las cinco entradas de la portada quedan fuera del bloque generado:
+cuando cambie su contenido, pon a mano su `<lastmod>` en `web/sitemap.xml`.
 
 **Tras publicar.** En Search Console, *Inspección de URLs → Solicitar indexación* con las cinco direcciones
 en español (las demás las descubre por el sitemap y el `hreflang`), y `python web/_i18n/ping-indexnow.py`
