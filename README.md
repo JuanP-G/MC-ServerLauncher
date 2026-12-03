@@ -319,7 +319,8 @@ When there's a new version, a banner appears at the top: **Update** downloads it
   usually covers only the private network, and Radmin or Hamachi count as public. A one-line notice on the
   server's page appears only when the firewall would really turn Bedrock players away on a network you are on:
   it names the network and offers the same button, or opens Windows' firewall console when a rule blocks the
-  port. **Not needed** hides it for that problem.
+  port. A network with no real address is ignored, and with a Playit NetherNet tunnel only public networks
+  are mentioned. **Not needed** hides it for that problem.
 - **Bedrock players seeing modded content** — on **Fabric**, one more checkbox installs Hydraulic (GeyserMC's
   own) and Fabric API. Its authors call it very early development, and the app says so.
 - **Play from other Minecraft versions** — one checkbox installs ViaVersion and ViaBackwards (plugin servers

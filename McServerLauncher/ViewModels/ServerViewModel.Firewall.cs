@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -92,9 +93,27 @@ public partial class ServerViewModel
             // Up but not answering on the port yet: Geyser is still starting, not the firewall's doing.
             state == ServerState.Running && !WindowsFirewallService.IsListening(p)
                 ? FirewallFinding.Nothing
-                : Firewall.Diagnose(p, owners));
+                : Firewall.Diagnose(p, owners, publicOnly: HasPlayitNetherNetTunnel()));
 
         if (check == _firewallChecks) SetFirewallFinding(finding);   // a newer check already answered
+    }
+
+    /// <summary>
+    /// Whether Geyser's config sends players through a Playit tunnel. The app's own RakNet tunnel
+    /// does not count: current Bedrock clients cannot join through it, so the network is their way in.
+    /// </summary>
+    private bool HasPlayitNetherNetTunnel()
+    {
+        var path = GeyserConfigService.ConfigPath(Config.FolderPath, Config.Type);
+        try
+        {
+            return path is not null && File.Exists(path)
+                   && GeyserConfigService.UsesPlayitSignaling(File.ReadAllText(path));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
 
     /// <summary>
