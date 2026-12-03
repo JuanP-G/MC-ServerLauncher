@@ -226,7 +226,8 @@ Cuando hay una versión nueva sale un aviso arriba: **Actualizar** la descarga, 
   así que los escáneres de Internet no; el nombre no se verifica hasta que el servidor arranca, y entonces este
   echa a quien use uno prestado. Con crossplay, un jugador de Bedrock que intente entrar también lo despierta,
   tenga lista blanca o no (su nombre no se puede leer en ese momento), se conecte su cliente de la forma
-  nueva (NetherNet) o de la antigua (RakNet); el primer intento se rechaza y entra unos segundos después. Por servidor y **desactivado de serie**.
+  nueva (NetherNet) o de la antigua (RakNet, que solo entra si la mantienes en la configuración de Geyser); el
+  primer intento se rechaza y entra unos segundos después. Por servidor y **desactivado de serie**.
 - **Se enciende con la app, y la app con el ordenador** — marca un servidor con **Encender al abrir la app**
   y arranca cada vez que se abre el launcher; activa **Abrir con Windows** en los ajustes (al iniciar sesión
   en Linux y macOS) y el launcher se abre solo, escondido en la bandeja si quieres, así que después de
@@ -289,8 +290,9 @@ Cuando hay una versión nueva sale un aviso arriba: **Actualizar** la descarga, 
   van redirigidas (las atiende otro centro de datos) o no responden. Tu región va marcada y **Copiar prueba
   de ping** te da un enlace para pasárselo a un amigo con lag. No hace falta cuenta.
 - **Prueba de conexión** — **Probar conexión** en la tarjeta de Playit mide cada tramo por separado —tu
-  servidor, tu internet (latencia, bajada y subida, con Cloudflare), el túnel de Java y el de Bedrock— y dice
-  en una frase si el retraso viene de tu PC, de tu línea o del túnel. Los detalles técnicos (mín/media/máx,
+  servidor, tu internet (latencia, bajada y subida, con Cloudflare), el túnel de Java y, con crossplay, si
+  Geyser acepta conexiones de Bedrock en este PC— y dice en una frase si el retraso viene de tu PC, de tu línea
+  o del túnel. Los detalles técnicos (mín/media/máx,
   jitter, pérdida, pico de transmisión, muestras) están a un clic, con un informe para copiar. La parte de
   velocidad gasta hasta unos 35 MB de datos, conviene saberlo en una conexión de datos medidos.
 - **Jugar también desde Bedrock** — una casilla instala Geyser y Floodgate, elige un puerto UDP libre, crea
@@ -307,8 +309,13 @@ Cuando hay una versión nueva sale un aviso arriba: **Actualizar** la descarga, 
   | **Vanilla**, **Forge** | **No** | Geyser no publica ninguna versión para ellos. |
   | **Pumpkin** | **Por sí mismo** | Habla Bedrock de forma nativa, así que no se instala Geyser. Su soporte de Bedrock aún está en desarrollo. |
 
-- **Bedrock sin tocar Geyser ni Windows** — la app escribe el `transport` de Geyser como `both`, que es lo que
-  necesita el Bedrock actual (NetherNet), y lo vuelve a poner si una reinstalación lo resetea. En Windows, la
+- **Bedrock sin tocar Geyser ni Windows** — la app escribe el `transport` de Geyser como `nethernet`, que es
+  lo que necesitan Bedrock 26.60 y posteriores, y lo vuelve a poner si una reinstalación lo resetea (`both` se
+  respeta si le diste a NetherNet un `webrtc-port` propio). **Por Playit, la app todavía no sabe preparar el Bedrock
+  actual:** el túnel que crea es el antiguo, de RakNet. Puedes añadir tú uno de NetherNet en playit.gg
+  (*Minecraft Bedrock*, *With Geyser*, experimental) y copiar en el `config.yml` de Geyser lo que da su
+  *Configuration help*; probado desde el PC que aloja el servidor, aún no desde otra red. Quienes estén en tu
+  red, entren por VPN o con el puerto abierto no necesitan nada de eso. En Windows, la
   página **Crossplay** del servidor tiene una tarjeta **Firewall de Windows** que abre el puerto de Bedrock por
   TCP y UDP en todas las redes con un botón (Windows pide confirmar como administrador): el aviso que Windows
   muestra para `java.exe` suele cubrir solo la red privada, y Radmin o Hamachi cuentan como pública. Una franja
