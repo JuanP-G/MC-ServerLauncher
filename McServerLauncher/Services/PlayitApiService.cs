@@ -1070,6 +1070,55 @@ public class PlayitApiService
         InvalidateTunnelCache();
     }
 
+    /// <summary>A message Playit has for the account, with the page that settles it when it gave one.</summary>
+    public record PlayitNotice(string Message, string? Link);
+
+    /// <summary>
+    /// Playit's messages as this key is told them, or null when it will not say. Only the newer run
+    /// data carries them. Never a reason to fail: everything else works without them.
+    /// </summary>
+    public async Task<List<PlayitNotice>?> TryGetNoticesAsync(string key, CancellationToken ct = default)
+    {
+        try { return ParseNotices(await PostWithAuthFallbackAsync("/v1/agents/rundata", key, "{}", ct)); }
+        catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Reads the notices of a <c>/v1/agents/rundata</c> reply. Internal so a test can pin it.</summary>
+    internal static List<PlayitNotice> ParseNotices(JsonElement data)
+    {
+        const int longest = 500;
+        var notices = new List<PlayitNotice>();
+        if (!data.TryGetProperty("notices", out var list) || list.ValueKind != JsonValueKind.Array)
+            return notices;
+
+        foreach (var n in list.EnumerateArray())
+        {
+            if (n.ValueKind != JsonValueKind.Object
+                || !n.TryGetProperty("message", out var m) || m.ValueKind != JsonValueKind.String)
+                continue;
+            var message = m.GetString()!.Trim();
+            if (message.Length == 0) continue;
+            if (message.Length > longest) message = message[..longest] + "…";
+            var link = n.TryGetProperty("resolve_link", out var l) && l.ValueKind == JsonValueKind.String
+                ? PlayitLink(l.GetString()) : null;
+            notices.Add(new PlayitNotice(message, link));
+        }
+        return notices;
+    }
+
+    /// <summary>
+    /// The link when it is a page of Playit's, else null: it comes from a server and ends up opening a
+    /// browser, so nothing else is followed.
+    /// </summary>
+    internal static string? PlayitLink(string? link) =>
+        Uri.TryCreate(link, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps
+            && uri.UserInfo.Length == 0
+            && (uri.Host == "playit.gg" || uri.Host.EndsWith(".playit.gg", StringComparison.Ordinal))
+            ? uri.AbsoluteUri : null;
+
     /// <summary>The body of <c>/tunnels/enable</c>. Internal so a test can pin it.</summary>
     internal static string EnableBody(string tunnelId, bool enabled) =>
         new JsonObject { ["tunnel_id"] = tunnelId, ["enabled"] = enabled }.ToJsonString();

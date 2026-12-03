@@ -54,13 +54,21 @@ public class SectionBindingTests
         Assert.True(regionStart > 0, "ya no está la rejilla de regiones de Playit");
         var regionEnd = xaml.IndexOf("</ItemsControl>", regionStart, StringComparison.Ordinal);
 
+        var noticeStart = xaml.IndexOf("<ItemsControl ItemsSource=\"{Binding Notices}\">", StringComparison.Ordinal);
+        Assert.True(noticeStart > 0, "ya no está la lista de mensajes de Playit");
+        var noticeEnd = xaml.IndexOf("</ItemsControl>", noticeStart, StringComparison.Ordinal);
+
         var rows = xaml[rowStart..rowEnd];
+        var notices = xaml[noticeStart..noticeEnd];
         var suggestions = xaml[sugStart..sugEnd];
         var lanes = xaml[laneStart..laneEnd];
         var regions = xaml[regionStart..regionEnd];
-        var screen = xaml.Replace(rows, "").Replace(suggestions, "").Replace(lanes, "").Replace(regions, "");
+        var screen = xaml.Replace(rows, "").Replace(suggestions, "").Replace(lanes, "").Replace(regions, "")
+            .Replace(notices, "");
 
         AssertAllExist(typeof(TunnelsViewModel), Bound(screen));
+        AssertAllExist(typeof(TunnelNoticeViewModel),
+            Bound(notices).Where(n => n != "Notices"));
         // The network line and page bind through the screen's Network property.
         AssertAllExist(typeof(PlayitNetworkViewModel),
             Regex.Matches(screen, @"\{Binding Network\.(\w+)[,}]").Select(m => m.Groups[1].Value).Distinct());

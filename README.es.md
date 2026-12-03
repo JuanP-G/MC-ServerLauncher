@@ -283,7 +283,8 @@ Cuando hay una versión nueva sale un aviso arriba: **Actualizar** la descarga, 
 - **Túneles** — todos los túneles de tu cuenta en una tabla: marca los que no llevan a nada, los repetidos y
   los puertos compartidos, con un botón para arreglar cada uno, y deja renombrarlos, borrarlos, desactivarlos o activarlos. Avisa en la fila cuando Playit anuncia que
   va a desactivar o borrar un túnel, y en la tarjeta de la cuenta dice lo que Playit informa que falla en la cuenta
-  o en un agente (correo sin verificar, agente desactivado…). Cada fila
+  o en un agente (correo sin verificar, agente desactivado…) y enseña los mensajes
+  del propio Playit, con un botón para resolverlos en playit.gg. Cada fila
   nombra el agente que lo lleva y dice por qué no tiene dirección. Muestra cuántos puertos usa tu cuenta, no
   crea un túnel que no quepa, enlaza a Playit Premium (con el precio que da Playit) cuando no queda ninguno y
   se actualiza sola mientras está abierta.

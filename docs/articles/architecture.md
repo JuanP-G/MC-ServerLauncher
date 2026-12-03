@@ -320,6 +320,8 @@ are no hard-coded machine paths.
   installed one) and says when that one is stopped or the tunnel is disabled (`PlayitStatus`).
 - **Switching a tunnel**: `/tunnels/enable` (the app's key is allowed). A tunnel switched off stays
   allocated and without a reason; the list's `active: false` is the signal used, since the run data lags.
+- **Playit's messages**: only `/v1/agents/rundata` carries `notices`; Tunnels reads it every five minutes
+  and follows a `resolve_link` only to an https page of `playit.gg`.
 - **Playit's notices**: the run data's `account_status` becomes the amber lines of the account card
   (`PlayitAccountStatus`; an unknown value says nothing), and the list's `expire_notice` the warning on a
   tunnel's row (`PlayitStatus.ExpiryText`).

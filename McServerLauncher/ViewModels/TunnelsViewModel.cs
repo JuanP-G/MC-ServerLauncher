@@ -217,6 +217,30 @@ public partial class TunnelsViewModel : ObservableObject
     public string AccountNotice => Card().Notice;
     public bool HasAccountNotice => AccountNotice.Length > 0;
 
+    /// <summary>The messages Playit has for the account, each with its way to settle it.</summary>
+    public ObservableCollection<TunnelNoticeViewModel> Notices { get; } = new();
+
+    // They change far more slowly than the table, which is read every few seconds.
+    private static readonly TimeSpan NoticesTtl = TimeSpan.FromMinutes(5);
+    private DateTime _noticesReadUtc = DateTime.MinValue;
+
+    private async Task ReadNoticesAsync(IReadOnlyList<string> keys)
+    {
+        if (DateTime.UtcNow - _noticesReadUtc < NoticesTtl) return;
+        var answers = await Task.WhenAll(keys.Select(key => _api.TryGetNoticesAsync(key)));
+        if (answers.All(a => a is null)) return;   // nobody said: keep what is on screen
+        _noticesReadUtc = DateTime.UtcNow;
+        ShowNotices(answers.Where(a => a is not null).SelectMany(a => a!));
+    }
+
+    /// <summary>Public so what the screen looks like can be checked without an account to ask.</summary>
+    public void ShowNotices(IEnumerable<PlayitApiService.PlayitNotice> notices)
+    {
+        Notices.Clear();
+        // Both agents are told what concerns the whole account.
+        foreach (var notice in notices.Distinct()) Notices.Add(new TunnelNoticeViewModel(notice));
+    }
+
     /// <summary>One line for each way in, so it is clear which one is in use and in what state.</summary>
     public IReadOnlyList<TunnelLaneViewModel> Lanes =>
         Card().Lanes.Select(l => new TunnelLaneViewModel(l, BrushOf(l.Level), this)).ToList();
@@ -247,6 +271,7 @@ public partial class TunnelsViewModel : ObservableObject
         if (_owner() is not { } owner) return;
         await PlayitConnection.ConnectAsync(owner, _appSettings, _settingsService);
         _hasReading = false;   // a new code has not been tried yet
+        _noticesReadUtc = DateTime.MinValue;
         RaiseAccount();
         await RefreshAsync();
     }
@@ -258,6 +283,8 @@ public partial class TunnelsViewModel : ObservableObject
         Rows.Clear();
         Suggestions.Clear();
         _statuses.Clear();
+        Notices.Clear();
+        _noticesReadUtc = DateTime.MinValue;
         _drawn = "";
         Ports = null;
         RaiseSummary();
@@ -584,6 +611,7 @@ public partial class TunnelsViewModel : ObservableObject
             _keyFor.Clear();
             foreach (var (id, key) in reading.KeyFor) _keyFor[id] = key;
             _workingKeys = reading.WorkingKeys;
+            _ = ReadNoticesAsync(_workingKeys.ToList());   // not waited for: the table comes first
             // At once too, for the same reason as the reading (cached after the first time anyway).
             var probes = await Task.WhenAll(_workingKeys.Select(async key
                 => (key, writable: await _api.CanManageTunnelsAsync(key))));
