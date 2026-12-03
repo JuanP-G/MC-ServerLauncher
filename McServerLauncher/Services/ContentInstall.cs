@@ -69,14 +69,14 @@ internal static class ContentInstall
     /// <param name="download">Writes the verified jar to the path it is given.</param>
     /// <exception cref="InvalidOperationException">An old copy is in use; nothing was changed.</exception>
     public static async Task InstallReplacingAsync(string folder, string fileName, string display,
-        Func<string, Task> download)
+        ServerType type, Func<string, Task> download)
     {
         var path = AtomicDownload.PathIn(folder, fileName, ".jar");
         var replacesAFile = File.Exists(path);
 
         await download(path);
 
-        ReplacePrevious(folder, path, display, canRollBack: !replacesAFile);
+        ReplacePrevious(folder, path, display, canRollBack: !replacesAFile, type);
     }
 
     /// <summary>
@@ -106,7 +106,7 @@ internal static class ContentInstall
 
         log?.Report(Localizer.Format("Msg_CrossplayInstallingFmt", display,
             version!.VersionNumber));
-        await InstallReplacingAsync(folder, file.Filename, display, path =>
+        await InstallReplacingAsync(folder, file.Filename, display, config.Type, path =>
             modrinth.DownloadModAsync(file.Url, path, file.Hashes?.Sha512, file.Hashes?.Sha1, ct: ct));
     }
 
@@ -120,12 +120,12 @@ internal static class ContentInstall
     /// <param name="alsoCheck">One more check of the file before it is kept; it throws to refuse.</param>
     /// <param name="ct">Cancels the download.</param>
     public static async Task InstallFromGeyserAsync(GeyserDownloadsApi.Artifact artifact, string folder,
-        string display, Func<string, CancellationToken, Task>? alsoCheck, CancellationToken ct)
+        string display, ServerType type, Func<string, CancellationToken, Task>? alsoCheck, CancellationToken ct)
     {
         using var resp = await GeyserDownloadsApi.OpenAsync(artifact, ct);
         resp.EnsureSuccessStatusCode();
 
-        await InstallReplacingAsync(folder, artifact.FileName, display, path =>
+        await InstallReplacingAsync(folder, artifact.FileName, display, type, path =>
             AtomicDownload.ToFileAsync(resp.Content, path,
                 verifyAsync: async (part, token) =>
                 {
@@ -147,9 +147,10 @@ internal static class ContentInstall
     /// same name: then it is the only copy left.
     /// </param>
     internal static IReadOnlyList<string> ReplacePrevious(string folder, string newJar, string display,
-        bool canRollBack = true)
+        bool canRollBack = true, ServerType type = ServerType.Fabric)
     {
-        var others = ContentReplacement.OthersOf(folder, newJar);
+        var others = ContentReplacement.OthersOf(folder, newJar,
+            read: jar => ContentManifest.Read(jar, type));
         if (others.Count == 0) return others;
 
         var (result, removed) = ContentReplacement.RemoveAllOrNothing(others, canRollBack ? newJar : null);
