@@ -37,6 +37,11 @@ jobs:
       - name: Install DocFX
         run: dotnet tool install -g docfx
 
+      # The interactive diagrams link to the exact line of each step, so they are built from the
+      # commit being published instead of being committed. Before DocFX, whose menu links to them.
+      - name: Generate the architecture diagram pages
+        run: python docs/diagrams/build.py --site docs/diagrams --sha ${{ github.sha }}
+
       - name: Build documentation
         run: docfx docs/docfx.json
 
@@ -71,12 +76,6 @@ jobs:
           # Without this, Pages runs the site through Jekyll and drops anything starting with "_"
           New-Item -ItemType File -Force _pages\.nojekyll | Out-Null
           Get-ChildItem _pages | Select-Object Name
-
-      # The interactive diagrams link to the exact line of each step, so they are built from the
-      # commit being published instead of being committed.
-      - name: Generate the architecture diagram pages
-        shell: pwsh
-        run: python docs/diagrams/build.py --site _pages/docs/diagrams --sha $env:GITHUB_SHA
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5

@@ -2,6 +2,8 @@
   items:
     - name: Architecture
       href: architecture.md
+    - name: Diagrams
+      href: ../diagrams/index.html
     - name: Contributing
       href: contributing.md
     - name: Code audits
@@ -18,6 +20,8 @@
   items:
     - name: Arquitectura
       href: architecture.es.md
+    - name: Diagramas
+      href: ../diagrams/index.es.html
     - name: Cómo contribuir
       href: contributing.es.md
     - name: Auditorías del código
