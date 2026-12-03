@@ -138,7 +138,8 @@ public class ModDependencyService
     /// <c>depends</c> only — <c>recommends</c> and <c>suggests</c> are the author's advice, not a
     /// requirement. The loader itself is dropped: <c>minecraft</c>, <c>java</c> and
     /// <c>fabricloader</c> are provided, and asking Modrinth for them would be nonsense.
-    /// Plugins have no such file, so this reads nothing and costs one failed lookup inside the jar.
+    /// A plugin has no such file, and a universal jar has one that a plugin server never reads:
+    /// both answer with nothing.
     /// <para>
     /// Answered by <see cref="ContentManifest"/> rather than by a reader of its own. There used to
     /// be two, and only one was ever taught that a jar can carry other jars inside it: this one went
@@ -146,17 +147,16 @@ public class ModDependencyService
     /// the store was then asked for a copy of something already installed.
     /// </para>
     /// </remarks>
-    internal static IReadOnlyList<string> DeclaredModIds(string jarPath)
+    internal static IReadOnlyList<string> DeclaredModIds(string jarPath, ServerType type)
     {
         try
         {
-            // Fabric only, as before: a plugin's "depend" names plugins, not Modrinth ids.
-            using (var zip = ZipFile.OpenRead(jarPath))
-                if (zip.GetEntry("fabric.mod.json") is null) return Array.Empty<string>();
-
             // Already without the loader's own ids: ContentManifest drops them, from the one list
             // that knows about mixinextras. This file used to keep a second, shorter list of its own.
-            return ContentManifest.Read(jarPath).Requires;
+            var manifest = ContentManifest.Read(jarPath, type);
+
+            // Fabric only, as before: a plugin's "depend" names plugins, not Modrinth ids.
+            return manifest.FromFabricJson ? manifest.Requires : Array.Empty<string>();
         }
         catch (Exception ex)
         {

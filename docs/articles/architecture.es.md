@@ -522,7 +522,10 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
 - **`ContentManifest` / `ContentDependencyCheck`** — leen lo que cada jar declara de sí mismo (lo que ofrece y
   lo que necesita) y dicen qué falta. Tres formatos: `fabric.mod.json`, `plugin.yml` de Bukkit y el `mods.toml`
   de Forge/NeoForge, sin librería de YAML ni de TOML — solo hacen falta unas listas de nombres, y lo que no se
-  entienda cuenta como «no declara nada». **Los jars dentro de jars cuentan**: los dos cargadores dejan que
+  entienda cuenta como «no declara nada». **Un jar universal se lee en el formato
+  de su servidor**: ViaVersion lleva `plugin.yml` y `fabric.mod.json`, así que Paper y Purpur leen el primero,
+  Fabric el segundo y Forge/NeoForge el `mods.toml`, y si falta el suyo se lee lo que haya.
+  **Los jars dentro de jars cuentan**: los dos cargadores dejan que
   un mod lleve otros dentro (`META-INF/jars/`, `META-INF/jarjar/`), y `fabric-api` son unos cuarenta módulos
   así, de modo que lo que ofrece un jar anidado se suma al de fuera —siguiendo unos cuantos niveles— y lo que
   necesita no, porque un hueco dentro de un paquete es cosa del cargador. El lector de dependencias de la
