@@ -1596,12 +1596,12 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Msg_ListUnreadableFmt" xml:space="preserve"><value>No se pudo leer {0}, así que no se ha cambiado. Comprueba que ningún otro programa lo tenga abierto y que su contenido sea correcto.</value></data>
   <data name="Msg_BanListError" xml:space="preserve"><value>Error en la lista de baneados: {0}</value></data>
   <data name="Playit_TunnelDisabled" xml:space="preserve"><value>Túnel desactivado</value></data>
-  <data name="Tunnel_StateDisabled" xml:space="preserve"><value>Este túnel está desactivado en Playit: actívalo en la web de Playit.</value></data>
+  <data name="Tunnel_StateDisabled" xml:space="preserve"><value>Este túnel está desactivado en Playit: actívalo en Túneles.</value></data>
   <data name="Tunnel_StateAppAgentOff" xml:space="preserve"><value>El túnel es del agente de la app, que está parado: nadie podrá entrar hasta que arranque (mira Túneles).</value></data>
   <data name="Tunnel_StateInstalledOff" xml:space="preserve"><value>El túnel es del Playit instalado en este equipo, que está parado: inícialo desde Túneles.</value></data>
   <data name="Discord_GetApp" xml:space="preserve"><value>Descargar la app</value></data>
   <data name="Discord_ViewGitHub" xml:space="preserve"><value>Ver en GitHub</value></data>
-  <data name="Tun_Hint_Disabled" xml:space="preserve"><value>Desactivado en Playit: actívalo en su web.</value></data>
+  <data name="Tun_Hint_Disabled" xml:space="preserve"><value>Desactivado: nadie puede entrar hasta que lo actives.</value></data>
   <data name="Tun_Hint_AppAgentOff" xml:space="preserve"><value>Su agente (el de la app) está parado.</value></data>
   <data name="Tun_Hint_InstalledOff" xml:space="preserve"><value>Su agente (el Playit instalado en este equipo) está parado.</value></data>
   <data name="Tun_Summary_DownFmt" xml:space="preserve"><value>Túneles sin funcionar: {0}</value></data>
@@ -1629,4 +1629,7 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Tun_Expiry_Premium" xml:space="preserve"><value>Necesita Playit Premium.</value></data>
   <data name="Tun_Expiry_OverLimit" xml:space="preserve"><value>La cuenta pasa del límite de puertos.</value></data>
   <data name="Tun_Summary_ExpiringFmt" xml:space="preserve"><value>Túneles a punto de caducar: {0}</value></data>
+  <data name="Title_DisableTunnel" xml:space="preserve"><value>Desactivar túnel</value></data>
+  <data name="Tun_EnableTip" xml:space="preserve"><value>Activar túnel</value></data>
+  <data name="Tun_DisableConfirmFmt" xml:space="preserve"><value>¿Desactivar el túnel «{0}»? Nadie podrá entrar por él, y quien esté jugando se desconectará. Conserva su dirección.</value></data>
 </root>

@@ -1550,12 +1550,12 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Msg_ListUnreadableFmt" xml:space="preserve"><value>Impossible de lire {0} : il n'a donc pas été modifié. Vérifie qu'aucun autre programme ne le garde ouvert et que son contenu est valide.</value></data>
   <data name="Msg_BanListError" xml:space="preserve"><value>Erreur dans la liste des bannis : {0}</value></data>
   <data name="Playit_TunnelDisabled" xml:space="preserve"><value>Tunnel désactivé</value></data>
-  <data name="Tunnel_StateDisabled" xml:space="preserve"><value>Ce tunnel est désactivé sur Playit : activez-le sur le site de Playit.</value></data>
+  <data name="Tunnel_StateDisabled" xml:space="preserve"><value>Ce tunnel est désactivé sur Playit : activez-le dans Tunnels.</value></data>
   <data name="Tunnel_StateAppAgentOff" xml:space="preserve"><value>Ce tunnel appartient à l'agent de l'application, qui est arrêté : personne ne pourra entrer tant qu'il n'a pas démarré (voir Tunnels).</value></data>
   <data name="Tunnel_StateInstalledOff" xml:space="preserve"><value>Ce tunnel appartient au Playit installé sur cet ordinateur, qui est arrêté : démarrez-le depuis Tunnels.</value></data>
   <data name="Discord_GetApp" xml:space="preserve"><value>Télécharger l'appli</value></data>
   <data name="Discord_ViewGitHub" xml:space="preserve"><value>Voir sur GitHub</value></data>
-  <data name="Tun_Hint_Disabled" xml:space="preserve"><value>Désactivé dans Playit : activez-le sur leur site.</value></data>
+  <data name="Tun_Hint_Disabled" xml:space="preserve"><value>Désactivé : personne ne peut entrer tant que vous ne l’activez pas.</value></data>
   <data name="Tun_Hint_AppAgentOff" xml:space="preserve"><value>Son agent (celui de l’application) est arrêté.</value></data>
   <data name="Tun_Hint_InstalledOff" xml:space="preserve"><value>Son agent (le Playit installé sur cet ordinateur) est arrêté.</value></data>
   <data name="Tun_Summary_DownFmt" xml:space="preserve"><value>Tunnels hors service : {0}</value></data>
@@ -1583,4 +1583,7 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Tun_Expiry_Premium" xml:space="preserve"><value>Il nécessite Playit Premium.</value></data>
   <data name="Tun_Expiry_OverLimit" xml:space="preserve"><value>Le compte dépasse sa limite de ports.</value></data>
   <data name="Tun_Summary_ExpiringFmt" xml:space="preserve"><value>Tunnels bientôt expirés : {0}</value></data>
+  <data name="Title_DisableTunnel" xml:space="preserve"><value>Désactiver le tunnel</value></data>
+  <data name="Tun_EnableTip" xml:space="preserve"><value>Activer le tunnel</value></data>
+  <data name="Tun_DisableConfirmFmt" xml:space="preserve"><value>Désactiver le tunnel « {0} » ? Plus personne ne pourra le rejoindre et les joueurs connectés seront déconnectés. Il garde son adresse.</value></data>
 </root>

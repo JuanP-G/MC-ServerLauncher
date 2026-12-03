@@ -42,6 +42,15 @@ public partial class TunnelRowViewModel : ObservableObject
     public string RenameTip => Localizer.Get(CanEdit ? "Tun_RenameTip" : "Tun_ReadOnlyTip");
     public string DeleteTip => Localizer.Get(CanEdit ? "Title_DeleteTunnel" : "Tun_ReadOnlyTip");
 
+    public bool IsSwitchedOff => _row.Tunnel.Disabled;
+    public bool IsSwitchedOn => !_row.Tunnel.Disabled;
+
+    /// <summary>Not for a tunnel Playit itself refuses to serve: switching it would change nothing.</summary>
+    public bool CanToggle => !_row.Tunnel.IsRefused;
+
+    public string ToggleTip => Localizer.Get(!CanEdit ? "Tun_ReadOnlyTip"
+        : IsSwitchedOff ? "Tun_EnableTip" : "Title_DisableTunnel");
+
     public string Id => _row.Tunnel.Id;
     public string Name => string.IsNullOrWhiteSpace(_row.Tunnel.Name) ? "—" : _row.Tunnel.Name;
     public string ProtoText => _row.Tunnel.IsUdp ? "UDP" : "TCP";
@@ -154,6 +163,14 @@ public partial class TunnelRowViewModel : ObservableObject
 
     [RelayCommand]
     private Task Copy() => _owner.CopyAsync(Address);
+
+    [RelayCommand]
+    private Task Toggle()
+    {
+        if (CanEdit) return _owner.SetEnabledAsync(Id, Name, IsSwitchedOff);
+        _owner.OpenWebForChange();
+        return Task.CompletedTask;
+    }
 
     [RelayCommand]
     private Task Delete()
