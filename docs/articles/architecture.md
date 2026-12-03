@@ -318,6 +318,8 @@ are no hard-coded machine paths.
   tunnel with the agent whose key read it, and `RecentRenames` keeps an accepted name while replies lag.
 - **Whose tunnel it is**: the server's panel follows the agent that owns its Java tunnel (the app's or the
   installed one) and says when that one is stopped or the tunnel is disabled (`PlayitStatus`).
+- **Switching a tunnel**: `/tunnels/enable` (the app's key is allowed). A tunnel switched off stays
+  allocated and without a reason; the list's `active: false` is the signal used, since the run data lags.
 - **Playit's notices**: the run data's `account_status` becomes the amber lines of the account card
   (`PlayitAccountStatus`; an unknown value says nothing), and the list's `expire_notice` the warning on a
   tunnel's row (`PlayitStatus.ExpiryText`).

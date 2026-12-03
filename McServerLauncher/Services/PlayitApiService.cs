@@ -221,6 +221,12 @@ public class PlayitApiService
         /// <summary>The name of the agent behind each tunnel the list showed, by tunnel id.</summary>
         public Dictionary<string, string> AgentNames { get; init; } = new();
 
+        /// <summary>
+        /// Whether each tunnel of the list is switched on, by id. A tunnel switched off by hand stays
+        /// allocated, with no reason, so this is what says it; the run data lags behind.
+        /// </summary>
+        public Dictionary<string, bool> Active { get; init; } = new();
+
         /// <summary>The expiry notices the list carried, by tunnel id.</summary>
         public Dictionary<string, ExpireNotice> Expiries { get; init; } = new();
 
@@ -255,6 +261,7 @@ public class PlayitApiService
         var blocked = new List<PlayitTunnel>();
         var names = new Dictionary<string, string>();
         var expiries = new Dictionary<string, ExpireNotice>();
+        var active = new Dictionary<string, bool>();
         List<PlayitTunnel>? listed = null;
         if (data.TryGetProperty("tunnels", out var tunnels) && tunnels.ValueKind == JsonValueKind.Array)
         {
@@ -263,6 +270,10 @@ public class PlayitApiService
             {
                 var agentName = Text(Child(Child(t, "origin"), "data"), "agent_name") ?? "";
                 if (Text(t, "id") is { Length: > 0 } id && agentName.Length > 0) names[id] = agentName;
+
+                if (Text(t, "id") is { Length: > 0 } switchedId
+                    && Child(t, "active").ValueKind is JsonValueKind.True or JsonValueKind.False)
+                    active[switchedId] = Child(t, "active").GetBoolean();
 
                 var notice = Child(t, "expire_notice");
                 if (Text(t, "id") is { Length: > 0 } expiringId
@@ -308,6 +319,7 @@ public class PlayitApiService
         }
         return new AccountPorts(tcp, udp, blocked)
         {
+            Active = active,
             AgentNames = names,
             Expiries = expiries,
             Listed = listed,
@@ -332,8 +344,12 @@ public class PlayitApiService
             else merged.Add(blocked);
         }
         if (ports is not null)
-            merged = merged.Select(t => ports.Expiries.TryGetValue(t.Id, out var expiry)
-                ? t with { Expiry = expiry } : t).ToList();
+            merged = merged.Select(t => t with
+            {
+                // The list is newer than the run data, so it decides both ways.
+                Disabled = ports.Active.TryGetValue(t.Id, out var on) ? !on : t.Disabled,
+                Expiry = ports.Expiries.GetValueOrDefault(t.Id),
+            }).ToList();
         return merged;
     }
 
@@ -1040,4 +1056,21 @@ public class PlayitApiService
         await PostWithAuthFallbackAsync("/tunnels/delete", key, DeleteBody(tunnelId), ct);
         InvalidateTunnelCache();
     }
+
+    /// <summary>Switches a tunnel on or off. It keeps its address either way.</summary>
+    public async Task SetTunnelEnabledAsync(string key, string tunnelId, bool enabled,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(key))
+            throw new UserFacingException(Localizer.Get("Msg_MissingWriteKey"));
+        if (string.IsNullOrWhiteSpace(tunnelId))
+            throw new ArgumentException("A tunnel id is needed.");
+
+        await PostWithAuthFallbackAsync("/tunnels/enable", key, EnableBody(tunnelId, enabled), ct);
+        InvalidateTunnelCache();
+    }
+
+    /// <summary>The body of <c>/tunnels/enable</c>. Internal so a test can pin it.</summary>
+    internal static string EnableBody(string tunnelId, bool enabled) =>
+        new JsonObject { ["tunnel_id"] = tunnelId, ["enabled"] = enabled }.ToJsonString();
 }
