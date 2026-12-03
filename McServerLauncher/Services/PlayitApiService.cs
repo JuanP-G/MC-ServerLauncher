@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Net.Http;
 using System.Text;
@@ -115,6 +116,9 @@ public class PlayitApiService
         string Proto = "tcp", int PublicPort = 0, string AgentId = "", bool Disabled = false,
         TunnelOwner Owner = TunnelOwner.Unknown, string? Blocked = null, string AgentName = "")
     {
+        /// <summary>What Playit announced it will do to this tunnel, or null.</summary>
+        public ExpireNotice? Expiry { get; init; }
+
         /// <summary>True when Playit refuses to serve it. One still waiting for its address is not.</summary>
         public bool IsRefused => Blocked is not null && Blocked != PendingReason;
 
@@ -138,7 +142,14 @@ public class PlayitApiService
     public record PendingTunnel(string Id, string Name, string Proto, bool Disabled);
 
     /// <summary>What one agent reports: its id, its tunnels and the ones still being allocated.</summary>
-    public record AgentRunData(string AgentId, List<PlayitTunnel> Tunnels, List<PendingTunnel> Pending);
+    public record AgentRunData(string AgentId, List<PlayitTunnel> Tunnels, List<PendingTunnel> Pending)
+    {
+        /// <summary>Playit's word for the state of the account as this agent sees it; "" when unsaid.</summary>
+        public string AccountStatus { get; init; } = "";
+    }
+
+    /// <summary>Playit's announcement that it will switch a tunnel off and later remove it.</summary>
+    public record ExpireNotice(DateTimeOffset DisableAt, DateTimeOffset RemoveAt, string Reason);
 
     /// <summary>How many public ports of one protocol the account has, uses and is asking for.</summary>
     public record PortUsage(int Allowed, int Claimed, int Desired)
@@ -158,6 +169,9 @@ public class PlayitApiService
     {
         /// <summary>The name of the agent behind each tunnel the list showed, by tunnel id.</summary>
         public Dictionary<string, string> AgentNames { get; init; } = new();
+
+        /// <summary>The expiry notices the list carried, by tunnel id.</summary>
+        public Dictionary<string, ExpireNotice> Expiries { get; init; } = new();
 
         /// <summary>
         /// Every tunnel of the list, or null when the reply had none to read. It follows creations,
@@ -189,6 +203,7 @@ public class PlayitApiService
         var udp = Usage(data, "udp_alloc");
         var blocked = new List<PlayitTunnel>();
         var names = new Dictionary<string, string>();
+        var expiries = new Dictionary<string, ExpireNotice>();
         List<PlayitTunnel>? listed = null;
         if (data.TryGetProperty("tunnels", out var tunnels) && tunnels.ValueKind == JsonValueKind.Array)
         {
@@ -197,6 +212,14 @@ public class PlayitApiService
             {
                 var agentName = Text(Child(Child(t, "origin"), "data"), "agent_name") ?? "";
                 if (Text(t, "id") is { Length: > 0 } id && agentName.Length > 0) names[id] = agentName;
+
+                var notice = Child(t, "expire_notice");
+                if (Text(t, "id") is { Length: > 0 } expiringId
+                    && DateTimeOffset.TryParse(Text(notice, "disable_at"), CultureInfo.InvariantCulture,
+                        DateTimeStyles.AssumeUniversal, out var disableAt)
+                    && DateTimeOffset.TryParse(Text(notice, "remove_at"), CultureInfo.InvariantCulture,
+                        DateTimeStyles.AssumeUniversal, out var removeAt))
+                    expiries[expiringId] = new ExpireNotice(disableAt, removeAt, Text(notice, "reason") ?? "");
 
                 var alloc = Child(t, "alloc");
                 var status = Text(alloc, "status");
@@ -231,7 +254,12 @@ public class PlayitApiService
                     Text(t, "port_type") ?? "tcp", AgentId: Text(origin, "agent_id") ?? "", Blocked: reason, AgentName: agentName));
             }
         }
-        return new AccountPorts(tcp, udp, blocked) { AgentNames = names, Listed = listed };
+        return new AccountPorts(tcp, udp, blocked)
+        {
+            AgentNames = names,
+            Expiries = expiries,
+            Listed = listed,
+        };
     }
 
     /// <summary>
@@ -251,6 +279,9 @@ public class PlayitApiService
             if (at >= 0) merged[at] = merged[at] with { Blocked = blocked.Blocked };
             else merged.Add(blocked);
         }
+        if (ports is not null)
+            merged = merged.Select(t => ports.Expiries.TryGetValue(t.Id, out var expiry)
+                ? t with { Expiry = expiry } : t).ToList();
         return merged;
     }
 
@@ -295,13 +326,13 @@ public class PlayitApiService
     }
 
     /// <summary>One agent's tunnels, including those Playit is not serving, and the port limits.</summary>
-    public async Task<(List<PlayitTunnel> Tunnels, AccountPorts? Ports)> GetAgentTunnelsAsync(string key,
-        CancellationToken ct = default)
+    public async Task<(List<PlayitTunnel> Tunnels, AccountPorts? Ports, string AccountStatus)>
+        GetAgentTunnelsAsync(string key, CancellationToken ct = default)
     {
         var list = TryGetPortsAsync(key, ct);
-        var (agentId, tunnels) = await GetRunDataAsync(key, ct);
+        var data = await ReadRunDataAsync(key, ct);
         var ports = await list;
-        return (WithBlocked(tunnels, ports, agentId), ports);
+        return (WithBlocked(data.Tunnels, ports, data.AgentId), ports, data.AccountStatus);
     }
 
     // --- secret_key cache (EFI-1) ---
@@ -490,7 +521,9 @@ public class PlayitApiService
                     p.TryGetProperty("is_disabled", out var off) && off.ValueKind == JsonValueKind.True));
             }
         }
-        return new AgentRunData(agentId, list, pending);
+        var status = data.TryGetProperty("account_status", out var st) && st.ValueKind == JsonValueKind.String
+            ? st.GetString() ?? "" : "";
+        return new AgentRunData(agentId, list, pending) { AccountStatus = status };
     }
 
     /// <summary>
@@ -614,7 +647,7 @@ public class PlayitApiService
         {
             // Each key answers for one agent only, so the key says whose tunnels these are.
             var owner = key == app ? TunnelOwner.App : TunnelOwner.Installed;
-            var (tunnels, _) = await GetAgentTunnelsAsync(key, CancellationToken.None);
+            var (tunnels, _, _) = await GetAgentTunnelsAsync(key, CancellationToken.None);
             return tunnels.Select(t => t with { Owner = owner }).ToList();
         });
     });
@@ -843,7 +876,7 @@ public class PlayitApiService
         if (string.IsNullOrWhiteSpace(key))
             throw new UserFacingException(Localizer.Get("Msg_MissingWriteKey"));
 
-        var (tunnels, _) = await GetAgentTunnelsAsync(key, ct);
+        var (tunnels, _, _) = await GetAgentTunnelsAsync(key, ct);
         var match = Match(tunnels, localPort, udp);
         if (match is null || string.IsNullOrEmpty(match.Id)) return false;
 

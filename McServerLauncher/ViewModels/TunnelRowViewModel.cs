@@ -81,10 +81,14 @@ public partial class TunnelRowViewModel : ObservableObject
 
     // Playit has not published it yet: worth saying, not a fault.
     private bool IsWaiting => _row.Tunnel.Blocked == PlayitApiService.PendingReason;
-    public bool NeedsAttention => IsProblem || IsDown;
+
+    /// <summary>Playit has announced it will switch this tunnel off or remove it.</summary>
+    public bool IsExpiring => _row.Tunnel.Expiry is not null;
+
+    public bool NeedsAttention => IsProblem || IsDown || IsExpiring;
 
     // The colours Playit's own site uses: red for switched off, grey for an agent that is not there.
-    public IBrush DotBrush => _row.Tunnel.Disabled || _row.Tunnel.IsRefused ? Off : IsDown || IsWaiting ? Idle : IsProblem ? Warn : Ok;
+    public IBrush DotBrush => _row.Tunnel.Disabled || _row.Tunnel.IsRefused ? Off : IsDown || IsWaiting ? Idle : IsProblem || IsExpiring ? Warn : Ok;
     public IBrush RowBackground => NeedsAttention ? WarnTint : NoTint;
 
     internal void RaiseState()
@@ -98,13 +102,14 @@ public partial class TunnelRowViewModel : ObservableObject
     }
 
     public string? HintText => DownKey is { } down ? Localizer.Get(down)
+        : _row.Tunnel.Expiry is { } expiry ? PlayitStatus.ExpiryText(expiry, DateTimeOffset.Now)
         : IsWaiting ? Localizer.Get("Tun_Block_Pending") : _row.Health switch
-    {
-        TunnelHealth.Orphan => Localizer.Get("Tun_Hint_Orphan"),
-        TunnelHealth.Duplicate => Localizer.Get("Tun_Hint_Duplicate"),
-        TunnelHealth.Shared => Localizer.Get("Tun_Hint_Shared"),
-        _ => null,
-    };
+        {
+            TunnelHealth.Orphan => Localizer.Get("Tun_Hint_Orphan"),
+            TunnelHealth.Duplicate => Localizer.Get("Tun_Hint_Duplicate"),
+            TunnelHealth.Shared => Localizer.Get("Tun_Hint_Shared"),
+            _ => null,
+        };
 
     public bool HasHint => HintText is not null;
 
