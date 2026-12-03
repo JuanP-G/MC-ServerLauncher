@@ -169,6 +169,8 @@ the five languages), add its Spanish card to the `#guias` section of `web/index.
 `ping-indexnow.py` picks it up by itself. The available blocks are `h2`, `p`, `ul`, `tip`, `steps` and `table`
 (four columns at most; it stacks on mobile). With `"howto": false` the guide generates no `HowTo`; otherwise it
 uses its last `steps` block. Change `modified` only when you really edit it: the sitemap shows it.
+The five landing entries sit outside the generated block, so when the landing's content changes, set
+their `<lastmod>` in `web/sitemap.xml` by hand.
 
 **After publishing.** In Search Console, *URL Inspection → Request indexing* with the five Spanish
 addresses (it finds the rest through the sitemap and `hreflang`), and `python web/_i18n/ping-indexnow.py` for
