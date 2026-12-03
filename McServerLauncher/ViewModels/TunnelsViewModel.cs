@@ -101,6 +101,38 @@ public partial class TunnelsViewModel : ObservableObject
         _ = Network.MeasureIfStaleAsync();
     }
 
+    // ---------------------------------------------------------------- following the account
+
+    /// <summary>How often the table is read again while it is being looked at.</summary>
+    internal static readonly TimeSpan FollowInterval = TimeSpan.FromSeconds(8);
+
+    private DispatcherTimer? _follow;
+    private string _drawn = "";
+
+    /// <summary>
+    /// Reads the account again every few seconds for as long as <paramref name="onScreen"/> says the
+    /// table is in front of somebody: a tunnel just made gets its address without a button.
+    /// </summary>
+    public void Follow(Func<bool> onScreen)
+    {
+        if (_follow is null)
+        {
+            _follow = new DispatcherTimer(DispatcherPriority.Background, Dispatcher.UIThread)
+            {
+                Interval = FollowInterval,
+            };
+            _follow.Tick += (_, _) =>
+            {
+                if (!onScreen()) { _follow.Stop(); return; }
+                if (AppWindows.Main is not { IsVisible: true }) return;
+                // Not under somebody typing a name: redrawing the rows would take the box away.
+                if (_busy || !IsMainPage || Rows.Any(r => r.IsEditing)) return;
+                _ = RefreshAsync();
+            };
+        }
+        _follow.Start();
+    }
+
     // ---------------------------------------------------------------- the account
 
     // Every way this machine has into the account. Read each time rather than kept: the installed
@@ -215,6 +247,8 @@ public partial class TunnelsViewModel : ObservableObject
         PlayitConnection.Disconnect(_appSettings, _settingsService);
         Rows.Clear();
         Suggestions.Clear();
+        _drawn = "";
+        Ports = null;
         RaiseSummary();
         RaiseAccount();
     }
@@ -347,16 +381,21 @@ public partial class TunnelsViewModel : ObservableObject
     private async Task<Reading> ReadAsync()
     {
         var sources = Sources().ToList();
+        PlayitApiService.AccountPorts? latest = null;
         var answers = await Task.WhenAll(sources.Select(async source =>
         {
             try
             {
-                return ((List<PlayitApiService.PlayitTunnel>?)(await _api.GetRunDataAsync(source.Key))
-                    .Tunnels, (Exception?)null);
+                var (tunnels, ports) = await _api.GetAgentTunnelsAsync(source.Key);
+                if (ports is not null) latest = ports;   // the limits are the account's, whoever asks
+                return ((List<PlayitApiService.PlayitTunnel>?)tunnels, (Exception?)null);
             }
             catch (Exception ex) { return (null, ex); }
         }));
-        return Merge(sources.Zip(answers, (s, a) => (s, a.Item1, a.Item2)).ToList());
+        var reading = Merge(sources.Zip(answers, (s, a) => (s, a.Item1, a.Item2)).ToList());
+        Ports = latest ?? Ports;
+        _ = ReadPremiumPriceAsync();
+        return reading;
     }
 
     /// <summary>Puts together what each source answered, in the order of the sources.</summary>
@@ -416,6 +455,46 @@ public partial class TunnelsViewModel : ObservableObject
     {
         var r = Merge(answers);
         return (r.Tunnels.Select(t => t.Id).ToList(), r.KeyFor, r.WorkingKeys, r.Error);
+    }
+
+    /// <summary>The account's port limits, from the last reading that said.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PortsText), nameof(HasPorts), nameof(PortsBrush), nameof(OfferPremium))]
+    private PlayitApiService.AccountPorts? _ports;
+
+    public bool HasPorts => Ports is { Tcp.Allowed: > 0 };
+
+    public string PortsText => Ports is { } p
+        ? Localizer.Format("Tun_PortsFmt", p.Tcp.Wanted, p.Tcp.Allowed, p.Udp.Wanted, p.Udp.Allowed)
+        : "";
+
+    public IBrush PortsBrush => Ports is { } p && (p.Tcp.IsFull || p.Udp.IsFull) ? Amber : Grey;
+
+    /// <summary>Offered only when the account has run out of ports.</summary>
+    public bool OfferPremium => Ports is { } p && (p.Tcp.IsFull || p.Udp.IsFull);
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PremiumText))]
+    private PlayitPremium.Price? _premiumPrice;
+
+    public string PremiumText => PremiumPrice is { } price
+        ? Localizer.Format("Tun_PremiumPriceFmt", price.Text)
+        : Localizer.Get("Tun_Premium");
+
+    [RelayCommand]
+    private void OpenPremium() => BrowserLauncher.Open(AppLinks.PlayitUpgrade);
+
+    private async Task ReadPremiumPriceAsync()
+    {
+        if (OfferPremium) PremiumPrice = await PlayitPremium.TryGetAsync();
+    }
+
+    /// <summary>Says there is no room, on this screen, before asking for a tunnel that would not fit.</summary>
+    private bool NoRoomFor(bool udp)
+    {
+        if ((udp ? Ports?.Udp : Ports?.Tcp) is not { IsFull: true } full) return false;
+        ErrorText = PlayitApiService.PortLimitMessage(udp ? "udp" : "tcp", full);
+        return true;
     }
 
     /// <summary>What to tell a person about a failure, rather than what the API said.</summary>
@@ -495,7 +574,17 @@ public partial class TunnelsViewModel : ObservableObject
             // Before the rows are drawn: until asked, the installed service counts as stopped.
             await PlayitManager.Shared.RefreshStateAsync(force: true);
 
-            ShowReport(TunnelInventory.Build(_renames.Apply(reading.Tunnels, DateTime.UtcNow), Snapshot()));
+            var tunnels = _renames.Apply(reading.Tunnels, DateTime.UtcNow);
+            var servers = Snapshot();
+            // Nothing new: keep the rows as they are, and leave the server cards alone.
+            var drawing = string.Join("|", tunnels) + string.Join("|", servers);
+            if (drawing == _drawn && Rows.Count > 0)
+            {
+                LastRead = DateTime.Now;
+                return;
+            }
+            ShowReport(TunnelInventory.Build(tunnels, servers));
+            _drawn = drawing;
 
             // The one thing synced without asking: each server's remembered address follows what the
             // account says. The servers already do this every 30 s; doing it now means a change made
@@ -621,11 +710,13 @@ public partial class TunnelsViewModel : ObservableObject
                 break;
 
             case TunnelSuggestionKind.CreateJava:
+                if (NoRoomFor(udp: false)) break;
                 if (server is not null && WritableKey() is { } javaKey)
                     await ChangeAsync(_ => server.CreateTunnelAsync(javaKey));
                 break;
 
             case TunnelSuggestionKind.CreateBedrock:
+                if (NoRoomFor(udp: true)) break;
                 if (server is not null && WritableKey() is { } bedrockKey)
                     await ChangeAsync(_ => server.CreateBedrockTunnelAsync(bedrockKey));
                 break;

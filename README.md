@@ -278,7 +278,10 @@ When there's a new version, a banner appears at the top: **Update** downloads it
   lives in a small proxy). The server's panel follows the agent that owns its tunnel, and says when that one
   is stopped or the tunnel is disabled. The tunnels table shows the same for each one.
 - **Tunnels** — every tunnel on your account in one table: it flags the ones that lead nowhere, the duplicates
-  and the shared ports, with a button to fix each one, and lets you rename or delete them.
+  and the shared ports, with a button to fix each one, and lets you rename or delete them. Each row names the
+  agent that carries it and says why it has no address. It shows how many ports your account is using, does not
+  create a tunnel that would not fit, links to Playit Premium (with the price Playit gives) when none are left,
+  and refreshes itself while open.
 - **Playit network** — a line in **Tunnels** says whether Playit's network is healthy and where you
   connect through; **View Playit network** opens all 22 regions with your ping to each, the datacenter that
   answers, and which ones are rerouted (served from another datacenter) or not answering. Your region is

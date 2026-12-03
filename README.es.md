@@ -280,7 +280,10 @@ Cuando hay una versión nueva sale un aviso arriba: **Actualizar** la descarga, 
   credencial vive en un pequeño proxy). El panel del servidor sigue al agente dueño de su túnel, y avisa si
   ese está parado o el túnel desactivado. La tabla de túneles muestra lo mismo de cada uno.
 - **Túneles** — todos los túneles de tu cuenta en una tabla: marca los que no llevan a nada, los repetidos y
-  los puertos compartidos, con un botón para arreglar cada uno, y deja renombrarlos o borrarlos.
+  los puertos compartidos, con un botón para arreglar cada uno, y deja renombrarlos o borrarlos. Cada fila
+  nombra el agente que lo lleva y dice por qué no tiene dirección. Muestra cuántos puertos usa tu cuenta, no
+  crea un túnel que no quepa, enlaza a Playit Premium (con el precio que da Playit) cuando no queda ninguno y
+  se actualiza sola mientras está abierta.
 - **Red de Playit** — una línea en **Túneles** dice si la red de Playit va bien y por dónde sales;
   **Ver red de Playit** abre las 22 regiones con tu ping a cada una, el centro de datos que responde y cuáles
   van redirigidas (las atiende otro centro de datos) o no responden. Tu región va marcada y **Copiar prueba

@@ -1561,4 +1561,16 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Tun_Hint_AppAgentOff" xml:space="preserve"><value>Sein Agent (der der App) ist gestoppt.</value></data>
   <data name="Tun_Hint_InstalledOff" xml:space="preserve"><value>Sein Agent (das auf diesem Computer installierte Playit) ist gestoppt.</value></data>
   <data name="Tun_Summary_DownFmt" xml:space="preserve"><value>Tunnel ohne Funktion: {0}</value></data>
+  <data name="Tun_Block_OverLimit" xml:space="preserve"><value>Keine Adresse: Dein Playit-Konto überschreitet sein Port-Limit.</value></data>
+  <data name="Tun_Block_Premium" xml:space="preserve"><value>Keine Adresse: Dieser Tunnel braucht Playit Premium.</value></data>
+  <data name="Tun_Block_Pending" xml:space="preserve"><value>Playit hat ihm noch keine Adresse gegeben.</value></data>
+  <data name="Tun_Block_Other" xml:space="preserve"><value>Playit bedient diesen Tunnel nicht: Den Grund findest du auf deren Website.</value></data>
+  <data name="Tun_PortsFmt" xml:space="preserve"><value>Belegte Ports bei Playit: TCP {0} von {1} · UDP {2} von {3}</value></data>
+  <data name="Msg_PlayitPortLimitFmt" xml:space="preserve"><value>Keine freien {0}-Ports in deinem Playit-Konto ({1} von {2}). Lösche einen ungenutzten Tunnel oder erweitere deinen Tarif.</value></data>
+  <data name="Tun_Premium" xml:space="preserve"><value>Playit Premium ansehen</value></data>
+  <data name="Tun_PremiumPriceFmt" xml:space="preserve"><value>Mehr Ports mit Playit Premium, {0} im Monat</value></data>
+  <data name="Remove_Head" xml:space="preserve"><value>Server entfernen</value></data>
+  <data name="Remove_Working" xml:space="preserve"><value>Wird entfernt… das kann etwas dauern.</value></data>
+  <data name="Remove_Done" xml:space="preserve"><value>Entfernen abgeschlossen.</value></data>
+  <data name="Tun_ColAgent" xml:space="preserve"><value>Agent</value></data>
 </root>

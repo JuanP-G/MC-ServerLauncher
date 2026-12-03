@@ -67,7 +67,8 @@ internal static class RemovedServerLeftovers
         if (!Directory.Exists(folder)) return;
         try
         {
-            Directory.Delete(folder, recursive: true);
+            // A world is thousands of files: deleted on the UI thread, the window looked frozen.
+            await Task.Run(() => Directory.Delete(folder, recursive: true));
         }
         catch (Exception ex)
         {
