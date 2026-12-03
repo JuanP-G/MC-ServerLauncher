@@ -311,7 +311,7 @@ public class CrossplayService
     /// The tunnel's public port, or null when there is no tunnel — on a local network the port
     /// players use is the local one, and advertising anything else would be wrong.
     /// </param>
-    public void WriteConfig(ServerConfig config, int? publicPort)
+    public void WriteConfig(ServerConfig config, int? publicPort, string? netherNetToken = null)
     {
         var path = GeyserConfigService.ConfigPath(config.FolderPath, config.Type);
         if (path is null) return;
@@ -321,6 +321,9 @@ public class CrossplayService
         var port = config.BedrockPort > 0 ? config.BedrockPort : DefaultBedrockPort;
         var floodgate = IsFloodgateInstalled(config);
 
+        // A NetherNet tunnel has no port to broadcast: players reach it through Playit's signalling.
+        if (config.BedrockNetherNet) publicPort = null;
+
         // Written before Geyser has ever run when it has to be: Geyser fills in everything else on
         // first start, so crossplay works on that first start instead of only after a restart.
         var yaml = File.Exists(path)
@@ -329,10 +332,21 @@ public class CrossplayService
 
         yaml = GeyserConfigService.SetTransport(yaml);
         yaml = GeyserConfigService.SetJavaAuth(yaml, floodgate, FloodgateKeyPath(config));
+        if (config.BedrockNetherNet && netherNetToken is { Length: > 0 })
+            yaml = GeyserConfigService.SetPlayitSignaling(yaml, netherNetToken);
 
         // Only when it changed. This is called from the address refresh, which runs every thirty
         // seconds for as long as the server is up, and the answer is almost always the same file.
         AtomicTextFile.WriteIfChanged(path, yaml);
+    }
+
+    /// <summary>Undoes <see cref="GeyserConfigService.SetPlayitSignaling"/>, when NetherNet is switched off.</summary>
+    public void ClearNetherNet(ServerConfig config)
+    {
+        var path = GeyserConfigService.ConfigPath(config.FolderPath, config.Type);
+        if (path is null || !File.Exists(path)) return;
+
+        AtomicTextFile.WriteIfChanged(path, GeyserConfigService.ClearPlayitSignaling(File.ReadAllText(path)));
     }
 
     /// <summary>

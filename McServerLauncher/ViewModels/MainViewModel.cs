@@ -1103,6 +1103,13 @@ public partial class MainViewModel : ObservableObject
             Save();
         }
 
+        if (saved.NetherNetChanged)
+        {
+            var key = server.Config.PlayitEnabled && server.Config.BedrockNetherNet
+                ? await EnsurePlayitAgentAsync() : null;
+            await server.ApplyNetherNetAsync(key);
+        }
+
         if (saved.MultiVersionTurnedOn)
         {
             await server.SetUpMultiVersionAsync();
