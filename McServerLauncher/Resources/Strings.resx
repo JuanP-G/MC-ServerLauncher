@@ -893,8 +893,8 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Msg_NeoForgeInstallNoOutput" xml:space="preserve"><value>El instalador de NeoForge terminó pero no dejó el fichero de arranque esperado.</value></data>
   <data name="HowToPlay_NeoForgeFmt" xml:space="preserve"><value>Este servidor usa NeoForge (Minecraft {0}). Para entrar con mods:&#10;1. Descarga el instalador de NeoForge para {0} en https://neoforged.net e instala el cliente («Install client»).&#10;2. Abre el lanzador de Minecraft y selecciona el perfil «neoforge».&#10;3. Copia los mods (.jar) en %appdata%\.minecraft\mods.&#10;4. La versión de NeoForge del cliente debe coincidir con la del servidor.</value></data>
   <data name="Crossplay_Check" xml:space="preserve"><value>Permitir entrar también desde Bedrock (móvil, consola, Windows 10/11)</value></data>
-  <data name="Crossplay_Hint" xml:space="preserve"><value>Instala Geyser y Floodgate, y crea un segundo túnel. Quien entre desde Bedrock no necesita comprar Minecraft Java: su identidad no la verifica Mojang y su nombre aparece con un punto delante. La lista blanca los admite igual. Si juegas por LAN o por una VPN (Radmin, Hamachi), permite el puerto de Bedrock por TCP y por UDP en el Firewall de Windows.</value></data>
-  <data name="Crossplay_HintSettings" xml:space="preserve"><value>Instala Geyser y Floodgate, y crea un segundo túnel. Quien entre desde Bedrock no necesita comprar Minecraft Java: su identidad no la verifica Mojang y su nombre aparece con un punto delante. La lista blanca los admite igual.</value></data>
+  <data name="Crossplay_Hint" xml:space="preserve"><value>Instala Geyser y Floodgate. Para entrar desde fuera de tu red, activa además el túnel NetherNet. Quien entre desde Bedrock no necesita comprar Minecraft Java: su identidad no la verifica Mojang y su nombre aparece con un punto delante. La lista blanca los admite igual. Si juegas por LAN o por una VPN (Radmin, Hamachi), permite el puerto de Bedrock por TCP y por UDP en el Firewall de Windows.</value></data>
+  <data name="Crossplay_HintSettings" xml:space="preserve"><value>Instala Geyser y Floodgate. Para entrar desde fuera de tu red, activa además el túnel NetherNet. Quien entre desde Bedrock no necesita comprar Minecraft Java: su identidad no la verifica Mojang y su nombre aparece con un punto delante. La lista blanca los admite igual.</value></data>
   <data name="Crossplay_Unsupported" xml:space="preserve"><value>Geyser no publica versión para este tipo de servidor. Funciona en Paper, Fabric y NeoForge.</value></data>
   <data name="Crossplay_UnsupportedVanilla" xml:space="preserve"><value>Vanilla no admite mods ni plugins, así que no puede traducir Bedrock. Cambia el tipo a Paper (conserva el mundo) y podrás activarlo.</value></data>
   <data name="Crossplay_BedrockAddress" xml:space="preserve"><value>Dirección para Bedrock</value></data>
@@ -1347,7 +1347,7 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Net_BedrockOk" xml:space="preserve"><value>Bedrock escucha</value></data>
   <data name="Net_BedrockOkDetail" xml:space="preserve"><value>Geyser acepta conexiones NetherNet en este equipo.</value></data>
   <data name="Net_BedrockLanOnly" xml:space="preserve"><value>Bedrock: solo sin Playit</value></data>
-  <data name="Net_BedrockLanOnlyDetail" xml:space="preserve"><value>Entran quienes estén en tu red, por VPN o con el puerto abierto. El túnel de Playit que crea la app es del tipo antiguo (RakNet), que el Bedrock actual no usa.</value></data>
+  <data name="Net_BedrockLanOnlyDetail" xml:space="preserve"><value>Geyser no está preparado para entrar por el túnel: activa el túnel NetherNet en Crossplay y reinicia el servidor.</value></data>
   <data name="Net_BedrockOff" xml:space="preserve"><value>Geyser no acepta Bedrock</value></data>
   <data name="Net_BedrockOffDetail" xml:space="preserve"><value>Nada escucha en el puerto de Bedrock: reinicia el servidor y busca errores de NetherNet en la consola.</value></data>
   <data name="Net_BedrockExternal" xml:space="preserve"><value>Bedrock sin comprobar</value></data>
@@ -1632,4 +1632,11 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Title_DisableTunnel" xml:space="preserve"><value>Desactivar túnel</value></data>
   <data name="Tun_EnableTip" xml:space="preserve"><value>Activar túnel</value></data>
   <data name="Tun_DisableConfirmFmt" xml:space="preserve"><value>¿Desactivar el túnel «{0}»? Nadie podrá entrar por él, y quien esté jugando se desconectará. Conserva su dirección.</value></data>
+  <data name="NetherNet_Check" xml:space="preserve"><value>Que Bedrock entre desde fuera de tu red (túnel NetherNet de Playit)</value></data>
+  <data name="NetherNet_Hint" xml:space="preserve"><value>La app crea el túnel y configura Geyser sola. Los jugadores escriben la dirección del túnel con el puerto 19132. Reinicia el servidor después de guardar.</value></data>
+  <data name="NetherNet_Warning" xml:space="preserve"><value>Playit lo considera experimental y ocupa un puerto UDP de tu cuenta. Con él, un jugador de Bedrock no puede despertar el servidor dormido.</value></data>
+  <data name="Msg_NetherNetOff" xml:space="preserve"><value>Bedrock queda disponible en tu red. Para que entren desde fuera, activa el túnel NetherNet en Crossplay.</value></data>
+  <data name="Msg_NetherNetReady" xml:space="preserve"><value>Geyser queda configurado para el túnel NetherNet.</value></data>
+  <data name="Msg_NetherNetNoToken" xml:space="preserve"><value>Playit no ha dado todavía la clave del túnel NetherNet; se volverá a pedir.</value></data>
+  <data name="Tun_Fix_LegacyBedrockFmt" xml:space="preserve"><value>{0} es el túnel Bedrock antiguo de «{1}»: los clientes actuales no entran por él.</value></data>
 </root>

@@ -349,7 +349,7 @@ public partial class TunnelsViewModel : ObservableObject
         s.Name,
         _props.GetServerPort(s.Config.PropertiesPath),
         CrossplayService.EffectiveBedrockPort(s.Config),
-        s.Config.PlayitEnabled)).ToList();
+        s.Config.PlayitEnabled, s.Config.BedrockNetherNet)).ToList();
 
     /// <summary>
     /// Puts a reading of the account on screen: the table, the suggestions and the summary.
@@ -539,7 +539,8 @@ public partial class TunnelsViewModel : ObservableObject
     /// <summary>Whether a suggestion can be carried out from here, or only on playit.gg.</summary>
     private bool CanFixHere(TunnelSuggestion s, TunnelReport report) => s.Kind switch
     {
-        TunnelSuggestionKind.DeleteOrphan or TunnelSuggestionKind.DeleteDuplicate => CanChange(s.TunnelId),
+        TunnelSuggestionKind.DeleteOrphan or TunnelSuggestionKind.DeleteDuplicate
+            or TunnelSuggestionKind.DeleteLegacyBedrock => CanChange(s.TunnelId),
         TunnelSuggestionKind.CreateJava or TunnelSuggestionKind.CreateBedrock => WritableKey() is not null,
         _ => true,   // a shared port is fixed on this machine, not in the account
     };
@@ -726,6 +727,7 @@ public partial class TunnelsViewModel : ObservableObject
         {
             case TunnelSuggestionKind.DeleteOrphan:
             case TunnelSuggestionKind.DeleteDuplicate:
+            case TunnelSuggestionKind.DeleteLegacyBedrock:
                 if (suggestion.TunnelId is { } id) await DeleteAsync(id, suggestion.Subject);
                 break;
 

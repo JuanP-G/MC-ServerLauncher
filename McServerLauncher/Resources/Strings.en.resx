@@ -847,8 +847,8 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Msg_NeoForgeInstallNoOutput" xml:space="preserve"><value>The NeoForge installer finished but did not leave the expected launch file.</value></data>
   <data name="HowToPlay_NeoForgeFmt" xml:space="preserve"><value>This server uses NeoForge (Minecraft {0}). To join with mods:&#10;1. Download the NeoForge installer for {0} from https://neoforged.net and install the client (“Install client”).&#10;2. Open the Minecraft launcher and pick the “neoforge” profile.&#10;3. Put the mods (.jar) in %appdata%\.minecraft\mods.&#10;4. The client’s NeoForge version must match the server’s.</value></data>
   <data name="Crossplay_Check" xml:space="preserve"><value>Let people join from Bedrock too (phone, console, Windows 10/11)</value></data>
-  <data name="Crossplay_Hint" xml:space="preserve"><value>Installs Geyser and Floodgate, and creates a second tunnel. Players joining from Bedrock don't need to buy Minecraft Java: their identity isn't verified by Mojang and their name shows with a dot in front. The whitelist accepts them all the same. If you play over a LAN or a VPN (Radmin, Hamachi), allow the Bedrock port for both TCP and UDP in Windows Firewall.</value></data>
-  <data name="Crossplay_HintSettings" xml:space="preserve"><value>Installs Geyser and Floodgate, and creates a second tunnel. Players joining from Bedrock don't need to buy Minecraft Java: their identity isn't verified by Mojang and their name shows with a dot in front. The whitelist accepts them all the same.</value></data>
+  <data name="Crossplay_Hint" xml:space="preserve"><value>Installs Geyser and Floodgate. For players outside your network, also switch on the NetherNet tunnel. Players joining from Bedrock don't need to buy Minecraft Java: their identity isn't verified by Mojang and their name shows with a dot in front. The whitelist accepts them all the same. If you play over a LAN or a VPN (Radmin, Hamachi), allow the Bedrock port for both TCP and UDP in Windows Firewall.</value></data>
+  <data name="Crossplay_HintSettings" xml:space="preserve"><value>Installs Geyser and Floodgate. For players outside your network, also switch on the NetherNet tunnel. Players joining from Bedrock don't need to buy Minecraft Java: their identity isn't verified by Mojang and their name shows with a dot in front. The whitelist accepts them all the same.</value></data>
   <data name="Crossplay_Unsupported" xml:space="preserve"><value>Geyser publishes no build for this kind of server. It works on Paper, Fabric and NeoForge.</value></data>
   <data name="Crossplay_UnsupportedVanilla" xml:space="preserve"><value>Vanilla takes neither mods nor plugins, so it cannot translate Bedrock. Change the type to Paper (it keeps the world) and you can turn this on.</value></data>
   <data name="Crossplay_BedrockAddress" xml:space="preserve"><value>Bedrock address</value></data>
@@ -1301,7 +1301,7 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Net_BedrockOk" xml:space="preserve"><value>Bedrock is listening</value></data>
   <data name="Net_BedrockOkDetail" xml:space="preserve"><value>Geyser accepts NetherNet connections on this PC.</value></data>
   <data name="Net_BedrockLanOnly" xml:space="preserve"><value>Bedrock: not through Playit</value></data>
-  <data name="Net_BedrockLanOnlyDetail" xml:space="preserve"><value>Players on your network, over a VPN or with the port forwarded can join. The Playit tunnel the app creates is the old kind (RakNet), which current Bedrock does not use.</value></data>
+  <data name="Net_BedrockLanOnlyDetail" xml:space="preserve"><value>Geyser is not set up to be reached through the tunnel: switch the NetherNet tunnel on under Crossplay and restart the server.</value></data>
   <data name="Net_BedrockOff" xml:space="preserve"><value>Geyser isn't taking Bedrock</value></data>
   <data name="Net_BedrockOffDetail" xml:space="preserve"><value>Nothing listens on the Bedrock port: restart the server and look for NetherNet errors in the console.</value></data>
   <data name="Net_BedrockExternal" xml:space="preserve"><value>Bedrock not tested</value></data>
@@ -1586,4 +1586,11 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Title_DisableTunnel" xml:space="preserve"><value>Disable tunnel</value></data>
   <data name="Tun_EnableTip" xml:space="preserve"><value>Enable tunnel</value></data>
   <data name="Tun_DisableConfirmFmt" xml:space="preserve"><value>Disable the tunnel “{0}”? Nobody will be able to join through it, and anyone playing will be disconnected. It keeps its address.</value></data>
+  <data name="NetherNet_Check" xml:space="preserve"><value>Let Bedrock players join from outside your network (Playit NetherNet tunnel)</value></data>
+  <data name="NetherNet_Hint" xml:space="preserve"><value>The app creates the tunnel and configures Geyser by itself. Players type the tunnel's address with port 19132. Restart the server after saving.</value></data>
+  <data name="NetherNet_Warning" xml:space="preserve"><value>Playit calls it experimental and it takes one UDP port of your account. With it, a Bedrock player cannot wake a sleeping server.</value></data>
+  <data name="Msg_NetherNetOff" xml:space="preserve"><value>Bedrock is available on your network. For players outside it, switch on the NetherNet tunnel under Crossplay.</value></data>
+  <data name="Msg_NetherNetReady" xml:space="preserve"><value>Geyser is now set up for the NetherNet tunnel.</value></data>
+  <data name="Msg_NetherNetNoToken" xml:space="preserve"><value>Playit has not given the NetherNet tunnel's token yet; it will be asked again.</value></data>
+  <data name="Tun_Fix_LegacyBedrockFmt" xml:space="preserve"><value>{0} is the old Bedrock tunnel of “{1}”: current clients cannot join through it.</value></data>
 </root>

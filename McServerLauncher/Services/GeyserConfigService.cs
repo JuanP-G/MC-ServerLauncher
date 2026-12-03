@@ -21,7 +21,7 @@ namespace McServerLauncher.Services;
 /// the default 19132 is taken by another server. The second is <c>broadcast-port</c>, and that one
 /// matters more than it looks: behind a Playit tunnel the port players connect to is the tunnel's
 /// public port, never the local one, and Geyser's own comment says not to touch this setting unless
-/// exactly that is true. Left alone, the Bedrock server list advertises a port that does not work.
+/// exactly that is true. (A NetherNet tunnel needs the signaling settings instead.) Left alone, the Bedrock server list advertises a port that does not work.
 /// The launcher is the one component that knows both numbers, because it creates the tunnel.
 /// </para>
 /// </remarks>
@@ -304,6 +304,83 @@ public static class GeyserConfigService
             RemoveKey(lines, start, end, "broadcast-port");
 
         return string.Join(newline, lines);
+    }
+
+    // --- Playit NetherNet signalling ---
+
+    /// <summary>The signalling service of a Playit NetherNet tunnel.</summary>
+    public const string PlayitSignalingEndpoint = "https://nethernet.playit.gg";
+
+    /// <summary>
+    /// Points Geyser at a Playit NetherNet tunnel: external signalling with the tunnel's token, and
+    /// assisted joins, without which nobody outside the network connects.
+    /// </summary>
+    public static string SetPlayitSignaling(string yaml, string token)
+    {
+        yaml = SetPath(yaml, "nethernet", "bedrock", "transport");
+        yaml = SetPath(yaml, "nxs", "bedrock", "signaling", "mode");
+        yaml = SetPath(yaml, "false", "bedrock", "signaling", "stun-discovery");
+        yaml = SetPath(yaml, "'" + token.Replace("'", "''") + "'", "bedrock", "signaling", "nxs", "token");
+        yaml = SetPath(yaml, PlayitSignalingEndpoint, "bedrock", "signaling", "nxs", "endpoint");
+        return SetPath(yaml, "true", "advanced", "nxs", "assisted-joins");
+    }
+
+    /// <summary>Back to Geyser's own signalling, and the tunnel's token out of the file.</summary>
+    public static string ClearPlayitSignaling(string yaml)
+    {
+        yaml = SetPath(yaml, "builtin", "bedrock", "signaling", "mode");
+        yaml = SetPath(yaml, "true", "bedrock", "signaling", "stun-discovery");
+        return SetPath(yaml, "''", "bedrock", "signaling", "nxs", "token");
+    }
+
+    /// <summary>
+    /// Sets a nested key, creating the blocks that are missing and leaving every other line as it was.
+    /// </summary>
+    internal static string SetPath(string yaml, string value, params string[] path)
+    {
+        var newline = yaml.Contains("\r\n") ? "\r\n" : "\n";
+        var lines = yaml.Replace("\r\n", "\n").TrimEnd('\n').Split('\n').ToList();
+
+        static bool Blank(string line) => line.Trim().Length == 0 || line.TrimStart().StartsWith('#');
+        static int Depth(string line) => line.Length - line.TrimStart().Length;
+
+        // [start, end) is the block the next key has to be a direct child of.
+        int start = 0, end = lines.Count, parent = -1;
+        for (var level = 0; level < path.Length; level++)
+        {
+            var children = Enumerable.Range(start, end - start).Where(i => !Blank(lines[i])).ToList();
+            var indent = children.Count > 0 ? children.Min(i => Depth(lines[i])) : parent + 3;
+            var last = level == path.Length - 1;
+            var key = path[level] + ":";
+            var at = children.FindIndex(i => Depth(lines[i]) == indent
+                && (lines[i].TrimStart() == key || lines[i].TrimStart().StartsWith(key + " ")));
+
+            if (at < 0)
+            {
+                // After the block's last real line, so a following section's comments stay with it.
+                var insert = children.Count > 0 ? children[^1] + 1 : start;
+                for (; level < path.Length; level++, indent += 2)
+                    lines.Insert(insert++, new string(' ', indent) + path[level] + ":"
+                        + (level == path.Length - 1 ? " " + value : ""));
+                break;
+            }
+
+            var line = children[at];
+            if (last)
+            {
+                lines[line] = new string(' ', indent) + key + " " + value;
+                break;
+            }
+
+            // A "key: {}" or similar cannot take children as it is.
+            lines[line] = new string(' ', indent) + key;
+            parent = indent;
+            start = line + 1;
+            end = start;
+            while (end < lines.Count && (Blank(lines[end]) || Depth(lines[end]) > indent)) end++;
+        }
+
+        return string.Join(newline, lines) + newline;
     }
 
     // --- the line surgery ---

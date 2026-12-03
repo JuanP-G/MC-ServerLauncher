@@ -8,7 +8,7 @@
     "pt": "alojar-servidor-minecraft-gratis-sem-abrir-portas"
   },
   "published": "2026-10-17",
-  "modified": "2026-10-22",
+  "modified": "2026-12-03",
   "minutes": 6,
   "howto_minutes": 15,
   "icon": "ender_pearl.png",
@@ -49,7 +49,7 @@
       { "q": "¿Es de verdad gratis hostear un servidor de Minecraft?", "a": "Sí, si lo alojas en tu propio ordenador. MC-ServerLauncher es gratuito y de código abierto, el servidor oficial de Minecraft se descarga gratis y Playit tiene un plan gratuito. Lo único que gastas es la electricidad de tener el PC encendido." },
       { "q": "¿Necesito abrir puertos en el router?", "a": "No. El túnel de Playit recibe a tus amigos y les pasa la conexión, así que no tocas el router. Sirve también si tu proveedor usa CGNAT, donde abrir puertos directamente no es posible." },
       { "q": "¿Se ve la IP de mi casa?", "a": "Tus amigos se conectan a la dirección del túnel, no a la IP de tu casa, y esa es la que compartes." },
-      { "q": "¿Pueden entrar jugadores de Bedrock?", "a": "Sí, con un servidor Paper o Purpur y Geyser. La app lo prepara desde «Crossplay» en los ajustes del servidor y crea el segundo túnel que Bedrock necesita." },
+      { "q": "¿Pueden entrar jugadores de Bedrock?", "a": "Sí, con un servidor Paper o Purpur y Geyser. La app lo prepara desde «Crossplay» en los ajustes del servidor y, para quien entra desde fuera de tu red, tiene un túnel NetherNet que se activa aparte." },
       { "q": "¿Y si prefiero un hosting de pago?", "a": "Un hosting está siempre encendido y no depende de tu PC ni de tu conexión, pero cuesta una cuota y suele limitar la RAM y los mods. Alojarlo en casa es gratis y el mundo queda en tu disco; ambas opciones valen, según lo que juegues." }
     ]
   },
@@ -90,7 +90,7 @@
       { "q": "Is hosting a Minecraft server really free?", "a": "Yes, if you host it on your own computer. MC-ServerLauncher is free and open source, the official Minecraft server downloads for free and Playit has a free plan. The only thing you spend is the electricity of keeping the PC on." },
       { "q": "Do I need to forward ports on my router?", "a": "No. The Playit tunnel receives your friends and hands the connection over, so you never touch the router. It also works if your provider uses CGNAT, where forwarding ports directly isn't possible." },
       { "q": "Is my home IP visible?", "a": "Your friends connect to the tunnel's address, not to your home IP, and the tunnel's address is the one you share." },
-      { "q": "Can Bedrock players join?", "a": "Yes, with a Paper or Purpur server and Geyser. The app sets it up from “Crossplay” in the server settings and creates the second tunnel Bedrock needs." },
+      { "q": "Can Bedrock players join?", "a": "Yes, with a Paper or Purpur server and Geyser. The app sets it up from “Crossplay” in the server settings and has a NetherNet tunnel, switched on separately, for players outside your network." },
       { "q": "What if I prefer paid hosting?", "a": "A host is always on and doesn't depend on your PC or connection, but it costs a fee and usually limits RAM and mods. Hosting at home is free and the world stays on your disk; both are valid, depending on how much you play." }
     ]
   },
@@ -131,7 +131,7 @@
       { "q": "Ist das Hosten eines Minecraft-Servers wirklich kostenlos?", "a": "Ja, wenn du ihn auf deinem eigenen Computer betreibst. MC-ServerLauncher ist kostenlos und Open Source, der offizielle Minecraft-Server ist gratis erhältlich und Playit hat einen kostenlosen Tarif. Kosten entstehen nur durch den Strom für den laufenden PC." },
       { "q": "Muss ich Ports im Router freigeben?", "a": "Nein. Der Playit-Tunnel empfängt deine Freunde und leitet die Verbindung weiter, du fasst den Router nicht an. Das funktioniert auch, wenn dein Anbieter CGNAT nutzt, wo eine direkte Portfreigabe nicht möglich ist." },
       { "q": "Ist meine Heim-IP sichtbar?", "a": "Deine Freunde verbinden sich mit der Adresse des Tunnels, nicht mit deiner Heim-IP, und die Adresse des Tunnels gibst du weiter." },
-      { "q": "Können Bedrock-Spieler beitreten?", "a": "Ja, mit einem Paper- oder Purpur-Server und Geyser. Die App richtet es unter „Crossplay“ in den Servereinstellungen ein und legt den zweiten Tunnel an, den Bedrock braucht." },
+      { "q": "Können Bedrock-Spieler beitreten?", "a": "Ja, mit einem Paper- oder Purpur-Server und Geyser. Die App richtet es unter „Crossplay“ in den Servereinstellungen ein und hat für Spieler von außerhalb einen NetherNet-Tunnel, den man separat aktiviert." },
       { "q": "Und wenn ich lieber bezahltes Hosting nutze?", "a": "Ein Hoster ist immer an und hängt nicht von deinem PC oder deiner Leitung ab, kostet aber eine Gebühr und begrenzt meist RAM und Mods. Zu Hause zu hosten ist gratis, und die Welt bleibt auf deiner Festplatte; beides ist in Ordnung, je nachdem, wie viel du spielst." }
     ]
   },

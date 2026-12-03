@@ -54,6 +54,7 @@ public static class TunnelAddressSync
         if (tunnel.Address is not { Length: > 0 } host || tunnel.PublicPort <= 0)
             return ("", "", BedrockAddressState.Waiting);
 
-        return (host, tunnel.PublicPort.ToString(), BedrockAddressState.Ready);
+        var playerPort = tunnel.IsNetherNet ? NetherNetPlayerPort : tunnel.PublicPort;
+        return (host, playerPort.ToString(), BedrockAddressState.Ready);
     }
 }
