@@ -1,0 +1,2389 @@
+{
+  "stack": {
+    "nodes": {
+      "user": {
+        "x": 70,
+        "y": 130,
+        "name": {"en": "You", "es": "Tú"},
+        "sub": {"en": "desktop", "es": "escritorio"},
+        "icon": "user",
+        "color": "p",
+        "desc": {"en": "Whoever uses the app.", "es": "Quien usa la app."}
+      },
+      "ui": {
+        "x": 240,
+        "y": 130,
+        "name": "Avalonia",
+        "sub": "XAML + Fluent",
+        "icon": "avalonia",
+        "color": "p",
+        "desc": {
+          "en": "<code>.axaml</code> views, Fluent theme, FluentIcons, Inter font and custom controls. Draws with SkiaSharp 3.",
+          "es": "Vistas <code>.axaml</code>, tema Fluent, FluentIcons, fuente Inter y controles propios. Dibuja con SkiaSharp 3."
+        }
+      },
+      "vm": {
+        "x": 420,
+        "y": 130,
+        "name": "ViewModels",
+        "sub": "MVVM Toolkit",
+        "icon": "mvvm",
+        "color": "p",
+        "desc": {
+          "en": "CommunityToolkit.Mvvm 8.4.2. <code>MainViewModel</code> and one <code>ServerViewModel</code> per server.",
+          "es": "CommunityToolkit.Mvvm 8.4.2. <code>MainViewModel</code> y un <code>ServerViewModel</code> por servidor."
+        }
+      },
+      "svc": {
+        "x": 600,
+        "y": 130,
+        "name": {"en": "Services", "es": "Servicios"},
+        "sub": "C# · .NET 10",
+        "icon": "dotnet",
+        "color": "g",
+        "desc": {
+          "en": "The logic without interface: processes, downloads, backups, network, ports and signatures.",
+          "es": "La lógica sin interfaz: procesos, descargas, copias, red, puertos y firmas."
+        }
+      },
+      "disk": {
+        "x": 850,
+        "y": 130,
+        "name": {"en": "Disk", "es": "Disco"},
+        "sub": {"en": "JSON + folders", "es": "JSON + carpetas"},
+        "icon": "db",
+        "color": "o",
+        "desc": {
+          "en": "<code>servers.json</code> and <code>settings.json</code> written atomically; one folder per server with world, mods and backups.",
+          "es": "<code>servers.json</code> y <code>settings.json</code> con escritura atómica; una carpeta por servidor con mundo, mods y copias."
+        }
+      },
+      "disc": {
+        "x": 1080,
+        "y": 130,
+        "name": "Discord",
+        "sub": {"en": "presence", "es": "presencia"},
+        "icon": "discord",
+        "color": "o",
+        "desc": {
+          "en": "Shows your activity. Named pipe on Windows, Unix socket elsewhere.",
+          "es": "Muestra tu actividad. Named pipe en Windows, socket Unix en el resto."
+        }
+      },
+      "agent": {
+        "x": 130,
+        "y": 370,
+        "name": {"en": "RAM agent", "es": "Agente RAM"},
+        "sub": "mcsl-agent.jar",
+        "icon": "chip",
+        "color": "o",
+        "desc": {
+          "en": "A jar inside the server's JVM. It talks only through the <code>control</code> and <code>status.json</code> files.",
+          "es": "Un jar dentro de la JVM del servidor. Habla solo por los archivos <code>control</code> y <code>status.json</code>."
+        }
+      },
+      "java": {
+        "x": 360,
+        "y": 370,
+        "name": {"en": "MC server", "es": "Servidor MC"},
+        "sub": {"en": "java process", "es": "proceso java"},
+        "icon": "vanilla",
+        "color": "g",
+        "desc": {
+          "en": "Vanilla, Paper, Purpur, Fabric, Forge or NeoForge on Java. Pumpkin is a native binary.",
+          "es": "Vanilla, Paper, Purpur, Fabric, Forge o NeoForge sobre Java. Pumpkin es binario nativo."
+        }
+      },
+      "wake": {
+        "x": 600,
+        "y": 370,
+        "name": {"en": "Wake listener", "es": "Despertador"},
+        "sub": "TCP + UDP",
+        "icon": "gear",
+        "color": "g",
+        "desc": {
+          "en": "While the server sleeps it listens on its port (Java and Bedrock) and starts it when someone calls.",
+          "es": "Con el servidor dormido, escucha en su puerto (Java y Bedrock) y lo arranca cuando alguien llama."
+        }
+      },
+      "playitd": {
+        "x": 850,
+        "y": 370,
+        "name": "playitd",
+        "sub": {"en": "Playit agent", "es": "agente de Playit"},
+        "icon": "tunnel",
+        "color": "o",
+        "desc": {
+          "en": "Playit's official child process. Brings players to your local port without opening the router.",
+          "es": "Proceso hijo oficial de Playit. Lleva a los jugadores hasta tu puerto local sin abrir el router."
+        }
+      },
+      "players": {
+        "x": 1080,
+        "y": 370,
+        "name": {"en": "Players", "es": "Jugadores"},
+        "sub": {"en": "Java and Bedrock", "es": "Java y Bedrock"},
+        "icon": "user",
+        "color": "p",
+        "desc": {"en": "They join through the tunnel's public address.", "es": "Entran por la dirección pública del túnel."}
+      },
+      "dl": {
+        "x": 130,
+        "y": 600,
+        "name": {"en": "Downloads", "es": "Descargas"},
+        "sub": "Mojang, Paper…",
+        "icon": "box",
+        "color": "g",
+        "desc": {
+          "en": "Mojang, Paper, Purpur, Fabric, Forge, NeoForge, Pumpkin and Adoptium (Java).",
+          "es": "Mojang, Paper, Purpur, Fabric, Forge, NeoForge, Pumpkin y Adoptium (Java)."
+        }
+      },
+      "mr": {
+        "x": 290,
+        "y": 600,
+        "name": "Modrinth",
+        "sub": "mods + Geyser",
+        "icon": "modrinth",
+        "color": "g",
+        "desc": {
+          "en": "Mods and plugins from Modrinth; crossplay with GeyserMC.",
+          "es": "Mods y plugins de Modrinth; crossplay con GeyserMC."
+        }
+      },
+      "gh": {
+        "x": 450,
+        "y": 600,
+        "name": "GitHub",
+        "sub": {"en": "releases + catalogue", "es": "releases + catálogo"},
+        "icon": "github",
+        "color": "g",
+        "desc": {
+          "en": "Signed updates from Releases and the store catalogue from the <code>catalog</code> branch.",
+          "es": "Actualizaciones firmadas desde Releases y catálogo de la tienda desde la rama <code>catalog</code>."
+        }
+      },
+      "news": {
+        "x": 610,
+        "y": 600,
+        "name": {"en": "News", "es": "Novedades"},
+        "sub": {"en": "signed news.json", "es": "news.json firmado"},
+        "icon": "news",
+        "color": "g",
+        "desc": {"en": "Served by Vercel and GitHub Pages.", "es": "Servido por Vercel y GitHub Pages."}
+      },
+      "proxy": {
+        "x": 770,
+        "y": 600,
+        "name": "playit-proxy",
+        "sub": "Cloudflare Worker",
+        "icon": "cloudflareworkers",
+        "color": "o",
+        "desc": {
+          "en": "A JavaScript Worker that adds the partner key when registering the agent.",
+          "es": "Worker en JavaScript que añade la clave de socio al dar de alta el agente."
+        }
+      },
+      "playit": {
+        "x": 930,
+        "y": 600,
+        "name": "Playit",
+        "sub": {"en": "API + network", "es": "API + red"},
+        "icon": "tunnel",
+        "color": "o",
+        "desc": {
+          "en": "<code>api.playit.gg</code> and the tunnel network.",
+          "es": "<code>api.playit.gg</code> y la red de túneles."
+        }
+      },
+      "ci": {
+        "x": 1100,
+        "y": 600,
+        "name": "Actions",
+        "sub": "test + release",
+        "icon": "githubactions",
+        "color": "p",
+        "desc": {
+          "en": "GitHub Actions: xUnit and Avalonia.Headless, AppImage and DMG, website and docs. On Windows the installer is Inno Setup.",
+          "es": "GitHub Actions: xUnit y Avalonia.Headless, AppImage y DMG, web y docs. En Windows el instalador es Inno Setup."
+        }
+      }
+    },
+    "edges": [
+      {
+        "from": "user",
+        "to": "ui",
+        "label": {"en": "clicks", "es": "clics"},
+        "path": "M102 130H206",
+        "at": [154, 121],
+        "dashed": false
+      },
+      {"from": "ui", "to": "vm", "label": "binding", "path": "M272 130H386", "at": [329, 121], "dashed": false},
+      {"from": "vm", "to": "svc", "label": "async", "path": "M452 130H566", "at": [509, 121], "dashed": false},
+      {
+        "from": "svc",
+        "to": "disk",
+        "label": {"en": "files", "es": "archivos"},
+        "path": "M632 130H816",
+        "at": [724, 121],
+        "dashed": false
+      },
+      {
+        "from": "svc",
+        "to": "disc",
+        "label": "named pipe",
+        "path": "M600 96V66H1080V96",
+        "at": [850, 62],
+        "dashed": false
+      },
+      {
+        "from": "svc",
+        "to": "java",
+        "label": "stdin/stdout",
+        "path": "M580 196V250H360V336",
+        "at": [460, 246],
+        "dashed": false
+      },
+      {"from": "svc", "to": "wake", "label": "sockets", "path": "M600 196V336", "at": [600, 292], "dashed": false},
+      {
+        "from": "svc",
+        "to": "playitd",
+        "label": {"en": "starts", "es": "arranca"},
+        "path": "M620 196V250H850V336",
+        "at": [735, 246],
+        "dashed": false
+      },
+      {
+        "from": "java",
+        "to": "agent",
+        "label": {"en": "files", "es": "archivos"},
+        "path": "M326 370H164",
+        "at": [245, 361],
+        "dashed": false
+      },
+      {
+        "from": "wake",
+        "to": "java",
+        "label": {"en": "wakes", "es": "despierta"},
+        "path": "M566 370H394",
+        "at": [480, 361],
+        "dashed": false
+      },
+      {
+        "from": "players",
+        "to": "playit",
+        "label": {"en": "connects", "es": "conecta"},
+        "path": "M1080 436V500H945V566",
+        "at": [1012, 496],
+        "dashed": false
+      },
+      {
+        "from": "playit",
+        "to": "playitd",
+        "label": {"en": "tunnel", "es": "túnel"},
+        "path": "M915 566V520H865V436",
+        "at": [866, 484],
+        "dashed": false
+      },
+      {
+        "from": "playitd",
+        "to": "java",
+        "label": {"en": "local port", "es": "puerto local"},
+        "path": "M835 436V475H360V436",
+        "at": [500, 471],
+        "dashed": false
+      },
+      {
+        "from": "svc",
+        "to": "dl",
+        "label": "HTTPS",
+        "path": "M634 180H730V515H130V566",
+        "at": [130, 543],
+        "dashed": false
+      },
+      {
+        "from": "svc",
+        "to": "mr",
+        "label": "HTTPS",
+        "path": "M634 180H730V515H290V566",
+        "at": [290, 543],
+        "dashed": false
+      },
+      {
+        "from": "svc",
+        "to": "gh",
+        "label": "HTTPS",
+        "path": "M634 180H730V515H450V566",
+        "at": [450, 543],
+        "dashed": false
+      },
+      {
+        "from": "svc",
+        "to": "news",
+        "label": "HTTPS",
+        "path": "M634 180H730V515H610V566",
+        "at": [610, 543],
+        "dashed": false
+      },
+      {
+        "from": "svc",
+        "to": "proxy",
+        "label": {"en": "register agent", "es": "alta del agente"},
+        "path": "M634 180H730V515H770V566",
+        "at": [770, 543],
+        "dashed": false
+      },
+      {
+        "from": "proxy",
+        "to": "playit",
+        "label": {"en": "+ key", "es": "+ clave"},
+        "path": "M804 600H896",
+        "at": [850, 591],
+        "dashed": false
+      },
+      {
+        "from": "ci",
+        "to": "gh",
+        "label": {"en": "publishes", "es": "publica"},
+        "path": "M1100 666V710H450V666",
+        "at": [775, 706],
+        "dashed": true
+      }
+    ],
+    "tours": [
+      {
+        "name": {"en": "Start a server", "es": "Arrancar un servidor"},
+        "steps": [
+          ["user", "ui", {"en": "You press Start.", "es": "Pulsas Arrancar."}],
+          ["ui", "vm", {"en": "The command reaches ServerViewModel.", "es": "El comando llega a ServerViewModel."}],
+          ["vm", "svc", {"en": "The preflight checks run.", "es": "Se hacen las comprobaciones previas."}],
+          [
+            "svc",
+            "java",
+            {
+              "en": "Java is launched and the console comes back on stdout.",
+              "es": "Se lanza java y la consola vuelve por stdout."
+            }
+          ]
+        ]
+      },
+      {
+        "name": {"en": "Install a mod", "es": "Instalar un mod"},
+        "steps": [
+          ["user", "ui", {"en": "You pick the mod in the store.", "es": "Eliges el mod en la tienda."}],
+          [
+            "ui",
+            "vm",
+            {"en": "ServerModsViewModel receives the order.", "es": "ServerModsViewModel recibe la orden."}
+          ],
+          [
+            "vm",
+            "svc",
+            {
+              "en": "ModInstaller works out version and dependencies.",
+              "es": "ModInstaller calcula versión y dependencias."
+            }
+          ],
+          ["svc", "mr", {"en": "Downloads from Modrinth.", "es": "Descarga desde Modrinth."}],
+          [
+            "svc",
+            "disk",
+            {"en": "The file ends up in the server's folder.", "es": "El archivo queda en la carpeta del servidor."}
+          ]
+        ]
+      },
+      {
+        "name": {"en": "Wake a sleeping one", "es": "Despertar dormido"},
+        "steps": [
+          ["players", "playit", {"en": "A player tries to join.", "es": "Un jugador intenta entrar."}],
+          ["playit", "playitd", {"en": "The tunnel brings the connection.", "es": "El túnel trae la conexión."}],
+          [
+            "playitd",
+            "java",
+            {
+              "en": "It reaches your local port, where the wake listener listens.",
+              "es": "Llega a tu puerto local, donde escucha el despertador."
+            }
+          ],
+          [
+            "wake",
+            "java",
+            {"en": "The wake listener starts the server.", "es": "El despertador arranca el servidor."}
+          ]
+        ]
+      },
+      {
+        "name": {"en": "Publish a version", "es": "Publicar versión"},
+        "steps": [
+          [
+            "ci",
+            "gh",
+            {
+              "en": "Actions attaches the packages to the release.",
+              "es": "Actions adjunta los paquetes a la release."
+            }
+          ],
+          [
+            "svc",
+            "gh",
+            {
+              "en": "The app checks and verifies the signature before updating.",
+              "es": "La app comprueba y verifica la firma antes de actualizar."
+            }
+          ]
+        ]
+      }
+    ],
+    "cards": {
+      "ui": {
+        "files": [
+          "McServerLauncher/Views/MainWindow.axaml",
+          "McServerLauncher/Views/ServerSettingsView.axaml",
+          "McServerLauncher/App.axaml",
+          "McServerLauncher/Styles/Shared.axaml",
+          "McServerLauncher/Localization/Loc.cs"
+        ],
+        "tests": [
+          "McServerLauncher.Tests/ViewBindingTests.cs",
+          "McServerLauncher.Tests/ViewBindingPathTests.cs",
+          "McServerLauncher.Tests/LocalizationTests.cs",
+          "McServerLauncher.Tests/ListAndMotionTests.cs"
+        ],
+        "traps": [
+          {
+            "en": "No hand-written text: a key in all five .resx files.",
+            "es": "Ningún texto a mano: clave en los cinco .resx."
+          },
+          {"en": "No logic in Views/.", "es": "Sin lógica en Views/."},
+          {
+            "en": "No emojis in interface text: FluentIcon icons.",
+            "es": "Sin emojis en el texto de la interfaz: iconos FluentIcon."
+          }
+        ],
+        "section": {"en": "Layers", "es": "Capas"}
+      },
+      "vm": {
+        "files": [
+          "McServerLauncher/ViewModels/MainViewModel.cs",
+          "McServerLauncher/ViewModels/ServerViewModel.cs",
+          "McServerLauncher/ViewModels/ServerModsViewModel.cs",
+          "McServerLauncher/ViewModels/ServerConfigEffects.cs"
+        ],
+        "tests": [
+          "McServerLauncher.Tests/ViewModelLifecycleTests.cs",
+          "McServerLauncher.Tests/ServerConfigEffectsTests.cs",
+          "McServerLauncher.Tests/MainViewModelFlowTests.cs"
+        ],
+        "traps": [
+          {
+            "en": "The constructor assembles; Activate() starts timers, sockets and network.",
+            "es": "El constructor monta; Activate() arranca timers, sockets y red."
+          },
+          {
+            "en": "A new ServerConfig field needs its row in ServerConfigEffects.",
+            "es": "Un campo nuevo de ServerConfig necesita su fila en ServerConfigEffects."
+          },
+          {"en": "No Avalonia controls here.", "es": "Sin controles de Avalonia aquí."}
+        ],
+        "section": {"en": "Layers", "es": "Capas"}
+      },
+      "svc": {
+        "files": [
+          "McServerLauncher/Services/ServerProcessManager.cs",
+          "McServerLauncher/Services/ServerJarInstaller.cs",
+          "McServerLauncher/Services/ModrinthService.cs",
+          "McServerLauncher/Services/BackupCoordinator.cs",
+          "McServerLauncher/Services/PlayitApiService.cs",
+          "McServerLauncher/Services/AppHttp.cs"
+        ],
+        "tests": [
+          "McServerLauncher.Tests/ProcessLifecycleTests.cs",
+          "McServerLauncher.Tests/BackupCoordinatorTests.cs",
+          "McServerLauncher.Tests/DownloadSafetyTests.cs"
+        ],
+        "traps": [
+          {"en": "No interface types.", "es": "Sin tipos de interfaz."},
+          {
+            "en": "Every download is verified with DownloadVerifier.",
+            "es": "Toda descarga se verifica con DownloadVerifier."
+          },
+          {"en": "HttpClients are created in AppHttp.", "es": "Los HttpClient se crean en AppHttp."}
+        ],
+        "section": {"en": "Key services", "es": "Servicios clave"}
+      },
+      "disk": {
+        "files": [
+          "McServerLauncher/Services/AtomicJsonFile.cs",
+          "McServerLauncher/Services/AppPaths.cs",
+          "McServerLauncher/Services/AppSettingsService.cs",
+          "McServerLauncher/Services/ServerStorageService.cs"
+        ],
+        "tests": [
+          "McServerLauncher.Tests/SafeWriteTests.cs",
+          "McServerLauncher.Tests/LockedDataFileTests.cs",
+          "McServerLauncher.Tests/ServerConfigFormatTests.cs"
+        ],
+        "traps": [
+          {
+            "en": "ServerType is saved as an integer: never renumber.",
+            "es": "ServerType se guarda como entero: nunca se renumera."
+          },
+          {
+            "en": "If a file could not be read, it is not written over.",
+            "es": "Si un archivo no se pudo leer, no se escribe encima."
+          }
+        ],
+        "section": {"en": "Layers", "es": "Capas"}
+      },
+      "disc": {
+        "files": [
+          "McServerLauncher/Services/DiscordIpc.cs",
+          "McServerLauncher/Services/DiscordPresenceService.cs",
+          "McServerLauncher/Services/DiscordActivity.cs"
+        ],
+        "tests": ["McServerLauncher.Tests/DiscordPresenceTests.cs"],
+        "traps": [
+          {
+            "en": "Discord not being open is normal, not an error.",
+            "es": "Que Discord no esté abierto es lo normal, no un error."
+          }
+        ],
+        "section": {"en": "Supporting services", "es": "Servicios de apoyo"}
+      },
+      "agent": {
+        "files": [
+          "agent/src/com/mcserverlauncher/agent/Agent.java",
+          "McServerLauncher/Services/MemoryAgent.cs",
+          "agent/build.py"
+        ],
+        "tests": ["McServerLauncher.Tests/MemoryAgentTests.cs", "McServerLauncher.Tests/MemoryAgentIntegrationTests.cs"],
+        "traps": [
+          {
+            "en": "The jar in the repo must rebuild byte for byte (agent.yml workflow).",
+            "es": "El jar del repo debe reconstruirse byte a byte (workflow agent.yml)."
+          },
+          {"en": "The copy inside the app is the same file.", "es": "La copia dentro de la app es el mismo archivo."}
+        ],
+        "section": {"en": "Memory: automatic or manual", "es": "Memoria: automática o manual"}
+      },
+      "java": {
+        "files": [
+          "McServerLauncher/Services/ServerProcessManager.cs",
+          "McServerLauncher/Services/JavaService.cs",
+          "McServerLauncher/Services/JavaCommandLine.cs",
+          "McServerLauncher/Services/PumpkinConsole.cs"
+        ],
+        "tests": [
+          "McServerLauncher.Tests/ProcessLifecycleTests.cs",
+          "McServerLauncher.Tests/JavaCompatibilityTests.cs",
+          "McServerLauncher.Tests/PumpkinConsoleTests.cs"
+        ],
+        "traps": [
+          {
+            "en": "SendCommand strips line breaks: one would be a second command.",
+            "es": "SendCommand quita saltos de línea: un salto sería un segundo comando."
+          },
+          {
+            "en": "Stopping sends stop and waits 60 s before killing.",
+            "es": "Parar envía stop y espera 60 s antes de matar."
+          }
+        ],
+        "section": {"en": "Starting a server", "es": "Arrancar un servidor"}
+      },
+      "wake": {
+        "files": [
+          "McServerLauncher/Services/WakeOnDemandListener.cs",
+          "McServerLauncher/Services/RakNetWakeListener.cs",
+          "McServerLauncher/Services/NetherNetWakeListener.cs",
+          "McServerLauncher/Services/BoundedTcpListener.cs",
+          "McServerLauncher/Services/WakePolicy.cs"
+        ],
+        "tests": [
+          "McServerLauncher.Tests/WakeProtocolTests.cs",
+          "McServerLauncher.Tests/RakNetWakeListenerTests.cs",
+          "McServerLauncher.Tests/BoundedTcpListenerTests.cs"
+        ],
+        "traps": [
+          {
+            "en": "Everything the socket reads is hostile: it comes from the Internet.",
+            "es": "Todo lo que lee el socket es hostil: llega desde Internet."
+          },
+          {
+            "en": "Pressing Join wakes it, not the list ping.",
+            "es": "Despierta pulsar Entrar, no el ping de la lista."
+          }
+        ],
+        "section": {
+          "en": "Sleeping when empty, waking when someone joins",
+          "es": "Dormirse vacío y despertar cuando alguien entra"
+        }
+      },
+      "playitd": {
+        "files": ["McServerLauncher/Services/PlayitAgentRunner.cs", "McServerLauncher/Services/PlayitManager.cs"],
+        "tests": ["McServerLauncher.Tests/PlayitAgentFailureTests.cs", "McServerLauncher.Tests/PlayitSecretFileTests.cs"],
+        "traps": [
+          {
+            "en": "The binary is pinned to a version; a workflow reports new ones.",
+            "es": "El binario está fijado a una versión; un workflow avisa de las nuevas."
+          }
+        ],
+        "section": {"en": "Playit tunnel", "es": "Túnel de Playit"}
+      },
+      "players": {
+        "files": [
+          "McServerLauncher/Services/ConnectionProbe.cs",
+          "McServerLauncher/Services/PlayerEventParser.cs",
+          "McServerLauncher/Services/PlayerNames.cs"
+        ],
+        "tests": [
+          "McServerLauncher.Tests/ConnectionProbeTests.cs",
+          "McServerLauncher.Tests/FloodgateNamesTests.cs",
+          "McServerLauncher.Tests/SystemChatPrefixTests.cs"
+        ],
+        "traps": [
+          {
+            "en": "The list comes from the console; before shutting down the server is asked.",
+            "es": "La lista sale de la consola; antes de apagar se pregunta al servidor."
+          }
+        ],
+        "section": {
+          "en": "Sleeping when empty, waking when someone joins",
+          "es": "Dormirse vacío y despertar cuando alguien entra"
+        }
+      },
+      "dl": {
+        "files": [
+          "McServerLauncher/Services/MinecraftVersionService.cs",
+          "McServerLauncher/Services/PaperService.cs",
+          "McServerLauncher/Services/PurpurService.cs",
+          "McServerLauncher/Services/ModLoaderService.cs",
+          "McServerLauncher/Services/PumpkinService.cs",
+          "McServerLauncher/Services/VerifiedJarDownload.cs",
+          "McServerLauncher/Services/TrustedHosts.cs"
+        ],
+        "tests": [
+          "McServerLauncher.Tests/DownloadHostTests.cs",
+          "McServerLauncher.Tests/NeoForgeVersionTests.cs",
+          "McServerLauncher.Tests/PumpkinServiceTests.cs"
+        ],
+        "traps": [
+          {
+            "en": "Fabric publishes no checksum and Purpur only MD5: the two documented exceptions.",
+            "es": "Fabric no publica checksum y Purpur solo MD5: son las dos excepciones documentadas."
+          }
+        ],
+        "section": {"en": "Key services", "es": "Servicios clave"}
+      },
+      "mr": {
+        "files": [
+          "McServerLauncher/Services/ModrinthService.cs",
+          "McServerLauncher/Services/ModDependencyService.cs",
+          "McServerLauncher/Services/CrossplayService.cs",
+          "McServerLauncher/ViewModels/ModInstaller.cs",
+          "McServerLauncher/ViewModels/StoreBrowser.cs"
+        ],
+        "tests": [
+          "McServerLauncher.Tests/ModInstallerTests.cs",
+          "McServerLauncher.Tests/StoreBrowserTests.cs",
+          "McServerLauncher.Tests/ModDependencyTests.cs"
+        ],
+        "traps": [
+          {
+            "en": "Tests use a fake store: ModrinthService methods are virtual.",
+            "es": "Los tests usan una tienda falsa: los métodos de ModrinthService son virtual."
+          }
+        ],
+        "section": {"en": "The store: search, tags and plain language", "es": "La tienda: búsqueda, etiquetas y lenguaje llano"}
+      },
+      "gh": {
+        "files": [
+          "McServerLauncher/Services/UpdateService.cs",
+          "McServerLauncher/Services/SelfUpdater.cs",
+          "McServerLauncher/Services/UpdateSignature.cs",
+          "McServerLauncher/Services/StoreCatalogService.cs"
+        ],
+        "tests": [
+          "McServerLauncher.Tests/UpdateSignatureTests.cs",
+          "McServerLauncher.Tests/UpdateServiceCheckTests.cs",
+          "McServerLauncher.Tests/StoreCatalogServiceTests.cs"
+        ],
+        "traps": [
+          {
+            "en": "Nothing is replaced without a correct checksum and signature.",
+            "es": "Nada se sustituye sin checksum y firma correctos."
+          }
+        ],
+        "section": {"en": "In-app update + what's-new", "es": "Actualización in-app + novedades"}
+      },
+      "news": {
+        "files": [
+          "McServerLauncher/Services/NewsFeedService.cs",
+          "McServerLauncher/Services/NewsFeedParser.cs",
+          "McServerLauncher/Services/NewsBoard.cs",
+          "web/news.json"
+        ],
+        "tests": [
+          "McServerLauncher.Tests/NewsFeedServiceTests.cs",
+          "McServerLauncher.Tests/NewsFeedParserTests.cs",
+          "McServerLauncher.Tests/NewsFileTests.cs"
+        ],
+        "traps": [{"en": "news.json is signed and expires.", "es": "news.json va firmado y caduca."}],
+        "section": {"en": "Announcements: the signed notices file", "es": "Anuncios: el archivo de avisos firmado"}
+      },
+      "proxy": {
+        "files": ["playit-proxy/worker.js", "playit-proxy/wrangler.toml", "McServerLauncher/Services/PlayitPartnerService.cs"],
+        "tests": ["playit-proxy/worker.test.mjs", "McServerLauncher.Tests/PlayitProxyWorkerTests.cs"],
+        "traps": [
+          {
+            "en": "The partner key only lives as a Worker secret.",
+            "es": "La clave de socio solo vive como secreto del Worker."
+          },
+          {
+            "en": "The Worker's name decides the URL the app calls.",
+            "es": "El nombre del Worker decide la URL que llama la app."
+          }
+        ],
+        "section": {"en": "Playit tunnel", "es": "Túnel de Playit"}
+      },
+      "playit": {
+        "files": [
+          "McServerLauncher/Services/PlayitApiService.cs",
+          "McServerLauncher/Services/PlayitNetwork.cs",
+          "McServerLauncher/Services/TunnelInventory.cs"
+        ],
+        "tests": [
+          "McServerLauncher.Tests/PlayitTunnelTests.cs",
+          "McServerLauncher.Tests/PlayitNetworkTests.cs",
+          "McServerLauncher.Tests/TunnelInventoryTests.cs"
+        ],
+        "traps": [
+          {
+            "en": "A tunnel is matched by port and protocol (PlayitApiService.Match).",
+            "es": "Un túnel se empareja por puerto y protocolo (PlayitApiService.Match)."
+          }
+        ],
+        "section": {"en": "Playit tunnel", "es": "Túnel de Playit"}
+      },
+      "ci": {
+        "files": [
+          ".github/workflows/tests.yml",
+          ".github/workflows/release-linux.yml",
+          ".github/workflows/release-macos.yml",
+          "publish.ps1",
+          "installer/MC-ServerLauncher.iss"
+        ],
+        "tests": [
+          "McServerLauncher.Tests/WebLandingTests.cs",
+          "McServerLauncher.Tests/IssueFormTests.cs",
+          "McServerLauncher.Tests/DocCommentTests.cs"
+        ],
+        "traps": [
+          {"en": "Tests run on Windows and Ubuntu.", "es": "Las pruebas corren en Windows y Ubuntu."},
+          {
+            "en": "The translated pages are generated with web/_i18n/build.py.",
+            "es": "Las páginas traducidas se generan con web/_i18n/build.py."
+          }
+        ],
+        "section": null
+      }
+    },
+    "tasks": [
+      {
+        "name": {"en": "Add a server type", "es": "Añadir un tipo de servidor"},
+        "nodes": ["svc", "dl", "java", "ui", "disk"],
+        "steps": [
+          {
+            "files": ["McServerLauncher/Models/ServerConfig.cs"],
+            "what": {
+              "en": "Add the value AT THE END of the ServerType enum. Never renumber.",
+              "es": "Añade el valor AL FINAL del enum ServerType. Nunca renumeres."
+            }
+          },
+          {
+            "files": ["McServerLauncher/Services/ServerTypeCatalog.cs"],
+            "what": {
+              "en": "One row: name, family, colour, crossplay, and Native if it is not Java.",
+              "es": "Una fila: nombre, familia, color, crossplay y Native si no es Java."
+            }
+          },
+          {
+            "files": ["McServerLauncher/Services/ServerJarInstaller.cs"],
+            "what": {
+              "en": "The branch that downloads and verifies. Do not add another switch over ServerType.",
+              "es": "La rama que descarga y verifica. No añadas otro switch sobre ServerType."
+            }
+          },
+          {
+            "files": ["McServerLauncher/ViewModels/ServerTypeLogos.cs"],
+            "what": {"en": "The type's logo.", "es": "El logo del tipo."}
+          },
+          {
+            "files": [
+              "McServerLauncher.Tests/ServerTypeTests.cs",
+              "McServerLauncher.Tests/ServerTypeLogosTests.cs",
+              "McServerLauncher.Tests/TypeConversionTests.cs"
+            ],
+            "what": {"en": "Run and extend these tests.", "es": "Pasa y amplía estos tests."}
+          },
+          {
+            "files": ["README.md", "README.es.md", "docs/articles/architecture.md", "docs/articles/architecture.es.md"],
+            "what": {"en": "Documentation in both languages.", "es": "Documentación en los dos idiomas."}
+          }
+        ]
+      },
+      {
+        "name": {"en": "Add a setting to a server", "es": "Añadir un ajuste a un servidor"},
+        "nodes": ["disk", "vm", "ui"],
+        "steps": [
+          {
+            "files": ["McServerLauncher/Models/ServerConfig.cs"],
+            "what": {"en": "Property with [ObservableProperty].", "es": "Propiedad con [ObservableProperty]."}
+          },
+          {
+            "files": ["McServerLauncher/ViewModels/ServerConfigEffects.cs"],
+            "what": {
+              "en": "Its row: what is refreshed, or why nothing shows it.",
+              "es": "Su fila: qué se refresca, o por qué nada lo muestra."
+            }
+          },
+          {
+            "files": [
+              "McServerLauncher/Views/ServerSettings/ServerSettingsDraft.cs",
+              "McServerLauncher/Views/ServerSettings/ServerSettingsPages.cs"
+            ],
+            "what": {
+              "en": "The copy being edited and the page it belongs to.",
+              "es": "La copia que se edita y la página a la que pertenece."
+            }
+          },
+          {
+            "files": [
+              "McServerLauncher/Resources/Strings.resx",
+              "McServerLauncher/Resources/Strings.en.resx",
+              "McServerLauncher/Resources/Strings.pt.resx",
+              "McServerLauncher/Resources/Strings.fr.resx",
+              "McServerLauncher/Resources/Strings.de.resx"
+            ],
+            "what": {"en": "The texts, in all five languages.", "es": "Los textos, en los cinco idiomas."}
+          },
+          {
+            "files": [
+              "McServerLauncher.Tests/ServerConfigEffectsTests.cs",
+              "McServerLauncher.Tests/ServerConfigFormatTests.cs",
+              "McServerLauncher.Tests/ServerSettingsDraftTests.cs",
+              "McServerLauncher.Tests/ServerSettingsPagesTests.cs"
+            ],
+            "what": {"en": "They fail until it is complete.", "es": "Fallan hasta que está completo."}
+          },
+          {
+            "files": ["README.md", "README.es.md"],
+            "what": {"en": "If what the user sees changes.", "es": "Si cambia lo que ve el usuario."}
+          }
+        ]
+      },
+      {
+        "name": {"en": "Add a translated text", "es": "Añadir un texto traducido"},
+        "nodes": ["ui"],
+        "steps": [
+          {
+            "files": [
+              "McServerLauncher/Resources/Strings.resx",
+              "McServerLauncher/Resources/Strings.en.resx",
+              "McServerLauncher/Resources/Strings.pt.resx",
+              "McServerLauncher/Resources/Strings.fr.resx",
+              "McServerLauncher/Resources/Strings.de.resx"
+            ],
+            "what": {
+              "en": "The same key in all five. The neutral one (Strings.resx) is Spanish.",
+              "es": "La misma clave en los cinco. El neutro (Strings.resx) es el español."
+            }
+          },
+          {
+            "files": ["McServerLauncher/Localization/Loc.cs"],
+            "what": {
+              "en": "Use it with {loc:Loc Key} in XAML or Localizer.Get in C#.",
+              "es": "Úsalo con {loc:Loc Clave} en XAML o Localizer.Get en C#."
+            }
+          },
+          {
+            "files": ["McServerLauncher.Tests/LocalizationTests.cs"],
+            "what": {"en": "Checks no language is missing.", "es": "Comprueba que no falte ningún idioma."}
+          }
+        ]
+      },
+      {
+        "name": {"en": "Add a section to the window", "es": "Añadir una sección a la ventana"},
+        "nodes": ["ui", "vm"],
+        "steps": [
+          {
+            "files": ["McServerLauncher/ViewModels/AppSection.cs"],
+            "what": {"en": "The new value.", "es": "El nuevo valor."}
+          },
+          {
+            "files": ["McServerLauncher/ViewModels/MainViewModel.cs"],
+            "what": {"en": "The section's state and command.", "es": "Estado y comando de la sección."}
+          },
+          {
+            "files": ["McServerLauncher/Views/MainWindow.axaml"],
+            "what": {
+              "en": "Button in the side menu and the view. No pop-up windows.",
+              "es": "Botón en el menú lateral y la vista. Sin ventanas emergentes."
+            }
+          },
+          {
+            "files": [
+              "McServerLauncher/Resources/Strings.resx",
+              "McServerLauncher/Resources/Strings.en.resx",
+              "McServerLauncher/Resources/Strings.pt.resx",
+              "McServerLauncher/Resources/Strings.fr.resx",
+              "McServerLauncher/Resources/Strings.de.resx"
+            ],
+            "what": {"en": "The texts.", "es": "Los textos."}
+          },
+          {
+            "files": ["McServerLauncher.Tests/SectionBindingTests.cs", "McServerLauncher.Tests/ViewBindingPathTests.cs"],
+            "what": {"en": "They check bindings by name.", "es": "Comprueban los enlaces por nombre."}
+          },
+          {
+            "files": ["docs/articles/architecture.md", "docs/articles/architecture.es.md"],
+            "what": {"en": "The \"The window\" section.", "es": "La sección «La ventana»."}
+          }
+        ]
+      },
+      {
+        "name": {"en": "Change how a mod is installed", "es": "Cambiar cómo se instala un mod"},
+        "nodes": ["mr", "svc", "vm"],
+        "steps": [
+          {
+            "files": ["McServerLauncher/ViewModels/ModInstaller.cs"],
+            "what": {"en": "It is the app's only install path.", "es": "Es la única ruta de instalación de la app."}
+          },
+          {
+            "files": ["McServerLauncher/Services/ModrinthService.cs", "McServerLauncher/Services/ModDependencyService.cs"],
+            "what": {"en": "Lookup, download and dependencies.", "es": "Consulta, descarga y dependencias."}
+          },
+          {
+            "files": [
+              "McServerLauncher.Tests/ModInstallerTests.cs",
+              "McServerLauncher.Tests/ModReinstallTests.cs",
+              "McServerLauncher.Tests/ModDependencyTests.cs",
+              "McServerLauncher.Tests/ModChecksumRequiredTests.cs"
+            ],
+            "what": {"en": "Tests with a fake store.", "es": "Pruebas con tienda falsa."}
+          },
+          {
+            "files": ["docs/articles/architecture.md", "docs/articles/architecture.es.md"],
+            "what": {"en": "Document the change of flow.", "es": "Documenta el cambio de flujo."}
+          }
+        ]
+      }
+    ],
+    "always": [
+      {
+        "en": "Commits and PRs in English: type(scope): subject.",
+        "es": "Commits y PR en inglés: type(scope): subject."
+      },
+      {
+        "en": "dotnet format McServerLauncher.sln (format only your own files)",
+        "es": "dotnet format McServerLauncher.sln (formatea solo lo tuyo)"
+      },
+      "dotnet test McServerLauncher.Tests/McServerLauncher.Tests.csproj"
+    ]
+  },
+  "lanes": {
+    "u": {"name": {"en": "You", "es": "Tú"}, "sub": {"en": "person", "es": "persona"}, "color": "p", "logo": null},
+    "ui": {"name": "Avalonia", "sub": {"en": "view", "es": "vista"}, "color": "p", "logo": "avalonia"},
+    "vm": {"name": "ViewModel", "sub": {"en": "state", "es": "estado"}, "color": "p", "logo": "mvvm"},
+    "svc": {
+      "name": {"en": "Services", "es": "Servicios"},
+      "sub": {"en": "logic", "es": "lógica"},
+      "color": "g",
+      "logo": "dotnet"
+    },
+    "disk": {"name": {"en": "Disk", "es": "Disco"}, "sub": {"en": "files", "es": "archivos"}, "color": "o", "logo": null},
+    "proc": {
+      "name": {"en": "MC server", "es": "Servidor MC"},
+      "sub": {"en": "child process", "es": "proceso hijo"},
+      "color": "g",
+      "logo": "vanilla"
+    },
+    "mr": {"name": "Modrinth", "sub": "HTTPS", "color": "g", "logo": "modrinth"},
+    "web": {"name": {"en": "Downloads", "es": "Descargas"}, "sub": "Mojang, Adoptium…", "color": "g", "logo": null},
+    "gh": {"name": "GitHub", "sub": "releases", "color": "g", "logo": "github"},
+    "proxy": {"name": "playit-proxy", "sub": "Worker", "color": "o", "logo": "cloudflareworkers"},
+    "playit": {"name": "api.playit.gg", "sub": "HTTPS", "color": "o", "logo": null},
+    "pl": {
+      "name": {"en": "Player", "es": "Jugador"},
+      "sub": {"en": "Minecraft client", "es": "cliente Minecraft"},
+      "color": "p",
+      "logo": null
+    },
+    "wake": {
+      "name": {"en": "Wake listener", "es": "Despertador"},
+      "sub": {"en": "TCP listener", "es": "listener TCP"},
+      "color": "g",
+      "logo": null
+    },
+    "os": {
+      "name": {"en": "System", "es": "Sistema"},
+      "sub": {"en": "another process", "es": "otro proceso"},
+      "color": "o",
+      "logo": null
+    }
+  },
+  "flows": [
+    {
+      "id": "start-server",
+      "title": {"en": "Starting a server", "es": "Arrancar un servidor"},
+      "question": {
+        "en": "What happens between pressing Start and the console saying Done?",
+        "es": "¿Qué pasa desde que pulsas Arrancar hasta que la consola dice Done?"
+      },
+      "lanes": ["u", "ui", "vm", "svc", "disk", "proc"],
+      "steps": [
+        {
+          "from": "u",
+          "to": "ui",
+          "kind": "call",
+          "tech": {"en": "click on Start", "es": "clic en Arrancar"},
+          "simple": {"en": "You press Start", "es": "Pulsas Arrancar"},
+          "ref": {"path": "McServerLauncher/ViewModels/ServerViewModel.cs", "needle": "private async Task Start()"}
+        },
+        {
+          "from": "ui",
+          "to": "vm",
+          "kind": "call",
+          "tech": "StartCommand → Start()",
+          "simple": {"en": "The order reaches the selected server", "es": "La orden llega al servidor elegido"},
+          "ref": {
+            "path": "McServerLauncher/ViewModels/ServerViewModel.cs",
+            "needle": "internal async Task StartInternalAsync"
+          },
+          "data": "StartInternalAsync(isAutoRestart: false)"
+        },
+        {
+          "from": "vm",
+          "to": "vm",
+          "kind": "call",
+          "tech": "_wake.Stop()",
+          "simple": {"en": "Lets go of the port it was watching", "es": "Suelta el puerto que vigilaba"},
+          "ref": {
+            "path": "McServerLauncher/ViewModels/ServerViewModel.cs",
+            "after": "internal async Task StartInternalAsync",
+            "needle": "_wake.Stop();"
+          },
+          "data": {
+            "en": "The wake listener holds the same port the server is about to use.",
+            "es": "El despertador ocupa el mismo puerto que va a usar el servidor."
+          }
+        },
+        {
+          "from": "vm",
+          "to": "svc",
+          "kind": "call",
+          "tech": {"en": "_preflight: checks", "es": "_preflight: comprobaciones"},
+          "simple": {"en": "Checks that it can start", "es": "Comprueba que se puede arrancar"},
+          "ref": {
+            "path": "McServerLauncher/ViewModels/ServerViewModel.cs",
+            "needle": "private async Task<bool> PassPreflightAsync"
+          },
+          "data": {
+            "en": "PassPreflightAsync(): free port, Bedrock port, accepted path, Geyser config, mod dependencies and a compatible Java.",
+            "es": "PassPreflightAsync(): puerto libre, puerto Bedrock, ruta aceptada, config de Geyser, dependencias de mods y Java compatible."
+          }
+        },
+        {
+          "kind": "alt",
+          "when": {"en": "A check says no", "es": "Una comprobación dice que no"},
+          "then": {
+            "en": "return; the finally turns the wake listener back on",
+            "es": "return; el finally vuelve a encender el despertador"
+          },
+          "ref": {
+            "path": "McServerLauncher/ViewModels/ServerViewModel.cs",
+            "after": "internal async Task StartInternalAsync",
+            "needle": "if (!_process.IsRunning) _wake.Start();"
+          }
+        },
+        {
+          "from": "vm",
+          "to": "vm",
+          "kind": "call",
+          "tech": "DecideMemoryAsync()",
+          "simple": {"en": "Decides the memory", "es": "Calcula la memoria"},
+          "ref": {
+            "path": "McServerLauncher/ViewModels/ServerViewModel.cs",
+            "needle": "private async Task<MemoryPlan> DecideMemoryAsync"
+          },
+          "data": {"en": "Returns MemoryPlan { Flags, CeilingMb }", "es": "Devuelve MemoryPlan { Flags, CeilingMb }"}
+        },
+        {
+          "from": "vm",
+          "to": "svc",
+          "kind": "call",
+          "tech": "BackupCoordinator.StartAsync(launch)",
+          "simple": {"en": "Protects the world before touching it", "es": "Antes de tocar el mundo, lo protege"},
+          "ref": {
+            "path": "McServerLauncher/Services/BackupCoordinator.cs",
+            "needle": "internal async Task StartAsync(Action launch)"
+          }
+        },
+        {
+          "from": "svc",
+          "to": "disk",
+          "kind": "io",
+          "tech": {"en": "\"start\" backup of the world", "es": "copia \"start\" del mundo"},
+          "simple": {"en": "Saves a copy of the world", "es": "Guarda una copia del mundo"},
+          "ref": {
+            "path": "McServerLauncher/Services/BackupCoordinator.cs",
+            "needle": "BackupUnlessUnchangedAsync(\"start\")"
+          },
+          "data": {
+            "en": "Only if BackupsEnabled and the world changed since the last backup.",
+            "es": "Solo si BackupsEnabled y el mundo cambió desde la última copia."
+          }
+        },
+        {
+          "kind": "alt",
+          "when": {"en": "The backup fails", "es": "La copia falla"},
+          "then": {"en": "says so in the console and starts anyway", "es": "avisa en la consola y arranca igualmente"},
+          "ref": {"path": "McServerLauncher/Services/BackupCoordinator.cs", "needle": "Msg_BackupFailedStartingAnywayFmt"}
+        },
+        {
+          "from": "vm",
+          "to": "svc",
+          "kind": "call",
+          "tech": "_process.Start(Config, plan.Flags)",
+          "simple": {"en": "Asks for the server to be launched", "es": "Pide lanzar el servidor"},
+          "ref": {"path": "McServerLauncher/ViewModels/ServerViewModel.cs", "needle": "_process.Start(Config, plan.Flags);"},
+          "data": {
+            "en": "First: MemoryBudget.Reserve(Config.Id, plan.CeilingMb)",
+            "es": "Antes: MemoryBudget.Reserve(Config.Id, plan.CeilingMb)"
+          }
+        },
+        {
+          "from": "svc",
+          "to": "proc",
+          "kind": "ipc",
+          "tech": "Process.Start (java …)",
+          "simple": {"en": "The Java process is opened", "es": "Se abre el proceso de Java"},
+          "ref": {"path": "McServerLauncher/Services/ServerProcessManager.cs", "needle": "RedirectStandardInput"},
+          "data": {
+            "en": "FileName = JavaPath (or the binary if native), WorkingDirectory = server folder, UseShellExecute = false, stdin, stdout and stderr redirected as UTF-8",
+            "es": "FileName = JavaPath (o el binario si es nativo), WorkingDirectory = carpeta del servidor, UseShellExecute = false, stdin, stdout y stderr redirigidos en UTF-8"
+          }
+        },
+        {
+          "from": "proc",
+          "to": "svc",
+          "kind": "ipc",
+          "tech": {"en": "stdout / stderr, line by line", "es": "stdout / stderr, línea a línea"},
+          "simple": {"en": "The server reports what it is doing", "es": "El servidor va contando lo que hace"},
+          "ref": {"path": "McServerLauncher/Services/ServerProcessManager.cs", "needle": "OutputReceived"}
+        },
+        {
+          "from": "svc",
+          "to": "vm",
+          "kind": "ret",
+          "tech": {"en": "OutputReceived event", "es": "evento OutputReceived"},
+          "simple": {"en": "Each line goes up to the app", "es": "Cada línea sube a la app"},
+          "ref": {"path": "McServerLauncher/Services/ServerProcessManager.cs", "needle": "OutputReceived"},
+          "data": {
+            "en": "OutputReceived(string line, ConsoleSource source)",
+            "es": "OutputReceived(string linea, ConsoleSource origen)"
+          }
+        },
+        {
+          "from": "proc",
+          "to": "svc",
+          "kind": "ipc",
+          "tech": "\"Done (12.3s)!\"",
+          "simple": {"en": "Says it is ready", "es": "Avisa de que está listo"},
+          "ref": {"path": "McServerLauncher/Services/ServerProcessManager.cs", "needle": "Done \\("},
+          "data": {
+            "en": "Ready line, matched by a regular expression",
+            "es": "Línea de listo, reconocida por expresión regular"
+          }
+        },
+        {
+          "from": "svc",
+          "to": "vm",
+          "kind": "ret",
+          "tech": {"en": "StateChanged event", "es": "evento StateChanged"},
+          "simple": {"en": "The state changes", "es": "Cambia el estado"},
+          "ref": {"path": "McServerLauncher/Services/ServerProcessManager.cs", "needle": "StateChanged"},
+          "data": "ServerState: Starting → Running"
+        },
+        {
+          "from": "vm",
+          "to": "ui",
+          "kind": "ret",
+          "tech": "PropertyChanged",
+          "simple": {"en": "The screen updates by itself", "es": "La pantalla se actualiza sola"},
+          "ref": {"path": "McServerLauncher/ViewModels/ServerViewModel.cs", "needle": "MemoryPlan = plan;"},
+          "data": {
+            "en": "Avalonia binding on the observable properties",
+            "es": "Binding de Avalonia sobre las propiedades observables"
+          }
+        }
+      ],
+      "contract": [
+        [
+          {"en": "Inputs", "es": "Entradas"},
+          {
+            "en": "The server's ServerConfig and its server.properties.",
+            "es": "ServerConfig del servidor y su server.properties."
+          }
+        ],
+        [
+          {"en": "Outputs", "es": "Salidas"},
+          {"en": "A running process; state Running.", "es": "Un proceso en marcha; estado Running."}
+        ],
+        [
+          {"en": "Effects on disk", "es": "Efectos en disco"},
+          {"en": "World backup before the start (when due).", "es": "Copia del mundo antes del arranque (si toca)."}
+        ],
+        [
+          {"en": "Guarantees", "es": "Garantías"},
+          {
+            "en": "One start at a time (IsPreparing). No start during a restore or a loader change.",
+            "es": "Solo un arranque a la vez (IsPreparing). No arranca durante una restauración o un cambio de loader."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "install-mod",
+      "title": {"en": "Installing a mod", "es": "Instalar un mod"},
+      "question": {
+        "en": "What is asked of Modrinth, and how does the app know the file is the right one?",
+        "es": "¿Qué se pide a Modrinth y cómo sabe la app que el archivo es el bueno?"
+      },
+      "lanes": ["u", "ui", "vm", "svc", "mr", "disk"],
+      "steps": [
+        {
+          "from": "u",
+          "to": "ui",
+          "kind": "call",
+          "tech": {"en": "click on Install", "es": "clic en Instalar"},
+          "simple": {"en": "You press Install", "es": "Pulsas Instalar"},
+          "ref": {"path": "McServerLauncher/ViewModels/ModInstaller.cs", "needle": "public async Task<Result> InstallAsync"}
+        },
+        {
+          "from": "ui",
+          "to": "vm",
+          "kind": "call",
+          "tech": "ModInstaller.InstallAsync()",
+          "simple": {"en": "The order reaches the installer", "es": "La orden llega al instalador"},
+          "ref": {"path": "McServerLauncher/ViewModels/ModInstaller.cs", "needle": "public async Task<Result> InstallAsync"},
+          "data": "(projectId, VersionResult? chosen, toPlayerPack, IProgress<string>, CancellationToken)"
+        },
+        {
+          "from": "vm",
+          "to": "svc",
+          "kind": "call",
+          "tech": "GetLatestProjectVersionAsync()",
+          "simple": {"en": "Looks for the compatible version", "es": "Busca la versión compatible"},
+          "ref": {
+            "path": "McServerLauncher/Services/ModrinthService.cs",
+            "needle": "public virtual async Task<VersionResult?> GetLatestProjectVersionAsync"
+          },
+          "data": {"en": "(projectId, server type, game version)", "es": "(projectId, tipo de servidor, versión del juego)"}
+        },
+        {
+          "from": "svc",
+          "to": "mr",
+          "kind": "net",
+          "tech": "GET /v2/project/{id}/version",
+          "simple": {"en": "Asks Modrinth", "es": "Pregunta a Modrinth"},
+          "ref": {
+            "path": "McServerLauncher/Services/ModrinthService.cs",
+            "after": "public Task<List<VersionResult>?> GetProjectVersionsAsync",
+            "needle": "/version?"
+          },
+          "data": "api.modrinth.com · query: loaders=[…] y game_versions=[\"x\"]"
+        },
+        {
+          "from": "mr",
+          "to": "svc",
+          "kind": "ret",
+          "tech": {"en": "200 · list of versions", "es": "200 · lista de versiones"},
+          "simple": {"en": "Receives the versions", "es": "Recibe las versiones"},
+          "ref": {
+            "path": "McServerLauncher/Services/ModrinthService.cs",
+            "after": "public virtual async Task<VersionResult?> GetLatestProjectVersionAsync",
+            "needle": "return versions is"
+          },
+          "data": {
+            "en": "The first (newest) one is used, with its primary file: url, filename, sha512, sha1",
+            "es": "Se usa la primera (la más nueva) y su archivo primary: url, filename, sha512, sha1"
+          }
+        },
+        {
+          "kind": "alt",
+          "when": {"en": "There is no compatible version", "es": "No hay versión compatible"},
+          "then": "Outcome.NoCompatibleVersion",
+          "ref": {
+            "path": "McServerLauncher/ViewModels/ModInstaller.cs",
+            "needle": "return new Result(Outcome.NoCompatibleVersion"
+          }
+        },
+        {
+          "from": "vm",
+          "to": "svc",
+          "kind": "call",
+          "tech": "DownloadModAsync()",
+          "simple": {"en": "Orders the download", "es": "Manda descargar"},
+          "ref": {
+            "path": "McServerLauncher/Services/ModrinthService.cs",
+            "needle": "public virtual async Task DownloadModAsync"
+          },
+          "data": {
+            "en": "(url, destination, sha512, sha1). The checksum is mandatory and the host must be trusted, redirects included.",
+            "es": "(url, destino, sha512, sha1). El checksum es obligatorio y el host debe ser de confianza, también tras redirecciones."
+          }
+        },
+        {
+          "from": "svc",
+          "to": "mr",
+          "kind": "net",
+          "tech": {"en": "GET the file url", "es": "GET url del archivo"},
+          "simple": {"en": "Downloads the file", "es": "Descarga el archivo"},
+          "ref": {"path": "McServerLauncher/Services/ModrinthService.cs", "needle": "TrustedHosts.Modrinth"}
+        },
+        {
+          "from": "svc",
+          "to": "disk",
+          "kind": "io",
+          "tech": {"en": "writes <destination>.part", "es": "escribe <destino>.part"},
+          "simple": {"en": "Keeps it as provisional", "es": "Lo guarda como provisional"},
+          "ref": {"path": "McServerLauncher/Services/AtomicDownload.cs", "needle": "private const string PartSuffix"}
+        },
+        {
+          "kind": "alt",
+          "when": {"en": "The checksum does not match", "es": "El checksum no coincide"},
+          "then": {"en": "it is not moved into place; Outcome.Failed", "es": "no se mueve a su sitio; Outcome.Failed"},
+          "ref": {"path": "McServerLauncher/Services/ModrinthService.cs", "needle": "DownloadVerifier"}
+        },
+        {
+          "from": "svc",
+          "to": "disk",
+          "kind": "io",
+          "tech": {"en": "verify → File.Move", "es": "verifica → File.Move"},
+          "simple": {"en": "If it is right, puts it in place", "es": "Si es correcto, lo pone en su sitio"},
+          "ref": {
+            "path": "McServerLauncher/Services/AtomicDownload.cs",
+            "needle": "File.Move(partPath, destPath, overwrite: true);"
+          },
+          "data": {
+            "en": "SHA-512 (or SHA-1 if there is none) and a rename over the destination",
+            "es": "SHA-512 (o SHA-1 si no hay) y renombrado sobre el destino"
+          }
+        },
+        {
+          "from": "vm",
+          "to": "disk",
+          "kind": "io",
+          "tech": "RemoveOtherCopies()",
+          "simple": {"en": "Removes older versions of the same mod", "es": "Quita versiones antiguas del mismo mod"},
+          "ref": {"path": "McServerLauncher/ViewModels/ModInstaller.cs", "needle": "private string? RemoveOtherCopies"}
+        },
+        {
+          "kind": "alt",
+          "when": {"en": "The old file is in use", "es": "El archivo viejo está en uso"},
+          "then": "Outcome.InUse",
+          "ref": {"path": "McServerLauncher/ViewModels/ModInstaller.cs", "needle": "Outcome.InUse"}
+        },
+        {
+          "from": "vm",
+          "to": "svc",
+          "kind": "call",
+          "tech": "InstallForAsync(version, …)",
+          "simple": {"en": "Installs the libraries it needs", "es": "Instala las librerías que pida"},
+          "ref": {"path": "McServerLauncher/Services/ModDependencyInstaller.cs", "needle": "InstallForAsync("},
+          "data": {
+            "en": "Modrinth \"required\" dependencies plus the ones the jar itself declares",
+            "es": "Dependencias \"required\" de Modrinth más las que declara el propio jar"
+          }
+        },
+        {
+          "from": "vm",
+          "to": "ui",
+          "kind": "ret",
+          "tech": "Result",
+          "simple": {"en": "You see the result", "es": "Ves el resultado"},
+          "ref": {"path": "McServerLauncher/ViewModels/ModInstaller.cs", "needle": "record Result"},
+          "data": "Outcome (Installed, NoCompatibleVersion, InUse, Failed), libraries, unresolved, Version, Sha1"
+        }
+      ],
+      "contract": [
+        [
+          {"en": "Inputs", "es": "Entradas"},
+          {
+            "en": "Modrinth project id and, if you chose one, a specific version.",
+            "es": "Id de proyecto de Modrinth y, si la elegiste, una versión concreta."
+          }
+        ],
+        [
+          {"en": "Outputs", "es": "Salidas"},
+          {
+            "en": "Result with the outcome and the libraries installed or unresolved.",
+            "es": "Result con el desenlace y las librerías instaladas o sin resolver."
+          }
+        ],
+        [
+          {"en": "Effects on disk", "es": "Efectos en disco"},
+          {
+            "en": "A .jar in mods/ or plugins/ (or in the players' pack).",
+            "es": "Un .jar en mods/ o plugins/ (o en el paquete de jugadores)."
+          }
+        ],
+        [
+          {"en": "Guarantees", "es": "Garantías"},
+          {
+            "en": "No file gets its final name without a correct checksum. The app's only install path.",
+            "es": "Ningún archivo llega a su nombre final sin checksum correcto. Única ruta de instalación de la app."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "create-server",
+      "title": {"en": "Creating a server", "es": "Crear un servidor"},
+      "question": {
+        "en": "What is downloaded, what is written, and in what order?",
+        "es": "¿Qué se descarga, qué se escribe y en qué orden?"
+      },
+      "lanes": ["u", "ui", "svc", "web", "disk", "vm"],
+      "steps": [
+        {
+          "from": "u",
+          "to": "ui",
+          "kind": "call",
+          "tech": {"en": "fill in and confirm", "es": "rellena y confirma"},
+          "simple": {"en": "You choose type, version and folder", "es": "Eliges tipo, versión y carpeta"},
+          "ref": {"path": "McServerLauncher/Views/NewServerView.axaml.cs", "needle": "ReadNewServerPlanAsync"}
+        },
+        {
+          "from": "ui",
+          "to": "svc",
+          "kind": "call",
+          "tech": "CreateAsync(NewServerPlan, log)",
+          "simple": {"en": "Asks for the server to be created", "es": "Pide crear el servidor"},
+          "ref": {
+            "path": "McServerLauncher/Services/ServerProvisioningService.cs",
+            "needle": "public async Task<ServerConfig> CreateAsync"
+          }
+        },
+        {
+          "kind": "alt",
+          "when": {"en": "Native type (Pumpkin)", "es": "Tipo nativo (Pumpkin)"},
+          "then": {"en": "CreateNativeAsync: no Java needed", "es": "CreateNativeAsync: no necesita Java"},
+          "ref": {
+            "path": "McServerLauncher/Services/ServerProvisioningService.cs",
+            "needle": "return await CreateNativeAsync"
+          }
+        },
+        {
+          "from": "svc",
+          "to": "web",
+          "kind": "net",
+          "tech": "GetVersionDetailsAsync()",
+          "simple": {"en": "Asks Mojang about the version", "es": "Pregunta a Mojang por la versión"},
+          "ref": {
+            "path": "McServerLauncher/Services/ServerProvisioningService.cs",
+            "needle": "_versions.GetVersionDetailsAsync"
+          },
+          "data": {
+            "en": "Receives VersionDetails(ServerUrl, JavaMajor, Sha1)",
+            "es": "Recibe VersionDetails(ServerUrl, JavaMajor, Sha1)"
+          }
+        },
+        {
+          "from": "svc",
+          "to": "web",
+          "kind": "net",
+          "tech": "EnsureJavaOrSystemAsync(major)",
+          "simple": {"en": "Gets the right Java", "es": "Consigue el Java adecuado"},
+          "ref": {
+            "path": "McServerLauncher/Services/ServerProvisioningService.cs",
+            "needle": "EnsureJavaOrSystemAsync(details.JavaMajor"
+          },
+          "data": {
+            "en": "If it has to be downloaded: api.adoptium.net, checksum mandatory",
+            "es": "Si hay que bajarlo: api.adoptium.net, con checksum obligatorio"
+          }
+        },
+        {
+          "from": "svc",
+          "to": "web",
+          "kind": "net",
+          "tech": "ServerJarInstaller.InstallAsync()",
+          "simple": {"en": "Downloads the server", "es": "Descarga el servidor"},
+          "ref": {"path": "McServerLauncher/Services/ServerProvisioningService.cs", "needle": "_installer.InstallAsync"},
+          "data": {
+            "en": "(type, folder, version, details, javaPath, minRam, maxRam). Fabric publishes no checksum and Purpur only MD5.",
+            "es": "(tipo, carpeta, versión, details, javaPath, minRam, maxRam). Fabric no publica checksum y Purpur solo MD5."
+          }
+        },
+        {
+          "from": "web",
+          "to": "disk",
+          "kind": "io",
+          "tech": {"en": "server jar", "es": "jar del servidor"},
+          "simple": {"en": "The server program is in your folder", "es": "El programa del servidor queda en tu carpeta"},
+          "ref": {"path": "McServerLauncher/Services/ServerJarInstaller.cs", "needle": "InstallResult"}
+        },
+        {
+          "from": "svc",
+          "to": "disk",
+          "kind": "io",
+          "tech": "WriteInitialFiles()",
+          "simple": {"en": "Writes the initial configuration", "es": "Escribe la configuración inicial"},
+          "ref": {
+            "path": "McServerLauncher/Services/ServerProvisioningService.cs",
+            "needle": "private void WriteInitialFiles"
+          },
+          "data": {"en": "eula.txt and server.properties", "es": "eula.txt y server.properties"}
+        },
+        {
+          "from": "svc",
+          "to": "ui",
+          "kind": "ret",
+          "tech": "ServerConfig",
+          "simple": {"en": "Returns the server's record", "es": "Devuelve la ficha del servidor"},
+          "ref": {
+            "path": "McServerLauncher/Services/ServerProvisioningService.cs",
+            "needle": "private static ServerConfig ToConfig"
+          }
+        },
+        {
+          "from": "ui",
+          "to": "vm",
+          "kind": "ret",
+          "tech": "Completed(NewServerResult)",
+          "simple": {"en": "Tells the main window", "es": "Avisa a la ventana principal"},
+          "ref": {"path": "McServerLauncher/Views/NewServerView.axaml.cs", "needle": "Completed?.Invoke"},
+          "data": "NewServerResult(config, IsNew, AutoStart, CreateTunnel)"
+        },
+        {
+          "from": "vm",
+          "to": "disk",
+          "kind": "io",
+          "tech": "Register() + Save()",
+          "simple": {"en": "Adds it to your list", "es": "Lo apunta en tu lista"},
+          "ref": {"path": "McServerLauncher/ViewModels/MainViewModel.cs", "needle": "var vm = Register(result.Config);"},
+          "data": "servers.json"
+        },
+        {
+          "from": "vm",
+          "to": "vm",
+          "kind": "call",
+          "tech": {"en": "tunnel, crossplay, start", "es": "túnel, crossplay, arranque"},
+          "simple": {"en": "Does the extras you ticked", "es": "Hace los extras que marcaste"},
+          "ref": {"path": "McServerLauncher/ViewModels/MainViewModel.cs", "needle": "vm.StartCommand.Execute(null);"},
+          "data": {
+            "en": "In this order: Playit tunnel, crossplay, multi-version, mod content for Bedrock and first start.",
+            "es": "En este orden: túnel de Playit, crossplay, multiversión, contenido de mods para Bedrock y primer arranque."
+          }
+        }
+      ],
+      "contract": [
+        [
+          {"en": "Inputs", "es": "Entradas"},
+          {
+            "en": "NewServerPlan: type, version, folder, memory and options.",
+            "es": "NewServerPlan: tipo, versión, carpeta, memoria y opciones."
+          }
+        ],
+        [
+          {"en": "Outputs", "es": "Salidas"},
+          {"en": "ServerConfig registered in the app.", "es": "ServerConfig registrado en la app."}
+        ],
+        [
+          {"en": "Effects on disk", "es": "Efectos en disco"},
+          {
+            "en": "Server folder, jar, eula.txt, server.properties, servers.json.",
+            "es": "Carpeta del servidor, jar, eula.txt, server.properties, servers.json."
+          }
+        ],
+        [
+          {"en": "If it fails", "es": "Si falla"},
+          {
+            "en": "The error is shown and the form becomes usable again.",
+            "es": "El error se muestra y el formulario vuelve a quedar activo."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "connect-playit",
+      "title": {"en": "Connecting Playit", "es": "Conectar Playit"},
+      "question": {
+        "en": "How does a one-time code become a key stored on your computer?",
+        "es": "¿Cómo se convierte un código de un solo uso en una clave guardada en tu equipo?"
+      },
+      "lanes": ["u", "ui", "svc", "proxy", "playit", "disk"],
+      "steps": [
+        {
+          "from": "u",
+          "to": "ui",
+          "kind": "call",
+          "tech": {"en": "paste the setup code", "es": "pega el setup code"},
+          "simple": {"en": "You paste the code Playit gives you", "es": "Pegas el código que te da Playit"},
+          "ref": {"path": "McServerLauncher/Views/PlayitApiKeyDialog.axaml.cs", "needle": "CreateAgentAsync(input)"}
+        },
+        {
+          "from": "ui",
+          "to": "svc",
+          "kind": "call",
+          "tech": "CreateAgentAsync(setupCode)",
+          "simple": {"en": "Asks for the agent to be registered", "es": "Pide dar de alta el agente"},
+          "ref": {
+            "path": "McServerLauncher/Services/PlayitPartnerService.cs",
+            "needle": "public async Task<CreateAgentResult> CreateAgentAsync"
+          }
+        },
+        {
+          "from": "svc",
+          "to": "proxy",
+          "kind": "net",
+          "tech": "POST /v1/partner/create_agent",
+          "simple": {"en": "Talks to the project's intermediary", "es": "Habla con un intermediario del proyecto"},
+          "ref": {"path": "McServerLauncher/Services/PlayitPartnerService.cs", "needle": "create_agent"},
+          "data": {
+            "en": "Host: <worker>.workers.dev (DefaultProxyUrl). Header X-MCSL-Client. No Authorization. Body: agent_name, self_managed, agent_details{variant_id, version_major, version_minor, version_patch}, platform, account_setup_code",
+            "es": "Host: <worker>.workers.dev (DefaultProxyUrl). Cabecera X-MCSL-Client. Sin Authorization. Cuerpo: agent_name, self_managed, agent_details{variant_id, version_major, version_minor, version_patch}, platform, account_setup_code"
+          }
+        },
+        {
+          "from": "proxy",
+          "to": "playit",
+          "kind": "net",
+          "tech": {"en": "the same request + partner key", "es": "la misma petición + clave de socio"},
+          "simple": {
+            "en": "The intermediary adds the project's secret key",
+            "es": "El intermediario añade la clave secreta del proyecto"
+          },
+          "ref": {"path": "playit-proxy/worker.js", "needle": "Authorization"},
+          "data": {
+            "en": "The partner key only exists as a Worker secret; it is never inside the app.",
+            "es": "La clave de socio solo existe como secreto del Worker; nunca va dentro de la app."
+          }
+        },
+        {
+          "from": "playit",
+          "to": "svc",
+          "kind": "ret",
+          "tech": {"en": "200 · agent data", "es": "200 · datos del agente"},
+          "simple": {"en": "Your agent's identity comes back", "es": "Vuelve la identidad de tu agente"},
+          "ref": {"path": "McServerLauncher/Services/PlayitPartnerService.cs", "needle": "agent_secret_key"},
+          "data": "account_id, agent_id, agent_secret_key, agent_over_limit"
+        },
+        {
+          "kind": "alt",
+          "when": {"en": "Invalid or expired code", "es": "Código inválido o caducado"},
+          "then": {
+            "en": "the dialog shows the error and lets you retry",
+            "es": "el diálogo muestra el error y deja reintentar"
+          },
+          "ref": {
+            "path": "McServerLauncher/Views/PlayitApiKeyDialog.axaml.cs",
+            "needle": "StatusText.Text = ErrorMessages.Describe(ex);"
+          }
+        },
+        {
+          "from": "ui",
+          "to": "disk",
+          "kind": "io",
+          "tech": "AppSettingsService.Save()",
+          "simple": {"en": "It is stored encrypted", "es": "Se guarda cifrada"},
+          "ref": {
+            "path": "McServerLauncher/Views/PlayitConnection.cs",
+            "needle": "settings.PlayitAgentSecretKey = dialog.AgentSecretKey;"
+          },
+          "data": {
+            "en": "settings.json with the secret protected (SecretProtector), written atomically",
+            "es": "settings.json con el secreto protegido (SecretProtector) y escritura atómica"
+          }
+        },
+        {
+          "kind": "alt",
+          "when": {"en": "It cannot be encrypted", "es": "No se puede cifrar"},
+          "then": {
+            "en": "not written to disk; valid for this session only",
+            "es": "no se escribe en disco; vale solo para esta sesión"
+          },
+          "ref": {
+            "path": "McServerLauncher/Services/AppSettingsService.cs",
+            "needle": "if (!agentOk) protectedAgent = string.Empty;"
+          }
+        },
+        {
+          "from": "ui",
+          "to": "svc",
+          "kind": "call",
+          "tech": "PlayitAgentRunner.StartAsync(key)",
+          "simple": {"en": "Starts the agent", "es": "Enciende el agente"},
+          "ref": {"path": "McServerLauncher/Views/PlayitConnection.cs", "needle": "PlayitAgentRunner.Shared.StartAsync"}
+        },
+        {
+          "from": "svc",
+          "to": "disk",
+          "kind": "io",
+          "tech": "WriteSecretFile()",
+          "simple": {"en": "Hands it the key in a file", "es": "Le pasa la clave en un archivo"},
+          "ref": {"path": "McServerLauncher/Services/PlayitAgentRunner.cs", "needle": "WriteSecretFile(secretKey);"},
+          "data": {
+            "en": "playitd is launched with --secret-path, never with the key on the command line",
+            "es": "playitd se lanza con --secret-path, nunca con la clave en la línea de órdenes"
+          }
+        }
+      ],
+      "contract": [
+        [
+          {"en": "Inputs", "es": "Entradas"},
+          {"en": "Setup code from the Playit website.", "es": "Setup code de la web de Playit."}
+        ],
+        [
+          {"en": "Outputs", "es": "Salidas"},
+          {
+            "en": "Per-user agent key and the playitd agent running.",
+            "es": "Clave de agente por usuario y agente playitd en marcha."
+          }
+        ],
+        [
+          {"en": "Effects on disk", "es": "Efectos en disco"},
+          {
+            "en": "settings.json (encrypted secret) and the agent's secret file.",
+            "es": "settings.json (secreto cifrado) y el archivo de secreto del agente."
+          }
+        ],
+        [
+          {"en": "Guarantees", "es": "Garantías"},
+          {
+            "en": "The partner key never leaves the Worker; yours does not show in the process list.",
+            "es": "La clave de socio no sale del Worker; la tuya no aparece en la lista de procesos."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "create-tunnel",
+      "title": {"en": "Creating the tunnel", "es": "Crear el túnel"},
+      "question": {
+        "en": "When is a new tunnel created, and what is Playit told?",
+        "es": "¿Cuándo se crea un túnel nuevo y qué se le dice a Playit?"
+      },
+      "lanes": ["u", "ui", "vm", "svc", "playit"],
+      "steps": [
+        {
+          "from": "u",
+          "to": "ui",
+          "kind": "call",
+          "tech": {"en": "Create tunnel", "es": "Crear túnel"},
+          "simple": {"en": "You ask for a public address", "es": "Pides una dirección pública"},
+          "ref": {"path": "McServerLauncher/ViewModels/TunnelAddressTracker.cs", "needle": "public async Task CreateAsync"}
+        },
+        {
+          "from": "ui",
+          "to": "vm",
+          "kind": "call",
+          "tech": {"en": "CreateAsync(writeKey, name)", "es": "CreateAsync(writeKey, nombre)"},
+          "simple": {"en": "The order reaches the server", "es": "La orden llega al servidor"},
+          "ref": {"path": "McServerLauncher/ViewModels/TunnelAddressTracker.cs", "needle": "public async Task CreateAsync"}
+        },
+        {
+          "from": "vm",
+          "to": "svc",
+          "kind": "call",
+          "tech": "EnsureMinecraftTunnelAsync()",
+          "simple": {"en": "Asks for the tunnel to exist", "es": "Pide que exista el túnel"},
+          "ref": {
+            "path": "McServerLauncher/Services/PlayitApiService.cs",
+            "needle": "public async Task<bool> EnsureMinecraftTunnelAsync"
+          },
+          "data": "(key, name, localPort, edition)"
+        },
+        {
+          "from": "svc",
+          "to": "playit",
+          "kind": "net",
+          "tech": "POST /agents/rundata",
+          "simple": {"en": "Looks at the tunnels already there", "es": "Mira qué túneles hay ya"},
+          "ref": {"path": "McServerLauncher/Services/PlayitApiService.cs", "needle": "/agents/rundata"},
+          "data": {"en": "Returns agentId, tunnels and pending", "es": "Devuelve agentId, tunnels y pending"}
+        },
+        {
+          "from": "svc",
+          "to": "playit",
+          "kind": "net",
+          "tech": "POST /tunnels/list",
+          "simple": {"en": "Asks for their ports", "es": "Consulta sus puertos"},
+          "ref": {"path": "McServerLauncher/Services/PlayitApiService.cs", "needle": "/tunnels/list"},
+          "data": {"en": "Body: {}", "es": "Cuerpo: {}"}
+        },
+        {
+          "kind": "alt",
+          "when": {"en": "There is already one for that port and protocol", "es": "Ya existe uno para ese puerto y protocolo"},
+          "then": {"en": "return false: no duplicate", "es": "return false: no se duplica"},
+          "ref": {"path": "McServerLauncher/Services/PlayitApiService.cs", "needle": "return false"}
+        },
+        {
+          "from": "svc",
+          "to": "playit",
+          "kind": "net",
+          "tech": "POST /tunnels/create",
+          "simple": {"en": "Creates the tunnel", "es": "Crea el túnel"},
+          "ref": {"path": "McServerLauncher/Services/PlayitApiService.cs", "needle": "/tunnels/create"},
+          "data": "name, tunnel_type, port_type, port_count: 1, enabled: true, origin{type: \"agent\", data{agent_id, local_ip: \"127.0.0.1\", local_port}}"
+        },
+        {
+          "from": "svc",
+          "to": "svc",
+          "kind": "call",
+          "tech": "InvalidateTunnelCache()",
+          "simple": {"en": "Forgets the old list", "es": "Olvida la lista antigua"},
+          "ref": {
+            "path": "McServerLauncher/Services/PlayitApiService.cs",
+            "needle": "InvalidateTunnelCache(); // so the next address"
+          }
+        },
+        {
+          "from": "svc",
+          "to": "vm",
+          "kind": "ret",
+          "tech": {"en": "bool created", "es": "bool creado"},
+          "simple": {"en": "Answers whether it created it", "es": "Responde si lo creó"},
+          "ref": {
+            "path": "McServerLauncher/ViewModels/TunnelAddressTracker.cs",
+            "needle": "var created = await _api.EnsureMinecraftTunnelAsync"
+          }
+        },
+        {
+          "from": "vm",
+          "to": "ui",
+          "kind": "ret",
+          "tech": {"en": "message in the console", "es": "mensaje en la consola"},
+          "simple": {"en": "Tells you in the console", "es": "Te lo cuenta en la consola"},
+          "ref": {"path": "McServerLauncher/ViewModels/TunnelAddressTracker.cs", "needle": "Msg_TunnelCreated"}
+        },
+        {
+          "from": "vm",
+          "to": "svc",
+          "kind": "call",
+          "tech": "RefreshAsync(fresh) + PollAsync()",
+          "simple": {"en": "Waits for the address to appear", "es": "Espera a que aparezca la dirección"},
+          "ref": {"path": "McServerLauncher/ViewModels/TunnelAddressTracker.cs", "needle": "_ = PollAsync();"},
+          "data": {
+            "en": "The address takes a few seconds to be published",
+            "es": "La dirección tarda unos segundos en publicarse"
+          }
+        }
+      ],
+      "contract": [
+        [
+          {"en": "Inputs", "es": "Entradas"},
+          {
+            "en": "Agent key, server name and local port from server.properties.",
+            "es": "Clave del agente, nombre del servidor y puerto local de server.properties."
+          }
+        ],
+        [
+          {"en": "Outputs", "es": "Salidas"},
+          {
+            "en": "true if it was created; false if it was not needed.",
+            "es": "true si se creó; false si no hacía falta."
+          }
+        ],
+        [
+          {"en": "Remote effects", "es": "Efectos remotos"},
+          {"en": "A tunnel on your Playit account.", "es": "Un túnel en tu cuenta de Playit."}
+        ],
+        [
+          {"en": "Guarantees", "es": "Garantías"},
+          {
+            "en": "Port and protocol identify the tunnel, so repeating the order does not create another.",
+            "es": "El puerto y el protocolo identifican el túnel, así que repetir la orden no crea otro."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "wake-server",
+      "title": {"en": "Waking a sleeping server", "es": "Despertar un servidor dormido"},
+      "question": {
+        "en": "How does the app tell someone looking at the list from someone who wants to join?",
+        "es": "¿Cómo distingue la app a quien mira la lista de quien quiere entrar?"
+      },
+      "lanes": ["pl", "wake", "vm", "disk", "proc"],
+      "steps": [
+        {
+          "from": "pl",
+          "to": "wake",
+          "kind": "net",
+          "tech": "Handshake 0x00 · nextState 1",
+          "simple": {"en": "Your friend opens the server list", "es": "Tu amigo abre la lista de servidores"},
+          "ref": {
+            "path": "McServerLauncher/Services/WakeOnDemandListener.cs",
+            "needle": "var handshake = ReadPacket(stream);"
+          },
+          "data": "VarInt protocol, String address, UShort port, VarInt nextState"
+        },
+        {
+          "from": "pl",
+          "to": "wake",
+          "kind": "net",
+          "tech": "Status Request 0x00",
+          "simple": {"en": "Asks for the server card", "es": "Pide la ficha"},
+          "ref": {"path": "McServerLauncher/Services/WakeOnDemandListener.cs", "needle": "private void ServeStatus"}
+        },
+        {
+          "from": "wake",
+          "to": "pl",
+          "kind": "ret",
+          "tech": "Status Response (JSON)",
+          "simple": {"en": "The app answers for the sleeping server", "es": "La app contesta por el servidor dormido"},
+          "ref": {
+            "path": "McServerLauncher/Services/WakeOnDemandListener.cs",
+            "needle": "internal static string BuildStatusJson"
+          },
+          "data": {
+            "en": "version{name, protocol: the one that arrived}, players{max, online: 0, sample: []}, description{text}, optional favicon",
+            "es": "version{name, protocol: el mismo que llegó}, players{max, online: 0, sample: []}, description{text}, favicon opcional"
+          }
+        },
+        {
+          "from": "pl",
+          "to": "wake",
+          "kind": "net",
+          "tech": "Ping 0x01 · 8 bytes",
+          "simple": {"en": "Measures latency", "es": "Mide la latencia"},
+          "ref": {"path": "McServerLauncher/Services/WakeOnDemandListener.cs", "needle": "ping is { Id: 0x01 }"}
+        },
+        {
+          "from": "wake",
+          "to": "pl",
+          "kind": "ret",
+          "tech": {"en": "Pong 0x01 · the same 8 bytes", "es": "Pong 0x01 · los mismos 8 bytes"},
+          "simple": {"en": "They are sent back. Nothing wakes up", "es": "Se le devuelven. Nada se despierta"},
+          "ref": {"path": "McServerLauncher/Services/WakeOnDemandListener.cs", "needle": "Send(stream, 0x01"}
+        },
+        {
+          "from": "pl",
+          "to": "wake",
+          "kind": "net",
+          "tech": {"en": "Handshake · nextState 2 or 3", "es": "Handshake · nextState 2 o 3"},
+          "simple": {"en": "Now they press Join", "es": "Ahora pulsa Entrar"},
+          "ref": {"path": "McServerLauncher/Services/WakeOnDemandListener.cs", "needle": "else if (nextState is 2 or 3)"},
+          "data": "2 = login, 3 = transfer (/transfer, 1.20.5+)"
+        },
+        {
+          "from": "pl",
+          "to": "wake",
+          "kind": "net",
+          "tech": "Login Start 0x00",
+          "simple": {"en": "Says their name", "es": "Dice su nombre"},
+          "ref": {
+            "path": "McServerLauncher/Services/WakeOnDemandListener.cs",
+            "needle": "internal static string? ReadLoginName"
+          },
+          "data": {"en": "The first field is the player's name", "es": "El primer campo es el nombre del jugador"}
+        },
+        {
+          "from": "wake",
+          "to": "vm",
+          "kind": "call",
+          "tech": "onJoinAttempt(player)",
+          "simple": {"en": "Asks whether it may wake", "es": "Pregunta si puede despertar"},
+          "ref": {"path": "McServerLauncher/ViewModels/WakeOnDemandController.cs", "needle": "private bool OnJoinAttempt"}
+        },
+        {
+          "from": "vm",
+          "to": "disk",
+          "kind": "io",
+          "tech": "MayWake(player)",
+          "simple": {"en": "Checks the whitelist", "es": "Mira la lista blanca"},
+          "ref": {"path": "McServerLauncher/ViewModels/WakeOnDemandController.cs", "needle": "private bool MayWake"},
+          "data": {
+            "en": "Only with WakeOnlyForWhitelist: white-list in server.properties, whitelist and ops",
+            "es": "Solo con WakeOnlyForWhitelist: white-list en server.properties, whitelist y ops"
+          }
+        },
+        {
+          "kind": "alt",
+          "when": {
+            "en": "It may not wake, or the lists cannot be read",
+            "es": "No puede despertar, o no se pueden leer las listas"
+          },
+          "then": {
+            "en": "RefusedMessage is sent and the server stays asleep",
+            "es": "se responde RefusedMessage y el servidor sigue dormido"
+          },
+          "ref": {"path": "McServerLauncher/Services/WakeOnDemandListener.cs", "needle": "status.RefusedMessage"}
+        },
+        {
+          "from": "wake",
+          "to": "pl",
+          "kind": "ret",
+          "tech": "Disconnect 0x00 {\"text\": …}",
+          "simple": {"en": "Tells them to wait and come back", "es": "Le dice que espere y vuelva"},
+          "ref": {"path": "McServerLauncher/Services/WakeOnDemandListener.cs", "needle": "[\"text\"] = message"},
+          "data": "DisconnectMessage"
+        },
+        {
+          "from": "vm",
+          "to": "vm",
+          "kind": "call",
+          "tech": "Wake() → StartServer()",
+          "simple": {"en": "Starts the server by itself", "es": "Arranca el servidor solo"},
+          "ref": {"path": "McServerLauncher/ViewModels/WakeOnDemandController.cs", "needle": "_host.StartServer();"},
+          "data": {
+            "en": "On the UI thread, only if CanStart; notifies WokeOnDemand. Starts like an auto-restart, with no dialogs.",
+            "es": "En el hilo de interfaz, solo si CanStart; notifica WokeOnDemand. Arranca como un reinicio automático, sin diálogos."
+          }
+        },
+        {
+          "from": "vm",
+          "to": "proc",
+          "kind": "ipc",
+          "tech": {"en": "\"Starting\" flow", "es": "flujo «Arrancar»"},
+          "simple": {"en": "Carries on like a normal start", "es": "Sigue como un arranque normal"},
+          "ref": {
+            "path": "McServerLauncher/ViewModels/ServerViewModel.cs",
+            "needle": "internal async Task StartInternalAsync"
+          },
+          "data": {"en": "The port is released first (_wake.Stop())", "es": "Antes se suelta el puerto (_wake.Stop())"}
+        }
+      ],
+      "contract": [
+        [
+          {"en": "Inputs", "es": "Entradas"},
+          {
+            "en": "Packets arriving from the Internet: treated as hostile (BoundedTcpListener sets limits).",
+            "es": "Paquetes que llegan desde Internet: se tratan como hostiles (BoundedTcpListener pone límites)."
+          }
+        ],
+        [
+          {"en": "Outputs", "es": "Salidas"},
+          {"en": "Status or disconnect response.", "es": "Respuesta de estado o de desconexión."}
+        ],
+        [
+          {"en": "Guarantees", "es": "Garantías"},
+          {
+            "en": "Looking at the list does not wake. If the settings cannot be read, nobody wakes it.",
+            "es": "Consultar la lista no despierta. Sin poder leer la configuración, no despierta nadie."
+          }
+        ],
+        [
+          "Bedrock",
+          {
+            "en": "Has its own listeners (RakNet and NetherNet) and wakes without checking the whitelist.",
+            "es": "Tiene sus propios listeners (RakNet y NetherNet) y despierta sin consultar la lista blanca."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "update-app",
+      "title": {"en": "Updating the app", "es": "Actualizar la app"},
+      "question": {
+        "en": "What has to be true for a downloaded installer to run?",
+        "es": "¿Qué tiene que ser verdad para que se ejecute un instalador descargado?"
+      },
+      "lanes": ["u", "vm", "svc", "gh", "disk", "os"],
+      "steps": [
+        {
+          "from": "vm",
+          "to": "svc",
+          "kind": "call",
+          "tech": "UpdateService.CheckAsync()",
+          "simple": {"en": "The app looks for a new version", "es": "La app mira si hay versión nueva"},
+          "ref": {
+            "path": "McServerLauncher/Services/UpdateService.cs",
+            "needle": "public async Task<UpdateInfo?> CheckAsync"
+          }
+        },
+        {
+          "from": "svc",
+          "to": "gh",
+          "kind": "net",
+          "tech": "GET /releases?per_page=20",
+          "simple": {"en": "Asks GitHub", "es": "Pregunta a GitHub"},
+          "ref": {"path": "McServerLauncher/Services/UpdateService.cs", "needle": "per_page=20"},
+          "data": {
+            "en": "api.github.com/repos/JuanP-G/MC-ServerLauncher/releases. Uses the platform's package, its .sig2 and SHA256SUMS.txt",
+            "es": "api.github.com/repos/JuanP-G/MC-ServerLauncher/releases. Usa el paquete de la plataforma, su .sig2 y SHA256SUMS.txt"
+          }
+        },
+        {
+          "from": "u",
+          "to": "vm",
+          "kind": "call",
+          "tech": {"en": "Update now", "es": "Actualizar ahora"},
+          "simple": {"en": "You accept the update", "es": "Aceptas actualizar"},
+          "ref": {"path": "McServerLauncher/ViewModels/MainViewModel.cs", "needle": "await _updates.DownloadAndVerifyAsync"}
+        },
+        {
+          "from": "vm",
+          "to": "svc",
+          "kind": "call",
+          "tech": "DownloadAndVerifyAsync()",
+          "simple": {"en": "Asks to download and check", "es": "Pide bajar y comprobar"},
+          "ref": {
+            "path": "McServerLauncher/Services/AppUpdateCoordinator.cs",
+            "needle": "public async Task<VerifiedPackage> DownloadAndVerifyAsync"
+          }
+        },
+        {
+          "from": "svc",
+          "to": "gh",
+          "kind": "net",
+          "tech": {"en": "checksum and signature first", "es": "checksum y firma primero"},
+          "simple": {"en": "Asks for the proof first", "es": "Primero pide las pruebas"},
+          "ref": {"path": "McServerLauncher/Services/AppUpdateCoordinator.cs", "needle": "RequireSignatureAsync(offer, ct)"}
+        },
+        {
+          "kind": "alt",
+          "when": {"en": "Checksum or signature missing", "es": "Falta el checksum o la firma"},
+          "then": {"en": "error before downloading anything", "es": "error antes de descargar nada"},
+          "ref": {"path": "McServerLauncher/Services/AppUpdateCoordinator.cs", "needle": "Msg_UpdateNoChecksum"}
+        },
+        {
+          "from": "svc",
+          "to": "gh",
+          "kind": "net",
+          "tech": {"en": "GET the package", "es": "GET del paquete"},
+          "simple": {"en": "Downloads the installer", "es": "Descarga el instalador"},
+          "ref": {"path": "McServerLauncher/Services/AppUpdateCoordinator.cs", "needle": "DownloadInstallerAsync"}
+        },
+        {
+          "from": "gh",
+          "to": "disk",
+          "kind": "io",
+          "tech": "temp/mcsl-xxxx/<paquete>",
+          "simple": {"en": "Puts it in a temporary folder of its own", "es": "Lo deja en una carpeta temporal propia"},
+          "ref": {"path": "McServerLauncher/Services/AppUpdateCoordinator.cs", "needle": "SelfUpdater.PackageFileName"}
+        },
+        {
+          "from": "svc",
+          "to": "disk",
+          "kind": "io",
+          "tech": "SHA-256",
+          "simple": {"en": "Checks it is not broken", "es": "Comprueba que no esté roto"},
+          "ref": {"path": "McServerLauncher/Services/AppUpdateCoordinator.cs", "needle": "DownloadVerifier.VerifyAsync"}
+        },
+        {
+          "from": "svc",
+          "to": "disk",
+          "kind": "io",
+          "tech": "UpdateSignature.Verify()",
+          "simple": {"en": "Checks the author signed it", "es": "Comprueba que lo firmó el autor"},
+          "ref": {"path": "McServerLauncher/Services/UpdateSignature.cs", "needle": "public static bool Verify"},
+          "data": {
+            "en": "ECDSA P-256 over \"mcsl-update-v1\\n{version}\\n{fileName}\\n{sha256}\"",
+            "es": "ECDSA P-256 sobre \"mcsl-update-v1\\n{version}\\n{fileName}\\n{sha256}\""
+          }
+        },
+        {
+          "kind": "alt",
+          "when": {"en": "The signature is not valid", "es": "La firma no es válida"},
+          "then": {"en": "the package is deleted and the error raised", "es": "se borra el paquete y se lanza el error"},
+          "ref": {"path": "McServerLauncher/Services/AppUpdateCoordinator.cs", "needle": "FileCleanup.TryDelete(dest);"}
+        },
+        {
+          "from": "svc",
+          "to": "vm",
+          "kind": "ret",
+          "tech": "VerifiedPackage(path, sha256)",
+          "simple": {"en": "Hands over the verified package", "es": "Entrega el paquete verificado"},
+          "ref": {"path": "McServerLauncher/Services/AppUpdateCoordinator.cs", "needle": "return new VerifiedPackage"}
+        },
+        {
+          "from": "vm",
+          "to": "vm",
+          "kind": "call",
+          "tech": "ShutdownAllAsync()",
+          "simple": {"en": "Stops your servers", "es": "Para tus servidores"},
+          "ref": {
+            "path": "McServerLauncher/ViewModels/MainViewModel.cs",
+            "after": "await _updates.DownloadAndVerifyAsync",
+            "needle": "await ShutdownAllAsync();"
+          },
+          "data": {"en": "From here it can no longer be cancelled", "es": "A partir de aquí ya no se puede cancelar"}
+        },
+        {
+          "from": "vm",
+          "to": "os",
+          "kind": "ipc",
+          "tech": "--apply-update <pid> <sha256> <exe>",
+          "simple": {"en": "Leaves a helper and closes", "es": "Deja un ayudante y se cierra"},
+          "ref": {"path": "McServerLauncher/Services/UpdateHelper.cs", "needle": "public static int Run"},
+          "data": {
+            "en": "Windows: a second copy of the app. Linux replaces the AppImage; macOS uses a script.",
+            "es": "Windows: segunda copia de la app. Linux sustituye la AppImage; macOS usa un script."
+          }
+        },
+        {
+          "from": "os",
+          "to": "disk",
+          "kind": "io",
+          "tech": {"en": "verify again and run", "es": "re-verifica y ejecuta"},
+          "simple": {"en": "The helper checks again and installs", "es": "El ayudante vuelve a comprobar e instala"},
+          "ref": {
+            "path": "McServerLauncher/Services/UpdateHelper.cs",
+            "needle": "Convert.ToHexString(SHA256.HashData(held))"
+          },
+          "data": {
+            "en": "Waits for the app to exit, opens the file blocking writes, compares SHA-256 and runs the installer /SILENT",
+            "es": "Espera a que la app salga, abre el archivo bloqueando escrituras, compara SHA-256 y lanza el instalador /SILENT"
+          }
+        }
+      ],
+      "contract": [
+        [
+          {"en": "Inputs", "es": "Entradas"},
+          {
+            "en": "The release published on GitHub and the trusted public keys.",
+            "es": "La release publicada en GitHub y las claves públicas de confianza."
+          }
+        ],
+        [
+          {"en": "Outputs", "es": "Salidas"},
+          {"en": "App replaced by the new version.", "es": "App sustituida por la versión nueva."}
+        ],
+        [
+          {"en": "Effects on disk", "es": "Efectos en disco"},
+          {
+            "en": "Temporary mcsl-* folder, cleaned on a later start.",
+            "es": "Carpeta temporal mcsl-*, que se limpia en un arranque posterior."
+          }
+        ],
+        [
+          {"en": "Guarantees", "es": "Garantías"},
+          {
+            "en": "Nothing runs without a correct checksum and signature, and on Windows it is verified again right before running.",
+            "es": "Nada se ejecuta sin checksum y firma correctos, y en Windows se re-verifica justo antes de ejecutar."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "live-backup",
+      "title": {"en": "Backing up a running world", "es": "Copiar el mundo con el servidor encendido"},
+      "question": {"en": "How do you copy a world Java is writing?", "es": "¿Cómo se copia un mundo que Java está escribiendo?"},
+      "lanes": ["svc", "proc", "vm", "disk"],
+      "steps": [
+        {
+          "from": "svc",
+          "to": "proc",
+          "kind": "ipc",
+          "tech": "stdin: save-off",
+          "simple": {"en": "Asks it to stop saving", "es": "Le pide que deje de guardar"},
+          "ref": {"path": "McServerLauncher/Services/LiveWorldBackup.cs", "needle": "sendCommand(\"save-off\")"}
+        },
+        {
+          "from": "svc",
+          "to": "svc",
+          "kind": "call",
+          "tech": "waitForSave(30 s)",
+          "simple": {"en": "Starts listening before asking", "es": "Se pone a escuchar antes de pedirlo"},
+          "ref": {"path": "McServerLauncher/Services/LiveWorldBackup.cs", "needle": "var saved = waitForSave(SaveTimeout);"},
+          "data": {
+            "en": "The listener is created before the flush: a small world answers at once",
+            "es": "El oyente se crea antes del flush: un mundo pequeño contesta enseguida"
+          }
+        },
+        {
+          "from": "svc",
+          "to": "proc",
+          "kind": "ipc",
+          "tech": "stdin: save-all flush",
+          "simple": {"en": "Asks it to write everything", "es": "Le pide que lo escriba todo"},
+          "ref": {"path": "McServerLauncher/Services/LiveWorldBackup.cs", "needle": "sendCommand(\"save-all flush\")"}
+        },
+        {
+          "from": "proc",
+          "to": "vm",
+          "kind": "ipc",
+          "tech": {"en": "stdout: saved", "es": "stdout: guardado"},
+          "simple": {"en": "The server confirms", "es": "El servidor confirma"},
+          "ref": {"path": "McServerLauncher/ViewModels/ServerViewModel.cs", "needle": "ServerSaved()"}
+        },
+        {
+          "from": "vm",
+          "to": "svc",
+          "kind": "ret",
+          "tech": "ServerSaved()",
+          "simple": {"en": "The confirmation reaches whoever is copying", "es": "La confirmación llega a quien copia"},
+          "ref": {"path": "McServerLauncher/Services/BackupCoordinator.cs", "needle": "internal void ServerSaved()"}
+        },
+        {
+          "kind": "alt",
+          "when": {"en": "No confirmation within 30 s", "es": "No confirma en 30 s"},
+          "then": {
+            "en": "copies anyway, but does not record it as the world as it is now",
+            "es": "copia igualmente, pero no la da por reflejo del mundo actual"
+          },
+          "ref": {"path": "McServerLauncher/Services/LiveWorldBackup.cs", "needle": "service.ForgetLastBackup(config);"}
+        },
+        {
+          "from": "svc",
+          "to": "disk",
+          "kind": "io",
+          "tech": "CreateBackupAsync() → .zip.tmp",
+          "simple": {"en": "Zips the world", "es": "Comprime el mundo"},
+          "ref": {
+            "path": "McServerLauncher/Services/WorldBackupService.cs",
+            "needle": "public virtual async Task<string?> CreateBackupAsync"
+          }
+        },
+        {
+          "from": "svc",
+          "to": "disk",
+          "kind": "io",
+          "tech": {"en": "<world>-<date>--<trigger>.zip", "es": "<mundo>-<fecha>--<motivo>.zip"},
+          "simple": {"en": "It only gets its name once finished", "es": "Solo al terminar recibe su nombre"},
+          "ref": {"path": "McServerLauncher/Services/WorldBackupService.cs", "needle": "{stem}--{trigger}.zip"},
+          "data": "<level>-<yyyyMMdd-HHmmss>--<trigger>.zip"
+        },
+        {
+          "from": "svc",
+          "to": "proc",
+          "kind": "ipc",
+          "tech": "stdin: save-on",
+          "simple": {"en": "Lets it save again", "es": "Vuelve a dejarle guardar"},
+          "ref": {"path": "McServerLauncher/Services/LiveWorldBackup.cs", "needle": "sendCommand(\"save-on\")"},
+          "data": {
+            "en": "In a finally: sent even if the copy fails or is cancelled",
+            "es": "En un finally: se envía aunque la copia falle o se cancele"
+          }
+        }
+      ],
+      "contract": [
+        [
+          {"en": "Inputs", "es": "Entradas"},
+          {"en": "Running server and the reason for the backup.", "es": "Servidor en marcha y motivo de la copia."}
+        ],
+        [
+          {"en": "Outputs", "es": "Salidas"},
+          {
+            "en": "Path of the zip, or null if there was nothing to copy.",
+            "es": "Ruta del zip, o null si no había nada que copiar."
+          }
+        ],
+        [
+          {"en": "Effects on disk", "es": "Efectos en disco"},
+          {"en": "A zip in the backups folder.", "es": "Un zip en la carpeta de copias."}
+        ],
+        [
+          {"en": "Guarantees", "es": "Garantías"},
+          {
+            "en": "The server is never left with saving off. A half-written zip does not show as a backup.",
+            "es": "El servidor nunca se queda con el guardado desactivado. Un zip a medias no aparece como copia."
+          }
+        ]
+      ]
+    }
+  ]
+}
