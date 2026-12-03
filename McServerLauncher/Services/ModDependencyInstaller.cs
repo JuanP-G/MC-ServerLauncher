@@ -78,10 +78,10 @@ public sealed class ModDependencyInstaller
         // dependencies at all still turns out to need fabric-api.
         var known = installedIds.Concat(plan.Install.Select(i => i.ProjectId)).ToList();
 
-        var providedHere = InstalledContentIndex.ModIdsProvidedIn(ContentFolder);
+        var providedHere = InstalledContentIndex.ModIdsProvidedIn(ContentFolder, _config.Type);
 
         var fromJars = await _dependencies.ResolveByModIdAsync(
-            installedFiles.SelectMany(ModDependencyService.DeclaredModIds)
+            installedFiles.SelectMany(file => ModDependencyService.DeclaredModIds(file, _config.Type))
                 .Where(id => !providedHere.Contains(id)),
             _config.Type, _config.GameVersion, known, ct);
 
@@ -162,7 +162,7 @@ public sealed class ModDependencyInstaller
         VersionResult version, string jarPath, string folder, bool forPlayerPack,
         IProgress<string> progress, CancellationToken ct = default)
     {
-        var declared = ModDependencyService.DeclaredModIds(jarPath);
+        var declared = ModDependencyService.DeclaredModIds(jarPath, _config.Type);
         var hasModrinthDeps = version.Dependencies.Any(d =>
             string.Equals(d.DependencyType, "required", StringComparison.OrdinalIgnoreCase));
 
@@ -208,9 +208,9 @@ public sealed class ModDependencyInstaller
         for (var round = 0; round < 3 && pending.Count > 0; round++)
         {
             // Read again each round: what was just downloaded may carry what the next one needs.
-            var providedHere = InstalledContentIndex.ModIdsProvidedIn(folder);
+            var providedHere = InstalledContentIndex.ModIdsProvidedIn(folder, _config.Type);
             if (forPlayerPack)
-                providedHere.UnionWith(InstalledContentIndex.ModIdsProvidedIn(ContentManifest.FolderOf(_config)));
+                providedHere.UnionWith(InstalledContentIndex.ModIdsProvidedIn(ContentManifest.FolderOf(_config), _config.Type));
             pending = pending.Where(id => !providedHere.Contains(id)).ToList();
             if (pending.Count == 0) break;
 
@@ -227,7 +227,7 @@ public sealed class ModDependencyInstaller
 
                 known.Add(needed.ProjectId);
                 installed++;
-                pending.AddRange(ModDependencyService.DeclaredModIds(written));
+                pending.AddRange(ModDependencyService.DeclaredModIds(written, _config.Type));
             }
         }
 

@@ -882,8 +882,8 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>The ids the enabled jars in a folder answer to; see <see cref="InstalledContentIndex"/>.</summary>
-    internal static HashSet<string> ModIdsProvidedIn(string folder) =>
-        InstalledContentIndex.ModIdsProvidedIn(folder);
+    internal static HashSet<string> ModIdsProvidedIn(string folder, ServerType type) =>
+        InstalledContentIndex.ModIdsProvidedIn(folder, type);
 
     /// <summary>Whether a jar is the main file of its version; see <see cref="InstalledContentIndex"/>.</summary>
     internal static bool IsPrimaryFile(VersionResult version, string sha1) =>
@@ -1297,7 +1297,7 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         var files = Directory.Exists(folder)
             ? Directory.EnumerateFiles(folder, "*.jar").Select(Path.GetFileName).OfType<string>().ToList()
             : [];
-        return (ModIdsProvidedIn(folder), files);
+        return (ModIdsProvidedIn(folder, _config.Type), files);
     }
 
     /// <summary>
