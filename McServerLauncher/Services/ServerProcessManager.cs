@@ -133,7 +133,9 @@ public sealed partial class ServerProcessManager : IDisposable
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 StandardOutputEncoding = System.Text.Encoding.UTF8,
-                StandardErrorEncoding = System.Text.Encoding.UTF8
+                StandardErrorEncoding = System.Text.Encoding.UTF8,
+                // Minecraft reads its console as UTF-8. Without a BOM, which would stick to the first command.
+                StandardInputEncoding = new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false)
             };
 
             // One argument each, never one string to be cut up again: see JavaCommandLine.
@@ -181,6 +183,7 @@ public sealed partial class ServerProcessManager : IDisposable
         var args = new List<string>();
         args.AddRange(memoryFlags ?? MemoryProfile.ManualFlags(config));
         args.AddRange(ImpliedJvmFlags(javaMajor, config.ExtraJvmArgs));
+        args.AddRange(ConsoleEncodingFlags(config.ExtraJvmArgs));
         args.AddRange(JavaCommandLine.Split(config.ExtraJvmArgs));
 
         // Modern Forge (1.17+) and every NeoForge build have no runnable server jar: they launch via
@@ -196,6 +199,21 @@ public sealed partial class ServerProcessManager : IDisposable
         args.Add("nogui");
         return args;
     }
+
+    /// <summary>
+    /// Makes Java write its console in UTF-8, which is what the app reads. On Windows it otherwise uses
+    /// the system code page, and anything outside it (Russian, Chinese...) arrives broken.
+    /// </summary>
+    /// <remarks>
+    /// <c>stdout.encoding</c> is the name from Java 19 and <c>sun.stdout.encoding</c> the one before it.
+    /// A <c>-D</c> property a JVM does not know is simply ignored, so no version gate is needed.
+    /// A property the user already set in the extra arguments is left alone.
+    /// </remarks>
+    internal static IReadOnlyList<string> ConsoleEncodingFlags(string? extraArgs) =>
+        new[] { "stdout.encoding", "stderr.encoding", "sun.stdout.encoding", "sun.stderr.encoding" }
+            .Where(name => extraArgs?.Contains($"-D{name}=", StringComparison.Ordinal) != true)
+            .Select(name => $"-D{name}=UTF-8")
+            .ToList();
 
     /// <summary>The same arguments as one line, as the console shows them.</summary>
     internal static string BuildJavaArguments(ServerConfig config, int javaMajor,
