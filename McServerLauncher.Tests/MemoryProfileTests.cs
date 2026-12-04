@@ -137,6 +137,7 @@ public class MemoryProfileTests
 
         Assert.Equal("-Xms128M -Xmx4096M -XX:G1PeriodicGCInterval=15000 -XX:MinHeapFreeRatio=10 " +
                      "-XX:MaxHeapFreeRatio=30 -XX:+UseCompactObjectHeaders --enable-native-access=ALL-UNNAMED " +
+                     "-Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.stderr.encoding=UTF-8 " +
                      "-jar fabric-server.jar nogui", args);
     }
 

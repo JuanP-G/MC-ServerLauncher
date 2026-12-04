@@ -574,7 +574,9 @@ are no hard-coded machine paths.
   to the command line it builds: JNA-based mods trigger a warning that says a future Java will *block* the
   call, and an unrecognised option would stop an older JVM from starting, hence the version gate.
   `--sun-misc-unsafe-memory-access` is deliberately not added — its accepted values are changing release by
-  release. And when BlueMap prints that its download has not been accepted, the app **asks** — it is consent
+  release. It also always passes `ConsoleEncodingFlags` (`stdout.encoding` and friends set to UTF-8, for the
+  Forge installer too) and writes the server's input as UTF-8: on Windows Java would otherwise use the system
+  code page, and Russian or Chinese text arrived broken. And when BlueMap prints that its download has not been accepted, the app **asks** — it is consent
   to fetch Mojang's client files — and on a yes flips that one value in `core.conf` and sends
   `bluemap reload`. The other warnings a modded start prints (refmaps, mixins aimed at absent mods, a Windows
   registry value, Distant Horizons recommending ZGC for client FPS) are not the app's to change.

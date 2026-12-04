@@ -62,8 +62,9 @@ public class ConsoleSelfFixTests : IDisposable
 
         var args = ServerProcessManager.BuildJavaArguments(config, javaMajor: 25);
 
-        Assert.Equal("-Xms4G -Xmx6G --enable-native-access=ALL-UNNAMED -jar fabric-server.jar nogui",
-            args);
+        Assert.Equal("-Xms4G -Xmx6G --enable-native-access=ALL-UNNAMED " +
+            "-Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.stderr.encoding=UTF-8 " +
+            "-jar fabric-server.jar nogui", args);
     }
 
     [Fact]
@@ -73,6 +74,32 @@ public class ConsoleSelfFixTests : IDisposable
         // server starting over what is, today, a cosmetic warning about a library's code.
         Assert.DoesNotContain(ServerProcessManager.ImpliedJvmFlags(25, null),
             f => f.Contains("sun-misc-unsafe", StringComparison.Ordinal));
+    }
+
+    // --- The console's encoding ---
+
+    [Theory]
+    [InlineData(8)]
+    [InlineData(21)]
+    [InlineData(25)]
+    [InlineData(0)]
+    public void JavaIsAlwaysAskedToWriteTheConsoleInUtf8(int major)
+    {
+        var args = ServerProcessManager.BuildJavaArgumentList(new ServerConfig(), major);
+
+        Assert.Contains("-Dstdout.encoding=UTF-8", args);
+        Assert.Contains("-Dstderr.encoding=UTF-8", args);
+        Assert.Contains("-Dsun.stdout.encoding=UTF-8", args);
+        Assert.Contains("-Dsun.stderr.encoding=UTF-8", args);
+    }
+
+    [Fact]
+    public void AnEncodingTheUserSetIsNotOverridden()
+    {
+        var flags = ServerProcessManager.ConsoleEncodingFlags("-Dstdout.encoding=windows-1251");
+
+        Assert.DoesNotContain("-Dstdout.encoding=UTF-8", flags);
+        Assert.Contains("-Dstderr.encoding=UTF-8", flags);
     }
 
     // --- BlueMap's download consent ---
