@@ -1367,6 +1367,10 @@ fechas de archivo que el formato zip no admite (fuera de 1980–2107) se recorta
 `ZipFile.CreateFromDirectory`: un solo archivo de 1970 hacía fallar todas las copias, y con ellas todos
 los arranques.
 
+Los nombres no latinos sobreviven a los ficheros que rodean al servidor: `GetLevelName` decodifica los
+escapes `\uXXXX` que el servidor puede guardar, el MOTD de un servidor nuevo se escribe escapado y
+`run.bat` cambia a UTF-8 (`chcp 65001`) cuando la ruta de Java o el nombre del jar lo necesitan.
+
 Qué carpeta es esa lo dice `level-name`, un valor de un archivo que la app no escribió, así que
 `WorldBackupService.WorldFolderFor` solo acepta una que quede **estrictamente dentro de la carpeta del
 servidor y fuera de `backups/`** (`worlds/survival` vale). Con `level-name=.` restaurar borraba el
