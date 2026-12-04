@@ -78,10 +78,14 @@ public class ServerPropertiesService
     /// and the "is there a world yet" check each had their own copy of this line. A blank value is
     /// the default, as it is for the server. It is only a name: a caller that deletes or replaces what it
     /// points at must still resolve it with <c>WorldBackupService.WorldFolderFor</c>.
+    /// <para>
+    /// Decoded as the server decodes it: some versions save a name such as a Russian one as
+    /// <c>\uXXXX</c> escapes, and the folder on disk carries the real letters.
+    /// </para>
     /// </remarks>
     public static string GetLevelName(IReadOnlyDictionary<string, string> props) =>
         props.TryGetValue(LevelNameKey, out var name) && !string.IsNullOrWhiteSpace(name)
-            ? name.Trim()
+            ? WorldSeed.Unescape(name.Trim())
             : DefaultLevelName;
 
     /// <summary>Returns the server port (server-port) or null if not found.</summary>
