@@ -35,11 +35,18 @@ public sealed record PlayitRegion(string Code, string Slug, IReadOnlyCollection<
 
 /// <summary>What one test host answered: which datacenter served it, and how fast.</summary>
 /// <param name="Answered">False when it did not answer at all.</param>
+/// <param name="DataCenterId">The datacenter that served it, when it said.</param>
+/// <param name="DataCenterName">That datacenter's name, when it said.</param>
+/// <param name="PingMs">The round trip, in milliseconds.</param>
+/// <param name="JitterMs">How much the round trips varied, in milliseconds.</param>
 public sealed record PlayitRegionProbe(bool Answered, int? DataCenterId, string? DataCenterName,
     double? PingMs, double? JitterMs);
 
 /// <summary>A region after measuring it.</summary>
-/// <param name="ServedBy">For a rerouted region, the region its datacenter belongs to.</summary>
+/// <param name="Region">The region measured.</param>
+/// <param name="State">What the measurement says about it.</param>
+/// <param name="Probe">What its test host answered, if it was tried.</param>
+/// <param name="ServedBy">For a rerouted region, the region its datacenter belongs to.</param>
 public sealed record PlayitRegionResult(PlayitRegion Region, PlayitRegionState State, PlayitRegionProbe? Probe,
     PlayitRegion? ServedBy);
 

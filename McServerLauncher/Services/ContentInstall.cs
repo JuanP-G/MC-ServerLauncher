@@ -66,6 +66,7 @@ internal static class ContentInstall
     /// <param name="folder">The content folder.</param>
     /// <param name="fileName">The new jar's file name, from the download source.</param>
     /// <param name="display">What to call it in the error, if an old copy is in use.</param>
+    /// <param name="type">The server type the content is for.</param>
     /// <param name="download">Writes the verified jar to the path it is given.</param>
     /// <exception cref="InvalidOperationException">An old copy is in use; nothing was changed.</exception>
     public static async Task InstallReplacingAsync(string folder, string fileName, string display,
@@ -117,6 +118,7 @@ internal static class ContentInstall
     /// <param name="artifact">The build.</param>
     /// <param name="folder">The content folder.</param>
     /// <param name="display">Its name, as the errors say it.</param>
+    /// <param name="type">The server type the content is for.</param>
     /// <param name="alsoCheck">One more check of the file before it is kept; it throws to refuse.</param>
     /// <param name="ct">Cancels the download.</param>
     public static async Task InstallFromGeyserAsync(GeyserDownloadsApi.Artifact artifact, string folder,
@@ -146,6 +148,7 @@ internal static class ContentInstall
     /// Whether the new jar may be deleted if the old ones cannot. Not when it overwrote a file of the
     /// same name: then it is the only copy left.
     /// </param>
+    /// <param name="type">The server type the content is for.</param>
     internal static IReadOnlyList<string> ReplacePrevious(string folder, string newJar, string display,
         bool canRollBack = true, ServerType type = ServerType.Fabric)
     {

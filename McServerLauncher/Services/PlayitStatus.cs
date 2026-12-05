@@ -31,7 +31,7 @@ public static class PlayitStatus
     /// <summary>The line under the tunnel row, saying what is actually forwarding traffic.</summary>
     /// <param name="agentHasSecret">Whether the embedded agent is the one in play.</param>
     /// <param name="agent">The embedded agent's state.</param>
-    /// <param name="state">The effective state, from <see cref="Effective"/>.</param>
+    /// <param name="state">The effective state, from <see cref="Effective(bool, AgentRunState, PlayitState)"/>.</param>
     /// <param name="systemInstalled">Whether the system service is installed.</param>
     public static string Text(bool agentHasSecret, AgentRunState agent, PlayitState state, bool systemInstalled)
     {
