@@ -43,6 +43,21 @@ public class WorldBackupService
 
     private static string BackupsDir(ServerConfig config) => Path.Combine(config.FolderPath, "backups");
 
+    /// <summary>Whether some folder of the server, the backups apart, is a generated world.</summary>
+    private static bool HoldsAWorld(string serverFolder)
+    {
+        try
+        {
+            return Directory.Exists(serverFolder) && Directory.EnumerateDirectories(serverFolder).Any(dir =>
+                !Path.GetFileName(dir).Equals("backups", StringComparison.OrdinalIgnoreCase)
+                && File.Exists(Path.Combine(dir, "level.dat")));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>The world folder name (server.properties' level-name, "world" if unset).</summary>
     public string GetLevelName(ServerConfig config)
     {
@@ -172,7 +187,13 @@ public class WorldBackupService
         }
 
         if (!Directory.Exists(worldDir))
+        {
+            // Quiet for a server that has not generated its world yet; said when there is a world
+            // under another name, which would otherwise go without backups with nobody knowing.
+            if (HoldsAWorld(config.FolderPath))
+                log?.Report(Localizer.Format("Msg_BackupWorldMissingFmt", levelName));
             return null;
+        }
 
         ct.ThrowIfCancellationRequested();
         var dir = BackupsDir(config);
