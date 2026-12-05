@@ -1310,6 +1310,11 @@ deletes the temporary file, and leftovers of a crashed run are swept by the next
 outside what the zip format holds (1980–2107) are clamped, as `ZipFile.CreateFromDirectory` did: one
 file dated 1970 used to fail every backup, and with it every start.
 
+Non-Latin names survive the files around the server: `GetLevelName` decodes the `\uXXXX` escapes the
+server may save, a new server's MOTD is written escaped, and `run.bat` switches to UTF-8 (`chcp 65001`)
+when the Java path or the jar name needs it. A backup skipped because the
+`level-name` folder is missing while another world is there says so in the console.
+
 Which folder that is comes from `level-name`, a value in a file the app did not write, so
 `WorldBackupService.WorldFolderFor` only accepts one that resolves **strictly inside the server's
 folder and outside `backups/`** (`worlds/survival` is fine). With `level-name=.` a restore used to
