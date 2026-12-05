@@ -10,8 +10,8 @@ using McServerLauncher.Services;
 namespace McServerLauncher.ViewModels;
 
 /// <summary>One line of the suggestions list.</summary>
-/// <param name="Text">What goes in the box.</param>
-/// <param name="Detail">What it is, in the user's language, or its usage line.</param>
+/// <param name="text">What goes in the box.</param>
+/// <param name="detail">What it is, in the user's language, or its usage line.</param>
 public sealed partial class SuggestionItem(string text, string detail) : ObservableObject
 {
     public string Text { get; } = text;
