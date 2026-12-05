@@ -382,6 +382,8 @@ public class WorldBackupService
     }
 
     /// <summary>One level of <see cref="WorldEntries"/> and what is below it.</summary>
+    /// <param name="folder">The folder being read.</param>
+    /// <param name="prefix">Its path inside the world, put in front of every name.</param>
     /// <param name="open">The real paths of the folders being read, from the top down to this one.</param>
     private static IEnumerable<(string Name, FileSystemInfo Entry)> Walk(DirectoryInfo folder, string prefix,
         List<string> open)

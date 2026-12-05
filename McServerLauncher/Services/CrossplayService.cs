@@ -311,6 +311,9 @@ public class CrossplayService
     /// The tunnel's public port, or null when there is no tunnel — on a local network the port
     /// players use is the local one, and advertising anything else would be wrong.
     /// </param>
+    /// <param name="netherNetToken">
+    /// The Playit NetherNet signalling token, written only when the server uses NetherNet.
+    /// </param>
     public void WriteConfig(ServerConfig config, int? publicPort, string? netherNetToken = null)
     {
         var path = GeyserConfigService.ConfigPath(config.FolderPath, config.Type);
