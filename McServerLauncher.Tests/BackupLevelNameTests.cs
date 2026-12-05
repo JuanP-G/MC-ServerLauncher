@@ -119,6 +119,30 @@ public class BackupLevelNameTests : IDisposable
     }
 
     [Fact]
+    public async Task AMissingWorldBesideAnotherOneIsSaid()
+    {
+        LevelName("gone");
+        var said = new List<string>();
+
+        var zip = await new WorldBackupService().CreateBackupAsync(Config(), "start", new SyncLog(said));
+
+        Assert.Null(zip);
+        Assert.Contains(said, line => line.Contains("\"gone\"", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task AServerWithNoWorldYetIsNotWarnedAbout()
+    {
+        Directory.Delete(Path.Combine(Server, "world"), recursive: true);
+        var said = new List<string>();
+
+        var zip = await new WorldBackupService().CreateBackupAsync(Config(), "start", new SyncLog(said));
+
+        Assert.Null(zip);
+        Assert.Empty(said);
+    }
+
+    [Fact]
     public async Task AWorldInASubfolderIsBackedUpUnderItsOwnName()
     {
         Directory.CreateDirectory(Path.Combine(Server, "worlds", "survival"));
