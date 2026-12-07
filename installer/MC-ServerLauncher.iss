@@ -48,11 +48,10 @@ Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: checkedonce
 
-; Remove any previous install contents first, so upgrading from the old WPF build leaves no orphan
-; files behind (user data lives in %APPDATA%, not here, so this is safe).
-[InstallDelete]
-Type: filesandordirs; Name: "{app}\*"
-
+; Nothing is deleted before copying: no [InstallDelete]. The user chooses {app}, so it can hold files
+; that are not the app's (a folder of their own, a server kept inside), and a wildcard there erased them
+; on every install and update. An update overwrites its files; one that a version stops shipping stays
+; until uninstall, which removes it because every update adds to the same uninstall log.
 [Files]
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
