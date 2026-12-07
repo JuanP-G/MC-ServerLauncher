@@ -32,9 +32,9 @@ own download host, `dl.playhorizon.dev`. The first version of this sheet was on 
 | App platform | Archive | State |
 |---|---|---|
 | Windows x64 | `horizon-windows-x64.zip` (84 MB) | **Tested** |
-| Linux x86-64 | `horizon-server-linux-x86_64.tar.gz` | Listed, not tested |
-| macOS Apple silicon | `horizon-macos-arm64.zip` | On the host, not tested |
-| macOS Intel | `horizon-macos-x64.zip` | On the host, not tested |
+| Linux x86-64 | `horizon-server-linux-x86_64.tar.gz` | In the signed list, not tested |
+| macOS Apple silicon | `horizon-macos-arm64.zip` | **Not in the signed list** of 7 December: not offered |
+| macOS Intel | `horizon-macos-x64.zip` | **Not in the signed list** of 7 December: not offered |
 
 The Windows archive holds `horizon-server.exe`, `horizon-prepare.exe` and `horizon-client.exe`. The server is a
 supervisor that starts `horizon-client.exe` as the engine, so the whole archive is needed (about 220 MB unpacked).

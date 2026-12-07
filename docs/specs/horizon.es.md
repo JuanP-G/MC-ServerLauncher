@@ -35,9 +35,9 @@ entonces.
 | Plataforma de la app | Archivo | Estado |
 |---|---|---|
 | Windows x64 | `horizon-windows-x64.zip` (84 MB) | **Probado** |
-| Linux x86-64 | `horizon-server-linux-x86_64.tar.gz` | En la lista, sin probar |
-| macOS Apple silicon | `horizon-macos-arm64.zip` | En el servidor, sin probar |
-| macOS Intel | `horizon-macos-x64.zip` | En el servidor, sin probar |
+| Linux x86-64 | `horizon-server-linux-x86_64.tar.gz` | En la lista firmada, sin probar |
+| macOS Apple silicon | `horizon-macos-arm64.zip` | **No está en la lista firmada** del 7 de diciembre: no se ofrece |
+| macOS Intel | `horizon-macos-x64.zip` | **No está en la lista firmada** del 7 de diciembre: no se ofrece |
 
 El archivo de Windows trae `horizon-server.exe`, `horizon-prepare.exe` y `horizon-client.exe`. El servidor es un
 supervisor que arranca `horizon-client.exe` como motor, así que hace falta el archivo entero (unos 220 MB
