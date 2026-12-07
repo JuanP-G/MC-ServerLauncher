@@ -417,6 +417,7 @@
   <data name="Title_SelectImage" xml:space="preserve"><value>Choisis une image pour l'icône du serveur</value></data>
   <data name="Msg_ConfigSaveError" xml:space="preserve"><value>Impossible d'enregistrer la configuration : {0}</value></data>
   <data name="Msg_ClosingTitle" xml:space="preserve"><value>MC Server Launcher — arrêt des serveurs et sauvegarde...</value></data>
+  <data name="Msg_UpdateServerStillRunning" xml:space="preserve"><value>Un serveur n'a pas pu être arrêté, la mise à jour n'a donc pas été installée. Arrêtez-le et réessayez.</value></data>
   <data name="Update_Now" xml:space="preserve"><value>Mettre à jour</value></data>
   <data name="Update_Installing" xml:space="preserve"><value>Installation de la mise à jour...</value></data>
   <data name="Msg_UpdateNotAppImage" xml:space="preserve"><value>Cette copie ne s'exécute pas en tant qu'AppImage, l'application ne peut donc pas se remplacer elle-même. La page de téléchargement va s'ouvrir.</value></data>

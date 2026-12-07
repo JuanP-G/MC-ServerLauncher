@@ -297,13 +297,19 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
 - **Quién libera qué.** Cerrar no es el final: tras una actualización fallida la app vuelve con los mismos
   view models, así que `ShutdownAsync` / `Shutdown()` paran el trabajo pero no sueltan nada. La liberación
   ocurre en el único camino terminal, `MainViewModel.ForgetServerAsync` → `ServerViewModel.Dispose()`, que
-  libera el gestor de proceso, el coordinador de copias, las páginas de Mods y de soluciones de rendimiento, la
+  suelta la suscripción a su configuración y libera el gestor de proceso, el coordinador de copias, las páginas de Mods y de soluciones de rendimiento, la
   prueba de conexión y el temporizador de inactividad. `PlayitManager` y `PlayitAgentRunner` son compartidos por
   todos los servidores y viven lo que la app, así que ningún servidor los libera. Los fallos que la app sobrevive
   a propósito (una entrada de caché corrupta, una consulta de puertos que no se pudo hacer) van al registro con
   `Safe.Note(area, qué, error)` en vez de un `catch` vacío. El ejecutor del agente comprueba tras la
   descarga que el usuario no se haya desconectado entretanto, y `CanManageTunnelsAsync` recuerda un sí solo
   para el «tunnel not found» de Playit, no para cualquier fallo que no sea de autenticación.
+- **Cerrar la ventana.** `CloseDecision` ordena las respuestas: esconder en la bandeja, retener una vez por
+  ajustes sin guardar, apagar o —mientras ya hay un apagado en marcha— quedarse, porque el apagado termina él
+  mismo el proceso. `MainViewModel.ShutdownAllAsync` nunca lanza: intenta cada paso y anota su fallo, así que
+  un servidor no deja la lista sin guardar, y responde falso si queda algún proceso en marcha, lo que impide
+  instalar una actualización. Tras una actualización que no se pudo aplicar, `ResumeServers` vuelve a activar
+  todos los servidores; siguen detenidos.
 - **`JavaService`** — detecta los Java instalados y, si ninguno es compatible, descarga el JRE
   Temurin (Adoptium) adecuado para la arquitectura. Elige el Java instalado más cercano al requerido (el
   exacto, o el menor que sea más nuevo), no el primero que encuentra, y un `java` a secas se busca en el

@@ -690,8 +690,19 @@ public partial class MainViewModel : ObservableObject
             cancel.Token.ThrowIfCancellationRequested();
             CanCancelUpdate = false;
             UpdateText = Localizer.Get("Update_Installing");
-            await ShutdownAllAsync();
+            var allStopped = await ShutdownAllAsync();
             stoppedEverything = true;
+            // Replacing the app under a server that is still running would leave it with nobody
+            // to stop it.
+            if (!allStopped)
+            {
+                // Not through the catches below: nothing is wrong with the release, so its page
+                // is not opened.
+                RecoverFromFailedUpdate(bannerText, updateDir, stoppedEverything);
+                await Dialogs.Current.ShowAsync(Localizer.Get("Msg_UpdateServerStillRunning"),
+                    Localizer.Get("Update_Now"), Owner);
+                return;
+            }
 
             // From here the platform decides: run the silent installer, swap the AppImage, or
             // hand the .dmg to a script that replaces the bundle once we are gone. The claim on
@@ -738,16 +749,19 @@ public partial class MainViewModel : ObservableObject
     /// agent stopped after a failure on Linux or macOS, where everything had already been shut down
     /// for the swap, and leave the downloaded package in a temporary folder for good.
     /// </remarks>
-    private void RecoverFromFailedUpdate(string bannerText, string updateDir, bool stoppedEverything)
+    internal void RecoverFromFailedUpdate(string bannerText, string updateDir, bool stoppedEverything)
     {
-        McServerLauncher.Program.ReacquireInstance();   // still the running copy after all
+        ReacquireInstance();   // still the running copy after all
         CanCancelUpdate = false;
         _updateCancel = null;
         IsUpdating = false;
         UpdateText = bannerText;
 
-        // The servers stay stopped: starting them is the user's call. The tunnels are not a
-        // decision anybody made, and without the agent every one of them is down.
+        // The servers stay stopped: starting them is the user's call. Watching them again is not
+        // (wake-on-demand, the Playit state, the tunnel addresses), and neither are the tunnels:
+        // without the agent every one of them is down.
+        if (stoppedEverything) ResumeServers();
+
         if (stoppedEverything && !string.IsNullOrWhiteSpace(_appSettings.PlayitAgentSecretKey))
             _ = PlayitAgentRunner.Shared.StartAsync(_appSettings.PlayitAgentSecretKey);
 
@@ -1234,17 +1248,53 @@ public partial class MainViewModel : ObservableObject
     /// <summary>True if any server is running (to warn on close).</summary>
     public bool AnyServerRunning => Servers.Any(s => s.IsRunning);
 
+    /// <summary>Claims being the running copy again; replaced by the tests.</summary>
+    internal Action ReacquireInstance { get; set; } = McServerLauncher.Program.ReacquireInstance;
+
+    /// <summary>Stops one server; replaced by the tests.</summary>
+    internal Func<ServerViewModel, Task> ShutDownServer { get; set; } = server => server.ShutdownAsync();
+
+    /// <summary>Switches one server on; replaced by the tests.</summary>
+    internal Action<ServerViewModel> ActivateServer { get; set; } = server => server.Activate();
+
     /// <summary>Stops all servers IN PARALLEL and saves when the app closes.</summary>
-    public async Task ShutdownAllAsync()
+    /// <returns>False if a server's process is still running afterwards.</returns>
+    /// <remarks>
+    /// Never throws: each step is tried and what fails is logged, so one server that cannot be
+    /// shut down does not leave the list, the console log and the player history unsaved.
+    /// </remarks>
+    public async Task<bool> ShutdownAllAsync()
     {
-        await StopDiscordPresenceAsync();
-        PlayitAgentRunner.Shared.Stop(); // stop the embedded Playit agent along with the servers
-        await Task.WhenAll(Servers.Select(s => s.ShutdownAsync()));
-        Save();
+        await TryShutdownStep("Discord presence", StopDiscordPresenceAsync);
+        // Stop the embedded Playit agent along with the servers.
+        await TryShutdownStep("Playit agent", () => Done(PlayitAgentRunner.Shared.Stop));
+        await Task.WhenAll(Servers.ToList().Select(server =>
+            TryShutdownStep($"server '{server.Name}'", () => ShutDownServer(server))));
+        await TryShutdownStep("server list", () => Done(Save));
         // The console log buffers and flushes on a timer (EFI-5); push the tail out before the
         // Environment.Exit that follows every shutdown path.
-        ConsoleLogService.Shared.Flush();
-        PlayerHistoryStore.FlushAll();
+        await TryShutdownStep("console log", () => Done(ConsoleLogService.Shared.Flush));
+        await TryShutdownStep("player history", () => Done(PlayerHistoryStore.FlushAll));
+        return !Servers.Any(server => server.IsProcessAlive);
+
+        static Task Done(Action action)
+        {
+            action();
+            return Task.CompletedTask;
+        }
+    }
+
+    private static async Task TryShutdownStep(string what, Func<Task> step)
+    {
+        try { await step(); }
+        catch (Exception ex) { Safe.Note("Shutdown", what, ex); }
+    }
+
+    /// <summary>Switches the servers back on after a shutdown the app did not exit from.</summary>
+    internal void ResumeServers()
+    {
+        foreach (var server in Servers)
+            ActivateServer(server);
     }
 
     /// <summary>
