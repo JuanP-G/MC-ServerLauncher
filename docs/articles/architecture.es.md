@@ -95,7 +95,7 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 > (un tramo de la prueba de conexión y una fila de su tabla técnica), `ConsoleKindFilter` (un tipo de
 > línea de consola como interruptor con contador), `InstalledModFilter` (lo que coincide con el
 > buscador de la lista de instalados), `ServerIconImage` (el único sitio donde `server-icon.png` se
-> vuelve a leer como imagen), `BulkObservableCollection` (las listas de la consola, que lanzan un solo
+> vuelve a leer como imagen, y solo hasta 1024 px de lado), `BulkObservableCollection` (las listas de la consola, que lanzan un solo
 > `Reset` en vez de un evento por línea), `AddressRetry` (cuánto esperar entre las primeras
 > búsquedas de la dirección del túnel) y `AppSection` (lo que llena la ventana junto al menú lateral).
 >
