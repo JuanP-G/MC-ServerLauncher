@@ -402,6 +402,13 @@ Los pies son `Closes #12`, `Refs #12`, o `BREAKING CHANGE:` con qué se rompe y 
 - Los pull requests abiertos antes de esta regla se tradujeron después; los commits de mezcla que ya
   están en el historial conservan su redacción original.
 
+### Sin atribución a la IA
+
+Usar un asistente está bien; firmar el trabajo con él, no. Nada de `Co-Authored-By` de un asistente o
+un modelo, ni pies «Generated with ...», enlaces de sesión o nombres de modelo, en commits, pull
+requests, issues, comentarios, notas de versión, código o documentación. En Claude Code está apagado en
+`.claude/settings.json`; con otras herramientas, desactiva su atribución o quítala antes de subir.
+
 ### Issues
 
 Abrir uno pasa por un formulario (`.github/ISSUE_TEMPLATE/`), uno para un fallo y otro para una

@@ -380,6 +380,13 @@ Footers are `Closes #12`, `Refs #12`, or `BREAKING CHANGE:` with what breaks and
 - The pull requests opened before this rule were translated afterwards; the merge commits already in
   the history keep their original wording.
 
+### No AI attribution
+
+Using an assistant is fine; signing the work with it is not. No `Co-Authored-By` trailer for an
+assistant or a model, no "Generated with ..." footer, session link or model name, in commits, pull
+requests, issues, comments, release notes, code or documentation. Claude Code has this switched off in
+`.claude/settings.json`; with other tools, turn their attribution off or remove it before pushing.
+
 ### Issues
 
 Opening one goes through a form (`.github/ISSUE_TEMPLATE/`), one for a bug and one for a proposal,
