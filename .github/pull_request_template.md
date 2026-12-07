@@ -4,6 +4,8 @@ language the issue, the commits or the conversation were in. Anyone who reads th
 understand a pull request; this applies to people and to AI assistants alike.
 (Commit messages are in English too.)
 
+NO AI ATTRIBUTION: no co-author trailer, footer, session link or model name, here or in the commits.
+
 TITLE: same shape as a commit — type(scope): what changes, lower case, in English.
   feat(console): colours by category, filters with a counter and highlighting
   fix(bedrock): the port that did not show up, and the tunnels that overwrote each other
@@ -31,6 +33,7 @@ If it fixes an issue: "Closes #123".
 ## Checklist
 
 - [ ] **The title and this description are in English**
+- [ ] No AI assistant or model is credited, here or in the commits
 - [ ] `dotnet format McServerLauncher.sln` run, so the diff is the change and not the formatting
 - [ ] `dotnet test McServerLauncher.Tests/McServerLauncher.Tests.csproj` passes
 - [ ] Naming follows the house style: `_camelCase` private instance fields, `PascalCase` private
