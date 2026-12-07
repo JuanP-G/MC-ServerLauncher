@@ -286,13 +286,20 @@ are no hard-coded machine paths.
   line's message (`IsReadyLine`), and the move from `Starting` takes the same lock as a stop.
 - **Who disposes what.** Shutting down is not the end: after a failed update the app comes back with the same
   view models, so `ShutdownAsync` / `Shutdown()` stop work but release nothing. Disposal happens on the one
-  terminal path, `MainViewModel.ForgetServerAsync` → `ServerViewModel.Dispose()`, which releases the process
+  terminal path, `MainViewModel.ForgetServerAsync` → `ServerViewModel.Dispose()`, which lets go of the
+  subscription to its config and releases the process
   manager, the backup coordinator, the Mods and Performance-solutions pages, the connection test and the idle
   timer. `PlayitManager` and `PlayitAgentRunner` are shared by every server and live as long as the app, so
   no server disposes them. Failures the app survives on purpose (a corrupt cache entry, a port query that did
   not run) go to the log through `Safe.Note(area, what, error)` instead of an empty `catch`. The agent
   runner checks after its download that the user has not disconnected meanwhile, and `CanManageTunnelsAsync`
   remembers a yes only for Playit's "tunnel not found", not for any failure that is not an auth error.
+- **Closing the window.** `CloseDecision` orders the answers: hide to the tray, hold once for unsaved
+  settings, shut down, or — while a shutdown is already running — stay, because the shutdown ends the process
+  itself. `MainViewModel.ShutdownAllAsync` never throws: each step is tried and its failure logged, so one
+  server does not leave the list unsaved, and it answers false if a process is still running, which stops an
+  update from being installed. After an update that could not be applied, `ResumeServers` activates every
+  server again; they stay stopped.
 - **`JavaService`** — detects installed Java versions and, if none is compatible, downloads the
   right Temurin (Adoptium) JRE for the architecture. It picks the installed Java closest to what is
   required (the exact one, else the smallest newer), not the first found, and a bare `java` is looked

@@ -726,6 +726,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     }
 
     public bool IsRunning => State is ServerState.Running or ServerState.Starting or ServerState.Stopping;
+    /// <summary>Asks the process itself: <see cref="State"/> reaches the UI thread later.</summary>
+    internal bool IsProcessAlive => _process.IsRunning;
+
     public bool CanStart => State == ServerState.Stopped && !IsRestoring && !IsPreparing && !IsConverting;
 
     /// <summary>True while the settings page installs another loader into this server's folder.</summary>
@@ -1680,7 +1683,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             _agent.StateChanged -= _onAgentStateChanged;   // the agent runner is shared too
         }
 
-        Config.PropertyChanged -= OnConfigPropertyChanged;
         _statsTimer.Stop();
         _idle.Dispose();
         _playitTimer.Stop();
@@ -1708,6 +1710,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     /// </remarks>
     public void Dispose()
     {
+        // Here and not in ShutdownAsync: the constructor subscribes, and a server that was only
+        // shut down must go on following its config.
+        Config.PropertyChanged -= OnConfigPropertyChanged;
         _diskCts?.Cancel();
         _wake.Dispose();
         _process.Dispose();

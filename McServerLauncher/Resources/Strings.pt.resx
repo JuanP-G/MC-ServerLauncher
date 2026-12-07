@@ -417,6 +417,7 @@
   <data name="Title_SelectImage" xml:space="preserve"><value>Escolhe uma imagem para o ícone do servidor</value></data>
   <data name="Msg_ConfigSaveError" xml:space="preserve"><value>Não foi possível guardar a configuração: {0}</value></data>
   <data name="Msg_ClosingTitle" xml:space="preserve"><value>MC Server Launcher — a parar servidores e a guardar...</value></data>
+  <data name="Msg_UpdateServerStillRunning" xml:space="preserve"><value>Não foi possível parar um servidor, por isso a atualização não foi instalada. Para-o e tenta novamente.</value></data>
   <data name="Update_Now" xml:space="preserve"><value>Atualizar</value></data>
   <data name="Update_Installing" xml:space="preserve"><value>A instalar a atualização...</value></data>
   <data name="Msg_UpdateNotAppImage" xml:space="preserve"><value>Esta cópia não está a correr como AppImage, por isso a aplicação não se pode substituir a si própria. Vai abrir-se a página de transferências.</value></data>
