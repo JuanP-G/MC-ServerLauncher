@@ -1,4 +1,5 @@
 using System.Collections.Specialized;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
@@ -13,7 +14,8 @@ namespace McServerLauncher.Behaviors;
 /// <remarks>
 /// <para>
 /// Scrolling up stops the following and going back to the bottom resumes it. A new list (another
-/// server) or a rebuilt one (a filter, a clear) starts at the end again.
+/// server) or a rebuilt one (a filter, a clear) starts at the end again. While the reader is higher
+/// up, lines falling off the top of the console do not move the one being read.
 /// </para>
 /// <para>
 /// Every scroll is deferred and folded together (see <see cref="ScrollCoalescer"/>). That matters
@@ -61,6 +63,37 @@ public static class AutoScrollBehavior
     private sealed class Following
     {
         public bool IsOn = true;
+
+        /// <summary>A line to put back where it was is already on its way.</summary>
+        public bool IsRestoring;
+    }
+
+    /// <summary>
+    /// Notes the line at the top before the list lays itself out without the ones that left, and
+    /// puts it back there afterwards.
+    /// </summary>
+    /// <remarks>
+    /// The offset stays when rows leave from above it, so what it shows jumps forward by as many
+    /// rows: on a console at its limit, every couple of hundred lines.
+    /// </remarks>
+    private static void KeepPlace(ListBox listBox, Following follow)
+    {
+        if (follow.IsRestoring || listBox.Scroll is not ScrollViewer view) return;
+
+        var offset = view.Offset.Y;
+        var top = listBox.GetRealizedContainers()
+            .Where(c => c.Bounds.Bottom > offset)
+            .OrderBy(c => c.Bounds.Top)
+            .FirstOrDefault();
+        if (top?.DataContext is not { } line) return;
+
+        var into = offset - top.Bounds.Top;
+        follow.IsRestoring = true;
+        Dispatcher.UIThread.Post(() =>
+        {
+            try { PutBack(listBox, view, follow, line, into); }
+            finally { follow.IsRestoring = false; }
+        }, DispatcherPriority.Loaded);
     }
 
     /// <summary>
@@ -75,6 +108,8 @@ public static class AutoScrollBehavior
         if (e.Source is not ScrollViewer view || !ReferenceEquals(view, listBox.Scroll)) return;
 
         var follow = Followed.GetOrCreateValue(listBox);
+        if (follow.IsRestoring) return;   // the layout after a trim, not the reader
+
         if (view.Extent.Height - view.Viewport.Height - view.Offset.Y <= EndTolerance)
             follow.IsOn = true;
         else if (e.OffsetDelta.Y < 0 && e.ExtentDelta.Y >= 0 && e.ViewportDelta.Y == 0)
@@ -99,12 +134,39 @@ public static class AutoScrollBehavior
     // One coalescer per list: two consoles on screen must not swallow each other's scrolls.
     private static readonly ConditionalWeakTable<ListBox, ScrollCoalescer> Coalescers = new();
 
+    private static void PutBack(ListBox listBox, ScrollViewer view, Following follow, object line, double into)
+    {
+        listBox.UpdateLayout();
+        if (follow.IsOn) return;   // another list, or a rebuilt one, in the meantime
+
+        // By reference: two console lines with the same text are equal.
+        var index = 0;
+        while (index < listBox.ItemCount && !ReferenceEquals(listBox.Items[index], line)) index++;
+        if (index == listBox.ItemCount)
+        {
+            view.Offset = view.Offset.WithY(0);   // it fell off too: the oldest there is
+            listBox.UpdateLayout();
+            return;
+        }
+
+        listBox.ScrollIntoView(index);
+        listBox.UpdateLayout();
+        if (listBox.ContainerFromIndex(index) is { } row)
+        {
+            view.Offset = view.Offset.WithY(row.Bounds.Top + into);
+            listBox.UpdateLayout();
+        }
+    }
+
     private static void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        if (e.Action is not (NotifyCollectionChangedAction.Add or NotifyCollectionChangedAction.Reset)) return;
         if (sender is not INotifyCollectionChanged c || !ListBoxes.TryGetValue(c, out var lb)) return;
 
         var follow = Followed.GetOrCreateValue(lb);
+        if (e.Action == NotifyCollectionChangedAction.Remove && e.OldStartingIndex == 0 && !follow.IsOn)
+            KeepPlace(lb, follow);
+        if (e.Action is not (NotifyCollectionChangedAction.Add or NotifyCollectionChangedAction.Reset)) return;
+
         if (e.Action == NotifyCollectionChangedAction.Reset) follow.IsOn = true;
         if (follow.IsOn) RequestScroll(lb);
     }
