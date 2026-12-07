@@ -40,6 +40,13 @@ public class ConsoleFollowTests(AvaloniaFixture ui)
             && last.Bounds.Top < Offset + Scroll.Viewport.Height
             && Scroll.Extent.Height - Scroll.Viewport.Height - Offset < 8;
 
+        /// <summary>The line at the top of what is on screen.</summary>
+        public string TopLine => List.GetRealizedContainers()
+            .Where(c => c.Bounds.Bottom > Offset + 1)
+            .OrderBy(c => c.Bounds.Top)
+            .Select(c => (string)List.ItemFromContainer(c)!)
+            .First();
+
         // Some lines wrap over three rows, as long console lines do.
         private IReadOnlyList<string> Make(int count) => Enumerable.Range(0, count)
             .Select(_ => ++_next % 7 == 0 ? $"line {_next}\n  at one\n  at two" : $"line {_next}")
@@ -143,6 +150,46 @@ public class ConsoleFollowTests(AvaloniaFixture ui)
             Assert.True(console.LastLineIsOnScreen, $"lost the end after trim {i}");
         }
 
+        console.Window.Close();
+    });
+
+    [Fact]
+    public void TheLineBeingReadStaysWhenTheOldestAreTrimmed() => ui.Run(() =>
+    {
+        var console = new Console(2000);
+        console.ScrollTo(console.Offset - 600);
+        var reading = console.TopLine;
+
+        for (var i = 0; i < 3; i++)
+        {
+            console.Add(201);
+            console.Lines.RemoveFromStart(201);
+            console.Settle();
+        }
+
+        Assert.Equal(reading, console.TopLine);
+        console.Window.Close();
+    });
+
+    [Fact]
+    public void WhenTheLineBeingReadFallsOffTheOldestIsShown() => ui.Run(() =>
+    {
+        var console = new Console(2000);
+        console.ScrollTo(0);
+
+        console.Add(201);
+        console.Lines.RemoveFromStart(201);
+        console.Settle();
+
+        Assert.Equal(console.Lines[0], console.TopLine);
+        console.Add(50);
+        console.Settle();
+        Assert.False(console.LastLineIsOnScreen);
+
+        console.ScrollToBottom();
+        console.Add(5);
+        console.Settle();
+        Assert.True(console.LastLineIsOnScreen);
         console.Window.Close();
     });
 
