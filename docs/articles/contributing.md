@@ -490,8 +490,9 @@ line icons in `docs/media/icons/` (24 px, `#2da44e`), the way the feature grid i
    in `dist/`, writes `dist/SHA256SUMS.txt` next to it, **and** signs the installer
    (`dist/…Setup-X.Y.Z.exe.sig2` and `.sig`; it asks for the signing key's password). Without the key it warns
    and skips the signature — see [Signed updates](signing.md).
-   The installer deletes nothing before copying, because the user chooses the folder and it can hold
-   other files: do not add an `[InstallDelete]` section to the `.iss`.
+   The user chooses the install folder and it can hold other files, so the installer never clears it:
+   do not add an `[InstallDelete]` section to the `.iss`. It records in the registry the files it wrote,
+   and the next update removes only those it no longer ships.
 4. Create the release with **all four** assets and **bilingual** notes:
    - Title it `MC Server Launcher X.Y.Z — Spanish / English`: the website's version list shows the half of
      its language. Add the German, French and Brazilian Portuguese titles to `web/_i18n/releases.json`,
