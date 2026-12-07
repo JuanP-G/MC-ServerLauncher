@@ -93,7 +93,7 @@ The project (`McServerLauncher/`) is organized by responsibility:
 > `CleanupSuggestionViewModel` (one row of the clean-up panel), `ConnectionStepViewModel` and `ProbeRow`
 > (one stretch of the connection test and one row of its technical table), `ConsoleKindFilter` (a
 > category of console line as a toggle with a count), `InstalledModFilter` (what the installed list's
-> search box matches), `ServerIconImage` (the one place `server-icon.png` is read back as an image),
+> search box matches), `ServerIconImage` (the one place `server-icon.png` is read back as an image, and only up to 1024 px a side),
 > `BulkObservableCollection` (the console lists, which raise one `Reset` instead of one event per line),
 > `AddressRetry` (how long to wait between the first tunnel-address lookups) and `AppSection`
 > (what fills the window next to the rail).

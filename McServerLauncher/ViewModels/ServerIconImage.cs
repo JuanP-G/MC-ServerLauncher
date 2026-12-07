@@ -1,6 +1,7 @@
 using System.IO;
 using Avalonia.Media.Imaging;
 using McServerLauncher.Services;
+using SkiaSharp;
 
 namespace McServerLauncher.ViewModels;
 
@@ -12,16 +13,33 @@ namespace McServerLauncher.ViewModels;
 /// </remarks>
 internal static class ServerIconImage
 {
-    /// <summary>The icon in <paramref name="serverFolder"/>, or null if none can be read.</summary>
-    /// <remarks>Read fully into memory, so the file is not locked and a new one is picked up.</remarks>
+    /// <summary>The longest side shown. The game only takes 64 by 64; this leaves room to spare.</summary>
+    internal const int MaxSide = 1024;
+
+    /// <summary>The largest file read: more than an icon of <see cref="MaxSide"/> ever weighs.</summary>
+    internal const int MaxBytes = 4 * 1024 * 1024;
+
+    /// <summary>The icon in <paramref name="serverFolder"/>, or null if none can be shown.</summary>
+    /// <remarks>
+    /// Read fully into memory, so the file is not locked and a new one is picked up. This runs on
+    /// the UI thread, at startup and on every refresh, and the folder can come from anywhere: the
+    /// size of the file and of the picture its header declares are checked before decoding.
+    /// </remarks>
     public static Bitmap? Load(string serverFolder)
     {
         var path = Path.Combine(serverFolder, ServerIconService.FileName);
         if (!File.Exists(path)) return null;
         try
         {
-            using var file = File.OpenRead(path);
-            return new Bitmap(file);
+            if (new FileInfo(path).Length > MaxBytes) return null;
+            var png = File.ReadAllBytes(path);
+
+            using (var codec = SKCodec.Create(new SKMemoryStream(png)))
+            {
+                if (codec is null || Math.Max(codec.Info.Width, codec.Info.Height) > MaxSide) return null;
+            }
+
+            return Decode(png);
         }
         catch
         {
