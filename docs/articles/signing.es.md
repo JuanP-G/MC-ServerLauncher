@@ -64,6 +64,10 @@ ofrecer bajo una etiqueta más nueva (la etiqueta la elige quien tiene permiso d
 nombre del archivo dentro, la firma del `.dmg` no vale como la del `.exe`. La primera línea nombra el
 formato, para que un formato posterior no se confunda con este.
 
+`sign-package.ps1` solo firma lo que puede ser un paquete: antes de pedir la contraseña rechaza un
+archivo de menos de 1 MB o que empiece por `mcsl-`, como los mensajes que verifica la app. Con varios
+archivos, si rechaza uno no firma ninguno.
+
 ### Dos formatos mientras quede alguien en la 1.21.1
 
 Las apps en la 1.21.1 leen `<paquete>.sig`, una firma de los bytes del paquete solos, y no saben nada de
@@ -84,6 +88,11 @@ si lo hicieran, quitar un asset rebajaría la comprobación a la más débil. Cu
 
 Entre el paso 2 y el 3 (unos cinco minutos) quien pulse Actualizar en Linux o macOS irá a la página de
 la release en vez de actualizarse: el fallo seguro.
+
+Los dos workflows construyen desde la etiqueta de la release, también al lanzarlos a mano (*Run
+workflow*, con la etiqueta). **No sustituyen un paquete firmado**: una build nueva no coincidiría con su
+firma. Para reconstruirlo a propósito, borra sus `.sig2` y `.sig` de la release, lanza el workflow y
+vuelve a firmar.
 
 Los hashes que imprime el paso 3 están también en los logs de los workflows. Este flujo firma **lo que
 GitHub Actions construyó**, así que si dudas alguna vez de la build, compáralos antes de escribir la
