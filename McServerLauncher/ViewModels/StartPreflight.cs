@@ -215,7 +215,8 @@ public sealed class StartPreflight
         IReadOnlyList<ContentDependencyCheck.Missing> missing;
         try
         {
-            missing = ContentDependencyCheck.CheckServer(Config);
+            // Off the UI thread: it opens every jar in the folder, nested ones included.
+            missing = await Task.Run(() => ContentDependencyCheck.CheckServer(Config));
         }
         catch (Exception ex)
         {
@@ -253,7 +254,7 @@ public sealed class StartPreflight
                 // Checked again rather than assumed: an install can fail, and a store that does not
                 // know a name — cristallib is published as cristel-lib — resolves to nothing at all.
                 // Starting while still claiming it was handled is the one outcome worth avoiding.
-                var left = ContentDependencyCheck.CheckServer(Config);
+                var left = await Task.Run(() => ContentDependencyCheck.CheckServer(Config));
                 if (left.Count > 0)
                     _host.Say(Localizer.Format("Msg_DepsStillMissingFmt",
                         string.Join(", ", left.Select(m => m.Id))));
