@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
@@ -153,54 +154,66 @@ public static class SecretProtector
         if (ReadKey(keyFile) is { } existing) return existing;
 
         Directory.CreateDirectory(Path.GetDirectoryName(keyFile)!);
+
+        // One creator at a time, and the key looked for again once inside: whoever comes second finds
+        // the first one's. Moving a file without overwriting is not enough for that, because on Unix
+        // .NET looks for the target and then renames, and two creators can both pass the look.
+        using var creating = LockForCreation(keyFile + ".lock");
+
+        // An older version of the app takes no lock and writes the key in place: give it a moment.
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            if (ReadKey(keyFile) is { } created) return created;
+            if (!File.Exists(keyFile)) break;
+            Thread.Sleep(20);
+        }
+
+        // No key, or one that is damaged (nothing it encrypted can be recovered either way). Written
+        // aside and then moved into place, so that it is never there half written for whoever reads it
+        // without the lock.
         var key = RandomNumberGenerator.GetBytes(KeySize);
+        var draft = keyFile + ".tmp";   // only the holder of the lock writes it
+        File.Delete(draft);             // left behind by a creation that was cut short
+        WriteKey(draft, key);
+        File.Move(draft, keyFile, overwrite: true);
+        return key;
+    }
 
-        // Written aside and then moved into place, so the key is never there half written: a second
-        // process creating it at the same moment finds either nothing or the whole of it. Creating it
-        // in place left a loser waiting for the winner to finish, and one that gave up too soon failed
-        // (or would have replaced the winner's key, and nothing encrypted with that would decrypt).
-        var draft = keyFile + "." + Guid.NewGuid().ToString("N") + ".tmp";
-        try
+    /// <summary>Holds <paramref name="lockFile"/> open so that no other creator can, until disposed.</summary>
+    /// <remarks>
+    /// The file stays afterwards: removing it would let a creator waiting on the old one and a creator
+    /// opening a new one both believe they hold it.
+    /// </remarks>
+    private static FileStream LockForCreation(string lockFile)
+    {
+        var waited = Stopwatch.StartNew();
+        while (true)
         {
-            WriteKey(draft, key);
-            for (var attempt = 0; attempt < 5; attempt++)
+            try
             {
-                try
-                {
-                    File.Move(draft, keyFile);   // refuses to replace: the first one in wins
-                    return key;
-                }
-                catch (IOException) when (File.Exists(keyFile))
-                {
-                    if (ReadKey(keyFile) is { } created) return created;
-                    Thread.Sleep(20);   // an older version of the app writes it in place
-                }
+                return new FileStream(lockFile, PrivateFile(FileMode.OpenOrCreate, FileShare.None));
             }
-
-            // Still unreadable after that: the file is damaged, not being written. Nothing it encrypted
-            // can be recovered either way, so replace it, as before.
-            File.Move(draft, keyFile, overwrite: true);
-            return key;
-        }
-        finally
-        {
-            // Only there if it was not moved. A failure to remove it must not lose the key just found.
-            try { File.Delete(draft); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            catch (IOException) when (waited.Elapsed < TimeSpan.FromSeconds(10))
             {
-                Safe.Note("Secrets", "Could not remove a leftover draft of the key", ex);
+                Thread.Sleep(20);   // somebody else is creating the key
             }
         }
+    }
+
+    /// <summary>Options for a file only the current user can read and write (0600 on Unix).</summary>
+    private static FileStreamOptions PrivateFile(FileMode mode, FileShare share)
+    {
+        var options = new FileStreamOptions { Mode = mode, Access = FileAccess.Write, Share = share };
+        if (!OperatingSystem.IsWindows())
+            options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        return options;
     }
 
     /// <summary>Writes the key readable and writable by the current user only (0600 on Unix).</summary>
     /// <remarks>On Windows this path is normally not reached, because DPAPI is used instead.</remarks>
     private static void WriteKey(string keyFile, byte[] key)
     {
-        var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write };
-        if (!OperatingSystem.IsWindows())
-            options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
-        using var fs = new FileStream(keyFile, options);
+        using var fs = new FileStream(keyFile, PrivateFile(FileMode.CreateNew, FileShare.None));
         fs.Write(key);
     }
 }
