@@ -79,6 +79,8 @@
     <PackageReference Include="FluentIcons.Avalonia" Version="2.1.345" />
     <PackageReference Include="SkiaSharp" Version="3.119.4" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <!-- Ed25519, which .NET does not verify itself: Horizon signs its release list with it. -->
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
   </ItemGroup>
 
   <!-- SkiaSharp 3 and HarfBuzzSharp ship the debug symbols of their native libraries next to them: 100 MB

@@ -209,7 +209,7 @@ public partial class ServerTypePicker : UserControl
         if (entry.Crossplay == CrossplayLevel.Partial)
             tip += "\n\n" + Localizer.Get("Crossplay_PartialNote");
         if (entry.Experimental)
-            tip += "\n\n" + Localizer.Get("Experimental_Note");
+            tip += "\n\n" + Localizer.Get(ServerTypeCatalog.ExperimentalNoteKey(entry.Type));
         return tip;
     }
 

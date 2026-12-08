@@ -507,6 +507,24 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   - Las líneas de `PumpkinConsoleTests` se capturaron de un Pumpkin real. `PumpkinRealServerTests` arranca y
     para uno con `ServerProcessManager` cuando `MCSL_PUMPKIN_EXE` apunta a un ejecutable, y crea uno desde la
     red con `MCSL_PUMPKIN_DOWNLOAD=1`: ejecútalos cuando salga una versión nueva de Pumpkin.
+- **Horizon (experimental)** — un servidor de Minecraft escrito en Rust. Es `Native` en el catálogo, pero a
+  diferencia de Pumpkin escribe la consola con el formato de vanilla, así que no se normaliza nada.
+  - **`HorizonReleases`** lee la lista de versiones del proyecto, firmada con Ed25519 (comprobada con BouncyCastle):
+    rechaza una lista no firmada con la clave fijada, o más antigua que otra que este equipo ya aceptó, y elige la
+    Nightly más reciente con archivo para este sistema. Solo se descarga de `TrustedHosts.Horizon`.
+  - **`HorizonInstall`** descarga ese archivo, comprueba el tamaño y el SHA-256 que da la lista y lo descomprime en
+    una carpeta por versión en los datos de la app, compartida entre servidores. Un fallo no deja carpeta.
+  - **`HorizonSetup`** prepara los archivos del juego con el `horizon-prepare` de la propia versión (la copia del
+    juego del launcher oficial, el jar de servidor de Mojang y Java) y monta una carpeta nueva con su `init`. Cada
+    servidor se queda con la versión con la que se creó.
+  - **`HorizonConfig`** lee `server.toml`, la configuración de verdad: Horizon reescribe `server.properties` a partir
+    de él en cada arranque, así que la app no escribe ninguno de los dos.
+  - Dos procesos: `horizon-server` vigila y `horizon-client` juega. **`ChildProcess`** encuentra el segundo, para que
+    las tarjetas de CPU y RAM cuenten los dos.
+  - **`HorizonConsole`** es la lista cerrada de avisos que Horizon escribe por la salida de error; se muestran como
+    salida normal y todo lo demás sigue siendo error.
+  - Responde a `tick query` como vanilla, así que la tarjeta Rendimiento lo mide. `PerformanceAdvice` no le ofrece
+    cambios de ajustes, porque la app no escribe `server.toml`.
 - **`ServerJarInstaller`** — el único sitio que sabe cómo se obtiene cada tipo. Lo llaman el panel de nuevo servidor y
   la página Tipo y versión de la configuración; antes la cadena estaba escrita en los dos, y un tipo presente en uno y ausente en el otro
   producía un servidor Vanilla sin decir nada.

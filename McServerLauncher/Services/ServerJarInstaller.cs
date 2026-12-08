@@ -72,7 +72,8 @@ public class ServerJarInstaller
     public static readonly ServerType[] Installable =
     {
         ServerType.Vanilla, ServerType.Paper, ServerType.Purpur,
-        ServerType.Fabric, ServerType.Forge, ServerType.NeoForge, ServerType.Pumpkin
+        ServerType.Fabric, ServerType.Forge, ServerType.NeoForge, ServerType.Pumpkin,
+        ServerType.Horizon
     };
 
     /// <summary>
@@ -115,6 +116,8 @@ public class ServerJarInstaller
                     log, ct);
             case ServerType.Pumpkin:
                 return InstallPumpkinAsync(folder, log, ct);
+            case ServerType.Horizon:
+                return InstallHorizonAsync(log, ct);
             case ServerType.Vanilla:
                 return InstallVanillaAsync(folder,
                     details ?? throw new ArgumentNullException(nameof(details)), log, ct);
@@ -216,6 +219,13 @@ public class ServerJarInstaller
         var name = PumpkinService.ExecutableName;
         await _pumpkin.DownloadAsync(release, Path.Combine(folder, name), log, ct);
         return new InstallResult(name, release.Version, string.Empty, release.GameVersion);
+    }
+
+    /// <summary>Nothing goes into the server's folder: the build is shared and lives elsewhere.</summary>
+    private static async Task<InstallResult> InstallHorizonAsync(IProgress<string>? log, CancellationToken ct)
+    {
+        var build = await new HorizonSetup().EnsureReadyAsync(log, ct);
+        return new InstallResult(HorizonInstall.ServerExecutableName, build.Tag, string.Empty, build.GameVersion);
     }
 
     private async Task<InstallResult> InstallVanillaAsync(string folder,

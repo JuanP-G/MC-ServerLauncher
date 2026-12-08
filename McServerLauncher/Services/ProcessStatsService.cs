@@ -30,7 +30,9 @@ public class ProcessStatsService
     /// <summary>
     /// Takes a sample of the process stats. Returns null if the process no longer exists.
     /// </summary>
-    public Stats? Sample(Process? process)
+    /// <param name="process">The server's process.</param>
+    /// <param name="engineName">The name of a child that does the work, counted with it; null for none.</param>
+    public Stats? Sample(Process? process, string? engineName = null)
     {
         if (process is null)
             return null;
@@ -43,6 +45,8 @@ public class ProcessStatsService
 
             var now = DateTime.UtcNow;
             var cpuTime = process.TotalProcessorTime;
+            using var engine = engineName is null ? null : ChildProcess.Find(process.Id, engineName);
+            if (engine is not null) cpuTime += engine.TotalProcessorTime;
 
             var wallMs = (now - _lastSample).TotalMilliseconds;
             var cpuMs = (cpuTime - _lastCpuTime).TotalMilliseconds;
@@ -57,8 +61,15 @@ public class ProcessStatsService
             var ramMb = process.WorkingSet64 / (1024 * 1024);
             var uptime = now - process.StartTime.ToUniversalTime();
 
-            return new Stats(Math.Clamp(cpuPercent, 0, 100), ramMb, uptime,
-                ProcessMemory.PrivateMb(process) ?? ramMb);
+            var privateMb = ProcessMemory.PrivateMb(process) ?? ramMb;
+            if (engine is not null)
+            {
+                var engineMb = engine.WorkingSet64 / (1024 * 1024);
+                ramMb += engineMb;
+                privateMb += ProcessMemory.PrivateMb(engine) ?? engineMb;
+            }
+
+            return new Stats(Math.Clamp(cpuPercent, 0, 100), ramMb, uptime, privateMb);
         }
         catch
         {

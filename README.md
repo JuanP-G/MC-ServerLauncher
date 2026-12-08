@@ -27,7 +27,7 @@ files, black console windows or editing config files by hand**.
 ## What you can do
 
 <table>
-<tr><td width="33%"><img src="docs/media/icons/server.svg" width="28" height="28" alt=""><br><b>A server in 2 minutes</b><br>Vanilla, Paper, Purpur, Fabric, NeoForge, Forge or Pumpkin. The app even brings Java.</td><td width="33%"><img src="docs/media/icons/puzzle.svg" width="28" height="28" alt=""><br><b>Mods and plugins from Modrinth</b><br>Already filtered by your version, each with what it needs.</td><td width="33%"><img src="docs/media/icons/globe.svg" width="28" height="28" alt=""><br><b>Play with friends online</b><br>A Playit.gg tunnel: one address, no port forwarding.</td></tr>
+<tr><td width="33%"><img src="docs/media/icons/server.svg" width="28" height="28" alt=""><br><b>A server in 2 minutes</b><br>Vanilla, Paper, Purpur, Fabric, NeoForge, Forge, Pumpkin or Horizon. The app even brings Java.</td><td width="33%"><img src="docs/media/icons/puzzle.svg" width="28" height="28" alt=""><br><b>Mods and plugins from Modrinth</b><br>Already filtered by your version, each with what it needs.</td><td width="33%"><img src="docs/media/icons/globe.svg" width="28" height="28" alt=""><br><b>Play with friends online</b><br>A Playit.gg tunnel: one address, no port forwarding.</td></tr>
 <tr><td width="33%"><img src="docs/media/icons/smartphone.svg" width="28" height="28" alt=""><br><b>From Bedrock too</b><br>Phone, console and Windows 10/11, with one checkbox.</td><td width="33%"><img src="docs/media/icons/users.svg" width="28" height="28" alt=""><br><b>Players with a profile</b><br>Ops, bans, whitelist and every player's history.</td><td width="33%"><img src="docs/media/icons/hard-drive.svg" width="28" height="28" alt=""><br><b>World backups</b><br>On start, on stop and every hour while people play.</td></tr>
 <tr><td width="33%"><img src="docs/media/icons/moon.svg" width="28" height="28" alt=""><br><b>Sleeps and wakes</b><br>Stops with nobody on and starts when someone joins.</td><td width="33%"><img src="docs/media/icons/terminal.svg" width="28" height="28" alt=""><br><b>A console you can read</b><br>Coloured by kind of line, with counted filters and search.</td><td width="33%"><img src="docs/media/icons/refresh.svg" width="28" height="28" alt=""><br><b>Updates itself</b><br>Every download checked against its SHA-256.</td></tr>
 </table>
@@ -161,7 +161,7 @@ stays where it is, also when you come from an earlier version (installers up to 
   or adding a server happens next to the list, and can be left half-done and picked up again; a server's
   settings open in the same place, never in a dialog.
 - **Multiple servers** at once, each with its own config and a **type badge** (Vanilla / Paper / Purpur /
-  Fabric / NeoForge / Forge / Pumpkin).
+  Fabric / NeoForge / Forge / Pumpkin / Horizon).
 - **Create a server** automatically: pick the **type** (each card with its project's logo), **version** (official Mojang list) and **port**,
   and accept the Minecraft EULA; the app downloads the right server, prepares `run.bat` / `server.properties`, and
   installs the correct **Java** (Temurin) if needed. Fabric, Forge and NeoForge use **mods**; Paper and Purpur
@@ -191,6 +191,18 @@ stays where it is, also when you come from an earlier version (installers up to 
     sleeping Pumpkin server (a Java one can).
   - If you change `[logging]` in `pumpkin.toml`, the app can no longer tell who joins, says so in the
     console, and **does not stop that server for being idle**.
+- **Horizon (experimental)** — [Horizon](https://gitlab.com/horizon-rust/horizon) is a Minecraft server written
+  in Rust that needs very little memory: about **400 MB empty and 580 MB when a player joins**, measured on one
+  Windows PC with the Nightly of 2026-12-06. The app downloads the latest Nightly from the project's signed list,
+  creates the server, starts and stops it, backs up its world and measures its TPS. It is a very young project, so
+  expect missing parts of the game. What is different from the other types:
+  - You need **Minecraft 26.3 installed with the official launcher**: Horizon prepares its game files from your copy,
+    without changing it. The first server takes a while and about 1 GB of disk; later ones reuse those files.
+  - It is configured in **`server.toml`**, which the app reads and opens for you but does not rewrite. As with
+    Pumpkin, the pages about Java and `server.properties` are not shown, nor the mod store.
+  - A new one starts **without a whitelist**, and stays on the build it was created with: there is no update yet.
+  - A folder that already holds a Horizon server cannot be added yet, and an existing server cannot be changed to
+    Horizon. Only Windows has been tried.
 - **Automatic memory** — the app decides how much memory each server may use and gives Java the flags
   that make it hand back what it does not need: an empty server measured at about **1 GB instead of
   3.5-4.7 GB**, with the same tick time. All the servers together use at most half the PC, or all but
@@ -312,6 +324,7 @@ stays where it is, also when you come from an earlier version (installers up to 
   | **NeoForge** | **Sometimes** | It connects, but any mod the client is required to have shuts Bedrock out, and Hydraulic no longer publishes for NeoForge. |
   | **Vanilla**, **Forge** | **No** | Geyser publishes no build for them. |
   | **Pumpkin** | **By itself** | It speaks Bedrock natively, so no Geyser is installed. Its Bedrock support is still in development. |
+  | **Horizon** | **No** | The app does not set up Bedrock for it. |
 
 - **Bedrock without touching Geyser or Windows** — the app writes Geyser's `transport` as `nethernet`, which
   Bedrock 26.60 and later need, and puts it back if a reinstall resets it (`both` is kept if you gave NetherNet
@@ -488,7 +501,7 @@ never reads it.
 the player history (joins, leaves, deaths, advancements and, unless you turn it off in Settings → Players,
 chat; 90 days by default, never IP addresses) and the console logs above, which keep **every** line —
 chat and the IPs in login lines included — whatever the history settings say. What the app asks other
-services for, and what they see besides your IP: Mojang, Paper, Purpur, Fabric, Forge, NeoForge and Pumpkin (server
+services for, and what they see besides your IP: Mojang, Paper, Purpur, Fabric, Forge, NeoForge, Pumpkin and Horizon (server
 downloads, and Mojang a player's name when you add them to the whitelist), Modrinth and GeyserMC (mods and
 plugins), Adoptium (Java), GitHub (updates, and the store's catalogue of topics and summaries, a public file
 downloaded at most once a day), Playit (tunnels; when linking an account the one-time setup code and the key Playit returns pass through the

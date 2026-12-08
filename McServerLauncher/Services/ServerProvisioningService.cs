@@ -21,11 +21,15 @@ namespace McServerLauncher.Services;
 /// The Bedrock ports the app's other servers hold. Only a native server reads it, to choose the one
 /// it binds; null is "none that I know of".
 /// </param>
+/// <param name="AcceptEula">
+/// The user ticked the EULA box. Only Horizon reads it: its own set-up is what records the acceptance.
+/// </param>
 public sealed record NewServerPlan(
     string Name, string Folder, ServerType Type, MinecraftVersion Version,
     MemoryMode Memory, int MinRamGb, int MaxRamGb, int Port, string? Seed,
     bool MultiVersion, bool Hydraulic, bool Playit, bool Crossplay,
-    IReadOnlyCollection<int>? OtherBedrockPorts = null);
+    IReadOnlyCollection<int>? OtherBedrockPorts = null,
+    bool AcceptEula = false);
 
 /// <summary>
 /// Makes a server on disk, or takes over a folder that already holds one: everything the new-server
@@ -72,6 +76,9 @@ public sealed class ServerProvisioningService
     {
         var progress = new Progress<string>(log);
         Directory.CreateDirectory(plan.Folder);
+
+        if (plan.Type == ServerType.Horizon)
+            return await CreateHorizonAsync(plan, progress, log);
 
         if (ServerTypeCatalog.IsNative(plan.Type))
             return await CreateNativeAsync(plan, progress, log);
@@ -182,6 +189,28 @@ public sealed class ServerProvisioningService
         return ToConfig(plan, installed, javaPath: string.Empty);
     }
 
+    /// <summary>
+    /// Creates a Horizon server: the shared build and its game files first, then Horizon's own
+    /// set-up writes the folder.
+    /// </summary>
+    private static async Task<ServerConfig> CreateHorizonAsync(NewServerPlan plan, IProgress<string> progress,
+        Action<string> log)
+    {
+        // Never on the user's behalf: without the box ticked there is no server.
+        if (!plan.AcceptEula)
+            throw new UserFacingException(Localizer.Get("Msg_HorizonEulaRequired"));
+
+        var horizon = new HorizonSetup();
+        var build = await horizon.EnsureReadyAsync(progress);
+        if (!await horizon.InitServerAsync(build, plan.Folder, plan.Port, $"{plan.Name} - MC Server Launcher",
+                plan.Seed))
+            log(Localizer.Get("Msg_HorizonTomlKept"));
+
+        log(Localizer.Get("Msg_ServerCreated"));
+        return ToConfig(plan, new ServerJarInstaller.InstallResult(HorizonInstall.ServerExecutableName,
+            build.Tag, string.Empty, build.GameVersion), javaPath: string.Empty);
+    }
+
     /// <summary>The files every new Java server starts with.</summary>
     private void WriteInitialFiles(NewServerPlan plan, string jarName, string javaPath, Action<string> log)
     {
@@ -200,23 +229,23 @@ public sealed class ServerProvisioningService
 
     private static ServerConfig ToConfig(NewServerPlan plan, ServerJarInstaller.InstallResult installed,
         string javaPath) => new()
-    {
-        Name = plan.Name,
-        FolderPath = plan.Folder,
-        JarFile = string.IsNullOrEmpty(installed.JarFile) ? "server.jar" : installed.JarFile,
-        Type = plan.Type,
-        MultiVersionEnabled = plan.MultiVersion,
-        BedrockModContentEnabled = plan.Hydraulic,
-        GameVersion = installed.GameVersion ?? plan.Version.Id,
-        ModLoaderVersion = installed.LoaderVersion,
-        ForgeArgs = installed.ForgeArgs,
-        // "java" for a native server too: nothing runs it, and an empty path would only be one more
-        // shape for whatever reads the field to get wrong.
-        JavaPath = string.IsNullOrEmpty(javaPath) ? "java" : javaPath,
-        MemoryMode = plan.Memory,
-        MinRamGb = plan.MinRamGb,
-        MaxRamGb = plan.MaxRamGb,
-        PlayitEnabled = plan.Playit,
-        CrossplayEnabled = plan.Crossplay && CrossplayService.CanEnable(plan.Type)
-    };
+        {
+            Name = plan.Name,
+            FolderPath = plan.Folder,
+            JarFile = string.IsNullOrEmpty(installed.JarFile) ? "server.jar" : installed.JarFile,
+            Type = plan.Type,
+            MultiVersionEnabled = plan.MultiVersion,
+            BedrockModContentEnabled = plan.Hydraulic,
+            GameVersion = installed.GameVersion ?? plan.Version.Id,
+            ModLoaderVersion = installed.LoaderVersion,
+            ForgeArgs = installed.ForgeArgs,
+            // "java" for a native server too: nothing runs it, and an empty path would only be one more
+            // shape for whatever reads the field to get wrong.
+            JavaPath = string.IsNullOrEmpty(javaPath) ? "java" : javaPath,
+            MemoryMode = plan.Memory,
+            MinRamGb = plan.MinRamGb,
+            MaxRamGb = plan.MaxRamGb,
+            PlayitEnabled = plan.Playit,
+            CrossplayEnabled = plan.Crossplay && CrossplayService.CanEnable(plan.Type)
+        };
 }
