@@ -4,14 +4,15 @@
     python tools/store-catalog/compare.py --catalog published.json --out comparison
 
 * published: the sentences the app shows today, read from the published catalogue. Costs nothing.
-* glossary:  the same text model, asked for a direct sentence and given Minecraft's own names.
+* glossary:  the same text model, asked for a short English sentence first and then, in a second
+             request, to translate it with Minecraft's own names.
 * gemma:     a newer small model, with the same instructions as `glossary`.
 
 Both new ones go through the same verifier as the catalogue. It writes report.md (the three side by
 side), summary.md (the counts) and results.json (the ids and every sentence) to --out. --ids repeats
 the same projects, so that two runs can be compared. The catalogue is only read, never written.
 
-It spends the account's allowance, about 1,200 neurons for 50 projects: see catalog_lib.py for the
+It spends the account's allowance, at least 1,200 neurons for 50 projects: see catalog_lib.py for the
 environment variables. In GitHub it is the "Store catalogue comparison" workflow, run by hand.
 """
 
@@ -35,11 +36,13 @@ DIRECT = (" Start with what it does, usually with a verb: never open with 'This 
           "'The ... plugin', and do not repeat the project's name, which the reader already sees. "
           f"Keep the English sentence under {TARGET_CHARS} characters: the main thing it does, not a list of "
           "its features.")
-# The catalogue's request asks to keep mechanics in English, which leaves items untranslated.
-KEEP_NAMES = "Keep names of mods and mechanics as they are."
-GAME_NAMES = ("Keep the names of mods and plugins as they are. The \"en\" sentence is written in English only. In "
-              "each translation, use that language's in-game name for items, blocks, creatures and enchantments. "
-              "\"Vanilla\" means the unmodified game: leave that word as it is.")
+# The second request only translates. The names of the game go here and nowhere else: given them with
+# the request for the English sentence, the models wrote Spanish words into it.
+TRANSLATE_SYSTEM = (
+    "You translate one sentence that describes a Minecraft mod or server plugin. Say exactly what the English "
+    "says, adding nothing and leaving nothing out. Third person, present tense, plain words, no exclamation "
+    "marks. Keep the names of mods and plugins as they are, and use each language's in-game name for items, "
+    "blocks, creatures and enchantments. \"Vanilla\" means the unmodified game: leave that word as it is.")
 # What has been written for "sign" and is not the game's word.
 _WRONG_SIGN = re.compile(r"(?<!\w)(cartels|señal|señales|signo|signos)(?!\w)", re.IGNORECASE)
 _OPENING = re.compile(r"^(this|the)\b[^.]{0,60}?\b(mod|plugin)\b", re.IGNORECASE)
@@ -81,17 +84,22 @@ def foreign_in(english, glossary):
             and re.search(rf"(?<!\w){re.escape(form)}(?!\w)", english, re.IGNORECASE)]
 
 
-def messages_for(facts, glossary):
-    """The catalogue's request, plus the instructions on trial."""
-    messages = lib.summary_messages(facts, lib.LANGS)
-    system = messages[0]["content"] + DIRECT
-    found = terms_in(" ".join([facts["name"], facts["one_line_description"], facts["details"]]), glossary)
+def english_messages(facts):
+    """The catalogue's request for the English sentence alone, with the instructions on trial."""
+    messages = lib.summary_messages(facts, ["en"])
+    return [{"role": "system", "content": messages[0]["content"] + DIRECT}, messages[1]]
+
+
+def translation_messages(english, glossary):
+    system = TRANSLATE_SYSTEM
+    found = terms_in(english, glossary)
     if found:
         names = "; ".join(
             f"{term}: " + ", ".join(named_as(lang, glossary[term][lang]) for lang in OTHERS) for term in found)
-        system += (" In the translations, and never in the English sentence, use the game's own names: "
-                   + names + ".")
-    user = messages[1]["content"].replace(KEEP_NAMES, GAME_NAMES)
+        system += " The game's own names: " + names + "."
+    names = ", ".join(f'"{lang}" ({lib.LANG_NAMES[lang]})' for lang in OTHERS)
+    user = (f"Reply with ONE JSON object whose keys are {names}, each the translation of this sentence:\n"
+            + json.dumps({"en": english}, ensure_ascii=False))
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
@@ -103,10 +111,10 @@ def reply_text(result):
     return ((choices[0] or {}).get("message") or {}).get("content") or ""
 
 
-def write(models, messages):
+def write(models, messages, languages):
     """The text model's reply. Raises ApiError when there is no text, so that it is never read as
     'the model had nothing to say'."""
-    schema = lib.summary_schema(lib.LANGS)
+    schema = lib.summary_schema(languages)
     if models.text_model != GEMMA:
         raw = models.write(messages, schema)
     else:
@@ -141,12 +149,15 @@ def one_arm(models, facts, glossary):
 
     The last one is {lang: (why, sentence)}: "format" for too long or with "!", "checker" for the
     verifier's refusal."""
-    raw = write(models, messages_for(facts, glossary))
-    summaries = lib.read_summaries(raw, lib.LANGS)
-    written = sentences_in(raw)
+    written = sentences_in(write(models, english_messages(facts), ["en"]))
+    english = lib.read_summaries(written, ["en"]).get("en")
+    if not english:
+        return {}, False, {lang: ("format", text) for lang, text in written.items() if lang == "en"}
+
+    translated = sentences_in(write(models, translation_messages(english, glossary), OTHERS))
+    written = {**{lang: text for lang, text in translated.items() if lang in OTHERS}, "en": english}
+    summaries = lib.read_summaries(written, lib.LANGS)
     dropped = {lang: ("format", text) for lang, text in written.items() if lang not in summaries}
-    if not summaries:
-        return {}, False, dropped
     judged = {
         "one_line_description": facts["one_line_description"], "details": facts["details"],
         **{f"summary_{lang}": text for lang, text in summaries.items()}}

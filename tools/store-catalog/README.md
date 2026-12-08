@@ -44,7 +44,8 @@ publishes it; a run that broke before making anything ends with an error.
 
 Nothing measures how good a summary reads, so a change of model or of instructions is looked at first:
 `compare.py` takes a sample of the published catalogue and writes the same sentences with the current
-model plus `glossary.json` (Minecraft's own names in each language), and with a newer one. It reports the
+model and with a newer one: the English sentence first, then its translations in a second request that
+carries `glossary.json` (Minecraft's own names in each language). It reports the
 three side by side and never writes the catalogue. Run it from the **Store catalogue comparison** workflow
 (by hand; the report is its artifact, and `results.json` has the ids to repeat it with), or locally with the two Cloudflare variables:
 

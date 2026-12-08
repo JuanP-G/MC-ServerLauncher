@@ -27,7 +27,8 @@ def project(pid="p1"):
 
 
 class Faked(lib.Models):
-    """The real request code, with Cloudflare replaced."""
+    """The real request code, with Cloudflare replaced: the reply holds every language, and each of the
+    two requests reads its own."""
 
     def __init__(self, model, reply, budget=2000):
         super().__init__(model, budget, environ={"CLOUDFLARE_ACCOUNT_ID": "a", "CLOUDFLARE_API_TOKEN": "t"})
@@ -47,11 +48,33 @@ def openai_shape(content):
 
 
 class Instructions(unittest.TestCase):
-    def test_only_the_terms_the_project_names_are_sent(self):
-        system = compare.messages_for(lib.describe(project(), "plugin"), GLOSSARY)[0]["content"]
+    def test_only_the_terms_the_sentence_names_are_sent_to_the_translation(self):
+        system = compare.translation_messages("Colours the text of signs.", GLOSSARY)[0]["content"]
 
-        self.assertIn("sign: es=cartel", system)
+        self.assertIn("sign: es=cartel (plural carteles)", system)
         self.assertNotIn("hopper", system)
+
+    def test_the_request_for_the_english_sentence_has_no_name_in_another_language(self):
+        asked = json.dumps(compare.english_messages(lib.describe(project(), "plugin")), ensure_ascii=False)
+
+        self.assertNotIn("cartel", asked)
+        self.assertNotIn("Spanish", asked)
+
+    def test_the_translation_is_asked_only_for_the_other_languages(self):
+        models = Faked(compare.GEMMA, openai_shape(json.dumps(GOOD)))
+
+        compare.one_arm(models, lib.describe(project(), "plugin"), GLOSSARY)
+
+        asked = [payload["response_format"]["json_schema"]["schema"]["required"]
+                 for _, payload in models.sent if "response_format" in payload]
+        self.assertEqual([["en"], compare.OTHERS], asked)
+
+    def test_with_no_english_sentence_nothing_is_translated(self):
+        models = Faked(compare.GEMMA, openai_shape(json.dumps({"en": ""})))
+
+        kept, wrote, _ = compare.one_arm(models, lib.describe(project(), "plugin"), GLOSSARY)
+
+        self.assertEqual(({}, False, 1), (kept, wrote, len(models.sent)))
 
     def test_every_name_has_a_singular_and_a_plural_in_each_language(self):
         for term, languages in GLOSSARY.items():
@@ -60,23 +83,9 @@ class Instructions(unittest.TestCase):
                 self.assertEqual(2, len(forms), term)
                 self.assertTrue(all(forms), term)
 
-    def test_the_plural_is_sent_and_the_request_to_keep_names_in_english_is_replaced(self):
-        system, user = compare.messages_for(lib.describe(project(), "plugin"), GLOSSARY)
-
-        self.assertIn("es=cartel (plural carteles)", system["content"])
-        self.assertIn(compare.GAME_NAMES, user["content"])
-        self.assertNotIn(compare.KEEP_NAMES, user["content"])
-        self.assertIn(compare.KEEP_NAMES, lib.summary_messages(lib.describe(project(), "plugin"), lib.LANGS)[1]["content"])
-
     def test_a_game_name_in_another_language_is_seen_in_the_english_sentence(self):
         self.assertEqual(["aldeanos"], compare.foreign_in("Picks up aldeanos.", GLOSSARY))
         self.assertEqual([], compare.foreign_in("Moves spawners and villagers next to signs.", GLOSSARY))
-
-    def test_the_english_sentence_is_asked_for_in_english_only(self):
-        system, user = compare.messages_for(lib.describe(project(), "plugin"), GLOSSARY)
-
-        self.assertIn("never in the English sentence", system["content"])
-        self.assertIn("written in English only", user["content"])
 
     def test_a_wrong_plural_is_not_counted_as_the_games_name(self):
         forms = GLOSSARY["sign"]["es"]
@@ -87,7 +96,7 @@ class Instructions(unittest.TestCase):
         self.assertTrue(compare.uses(GLOSSARY["sign"]["de"], "Der Schildhandel.", "de"))
 
     def test_the_catalogue_keeps_its_own_instructions(self):
-        compare.messages_for(lib.describe(project(), "plugin"), GLOSSARY)
+        compare.english_messages(lib.describe(project(), "plugin"))
 
         self.assertNotIn("This mod", lib.SUMMARY_SYSTEM)
 
