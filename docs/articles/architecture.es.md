@@ -272,7 +272,8 @@ Los datos se guardan **por usuario** en `%APPDATA%\McServerLauncher\`
 - `instance.lock` — el bloqueo exclusivo de archivo que mantiene la app en una sola copia por usuario
   (`SingleInstance`).
 - `.secret.key` — la clave AES-GCM que cifra los secretos en Linux/macOS (Windows usa DPAPI, así que
-  ahí no hay archivo de clave).
+  ahí no hay archivo de clave). A su lado queda `.secret.key.lock`: lo tiene abierto quien crea la
+  clave, para que dos procesos no acaben con claves distintas.
 - *(opcional)* `store-tags.json` / `store-summaries.json` — si existe cualquiera de los dos,
   sustituye a la copia embebida en la app, así que las etiquetas y los resúmenes en lenguaje llano se
   pueden cambiar sin compilar nada.
