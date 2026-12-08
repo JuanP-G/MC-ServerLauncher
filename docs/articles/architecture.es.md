@@ -1765,8 +1765,10 @@ armaduras, así que además hay un **catálogo hecho fuera de la app**. `tools/s
 lista los proyectos más descargados de Modrinth para las últimas versiones de Minecraft y, por cada uno
 nuevo o cambiado, le hace a un *modelo de decisión* (Clef de Cloudflare, o cualquiera que hable el mismo
 protocolo, Jev incluido) una pregunta cerrada — ¿de cuál de los temas de la app trata? — y a un modelo de
-texto una frase en cinco idiomas, que el modelo de decisión comprueba contra el texto (¿dice algo que no
-está?, ¿cada traducción es la misma frase?). Nunca se llama desde la app: un flujo diario con la cuota
+texto una frase corta en inglés y después, en una segunda petición que lleva los nombres del propio
+Minecraft (`tools/store-catalog/glossary.json`), sus traducciones a los otros cuatro idiomas. El modelo
+de decisión las comprueba (¿dice algo que no está en el texto?, ¿cada traducción es la misma frase?), y
+una respuesta que no se puede leer deja la entrada anterior como estaba. Nunca se llama desde la app: un flujo diario con la cuota
 gratuita de Workers AI publica `store-catalog.json.gz` en la rama `catalog`, y `StoreCatalogService` lo
 descarga como mucho una vez al día, con su ETag, a `cache\store-catalog.json.gz`. Es el mismo tipo de
 petición que la comprobación de actualizaciones — anónima, de solo lectura, sin nada del usuario ni del

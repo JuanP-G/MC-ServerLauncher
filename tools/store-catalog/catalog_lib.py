@@ -7,7 +7,7 @@ the app, by two kinds of model:
 * a *decision* model (Cloudflare's Clef, or anything that speaks the same "state + questions"
   protocol, Jev included) answers closed questions and returns a probability per option. It picks the
   topic and checks the summaries; it cannot write;
-* a small *text* model writes the one-sentence summary and translates it.
+* a small *text* model writes the one-sentence summary and, in a second request, translates it.
 
 Nothing in the app calls either. The app downloads the finished file (see StoreCatalogService), so
 there is no key in the app, nothing is sent from a player's machine, and the whole thing costs what
@@ -16,6 +16,7 @@ the free allowance of the account running this costs: nothing.
 Only the standard library is used, so the workflow installs nothing.
 """
 
+import functools
 import hashlib
 import http.client
 import json
@@ -31,18 +32,22 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
 TAGS_FILE = os.path.join(REPO, "McServerLauncher", "Resources", "store-tags.json")
 GOLDEN_FILE = os.path.join(HERE, "golden_set.json")
+GLOSSARY_FILE = os.path.join(HERE, "glossary.json")
 
 MODRINTH = "https://api.modrinth.com/v2"
 USER_AGENT = {"User-Agent": "JuanP-G/MC-ServerLauncher store-catalog"}
 LANGS = ("en", "es", "de", "fr", "pt")
 LANG_NAMES = {"en": "English", "es": "Spanish", "de": "German", "fr": "French", "pt": "Portuguese"}
+OTHERS = [lang for lang in LANGS if lang != "en"]
 
 # Bump when the questions, the prompts or the way answers are read change in a way that should make
 # every entry be looked at again. The model ids are part of the pipeline id as well.
-PIPELINE_REVISION = 1
+PIPELINE_REVISION = 2
 
 DECISION_MODEL = "clef-flash"
-DEFAULT_TEXT_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast"
+LLAMA = "@cf/meta/llama-3.1-8b-instruct-fp8-fast"
+GEMMA = "@cf/google/gemma-4-26b-a4b-it"
+DEFAULT_TEXT_MODEL = GEMMA
 
 # A topic is only claimed when the model puts at least this much probability on it. Chosen from the
 # golden set: `evaluate.py` prints how accuracy moves with it, which is how to change it.
@@ -356,13 +361,60 @@ SUMMARY_SYSTEM = (
 )
 
 
-def summary_messages(facts, languages):
-    names = ", ".join(f'"{lang}" ({LANG_NAMES[lang]})' for lang in languages)
+# Asked on top of SUMMARY_SYSTEM: short, and straight to what it does.
+TARGET_CHARS = 120
+DIRECT = (" Start with what it does, usually with a verb: never open with 'This mod', 'This plugin' or "
+          "'The ... plugin', and do not repeat the project's name, which the reader already sees. "
+          f"Keep the English sentence under {TARGET_CHARS} characters: the main thing it does, not a list of "
+          "its features.")
+# The second request only translates. The names of the game go here and nowhere else: given them with
+# the request for the English sentence, the models wrote Spanish words into it.
+TRANSLATE_SYSTEM = (
+    "You translate one sentence that describes a Minecraft mod or server plugin. Say exactly what the English "
+    "says, adding nothing and leaving nothing out. Third person, present tense, plain words, no exclamation "
+    "marks. Keep the names of mods and plugins as they are, and use each language's in-game name for items, "
+    "blocks, creatures and enchantments. \"Vanilla\" means the unmodified game: leave that word as it is.")
+
+
+@functools.lru_cache(maxsize=None)
+def load_glossary(path=GLOSSARY_FILE):
+    """{term: {lang: [singular, plural]}}: Minecraft's own names. Not part of the pipeline id."""
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def terms_in(text, glossary):
+    """The glossary terms a text names, singular or plural."""
+    return [term for term in glossary
+            # Not "sign in" nor "sign-up", which are about accounts rather than the block.
+            if re.search(rf"\b{re.escape(term)}(?:(?:s|es)\b|\b(?![- ](?:in|up)\b))", text or "", re.IGNORECASE)]
+
+
+def named_as(lang, forms):
+    one, many = forms
+    return f"{lang}={one}" + (f" (plural {many})" if many != one else "")
+
+
+def english_messages(facts):
+    """The request for the English sentence, which names no other language."""
     user = (
         "Text about the project, as JSON:\n" + json.dumps(facts, ensure_ascii=False) + "\n\n"
-        f"Reply with ONE JSON object whose keys are {names}. Each value is the same sentence in that "
+        'Reply with ONE JSON object whose keys are "en" (English). Each value is the same sentence in that '
         "language, a faithful translation of the English one. Keep names of mods and mechanics as they are.")
-    return [{"role": "system", "content": SUMMARY_SYSTEM}, {"role": "user", "content": user}]
+    return [{"role": "system", "content": SUMMARY_SYSTEM + DIRECT}, {"role": "user", "content": user}]
+
+
+def translation_messages(english, languages, glossary):
+    system = TRANSLATE_SYSTEM
+    found = terms_in(english, glossary)
+    if found:
+        names = "; ".join(
+            f"{term}: " + ", ".join(named_as(lang, glossary[term][lang]) for lang in languages) for term in found)
+        system += " The game's own names: " + names + "."
+    asked = ", ".join(f'"{lang}" ({LANG_NAMES[lang]})' for lang in languages)
+    user = (f"Reply with ONE JSON object whose keys are {asked}, each the translation of this sentence:\n"
+            + json.dumps({"en": english}, ensure_ascii=False))
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
 def summary_schema(languages):
@@ -379,24 +431,30 @@ def summary_schema(languages):
     }
 
 
-def read_summaries(raw, languages):
-    """The JSON object in a model's reply, cleaned: {} when there is no usable English sentence."""
+def reply_object(raw):
+    """The JSON object in a model's reply, or None when there is none to read."""
     if isinstance(raw, dict):
-        data = raw
-    else:
-        match = re.search(r"\{.*\}", raw or "", re.DOTALL)
-        if not match:
-            return {}
-        try:
-            data = json.loads(match.group(0))
-        except ValueError:
-            return {}
+        return raw
+    match = re.search(r"\{.*\}", raw or "", re.DOTALL)
+    if not match:
+        return None
+    try:
+        data = json.loads(match.group(0))
+    except ValueError:
+        return None
+    return data if isinstance(data, dict) else None
 
-    clean = {}
-    for lang in languages:
-        text = " ".join(str(data.get(lang, "")).split())
-        if text and len(text) <= MAX_SUMMARY_CHARS + 40 and "!" not in text:
-            clean[lang] = text
+
+def sentences_in(raw, languages=LANGS):
+    """What the model wrote in those languages, before anything is thrown away."""
+    data = reply_object(raw) or {}
+    return {lang: " ".join(str(data[lang]).split()) for lang in languages if data.get(lang)}
+
+
+def read_summaries(raw, languages):
+    """The usable sentences of a reply: {} when there is no usable English one."""
+    clean = {lang: text for lang, text in sentences_in(raw, languages).items()
+             if len(text) <= MAX_SUMMARY_CHARS + 40 and "!" not in text}
     return clean if clean.get("en") else {}
 
 
@@ -468,14 +526,28 @@ class Models:
         return (result or {}).get("answers", {})
 
     def write(self, messages, schema):
-        """Asks the text model for JSON. Returns the raw reply (a dict or a string)."""
-        if self.text_url:
-            reply = http_json(self.text_url.rstrip("/") + "/api/chat",
-                              {"model": self.text_model, "messages": messages, "stream": False,
-                               "format": "json", "options": {"temperature": 0.2}})
-            return (reply.get("message") or {}).get("content", "")
+        """Asks the text model for JSON. Returns the raw reply (a dict or a string).
 
-        payload = {"messages": messages, "max_tokens": 700, "temperature": 0.2, "response_format": schema}
+        Raises ApiError when no text came back, so that a broken reply is never read as 'the model had
+        nothing to say': the project would be saved without a summary and not asked about again."""
+        raw = self._ask_ollama(messages) if self.text_url else self._ask_cloudflare(messages, schema)
+        if not raw:
+            raise ApiError(0, "the reply had no text")
+        return raw
+
+    def _ask_ollama(self, messages):
+        reply = http_json(self.text_url.rstrip("/") + "/api/chat",
+                          {"model": self.text_model, "messages": messages, "stream": False,
+                           "format": "json", "options": {"temperature": 0.2}})
+        return (reply.get("message") or {}).get("content", "")
+
+    def _ask_cloudflare(self, messages, schema):
+        payload = {"messages": messages, "temperature": 0.2, "response_format": schema}
+        if self.text_model == GEMMA:
+            # It reasons unless told not to: the reasoning is billed and can use up the whole reply.
+            payload.update(max_completion_tokens=700, chat_template_kwargs={"enable_thinking": False})
+        else:
+            payload["max_tokens"] = 700
         try:
             result = self._cloudflare(self.text_model, payload)
         except ApiError as err:
@@ -484,11 +556,16 @@ class Models:
             payload.pop("response_format")      # this model does not take a schema: ask in the prompt only
             result = self._cloudflare(self.text_model, payload)
 
-        usage = (result or {}).get("usage", {}) if isinstance(result, dict) else {}
+        if not isinstance(result, dict):
+            return result
+        usage = result.get("usage") or {}
         self.neurons.add(self.text_model,
                          usage.get("prompt_tokens", len(json.dumps(messages)) // 3),
-                         usage.get("completion_tokens", 120))
-        return (result or {}).get("response", result) if isinstance(result, dict) else result
+                         usage.get("completion_tokens", 700 if self.text_model == GEMMA else 120))
+        choices = result.get("choices")     # the OpenAI shape, which newer models answer with
+        if choices:
+            return ((choices[0] or {}).get("message") or {}).get("content")
+        return result.get("response")
 
 
 # --- One project through the whole pipeline ------------------------------------------------------
@@ -502,24 +579,48 @@ def classify(models, project, kind, topics):
     return read_topic(answers.get("topic"), kind, topics)
 
 
-def summarise(models, project, kind, languages=LANGS):
-    """Summaries in every language the verifier trusts. {} when there is nothing trustworthy."""
-    facts = describe(project, kind)
-    if not facts["one_line_description"] and not facts["details"]:
-        return {}
+def draft_summaries(models, facts, languages=LANGS, glossary=None):
+    """The English sentence, then its translations, then the verifier.
 
-    raw = models.write(summary_messages(facts, languages), summary_schema(languages))
-    summaries = read_summaries(raw, languages)
-    if not summaries:
-        return {}
+    Returns (kept, whether there was a usable English sentence, {lang: (why, sentence)} thrown away),
+    where why is "format" (too long or with "!") or "checker" (the verifier's refusal). Raises
+    ApiError when a reply cannot be read, so that the project is asked about again another day."""
+    reply = models.write(english_messages(facts), summary_schema(["en"]))
+    if reply_object(reply) is None:
+        raise ApiError(0, "the reply was not JSON")
+    written = sentences_in(reply, ["en"])
+    english = read_summaries(written, ["en"]).get("en")
+    if not english:
+        return {}, False, {lang: ("format", text) for lang, text in written.items()}
 
+    others = [lang for lang in languages if lang != "en"]
+    if others:
+        glossary = load_glossary() if glossary is None else glossary
+        reply = models.write(translation_messages(english, others, glossary), summary_schema(others))
+        translated = sentences_in(reply, others)
+        if not translated:
+            raise ApiError(0, "the reply had no translation")
+        written.update(translated)
+
+    summaries = read_summaries(written, languages)
+    dropped = {lang: ("format", text) for lang, text in written.items() if lang not in summaries}
     judged = {
         "one_line_description": facts["one_line_description"],
         "details": facts["details"],
         **{f"summary_{lang}": text for lang, text in summaries.items()},
     }
     answers = models.decide(judged, verify_questions([l for l in languages if l in summaries]))
-    return check_summaries(answers, summaries)
+    kept = check_summaries(answers, summaries)
+    dropped.update({lang: ("checker", text) for lang, text in summaries.items() if lang not in kept})
+    return kept, True, dropped
+
+
+def summarise(models, project, kind, languages=LANGS):
+    """Summaries in every language the verifier trusts. {} when there is nothing trustworthy."""
+    facts = describe(project, kind)
+    if not facts["one_line_description"] and not facts["details"]:
+        return {}
+    return draft_summaries(models, facts, languages)[0]
 
 
 def entry_for(models, project, kind, topics, pipeline, with_summary=True):
