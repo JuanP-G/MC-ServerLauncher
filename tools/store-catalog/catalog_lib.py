@@ -556,12 +556,12 @@ class Models:
             payload.pop("response_format")      # this model does not take a schema: ask in the prompt only
             result = self._cloudflare(self.text_model, payload)
 
-        if not isinstance(result, dict):
-            return result
-        usage = result.get("usage") or {}
+        usage = (result.get("usage") or {}) if isinstance(result, dict) else {}
         self.neurons.add(self.text_model,
                          usage.get("prompt_tokens", len(json.dumps(messages)) // 3),
                          usage.get("completion_tokens", 700 if self.text_model == GEMMA else 120))
+        if not isinstance(result, dict):
+            return result
         choices = result.get("choices")     # the OpenAI shape, which newer models answer with
         if choices:
             return ((choices[0] or {}).get("message") or {}).get("content")

@@ -81,7 +81,8 @@ The topics are the `kind: topic` tags of `McServerLauncher/Resources/store-tags.
 catalogue always speak about the same ones. A tag added there needs a line in `TOPIC_HINTS`
 (`catalog_lib.py`); `test_catalog_lib.py` fails until it has one. Changing a hint, a prompt or a model
 changes the pipeline id, which makes `build` measure it against `golden_set.json` before it replaces
-anything, and re-ask the projects gradually afterwards.
+anything, and re-ask the projects gradually afterwards. That measurement scores the topics only: how the
+summaries read is judged with `compare.py`.
 
 ## Using something else
 

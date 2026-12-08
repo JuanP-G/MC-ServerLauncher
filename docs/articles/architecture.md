@@ -1693,9 +1693,9 @@ Workers AI allowance publishes `store-catalog.json.gz` on the `catalog` branch, 
 It is the same kind of request as the update check — anonymous, read-only, nothing about the user or
 the server in it — and the store works offline on the last copy. What it says never beats a person
 (`store-summaries.json` comes first) or the app's own idea of a tag (an unknown or wrong-kind topic is
-skipped), and a file that is too big, from a newer format or half broken is ignored whole. A change of
-model or of questions is first measured against 190 hand-labelled projects
-(`tools/store-catalog/golden_set.json`) and publishes nothing below 80 %.
+skipped), and a file that is too big, from a newer format or half broken is ignored whole. After a change
+of model or of questions the topics are first measured against 190 hand-labelled projects
+(`tools/store-catalog/golden_set.json`) and nothing is published below 80 %; the summaries are not scored.
 
 Both files can be overridden by a copy in the user's data folder, so tags and summaries can change
 without a new build. Opening a result shows `ModDetailsViewModel` — gallery, versions, dependencies,

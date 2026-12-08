@@ -1775,8 +1775,9 @@ petición que la comprobación de actualizaciones — anónima, de solo lectura,
 servidor — y la tienda funciona sin conexión con la última copia. Lo que dice nunca pasa por encima de
 una persona (`store-summaries.json` va primero) ni de la idea que la app tiene de una etiqueta (un tema
 desconocido o de otro tipo se salta), y un archivo demasiado grande, de un formato más nuevo o a medio
-romper se ignora entero. Un cambio de modelo o de preguntas se mide antes contra 190 proyectos
-etiquetados a mano (`tools/store-catalog/golden_set.json`) y no publica nada por debajo del 80 %.
+romper se ignora entero. Tras un cambio de modelo o de preguntas, los temas se miden antes contra 190
+proyectos etiquetados a mano (`tools/store-catalog/golden_set.json`) y no se publica nada por debajo del
+80 %; los resúmenes no se puntúan.
 
 Los dos archivos se pueden sustituir por una copia en la carpeta de datos del usuario, así que las
 etiquetas y los resúmenes se cambian sin compilar. Abrir un resultado muestra `ModDetailsViewModel` —
