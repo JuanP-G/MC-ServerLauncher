@@ -68,6 +68,16 @@ class Instructions(unittest.TestCase):
         self.assertNotIn(compare.KEEP_NAMES, user["content"])
         self.assertIn(compare.KEEP_NAMES, lib.summary_messages(lib.describe(project(), "plugin"), lib.LANGS)[1]["content"])
 
+    def test_a_game_name_in_another_language_is_seen_in_the_english_sentence(self):
+        self.assertEqual(["aldeanos"], compare.foreign_in("Picks up aldeanos.", GLOSSARY))
+        self.assertEqual([], compare.foreign_in("Moves spawners and villagers next to signs.", GLOSSARY))
+
+    def test_the_english_sentence_is_asked_for_in_english_only(self):
+        system, user = compare.messages_for(lib.describe(project(), "plugin"), GLOSSARY)
+
+        self.assertIn("never in the English sentence", system["content"])
+        self.assertIn("written in English only", user["content"])
+
     def test_a_wrong_plural_is_not_counted_as_the_games_name(self):
         forms = GLOSSARY["sign"]["es"]
 
@@ -142,6 +152,8 @@ class Comparing(unittest.TestCase):
         self.assertEqual(0, after["opens with 'This/The … mod'"])
         self.assertEqual(1, before["wrong Spanish for 'sign'"])
         self.assertEqual(0, after["wrong Spanish for 'sign'"])
+        self.assertEqual(0, after["English with another language's names"])
+        self.assertEqual(0, after["'vanilla' translated as the flavour"])
         self.assertEqual(("-", 0), (before["refused by the checker"], after["refused by the checker"]))
 
     def test_a_spent_budget_leaves_out_the_project_only_some_arms_wrote(self):
