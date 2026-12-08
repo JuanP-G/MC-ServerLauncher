@@ -10,7 +10,7 @@
     <AssemblyName>McServerLauncher</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Resources\app.ico</ApplicationIcon>
-    <Version>1.23.2</Version>
+    <Version>1.23.4</Version>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <!-- Generate the XML documentation file from /// comments (consumed by DocFX). -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
@@ -67,10 +67,10 @@
   <ItemGroup>
     <!-- Cross-platform reference: compiles everywhere, only used at runtime on Windows (guarded with
          OperatingSystem.IsWindows()). On Linux Playit is managed via systemctl instead. -->
-    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.14" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.15" />
     <!-- DPAPI to store the Playit API key encrypted at rest. Windows-only at runtime (guarded with
          OperatingSystem.IsWindows()); on Linux/macOS the key is kept as-is. -->
-    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.14" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.15" />
     <PackageReference Include="Avalonia" Version="12.1.5" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.5" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.5" />
@@ -79,6 +79,8 @@
     <PackageReference Include="FluentIcons.Avalonia" Version="2.1.345" />
     <PackageReference Include="SkiaSharp" Version="3.119.4" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <!-- Ed25519, which .NET does not verify itself: Horizon signs its release list with it. -->
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
   </ItemGroup>
 
   <!-- SkiaSharp 3 and HarfBuzzSharp ship the debug symbols of their native libraries next to them: 100 MB

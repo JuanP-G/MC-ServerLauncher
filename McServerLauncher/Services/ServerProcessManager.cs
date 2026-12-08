@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Text.RegularExpressions;
 using System.Threading.Channels;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
@@ -11,7 +12,7 @@ namespace McServerLauncher.Services;
 /// startup, clean shutdown (sending "stop" over stdin), command sending and
 /// re-emitting the console output in real time.
 /// </summary>
-public sealed class ServerProcessManager : IDisposable
+public sealed partial class ServerProcessManager : IDisposable
 {
     private Process? _process;
     private readonly object _lock = new();
@@ -25,6 +26,9 @@ public sealed class ServerProcessManager : IDisposable
 
     /// <summary>Whether the process running is a native server (Pumpkin) rather than a JVM.</summary>
     private volatile bool _native;
+
+    /// <summary>Whether the process running is Horizon, which logs ordinary notices on standard error.</summary>
+    private volatile bool _horizon;
 
     /// <summary>
     /// Whether the joins and leaves in this run's console can be trusted to be all of them.
@@ -102,6 +106,12 @@ public sealed class ServerProcessManager : IDisposable
                 throw new UserFacingException(Localizer.Get("Msg_ServerStillStopping"));
 
             var native = ServerTypeCatalog.IsNative(config.Type);
+            // Horizon's program is shared between servers and kept outside their folders.
+            var horizon = config.Type == ServerType.Horizon;
+            var horizonProgram = horizon
+                ? HorizonSetup.ProgramFor(config)
+                    ?? throw new UserFacingException(Localizer.Get("Msg_HorizonBuildMissing"))
+                : null;
             var isForgeArgs = !native && !string.IsNullOrWhiteSpace(config.ForgeArgs);
             if (isForgeArgs)
             {
@@ -109,7 +119,7 @@ public sealed class ServerProcessManager : IDisposable
                     throw new UserFacingException(Localizer.Format("Msg_ForgeArgsMissingFmt",
                         Path.Combine(config.FolderPath, "libraries")));
             }
-            else if (!File.Exists(config.JarFullPath))
+            else if (!horizon && !File.Exists(config.JarFullPath))
             {
                 throw new UserFacingException(Localizer.Format("Msg_ServerJarMissingFmt",
                     config.JarFullPath));
@@ -117,10 +127,12 @@ public sealed class ServerProcessManager : IDisposable
 
             // A native server is its own program: no Java to ask for its version, and no arguments —
             // everything it needs is in the pumpkin.toml beside it.
-            var args = native
+            var args = horizon
+                ? new List<string> { "--dir", config.FolderPath, "run" }
+                : native
                 ? new List<string>()
                 : BuildJavaArgumentList(config, new JavaService().GetMajorVersion(config.JavaPath), memoryFlags);
-            var program = native ? config.JarFullPath : config.JavaPath;
+            var program = horizonProgram ?? (native ? config.JarFullPath : config.JavaPath);
 
             var psi = new ProcessStartInfo
             {
@@ -132,7 +144,9 @@ public sealed class ServerProcessManager : IDisposable
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 StandardOutputEncoding = System.Text.Encoding.UTF8,
-                StandardErrorEncoding = System.Text.Encoding.UTF8
+                StandardErrorEncoding = System.Text.Encoding.UTF8,
+                // Minecraft reads its console as UTF-8. Without a BOM, which would stick to the first command.
+                StandardInputEncoding = new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false)
             };
 
             // One argument each, never one string to be cut up again: see JavaCommandLine.
@@ -143,7 +157,9 @@ public sealed class ServerProcessManager : IDisposable
             _process.ErrorDataReceived += OnStandardError;
             _process.Exited += OnProcessExited;
 
-            _native = native;
+            // "Native" here means Pumpkin's console. Horizon logs the way a Java server does.
+            _native = native && !horizon;
+            _horizon = horizon;
             _nativeFormatRecognised = false;
 
             State = ServerState.Starting;
@@ -180,6 +196,7 @@ public sealed class ServerProcessManager : IDisposable
         var args = new List<string>();
         args.AddRange(memoryFlags ?? MemoryProfile.ManualFlags(config));
         args.AddRange(ImpliedJvmFlags(javaMajor, config.ExtraJvmArgs));
+        args.AddRange(ConsoleEncodingFlags(config.ExtraJvmArgs));
         args.AddRange(JavaCommandLine.Split(config.ExtraJvmArgs));
 
         // Modern Forge (1.17+) and every NeoForge build have no runnable server jar: they launch via
@@ -195,6 +212,21 @@ public sealed class ServerProcessManager : IDisposable
         args.Add("nogui");
         return args;
     }
+
+    /// <summary>
+    /// Makes Java write its console in UTF-8, which is what the app reads. On Windows it otherwise uses
+    /// the system code page, and anything outside it (Russian, Chinese...) arrives broken.
+    /// </summary>
+    /// <remarks>
+    /// <c>stdout.encoding</c> is the name from Java 19 and <c>sun.stdout.encoding</c> the one before it.
+    /// A <c>-D</c> property a JVM does not know is simply ignored, so no version gate is needed.
+    /// A property the user already set in the extra arguments is left alone.
+    /// </remarks>
+    internal static IReadOnlyList<string> ConsoleEncodingFlags(string? extraArgs) =>
+        new[] { "stdout.encoding", "stderr.encoding", "sun.stdout.encoding", "sun.stderr.encoding" }
+            .Where(name => extraArgs?.Contains($"-D{name}=", StringComparison.Ordinal) != true)
+            .Select(name => $"-D{name}=UTF-8")
+            .ToList();
 
     /// <summary>The same arguments as one line, as the console shows them.</summary>
     internal static string BuildJavaArguments(ServerConfig config, int javaMajor,
@@ -277,11 +309,41 @@ public sealed class ServerProcessManager : IDisposable
             OnNativeOutput(line);
             return;
         }
-        // Vanilla/Fabric/Forge/Paper all log a line like
-        // `[12:00:00] [Server thread/INFO]: Done (3.2s)! For help, type "help"` when ready.
-        if (State == ServerState.Starting && line.Contains("Done (", StringComparison.Ordinal))
-            State = ServerState.Running;
+        if (IsReadyLine(line))
+            PromoteToRunning();
         OutputReceived?.Invoke(line, ConsoleSource.Stdout);
+    }
+
+    /// <summary>Whether a Java server says here that it finished loading.</summary>
+    /// <remarks>
+    /// Vanilla, Fabric, Forge and Paper log <c>[…]: Done (3.2s)! For help, type "help"</c>, and
+    /// versions before 1.7 <c>… [INFO] Done (…)!</c>; a log4j layout that names the logger,
+    /// <c>[…/INFO] (Minecraft) Done (…)!</c>, is accepted too. Anchored to the start of the message, like
+    /// every other detector: "Done (" anywhere in a line let any mod or plugin that printed it mark
+    /// the server as running while it was still loading.
+    /// </remarks>
+    internal static bool IsReadyLine(string line) =>
+        ReadyMessage().IsMatch(ConsoleLineClassifier.MessageBody(line) ?? OldPrefix().Replace(line, ""));
+
+    [GeneratedRegex(@"^Done \([\d.,]+n?s\)!")]
+    private static partial Regex ReadyMessage();
+
+    // The two shapes with no "]: ": before 1.7, and a layout with the logger in brackets.
+    [GeneratedRegex(@"^(?:\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \[INFO\] |\[[\d:]+\] \[[^\]]*/INFO\] \([^)<>]*\) )")]
+    private static partial Regex OldPrefix();
+
+    /// <summary>Starting becomes Running; anything else stays as it is.</summary>
+    /// <remarks>
+    /// Checked and set under the lock <see cref="StopAsync"/> takes: a Stop that landed between the
+    /// two used to be overwritten with Running, and the shutdown then looked like a crash.
+    /// </remarks>
+    private void PromoteToRunning()
+    {
+        lock (_lock)
+        {
+            if (State == ServerState.Starting)
+                State = ServerState.Running;
+        }
     }
 
     /// <summary>
@@ -298,14 +360,14 @@ public sealed class ServerProcessManager : IDisposable
             {
                 // Set before the state, so whoever reacts to Running already finds the answer.
                 _nativeFormatRecognised = true;
-                State = ServerState.Running;
+                PromoteToRunning();
             }
             else if (PumpkinConsole.LooksReady(line.Text))
             {
                 // Running, in a log format the app cannot follow players in. Said once, where the
                 // owner will see it, because what follows from it is invisible: this run is never
                 // stopped for being empty.
-                State = ServerState.Running;
+                PromoteToRunning();
                 OutputReceived?.Invoke(line.Text, ConsoleSource.Stdout);
                 OutputReceived?.Invoke(Localizer.Get("Msg_PumpkinLogFormat"), ConsoleSource.Launcher);
                 return;
@@ -325,7 +387,9 @@ public sealed class ServerProcessManager : IDisposable
     private void OnStandardError(object sender, DataReceivedEventArgs e)
     {
         if (e.Data is null) return;
-        OutputReceived?.Invoke(AnsiEscapes.Strip(e.Data), ConsoleSource.Stderr);
+        var line = AnsiEscapes.Strip(e.Data);
+        var notice = _horizon && HorizonConsole.IsNotice(line);
+        OutputReceived?.Invoke(line, notice ? ConsoleSource.Stdout : ConsoleSource.Stderr);
     }
 
     private void OnProcessExited(object? sender, EventArgs e)
@@ -364,9 +428,18 @@ public sealed class ServerProcessManager : IDisposable
         {
             if (_process is null || _process.HasExited)
                 return;
-            _commands?.TryWrite(new StdinLine(command));
+            _commands?.TryWrite(new StdinLine(OneLine(command)));
         }
     }
+
+    /// <summary>A command with its line breaks turned into spaces: one command, never two.</summary>
+    /// <remarks>
+    /// The server reads its input a line at a time, so a break inside a command would run what follows
+    /// it as a command of its own: a name or a pasted text with <c>\n</c> in it was a way to type
+    /// <c>op</c> into the console. Every caller goes through here.
+    /// </remarks>
+    internal static string OneLine(string command) =>
+        command.Replace('\r', ' ').Replace('\n', ' ');
 
     /// <summary>Starts writing what <see cref="SendCommand"/> queues, for the process just started.</summary>
     private void StartCommandPump(Process process)
@@ -448,13 +521,14 @@ public sealed class ServerProcessManager : IDisposable
             OutputReceived?.Invoke(Localizer.Get("Msg_StoppingSaving"), ConsoleSource.Launcher);
 
             // Behind whatever was queued ahead of it, and awaited: a pipe that cannot be written to
-            // goes straight to the kill below instead of waiting out the whole timeout.
+            // goes straight to the kill below instead of waiting out the whole timeout. The deadline
+            // covers the writing too: a server that has stopped reading its input leaves the pipe
+            // full and the write waiting, and Stop never came back.
+            using var cts = new CancellationTokenSource(timeout);
             var written = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             if (commands is null || !commands.TryWrite(new StdinLine("stop", written)))
                 throw new InvalidOperationException("The server's input is closed.");
-            await written.Task;
-
-            using var cts = new CancellationTokenSource(timeout);
+            await written.Task.WaitAsync(cts.Token);
             await proc.WaitForExitAsync(cts.Token);
         }
         catch (OperationCanceledException)

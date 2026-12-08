@@ -75,6 +75,16 @@ public class PerformanceProbeTests
     // --- what it swallows ---
 
     [Fact]
+    public void Silence_while_the_server_settles_does_not_drop_the_command()
+    {
+        var probe = new PerformanceProbe([ProbeKind.TickQuery]);
+        var now = new DateTime(2026, 10, 22, 12, 0, 0, DateTimeKind.Utc);
+
+        for (var i = 0; i < 8; i++)
+            Assert.Equal("tick query", probe.Ask(now.AddSeconds(30 * i), settling: true));
+    }
+
+    [Fact]
     public void All_of_sparks_answer_is_swallowed_and_gives_a_reading_from_the_last_minute()
     {
         var probe = new PerformanceProbe([ProbeKind.Spark]);

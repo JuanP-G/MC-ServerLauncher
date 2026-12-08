@@ -59,6 +59,10 @@ The first map started from the one [GitDiagram](https://gitdiagram.com/juanp-g/m
 by itself; the wiring it left out was filled in and every arrow checked against the code. What happens
 when a server is started has its own map under [Starting a server](#starting-a-server).
 
+**The stack**: what each layer is built with and how they talk. In the [interactive version](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.html) every piece opens its files and tests, and the sequence diagrams of the main functions follow.
+
+[![The stack](../diagrams/img/stack.en.svg)](../diagrams/img/stack.en.svg)
+
 ## Layers
 
 The project (`McServerLauncher/`) is organized by responsibility:
@@ -70,7 +74,7 @@ The project (`McServerLauncher/`) is organized by responsibility:
 | `ViewModels/` | The state and commands the UI binds to (`MainViewModel`, `ServerViewModel`, one per panel: `ServerModsViewModel`, `ServerBackupsViewModel`, `ModDetailsViewModel`, and one per section of the window: `TunnelsViewModel`, `SettingsViewModel`). Bindable state and `RelayCommand`s, not Avalonia controls. |
 | `Views/` | The `.axaml` windows, dialogs and sections of the main window (Avalonia XAML) and their thin code-behind. |
 | `Localization/` | The translation system (`Localizer` + `{loc:Loc}` markup extension). |
-| `Behaviors/` | Attached behaviors: `AutoScrollBehavior` (the console follows the tail), `ResetScrollBehavior` (a list goes back to the top when its contents are *replaced*, not appended), MOTD coloring in `MinecraftMotd` and Markdown rendering in `MarkdownBody`. |
+| `Behaviors/` | Attached behaviors: `AutoScrollBehavior` (the console follows the tail while the reader is at the bottom), `ResetScrollBehavior` (a list goes back to the top when its contents are *replaced*, not appended), MOTD coloring in `MinecraftMotd` and Markdown rendering in `MarkdownBody`. |
 | `Controls/` | Custom controls: `Sparkline` for the CPU/RAM mini-charts, `MarqueeText` for names that slide when they do not fit, and the sliding menu marks (`SlidingIndicator`, `TabUnderline`, `SelectionMarker`). |
 | `Styles/` | `Shared.axaml`: the styles more than one view needs (`Border.card`, `Border.tile`, the stat text, the secondary buttons…), and `Motion.axaml`: all of the app's motion. Both included from `App.axaml`. |
 | `Resources/` | `Strings*.resx` (translations), `app.ico`, and the store's two data files (`store-tags.json`, `store-summaries.json`). |
@@ -89,7 +93,7 @@ The project (`McServerLauncher/`) is organized by responsibility:
 > `CleanupSuggestionViewModel` (one row of the clean-up panel), `ConnectionStepViewModel` and `ProbeRow`
 > (one stretch of the connection test and one row of its technical table), `ConsoleKindFilter` (a
 > category of console line as a toggle with a count), `InstalledModFilter` (what the installed list's
-> search box matches), `ServerIconImage` (the one place `server-icon.png` is read back as an image),
+> search box matches), `ServerIconImage` (the one place `server-icon.png` is read back as an image, and only up to 1024 px a side),
 > `BulkObservableCollection` (the console lists, which raise one `Reset` instead of one event per line),
 > `AddressRetry` (how long to wait between the first tunnel-address lookups) and `AppSection`
 > (what fills the window next to the rail).
@@ -217,7 +221,7 @@ The project (`McServerLauncher/`) is organized by responsibility:
 > `ServerViewModel` keeps of them is the timer and the strings the screen binds to.
 > - **Services used by more than one screen.** `ServerProvisioningService` (create a server or adopt
 >   a folder: the new-server panel only reads its form), `LoaderChangeService` (convert a server to
->   another loader) and `AppUpdateCoordinator` (download, verify and stage an update behind
+>   another loader; if the install fails, the mods it set aside go back) and `AppUpdateCoordinator` (download, verify and stage an update behind
 >   `IUpdateSource`, so the window only reports phases). `PlayitStatus` and `ReachabilitySignal` are
 >   the pure answers to "what does the tunnel look like" and "can people reach this".
 > - **Small shared helpers.** `AppPaths` (the data folders), `AppHttp` (the one place an
@@ -238,7 +242,12 @@ and macOS):
 - `settings.json` — global settings (language, Playit agent secret key, last-seen version…).
   Both JSON files are written **atomically** (`AtomicJsonFile`): the previous version is kept as
   `.bak`, and a corrupt file is quarantined as `.bad` and recovered from the `.bak` when possible
-  (the user is warned at startup instead of silently losing the list).
+  (the user is warned at startup instead of silently losing the list). A file that cannot be *opened*
+  (an antivirus holding it, no permission) is not a corrupt one: it is retried for half a second, left
+  where it is, and nothing is written over it for the rest of the session. While the server list is in
+  any of those states, nothing kept per server (player history, ledgers, memory history) is pruned.
+  `whitelist.json` and `banned-players.json` in a server folder follow the same rule: written beside
+  and moved over (`PlayerFiles.Write`), and never rewritten when they could not be read.
 - `java\` — Java runtimes the app installs (Temurin/Adoptium).
 - `logs\` — the persistent console log (`launcher-yyyy-MM-dd.log`, pruned after 14 days, at most 50 MB a day), and
   `crash-*.log` from `CrashLog` when an exception escapes every handler (the newest 20 are kept). It is
@@ -254,7 +263,8 @@ and macOS):
 - `instance.lock` — the exclusive file lock that keeps the app to one running copy per user
   (`SingleInstance`).
 - `.secret.key` — the AES-GCM key that encrypts secrets on Linux/macOS (Windows uses DPAPI, so no
-  key file there).
+  key file there). `.secret.key.lock` stays beside it: whoever creates the key holds it, so that two
+  processes cannot end up with different ones.
 - *(optional)* `store-tags.json` / `store-summaries.json` — if either exists it replaces the copy
   embedded in the app, so tags and plain-language summaries can be changed without a new build.
 
@@ -268,19 +278,33 @@ are no hard-coded machine paths.
   sending `stop` (with a kill fallback). The kill waits `ServerViewModel.StopTimeout` (60 s), one
   value for the Stop button, Restart and closing or updating the app — closing used to allow fifteen
   seconds, less than a large modpack needs to save. Whatever is typed to the server goes through
-  `SendCommand`, which only queues the line: a single reader writes the queue to the process's input in
+  `SendCommand`, which turns any line break inside the command into a space (the server reads its input a
+  line at a time, so a break was a second command) and only queues the line: a single reader writes the queue to the process's input in
   order and flushes each line, and `StopAsync` queues its `stop` behind them and waits for that write. A JVM
   that is frozen and not reading used to freeze the window with it, because the write happened on the caller's
-  thread.
+  thread. The stop's deadline covers that write too, so a server that no longer reads is still killed.
+  A Java server counts as `Running` only on its own `Done (…s)!` message, anchored to the start of the
+  line's message (`IsReadyLine`), and the move from `Starting` takes the same lock as a stop.
 - **Who disposes what.** Shutting down is not the end: after a failed update the app comes back with the same
   view models, so `ShutdownAsync` / `Shutdown()` stop work but release nothing. Disposal happens on the one
-  terminal path, `MainViewModel.ForgetServerAsync` → `ServerViewModel.Dispose()`, which releases the process
+  terminal path, `MainViewModel.ForgetServerAsync` → `ServerViewModel.Dispose()`, which lets go of the
+  subscription to its config and releases the process
   manager, the backup coordinator, the Mods and Performance-solutions pages, the connection test and the idle
   timer. `PlayitManager` and `PlayitAgentRunner` are shared by every server and live as long as the app, so
   no server disposes them. Failures the app survives on purpose (a corrupt cache entry, a port query that did
-  not run) go to the log through `Safe.Note(area, what, error)` instead of an empty `catch`.
+  not run) go to the log through `Safe.Note(area, what, error)` instead of an empty `catch`. The agent
+  runner checks after its download that the user has not disconnected meanwhile, and `CanManageTunnelsAsync`
+  remembers a yes only for Playit's "tunnel not found", not for any failure that is not an auth error.
+- **Closing the window.** `CloseDecision` orders the answers: hide to the tray, hold once for unsaved
+  settings, shut down, or — while a shutdown is already running — stay, because the shutdown ends the process
+  itself. `MainViewModel.ShutdownAllAsync` never throws: each step is tried and its failure logged, so one
+  server does not leave the list unsaved, and it answers false if a process is still running, which stops an
+  update from being installed. After an update that could not be applied, `ResumeServers` activates every
+  server again; they stay stopped.
 - **`JavaService`** — detects installed Java versions and, if none is compatible, downloads the
-  right Temurin (Adoptium) JRE for the architecture. Used both when creating and when starting a
+  right Temurin (Adoptium) JRE for the architecture. It picks the installed Java closest to what is
+  required (the exact one, else the smallest newer), not the first found, and a bare `java` is looked
+  up on the PATH so its version is remembered like any other. Used both when creating and when starting a
   server. Each server asks its own `JavaService`, so the download of a given Java (by major version)
   goes through one process-wide gate: two servers starting together used to share one archive path and
   one `.partial` folder and delete what the other was writing. It runs `java -version` and `which`
@@ -296,6 +320,24 @@ are no hard-coded machine paths.
   card, the band and the solutions*).
 - **`MinecraftVersionService`** — reads Mojang's version manifest, resolves the `server.jar`
   download URL and the required Java version, and downloads files.
+- **State of each tunnel**: `PlayitApiService` keeps the agent that reported it and whether it is switched
+  off; pending ones are read apart, and no second tunnel is created while one with the same name and
+  protocol is pending. The tunnels table tags each
+  tunnel with the agent whose key read it, and `RecentRenames` keeps an accepted name while replies lag.
+- **Whose tunnel it is**: the server's panel follows the agent that owns its Java tunnel (the app's or the
+  installed one) and says when that one is stopped or the tunnel is disabled (`PlayitStatus`).
+- **Switching a tunnel**: `/tunnels/enable` (the app's key is allowed). A tunnel switched off stays
+  allocated and without a reason; the list's `active: false` is the signal used, since the run data lags.
+- **Playit's messages**: only `/v1/agents/rundata` carries `notices`; Tunnels reads it every five minutes
+  and follows a `resolve_link` only to an https page of `playit.gg`.
+- **Playit's notices**: the run data's `account_status` becomes the amber lines of the account card
+  (`PlayitAccountStatus`; an unknown value says nothing), and the list's `expire_notice` the warning on a
+  tunnel's row (`PlayitStatus.ExpiryText`).
+- **What the account's list adds**: `/tunnels/list` (both agent keys may read it) gives the port limits, each
+  agent's name and why a tunnel is not served. It also decides which tunnels exist and their address, because
+  the run data lags behind; if it cannot be read, the run data is used alone. `PlayitPremium` reads the public
+  `/shop/prices` (no key). The open table is re-read every few seconds. Public addresses cannot be changed:
+  Playit refuses the agent keys on `/domains/assign`.
 - **`PlayitApiService`** / **`PlayitPartnerService`** / **`PlayitManager`** — talk to Playit.gg.
   `PlayitPartnerService` runs the third-party **setup-code** flow (`create_agent`) to mint a
   **per-user self-managed agent secret key** from a code the user pastes. The partner **Api-Key is
@@ -315,7 +357,8 @@ are no hard-coded machine paths.
   service. `PlayitConnection` is the shared connect/disconnect flow used by the tunnel buttons and
   the Tunnels section.
 - **`PortService`** — checks which TCP ports are in use, finds a free one, and (via P/Invoke) finds
-  the PID listening on a port so a stuck server can be freed.
+  the PID listening on a port so a stuck server can be freed (on Windows in the IPv4 table and then the
+  IPv6 one, since a server on `[::]` is only in the second).
 - **`ServerPropertiesService`**, **`PlayersService`**, **`WhitelistService`** — read/write the
   server's files (`server.properties`, `ops.json`, `banned-players.json`, `whitelist.json`). A new server's
   `server.properties` is written with `white-list=false`: Minecraft 26.3 changed its own default to `true`,
@@ -355,7 +398,11 @@ are no hard-coded machine paths.
   player history. One parser turns a log line into something a player did, built from the console's own
   detectors (`NameBefore`, `ChatOf`, `DeathMessageDetector`), and serves both the live console and the
   import, so the two cannot disagree. It never reads the login line, which is the one carrying the IP, so the
-  history cannot keep one — `AnIpAddressNeverReachesTheDisk` checks the bytes on disk. A Bedrock player's
+  history cannot keep one — `AnIpAddressNeverReachesTheDisk` checks the bytes on disk. A server keeps at
+  most 2,000 players (`PlayerHistoryStore.DefaultMaxPlayers`, trimmed once a tenth over): those not on the
+  server who played least go first, so a swarm of bots cannot grow it without end or push out the regulars. The importer reads each log a
+  line at a time instead of loading it whole, skips a file whose name only looks like a log's (it used to
+  stop the import and mark it done), and ends a damaged archive where it breaks, keeping what came before. A Bedrock player's
   name carries the server's Floodgate prefix, which is a dot unless the owner changed `username-prefix`:
   **`FloodgateConfig`** reads it from Floodgate's own config (`plugins/floodgate/` for the plugin,
   `config/floodgate/` for the mod) once per start, and the view model hands it to every detector, so a
@@ -447,6 +494,24 @@ are no hard-coded machine paths.
   - The lines in `PumpkinConsoleTests` were captured from a real Pumpkin. `PumpkinRealServerTests` starts and
     stops one through `ServerProcessManager` when `MCSL_PUMPKIN_EXE` points at an executable, and creates one
     from the network with `MCSL_PUMPKIN_DOWNLOAD=1`: run them when a new Pumpkin release comes out.
+- **Horizon (experimental)** — a Minecraft server written in Rust. It is `Native` in the catalogue, but unlike
+  Pumpkin it writes the vanilla console format, so nothing is normalised.
+  - **`HorizonReleases`** reads the project's list of releases, signed with Ed25519 (checked with BouncyCastle): it
+    refuses a list not signed with the pinned key, or older than one this computer already accepted, and picks the
+    newest Nightly with an archive for this system. Downloads come only from `TrustedHosts.Horizon`.
+  - **`HorizonInstall`** downloads that archive, checks the size and SHA-256 the list gives, and unpacks it into one
+    folder per build in the app's data, shared by servers. A failure leaves no folder.
+  - **`HorizonSetup`** prepares the game files with the build's own `horizon-prepare` (the official launcher's copy
+    of the game, Mojang's server jar and Java) and sets up a new folder with its `init`. A server keeps the build it
+    was created with.
+  - **`HorizonConfig`** reads `server.toml`, the real configuration: Horizon rewrites `server.properties` from it on
+    every start, so the app writes neither.
+  - Two processes: `horizon-server` supervises and `horizon-client` plays. **`ChildProcess`** finds the second, so
+    the CPU and RAM cards count both.
+  - **`HorizonConsole`** is the closed list of notices Horizon writes on standard error; they are shown as ordinary
+    output and anything else stays an error.
+  - It answers `tick query` as vanilla does, so the Performance card measures it. `PerformanceAdvice` offers no
+    settings change for it, since the app does not write `server.toml`.
 - **`ServerJarInstaller`** — the one place that knows how each type is obtained. The new-server panel and the
   Type and version page of a server's settings both call it; the chain used to be written out inline in both, and a type present in one and
   missing from the other silently produced a Vanilla server.
@@ -479,7 +544,10 @@ are no hard-coded machine paths.
 - **`ContentManifest` / `ContentDependencyCheck`** — read what each jar declares about itself (what it provides
   and what it needs) and report what is missing. Three formats: `fabric.mod.json`, Bukkit's `plugin.yml` and
   Forge/NeoForge's `mods.toml`, with no YAML or TOML library — only lists of names are needed, and anything not
-  understood counts as "declares nothing". **Jars inside jars count**: both loaders let a mod carry others
+  understood counts as "declares nothing". **A universal jar is read in its server's
+  format**: ViaVersion carries both `plugin.yml` and `fabric.mod.json`, so Paper and Purpur read the first,
+  Fabric the second and Forge/NeoForge `mods.toml`, falling back to whatever else the jar has.
+  **Jars inside jars count**: both loaders let a mod carry others
   (`META-INF/jars/`, `META-INF/jarjar/`), and `fabric-api` is forty-odd modules shipped that way, so what a
   nested jar provides is added to the outer one — followed a few levels down — while what it requires is not,
   since a gap inside a bundle is the loader's to report. The Mods tab's own dependency reader goes through the
@@ -487,6 +555,10 @@ are no hard-coded machine paths.
   **No network, deliberately**: this is the check that runs when Start
   is pressed, and the Modrinth calls that would answer the same question swallow their errors and return empty,
   so offline they would report nothing missing on the one screen where being wrong stops the server coming up.
+  **A library found by name is opened before it is installed.** A jar asks for a mod id and the store is
+  asked for the page of that name, which anybody can take: `ModDependencyInstaller` writes the file aside
+  and installs it only if it provides that id, and downloads nothing a rejected file asks for. This
+  catches a page that only shares the name, not a file that claims the id on purpose.
   A test forbids those two files from mentioning `HttpClient` or `ModrinthService`.
 - **`NotificationCatalog` / `NotificationPalette`** — which level and which icon each kind of notification
   gets, and what the default colours are. The same split as `ServerTypeCatalog` and `ServerTypeBrushes`: the
@@ -532,7 +604,9 @@ are no hard-coded machine paths.
   to the command line it builds: JNA-based mods trigger a warning that says a future Java will *block* the
   call, and an unrecognised option would stop an older JVM from starting, hence the version gate.
   `--sun-misc-unsafe-memory-access` is deliberately not added — its accepted values are changing release by
-  release. And when BlueMap prints that its download has not been accepted, the app **asks** — it is consent
+  release. It also always passes `ConsoleEncodingFlags` (`stdout.encoding` and friends set to UTF-8, for the
+  Forge installer too) and writes the server's input as UTF-8: on Windows Java would otherwise use the system
+  code page, and Russian or Chinese text arrived broken. And when BlueMap prints that its download has not been accepted, the app **asks** — it is consent
   to fetch Mojang's client files — and on a yes flips that one value in `core.conf` and sends
   `bluemap reload`. The other warnings a modded start prints (refmaps, mixins aimed at absent mods, a Windows
   registry value, Distant Horizons recommending ZGC for client FPS) are not the app's to change.
@@ -567,7 +641,9 @@ are no hard-coded machine paths.
 - **`ConsoleLogService`** — mirrors every console line to `%APPDATA%\McServerLauncher\logs\` so the
   history survives restarts (14-day retention, checked each time the day changes and not only at
   start-up, since the app can live in the tray for weeks; and a 50 MB ceiling per day, past which one
-  line says so and nothing more is written until the next — `ConsoleLogLimitsTests`).
+  line says so and nothing more is written until the next — `ConsoleLogLimitsTests`). A folder that cannot
+  be opened is retried once a minute, not on every line, and a line that arrives after `Dispose` does not
+  reopen the file.
 - **`ProcessStatsService`** — samples CPU/RAM of the running `java` process for the live stats and the
   `Sparkline` mini-charts.
 - **`ToastService`** — shows the app's own pop-up notifications — always-on-top Avalonia windows in
@@ -652,7 +728,7 @@ are no hard-coded machine paths.
 ### Supporting services
 
 - **`ConnectionProbe`** — the measurements behind the connection test: a Minecraft status ping, a
-  RakNet ping, a TCP round trip, a timed download and upload, and the SRV lookup over DNS over
+  TCP round trip, a timed download and upload, and the SRV lookup over DNS over
   HTTPS. See *Connection test* below.
 - **`AppSettingsService`** / **`ServerStorageService`** — the two owners of the app's JSON:
   `settings.json` and `servers.json`. Both go through `AtomicJsonFile` and both report what happened
@@ -673,6 +749,13 @@ are no hard-coded machine paths.
   wake listeners, and two JVMs on one world folder is how worlds get corrupted. A lock file answers
   "is anyone else running?" (the OS releases it even on a hard kill, unlike a PID file) and a named
   pipe carries the "come to the front" nudge.
+- **`DiscordPresenceService`** — Discord's Rich Presence over its local IPC (`DiscordIpc`: a named pipe
+  on Windows, a Unix socket elsewhere, Flatpak and Snap included), with no package. `MainViewModel` hands
+  it a `DiscordActivity` every 5 seconds, which keeps under Discord's rate limit and finds a Discord opened
+  later. `DiscordActivity.For` is the only place that decides what leaves the machine: it has no parameter
+  for the address or for player names. No Discord is a normal state, never an error.
+  The card's two buttons (website and repository, from `AppLinks`) are in the app's language, like the
+  rest of it: Discord cannot show each viewer their own.
 - **`LoginStartupService`** — opens the app at sign-in: the per-user `Run` key on Windows, an XDG
   autostart entry on Linux, a LaunchAgent on macOS, each launching this copy with `--login`. Whether it
   is on is read back from the system every time, never stored, because the user can switch it off from
@@ -751,14 +834,15 @@ flowchart TD
 otherwise lets go of the wake-on-demand listener first (it holds the server's port), then:
 
 1. **Port** — refresh port/info; if the port is busy, offer to free it (`PortService` +
-   `TryFreePortAsync`). An auto-restart does not ask: it gives up and says so in the console.
+   `TryFreePortAsync`). An auto-restart does not ask: it gives up and says so in the console. When the
+   holder is the launcher itself (another server waiting for players there), nothing is offered.
 2. **Path** — `TryFixRejectedPathAsync`: Paper and Purpur refuse to start from a folder whose path
    has a character they cannot handle (`BukkitPathRule`), and the app offers to rename the folder
    rather than let it fail.
 3. **Geyser** — with crossplay on, `CrossplayService.RepairConfig` corrects a Geyser config written by
    an older version of the app.
 4. **Dependencies** — `CheckContentDependenciesAsync`: mods or plugins missing something they need are
-   reported before the server starts, not as a crash afterwards.
+   reported before the server starts, not as a crash afterwards. The jars are read on the thread pool.
 5. **Java** — `EnsureCompatibleJavaAsync` (uses `JavaService` to read the required Java from the jar
    and install it if needed).
 6. **Memory, backup and launch** — off the UI thread, `PlanMemory` asks the Java what it is and
@@ -781,6 +865,12 @@ streams back through the `OutputReceived` event into `ConsoleLines`, **in batche
 process's threads are queued and one dispatcher job takes all that arrived before it ran, appending them
 with a single `AddRange` (a loading modpack prints thousands, and one job per line made the window
 stutter). The app's own lines are written on the UI thread and appear at once (`ConsoleBatchingTests`).
+
+The chart above shows the decisions; the sequence diagram below shows what each layer sends to the next.
+
+**Sequence diagram: starting a server.** What each layer sends and receives, step by step. [Interactive version](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.html#flow-start-server), with the line of code behind every step.
+
+[![Starting a server](../diagrams/img/start-server.en.svg)](../diagrams/img/start-server.en.svg)
 
 ### Memory: automatic or manual
 Each server has a `MemoryMode`. **Automatic** (the default) lets the app size the heap; **Manual** passes
@@ -914,7 +1004,8 @@ something is wrong for a while; *See solutions* in the band opens a page that re
   disarms the probe so they see what they asked for. The answers go to the console sender, so operators in
   the game do not see them (checked with an operator connected to Paper).
 - **Judging.** `PerformanceMonitor` is pure and takes the time as an argument. It only reports problems that
-  last: nothing in the 3 minutes after `Done`, nor while a backup runs (`BackupCoordinator.CopyingChanged`)
+  last: nothing is judged in the 2 minutes after `Done` (the server is asked from the first seconds and the
+  card shows the figure in grey, and silences in that time do not count against the command), nor while a backup runs (`BackupCoordinator.CopyingChanged`)
   and 30 s after. TPS under 18 or MSPT over 50 is Saturated, under 19.5 or over 40 Tight, after two bad
   readings from spark and three from the others; three `Can't keep up!` in 5 minutes is Saturated, one or two
   Tight, and a delay over a minute is a clock jump (the PC waking up) and is ignored; CPU at 90 % for 2
@@ -1025,6 +1116,14 @@ of the pulsing mark on What's new (`Border.newspulse`) is there too.
 > animation silently stays on its first frame. Whole-number cues only, no `KeySpline` (draw the curve
 > with more keyframes); `MotionTests` checks it.
 
+### Creating a server
+
+`ServerProvisioningService` resolves the version, gets the Java, installs the server and writes its first files.
+
+**Sequence diagram: creating a server.** What each layer sends and receives, step by step. [Interactive version](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.html#flow-create-server), with the line of code behind every step.
+
+[![Creating a server](../diagrams/img/create-server.en.svg)](../diagrams/img/create-server.en.svg)
+
 ### Java auto-install
 At **create** time, `NewServerView` asks `MinecraftVersionService` for the required Java major
 and calls `JavaService.EnsureJavaAsync`. At **start** time, `ServerViewModel` reads the Java version
@@ -1083,6 +1182,14 @@ owner with the release, the digests of the assets the app uses and the steps to 
 (`tools/playit-agent/check-release.sh`). It warns when a `playitd-` asset appears next to one the app
 uses, which is how 2.0 turned the Windows asset into the CLI. The update itself stays manual.
 
+**Sequence diagram: connecting Playit.** What each layer sends and receives, step by step. [Interactive version](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.html#flow-connect-playit), with the line of code behind every step.
+
+[![Connecting Playit](../diagrams/img/connect-playit.en.svg)](../diagrams/img/connect-playit.en.svg)
+
+**Sequence diagram: creating the tunnel.** What each layer sends and receives, step by step. [Interactive version](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.html#flow-create-tunnel), with the line of code behind every step.
+
+[![Creating the tunnel](../diagrams/img/create-tunnel.en.svg)](../diagrams/img/create-tunnel.en.svg)
+
 ### Connection test
 The network page of a server's settings (and **Test connection** on the detail's Playit card, which
 opens it and runs it) measures each stretch a player's packets cross on its own, through
@@ -1093,10 +1200,14 @@ verdict:
 - **this machine's internet** — a bare TCP round trip to Cloudflare, then a download and an upload
   timed against `speed.cloudflare.com` (no account, random bytes up);
 - **the Java tunnel** — SLP to the public address, its port taken from the `_minecraft._tcp` SRV
-  record asked of Cloudflare's DNS over HTTPS, since .NET has no SRV lookup;
-- **the Bedrock tunnel** — a RakNet unconnected ping, with crossplay on. The name is resolved once,
-  asynchronously (`ConnectionProbe.ResolveAsync`): `UdpClient.Connect` with a name looks it up
-  synchronously on the UI thread, once per ping.
+  record asked of Cloudflare's DNS over HTTPS, since .NET has no SRV lookup. The address is split as
+  `host`, `host:port`, `[v6]:port` or a bare IPv6 address, a port outside 1–65535 is not a port, an
+  address with no name skips the lookup, and a string inside the reply cannot be longer than the packet
+  that carries it (`ConnectionProbe.ReadString`);
+- **Bedrock** — with crossplay on, a TCP connect to Geyser's NetherNet signalling on this machine. Not
+  through the tunnel: with a tunnel but built-in signaling, Geyser is not set up for it, so the step warns
+  instead of passing. With `signaling.mode: nxs` nothing listens
+  locally and the step is skipped; with `hybrid` the warning is left out.
 
 Only the ping's echo is timed, as the game does: the status JSON carries the favicon and through a
 tunnel it measures transfer, not latency. **Every handshake carries a real protocol number, never
@@ -1109,6 +1220,10 @@ and run again, and never starts it by itself. That offer waits while the server 
 repeated. A speed test that measured nothing says so rather than blaming lag. The test stops when the
 network page goes away and when the server is shut down, and each step goes back to its own name. The
 report it copies is in the app's language.
+
+The test only runs when asked, and the speed part moves real data: up to 25 MB down and 10 MB up (each
+direction also stops after 6 seconds), with no check for a metered connection. The SRV record is only looked
+up for the server's tunnel address, and is followed as the game itself would follow it.
 
 ### In-app update + what's-new
 On startup `MainViewModel.CheckForUpdatesAsync` asks `UpdateService` for the newest release and the
@@ -1146,12 +1261,23 @@ it for one that then runs with the rights the installer asks for. So `AppUpdateC
 - **macOS** — not repeated: the script runs as the user and replaces an app the user can already
   replace, so a swapped file gains no privilege.
 
+**What the Windows installer does with the folder.** The user chooses it and it can hold things that are not the
+app's, so it is never cleared (`installer/MC-ServerLauncher.iss`, no `[InstallDelete]`). Each install records in
+`HKLM\SOFTWARE\MC Server Launcher\Installer` the files it wrote; the next one, **after copying**, removes only the
+recorded ones it no longer ships, and the folders left empty by that. It deletes nothing outside the folder or behind
+a link, ignores a record made for another folder, and a cancelled or failed install removes nothing. Installs up to
+1.23.4 have no record, so their first update removes nothing. Uninstalling removes it.
+
 After an update, `MainWindow.Loaded` calls `MainViewModel.OpenNewsIfUpdated`, which compares the running
 version with `AppSettings.LastVersionSeen` and, if the user updated, opens the **What's new** section with
 every version they hadn't seen unfolded and tagged *New* (`NewsBoard`, from `Changelog.All`). It does
 nothing on a new install, which has no earlier version to compare with, nor with the announcements off.
 The notes used to be a window (`WhatsNewDialog`); a card in the section tells whoever updated from that
 time that they moved, and points to Settings (`AppSettings.NewsMoveNoticeSeen` remembers the answer).
+
+**Sequence diagram: updating the app.** What each layer sends and receives, step by step. [Interactive version](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.html#flow-update-app), with the line of code behind every step.
+
+[![Updating the app](../diagrams/img/update-app.en.svg)](../diagrams/img/update-app.en.svg)
 
 ### Announcements: the signed notices file
 The project can tell every installed app that something is going on (an outage of Playit, a security
@@ -1210,11 +1336,22 @@ under a reserved folder, `.mcserverlauncher-dimensions/_nether|_the_end/`, with 
 still at the root — so every older zip restores exactly as before, and leaves the dimensions on disk
 alone (`BukkitDimensionBackupTests`).
 
+**Linked folders** (junctions, symbolic links) are followed: somebody who moved `region` or a dimension to
+another disk still gets it in the copy, and the console names them each time (`Msg_BackupLinkedFoldersFmt`).
+A restore puts ordinary folders in their place, inside the world; what the links pointed to is left as it
+was. One that leads back to a folder being read is skipped: it used to go round until the path was too long
+and fail the whole backup (`BackupLinkedFoldersTests`).
+
 A zip is written as `<name>.zip.tmp` and only renamed to `.zip` once complete: a copy cut short (the
 app closing, a failure the retry does not cover) used to stay in the list as a backup. Any failure
 deletes the temporary file, and leftovers of a crashed run are swept by the next copy. File dates
 outside what the zip format holds (1980–2107) are clamped, as `ZipFile.CreateFromDirectory` did: one
 file dated 1970 used to fail every backup, and with it every start.
+
+Non-Latin names survive the files around the server: `GetLevelName` decodes the `\uXXXX` escapes the
+server may save, a new server's MOTD is written escaped, and `run.bat` switches to UTF-8 (`chcp 65001`)
+when the Java path or the jar name needs it. A backup skipped because the
+`level-name` folder is missing while another world is there says so in the console.
 
 Which folder that is comes from `level-name`, a value in a file the app did not write, so
 `WorldBackupService.WorldFolderFor` only accepts one that resolves **strictly inside the server's
@@ -1253,7 +1390,8 @@ writing to gives a torn copy. It asks Minecraft to let go of it first — `save-
 wait for the server to say `Saved the game` (recognised by `SaveConfirmation`, anchored after the log
 prefix so a player cannot fake it in chat), zip, `save-on`. The last step is in a `finally`: a failed
 backup is an annoyance, but a server left with saving switched off loses everything played until
-somebody restarts it.
+somebody restarts it. If the confirmation does not come within 30 s the world is copied anyway, but
+that copy is not recorded as the current world, so the next stop or start copies again.
 
 `BackupSchedule` decides when the next automatic one is due, and answers `Skip` when the interval has
 run out but nobody has played since the last one — a server left running overnight barely changes, so
@@ -1300,6 +1438,10 @@ server is up: the clock starts then), lists them by day in the app's language
 under a filter, and marks the oldest of a full pile as the one its next backup will delete. The
 retention and timer fields feed it through `ConfigEffect.ReloadBackups`.
 
+**Sequence diagram: backing up a running world.** What each layer sends and receives, step by step. [Interactive version](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.html#flow-live-backup), with the line of code behind every step.
+
+[![Backing up a running world](../diagrams/img/live-backup.en.svg)](../diagrams/img/live-backup.en.svg)
+
 ### Auto-restart after a crash
 When a server exits unexpectedly, `ServerProcessManager` raises its `UnexpectedExit` event and
 `ServerViewModel` restarts it within a budget (a few attempts inside a stability window) to avoid
@@ -1331,8 +1473,9 @@ verified install path as any other mod or plugin) so it understands Bedrock clie
 Modrinth carries the Fabric and NeoForge builds, and only GeyserMC's own downloads site
 (`GeyserDownloadsApi`) carries the Spigot one Paper and Purpur need.
 
-Then the **second tunnel**: Java is TCP and Bedrock is UDP, and one cannot carry the other, so
-`MainViewModel` creates a UDP tunnel alongside the Java one. `CrossplayService.PickBedrockPort`
+Then, for a server that asked for it
+(`BedrockNetherNet`), the **second tunnel**: Java is TCP and Bedrock is UDP, and one cannot carry the other,
+so `MainViewModel` creates a `nethernet` tunnel alongside the Java one. `CrossplayService.PickBedrockPort`
 chooses the local port (19132 is only a starting point — it is taken as soon as there are two
 servers), avoiding both the ports other registered servers hold and the ones the user's Playit
 account already has. A crossplay server left on port 0 really uses 19132, and
@@ -1345,10 +1488,21 @@ Finally `GeyserConfigService` writes what Geyser cannot work out for itself: `au
 with Floodgate left on `online` turns every Bedrock player away), the local UDP port, and
 **`broadcast-port`** — behind a tunnel the port players connect to is the tunnel's public one, and
 the launcher is the only component that knows both numbers because it created the tunnel. It also
-sets **`transport`** to `both`: Bedrock 26.60 and later connects over NetherNet, whose signalling is
-a TCP listener on the Bedrock port, and a Geyser left on RakNet alone does not accept those clients
-(issue 108's author had to edit this by hand). A value the user already chose (`nethernet` or
-`both`) is kept; only a missing, commented-out or `raknet` one is replaced. `RepairConfig`
+sets **`transport`** to `nethernet`: Bedrock 26.60 and later connects over nothing else. The launcher used
+to write `both` without a `webrtc-port`; RakNet and NetherNet each need their own UDP port, so Geyser
+logged "NetherNet will not start!" and ran RakNet alone. Such a `both` is replaced, as is a missing,
+commented-out or `raknet` value; `nethernet`, and `both` with a distinct `webrtc-port`, are kept.
+
+Behind a **NetherNet tunnel** there is no `broadcast-port`. `GeyserConfigService.SetPlayitSignaling` writes
+`signaling.mode: nxs`, Playit's endpoint, the tunnel's token, `stun-discovery: false` and
+`advanced.nxs.assisted-joins: true` (without it nobody outside the network connects). The token is read from
+`/tunnels/list` and written only into Geyser's config: it is never on `PlayitTunnel`, in `servers.json` or in
+the console. Switching the option off restores `builtin`; `RepairConfig` never touches signaling. The old
+`minecraft-bedrock` tunnel can share local port and protocol with the new one, so `PlayitApiService.Match`
+ignores it, the Tunnels screen offers to delete it, and removing the server deletes both. Players type port
+19132 whatever the tunnel shows. Tried by hand only from the hosting PC.
+
+`RepairConfig`
 re-applies all this when a reinstall resets the file, and says in the console which of the two
 things it changed.
 
@@ -1374,6 +1528,11 @@ it is coming. The command line is built only from the port, an `int` checked aga
 is started from `System32` with that as its working directory so `netsh` is never found elsewhere, and
 the outcome is judged by reading the rules again rather than by the exit code of a chain of commands.
 
+The width of the rule is a decision, not an oversight: every profile, because Windows usually classes a VPN
+such as Radmin or Hamachi as a public network and those are the players the button is for; no program,
+because a server may change Java; and no address filter, because the players' addresses are not known in
+advance. It is only created when the user presses the button, for one port, and the same button removes it.
+
 The card only offers the button; the launcher also says so when it matters. A one-line **notice** on the
 server's page (`ServerViewModel.Firewall.cs`) appears only when the firewall would really turn Bedrock
 players away. The launcher cannot see a dropped packet, so `FirewallDiagnosis` deduces: for every network
@@ -1390,8 +1549,14 @@ listen (a server that runs without listening on the port yet is never blamed on 
 crossplay or the port change. It names the networks, can fix the missing-rule case with the same
 administrator prompt as the card, and can be dismissed with "Not needed": the dismissal is stored as a
 signature of the problem (`ServerConfig.FirewallNoticeDismissed`), so the notice returns for a different
-problem and only stays away for that one. A server reached through a tunnel alone is not affected by the
-firewall at all and the launcher cannot tell, which is what the dismissal is for.
+problem and only stays away for that one.
+
+Two kinds of network are left out so that the notice does not nag people with no problem. One whose adapters
+only have self-assigned addresses (169.254.x.x, a VPN that is not signed in) is never named. And when
+Geyser's config sends players through a Playit NetherNet tunnel (`signaling.mode` `nxs` or `hybrid` with a
+`playit.gg` or `ply.gg` endpoint), only public networks are reported, which is where a VPN usually lands. An old RakNet
+tunnel does not count, because current clients cannot join through it. A server reached
+only in some other way the launcher cannot see is what the dismissal is for.
 
 How well any of it works is a property of the server type, not a promise: `ServerTypeCatalog` carries
 a three-valued `CrossplayLevel` and the new-server panel and the Crossplay settings page show the caveat before the
@@ -1438,7 +1603,9 @@ the multiplayer screen is open, so waking on a status request would start the se
 for people who are not even playing. With a Playit tunnel this socket is reachable from the internet,
 so everything it reads is treated as hostile: bounded lengths, a deadline per connection, and a cap
 on how many there are at once. That last part is `BoundedTcpListener`, shared by this listener and the
-Bedrock one below: the cap, a thread of its own per connection, the stall timeout and the deadline live
+Bedrock one below: the cap (sixteen, and four from one address, so that one machine cannot take them
+all; this computer is not counted, because everybody who comes through a Playit tunnel arrives from
+it), an accept loop that logs a failure and retries instead of ending, a thread of its own per connection, the stall timeout and the deadline live
 in one place, and each listener only says what it speaks on the connection.
 
 **Who may wake it** is `WakePolicy`. The listener reads the name from the client's Login Start and
@@ -1448,7 +1615,8 @@ matter of routine, and each of them used to start the server and the backup in f
 The name is the one the client claims: Mojang only verifies it once the real server handles the
 login, so somebody who knows a listed name can still wake the server, and is then turned away by it.
 The rule stops the scanners, which is what it is for; it is not access control. Without a whitelist
-nothing changes, and `ServerConfig.WakeOnlyForWhitelist` (on by default, a box
+nothing changes, and if the server's settings cannot be read nobody wakes it until they can.
+`ServerConfig.WakeOnlyForWhitelist` (on by default, a box
 under *Start it when someone tries to join*) lets the owner open it to anyone anyway.
 
 **Bedrock players wake it too**, through `NetherNetWakeListener`, when the server has crossplay. Since
@@ -1459,7 +1627,8 @@ So the controller holds that TCP port as well (unless it is the Java port, which
 answers `GET /v1/join` with the server's status, and treats `POST /v1/join/{id}` — the client's
 offer — as the join. The offer itself cannot be answered for real, because that is a WebRTC handshake
 with a signed identity, so the POST is refused with a 503 and the player tries again a few seconds
-later, when Geyser is up. Two choices worth knowing: the GET alone does not wake anything, for the
+later, when Geyser is up. A player coming through a Playit NetherNet tunnel arrives by Playit's signaling instead of
+that TCP port, so they are not expected to wake it (not tried). Two choices worth knowing: the GET alone does not wake anything, for the
 same reason a Java ping does not; and `WakePolicy` is not asked, because the player's name is inside
 that signed identity and is not read here, so a Bedrock join wakes the server even when it only starts
 for its whitelist. The Bedrock scanners that exist send a RakNet ping, not this exchange.
@@ -1471,7 +1640,8 @@ else: an *unconnected ping* (what the client sends to draw its list) gets a pong
 the server's name and the "asleep" notice, and wakes nothing; an *open connection request* (what it
 sends when Join is pressed) wakes the server and is not answered, because nothing at that level can
 say "starting, try again" — the client gives up after a few seconds and the player joins once Geyser
-is up. UDP adds a problem TCP does not have: the sender's address can be forged, so anything that
+is up. Like the TCP accept loop, its receive loop logs a failure and retries a second later until it is
+stopped. UDP adds a problem TCP does not have: the sender's address can be forged, so anything that
 answers can be aimed at a third party. So the pong is small and rationed (twenty a second), a join
 request counts only with RakNet's magic and the padding a real client sends (a forged one-byte packet
 has neither), and the wake is rationed too. Not verified with a real RakNet client: the tests speak
@@ -1489,6 +1659,10 @@ instead of 2 and logs in the same way; the listener treats both as a join.
 
 A sleep and a wake with nobody coming in leave **no backups**: the stop sees nobody played and the
 start finds the world still the last backup's (see *World backups*).
+
+**Sequence diagram: waking a sleeping server.** What each layer sends and receives, step by step. [Interactive version](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.html#flow-wake-server), with the line of code behind every step.
+
+[![Waking a sleeping server](../diagrams/img/wake-server.en.svg)](../diagrams/img/wake-server.en.svg)
 
 ### The store: search, tags and plain language
 `ServerModsViewModel` (through `StoreBrowser`, which builds the query and knows which answer is the current one) asks `ModrinthService` for results already filtered by the server's loader and
@@ -1529,17 +1703,19 @@ Rules that read a title and one line of description cannot tell a backpack mod f
 beyond them there is a **catalogue made outside the app**. `tools/store-catalog/build_catalog.py` lists
 the most downloaded Modrinth projects for the newest Minecraft versions and, for each new or changed
 one, asks a *decision model* (Cloudflare's Clef, or anything speaking the same protocol, Jev included)
-one closed question — which of the app's topics is this about? — and a small text model for a sentence
-in five languages, which the decision model then checks against the text (is anything in it unsupported,
-is each translation the same sentence). It never calls from the app: a daily workflow on the free
+one closed question — which of the app's topics is this about? — and a small text model for a short
+sentence in English and then, in a second request that carries Minecraft's own names
+(`tools/store-catalog/glossary.json`), for its translations into the other four languages. The decision
+model checks them (is anything unsupported by the text, is each translation the same sentence), and a
+reply that cannot be read leaves the old entry in place. It never calls from the app: a daily workflow on the free
 Workers AI allowance publishes `store-catalog.json.gz` on the `catalog` branch, and
 `StoreCatalogService` downloads it at most once a day, with its ETag, to `cache\store-catalog.json.gz`.
 It is the same kind of request as the update check — anonymous, read-only, nothing about the user or
 the server in it — and the store works offline on the last copy. What it says never beats a person
 (`store-summaries.json` comes first) or the app's own idea of a tag (an unknown or wrong-kind topic is
-skipped), and a file that is too big, from a newer format or half broken is ignored whole. A change of
-model or of questions is first measured against 190 hand-labelled projects
-(`tools/store-catalog/golden_set.json`) and publishes nothing below 80 %.
+skipped), and a file that is too big, from a newer format or half broken is ignored whole. After a change
+of model or of questions the topics are first measured against 190 hand-labelled projects
+(`tools/store-catalog/golden_set.json`) and nothing is published below 80 %; the summaries are not scored.
 
 Both files can be overridden by a copy in the user's data folder, so tags and summaries can change
 without a new build. Opening a result shows `ModDetailsViewModel` — gallery, versions, dependencies,
@@ -1549,7 +1725,11 @@ network) and `ImageCache` are what make going back and opening something again c
 make a project already seen open with no connection. `ImageCache` decodes each image at the size it is
 drawn — icons and thumbnails 256 px on their longest side at most, screenshots 1600 — reading the dimensions from the
 header first, so an image claiming tens of thousands of pixels a side is refused instead of decoded, and
-its memory cache has a 96 MB budget as well as a count (`ImageCacheBudgetTests`).
+its memory cache has a 96 MB budget as well as a count (`ImageCacheBudgetTests`). Reading, decoding and writing happen on the thread pool.
+
+**Sequence diagram: installing a mod.** What each layer sends and receives, step by step. [Interactive version](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.html#flow-install-mod), with the line of code behind every step.
+
+[![Installing a mod](../diagrams/img/install-mod.en.svg)](../diagrams/img/install-mod.en.svg)
 
 ### Changing a server's type
 The **Type and version** page of a server's settings (`LoaderSection`) converts it in place, **keeping the world**: Vanilla into a
@@ -1584,7 +1764,8 @@ mechanism that replaced it.
 `ServerModsViewModel.ExportModpack` is the file picker and nothing else; `ModpackExporter.BuildAsync`
 (which `BuildModpackAsync` forwards to) takes a path, so the part worth testing runs without a window. `ModpackWriter` builds the zip entry by entry,
 reading each jar where it already sits — it used to assemble a copy of the whole pack under `%TEMP%`
-first — and writing each text file with its own line endings. The pack carries the jars and a
+first — and writing each text file with its own line endings. It builds into `<dest>.part` and moves it over the
+final file only when whole, so a failed export leaves the previous pack untouched. The pack carries the jars and a
 localized instructions file naming the server, its type, its Minecraft version and the steps for that
 type. It is the answer to "what do I send my friends so they can join?", which otherwise means
 explaining a loader install over chat.
@@ -1647,6 +1828,9 @@ handed to Java**, and deleted on a mismatch — the one thing these scripts are 
 a test states the rule that precisely. If the installer cannot be resolved when the pack is built,
 the plan is simply absent and the script falls back to warning, which is a worse pack rather than a
 broken one.
+The same happens when the address, the versions or the hash hold anything but plain letters, digits
+and a few separators (`CanGoInAScript`): they are written into a script that runs on a player's
+computer. The templates are filled in one pass, so no value is read as a placeholder.
 `InstallScriptSmokeTests` runs the real script over a planted `old.jar` and checks it still exists
 afterwards. The execute bit is set but nothing depends on it: the documented invocation is
 `bash install-mods-unix.sh`, which needs no bit and sidesteps macOS quarantine.
@@ -1687,7 +1871,11 @@ thrown away — so updating one mod out of five made the other four disappear un
 They are kept keyed by the jar's enabled path (so disabling a mod keeps its update) and stamped with
 the size and write time the check saw (so a jar replaced by hand is not offered an update found for
 the file it used to be), and dropped if the server's loader or Minecraft version changes, since every
-answer was for something else. **Update all** walks them one after another through the same code the
+answer was for something else. A check the store could not answer leaves them as they were (it used to
+clear them first, which left an **Update all** button with nothing behind it), and a jar that vanishes
+while the store is being asked is skipped instead of throwing. Windows refuses to rename a jar the
+running server has open, so toggling it says so rather than flipping the switch back with no reason.
+**Update all** walks them one after another through the same code the
 row's button uses, with the list disabled meanwhile; a jar in use stops the batch, because it means
 the server is running and every other one would fail the same way.
 

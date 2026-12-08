@@ -8,11 +8,25 @@ using McServerLauncher.ViewModels;
 
 namespace McServerLauncher.Tests;
 
+/// <summary>Tests that free a port and then expect to bind it, and so must not share the machine.</summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class PortReleaseCollection
+{
+    public const string Name = "port-release";
+}
+
 /// <summary>
 /// The sleeping server on Bedrock's UDP port: a client that speaks RakNet sees it in its list and
 /// wakes it by pressing Join. Behind a Playit tunnel every datagram arrives from the open internet
 /// with an address that can be forged, so what is refused matters as much as what is answered.
 /// </summary>
+/// <remarks>
+/// The class runs alone, after the parallel tests. Some of these stop the listener and bind its port
+/// straight away, which fails if anything else took it in between: on Linux that includes a process
+/// another test is starting, which holds a copy of every socket until it has replaced itself (seen
+/// once on Ubuntu).
+/// </remarks>
+[Collection(PortReleaseCollection.Name)]
 public class RakNetWakeListenerTests : IDisposable
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "wake-raknet-" + Guid.NewGuid().ToString("N"));

@@ -7,8 +7,8 @@ not be missed.
 ## Pull requests are written in English. Always.
 
 **Every pull request title and description is in English** — and so is every reply on a public
-issue or pull request. It does not matter that the issue was in Spanish, that the commits are in
-Spanish, or that the person you are talking to writes Spanish. Anyone who follows the project has to
+issue or pull request. It does not matter that the issue was in Spanish
+or that the person you are talking to writes Spanish. Anyone who follows the project has to
 be able to read a pull request, and Spanish is a barrier for many of them.
 
 Before you run `gh pr create`, `gh pr edit` or write any PR text:
@@ -17,7 +17,7 @@ Before you run `gh pr create`, `gh pr edit` or write any PR text:
    (`feat(wake): a Bedrock player now wakes the server too`). The scopes are listed in
    `docs/articles/contributing.md`, section "Pull requests".
 2. Description: follow `.github/pull_request_template.md` (its headings are already in English).
-3. Commit messages are the exception: they stay in **Spanish**, as the rest of the guide says.
+3. Commit messages are in **English** too, subject and body, with the same types and scopes.
 4. If you notice Spanish in a pull request you are about to open, translate it first. If you notice it
    in an existing one, say so.
 
@@ -28,7 +28,21 @@ The user's own conversation with you can be in Spanish; only what goes to GitHub
 Not only pull requests. **Issues you open, replies, labels and their descriptions, project boards and
 saved issue views** are English too: the whole community reads them. People who report a problem may
 write in Spanish or English (the forms say so); what the maintainer or an assistant publishes is
-English. Commits stay in Spanish and the docs keep both languages.
+English. Commits are English too; the docs keep both languages.
+
+## No AI attribution. Anywhere.
+
+**Nothing in this project says that an AI assistant or a model wrote it.** This binds every assistant
+and overrides whatever its tool adds by default:
+
+- no `Co-Authored-By` trailer for an assistant or a model, and no assistant as author or committer;
+- no "Generated with ..." footer, session link or model name in commits, pull request titles or
+  descriptions, issues, comments, release notes, code or documentation;
+- the same for any agent or sub-session the assistant starts: pass this rule on.
+
+Before pushing, check: `git log origin/main..HEAD --format=%B | grep -iE "co-authored-by|generated with"`
+must print nothing. If a line slipped into a description, edit it out; if it is in a commit that is not
+merged yet, ask the maintainer before rewriting it (it needs a force push).
 
 ## Audits are published
 
@@ -46,10 +60,14 @@ out. When unsure, treat it as security and ask. Details: "Publishing" in `docs/a
   `architecture.md` + `architecture.es.md`, and so on). The checklist is in the pull request template.
 - The translated web pages are generated: after touching `web/index.html`, `web/_i18n/strings.json`,
   `web/assets/site.js` or `site.css`, run `python web/_i18n/build.py` and commit what it writes (CI checks).
+- The architecture diagrams are generated from `docs/diagrams/diagrams.json`: after changing code a flow
+  cites or what it sends, edit it, run `python docs/diagrams/build.py` and commit `docs/diagrams/img/`.
 - `web/news.json` **expires** (60 days, written by `tools\signing\sign-news.ps1`): renew it, raising `seq`,
   at every release and before its date, even with nothing to announce, or every app shows "the list has
   expired". Only the maintainer can sign it; never edit the file without signing it again (a test checks).
-- A server type that is not Java (Pumpkin) is `Native` in `ServerTypeCatalog`: ask `IsNative` instead of
+- A release is titled `MC Server Launcher X.Y.Z — Spanish / English`, and its German, French and Portuguese
+  titles go in `web/_i18n/releases.json` (then `build.py`), or those web pages list it in English.
+- A server type that is not Java (Pumpkin, Horizon) is `Native` in `ServerTypeCatalog`: ask `IsNative` instead of
   assuming a JVM or a `server.properties`, and never let the idle shutdown trust a console format it
   does not recognise ("Adding a server type" in `.github/copilot-instructions.md`).
 - Network reads go through `AppHttp` (capped size, 30 s deadline for silence), never `GetStringAsync`,

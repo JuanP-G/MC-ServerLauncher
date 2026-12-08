@@ -102,7 +102,7 @@ public class NestedJarTests : IDisposable
         Save("carryon.jar", FabricJar("carryon",
             new[] { "fabric-api-base", "fabric-lifecycle-events-v1", "fabric-networking-api-v1" }));
 
-        var missing = ContentDependencyCheck.Check(ContentManifest.ReadFolder(_folder));
+        var missing = ContentDependencyCheck.Check(ContentManifest.ReadFolder(_folder, Models.ServerType.Fabric));
 
         Assert.Empty(missing);
     }
@@ -116,7 +116,7 @@ public class NestedJarTests : IDisposable
             ("META-INF/jars/fabric-api-base.jar", FabricJar("fabric-api-base"))));
         Save("explorify.jar", FabricJar("explorify", new[] { "fabric-api-base", "cloth-config" }));
 
-        var missing = ContentDependencyCheck.Check(ContentManifest.ReadFolder(_folder));
+        var missing = ContentDependencyCheck.Check(ContentManifest.ReadFolder(_folder, Models.ServerType.Fabric));
 
         Assert.Equal("cloth-config", Assert.Single(missing).Id);
     }
@@ -176,7 +176,7 @@ public class NestedJarTests : IDisposable
         // It is never in mods/, so reading the folder can never find it, however deep it looks.
         Save("lithium.jar", FabricJar("lithium", new[] { "mixinextras" }));
 
-        Assert.Empty(ContentDependencyCheck.Check(ContentManifest.ReadFolder(_folder)));
+        Assert.Empty(ContentDependencyCheck.Check(ContentManifest.ReadFolder(_folder, Models.ServerType.Fabric)));
     }
 
     [Fact]
@@ -187,7 +187,7 @@ public class NestedJarTests : IDisposable
         Save("fabric-api.jar", FabricJar("fabric-api", nested:
             ("META-INF/jars/fabric-api-base.jar", FabricJar("fabric-api-base"))));
 
-        var provided = ViewModels.ServerModsViewModel.ModIdsProvidedIn(_folder);
+        var provided = ViewModels.ServerModsViewModel.ModIdsProvidedIn(_folder, Models.ServerType.Fabric);
 
         Assert.Contains("fabric-api", provided);
         Assert.Contains("fabric-api-base", provided);
@@ -201,7 +201,7 @@ public class NestedJarTests : IDisposable
         // treating it as installed hides a dependency that really is missing.
         Save("cloth-config.jar.disabled", FabricJar("cloth-config"));
 
-        Assert.DoesNotContain("cloth-config", ViewModels.ServerModsViewModel.ModIdsProvidedIn(_folder));
+        Assert.DoesNotContain("cloth-config", ViewModels.ServerModsViewModel.ModIdsProvidedIn(_folder, Models.ServerType.Fabric));
     }
 
     [Fact]
@@ -213,6 +213,6 @@ public class NestedJarTests : IDisposable
         var minimap = Save("xaerominimap.jar", FabricJar("xaerominimap", new[] { "fabric-api", "xaerolib" },
             ("META-INF/jars/xaerolib.jar", FabricJar("xaerolib"))));
 
-        Assert.Equal(new[] { "fabric-api" }, ModDependencyService.DeclaredModIds(minimap));
+        Assert.Equal(new[] { "fabric-api" }, ModDependencyService.DeclaredModIds(minimap, Models.ServerType.Fabric));
     }
 }

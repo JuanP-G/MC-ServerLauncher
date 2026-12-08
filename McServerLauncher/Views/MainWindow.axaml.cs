@@ -114,41 +114,37 @@ public partial class MainWindow : Window
 
     protected override async void OnClosing(WindowClosingEventArgs e)
     {
-        // Optional close-to-tray (see settings): the X hides the window instead of quitting, and the
-        // tray's Exit menu (RequestExit) stays the way out. Same tray guard as minimize.
-        if (!_exitRequested && WindowBehavior.CloseToTray && App.TrayAvailable)
+        // Never let the toolkit close the window: every way out ends in Environment.Exit below.
+        e.Cancel = true;
+
+        // Close-to-tray (see settings) hides the window and leaves the tray's Exit menu
+        // (RequestExit) as the way out. Same tray guard as minimize. Unsaved server settings put
+        // themselves on screen once and a second close goes ahead; not while the window is in the
+        // tray, where there is nobody looking to be told.
+        switch (CloseDecision.Next(_shuttingDown, _exitRequested,
+                    WindowBehavior.CloseToTray && App.TrayAvailable, IsVisible, _closeHeld,
+                    _viewModel.HoldCloseForUnsavedSettings))
         {
-            e.Cancel = true;
-            Hide();
-            return;
+            case CloseStep.HideToTray:
+                Hide();
+                break;
+
+            case CloseStep.HoldForUnsavedSettings:
+                _closeHeld = true;
+                break;
+
+            case CloseStep.ShutDown:
+                _shuttingDown = true;
+                if (_viewModel.AnyServerRunning)
+                    Title = Localizer.Get("Msg_ClosingTitle");
+
+                // We've already saved the config and stopped the servers in here.
+                await _viewModel.ShutdownAllAsync();
+
+                // Immediate exit: avoids the time the toolkit takes to release its resources.
+                Environment.Exit(0);
+                break;
         }
-
-        // Unsaved server settings: the first close puts them on screen saying so, a second one
-        // closes anyway. Not while the window is in the tray — there is nobody looking to be told.
-        if (!_shuttingDown && !_closeHeld && IsVisible && _viewModel.HoldCloseForUnsavedSettings())
-        {
-            e.Cancel = true;
-            _closeHeld = true;
-            return;
-        }
-
-        // Avoid closing abruptly with servers running: stop them cleanly first.
-        if (!_shuttingDown)
-        {
-            e.Cancel = true;
-            _shuttingDown = true;
-            if (_viewModel.AnyServerRunning)
-                Title = Localizer.Get("Msg_ClosingTitle");
-
-            // We've already saved the config and stopped the servers in here.
-            await _viewModel.ShutdownAllAsync();
-
-            // Immediate exit: avoids the time the toolkit takes to release its resources on close.
-            Environment.Exit(0);
-            return;
-        }
-
-        base.OnClosing(e);
     }
 
     private void ConsoleCopy_Click(object? sender, RoutedEventArgs e)

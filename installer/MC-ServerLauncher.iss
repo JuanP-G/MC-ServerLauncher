@@ -6,7 +6,7 @@
 ; publish.ps1 pasa la versión real con /DMyAppVersion=... (leída del .csproj, fuente única de verdad).
 ; Este valor por defecto solo se usa si se compila el .iss a mano sin ese parámetro.
 #ifndef MyAppVersion
-  #define MyAppVersion "1.23.2"
+  #define MyAppVersion "1.23.4"
 #endif
 #define MyAppPublisher "JuanP-G"
 #define MyAppURL "https://github.com/JuanP-G/MC-ServerLauncher"
@@ -48,13 +48,12 @@ Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: checkedonce
 
-; Remove any previous install contents first, so upgrading from the old WPF build leaves no orphan
-; files behind (user data lives in %APPDATA%, not here, so this is safe).
-[InstallDelete]
-Type: filesandordirs; Name: "{app}\*"
-
+; No [InstallDelete]: the user chooses {app}, so it can hold files that are not the app's (a folder of
+; their own, a server kept inside), and a wildcard there erased them on every install and update.
+; Instead each install records the files it wrote (RememberFile), and the next one removes those it no
+; longer ships. See [Code].
 [Files]
-Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion; AfterInstall: RememberFile
 
 [Icons]
 Name: "{group}\MC Server Launcher"; Filename: "{app}\{#MyAppExeName}"
@@ -78,6 +77,121 @@ Filename: "{sys}\ie4uinit.exe"; Parameters: "-show"; Flags: runhidden runasorigi
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,MC Server Launcher}"; Flags: nowait postinstall runasoriginaluser
 
 [Code]
+// What the installer wrote, so that an update can remove what it no longer ships and nothing else.
+// The record is in the registry (HKLM, as the install is elevated) and not in the app folder: only an
+// administrator may change what an elevated installer will delete.
+const
+  RecordKey = 'Software\{#MyAppName}\Installer';
+
+var
+  PreviousFiles: TStringList;
+  InstalledFiles: TStringList;
+
+function AppFolder: String;
+begin
+  Result := AddBackslash(ExpandConstant('{app}'));
+end;
+
+// Called once for every file of [Files].
+procedure RememberFile;
+var
+  Path: String;
+begin
+  Path := ExpandConstant(CurrentFileName);
+  if CompareText(Copy(Path, 1, Length(AppFolder)), AppFolder) = 0 then
+    InstalledFiles.Add(Copy(Path, Length(AppFolder) + 1, Length(Path)));
+end;
+
+// Only a plain path below the app folder: no drive, no root, no "..". Windows ignores dots and spaces
+// at the end of a name, so a segment ending in either is refused too.
+function StaysInside(const Name: String): Boolean;
+begin
+  Result := (Name <> '') and (Pos(':', Name) = 0) and (Pos('/', Name) = 0) and (Name[1] <> '\') and
+            (Pos('.\', Name + '\') = 0) and (Pos(' \', Name + '\') = 0);
+end;
+
+// A folder below the app's that is a junction or a symbolic link would take the delete somewhere else.
+// Windows can block this by itself (Setup's RedirectionGuard), but older versions of it do not.
+function ReachedThroughALink(const Path: String): Boolean;
+var
+  Folder: String;
+  Found: TFindRec;
+begin
+  Result := False;
+  Folder := ExtractFileDir(Path);
+  while not Result and (Length(Folder) > Length(AppFolder)) do
+  begin
+    if FindFirst(Folder, Found) then
+    begin
+      Result := (Found.Attributes and $400) <> 0;  // FILE_ATTRIBUTE_REPARSE_POINT
+      FindClose(Found);
+    end;
+    Folder := ExtractFileDir(Folder);
+  end;
+end;
+
+// Reads the record before it is replaced. One made for another folder says nothing about this one.
+procedure ReadRecord;
+var
+  Folder, Files: String;
+begin
+  PreviousFiles := TStringList.Create;
+  InstalledFiles := TStringList.Create;
+  if RegQueryStringValue(HKA, RecordKey, 'Folder', Folder) and (CompareText(Folder, AppFolder) = 0) and
+     RegQueryStringValue(HKA, RecordKey, 'Files', Files) then
+    PreviousFiles.Text := Files;
+end;
+
+// After the new files are in place: an install that fails or is cancelled removes nothing.
+procedure RemoveObsoleteFiles;
+var
+  I: Integer;
+  Path, Folder: String;
+begin
+  for I := 0 to PreviousFiles.Count - 1 do
+  begin
+    if (InstalledFiles.IndexOf(PreviousFiles[I]) >= 0) or not StaysInside(PreviousFiles[I]) then
+      continue;
+    Path := AppFolder + PreviousFiles[I];
+    if not FileExists(Path) then
+      continue;
+    if ReachedThroughALink(Path) then
+    begin
+      Log('Left alone, it is behind a link: ' + Path);
+      continue;
+    end;
+    if DeleteFile(Path) then
+    begin
+      Log('Removed a file this version no longer ships: ' + Path);
+      // Its folders too, as far as they are left empty: RemoveDir refuses any other.
+      Folder := ExtractFileDir(Path);
+      while (Length(Folder) > Length(AppFolder)) and RemoveDir(Folder) do
+        Folder := ExtractFileDir(Folder);
+    end
+    else
+      InstalledFiles.Add(PreviousFiles[I]);  // in use: try again on the next update
+  end;
+  RegWriteStringValue(HKA, RecordKey, 'Folder', AppFolder);
+  RegWriteStringValue(HKA, RecordKey, 'Files', InstalledFiles.Text);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssInstall then
+    ReadRecord
+  else if CurStep = ssPostInstall then
+    RemoveObsoleteFiles;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep = usPostUninstall then
+  begin
+    RegDeleteKeyIncludingSubkeys(HKA, RecordKey);
+    RegDeleteKeyIfEmpty(HKA, 'Software\{#MyAppName}');
+  end;
+end;
+
 // El instalador escribe en autodesktop (con privilegios de admin, el escritorio comun), pero el
 // boton "Anadir al escritorio" de la propia app escribe en el escritorio del usuario. Cualquiera
 // de los dos cuenta como "ya tiene un acceso directo".

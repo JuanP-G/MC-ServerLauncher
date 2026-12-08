@@ -170,7 +170,27 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         OnPropertyChanged(nameof(TunnelStateText));
 
     /// <summary>One line saying what is happening, so the box is never blank without a reason.</summary>
-    public string TunnelStateText => Localizer.Get(TunnelAddressStates.KeyFor(TunnelState));
+    public string TunnelStateText => Localizer.Get(
+        // A tunnel Playit is not serving has no address to wait for: say why instead.
+        PlayitStatus.BlockedKey(_tunnelBlocked) ??
+        (TunnelState == TunnelAddressState.Ready
+            ? PlayitStatus.ProblemKey(_tunnelOwner, _tunnelDisabled, _agent.State, _playit.State)
+            : null)
+        ?? TunnelAddressStates.KeyFor(TunnelState));
+
+    // Whose the server's tunnel is and whether it is switched off, from the last lookup.
+    private PlayitApiService.TunnelOwner _tunnelOwner;
+    private bool _tunnelDisabled;
+    private string? _tunnelBlocked;
+
+    private void SetTunnel(PlayitApiService.PlayitTunnel? tunnel)
+    {
+        _tunnelOwner = tunnel?.Owner ?? PlayitApiService.TunnelOwner.Unknown;
+        _tunnelBlocked = tunnel?.Blocked;
+        _tunnelDisabled = (tunnel?.Disabled ?? false) || (tunnel?.IsRefused ?? false);
+        if (_tunnelOwner == PlayitApiService.TunnelOwner.Installed) _playit.RefreshState();
+        RefreshPlayit();
+    }
 
     [ObservableProperty]
     private string _commandText = string.Empty;
@@ -454,7 +474,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             SetState: state => TunnelState = state,
             SetAddress: address => TunnelAddress = address,
             Say: line => OnConsoleLine(line),
-            RunOnUi: RunOnUi));
+            RunOnUi: RunOnUi,
+            SetTunnel: SetTunnel));
 
     private IdleShutdownController CreateIdleShutdown() =>
         new(new IdleHost(
@@ -659,7 +680,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         // The system's own Playit service only matters when the app's agent is not the one in use:
         // asking it otherwise meant a systemctl every three seconds, per server, for an answer the
         // panel then ignored.
-        if (!_agent.HasSecret) _playit.RefreshState();
+        if (!_agent.HasSecret || _tunnelOwner == PlayitApiService.TunnelOwner.Installed)
+            _playit.RefreshState();
         // Every ~30 s (10 ticks of 3 s; ~5 min while in the tray) refresh the tunnel address.
         if (++_playitTickCounter % 10 == 0)
         {
@@ -671,8 +693,19 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     /// <summary>Recomputes the tunnel status/signal from whichever data-plane is in play.</summary>
     private void RefreshPlayit()
     {
-        PlayitState = PlayitStatus.Effective(_agent.HasSecret, _agent.State, _playit.State);
-        PlayitStatusText = PlayitStatus.Text(_agent.HasSecret, _agent.State, PlayitState, _playit.IsInstalled);
+        PlayitState = PlayitStatus.Effective(_tunnelOwner, _tunnelDisabled,
+            _agent.HasSecret, _agent.State, _playit.State);
+        // The wording follows the same agent the state does.
+        var appAgent = _tunnelOwner switch
+        {
+            PlayitApiService.TunnelOwner.App => true,
+            PlayitApiService.TunnelOwner.Installed => false,
+            _ => _agent.HasSecret
+        };
+        PlayitStatusText = _tunnelDisabled
+            ? Localizer.Get("Playit_TunnelDisabled")
+            : PlayitStatus.Text(appAgent, _agent.State, PlayitState, _playit.IsInstalled);
+        OnPropertyChanged(nameof(TunnelStateText));
         UpdateSignal();
     }
 
@@ -693,6 +726,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     }
 
     public bool IsRunning => State is ServerState.Running or ServerState.Starting or ServerState.Stopping;
+    /// <summary>Asks the process itself: <see cref="State"/> reaches the UI thread later.</summary>
+    internal bool IsProcessAlive => _process.IsRunning;
+
     public bool CanStart => State == ServerState.Stopped && !IsRestoring && !IsPreparing && !IsConverting;
 
     /// <summary>True while the settings page installs another loader into this server's folder.</summary>
@@ -1430,7 +1466,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     [RelayCommand(CanExecute = nameof(CanSend))]
     private void SendCommand()
     {
-        var cmd = CommandText.Trim();
+        var cmd = ServerProcessManager.OneLine(CommandText).Trim();   // what the console shows is what is sent
         if (cmd.Length == 0) return;
         DisarmProbe();   // what they asked for must reach them, not the probe
         OnConsoleLine("> " + cmd, ConsoleLineKind.Command);
@@ -1598,7 +1634,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
     private void UpdateStats()
     {
-        var sample = _stats.Sample(_process.CurrentProcess);
+        var sample = _stats.Sample(_process.CurrentProcess,
+            Config.Type == ServerType.Horizon ? HorizonSetup.EngineProcessName : null);
         if (sample is null)
         {
             CpuText = RamText = UptimeText = "—";
@@ -1647,7 +1684,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             _agent.StateChanged -= _onAgentStateChanged;   // the agent runner is shared too
         }
 
-        Config.PropertyChanged -= OnConfigPropertyChanged;
         _statsTimer.Stop();
         _idle.Dispose();
         _playitTimer.Stop();
@@ -1675,6 +1711,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     /// </remarks>
     public void Dispose()
     {
+        // Here and not in ShutdownAsync: the constructor subscribes, and a server that was only
+        // shut down must go on following its config.
+        Config.PropertyChanged -= OnConfigPropertyChanged;
         _diskCts?.Cancel();
         _wake.Dispose();
         _process.Dispose();

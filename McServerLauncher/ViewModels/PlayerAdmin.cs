@@ -256,7 +256,14 @@ internal sealed class PlayerAdmin
         }
         else
         {
-            _players.Unban(Config.FolderPath, name);
+            try
+            {
+                _players.Unban(Config.FolderPath, name);
+            }
+            catch (Exception ex)
+            {
+                _host.Say(Localizer.Format("Msg_BanListError", ErrorMessages.Describe(ex)));
+            }
             _host.RefreshPlayers();
         }
     }

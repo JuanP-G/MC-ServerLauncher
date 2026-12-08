@@ -8,7 +8,7 @@
     "pt": "melhor-gerenciador-servidor-minecraft-windows"
   },
   "published": "2026-10-22",
-  "modified": "2026-10-22",
+  "modified": "2026-12-02",
   "minutes": 6,
   "howto": false,
   "icon": "diamond_pickaxe.png",
@@ -36,7 +36,7 @@
       { "table": {
         "head": ["Opción", "Qué es", "Dónde se instala", "Coste y licencia"],
         "rows": [
-          ["MC-ServerLauncher", "Aplicación de escritorio centrada en servidores de Minecraft Java", "Windows, Linux (AppImage) y macOS", "Gratis y de código abierto"],
+          ["MC-ServerLauncher", "Aplicación de escritorio centrada en servidores de Minecraft Java", "Windows, Linux (AppImage) y macOS 15 o posterior", "Gratis y de código abierto"],
           ["Crafty Controller", "Panel web autoalojado para servidores de Minecraft (Java y Bedrock)", "Windows, Linux, macOS y Docker; en Windows hay una versión portable que se descomprime y se ejecuta", "Gratis, licencia GPL v3"],
           ["Pterodactyl", "Panel web para muchos juegos: el panel más Wings, que ejecuta cada servidor en un contenedor Docker", "Máquina Linux con Docker; el panel pide además un dominio y una base de datos", "Gratis, licencia MIT"],
           ["AMP (CubeCoders)", "Panel web comercial para muchos juegos", "Windows y Linux", "De pago, con licencia según el número de instancias; los precios vigentes están en su web"],
@@ -90,7 +90,7 @@
       { "table": {
         "head": ["Option", "What it is", "Where it installs", "Cost and licence"],
         "rows": [
-          ["MC-ServerLauncher", "Desktop application focused on Minecraft Java servers", "Windows, Linux (AppImage) and macOS", "Free and open source"],
+          ["MC-ServerLauncher", "Desktop application focused on Minecraft Java servers", "Windows, Linux (AppImage) and macOS 15 or later", "Free and open source"],
           ["Crafty Controller", "Self-hosted web panel for Minecraft servers (Java and Bedrock)", "Windows, Linux, macOS and Docker; on Windows there is a portable version you unzip and run", "Free, GPL v3 licence"],
           ["Pterodactyl", "Web panel for many games: the panel plus Wings, which runs each server in a Docker container", "A Linux machine with Docker; the panel also needs a domain and a database", "Free, MIT licence"],
           ["AMP (CubeCoders)", "Commercial web panel for many games", "Windows and Linux", "Paid, licensed by number of instances; current prices are on their website"],
@@ -144,7 +144,7 @@
       { "table": {
         "head": ["Option", "Was es ist", "Wo es sich installieren lässt", "Kosten und Lizenz"],
         "rows": [
-          ["MC-ServerLauncher", "Desktop-Anwendung für Minecraft-Java-Server", "Windows, Linux (AppImage) und macOS", "Kostenlos und Open Source"],
+          ["MC-ServerLauncher", "Desktop-Anwendung für Minecraft-Java-Server", "Windows, Linux (AppImage) und macOS 15 oder neuer", "Kostenlos und Open Source"],
           ["Crafty Controller", "Selbst gehostetes Web-Panel für Minecraft-Server (Java und Bedrock)", "Windows, Linux, macOS und Docker; unter Windows gibt es eine portable Version zum Entpacken und Starten", "Kostenlos, GPL-v3-Lizenz"],
           ["Pterodactyl", "Web-Panel für viele Spiele: das Panel plus Wings, das jeden Server in einem Docker-Container ausführt", "Linux-Maschine mit Docker; das Panel braucht zusätzlich eine Domain und eine Datenbank", "Kostenlos, MIT-Lizenz"],
           ["AMP (CubeCoders)", "Kommerzielles Web-Panel für viele Spiele", "Windows und Linux", "Kostenpflichtig, Lizenz nach Anzahl der Instanzen; aktuelle Preise stehen auf der Webseite"],
@@ -198,7 +198,7 @@
       { "table": {
         "head": ["Option", "Ce que c'est", "Où l'installer", "Coût et licence"],
         "rows": [
-          ["MC-ServerLauncher", "Application de bureau centrée sur les serveurs Minecraft Java", "Windows, Linux (AppImage) et macOS", "Gratuit et open source"],
+          ["MC-ServerLauncher", "Application de bureau centrée sur les serveurs Minecraft Java", "Windows, Linux (AppImage) et macOS 15 ou plus récent", "Gratuit et open source"],
           ["Crafty Controller", "Panel web auto-hébergé pour serveurs Minecraft (Java et Bedrock)", "Windows, Linux, macOS et Docker ; sous Windows, une version portable à décompresser et lancer", "Gratuit, licence GPL v3"],
           ["Pterodactyl", "Panel web pour de nombreux jeux : le panel plus Wings, qui exécute chaque serveur dans un conteneur Docker", "Machine Linux avec Docker ; le panel demande en plus un domaine et une base de données", "Gratuit, licence MIT"],
           ["AMP (CubeCoders)", "Panel web commercial pour de nombreux jeux", "Windows et Linux", "Payant, licence selon le nombre d'instances ; les prix en vigueur sont sur leur site"],
@@ -252,7 +252,7 @@
       { "table": {
         "head": ["Opção", "O que é", "Onde se instala", "Custo e licença"],
         "rows": [
-          ["MC-ServerLauncher", "Aplicativo de desktop focado em servidores de Minecraft Java", "Windows, Linux (AppImage) e macOS", "Grátis e de código aberto"],
+          ["MC-ServerLauncher", "Aplicativo de desktop focado em servidores de Minecraft Java", "Windows, Linux (AppImage) e macOS 15 ou posterior", "Grátis e de código aberto"],
           ["Crafty Controller", "Painel web auto-hospedado para servidores de Minecraft (Java e Bedrock)", "Windows, Linux, macOS e Docker; no Windows há uma versão portátil que se descompacta e executa", "Grátis, licença GPL v3"],
           ["Pterodactyl", "Painel web para muitos jogos: o painel mais o Wings, que executa cada servidor em um contêiner Docker", "Máquina Linux com Docker; o painel exige ainda um domínio e um banco de dados", "Grátis, licença MIT"],
           ["AMP (CubeCoders)", "Painel web comercial para muitos jogos", "Windows e Linux", "Pago, com licença conforme o número de instâncias; os preços atuais estão no site deles"],

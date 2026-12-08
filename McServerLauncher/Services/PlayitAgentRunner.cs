@@ -5,8 +5,8 @@ using System.Linq;
 using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
-using System.Text.RegularExpressions;
 using System.Threading;
+using McServerLauncher.Localization;
 
 namespace McServerLauncher.Services;
 
@@ -32,23 +32,23 @@ public sealed class PlayitAgentRunner : IDisposable
     // without matching hashes refuses to run, and one that doesn't match the registered variant fails
     // create_agent (AgentVariantVersionNotFound).
     public const int VersionMajor = 2;
-    public const int VersionMinor = 0;
-    public const int VersionPatch = 2;
+    public const int VersionMinor = 1;
+    public const int VersionPatch = 0;
 
     // GitHub release tag for the pinned version (derived, so the numbers above are the only source).
     private static readonly string AgentVersion = $"v{VersionMajor}.{VersionMinor}.{VersionPatch}";
 
-    // Pinned SHA-256 of each v2.0.2 release asset we may download. The agent binary runs with the
+    // Pinned SHA-256 of each v2.1.0 release asset we may download. The agent binary runs with the
     // user's key and is the highest-privilege code the app fetches, so — like every other download
     // (Mojang/Adoptium/Paper/Modrinth and our own installer) — it is checksum-verified before running.
     // Because AgentVersion is pinned, these are known constants; bump them whenever AgentVersion changes.
     internal static readonly IReadOnlyDictionary<string, string> AssetSha256 =
         new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["playitd-windows-x86_64-signed.exe"] = "6e62da9f56a3bcf72e0c62c29e94609c847cc9b110c460f68b20035525985238",
-            ["playitd-windows-x86-signed.exe"] = "612f9ffd2b876e18951dd2c8fb87b2e1dd4f4252b45d1829ad4da88e2253ec88",
-            ["playit-linux-amd64"] = "9d27a8dbb4d2d8a7107fcabfa33028c789a30a64c97a36447fe4afb94e08dde9",
-            ["playit-linux-aarch64"] = "aed86fc2b82a772ca0e1d5cddec6c3123f96e12a099f7ae45aaa59a9a430a2cd",
+            ["playitd-windows-x86_64-signed.exe"] = "0d41b44091894fa9f4648264bf6a5dd3e11d17ba2ebcb9ebf7f5f5e0d7613fd6",
+            ["playitd-windows-x86-signed.exe"] = "bd4fbe12b3fb47e404b5947732c0c15736613ba17dc5191d3aab283a075a3a39",
+            ["playit-linux-amd64"] = "86f36c295f281b575269c216d58268c4ebdb7efa7fe9d012542295cc7d043e24",
+            ["playit-linux-aarch64"] = "b72725a627685e0064ba3c5ccf3ac5ba45278620e3fc1bba1bb5d9f8ec40a538",
         };
 
     private static readonly HttpClient Http = AppHttp.Create(TimeSpan.FromMinutes(5));
@@ -61,9 +61,11 @@ public sealed class PlayitAgentRunner : IDisposable
     private string? _lastSecret; // last secret we were asked to run (for HasSecret / RetryAsync)
     private bool _reachedRunning;
     private int _generation; // bumped on each start/stop so a replaced or intentionally-killed process is ignored
-    private readonly List<string> _recentOutput = new();
 
     public AgentRunState State { get; private set; } = AgentRunState.Stopped;
+
+    /// <summary>Where the binary comes from, for a test that must not download one. Null: the real download.</summary>
+    internal Func<Task<string>>? BinaryProvider { get; set; }
 
     /// <summary>Human-readable reason for the last <see cref="AgentRunState.Failed"/> (for the UI).</summary>
     public string? LastError { get; private set; }
@@ -190,7 +192,7 @@ public sealed class PlayitAgentRunner : IDisposable
     /// True when an agent is already up with this secret. One running with another secret is killed
     /// here (a reconnect with a different account), so the start that follows replaces it.
     /// </summary>
-    private bool AlreadyRunningWith(string secretKey)
+    internal bool AlreadyRunningWith(string secretKey)
     {
         lock (_lock)
         {
@@ -207,8 +209,15 @@ public sealed class PlayitAgentRunner : IDisposable
     {
         int myGen;
         LastError = null;
-        lock (_lock) { _reachedRunning = false; _recentOutput.Clear(); myGen = ++_generation; }
-        var exe = await EnsureBinaryAsync();
+        lock (_lock) { _reachedRunning = false; myGen = ++_generation; }
+        var exe = await (BinaryProvider?.Invoke() ?? EnsureBinaryAsync());
+
+        // Disconnected while it was downloading: Stop bumped the generation, and the key it cleared is
+        // not ours any more. Launching now would run an agent for an account the user just left.
+        lock (_lock)
+        {
+            if (myGen != _generation) return;
+        }
 
         // A playitd from a previous session (ungraceful exit, app killed, closed to tray then
         // terminated…) may still be listening on our private pipe; playitd would then refuse
@@ -225,17 +234,47 @@ public sealed class PlayitAgentRunner : IDisposable
         proc.ErrorDataReceived += OnAgentLine;
         proc.Exited += (sender, _) => OnAgentExited(sender, myGen);
 
+        StartProcess(proc, secretKey, DeleteSecretFile);
+
+        ConsiderRunningOnceItStaysUp(myGen);
+    }
+
+    /// <summary>Takes <paramref name="proc"/> as the agent and starts it; forgets it if that fails.</summary>
+    /// <remarks>
+    /// A process that never started cannot be asked whether it has exited: keeping it made every
+    /// later start throw until the app was restarted, with the secret left on disk. The caller passes
+    /// how to delete that file, so a test does not delete the real one.
+    /// </remarks>
+    internal void StartProcess(Process proc, string secretKey, Action deleteSecret)
+    {
         lock (_lock)
         {
             _process = proc;
             _runningSecret = secretKey;
         }
         SetState(AgentRunState.Starting);
-        proc.Start();
-        proc.BeginOutputReadLine();
-        proc.BeginErrorReadLine();
-
-        ConsiderRunningOnceItStaysUp(myGen);
+        try
+        {
+            proc.Start();
+            proc.BeginOutputReadLine();
+            proc.BeginErrorReadLine();
+        }
+        catch
+        {
+            try { proc.Kill(entireProcessTree: true); }
+            catch { /* it never started */ }
+            lock (_lock)
+            {
+                if (_process == proc)
+                {
+                    _process = null;
+                    _runningSecret = null;
+                }
+            }
+            proc.Dispose();
+            deleteSecret();
+            throw;
+        }
     }
 
     /// <summary>How the agent is launched: its output captured, no window, secret by file.</summary>
@@ -279,20 +318,18 @@ public sealed class PlayitAgentRunner : IDisposable
         }
         if (!startupFailure) { SetState(AgentRunState.Stopped); return; }
 
-        // Exited can fire before the last stdout/stderr callbacks do; give them a moment to
-        // drain so we can surface playitd's own last words as the failure reason.
-        _ = Task.Delay(400).ContinueWith(_ =>
-        {
-            List<string> lines;
-            lock (_lock)
-            {
-                if (myGen != _generation) return; // a new start began meanwhile
-                lines = new List<string>(_recentOutput);
-            }
-            LastError = BuildFailureReason(lines, exitCode);
-            SetState(AgentRunState.Failed);
-        });
+        LastError = FailureReason(exitCode);
+        SetState(AgentRunState.Failed);
     }
+
+    /// <summary>Why an agent that never came up is shown as failed, in the app's language.</summary>
+    /// <remarks>
+    /// The card used to show the agent's own last log lines: English, written for its developers,
+    /// inside a translated sentence. Every line it prints is already in the launcher's log.
+    /// </remarks>
+    internal static string FailureReason(int? exitCode) => exitCode is { } code
+        ? Localizer.Format("Pk_Agent_ExitedFmt", code)
+        : Localizer.Get("Pk_Agent_Exited");
 
     /// <summary>Consider it running once it stays up briefly (it keeps a persistent control connection).</summary>
     private void ConsiderRunningOnceItStaysUp(int myGen) =>
@@ -410,39 +447,6 @@ public sealed class PlayitAgentRunner : IDisposable
     {
         if (string.IsNullOrWhiteSpace(e.Data)) return;
         ConsoleLogService.Shared.Log("Playit", e.Data);
-        lock (_lock)
-        {
-            _recentOutput.Add(e.Data);
-            if (_recentOutput.Count > 12) _recentOutput.RemoveAt(0);
-        }
-    }
-
-    // Strips playitd's log prefix ("2026-…Z ERROR playitd::daemon: ") to leave the human message.
-    private static readonly Regex LogPrefix =
-        new(@"^\S+Z\s+(TRACE|DEBUG|INFO|WARN|ERROR)\s+[\w:]+:\s*",
-            RegexOptions.IgnoreCase | RegexOptions.Compiled);
-
-    /// <summary>Turns playitd's raw output into a short, human-readable failure reason for the UI.</summary>
-    private static string BuildFailureReason(List<string> rawLines, int? exitCode)
-    {
-        var cleaned = rawLines
-            .Select(l => LogPrefix.Replace(l, "").Trim())
-            .Where(l => l.Length > 0)
-            .ToList();
-
-        // Prefer the lines that actually explain the failure.
-        var errs = cleaned.Where(l =>
-            l.Contains("error", StringComparison.OrdinalIgnoreCase) ||
-            l.Contains("invalid", StringComparison.OrdinalIgnoreCase) ||
-            l.Contains("failed", StringComparison.OrdinalIgnoreCase)).ToList();
-
-        var pick = (errs.Count > 0 ? errs : cleaned).TakeLast(2).ToList();
-        var msg = string.Join(" — ", pick);
-
-        // If nothing informative was captured, at least report the exit code so it isn't a black box.
-        if (msg.Length == 0)
-            msg = exitCode is int c ? $"the agent exited (code {c})" : "the agent stopped unexpectedly";
-        return msg;
     }
 
     /// <summary>

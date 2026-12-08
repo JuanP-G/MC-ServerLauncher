@@ -8,8 +8,8 @@
 `build` lists the most downloaded Modrinth projects that support a recent Minecraft version, and for
 each one that is new, or whose text changed, or that was made by an older pipeline, asks the models
 for its topic and its summaries. It stops when the day's free allowance is spent and picks up from
-there the next day: every entry is written as soon as it is made, and an entry that is up to date is
-never asked about again.
+there the next day: what a run made is saved every 25 entries and at the end, also when something
+failed on the way, and an entry that is up to date is never asked about again.
 
 `probe` runs one project and prints what the models answered, raw. Run it first with a new token, or
 after changing the questions: it is the quickest way to see an answer's shape or a refusal.
@@ -126,36 +126,44 @@ def build(args):
     print(f"{len(queue)} candidate projects for {', '.join(versions)}; "
           f"{len(catalog['projects'])} already in the catalogue.")
 
-    done = skipped = failed = 0
+    done = skipped = failed = in_a_row = 0
     stopped = None
+    broken = False      # stopped because something is wrong, not because the day's allowance is spent
     for start in range(0, len(queue), 50):
         chunk = queue[start:start + 50]
-        projects = lib.fetch_projects([pid for pid, _ in chunk])
+        try:
+            projects = lib.fetch_projects([pid for pid, _ in chunk])
+        except Exception as err:    # whatever it is, what was made so far still has to be published
+            print(f"  ! Modrinth: {type(err).__name__}: {err}", file=sys.stderr)
+            stopped, broken = "Modrinth did not answer", True
+            break
         for pid, kind in chunk:
             project = projects.get(pid)
             if project is None:
                 continue
-            facts = lib.describe(project, kind)
-            fingerprint = lib.fingerprint(facts, pipeline)
-            existing = catalog["projects"].get(pid)
-            if existing and existing.get("h") == fingerprint:
-                skipped += 1
-                continue
-            if not models.neurons.has_room():
-                stopped = "the day's budget is spent"
-                break
             try:
+                fingerprint = lib.fingerprint(lib.describe(project, kind), pipeline)
+                existing = catalog["projects"].get(pid)
+                if existing and existing.get("h") == fingerprint:
+                    skipped += 1
+                    continue
+                if not models.neurons.has_room():
+                    stopped = "the day's budget is spent"
+                    break
                 catalog["projects"][pid] = lib.entry_for(models, project, kind, topics, pipeline,
                                                          with_summary=not args.no_summaries)
                 done += 1
-            except lib.ApiError as err:
-                if err.out_of_budget:
+                in_a_row = 0
+            except Exception as err:    # one odd project or reply must not cost the whole run
+                if isinstance(err, lib.ApiError) and err.out_of_budget:
                     stopped = "the account's free allowance is spent"
                     break
                 failed += 1
-                print(f"  ! {project.get('slug', pid)}: {err}", file=sys.stderr)
-                if failed >= 10:
-                    stopped = "too many failures in a row"
+                in_a_row += 1
+                print(f"  ! {project.get('slug', pid)}: {type(err).__name__}: {err}", file=sys.stderr)
+                # In a row: a long run meets the odd bad reply, which is not a reason to end it.
+                if in_a_row >= 10:
+                    stopped, broken = "too many failures in a row", True
                     break
             if done and done % 25 == 0:
                 save_catalog(args.out, catalog, pipeline)
@@ -163,10 +171,13 @@ def build(args):
         if stopped:
             break
 
+    if broken:      # the run may end well: GitHub still has to flag it
+        print(f"::warning::Stopped early: {stopped}")
     counts = save_catalog(args.out, catalog, pipeline, changed=done > 0)
     print(f"Done: {done} made, {skipped} already current, {failed} failed"
           f"{', stopped because ' + stopped if stopped else ''}. ~{models.neurons.spent:.0f} neurons. {counts}")
-    return 0
+    # With something made, end well so that it gets published. With nothing, let the failure show.
+    return 1 if broken and not done else 0
 
 
 def probe(args):
@@ -189,10 +200,17 @@ def probe(args):
     print(json.dumps(answers, indent=1, ensure_ascii=False))
     print("-- read as --", lib.read_topic(answers.get("topic"), kind, topics))
 
-    raw = models.write(lib.summary_messages(lib.describe(data, kind), lib.LANGS), lib.summary_schema(lib.LANGS))
-    print("\n-- raw summary reply --")
-    print(raw if isinstance(raw, str) else json.dumps(raw, indent=1, ensure_ascii=False))
-    print("-- after the verifier --", json.dumps(lib.summarise(models, data, kind), ensure_ascii=False))
+    write = models.write
+
+    def shown(messages, schema):
+        raw = write(messages, schema)
+        print("\n-- raw text reply --")
+        print(raw if isinstance(raw, str) else json.dumps(raw, indent=1, ensure_ascii=False))
+        return raw
+
+    models.write = shown
+    summaries = lib.summarise(models, data, kind)
+    print("-- after the verifier --", json.dumps(summaries, ensure_ascii=False))
     print(f"\n~{models.neurons.spent:.1f} neurons")
     return 0
 

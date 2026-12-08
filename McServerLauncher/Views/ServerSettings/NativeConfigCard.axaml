@@ -10,8 +10,8 @@
             <DockPanel Classes="setting">
                 <Button x:Name="OpenButton" Classes="ctl" Content="{loc:Loc Pumpkin_OpenToml}" Click="Open_Click" />
                 <StackPanel>
-                    <TextBlock Text="pumpkin.toml" Classes="title" />
-                    <TextBlock Classes="desc" Text="{loc:Loc Pumpkin_TomlDesc}" />
+                    <TextBlock x:Name="FileTitle" Text="pumpkin.toml" Classes="title" />
+                    <TextBlock x:Name="FileDesc" Classes="desc" Text="{loc:Loc Pumpkin_TomlDesc}" />
                 </StackPanel>
             </DockPanel>
             <TextBlock x:Name="Missing" Classes="desc error" IsVisible="False" Text="{loc:Loc Pumpkin_TomlMissing}" />

@@ -5,7 +5,8 @@
 Why a generator instead of hand-writing the JSON: the app matches a project by its
 Modrinth id first (ids never change, slugs can be renamed), and typing 100+ ids by
 hand is a guaranteed source of silent mistakes.  This asks Modrinth for the id of
-every slug, and drops — loudly — any entry whose project no longer exists.
+every slug, and drops — loudly — any entry whose project no longer exists. If Modrinth
+cannot be asked, even after retrying, nothing is written.
 
 Usage:
     python tools/generate-store-summaries.py [--check]
@@ -20,19 +21,17 @@ import json
 import os
 import sys
 import time
-import urllib.error
 import urllib.parse
-import urllib.request
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "store-catalog"))
+import catalog_lib as lib  # noqa: E402
 from store_summaries_data import SUMMARIES  # noqa: E402
-
-API = "https://api.modrinth.com/v2"
-UA = {"User-Agent": "JuanP-G/MC-ServerLauncher"}
 LANGS = ("es", "en", "de", "fr", "pt")
 
 OUTPUT = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "..",
+    HERE, "..",
     "McServerLauncher", "Resources", "store-summaries.json")
 
 
@@ -41,13 +40,10 @@ def fetch_projects(slugs):
     found = {}
     for start in range(0, len(slugs), 100):
         batch = slugs[start:start + 100]
-        url = f"{API}/projects?ids=" + urllib.parse.quote(json.dumps(batch))
-        try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA)) as resp:
-                for project in json.load(resp):
-                    found[project["slug"]] = project
-        except urllib.error.HTTPError as err:
-            print(f"  ! batch {start // 100}: HTTP {err.code}", file=sys.stderr)
+        url = f"{lib.MODRINTH}/projects?ids=" + urllib.parse.quote(json.dumps(batch))
+        # Retries, then raises: a batch with no answer is not a batch of projects that are gone.
+        for project in lib.http_json(url):
+            found[project["slug"]] = project
         time.sleep(0.2)  # stay well inside Modrinth's rate limit
     return found
 
@@ -79,7 +75,11 @@ def main():
     for slug in slugs:
         problems += validate(slug, SUMMARIES[slug])
 
-    projects = fetch_projects(slugs)
+    try:
+        projects = fetch_projects(slugs)
+    except lib.ApiError as err:
+        print(f"Modrinth could not be asked ({err}). Nothing was written.", file=sys.stderr)
+        return 1
     missing = [s for s in slugs if s not in projects]
     for slug in missing:
         problems.append(f"{slug}: no such project on Modrinth (renamed or removed)")

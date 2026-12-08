@@ -47,10 +47,15 @@ public static class LiveWorldBackup
     /// </param>
     /// <param name="log">Where the steps are reported, which is the server's own console.</param>
     /// <param name="ct">Cancels the copy. <c>save-on</c> is still sent.</param>
+    /// <param name="notConfirmed">
+    /// Called when the zip was made without the server confirming the save. That copy is kept, but it
+    /// is not recorded as the world as it is now: the JVM may still have been writing, so the next
+    /// stop or start copies again.
+    /// </param>
     public static async Task<string?> RunAsync(WorldBackupService service, ServerConfig config,
         string trigger,
         Action<string> sendCommand, Func<TimeSpan, Task<bool>> waitForSave, IProgress<string>? log = null,
-        CancellationToken ct = default)
+        CancellationToken ct = default, Action? notConfirmed = null)
     {
         log?.Report(Localizer.Get("Msg_BackupPausingSaves"));
         sendCommand("save-off");
@@ -59,10 +64,17 @@ public static class LiveWorldBackup
             var saved = waitForSave(SaveTimeout);
             sendCommand("save-all flush");
 
-            if (!await saved)
+            var confirmed = await saved;
+            if (!confirmed)
                 log?.Report(Localizer.Get("Msg_BackupSaveNotConfirmed"));
 
-            return await service.CreateBackupAsync(config, trigger, log, ct: ct);
+            var zip = await service.CreateBackupAsync(config, trigger, log, ct: ct);
+            if (zip is not null && !confirmed)
+            {
+                service.ForgetLastBackup(config);
+                notConfirmed?.Invoke();
+            }
+            return zip;
         }
         finally
         {

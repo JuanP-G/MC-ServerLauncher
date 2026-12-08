@@ -62,6 +62,7 @@ public sealed class MemoryHistoryStore
     }
 
     private readonly string _path;
+    private readonly bool _readOnly;   // the file could not be opened: never write over it
     private readonly object _lock = new();
     private readonly MemoryHistory _history;
 
@@ -70,7 +71,8 @@ public sealed class MemoryHistoryStore
         _path = Path.Combine(directory, "history.json");
 
         // A missing or unreadable file is an empty history: nothing in it is worth refusing to start for.
-        var (loaded, _) = AtomicJsonFile.Load<MemoryHistory>(_path);
+        var (loaded, outcome) = AtomicJsonFile.Load<MemoryHistory>(_path);
+        _readOnly = outcome == AtomicJsonFile.LoadOutcome.Unreadable;
         _history = loaded ?? new MemoryHistory();
         _history.Sessions ??= new();
     }
@@ -118,6 +120,7 @@ public sealed class MemoryHistoryStore
 
     private void Save()
     {
+        if (_readOnly) return;
         Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
         AtomicJsonFile.Write(_path, _history);
     }

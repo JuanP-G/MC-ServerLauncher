@@ -64,6 +64,10 @@ offered again under a newer tag (the tag is what a person with write access choo
 name inside, the `.dmg`'s signature does not verify as the `.exe`'s. The first line names the format, so a
 later layout cannot be mistaken for this one.
 
+`sign-package.ps1` only signs what can be a package: before asking for the password it refuses a file
+under 1 MB or one that starts with `mcsl-`, as the messages the app verifies do. With several files, one
+refusal means none is signed.
+
 ### Two formats while 1.21.1 is around
 
 Apps on 1.21.1 read `<package>.sig`, a signature of the package bytes alone, and know nothing of `.sig2`.
@@ -84,6 +88,10 @@ writing `.sig`.
 
 Between steps 2 and 3 (about five minutes) anyone who presses Update on Linux or macOS is sent to the
 release page instead of being updated: the safe failure.
+
+Both workflows build from the release's tag, also when run by hand (*Run workflow*, with the tag). They
+**do not replace a signed package**: a new build would not match its signature. To rebuild one on
+purpose, delete its `.sig2` and `.sig` from the release, run the workflow, and sign again.
 
 The hashes printed in step 3 are also in the workflow logs. This flow signs **what GitHub Actions
 built**, so if you ever doubt the build, compare them before typing the password.

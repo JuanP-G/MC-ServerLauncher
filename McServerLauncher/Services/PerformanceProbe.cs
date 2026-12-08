@@ -83,9 +83,10 @@ public sealed class PerformanceProbe
         var paper = type is ServerType.Paper or ServerType.Purpur;
         var list = new List<ProbeKind>();
 
-        // None for a native server: its commands answer in their own words, and typing "tick query"
-        // into its console every few seconds would only fill it with what it makes of that.
-        if (ServerTypeCatalog.IsNative(type)) return list;
+        // None for Pumpkin: its commands answer in their own words, and typing "tick query" into
+        // its console every few seconds would only fill it with what it makes of that. Horizon is
+        // native too, but answers it as vanilla does (checked on nightly-2026-12-06).
+        if (ServerTypeCatalog.IsNative(type) && type != ServerType.Horizon) return list;
 
         // Paper and Purpur carry spark inside from 1.21.
         if (sparkInstalled || (paper && VersionAtLeast(gameVersion, 1, 21, 0)))
@@ -126,11 +127,14 @@ public sealed class PerformanceProbe
     /// Starts asking. Returns the command to type, or null when there is nothing left to try. A
     /// previous ask that got no answer counts as a miss.
     /// </summary>
-    public string? Ask(DateTime now)
+    /// <param name="now">When.</param>
+    /// <param name="settling">The server has only just started and may be slow to answer, so a
+    /// silence does not count against the command.</param>
+    public string? Ask(DateTime now, bool settling = false)
     {
         lock (_gate)
         {
-            if (_armedAt is not null && !_answered && !_failed)
+            if (!settling && _armedAt is not null && !_answered && !_failed)
             {
                 if (++_misses >= MissesBeforeNext) Advance();
             }

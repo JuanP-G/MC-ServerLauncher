@@ -148,6 +148,8 @@
   <data name="Pk_Agent_Downloading" xml:space="preserve"><value>Téléchargement de l'agent Playit… (première fois uniquement)</value></data>
   <data name="Pk_Agent_Starting" xml:space="preserve"><value>Démarrage de l'agent…</value></data>
   <data name="Pk_Agent_Failed" xml:space="preserve"><value>Impossible de démarrer l'agent : {0}</value></data>
+  <data name="Pk_Agent_ExitedFmt" xml:space="preserve"><value>il s'est fermé au démarrage (code {0}). Le détail est dans le journal du launcher.</value></data>
+  <data name="Pk_Agent_Exited" xml:space="preserve"><value>il s'est fermé au démarrage. Le détail est dans le journal du launcher.</value></data>
   <data name="Pk_Agent_Unsupported" xml:space="preserve"><value>Votre système ne peut pas exécuter l'agent automatiquement ; lancez Playit vous-même.</value></data>
   <data name="Pk_Agent_Retry" xml:space="preserve"><value>Réessayer</value></data>
   <data name="Pk_SettingsDesc" xml:space="preserve"><value>Connecte ton compte Playit pour créer et gérer des tunnels automatiquement. Tu n'as qu'à coller un code ; aucune clé nécessaire.</value></data>
@@ -278,11 +280,13 @@
   <data name="Notif_TestBody" xml:space="preserve"><value>Notification d'exemple : voici à quoi ressembleront les alertes de tes serveurs.</value></data>
   <data name="Msg_BackupCreatingFmt" xml:space="preserve"><value>[Launcher] Création d'une sauvegarde de "{0}"...</value></data>
   <data name="Msg_BackupCreatedFmt" xml:space="preserve"><value>[Launcher] Sauvegarde créée ({0} Mo).</value></data>
+  <data name="Msg_BackupLinkedFoldersFmt" xml:space="preserve"><value>[Launcher] La sauvegarde inclut des dossiers liés, qui pointent ailleurs sur le disque : {0}. Après restauration, ce seront des dossiers normaux dans le monde.</value></data>
   <data name="Msg_BackupSkippedUnchanged" xml:space="preserve"><value>[Launcher] Sauvegarde ignorée : personne n'a touché au monde depuis la dernière.</value></data>
   <data name="Msg_BackupSafetyNet" xml:space="preserve"><value>[Launcher] Enregistrement d'une copie de l'état actuel avant la restauration (au cas où tu voudrais l'annuler)...</value></data>
   <data name="Msg_BackupRestoring" xml:space="preserve"><value>[Launcher] Restauration de la sauvegarde...</value></data>
   <data name="Msg_BackupRestored" xml:space="preserve"><value>[Launcher] Sauvegarde restaurée.</value></data>
   <data name="Msg_StartWaitsForRestore" xml:space="preserve"><value>[Launcher] Non démarré : une sauvegarde du monde est en cours de restauration. Réessaie quand elle sera terminée.</value></data>
+  <data name="Msg_BackupWorldMissingFmt" xml:space="preserve"><value>[Sauvegarde] Aucune sauvegarde : le dossier du monde "{0}" (level-name dans server.properties) n'existe pas, mais le serveur contient un autre monde.</value></data>
   <data name="Msg_BackupBadLevelNameFmt" xml:space="preserve"><value>level-name = "{0}" dans server.properties ne désigne pas un dossier à part à l'intérieur du serveur, la sauvegarde n'a donc rien touché. Remplace-le par un nom de dossier comme "world".</value></data>
   <data name="Backups" xml:space="preserve"><value>Sauvegardes</value></data>
   <data name="Backup_Hint" xml:space="preserve"><value>Une sauvegarde du monde est créée automatiquement avant chaque démarrage, à l'arrêt du serveur et, si vous le laissez activé, à intervalles pendant que l'on joue. Si personne n'a joué ni touché au monde depuis la dernière sauvegarde, celles du démarrage et de l'arrêt sont ignorées. La restauration exige toujours que le serveur soit arrêté.</value></data>
@@ -317,7 +321,7 @@
   <data name="Wake_EnabledCheck" xml:space="preserve"><value>Le démarrer quand quelqu'un essaie de se connecter</value></data>
   <data name="Wake_Hint" xml:space="preserve"><value>Tant qu'il est éteint, la liste des serveurs le montre endormi. Qui appuie sur Rejoindre reçoit un message et le serveur commence à démarrer. Avec le crossplay, un joueur Bedrock qui tente de rejoindre le réveille aussi.</value></data>
   <data name="Wake_WhitelistOnlyCheck" xml:space="preserve"><value>Si la liste blanche est activée, ne le démarrer que pour les joueurs de la liste</value></data>
-  <data name="Wake_WhitelistOnlyHint" xml:space="preserve"><value>Ainsi, les robots qui parcourent Internet ne le démarrent pas. Les opérateurs comptent aussi. Le nom n'est pas encore vérifié à ce moment-là : quelqu'un qui utilise un nom de la liste le démarre, même si le serveur ne le laisse pas entrer ensuite.</value></data>
+  <data name="Wake_WhitelistOnlyHint" xml:space="preserve"><value>Ainsi, les robots qui parcourent Internet ne le démarrent pas. Les opérateurs comptent aussi. Le nom n'est pas encore vérifié à ce moment-là : quelqu'un qui utilise un nom de la liste le démarre, même si le serveur ne le laisse pas entrer ensuite. Avec le crossplay, un joueur Bedrock le démarre qu’il soit sur la liste ou non : son nom ne peut pas être lu à ce moment-là.</value></data>
   <data name="Wake_KickNotWhitelisted" xml:space="preserve"><value>Ce serveur est éteint et ne démarre que pour les joueurs de sa liste blanche.</value></data>
   <data name="Wake_MotdSleeping" xml:space="preserve"><value>Éteint · rejoins pour le réveiller</value></data>
   <data name="Wake_MotdStarting" xml:space="preserve"><value>Démarrage… reviens dans quelques secondes</value></data>
@@ -378,6 +382,7 @@
   <data name="Msg_OtherApp" xml:space="preserve"><value>une autre application</value></data>
   <data name="Msg_PortBusyTitle" xml:space="preserve"><value>Port occupé</value></data>
   <data name="Msg_PortBusyConfirm" xml:space="preserve"><value>Le port {0} est déjà utilisé par {1}. Cela arrive souvent si un serveur précédent est resté bloqué. Veux-tu fermer ce processus et démarrer le serveur ?</value></data>
+  <data name="Msg_PortHeldByLauncher" xml:space="preserve"><value>Le port {0} est utilisé par le launcher lui-même, en général par un autre serveur qui y attend des joueurs. Change le port de l'un des deux, ou désactive le démarrage à la demande de l'autre.</value></data>
   <data name="Msg_PortBusyJavaNote" xml:space="preserve"><value>On dirait un serveur Minecraft resté allumé. Le fermer ainsi n'enregistre pas le monde : la dernière progression peut être perdue. Si tu peux, rejoins-le et tape /stop avant.</value></data>
   <data name="Msg_UpdateAvailableFmt" xml:space="preserve"><value>Une mise à jour est disponible : version {0}.</value></data>
   <data name="Msg_IconCreateError" xml:space="preserve"><value>Impossible de créer l'icône : {0}</value></data>
@@ -412,6 +417,7 @@
   <data name="Title_SelectImage" xml:space="preserve"><value>Choisis une image pour l'icône du serveur</value></data>
   <data name="Msg_ConfigSaveError" xml:space="preserve"><value>Impossible d'enregistrer la configuration : {0}</value></data>
   <data name="Msg_ClosingTitle" xml:space="preserve"><value>MC Server Launcher — arrêt des serveurs et sauvegarde...</value></data>
+  <data name="Msg_UpdateServerStillRunning" xml:space="preserve"><value>Un serveur n'a pas pu être arrêté, la mise à jour n'a donc pas été installée. Arrêtez-le et réessayez.</value></data>
   <data name="Update_Now" xml:space="preserve"><value>Mettre à jour</value></data>
   <data name="Update_Installing" xml:space="preserve"><value>Installation de la mise à jour...</value></data>
   <data name="Msg_UpdateNotAppImage" xml:space="preserve"><value>Cette copie ne s'exécute pas en tant qu'AppImage, l'application ne peut donc pas se remplacer elle-même. La page de téléchargement va s'ouvrir.</value></data>
@@ -689,6 +695,8 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Msg_PlayitKeyNotProtected" xml:space="preserve"><value>La clé Playit n'a pas pu être chiffrée, donc par sécurité elle n'a PAS été enregistrée sur le disque. Elle continuera de fonctionner pendant cette session et te sera redemandée la prochaine fois. Le détail de l'échec se trouve dans le dossier logs.</value></data>
   <data name="Msg_ForgeNoChecksum" xml:space="preserve"><value>Impossible de récupérer le checksum (.sha1) de l'installateur Forge, il ne peut donc pas être vérifié. Par sécurité il ne s'exécutera pas ; réessaie.</value></data>
   <data name="Msg_ForgeInstallerInvalid" xml:space="preserve"><value>L'installateur Forge téléchargé n'a pas la structure attendue. Il a été supprimé par sécurité ; réessaie.</value></data>
+  <data name="Whatsnew_1_23_4" xml:space="preserve"><value>• Corrigé : dans la console, le russe, le chinois et les autres écritures non latines ne s’affichent plus en carrés ou en points d’interrogation sous Windows. Ce que vous tapez est aussi envoyé correctement.</value></data>
+  <data name="Whatsnew_1_23_3" xml:space="preserve"><value>• Présence Discord : tant que des serveurs tournent, ton profil les affiche, avec des boutons pour obtenir l'application et voir le code. Désactivable dans les Réglages.&#10;• Bedrock 26.60 et plus récent peut de nouveau se connecter (NetherNet), et Crossplay propose un interrupteur expérimental pour créer son tunnel Playit.&#10;• Tunnels : désactiver et activer un tunnel, avis et messages de ton compte Playit, limite de ports et état de chaque agent. L'agent passe à la 2.1.0.&#10;• Corrections dans les sauvegardes, les mods et modpacks, le démarrage et l'arrêt des serveurs, le réveil, le choix de Java et les fichiers verrouillés.&#10;• Icône de Noël. Joyeuses fêtes !</value></data>
   <data name="Whatsnew_1_23_2" xml:space="preserve"><value>• Playit.gg à jour : l'agent que l'application télécharge passe à la version 2.0.2 (il était en 1.0.10). Il est remplacé tout seul au premier démarrage, sans reconnecter votre compte.&#10;• Réseau Playit dans Tunnels : une ligne indique si le réseau Playit va bien et par où vous passez, et « Voir le réseau Playit » montre les 22 régions avec votre ping vers chacune, celles qui sont redirigées ou ne répondent pas, et marque la vôtre.&#10;• « Copier le test de ping » vous donne le lien à envoyer à un ami qui lag, pour qu'il voie par quel centre de données Playit il passe.</value></data>
   <data name="Whatsnew_1_23_1" xml:space="preserve"><value>• La place que prend chaque serveur : sous son état s'affiche ce qu'il occupe sur le disque, et Configurer → Stockage donne le détail (monde, sauvegardes, mods ou plugins, journaux) avec un bouton pour ouvrir le dossier.&#10;• L'application peut s'ouvrir toute seule à l'ouverture de session, cachée dans la zone de notification si vous le souhaitez (Réglages → Général, désactivé par défaut), et chaque serveur peut démarrer tout seul à l'ouverture de l'application (Configurer → Allumage). Après un redémarrage de l'ordinateur, vos serveurs reviennent.&#10;• La console complète les commandes pendant la saisie, comme le chat du jeu : une liste de ce qui convient et de ce qu'est chaque option, la plus probable en gris, Tab pour l'accepter et la syntaxe en dessous. Les commandes, y compris celles des mods et des plugins, viennent du serveur lui-même.&#10;• Chaque type de serveur affiche le logo de son projet quand on le choisit, et les couleurs des types se distinguent mieux dans la liste (NeoForge et Fabric ne partagent plus l'orange de Pumpkin).&#10;• Corrigé : la carte du type choisi ne change plus de taille et ne déplace plus son texte.</value></data>
   <data name="Whatsnew_1_23_0" xml:space="preserve"><value>• Nouvelle section Nouveautés dans l'application, avec les notes de chaque version et une marque dans la barre latérale quand quelque chose n'est pas lu. Elle peut aussi recevoir des avis du projet (incidents, sécurité, conseils) depuis un fichier signé : l'application vérifie la signature et que le fichier n'a pas expiré avant d'afficher quoi que ce soit, et les avis urgents apparaissent sous forme de bandeau et de notification.&#10;• Pumpkin, un serveur Minecraft natif (il n'utilise pas Java), est désormais un type de serveur (expérimental). L'application lit son pumpkin.toml, et un serveur Pumpkin n'entre plus en collision avec le port Bedrock d'un autre serveur.&#10;• Si le pare-feu Windows bloque réellement le port de Bedrock, l'application le signale et propose un bouton pour l'autoriser. Elle configure aussi le transport de Geyser pour NetherNet.&#10;• Les joueurs Bedrock qui se connectent par RakNet réveillent aussi un serveur endormi, et l'application lit le préfixe Floodgate de chaque serveur au lieu d'accepter seulement le point.&#10;• L'arrêt en cas d'inactivité demande d'abord au serveur combien de joueurs sont connectés, et les avis d'arrivée et de départ fonctionnent avec le préfixe « System chat: » de Minecraft 26.3.&#10;• Le panneau de chaque serveur retrouve désormais son tunnel Playit même s'il se trouve sur l'autre agent (celui de l'application ou celui que vous avez installé). Il ne crée plus de tunnels en double au démarrage et n'efface plus l'adresse enregistrée.&#10;• Mises à jour et réseau plus robustes : une mise à jour peut être annulée pendant le téléchargement, une erreur GitHub (403, 429 ou 5xx) n'est plus lue comme « vous êtes à jour », les téléchargements ne viennent que du serveur de leur éditeur et la clé Playit s'affiche masquée.&#10;• Une erreur de disque lors de l'enregistrement de l'historique des joueurs ne ferme plus le lanceur.</value></data>
@@ -843,8 +851,8 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Msg_NeoForgeInstallNoOutput" xml:space="preserve"><value>L’installateur NeoForge a terminé mais n’a pas laissé le fichier de lancement attendu.</value></data>
   <data name="HowToPlay_NeoForgeFmt" xml:space="preserve"><value>Ce serveur utilise NeoForge (Minecraft {0}). Pour jouer avec des mods :&#10;1. Télécharge l’installateur NeoForge pour {0} sur https://neoforged.net et installe le client (« Install client »).&#10;2. Ouvre le lanceur Minecraft et choisis le profil « neoforge ».&#10;3. Copie les mods (.jar) dans %appdata%\.minecraft\mods.&#10;4. La version de NeoForge du client doit correspondre à celle du serveur.</value></data>
   <data name="Crossplay_Check" xml:space="preserve"><value>Autoriser aussi les joueurs Bedrock (mobile, console, Windows 10/11)</value></data>
-  <data name="Crossplay_Hint" xml:space="preserve"><value>Installe Geyser et Floodgate, et crée un second tunnel. Les joueurs qui arrivent depuis Bedrock n’ont pas besoin d’acheter Minecraft Java : leur identité n’est pas vérifiée par Mojang et leur nom s’affiche avec un point devant. La liste blanche les accepte quand même. Si tu joues en LAN ou via un VPN (Radmin, Hamachi), autorise le port Bedrock en TCP et en UDP dans le pare-feu Windows.</value></data>
-  <data name="Crossplay_HintSettings" xml:space="preserve"><value>Installe Geyser et Floodgate, et crée un second tunnel. Les joueurs qui arrivent depuis Bedrock n’ont pas besoin d’acheter Minecraft Java : leur identité n’est pas vérifiée par Mojang et leur nom s’affiche avec un point devant. La liste blanche les accepte quand même.</value></data>
+  <data name="Crossplay_Hint" xml:space="preserve"><value>Installe Geyser et Floodgate. Pour les joueurs extérieurs, activez aussi le tunnel NetherNet. Les joueurs qui arrivent depuis Bedrock n’ont pas besoin d’acheter Minecraft Java : leur identité n’est pas vérifiée par Mojang et leur nom s’affiche avec un point devant. La liste blanche les accepte quand même. Si tu joues en LAN ou via un VPN (Radmin, Hamachi), autorise le port Bedrock en TCP et en UDP dans le pare-feu Windows.</value></data>
+  <data name="Crossplay_HintSettings" xml:space="preserve"><value>Installe Geyser et Floodgate. Pour les joueurs extérieurs, activez aussi le tunnel NetherNet. Les joueurs qui arrivent depuis Bedrock n’ont pas besoin d’acheter Minecraft Java : leur identité n’est pas vérifiée par Mojang et leur nom s’affiche avec un point devant. La liste blanche les accepte quand même.</value></data>
   <data name="Crossplay_Unsupported" xml:space="preserve"><value>Geyser ne publie rien pour ce type de serveur. Cela fonctionne sur Paper, Fabric et NeoForge.</value></data>
   <data name="Crossplay_UnsupportedVanilla" xml:space="preserve"><value>Vanilla n’accepte ni mods ni plugins, il ne peut donc pas traduire Bedrock. Passe le type à Paper (le monde est conservé) et tu pourras l’activer.</value></data>
   <data name="Crossplay_BedrockAddress" xml:space="preserve"><value>Adresse pour Bedrock</value></data>
@@ -917,6 +925,7 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="MultiVersion_Hint" xml:space="preserve"><value>Installe ViaVersion et ViaBackwards. Les deux sont nécessaires : l’un laisse entrer les joueurs dont la version est plus récente que le serveur, l’autre ceux dont elle est plus ancienne.</value></data>
   <data name="MultiVersion_Unsupported" xml:space="preserve"><value>Uniquement sur les serveurs à plugins (Paper ou Purpur). Sur les chargeurs de mods, le chargeur exige déjà que la version corresponde.</value></data>
   <data name="Msg_ContentArchivedFmt" xml:space="preserve"><value>Le contenu installé a été déplacé dans le dossier « {0} » : le nouveau type de serveur ne le lit pas. Si tu reviens en arrière, il y est toujours.</value></data>
+  <data name="Msg_ContentRestoredFmt" xml:space="preserve"><value>Le changement a échoué : les mods ont été remis dans leur dossier (ils étaient dans « {0} »).</value></data>
   <data name="Msg_BukkitPathFmt" xml:space="preserve"><value>Les serveurs Paper et Purpur ne démarrent pas si le chemin du dossier contient le caractère « {0} ». Renomme le dossier (et le serveur, si c’est de là que vient le nom) sans ce caractère. Les serveurs à mods n’ont pas cette limite.</value></data>
   <data name="Msg_BukkitPathUnknown" xml:space="preserve"><value>Paper et Purpur ne démarrent pas si le chemin du dossier contient « + » ou « ! ». Renomme le dossier sans ce caractère.</value></data>
   <data name="Msg_BukkitPathRenameTitle" xml:space="preserve"><value>Il faut renommer le dossier</value></data>
@@ -930,6 +939,7 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Msg_HydraulicReady" xml:space="preserve"><value>Prêt : les joueurs Bedrock verront les blocs et objets ajoutés par les mods.</value></data>
   <data name="Msg_HydraulicFabricApiPresent" xml:space="preserve"><value>Fabric API est déjà installé ; il reste tel quel.</value></data>
   <data name="Msg_ContentInUseFmt" xml:space="preserve"><value>Impossible de remplacer {0} : le serveur l'utilise. Arrête le serveur et réessaie.</value></data>
+  <data name="Msg_ModToggleFailedFmt" xml:space="preserve"><value>Impossible d’activer ou de désactiver {0} : le serveur l’utilise. Arrête le serveur et réessaie.</value></data>
   <data name="Hydraulic_Check" xml:space="preserve"><value>Que les joueurs Bedrock voient les blocs et objets ajoutés par les mods</value></data>
   <data name="Hydraulic_Hint" xml:space="preserve"><value>Installe Hydraulic (de GeyserMC également) et Fabric API. Sans cela, ceux qui arrivent depuis Bedrock atteignent le serveur mais ne voient rien de ce que les mods ajoutent. Ses auteurs le qualifient de développement très précoce.</value></data>
   <data name="Hydraulic_Unsupported" xml:space="preserve"><value>Fabric uniquement. Hydraulic a cessé de publier pour NeoForge en février 2026 et son module reste hors compilation ; pour avoir mods et Bedrock ensemble, Fabric est aujourd’hui le seul chargeur pris en charge.</value></data>
@@ -1041,7 +1051,7 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Set_General" xml:space="preserve"><value>Général</value></data>
   <data name="Set_Colors" xml:space="preserve"><value>Couleurs</value></data>
   <data name="Cfg_BedrockPort" xml:space="preserve"><value>Port Bedrock (crossplay)</value></data>
-  <data name="Cfg_BedrockPortDesc" xml:space="preserve"><value>Port UDP sur lequel Geyser reçoit les joueurs Bedrock. Si vous le changez, le tunnel Bedrock de Playit doit pointer vers ce même port.</value></data>
+  <data name="Cfg_BedrockPortDesc" xml:space="preserve"><value>Port de Geyser pour les joueurs Bedrock (TCP et UDP). Si vous le changez, la redirection de port ou le tunnel doivent pointer vers ce même port.</value></data>
   <data name="Cfg_BedrockPortRange" xml:space="preserve"><value>Choisissez un port entre 1024 et 65535.</value></data>
   <data name="Cfg_BedrockPortTakenFmt" xml:space="preserve"><value>Ce port est déjà utilisé par {0}. Choisissez-en un autre.</value></data>
   <data name="Cfg_JavaPortTakenFmt" xml:space="preserve"><value>Ce port est déjà utilisé par {0}. Deux serveurs sur le même port ne peuvent pas tourner en même temps ; choisis-en un autre.</value></data>
@@ -1259,14 +1269,12 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Net_StepLocal" xml:space="preserve"><value>Votre serveur</value></data>
   <data name="Net_StepInternet" xml:space="preserve"><value>Votre internet</value></data>
   <data name="Net_StepTunnel" xml:space="preserve"><value>Tunnel Playit (Java)</value></data>
-  <data name="Net_StepBedrock" xml:space="preserve"><value>Tunnel Playit (Bedrock)</value></data>
+  <data name="Net_StepBedrock" xml:space="preserve"><value>Bedrock (Geyser)</value></data>
   <data name="Net_LocalOff" xml:space="preserve"><value>Le serveur est éteint</value></data>
   <data name="Net_LocalOffDetail" xml:space="preserve"><value>Démarrez-le pour le tester.</value></data>
   <data name="Net_NeedsServer" xml:space="preserve"><value>Il faut que le serveur soit allumé.</value></data>
   <data name="Net_NoTunnel" xml:space="preserve"><value>Pas de tunnel Playit</value></data>
   <data name="Net_NoTunnelDetail" xml:space="preserve"><value>Ce serveur n'a pas d'adresse Playit : on ne peut s'y connecter que depuis votre réseau.</value></data>
-  <data name="Net_NoBedrock" xml:space="preserve"><value>Pas de tunnel Bedrock</value></data>
-  <data name="Net_NoBedrockDetail" xml:space="preserve"><value>Ce serveur n'a pas encore d'adresse Bedrock publique.</value></data>
   <data name="Net_LocalGood" xml:space="preserve"><value>Le serveur répond</value></data>
   <data name="Net_LocalGoodDetail" xml:space="preserve"><value>Votre PC répond à Minecraft immédiatement.</value></data>
   <data name="Net_LocalFair" xml:space="preserve"><value>Le serveur met du temps à répondre</value></data>
@@ -1294,14 +1302,14 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Net_TunnelBadDetail" xml:space="preserve"><value>Le retard vient du tunnel, pas de votre PC. Essayez une autre région dans Playit ou réessayez plus tard.</value></data>
   <data name="Net_TunnelNoReply" xml:space="preserve"><value>Le tunnel ne répond pas</value></data>
   <data name="Net_TunnelNoReplyDetail" xml:space="preserve"><value>Le serveur est injoignable de l'extérieur : vérifiez que l'agent Playit est connecté (section Tunnels).</value></data>
-  <data name="Net_BedrockGood" xml:space="preserve"><value>Bedrock va bien</value></data>
-  <data name="Net_BedrockGoodDetail" xml:space="preserve"><value>Les joueurs mobile et console arrivent vite.</value></data>
-  <data name="Net_BedrockFair" xml:space="preserve"><value>Bedrock est un peu lent</value></data>
-  <data name="Net_BedrockFairDetail" xml:space="preserve"><value>Le tunnel Bedrock ajoute du retard. Essayez une autre région dans Playit.</value></data>
-  <data name="Net_BedrockBad" xml:space="preserve"><value>Bedrock est lent</value></data>
-  <data name="Net_BedrockBadDetail" xml:space="preserve"><value>Le tunnel Bedrock est lent ou perd des paquets. Essayez une autre région dans Playit.</value></data>
-  <data name="Net_BedrockNoReply" xml:space="preserve"><value>Bedrock ne répond pas</value></data>
-  <data name="Net_BedrockNoReplyDetail" xml:space="preserve"><value>Bedrock ne passe pas : vérifiez que Geyser a démarré et que le tunnel UDP existe.</value></data>
+  <data name="Net_BedrockOk" xml:space="preserve"><value>Bedrock est à l'écoute</value></data>
+  <data name="Net_BedrockOkDetail" xml:space="preserve"><value>Geyser accepte les connexions NetherNet sur ce PC.</value></data>
+  <data name="Net_BedrockLanOnly" xml:space="preserve"><value>Bedrock : pas via Playit</value></data>
+  <data name="Net_BedrockLanOnlyDetail" xml:space="preserve"><value>Geyser n'est pas configuré pour être joint par le tunnel : activez le tunnel NetherNet dans Crossplay et redémarrez le serveur.</value></data>
+  <data name="Net_BedrockOff" xml:space="preserve"><value>Geyser n'accepte pas Bedrock</value></data>
+  <data name="Net_BedrockOffDetail" xml:space="preserve"><value>Rien n'écoute sur le port Bedrock : redémarrez le serveur et cherchez des erreurs NetherNet dans la console.</value></data>
+  <data name="Net_BedrockExternal" xml:space="preserve"><value>Bedrock non testé</value></data>
+  <data name="Net_BedrockExternalDetail" xml:space="preserve"><value>Geyser utilise un service de signalisation externe, que l'application ne peut pas tester.</value></data>
   <data name="Net_VerdictGood" xml:space="preserve"><value>Tout va bien. Si c'est lent pour quelqu'un, le problème vient de sa connexion.</value></data>
   <data name="Net_VerdictPartial" xml:space="preserve"><value>Ce qui a pu être testé va bien.</value></data>
   <data name="Net_VerdictFmt" xml:space="preserve"><value>{0}. {1}</value></data>
@@ -1318,7 +1326,7 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Net_RowLocal" xml:space="preserve"><value>Serveur local (SLP)</value></data>
   <data name="Net_RowInternet" xml:space="preserve"><value>Internet (Cloudflare)</value></data>
   <data name="Net_RowTunnel" xml:space="preserve"><value>Tunnel Java (SLP)</value></data>
-  <data name="Net_RowBedrock" xml:space="preserve"><value>Tunnel Bedrock (RakNet)</value></data>
+  <data name="Net_RowBedrock" xml:space="preserve"><value>Bedrock (NetherNet, ce PC)</value></data>
   <data name="Net_Download" xml:space="preserve"><value>Descendant</value></data>
   <data name="Net_Upload" xml:space="preserve"><value>Montant</value></data>
   <data name="Net_Peak" xml:space="preserve"><value>Pic montant</value></data>
@@ -1353,7 +1361,7 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Perf_Saturated" xml:space="preserve"><value>Saturé</value></data>
   <data name="Perf_TpsFmt" xml:space="preserve"><value>{0} TPS</value></data>
   <data name="Perf_WordMsptFmt" xml:space="preserve"><value>{0} · {1} ms/tick</value></data>
-  <data name="Perf_Tip" xml:space="preserve"><value>Comment le serveur tient le coup. Les TPS sont les ticks par seconde (20 est l'idéal) et les ms par tick, le temps de chacun (plus de 50, il ne suit plus). C'est mesuré toutes les 30 s sans encombrer la console et ne signale que les problèmes durables : pas de jugement les 3 premières minutes ni pendant une sauvegarde.</value></data>
+  <data name="Perf_Tip" xml:space="preserve"><value>Comment le serveur tient le coup. Les TPS sont les ticks par seconde (20 est l'idéal) et les ms par tick, le temps de chacun (plus de 50, il ne suit plus). C'est mesuré dès le démarrage puis toutes les 30 s, sans encombrer la console. Les 2 premières minutes, le chiffre est gris et n'est pas jugé, et seuls les problèmes durables sont signalés ; pas de jugement non plus pendant une sauvegarde.</value></data>
   <data name="Perf_CauseOom" xml:space="preserve"><value>Le serveur a manqué de mémoire.</value></data>
   <data name="Perf_CauseMemoryFmt" xml:space="preserve"><value>Le serveur manque de mémoire ; au redémarrage il aura {0}.</value></data>
   <data name="Perf_CauseMemoryManual" xml:space="preserve"><value>Le serveur manque de mémoire. Vous pouvez l'augmenter dans Voir les solutions.</value></data>
@@ -1532,4 +1540,84 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="PlayNet_R_romania" xml:space="preserve"><value>Roumanie</value></data>
   <data name="PlayNet_R_japan" xml:space="preserve"><value>Japon</value></data>
   <data name="PlayNet_R_australia" xml:space="preserve"><value>Australie</value></data>
+  <data name="Discord_Title" xml:space="preserve"><value>Présence Discord</value></data>
+  <data name="Discord_Desc" xml:space="preserve"><value>Tant qu'un serveur est allumé, votre profil Discord affiche son nom, son type, sa version et ses joueurs ; avec plusieurs, leur nombre. Jamais l'adresse ni les noms des joueurs.</value></data>
+  <data name="Discord_FirstNotice" xml:space="preserve"><value>Votre profil Discord affichera vos serveurs allumés. Vous pouvez le désactiver dans les Paramètres.</value></data>
+  <data name="Discord_OneStateFmt" xml:space="preserve"><value>{0} · {1} sur {2}</value></data>
+  <data name="Discord_ServersFmt" xml:space="preserve"><value>Héberge {0} serveurs</value></data>
+  <data name="Discord_OnePlayer" xml:space="preserve"><value>1 joueur connecté</value></data>
+  <data name="Discord_PlayersFmt" xml:space="preserve"><value>{0} joueurs connectés</value></data>
+  <data name="Discord_Found" xml:space="preserve"><value>Discord détecté.</value></data>
+  <data name="Discord_Waiting" xml:space="preserve"><value>S'activera à l'ouverture de Discord.</value></data>
+  <data name="Msg_FileUnreadableFmt" xml:space="preserve"><value>Impossible de lire ce fichier : un autre programme (un antivirus, par exemple) le garde peut-être ouvert. Pour ne rien perdre de son contenu, rien n'y sera enregistré pendant cette session. Ferme l'app et rouvre-la.&#10;&#10;{0}</value></data>
+  <data name="Title_FileUnreadable" xml:space="preserve"><value>Impossible de lire un fichier</value></data>
+  <data name="Msg_ListUnreadableFmt" xml:space="preserve"><value>Impossible de lire {0} : il n'a donc pas été modifié. Vérifie qu'aucun autre programme ne le garde ouvert et que son contenu est valide.</value></data>
+  <data name="Msg_BanListError" xml:space="preserve"><value>Erreur dans la liste des bannis : {0}</value></data>
+  <data name="Playit_TunnelDisabled" xml:space="preserve"><value>Tunnel désactivé</value></data>
+  <data name="Tunnel_StateDisabled" xml:space="preserve"><value>Ce tunnel est désactivé sur Playit : activez-le dans Tunnels.</value></data>
+  <data name="Tunnel_StateAppAgentOff" xml:space="preserve"><value>Ce tunnel appartient à l'agent de l'application, qui est arrêté : personne ne pourra entrer tant qu'il n'a pas démarré (voir Tunnels).</value></data>
+  <data name="Tunnel_StateInstalledOff" xml:space="preserve"><value>Ce tunnel appartient au Playit installé sur cet ordinateur, qui est arrêté : démarrez-le depuis Tunnels.</value></data>
+  <data name="Discord_GetApp" xml:space="preserve"><value>Télécharger l'appli</value></data>
+  <data name="Discord_ViewGitHub" xml:space="preserve"><value>Voir sur GitHub</value></data>
+  <data name="Tun_Hint_Disabled" xml:space="preserve"><value>Désactivé : personne ne peut entrer tant que vous ne l’activez pas.</value></data>
+  <data name="Tun_Hint_AppAgentOff" xml:space="preserve"><value>Son agent (celui de l’application) est arrêté.</value></data>
+  <data name="Tun_Hint_InstalledOff" xml:space="preserve"><value>Son agent (le Playit installé sur cet ordinateur) est arrêté.</value></data>
+  <data name="Tun_Summary_DownFmt" xml:space="preserve"><value>Tunnels hors service : {0}</value></data>
+  <data name="Tun_Block_OverLimit" xml:space="preserve"><value>Pas d’adresse : votre compte Playit dépasse sa limite de ports.</value></data>
+  <data name="Tun_Block_Premium" xml:space="preserve"><value>Pas d’adresse : ce tunnel nécessite Playit Premium.</value></data>
+  <data name="Tun_Block_Pending" xml:space="preserve"><value>Playit ne lui a pas encore donné d’adresse.</value></data>
+  <data name="Tun_Block_Other" xml:space="preserve"><value>Playit ne dessert pas ce tunnel : voyez pourquoi sur leur site.</value></data>
+  <data name="Tun_PortsFmt" xml:space="preserve"><value>Ports utilisés sur Playit : TCP {0} sur {1} · UDP {2} sur {3}</value></data>
+  <data name="Msg_PlayitPortLimitFmt" xml:space="preserve"><value>Plus de port {0} libre sur votre compte Playit ({1} sur {2}). Supprimez un tunnel inutilisé ou changez d’offre.</value></data>
+  <data name="Tun_Premium" xml:space="preserve"><value>Voir Playit Premium</value></data>
+  <data name="Tun_PremiumPriceFmt" xml:space="preserve"><value>Plus de ports avec Playit Premium, {0} par mois</value></data>
+  <data name="Remove_Head" xml:space="preserve"><value>Supprimer le serveur</value></data>
+  <data name="Remove_Working" xml:space="preserve"><value>Suppression… cela peut prendre un moment.</value></data>
+  <data name="Remove_Done" xml:space="preserve"><value>Suppression terminée.</value></data>
+  <data name="Tun_ColAgent" xml:space="preserve"><value>Agent</value></data>
+  <data name="Pa_Account_Email" xml:space="preserve"><value>Vérifiez l’adresse e-mail de votre compte sur playit.gg.</value></data>
+  <data name="Pa_Account_Guest" xml:space="preserve"><value>Votre compte Playit est un compte invité : complétez-le sur playit.gg.</value></data>
+  <data name="Pa_Account_Banned" xml:space="preserve"><value>Playit a banni ce compte.</value></data>
+  <data name="Pa_Account_Delete" xml:space="preserve"><value>La suppression de votre compte Playit est programmée.</value></data>
+  <data name="Pa_Account_Message" xml:space="preserve"><value>Playit a un message pour vous : consultez-le sur playit.gg.</value></data>
+  <data name="Pa_Account_AgentLimitFmt" xml:space="preserve"><value>{0} : le compte a plus d’agents que Playit n’en autorise.</value></data>
+  <data name="Pa_Account_AgentOffFmt" xml:space="preserve"><value>{0} : cet agent est désactivé sur Playit.</value></data>
+  <data name="Tun_Expiry_DisableFmt" xml:space="preserve"><value>Playit désactivera ce tunnel le {0} et le supprimera le {1}.</value></data>
+  <data name="Tun_Expiry_RemoveFmt" xml:space="preserve"><value>Playit supprimera ce tunnel le {0}.</value></data>
+  <data name="Tun_Expiry_Premium" xml:space="preserve"><value>Il nécessite Playit Premium.</value></data>
+  <data name="Tun_Expiry_OverLimit" xml:space="preserve"><value>Le compte dépasse sa limite de ports.</value></data>
+  <data name="Tun_Summary_ExpiringFmt" xml:space="preserve"><value>Tunnels bientôt expirés : {0}</value></data>
+  <data name="Title_DisableTunnel" xml:space="preserve"><value>Désactiver le tunnel</value></data>
+  <data name="Tun_EnableTip" xml:space="preserve"><value>Activer le tunnel</value></data>
+  <data name="Tun_DisableConfirmFmt" xml:space="preserve"><value>Désactiver le tunnel « {0} » ? Plus personne ne pourra le rejoindre et les joueurs connectés seront déconnectés. Il garde son adresse.</value></data>
+  <data name="NetherNet_Check" xml:space="preserve"><value>Laisser les joueurs Bedrock rejoindre depuis l'extérieur (tunnel NetherNet de Playit)</value></data>
+  <data name="NetherNet_Hint" xml:space="preserve"><value>L'application crée le tunnel et configure Geyser elle-même. Les joueurs saisissent l'adresse du tunnel avec le port 19132. Redémarrez le serveur après l'enregistrement.</value></data>
+  <data name="NetherNet_Warning" xml:space="preserve"><value>Playit le considère comme expérimental et il occupe un port UDP de votre compte. Avec lui, un joueur Bedrock ne peut pas réveiller un serveur en veille.</value></data>
+  <data name="Msg_NetherNetOff" xml:space="preserve"><value>Bedrock est disponible sur votre réseau. Pour les joueurs extérieurs, activez le tunnel NetherNet dans Crossplay.</value></data>
+  <data name="Msg_NetherNetReady" xml:space="preserve"><value>Geyser est maintenant configuré pour le tunnel NetherNet.</value></data>
+  <data name="Msg_NetherNetNoToken" xml:space="preserve"><value>Playit n'a pas encore fourni le jeton du tunnel NetherNet ; il sera redemandé.</value></data>
+  <data name="Tun_Fix_LegacyBedrockFmt" xml:space="preserve"><value>{0} est l'ancien tunnel Bedrock de « {1} » : les clients actuels ne peuvent pas l'utiliser.</value></data>
+  <data name="Tun_Notice_Open" xml:space="preserve"><value>Régler sur playit.gg</value></data>
+  <data name="Msg_DepNotWhatAskedFmt" xml:space="preserve">
+    <value>« {0} » ne fournit pas «{1}», qui était nécessaire : non installé.</value>
+  </data>
+  <data name="Msg_HorizonBadList" xml:space="preserve"><value>La liste des versions d'Horizon n'est pas signée avec sa clé ou est illisible : rien n'est installé. Il faut peut-être mettre l'application à jour.</value></data>
+  <data name="Msg_HorizonOldList" xml:space="preserve"><value>La liste des versions d'Horizon est plus ancienne qu'une liste déjà vue sur cet ordinateur : rien n'est installé.</value></data>
+  <data name="Msg_HorizonNoBuild" xml:space="preserve"><value>Horizon ne propose aucune version pour ce système.</value></data>
+  <data name="Msg_HorizonBadArchive" xml:space="preserve"><value>L'archive téléchargée depuis Horizon n'a pas le contenu attendu : rien n'est installé.</value></data>
+  <data name="TypeDesc_Horizon" xml:space="preserve"><value>Écrit en Rust. Consomme très peu de mémoire.</value></data>
+  <data name="Horizon_VersionNote" xml:space="preserve"><value>La dernière version compilée de Horizon est installée, pour Minecraft 26.3. Il faut avoir lancé Minecraft 26.3 au moins une fois avec le launcher officiel : les fichiers du jeu en sont tirés. La première fois, comptez environ 1 Go et quelques minutes.</value></data>
+  <data name="Horizon_OpenToml" xml:space="preserve"><value>Ouvrir server.toml</value></data>
+  <data name="Horizon_TomlDesc" xml:space="preserve"><value>Horizon se configure avec ce fichier : le port, le message, la limite de joueurs, la liste blanche et les règles. server.properties est réécrit à partir de lui à chaque démarrage. Modifiez-le serveur arrêté.</value></data>
+  <data name="Msg_HorizonEditToml" xml:space="preserve"><value>Un serveur Horizon se configure dans server.toml. Ouvrez ce fichier et changez le réglage là.</value></data>
+  <data name="Msg_HorizonResolving" xml:space="preserve"><value>Recherche de la dernière version de Horizon...</value></data>
+  <data name="Msg_HorizonFoundFmt" xml:space="preserve"><value>Horizon {0}.</value></data>
+  <data name="Msg_HorizonDownloadingFmt" xml:space="preserve"><value>Téléchargement de Horizon : {0} %</value></data>
+  <data name="Msg_HorizonPreparingFmt" xml:space="preserve"><value>Préparation des fichiers de Minecraft {0} pour Horizon...</value></data>
+  <data name="Msg_HorizonPrepareProgressFmt" xml:space="preserve"><value>Préparation : {0} %</value></data>
+  <data name="Msg_HorizonPrepareFailedFmt" xml:space="preserve"><value>Horizon n'a pas pu terminer la préparation : {0}</value></data>
+  <data name="Msg_HorizonBuildMissing" xml:space="preserve"><value>La version de Horizon avec laquelle ce serveur a été créé est absente.</value></data>
+  <data name="Msg_HorizonTomlKept" xml:space="preserve"><value>Le dossier avait déjà un server.toml, laissé tel quel.</value></data>
+  <data name="Msg_HorizonEulaRequired" xml:space="preserve"><value>La création d'un serveur Horizon demande d'accepter le CLUF de Minecraft.</value></data>
+  <data name="Horizon_ExperimentalNote" xml:space="preserve"><value>Horizon est un projet très récent : il ne publie que des versions nightly, ne charge ni plugins Paper ni mods Java, ne sert que Minecraft 26.3 et active d'office un anti-triche et un filtre de discussion que le serveur d'origine n'a pas. Son comportement peut différer de vanilla. Pour l'essayer, pas avec un monde que vous refusez de perdre sans sauvegarde.</value></data>
 </root>

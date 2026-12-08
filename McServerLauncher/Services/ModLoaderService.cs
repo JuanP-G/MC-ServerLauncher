@@ -309,6 +309,7 @@ public class ModLoaderService
             StandardOutputEncoding = System.Text.Encoding.UTF8,
             StandardErrorEncoding = System.Text.Encoding.UTF8
         };
+        foreach (var flag in ServerProcessManager.ConsoleEncodingFlags(null)) psi.ArgumentList.Add(flag);
         psi.ArgumentList.Add("-jar");
         psi.ArgumentList.Add(installerPath);
         psi.ArgumentList.Add("--installServer");

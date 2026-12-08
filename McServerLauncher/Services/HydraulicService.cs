@@ -94,7 +94,7 @@ public class HydraulicService
 
         // Its downloads API has no per-Minecraft-version dimension: there is one line of builds and the
         // newest targets the newest Minecraft. The jar says which, so the jar is asked before it is kept.
-        await ContentInstall.InstallFromGeyserAsync(build, folder, "Hydraulic", alsoCheck: (part, _) =>
+        await ContentInstall.InstallFromGeyserAsync(build, folder, "Hydraulic", config.Type, alsoCheck: (part, _) =>
         {
             var required = ReadRequiredMinecraft(part);
             if (required is not null && !MinecraftRange.Satisfies(config.GameVersion, required))
@@ -115,7 +115,7 @@ public class HydraulicService
     /// the same mod.
     /// </remarks>
     internal static bool NeedsFabricApi(string folder) =>
-        !ContentManifest.ReadFolder(folder)
+        !ContentManifest.ReadFolder(folder, ServerType.Fabric)
             .Any(m => m.Provides.Contains(FabricApiProjectId, StringComparer.OrdinalIgnoreCase));
 
     /// <summary>The Minecraft range a Fabric mod declares, from its own metadata. Null if absent.</summary>

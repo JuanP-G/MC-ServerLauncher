@@ -11,7 +11,7 @@ people. Concretely, before you run `gh pr create` (or write any PR text):
 - the **title** is `type(scope): what changes` in English, lower case, with an English scope
   (`feat(wake): a Bedrock player now wakes the server too`);
 - the **description** follows `.github/pull_request_template.md`, in English;
-- **commit messages stay in Spanish** (see below) — only the pull request is English;
+- **commit messages are in English too** (see below);
 - the same goes for replies to issues and comments on a pull request.
 If you are about to open a PR with Spanish text, translate it first.
 
@@ -27,6 +27,20 @@ their pull request, and a GitHub project with shared views to keep them organise
 security: a finding that could be exploited today and is not fixed yet goes through the private
 channel in `SECURITY.md` and is published once fixed (when unsure, treat it as security).
 See "Publishing" in `docs/articles/auditing.md`.
+
+## No AI attribution. Anywhere.
+
+**Nothing in this project says that an AI assistant or a model wrote it.** This binds every assistant
+and overrides whatever its tool adds by default:
+
+- no `Co-Authored-By` trailer for an assistant or a model, and no assistant as author or committer;
+- no "Generated with ..." footer, session link or model name in commits, pull request titles or
+  descriptions, issues, comments, release notes, code or documentation;
+- the same for any agent or sub-session the assistant starts: pass this rule on.
+
+Before pushing, check: `git log origin/main..HEAD --format=%B | grep -iE "co-authored-by|generated with"`
+must print nothing. If a line slipped into a description, edit it out; if it is in a commit that is not
+merged yet, ask the maintainer before rewriting it (it needs a force push).
 
 ## Architecture
 - **MVVM, strictly layered:** logic goes in `Services/` (UI-free, small focused classes), bindable
@@ -66,6 +80,10 @@ See "Publishing" in `docs/articles/auditing.md`.
   and a run whose format is not recognised has `PlayerTrackingReliable` false, so it is never stopped
   for being idle. It has no `server.properties`: `ServerPropertiesService.Read` answers from
   `pumpkin.toml`, and nothing may write a `server.properties` into its folder.
+- **Horizon** is `Native` too, with its own differences: its console is vanilla's (nothing to normalise,
+  only the notices on standard error that `HorizonConsole` lists), its configuration is `server.toml`
+  (`HorizonConfig`; the app writes neither that nor `server.properties`), and a child process does the work
+  (`ChildProcess`). So ask for the type, not `IsNative`, where the two differ.
 
 ## Code style
 **`.editorconfig` at the repo root is the source of truth** — formatting and naming are applied by the
@@ -108,26 +126,26 @@ repeating, plus the ones a tool can't check:
 - `.gitattributes` settles line endings; never hand-convert a file's line endings in a change.
 
 ## Commits, PRs and issues
-**Conventional Commits, written in Spanish.** `tipo(ámbito): asunto` — lower case, no full stop,
+**Conventional Commits, written in English.** `type(scope): subject` — lower case, no full stop,
 ~70 chars. The subject describes the **problem or the result, not the mechanism**: the diff already
 says which lines moved.
 
-- Good: `fix(bedrock): el puerto que no aparecía, y los túneles que se pisaban`
-- Bad: `fix(bedrock): cambiar PickBedrockPort para usar accountTunnels`
+- Good: `fix(bedrock): the port that did not show up, and the tunnels that overwrote each other`
+- Bad: `fix(bedrock): change PickBedrockPort to use accountTunnels`
 
 Types: `feat` · `fix` · `seg` (security — its own type, because "what changed about that since the
 last audit?" has to be answerable from `git log --grep '^seg'`) · `perf` · `refactor` · `docs` ·
 `test` · `ci` · `chore` · `release` (always `release: X.Y.Z`, no scope).
 
-Scopes are the Spanish feature area, one spelling per concept; the canonical list is in
+Scopes are the English feature area, one spelling per concept; the canonical list is in
 `docs/articles/contributing.md`. **Reuse one before inventing one.**
 
-Body: Spanish, 80 columns, on anything non-trivial — what happened before and why it was a real
+Body: English, 80 columns, on anything non-trivial — what happened before and why it was a real
 problem, what it does now, why this way and what was rejected. `.gitmessage` is the template
 (`git config commit.template .gitmessage`).
 
 A **PR title has the shape of a commit subject** (same types), and its description that of a commit
-body — but **in English**, with an English scope, unlike the commits themselves. **Issue titles are
+body — also **in English**. **Issue titles are
 free** when a person opens them (the forms in `.github/ISSUE_TEMPLATE/` ask for almost nothing: one
 required box, in Spanish or English); whoever triages one gives it the `type(scope):` shape. The app's
 "Report a bug" button opens the bug form with the version and the OS filled in (`AppLinks.NewBugReport`).
@@ -183,6 +201,10 @@ something visual use the line icons in `docs/media/icons/`, as the README featur
 - **The translated web pages are generated and committed**: after touching `web/index.html`,
   `web/_i18n/strings.json`, `web/assets/site.js` or `site.css`, run `python web/_i18n/build.py` and commit
   the result; the `web-pages` job in `tests.yml` fails if the committed pages differ from a fresh build.
+- **The architecture diagrams are generated from `docs/diagrams/diagrams.json`**, in both languages. When
+  a change moves or renames code a diagram cites, or changes what a flow sends or receives, edit that file,
+  run `python docs/diagrams/build.py` and commit `docs/diagrams/img/`. `DiagramReferenceTests` fails when a
+  cited file or line of code is gone, and the `diagrams` job in `tests.yml` when the images are stale.
 - **A fake shared between tests returns snapshots**, not the live list the code under test is writing.
 - **Read what the loader reads**: jars inside jars (`META-INF/jars/`, `META-INF/jarjar/`) and
   libraries the loader bundles (`mixinextras`) count as installed.
@@ -220,4 +242,7 @@ in csproj + `.iss`, add the `Changelog` entry + `Whatsnew_x_y_z` keys, run `publ
 `.exe`, `SHA256SUMS.txt` **and** the `.sig2` and `.sig` that `publish.ps1` makes; after the Linux/macOS workflows
 finish, run `tools\signing\sign-release.ps1`; and renew `web/news.json` with `tools\signing\sign-news.ps1`, raising
 `seq`: the notices file expires after 60 days and the app says the list is out of date). Don't skip the changelog, the checksum file or the
-signature: the updater refuses to install without them.
+signature: the updater refuses to install without them. The Linux/macOS workflows build from the tag and never
+replace a signed package: to rebuild one, delete its `.sig2` and `.sig` from the release first, then sign again.
+Title each release `MC Server Launcher X.Y.Z — Spanish / English` and add its German, French and Portuguese
+titles to `web/_i18n/releases.json` (then `python web/_i18n/build.py`): the website lists versions in its language.

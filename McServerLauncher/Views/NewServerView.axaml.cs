@@ -603,6 +603,7 @@ public partial class NewServerView : UserControl
             MultiVersion: MultiVersionCheck.IsChecked == true,
             Hydraulic: HydraulicCheck.IsChecked == true,
             Playit: PlayitCheck.IsChecked == true,
+            AcceptEula: EulaCheck.IsChecked == true,
             Crossplay: CrossplayCheck.IsChecked == true,
             OtherBedrockPorts: _usedBedrockPorts);
     }
@@ -751,10 +752,12 @@ public partial class NewServerView : UserControl
         var native = ServerTypeCatalog.IsNative(type);
         VersionPanel.IsVisible = !native;
         NativeVersionNote.IsVisible = native;
+        NativeVersionNote.Text = Localizer.Get(
+            type == ServerType.Horizon ? "Horizon_VersionNote" : "Pumpkin_VersionNote");
         MemoryPanel.IsVisible = !native;
 
         ExperimentalBox.IsVisible = ServerTypeCatalog.IsExperimental(type);
-        ExperimentalText.Text = Localizer.Get("Experimental_Note");
+        ExperimentalText.Text = Localizer.Get(ServerTypeCatalog.ExperimentalNoteKey(type));
 
         var multiVersion = MultiVersionService.CanEnable(type);
         MultiVersionCheck.IsEnabled = multiVersion;

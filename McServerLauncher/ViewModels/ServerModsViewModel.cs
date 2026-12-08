@@ -864,10 +864,12 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         try
         {
             // Inline, not posted: the line below must not be overtaken by a late "downloading".
-            await _dependencyInstaller.InstallListedAsync(_missingDependencies,
+            var (installed, rejected) = await _dependencyInstaller.InstallListedAsync(_missingDependencies,
                 new InlineProgress<string>(message => UpdateStatus = message), ct);
 
-            UpdateStatus = Localizer.Format("Msg_DepsInstalledFmt", _missingDependencies.Count);
+            // What was left out is said after the count: it would otherwise be overwritten by it.
+            UpdateStatus = string.Join(" ",
+                rejected.Prepend(Localizer.Format("Msg_DepsInstalledFmt", installed)));
             ClearMissingDependencies();
             RefreshInstalledMods();
         }
@@ -882,8 +884,8 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>The ids the enabled jars in a folder answer to; see <see cref="InstalledContentIndex"/>.</summary>
-    internal static HashSet<string> ModIdsProvidedIn(string folder) =>
-        InstalledContentIndex.ModIdsProvidedIn(folder);
+    internal static HashSet<string> ModIdsProvidedIn(string folder, ServerType type) =>
+        InstalledContentIndex.ModIdsProvidedIn(folder, type);
 
     /// <summary>Whether a jar is the main file of its version; see <see cref="InstalledContentIndex"/>.</summary>
     internal static bool IsPrimaryFile(VersionResult version, string sha1) =>
@@ -965,7 +967,12 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
             File.Move(mod.FilePath, newFile);
             RecordToggle(newFile, nowEnabled: !mod.IsEnabled);
         }
-        catch { /* ignore; the refresh below resyncs the toggle with the real file state */ }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Windows will not rename a jar the running server has open. Saying nothing made the
+            // switch look broken: it flipped back on the refresh below with no reason given.
+            Notify(Localizer.Format("Msg_ModToggleFailedFmt", mod.FileName), failed: true);
+        }
         RefreshInstalledMods();
     }
 
@@ -1292,7 +1299,7 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         var files = Directory.Exists(folder)
             ? Directory.EnumerateFiles(folder, "*.jar").Select(Path.GetFileName).OfType<string>().ToList()
             : [];
-        return (ModIdsProvidedIn(folder), files);
+        return (ModIdsProvidedIn(folder, _config.Type), files);
     }
 
     /// <summary>
@@ -1350,6 +1357,9 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
                 return false;
 
             case ModInstaller.Outcome.Failed:
+                // The jar may already be in the folder (a dependency failed after it was written):
+                // the list has to show what is really there, not what it showed before the click.
+                RefreshInstalledMods();
                 Notify(Localizer.Format("Msg_InstallErrorFmt", result.Error), failed: true);
                 return false;
         }

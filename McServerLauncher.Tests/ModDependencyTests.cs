@@ -1,3 +1,4 @@
+using McServerLauncher.Models;
 using McServerLauncher.Models.Modrinth;
 using McServerLauncher.Services;
 
@@ -264,7 +265,7 @@ public class ModDependencyTests
         try
         {
             // minecraft is provided by the loader; asking Modrinth for it would be nonsense.
-            Assert.Equal(new[] { "fabric-api" }, ModDependencyService.DeclaredModIds(jar));
+            Assert.Equal(new[] { "fabric-api" }, ModDependencyService.DeclaredModIds(jar, ServerType.Fabric));
         }
         finally { File.Delete(jar); }
     }
@@ -283,7 +284,7 @@ public class ModDependencyTests
         {
             // recommends and suggests are suggestions. Installing them would fill the folder with
             // mods nobody chose, which is the thing this whole feature must not become.
-            Assert.Equal(new[] { "cristallib" }, ModDependencyService.DeclaredModIds(jar));
+            Assert.Equal(new[] { "cristallib" }, ModDependencyService.DeclaredModIds(jar, ServerType.Fabric));
         }
         finally { File.Delete(jar); }
     }
@@ -294,7 +295,7 @@ public class ModDependencyTests
         // Paper and Purpur content has no fabric.mod.json at all, and the install path must not
         // treat its absence as anything but "nothing to add".
         var jar = JarWith(null);
-        try { Assert.Empty(ModDependencyService.DeclaredModIds(jar)); }
+        try { Assert.Empty(ModDependencyService.DeclaredModIds(jar, ServerType.Fabric)); }
         finally { File.Delete(jar); }
     }
 
@@ -304,11 +305,11 @@ public class ModDependencyTests
         // The jar is already downloaded and checksum-verified by the time this runs. Refusing it
         // over metadata that will not parse would break an install that was otherwise fine.
         var jar = JarWith("{ this is not json");
-        try { Assert.Empty(ModDependencyService.DeclaredModIds(jar)); }
+        try { Assert.Empty(ModDependencyService.DeclaredModIds(jar, ServerType.Fabric)); }
         finally { File.Delete(jar); }
 
         Assert.Empty(ModDependencyService.DeclaredModIds(
-            Path.Combine(Path.GetTempPath(), "mcl-does-not-exist-" + Guid.NewGuid().ToString("N") + ".jar")));
+            Path.Combine(Path.GetTempPath(), "mcl-does-not-exist-" + Guid.NewGuid().ToString("N") + ".jar"), ServerType.Fabric));
     }
 
     [Fact]

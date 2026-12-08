@@ -98,7 +98,7 @@ public sealed class StartPreflight
     /// </remarks>
     public bool BedrockPortIsFree()
     {
-        if (!ServerTypeCatalog.IsNative(Config.Type)) return true;
+        if (Config.Type != ServerType.Pumpkin) return true;
         if (PumpkinConfig.BedrockPortIn(Config.FolderPath) is not { } port) return true;
 
         var owners = _host.BedrockPortOwners?.Invoke();
@@ -215,7 +215,8 @@ public sealed class StartPreflight
         IReadOnlyList<ContentDependencyCheck.Missing> missing;
         try
         {
-            missing = ContentDependencyCheck.CheckServer(Config);
+            // Off the UI thread: it opens every jar in the folder, nested ones included.
+            missing = await Task.Run(() => ContentDependencyCheck.CheckServer(Config));
         }
         catch (Exception ex)
         {
@@ -253,7 +254,7 @@ public sealed class StartPreflight
                 // Checked again rather than assumed: an install can fail, and a store that does not
                 // know a name — cristallib is published as cristel-lib — resolves to nothing at all.
                 // Starting while still claiming it was handled is the one outcome worth avoiding.
-                var left = ContentDependencyCheck.CheckServer(Config);
+                var left = await Task.Run(() => ContentDependencyCheck.CheckServer(Config));
                 if (left.Count > 0)
                     _host.Say(Localizer.Format("Msg_DepsStillMissingFmt",
                         string.Join(", ", left.Select(m => m.Id))));
@@ -325,7 +326,7 @@ public sealed class StartPreflight
             // Refuse rather than merge into something that already exists: a folder of that name
             // may be another server, and Directory.Move would fail halfway or bury it.
             if (Directory.Exists(suggestion) || File.Exists(suggestion))
-                throw new IOException(Localizer.Format(
+                throw new UserFacingException(Localizer.Format(
                     "Msg_BukkitPathRenameExists", Path.GetFileName(suggestion)));
 
             Directory.Move(Config.FolderPath, suggestion);
@@ -351,6 +352,15 @@ public sealed class StartPreflight
     private async Task<bool> TryFreePortAsync(int port)
     {
         var pid = _ports.GetListeningPid(port);
+
+        // The launcher itself holds it when another server is waiting for players on that port.
+        // Closing "the process" would close the app and every server in it.
+        if (pid == Environment.ProcessId)
+        {
+            _host.Say(Localizer.Format("Msg_PortHeldByLauncher", port));
+            return false;
+        }
+
         var (procDesc, isJava) = DescribeHolder(pid);
 
         // A Java holding the port is most likely a server left running when the app closed badly,

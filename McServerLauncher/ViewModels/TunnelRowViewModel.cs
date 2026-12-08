@@ -17,6 +17,8 @@ public partial class TunnelRowViewModel : ObservableObject
 {
     private static readonly IBrush Ok = new ImmutableSolidColorBrush(Color.Parse(NotificationPalette.DefaultSuccess));
     private static readonly IBrush Warn = new ImmutableSolidColorBrush(Color.Parse(NotificationPalette.DefaultWarning));
+    private static readonly IBrush Off = new ImmutableSolidColorBrush(Color.Parse(NotificationPalette.DefaultError));
+    private static readonly IBrush Idle = new ImmutableSolidColorBrush(Color.Parse("#8B949E"));
     private static readonly IBrush NoTint = Brushes.Transparent;
     private static readonly IBrush WarnTint = new ImmutableSolidColorBrush(Color.Parse("#22" + NotificationPalette.DefaultWarning[1..]));
 
@@ -40,10 +42,22 @@ public partial class TunnelRowViewModel : ObservableObject
     public string RenameTip => Localizer.Get(CanEdit ? "Tun_RenameTip" : "Tun_ReadOnlyTip");
     public string DeleteTip => Localizer.Get(CanEdit ? "Title_DeleteTunnel" : "Tun_ReadOnlyTip");
 
+    public bool IsSwitchedOff => _row.Tunnel.Disabled;
+    public bool IsSwitchedOn => !_row.Tunnel.Disabled;
+
+    /// <summary>Not for a tunnel Playit itself refuses to serve: switching it would change nothing.</summary>
+    public bool CanToggle => !_row.Tunnel.IsRefused;
+
+    public string ToggleTip => Localizer.Get(!CanEdit ? "Tun_ReadOnlyTip"
+        : IsSwitchedOff ? "Tun_EnableTip" : "Title_DisableTunnel");
+
     public string Id => _row.Tunnel.Id;
     public string Name => string.IsNullOrWhiteSpace(_row.Tunnel.Name) ? "—" : _row.Tunnel.Name;
     public string ProtoText => _row.Tunnel.IsUdp ? "UDP" : "TCP";
     public int LocalPort => _row.Tunnel.LocalPort;
+
+    /// <summary>The agent that carries this tunnel, as it is called on playit.gg.</summary>
+    public string AgentText => string.IsNullOrWhiteSpace(_row.Tunnel.AgentName) ? "—" : _row.Tunnel.AgentName;
 
     /// <summary>
     /// Where players connect. Bedrock has no SRV record, so its port is part of what they type.
@@ -59,16 +73,52 @@ public partial class TunnelRowViewModel : ObservableObject
         : string.Join(", ", _row.Owners.Select(o => o.Name));
 
     public bool IsProblem => _row.Health != TunnelHealth.Ok;
-    public IBrush DotBrush => IsProblem ? Warn : Ok;
-    public IBrush RowBackground => IsProblem ? WarnTint : NoTint;
 
-    public string? HintText => _row.Health switch
+    /// <summary>
+    /// What keeps this tunnel from carrying players: switched off in Playit, or its agent stopped.
+    /// </summary>
+    private string? DownKey => (_row.Tunnel.IsRefused ? PlayitStatus.BlockedKey(_row.Tunnel.Blocked) : null) ?? PlayitStatus.ProblemKey(_row.Tunnel.Owner, _row.Tunnel.Disabled,
+        PlayitAgentRunner.Shared.State, PlayitManager.Shared.State) switch
     {
-        TunnelHealth.Orphan => Localizer.Get("Tun_Hint_Orphan"),
-        TunnelHealth.Duplicate => Localizer.Get("Tun_Hint_Duplicate"),
-        TunnelHealth.Shared => Localizer.Get("Tun_Hint_Shared"),
+        "Tunnel_StateDisabled" => "Tun_Hint_Disabled",
+        "Tunnel_StateAppAgentOff" => "Tun_Hint_AppAgentOff",
+        "Tunnel_StateInstalledOff" => "Tun_Hint_InstalledOff",
         _ => null,
     };
+
+    public bool IsDown => DownKey is not null;
+
+    // Playit has not published it yet: worth saying, not a fault.
+    private bool IsWaiting => _row.Tunnel.Blocked == PlayitApiService.PendingReason;
+
+    /// <summary>Playit has announced it will switch this tunnel off or remove it.</summary>
+    public bool IsExpiring => _row.Tunnel.Expiry is not null;
+
+    public bool NeedsAttention => IsProblem || IsDown || IsExpiring;
+
+    // The colours Playit's own site uses: red for switched off, grey for an agent that is not there.
+    public IBrush DotBrush => _row.Tunnel.Disabled || _row.Tunnel.IsRefused ? Off : IsDown || IsWaiting ? Idle : IsProblem || IsExpiring ? Warn : Ok;
+    public IBrush RowBackground => NeedsAttention ? WarnTint : NoTint;
+
+    internal void RaiseState()
+    {
+        OnPropertyChanged(nameof(IsDown));
+        OnPropertyChanged(nameof(NeedsAttention));
+        OnPropertyChanged(nameof(DotBrush));
+        OnPropertyChanged(nameof(RowBackground));
+        OnPropertyChanged(nameof(HintText));
+        OnPropertyChanged(nameof(HasHint));
+    }
+
+    public string? HintText => DownKey is { } down ? Localizer.Get(down)
+        : _row.Tunnel.Expiry is { } expiry ? PlayitStatus.ExpiryText(expiry, DateTimeOffset.Now)
+        : IsWaiting ? Localizer.Get("Tun_Block_Pending") : _row.Health switch
+        {
+            TunnelHealth.Orphan => Localizer.Get("Tun_Hint_Orphan"),
+            TunnelHealth.Duplicate => Localizer.Get("Tun_Hint_Duplicate"),
+            TunnelHealth.Shared => Localizer.Get("Tun_Hint_Shared"),
+            _ => null,
+        };
 
     public bool HasHint => HintText is not null;
 
@@ -104,15 +154,23 @@ public partial class TunnelRowViewModel : ObservableObject
         var name = EditName?.Trim();
         IsEditing = false;
         if (string.IsNullOrEmpty(name) || name == _row.Tunnel.Name) return;
-        await _owner.RenameAsync(Id, name);
+        await _owner.RenameAsync(Id, _row.Tunnel.Name, name);
     }
 
     [RelayCommand]
     private Task UseSuggested() =>
-        SuggestedName is { } name ? _owner.RenameAsync(Id, name) : Task.CompletedTask;
+        SuggestedName is { } name ? _owner.RenameAsync(Id, _row.Tunnel.Name, name) : Task.CompletedTask;
 
     [RelayCommand]
     private Task Copy() => _owner.CopyAsync(Address);
+
+    [RelayCommand]
+    private Task Toggle()
+    {
+        if (CanEdit) return _owner.SetEnabledAsync(Id, Name, IsSwitchedOff);
+        _owner.OpenWebForChange();
+        return Task.CompletedTask;
+    }
 
     [RelayCommand]
     private Task Delete()

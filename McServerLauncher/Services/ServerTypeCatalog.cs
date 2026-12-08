@@ -127,6 +127,8 @@ public static class ServerTypeCatalog
         // because that level is about Geyser, and Pumpkin speaks Bedrock by itself.
         new(ServerType.Pumpkin, "Pumpkin", ServerFamily.None, "#C8641E", CrossplayLevel.None,
             "TypeDesc_Pumpkin", Native: true, Experimental: true),
+        new(ServerType.Horizon, "Horizon", ServerFamily.None, "#B83E7C", CrossplayLevel.None,
+            "TypeDesc_Horizon", Native: true, Experimental: true),
     };
 
     /// <summary>How well Bedrock players fare on this type.</summary>
@@ -142,6 +144,10 @@ public static class ServerTypeCatalog
 
     /// <summary>Whether the project behind this type says it is still unfinished.</summary>
     public static bool IsExperimental(ServerType type) => For(type).Experimental;
+
+    /// <summary>The resx key of the warning shown for an experimental type: each project lacks its own things.</summary>
+    public static string ExperimentalNoteKey(ServerType type) =>
+        type == ServerType.Horizon ? "Horizon_ExperimentalNote" : "Experimental_Note";
 
     /// <summary>Whether this type takes mods or plugins the app can browse, install and update.</summary>
     /// <remarks>

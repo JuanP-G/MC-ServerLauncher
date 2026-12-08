@@ -2,7 +2,9 @@
 WRITE THE TITLE AND THE DESCRIPTION OF THIS PULL REQUEST IN ENGLISH. Always, and no matter what
 language the issue, the commits or the conversation were in. Anyone who reads the project should
 understand a pull request; this applies to people and to AI assistants alike.
-(Commit messages stay in Spanish: the history keeps one voice. Only the pull request is English.)
+(Commit messages are in English too.)
+
+NO AI ATTRIBUTION: no co-author trailer, footer, session link or model name, here or in the commits.
 
 TITLE: same shape as a commit — type(scope): what changes, lower case, in English.
   feat(console): colours by category, filters with a counter and highlighting
@@ -10,7 +12,7 @@ TITLE: same shape as a commit — type(scope): what changes, lower case, in Engl
 Types: feat · fix · seg · perf · refactor · docs · test · ci · chore · release
 Scope: the feature area in English (console, mods, store, players, server, types, crossplay,
 bedrock, playit, java, paper, forge, fabric, ports, backups, notifications, colours, updates, news,
-settings, names, security, data, ui, web, tests, ci, wake, memory, network, performance). Reuse one before inventing one.
+settings, names, security, data, ui, web, tests, ci, wake, memory, network, performance, discord). Reuse one before inventing one.
 Full guide: docs/articles/contributing.md ("Pull requests").
 -->
 
@@ -31,6 +33,7 @@ If it fixes an issue: "Closes #123".
 ## Checklist
 
 - [ ] **The title and this description are in English**
+- [ ] No AI assistant or model is credited, here or in the commits
 - [ ] `dotnet format McServerLauncher.sln` run, so the diff is the change and not the formatting
 - [ ] `dotnet test McServerLauncher.Tests/McServerLauncher.Tests.csproj` passes
 - [ ] Naming follows the house style: `_camelCase` private instance fields, `PascalCase` private
@@ -38,7 +41,7 @@ If it fixes an issue: "Closes #123".
 - [ ] MVVM split held: no UI types in `Services/`, no logic in `Views/`
 - [ ] Any new user-facing text is a key in **all five** `.resx` files, never hard-coded
 - [ ] Public types carry an XML `///` summary
-- [ ] Commits follow `tipo(ámbito): asunto`, and each one is one idea
+- [ ] Commits are in English, follow `type(scope): subject`, and each one is one idea
 
 ### Documentation moved with the code, in both languages
 

@@ -22,10 +22,12 @@ archivos `.bat`, ventanas de consola ni configuraciones a mano**.
   <a href="https://juanp-g.github.io/MC-ServerLauncher/docs/"><img src="docs/media/buttons/docs-es.svg" width="250" alt="Documentación: guía y referencia de API"></a>
 </p>
 
+<p align="center">¿Te está sirviendo? <b>Una estrella en este repositorio</b> (arriba a la derecha) es gratis y ayuda a que otras personas lo encuentren.</p>
+
 ## Qué puedes hacer
 
 <table>
-<tr><td width="33%"><img src="docs/media/icons/server.svg" width="28" height="28" alt=""><br><b>Crear un servidor en 2 minutos</b><br>Vanilla, Paper, Purpur, Fabric, NeoForge, Forge o Pumpkin. La app pone hasta el Java.</td><td width="33%"><img src="docs/media/icons/puzzle.svg" width="28" height="28" alt=""><br><b>Mods y plugins de Modrinth</b><br>Ya filtrados por tu versión, y cada uno con lo que necesita.</td><td width="33%"><img src="docs/media/icons/globe.svg" width="28" height="28" alt=""><br><b>Jugar con amigos por Internet</b><br>Túnel de Playit.gg: una dirección, sin abrir puertos.</td></tr>
+<tr><td width="33%"><img src="docs/media/icons/server.svg" width="28" height="28" alt=""><br><b>Crear un servidor en 2 minutos</b><br>Vanilla, Paper, Purpur, Fabric, NeoForge, Forge, Pumpkin u Horizon. La app pone hasta el Java.</td><td width="33%"><img src="docs/media/icons/puzzle.svg" width="28" height="28" alt=""><br><b>Mods y plugins de Modrinth</b><br>Ya filtrados por tu versión, y cada uno con lo que necesita.</td><td width="33%"><img src="docs/media/icons/globe.svg" width="28" height="28" alt=""><br><b>Jugar con amigos por Internet</b><br>Túnel de Playit.gg: una dirección, sin abrir puertos.</td></tr>
 <tr><td width="33%"><img src="docs/media/icons/smartphone.svg" width="28" height="28" alt=""><br><b>Desde Bedrock también</b><br>Móvil, consola y Windows 10/11, con una casilla.</td><td width="33%"><img src="docs/media/icons/users.svg" width="28" height="28" alt=""><br><b>Jugadores con ficha</b><br>OPs, baneos, lista blanca e historial de cada jugador.</td><td width="33%"><img src="docs/media/icons/hard-drive.svg" width="28" height="28" alt=""><br><b>Copias del mundo</b><br>Al arrancar, al parar y cada hora mientras se juega.</td></tr>
 <tr><td width="33%"><img src="docs/media/icons/moon.svg" width="28" height="28" alt=""><br><b>Se duerme y se despierta</b><br>Se apaga sin nadie dentro y arranca cuando alguien entra.</td><td width="33%"><img src="docs/media/icons/terminal.svg" width="28" height="28" alt=""><br><b>Una consola que se lee</b><br>Colores por tipo de línea, filtros con contador y buscador.</td><td width="33%"><img src="docs/media/icons/refresh.svg" width="28" height="28" alt=""><br><b>Se actualiza sola</b><br>Cada descarga, comprobada con su SHA-256.</td></tr>
 </table>
@@ -142,6 +144,10 @@ antes se guarda el mundo actual, por si te arrepientes).
 Cuando hay una versión nueva sale un aviso arriba: **Actualizar** la descarga, la comprueba y la instala
 (mientras descarga, el botón es **Cancelar**). Al volver a abrirse, la sección **Novedades** te cuenta qué ha cambiado. Funciona igual en Windows, Linux y macOS.
 
+En Windows, desde la 1.23.5, actualizar solo toca lo que puso la propia app: cualquier otra cosa que haya en su
+carpeta de instalación se queda donde está, también al pasar desde una versión anterior (los instaladores hasta la
+1.23.4 sí vaciaban esa carpeta).
+
 <img src="docs/media/es/update.gif" width="900" alt="El aviso de actualización, la descarga con su botón Cancelar y, ya instalada, la sección Novedades">
 
 </details>
@@ -157,7 +163,7 @@ Cuando hay una versión nueva sale un aviso arriba: **Actualizar** la descarga, 
   añadir un servidor se hace junto a la lista, y se puede dejar a medias y retomar; la configuración de un
   servidor se abre en el mismo sitio, nunca en un diálogo.
 - **Varios servidores** a la vez, cada uno con su configuración y una **etiqueta de tipo** (Vanilla / Paper /
-  Purpur / Fabric / NeoForge / Forge / Pumpkin).
+  Purpur / Fabric / NeoForge / Forge / Pumpkin / Horizon).
 - **Crear un servidor** automáticamente: eliges **tipo** (cada tarjeta con el logo de su proyecto), **versión** (lista oficial de Mojang) y **puerto**,
   y aceptas el EULA de Minecraft; la app descarga el servidor correcto, prepara `run.bat` / `server.properties` e
   instala el **Java** adecuado (Temurin) si hace falta. Fabric, Forge y NeoForge usan **mods**; Paper y Purpur
@@ -187,6 +193,18 @@ Cuando hay una versión nueva sale un aviso arriba: **Actualizar** la descarga, 
     despertar un Pumpkin dormido (uno de Java sí).
   - Si cambias `[logging]` en `pumpkin.toml`, la app deja de saber quién entra, lo dice en la consola y
     **no apaga ese servidor por inactividad**.
+- **Horizon (experimental)** — [Horizon](https://gitlab.com/horizon-rust/horizon) es un servidor de Minecraft
+  escrito en Rust que necesita muy poca memoria: unos **400 MB vacío y 580 MB al entrar un jugador**, medido en un
+  PC con Windows con la Nightly del 2026-12-06. La app descarga la última Nightly de la lista firmada del proyecto,
+  crea el servidor, lo arranca y lo para, copia su mundo y mide sus TPS. Es un proyecto muy joven, así que faltarán
+  partes del juego. En qué se distingue de los demás tipos:
+  - Necesitas **Minecraft 26.3 instalado con el launcher oficial**: Horizon prepara sus archivos del juego a partir
+    de tu copia, sin cambiarla. El primer servidor tarda un rato y ocupa cerca de 1 GB; los siguientes los reutilizan.
+  - Se configura en **`server.toml`**, que la app lee y te abre pero no reescribe. Como con Pumpkin, no se muestran
+    las páginas sobre Java y `server.properties`, ni la tienda de mods.
+  - Uno nuevo arranca **sin lista blanca**, y se queda en la versión con la que se creó: todavía no se actualiza.
+  - Todavía no se puede añadir una carpeta que ya tenga un servidor Horizon, ni cambiar un servidor existente a
+    Horizon. Solo se ha probado en Windows.
 - **Memoria automática** — la app decide cuánta memoria puede usar cada servidor y le da a Java las
   opciones para que devuelva la que no necesita: un servidor vacío medido en **1 GB en vez de 3,5-4,7 GB**,
   con el mismo tick. Entre todos los servidores usan como mucho la mitad del PC, o todo menos 2 GB si es
@@ -201,7 +219,8 @@ Cuando hay una versión nueva sale un aviso arriba: **Actualizar** la descarga, 
   ocupado**; **CPU, RAM, tiempo activo y puerto** en vivo. La RAM es la memoria que el servidor ocupa de
   verdad en tu PC (no el total compartido del Administrador de tareas), con lo que Java tiene en uso debajo.
 - **Rendimiento** — una quinta tarjeta dice cómo lo lleva el servidor (TPS cuando se pueden medir, o Bien /
-  Justo / Saturado), medido cada 30 s con spark, `tick query` o el `tps` de Paper sin ensuciar la consola. Una
+  Justo / Saturado), medido desde los primeros segundos y luego cada 30 s con spark, `tick query` o el `tps` de
+  Paper sin ensuciar la consola. Los 2 primeros minutos la cifra sale en gris y sin valorar. Una
   banda de una línea aparece solo cuando algo va mal durante un rato, y *Ver soluciones* ofrece arreglos con un
   clic: bajar las distancias, darle más memoria si es la causa y el PC puede, y mods que lo aceleran sin
   cambiar el juego.
@@ -224,7 +243,8 @@ Cuando hay una versión nueva sale un aviso arriba: **Actualizar** la descarga, 
   así que los escáneres de Internet no; el nombre no se verifica hasta que el servidor arranca, y entonces este
   echa a quien use uno prestado. Con crossplay, un jugador de Bedrock que intente entrar también lo despierta,
   tenga lista blanca o no (su nombre no se puede leer en ese momento), se conecte su cliente de la forma
-  nueva (NetherNet) o de la antigua (RakNet); el primer intento se rechaza y entra unos segundos después. Por servidor y **desactivado de serie**.
+  nueva (NetherNet) o de la antigua (RakNet, que solo entra si la mantienes en la configuración de Geyser; no se espera que funcione por el túnel NetherNet); el
+  primer intento se rechaza y entra unos segundos después. Por servidor y **desactivado de serie**.
 - **Se enciende con la app, y la app con el ordenador** — marca un servidor con **Encender al abrir la app**
   y arranca cada vez que se abre el launcher; activa **Abrir con Windows** en los ajustes (al iniciar sesión
   en Linux y macOS) y el launcher se abre solo, escondido en la bandeja si quieres, así que después de
@@ -275,19 +295,28 @@ Cuando hay una versión nueva sale un aviso arriba: **Actualizar** la descarga, 
 - **Abre tu servidor a Internet con Playit.gg** — conecta tu cuenta desde **Túneles** pegando un **código de
   configuración** de un solo uso. La app **crea el túnel y ejecuta el agente de Playit por ti** — **tú no
   instalas nada** — y la dirección **aparece sola** en segundos. La app no contiene ningún secreto propio (la
-  credencial vive en un pequeño proxy).
+  credencial vive en un pequeño proxy). El panel del servidor sigue al agente dueño de su túnel, y avisa si
+  ese está parado o el túnel desactivado. La tabla de túneles muestra lo mismo de cada uno.
 - **Túneles** — todos los túneles de tu cuenta en una tabla: marca los que no llevan a nada, los repetidos y
-  los puertos compartidos, con un botón para arreglar cada uno, y deja renombrarlos o borrarlos.
+  los puertos compartidos, con un botón para arreglar cada uno, y deja renombrarlos, borrarlos, desactivarlos o activarlos. Avisa en la fila cuando Playit anuncia que
+  va a desactivar o borrar un túnel, y en la tarjeta de la cuenta dice lo que Playit informa que falla en la cuenta
+  o en un agente (correo sin verificar, agente desactivado…) y enseña los mensajes
+  del propio Playit, con un botón para resolverlos en playit.gg. Cada fila
+  nombra el agente que lo lleva y dice por qué no tiene dirección. Muestra cuántos puertos usa tu cuenta, no
+  crea un túnel que no quepa, enlaza a Playit Premium (con el precio que da Playit) cuando no queda ninguno y
+  se actualiza sola mientras está abierta.
 - **Red de Playit** — una línea en **Túneles** dice si la red de Playit va bien y por dónde sales;
   **Ver red de Playit** abre las 22 regiones con tu ping a cada una, el centro de datos que responde y cuáles
   van redirigidas (las atiende otro centro de datos) o no responden. Tu región va marcada y **Copiar prueba
   de ping** te da un enlace para pasárselo a un amigo con lag. No hace falta cuenta.
 - **Prueba de conexión** — **Probar conexión** en la tarjeta de Playit mide cada tramo por separado —tu
-  servidor, tu internet (latencia, bajada y subida, con Cloudflare), el túnel de Java y el de Bedrock— y dice
-  en una frase si el retraso viene de tu PC, de tu línea o del túnel. Los detalles técnicos (mín/media/máx,
-  jitter, pérdida, pico de transmisión, muestras) están a un clic, con un informe para copiar.
-- **Jugar también desde Bedrock** — una casilla instala Geyser y Floodgate, elige un puerto UDP libre, crea
-  el segundo túnel (UDP) y configura el puerto público que Geyser debe anunciar. El puerto de Bedrock se cambia
+  servidor, tu internet (latencia, bajada y subida, con Cloudflare), el túnel de Java y, con crossplay, si
+  Geyser acepta conexiones de Bedrock en este PC— y dice en una frase si el retraso viene de tu PC, de tu línea
+  o del túnel. Los detalles técnicos (mín/media/máx,
+  jitter, pérdida, pico de transmisión, muestras) están a un clic, con un informe para copiar. La parte de
+  velocidad gasta hasta unos 35 MB de datos, conviene saberlo en una conexión de datos medidos.
+- **Jugar también desde Bedrock** — una casilla instala Geyser y Floodgate, elige un puerto UDP libre y
+  configura Geyser. El puerto de Bedrock se cambia
   en la configuración de cada servidor (Red y acceso), y nunca se le da el mismo a dos. Los jugadores de
   Bedrock salen en la lista de jugadores y en el historial con el nombre que les da Floodgate, sea cual sea el
   prefijo que pongas en su configuración (`.` por defecto, también `*` y similares). Depende del tipo de servidor:
@@ -299,15 +328,23 @@ Cuando hay una versión nueva sale un aviso arriba: **Actualizar** la descarga, 
   | **NeoForge** | **A veces** | Conecta, pero cualquier mod que el cliente necesite tener deja fuera a Bedrock, y Hydraulic ya no publica para NeoForge. |
   | **Vanilla**, **Forge** | **No** | Geyser no publica ninguna versión para ellos. |
   | **Pumpkin** | **Por sí mismo** | Habla Bedrock de forma nativa, así que no se instala Geyser. Su soporte de Bedrock aún está en desarrollo. |
+  | **Horizon** | **No** | La app no le monta Bedrock. |
 
-- **Bedrock sin tocar Geyser ni Windows** — la app escribe el `transport` de Geyser como `both`, que es lo que
-  necesita el Bedrock actual (NetherNet), y lo vuelve a poner si una reinstalación lo resetea. En Windows, la
+- **Bedrock sin tocar Geyser ni Windows** — la app escribe el `transport` de Geyser como `nethernet`, que es
+  lo que necesitan Bedrock 26.60 y posteriores, y lo vuelve a poner si una reinstalación lo resetea (`both` se
+  respeta si le diste a NetherNet un `webrtc-port` propio). **Para quien entre desde fuera de tu red**, activa el
+  **túnel NetherNet** en la página Crossplay del servidor (necesita Playit; apagado por defecto): la app crea el
+  túnel y configura Geyser sola, y los jugadores escriben la dirección del túnel con el puerto 19132. Playit lo
+  considera experimental, ocupa un puerto UDP de tu cuenta y con él un jugador de Bedrock no puede despertar el
+  servidor dormido. Aún no se ha probado desde otra red. Quienes estén en tu red, entren por VPN o con el puerto
+  abierto no necesitan nada de eso. En Windows, la
   página **Crossplay** del servidor tiene una tarjeta **Firewall de Windows** que abre el puerto de Bedrock por
   TCP y UDP en todas las redes con un botón (Windows pide confirmar como administrador): el aviso que Windows
   muestra para `java.exe` suele cubrir solo la red privada, y Radmin o Hamachi cuentan como pública. Una franja
   de una línea en la página del servidor aparece solo cuando el firewall de verdad dejaría fuera a los jugadores
   de Bedrock en una red a la que estás conectado: nombra la red y ofrece el mismo botón, o abre la consola del
-  firewall de Windows cuando una regla bloquea el puerto. **No me hace falta** la oculta para ese problema.
+  firewall de Windows cuando una regla bloquea el puerto. Una red sin dirección real se ignora, y con un túnel
+  NetherNet de Playit solo se mencionan las redes públicas. **No me hace falta** la oculta para ese problema.
 - **Que los de Bedrock vean el contenido de los mods** — en **Fabric**, otra casilla instala Hydraulic (de
   GeyserMC) y Fabric API. Sus autores lo consideran de desarrollo muy temprano, y la app lo dice.
 - **Jugar desde otras versiones de Minecraft** — una casilla instala ViaVersion y ViaBackwards (solo en
@@ -326,7 +363,7 @@ Cuando hay una versión nueva sale un aviso arriba: **Actualizar** la descarga, 
 - **Historial de jugadores** — todos los que han entrado alguna vez, con su última conexión. Su ficha:
   entradas y salidas, chat, muertes y logros, tiempo jugado, bloques minados y objetos usados —con su
   porcentaje— y curiosidades (saltos, daño, lo recorrido a pie, volando y con elytra). Se rellena la primera vez
-  con los logs antiguos, ocupa poco (500 eventos y 90 días por jugador de serie) y se queda en tu equipo. **La IP
+  con los logs antiguos, ocupa poco (500 eventos y 90 días por jugador de serie, y unos 2.000 jugadores como mucho por servidor) y se queda en tu equipo. **La IP
   no se guarda nunca.**
 - **Consola legible** — cada línea con su color (errores, avisos, chat, entradas y salidas, comandos, y lo
   que dice la app aparte de lo que dice el servidor), **un filtro por categoría con su contador** y lo que
@@ -359,7 +396,7 @@ Cuando hay una versión nueva sale un aviso arriba: **Actualizar** la descarga, 
   salta, también la de arrancar y la de parar, así que un servidor que se duerme y se despierta sin que entre
   nadie no acumula copias del mismo mundo. Las que haces a mano se cuentan aparte, así que el reloj nunca las
   borra. La pestaña **Copias** enseña cada montón frente a su cupo, el espacio que ocupan y cuándo toca la
-  próxima, las ordena por días y marca la que la próxima copia sustituirá. **Copia ahora** y **Restaurar** con un clic.
+  próxima, las ordena por días y marca la que la próxima copia sustituirá. **Copia ahora** y **Restaurar** con un clic. Las carpetas que hayas enlazado dentro del mundo (junction o enlace simbólico) van incluidas, y al restaurar quedan como carpetas normales.
 - **Cuánto ocupa** — bajo el estado del servidor, lo que ocupa su carpeta en el disco; en
   **Configurar → Almacenamiento**, cuánto es el mundo, las copias, los mods o plugins y los registros, con un
   botón para abrir la carpeta. Se mide en segundo plano, también con el servidor encendido.
@@ -375,6 +412,11 @@ Cuando hay una versión nueva sale un aviso arriba: **Actualizar** la descarga, 
 - **No estorba** — minimiza o cierra **a la bandeja** y tus servidores siguen; abrir la app otra vez recupera
   esa ventana en vez de abrir una segunda copia. También puede abrirse al iniciar sesión, directamente en la
   bandeja.
+- **Presencia en Discord** — si Discord está abierto, tu perfil muestra lo que alojas: un servidor con su
+  nombre, tipo, versión y jugadores; varios, solo cuántos son. Nunca la dirección ni los nombres de los
+  jugadores, y nada mientras no haya ninguno encendido. Quien la vea tiene además dos botones, **Descargar la app**
+  y **Ver en GitHub**. Toda la tarjeta sale en el idioma de tu app (puede que Discord no te enseñe tus botones). Se activa sola, avisa la primera vez y se apaga en
+  **Ajustes → General**.
 - **Se actualiza sola en las tres plataformas** — la descarga se **verifica contra su SHA-256 publicado** antes
   de instalarla, y después la sección **Novedades** cuenta qué ha cambiado.
 - **Multi-idioma** — español, inglés, portugués, francés y alemán.
@@ -457,7 +499,7 @@ discrepen del artículo de arquitectura, manda el artículo.
 **Datos:** en `%APPDATA%\McServerLauncher\` (`~/.config/McServerLauncher/` en Linux y macOS): `servers.json`,
 `settings.json`, lo que has leído en Novedades en `news-state.json`, el `java\` que instala la app, los `logs\` de consola (14 días, 50 MB al día como mucho), la `cache\` de la tienda y de los anuncios, lo que recuerda
 el panel de limpieza en `content\`, lo que la app ha aprendido de la memoria de cada servidor en `memory\` (sus últimas 30 sesiones, y en `memory-agent-failures.json` las versiones de Java que rechazaron el agente de memoria), el agente en `playit-agent\`, el `instance.lock` que mantiene una sola copia abierta y, en Linux/macOS,
-`.secret.key`. Cada servidor guarda sus copias en su carpeta `backups\`, y una carpeta oculta `.mcserverlauncher-memory\`
+`.secret.key` con su `.secret.key.lock`. Cada servidor guarda sus copias en su carpeta `backups\`, y una carpeta oculta `.mcserverlauncher-memory\`
 junto a su mundo con el log de GC (dos archivos rotativos, 16 MB como mucho) y el jar del agente de memoria con dos archivos pequeños; la copia
 del mundo nunca la lee.
 
@@ -465,7 +507,7 @@ del mundo nunca la lee.
 equipo: el historial de jugadores (entradas, salidas, muertes, logros y, salvo que lo desactives en Ajustes →
 Jugadores, el chat; 90 días por defecto, nunca IPs) y los logs de consola de arriba, que guardan **todas** las
 líneas —el chat y las IPs de las líneas de conexión incluidos— digan lo que digan los ajustes del historial.
-A qué servicios pide cosas la app, y qué ven además de tu IP: Mojang, Paper, Purpur, Fabric, Forge, NeoForge y Pumpkin
+A qué servicios pide cosas la app, y qué ven además de tu IP: Mojang, Paper, Purpur, Fabric, Forge, NeoForge, Pumpkin y Horizon
 (descargas del servidor, y Mojang el nombre de un jugador cuando lo añades a la whitelist), Modrinth y GeyserMC
 (mods y plugins), Adoptium (Java), GitHub (actualizaciones, y el catálogo de temas y resúmenes de la tienda, un
 archivo público que se baja como mucho una vez al día), Playit (túneles; al vincular una cuenta, el código de un solo uso y la clave que devuelve Playit pasan por el

@@ -79,6 +79,9 @@ public partial class LoaderSection : UserControl, IServerSettingsSection
         // Start on the type the server already is, so pressing Install without touching
         // anything converts nothing. The old drop-down opened on Fabric whatever the
         // server was, which made the destructive option the default one.
+        // Horizon is set up only when a server is created: its folder is written by its own set-up,
+        // which a change of type does not run.
+        TypePicker.Restrict(ServerTypeCatalog.All.Select(e => e.Type).Where(t => t != ServerType.Horizon));
         TypePicker.SelectedType = draft.Live.Type;
         TypePicker.SelectionChanged += (_, _) => UpdateWarning();
         draft.Changed += UpdateInstallable;

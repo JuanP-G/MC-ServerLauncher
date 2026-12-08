@@ -10,13 +10,14 @@ namespace McServerLauncher.Tests;
 public class NativeServerTypeTests
 {
     [Fact]
-    public void PumpkinIsTheSeventhTypeAndTheOnlyNativeOne()
+    public void TheNativeTypesAreAppendedAfterTheJavaOnes()
     {
         // The number is the file format (see ServerTypeTests): appended, never inserted.
         Assert.Equal(6, (int)ServerType.Pumpkin);
+        Assert.Equal(7, (int)ServerType.Horizon);
 
         foreach (var type in Enum.GetValues<ServerType>())
-            Assert.Equal(type == ServerType.Pumpkin, ServerTypeCatalog.IsNative(type));
+            Assert.Equal(type is ServerType.Pumpkin or ServerType.Horizon, ServerTypeCatalog.IsNative(type));
     }
 
     [Fact]
@@ -76,7 +77,8 @@ public class NativeServerTypeTests
         Assert.False(ServerSettingsPages.IsOffered(page, ServerType.Pumpkin));
         Assert.Equal(ServerSettingsPage.Appearance, ServerSettingsPages.Offered(page, ServerType.Pumpkin));
 
-        foreach (var java in Enum.GetValues<ServerType>().Where(t => t != ServerType.Pumpkin))
+        Assert.False(ServerSettingsPages.IsOffered(page, ServerType.Horizon));
+        foreach (var java in Enum.GetValues<ServerType>().Where(t => !ServerTypeCatalog.IsNative(t)))
             Assert.True(ServerSettingsPages.IsOffered(page, java));
     }
 

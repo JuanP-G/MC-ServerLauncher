@@ -53,7 +53,19 @@ public class ModDependencyService
         ?? new ModrinthService();
 
     /// <summary>One dependency that has to be downloaded, already resolved to a concrete file.</summary>
-    public record Needed(string ProjectId, VersionResult Version, VersionFile File)
+    /// <param name="ProjectId">The store's project.</param>
+    /// <param name="Version">The version chosen for this loader and Minecraft version.</param>
+    /// <param name="File">The file of that version to download.</param>
+    /// <param name="RequestedId">
+    /// The id a jar asked for, when this was found by that name: the file then has to turn out to
+    /// provide it.
+    /// </param>
+    /// <param name="Via">
+    /// The id found by name that brought this one in, directly or further down: nothing a rejected
+    /// file asks for is downloaded either.
+    /// </param>
+    public record Needed(string ProjectId, VersionResult Version, VersionFile File,
+        string? RequestedId = null, string? Via = null)
     {
         /// <summary>
         /// What to show the user. The file name is the only name we have without another request.
@@ -111,6 +123,8 @@ public class ModDependencyService
             await ResolveMissingAsync(new[] { root }, loader, mcVersion, installedProjectIds, ct));
     }
 
+    private const string ModIdRootProject = "jar metadata";
+
     /// <summary>
     /// A root that exists only to hang mod ids off.
     /// </summary>
@@ -120,7 +134,7 @@ public class ModDependencyService
     /// </remarks>
     internal static VersionResult ModIdRoot(IEnumerable<string> modIds)
     {
-        var root = new VersionResult { ProjectId = "jar metadata" };
+        var root = new VersionResult { ProjectId = ModIdRootProject };
         foreach (var id in modIds.Where(i => !string.IsNullOrWhiteSpace(i))
                                  .Distinct(StringComparer.OrdinalIgnoreCase))
             root.Dependencies.Add(new VersionDependency { ProjectId = id, DependencyType = "required" });
@@ -138,7 +152,8 @@ public class ModDependencyService
     /// <c>depends</c> only — <c>recommends</c> and <c>suggests</c> are the author's advice, not a
     /// requirement. The loader itself is dropped: <c>minecraft</c>, <c>java</c> and
     /// <c>fabricloader</c> are provided, and asking Modrinth for them would be nonsense.
-    /// Plugins have no such file, so this reads nothing and costs one failed lookup inside the jar.
+    /// A plugin has no such file, and a universal jar has one that a plugin server never reads:
+    /// both answer with nothing.
     /// <para>
     /// Answered by <see cref="ContentManifest"/> rather than by a reader of its own. There used to
     /// be two, and only one was ever taught that a jar can carry other jars inside it: this one went
@@ -146,17 +161,16 @@ public class ModDependencyService
     /// the store was then asked for a copy of something already installed.
     /// </para>
     /// </remarks>
-    internal static IReadOnlyList<string> DeclaredModIds(string jarPath)
+    internal static IReadOnlyList<string> DeclaredModIds(string jarPath, ServerType type)
     {
         try
         {
-            // Fabric only, as before: a plugin's "depend" names plugins, not Modrinth ids.
-            using (var zip = ZipFile.OpenRead(jarPath))
-                if (zip.GetEntry("fabric.mod.json") is null) return Array.Empty<string>();
-
             // Already without the loader's own ids: ContentManifest drops them, from the one list
             // that knows about mixinextras. This file used to keep a second, shorter list of its own.
-            return ContentManifest.Read(jarPath).Requires;
+            var manifest = ContentManifest.Read(jarPath, type);
+
+            // Fabric only, as before: a plugin's "depend" names plugins, not Modrinth ids.
+            return manifest.FromFabricJson ? manifest.Requires : Array.Empty<string>();
         }
         catch (Exception ex)
         {
@@ -188,17 +202,18 @@ public class ModDependencyService
         // A single set is what keeps a dependency cycle (A needs B, B needs A) from looping.
         var settled = new HashSet<string>(installedProjectIds, StringComparer.OrdinalIgnoreCase);
 
-        var pending = new Queue<VersionResult>();
+        var pending = new Queue<(VersionResult Version, string? Via)>();
         foreach (var root in roots)
         {
             settled.Add(root.ProjectId);
-            pending.Enqueue(root);
+            pending.Enqueue((root, null));
         }
 
         while (pending.Count > 0 && install.Count < MaxInstalls)
         {
             ct.ThrowIfCancellationRequested();
-            var version = pending.Dequeue();
+            var (version, via) = pending.Dequeue();
+            var byName = version.ProjectId == ModIdRootProject;
 
             foreach (var dep in version.Dependencies)
             {
@@ -227,8 +242,9 @@ public class ModDependencyService
                 if (!settled.Add(resolved.ProjectId)) continue;
                 if (dep.ProjectId is { Length: > 0 }) settled.Add(dep.ProjectId);
 
-                install.Add(new Needed(resolved.ProjectId, resolved, file));
-                pending.Enqueue(resolved);
+                var requested = byName ? dep.ProjectId : null;
+                install.Add(new Needed(resolved.ProjectId, resolved, file, requested, requested ?? via));
+                pending.Enqueue((resolved, requested ?? via));
 
                 if (install.Count >= MaxInstalls) break;
             }

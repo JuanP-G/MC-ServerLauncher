@@ -21,6 +21,7 @@ texto en español que se añada al HTML y no esté en él no se detecta, hay que
 """
 
 import hashlib
+from html import escape
 import json
 import pathlib
 import re
@@ -33,6 +34,7 @@ BASE_URL = "https://mc-server-launcher.vercel.app"
 ROOT = pathlib.Path(__file__).resolve().parent.parent      # web/
 SOURCE = ROOT / "index.html"
 STRINGS = pathlib.Path(__file__).resolve().parent / "strings.json"
+RELEASES = pathlib.Path(__file__).resolve().parent / "releases.json"
 
 SPANISH = {"lang": "es", "locale": "es_ES", "label": "Español"}
 
@@ -98,6 +100,24 @@ def rewrite_language_links(html, active):
     return re.sub(r'<a href="([^"]*)"([^>]*?) hreflang="([\w-]+)"', fix, html)
 
 
+def add_release_titles(html, code):
+    """Pone en el script de la página los títulos traducidos de las versiones (releases.json).
+
+    Solo los idiomas que GitHub no trae: el título de cada release ya lleva el español y el inglés,
+    y site.js elige la mitad que toque. Va en un atributo data-, no en un script en línea.
+    """
+    data = json.loads(RELEASES.read_text(encoding="utf-8"))
+    titles = {tag: by_lang[code] for tag, by_lang in data.items()
+              if not tag.startswith("_") and code in by_lang}
+    if not titles:
+        return html
+    marker = ' data-latest="'
+    if html.count(marker) != 1:
+        sys.exit("ERROR: no se encontró dónde poner los títulos de las versiones en la página")
+    value = escape(json.dumps(titles, ensure_ascii=False), quote=True)
+    return html.replace(marker, ' data-titles="%s"%s' % (value, marker))
+
+
 def localize(html, code, meta, mapping):
     """Aplica el diccionario en una sola pasada y adapta rutas, idioma y direcciones."""
     # Una sola pasada con las claves más largas primero: si se sustituyera clave a clave,
@@ -120,6 +140,7 @@ def localize(html, code, meta, mapping):
     out = out.replace('href="%s/"' % BASE_URL, 'href="%s/%s/"' % (BASE_URL, code), 1)   # canonical
     out = out.replace('content="%s/"' % BASE_URL, 'content="%s/%s/"' % (BASE_URL, code))  # og:url
     out = out.replace('"url": "%s/"' % BASE_URL, '"url": "%s/%s/"' % (BASE_URL, code))    # JSON-LD
+    out = add_release_titles(out, code)
     return rewrite_language_links(out, code)
 
 

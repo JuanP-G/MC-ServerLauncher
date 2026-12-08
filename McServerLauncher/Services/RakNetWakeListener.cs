@@ -74,6 +74,12 @@ public sealed class RakNetWakeListener : IDisposable
     private int _pongsInWindow;
     private long _lastWakeTicks = long.MinValue;
 
+    internal delegate int Receiver(Socket socket, byte[] buffer, ref EndPoint from);
+
+    /// <summary>How a datagram is read; a test makes it fail. Production never touches it.</summary>
+    internal Receiver ReceiveFrom { get; set; } =
+        static (Socket socket, byte[] buffer, ref EndPoint from) => socket.ReceiveFrom(buffer, ref from);
+
     public bool IsListening => _socket is not null;
 
     /// <summary>
@@ -155,20 +161,34 @@ public sealed class RakNetWakeListener : IDisposable
     {
         var buffer = new byte[2048];
         EndPoint from = new IPEndPoint(IPAddress.Any, 0);
+        var failing = false;
 
         while (true)
         {
             int length;
             try
             {
-                length = socket.ReceiveFrom(buffer, ref from);
+                length = ReceiveFrom(socket, buffer, ref from);
+                failing = false;
             }
             catch (SocketException e) when (e.SocketErrorCode
                                                 is SocketError.ConnectionReset or SocketError.MessageSize)
             {
                 continue;   // one client's problem, not the listener's
             }
-            catch (Exception) { return; }   // closed: the server is starting or the app is going
+            catch (Exception ex)
+            {
+                // Stopped (the server is starting, or the app is going): the socket is no longer ours.
+                lock (_gate)
+                    if (_socket != socket) return;
+
+                // Anything else used to end the loop for good, with the port still taken.
+                if (!failing)
+                    Safe.Note("Wake", "Could not read from the Bedrock port, retrying", ex);
+                failing = true;
+                Thread.Sleep(1000);
+                continue;
+            }
 
             try
             {

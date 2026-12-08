@@ -31,7 +31,11 @@ public enum ServerType
     Purpur = 5,
     // Pumpkin is not a Java server at all: a native executable written in Rust, with its own
     // pumpkin.toml in place of server.properties. See ServerTypeCatalog.IsNative.
-    Pumpkin = 6
+    Pumpkin = 6,
+
+    // A program of its own too, written in Rust. It lives in the app's data folder, shared between
+    // servers, and server.toml configures it.
+    Horizon = 7
 }
 
 /// <summary>Who sizes a server's memory: the app, or the two numbers its owner typed.</summary>
@@ -262,6 +266,13 @@ public partial class ServerConfig : ObservableObject
     /// </remarks>
     [ObservableProperty]
     private bool _crossplayEnabled;
+
+    /// <summary>
+    /// Whether Bedrock players outside the network come in through a Playit NetherNet tunnel. Off until
+    /// asked for: Playit calls it experimental.
+    /// </summary>
+    [ObservableProperty]
+    private bool _bedrockNetherNet;
 
     /// <summary>Whether Hydraulic is installed, so Bedrock players see what the mods add.</summary>
     /// <remarks>

@@ -46,6 +46,9 @@ public static class TrustedHosts
     /// </summary>
     public static readonly string[] Images = ["modrinth.com", "mc-heads.net"];
 
+    /// <summary>Horizon's own download host, which serves its signed release list and its builds.</summary>
+    public static readonly string[] Horizon = ["dl.playhorizon.dev"];
+
     /// <summary>
     /// Where a GitHub release's file is served from. The asset link is on <c>github.com</c> (checked
     /// when the release is read) and GitHub always answers it with a redirect to its own download

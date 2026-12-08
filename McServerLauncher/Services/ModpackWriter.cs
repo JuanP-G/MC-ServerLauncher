@@ -49,11 +49,32 @@ internal static class ModpackWriter
         var folder = Path.GetDirectoryName(destination);
         if (!string.IsNullOrEmpty(folder)) Directory.CreateDirectory(folder);
 
+        // Built beside the final file and moved over it once it is whole: a failure half way (a full
+        // disk, a jar that vanished) leaves the previous pack untouched instead of a cut zip.
         // Create, not OpenOrCreate: exporting again after deleting a mod must not leave the deleted
         // one sitting in the pack because the old archive was opened and added to.
-        using var stream = new FileStream(destination, FileMode.Create, FileAccess.Write, FileShare.None);
-        using var zip = new ZipArchive(stream, ZipArchiveMode.Create);
+        var temp = destination + ".part";
+        try
+        {
+            using (var stream = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
+            using (var zip = new ZipArchive(stream, ZipArchiveMode.Create))
+                Fill(zip, contentFolder, jarPaths, textFiles);
 
+            File.Move(temp, destination, overwrite: true);
+        }
+        catch
+        {
+            try { File.Delete(temp); } catch { /* best-effort: the next export overwrites it */ }
+            throw;
+        }
+    }
+
+    private static void Fill(
+        ZipArchive zip,
+        string contentFolder,
+        IReadOnlyList<string> jarPaths,
+        IReadOnlyList<TextFile> textFiles)
+    {
         foreach (var jar in jarPaths)
         {
             var entry = zip.CreateEntry($"{contentFolder}/{Path.GetFileName(jar)}", CompressionLevel.Optimal);

@@ -4,6 +4,13 @@ using McServerLauncher.Services;
 
 namespace McServerLauncher.Tests;
 
+/// <summary>Tests that measure real time, and so must not share the machine with the rest.</summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class NetworkTimingCollection
+{
+    public const string Name = "network-timing";
+}
+
 /// <summary>
 /// A server that goes quiet after its headers, and one that answers with more than anything real
 /// would.
@@ -20,7 +27,14 @@ namespace McServerLauncher.Tests;
 /// two seconds where the read must <em>not</em> be cut, see <see cref="SlowIdle"/>) where the app
 /// uses <see cref="AppHttp.ReadIdleTimeout"/>.
 /// </para>
+/// <para>
+/// The class runs alone, after the parallel tests. The deadline and the trickling stream are two
+/// timers: with the rest of the suite keeping the thread pool busy, a CI runner can fire them so
+/// late that the two-second one wins over the 300 ms one, and a healthy download is reported as
+/// stalled (seen once on Ubuntu).
+/// </para>
 /// </remarks>
+[Collection(NetworkTimingCollection.Name)]
 public class NetworkStallTests : IDisposable
 {
     /// <summary>For the tests that expect a timeout: short, since waiting for it is all they do.</summary>

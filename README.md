@@ -22,10 +22,12 @@ files, black console windows or editing config files by hand**.
   <a href="https://juanp-g.github.io/MC-ServerLauncher/docs/"><img src="docs/media/buttons/docs-en.svg" width="250" alt="Documentation: guide and API reference"></a>
 </p>
 
+<p align="center">Finding it useful? <b>A star on this repository</b> (top right) is free and helps other people discover it.</p>
+
 ## What you can do
 
 <table>
-<tr><td width="33%"><img src="docs/media/icons/server.svg" width="28" height="28" alt=""><br><b>A server in 2 minutes</b><br>Vanilla, Paper, Purpur, Fabric, NeoForge, Forge or Pumpkin. The app even brings Java.</td><td width="33%"><img src="docs/media/icons/puzzle.svg" width="28" height="28" alt=""><br><b>Mods and plugins from Modrinth</b><br>Already filtered by your version, each with what it needs.</td><td width="33%"><img src="docs/media/icons/globe.svg" width="28" height="28" alt=""><br><b>Play with friends online</b><br>A Playit.gg tunnel: one address, no port forwarding.</td></tr>
+<tr><td width="33%"><img src="docs/media/icons/server.svg" width="28" height="28" alt=""><br><b>A server in 2 minutes</b><br>Vanilla, Paper, Purpur, Fabric, NeoForge, Forge, Pumpkin or Horizon. The app even brings Java.</td><td width="33%"><img src="docs/media/icons/puzzle.svg" width="28" height="28" alt=""><br><b>Mods and plugins from Modrinth</b><br>Already filtered by your version, each with what it needs.</td><td width="33%"><img src="docs/media/icons/globe.svg" width="28" height="28" alt=""><br><b>Play with friends online</b><br>A Playit.gg tunnel: one address, no port forwarding.</td></tr>
 <tr><td width="33%"><img src="docs/media/icons/smartphone.svg" width="28" height="28" alt=""><br><b>From Bedrock too</b><br>Phone, console and Windows 10/11, with one checkbox.</td><td width="33%"><img src="docs/media/icons/users.svg" width="28" height="28" alt=""><br><b>Players with a profile</b><br>Ops, bans, whitelist and every player's history.</td><td width="33%"><img src="docs/media/icons/hard-drive.svg" width="28" height="28" alt=""><br><b>World backups</b><br>On start, on stop and every hour while people play.</td></tr>
 <tr><td width="33%"><img src="docs/media/icons/moon.svg" width="28" height="28" alt=""><br><b>Sleeps and wakes</b><br>Stops with nobody on and starts when someone joins.</td><td width="33%"><img src="docs/media/icons/terminal.svg" width="28" height="28" alt=""><br><b>A console you can read</b><br>Coloured by kind of line, with counted filters and search.</td><td width="33%"><img src="docs/media/icons/refresh.svg" width="28" height="28" alt=""><br><b>Updates itself</b><br>Every download checked against its SHA-256.</td></tr>
 </table>
@@ -141,6 +143,9 @@ saved first, in case you change your mind).
 When there's a new version, a banner appears at the top: **Update** downloads it, checks it and installs it
 (**Cancel** is there while it downloads). When it opens again, the **What's new** section tells you what changed. It works the same on Windows, Linux and macOS.
 
+On Windows, from 1.23.5, updating only touches what the app itself put there: anything else in its install folder
+stays where it is, also when you come from an earlier version (installers up to 1.23.4 did clear that folder).
+
 <img src="docs/media/en/update.gif" width="900" alt="The update banner, the download with its Cancel button and, once installed, the What's new section">
 
 </details>
@@ -156,7 +161,7 @@ When there's a new version, a banner appears at the top: **Update** downloads it
   or adding a server happens next to the list, and can be left half-done and picked up again; a server's
   settings open in the same place, never in a dialog.
 - **Multiple servers** at once, each with its own config and a **type badge** (Vanilla / Paper / Purpur /
-  Fabric / NeoForge / Forge / Pumpkin).
+  Fabric / NeoForge / Forge / Pumpkin / Horizon).
 - **Create a server** automatically: pick the **type** (each card with its project's logo), **version** (official Mojang list) and **port**,
   and accept the Minecraft EULA; the app downloads the right server, prepares `run.bat` / `server.properties`, and
   installs the correct **Java** (Temurin) if needed. Fabric, Forge and NeoForge use **mods**; Paper and Purpur
@@ -186,6 +191,18 @@ When there's a new version, a banner appears at the top: **Update** downloads it
     sleeping Pumpkin server (a Java one can).
   - If you change `[logging]` in `pumpkin.toml`, the app can no longer tell who joins, says so in the
     console, and **does not stop that server for being idle**.
+- **Horizon (experimental)** — [Horizon](https://gitlab.com/horizon-rust/horizon) is a Minecraft server written
+  in Rust that needs very little memory: about **400 MB empty and 580 MB when a player joins**, measured on one
+  Windows PC with the Nightly of 2026-12-06. The app downloads the latest Nightly from the project's signed list,
+  creates the server, starts and stops it, backs up its world and measures its TPS. It is a very young project, so
+  expect missing parts of the game. What is different from the other types:
+  - You need **Minecraft 26.3 installed with the official launcher**: Horizon prepares its game files from your copy,
+    without changing it. The first server takes a while and about 1 GB of disk; later ones reuse those files.
+  - It is configured in **`server.toml`**, which the app reads and opens for you but does not rewrite. As with
+    Pumpkin, the pages about Java and `server.properties` are not shown, nor the mod store.
+  - A new one starts **without a whitelist**, and stays on the build it was created with: there is no update yet.
+  - A folder that already holds a Horizon server cannot be added yet, and an existing server cannot be changed to
+    Horizon. Only Windows has been tried.
 - **Automatic memory** — the app decides how much memory each server may use and gives Java the flags
   that make it hand back what it does not need: an empty server measured at about **1 GB instead of
   3.5-4.7 GB**, with the same tick time. All the servers together use at most half the PC, or all but
@@ -199,7 +216,8 @@ When there's a new version, a banner appears at the top: **Update** downloads it
   **CPU, RAM, uptime and port**. The RAM figure is the memory the server really holds on your PC (not Task
   Manager's shared total), with what Java has in use under it.
 - **Performance** — a fifth card says how the server is coping (TPS when they can be measured, or Good / Tight /
-  Overloaded), measured every 30 s with spark, `tick query` or Paper's `tps` without cluttering the console. A
+  Overloaded), measured from the first seconds and then every 30 s with spark, `tick query` or Paper's `tps`
+  without cluttering the console. For the first 2 minutes the figure is grey and not judged. A
   one-line band appears only when something is wrong for a while, and *See solutions* offers one-click fixes:
   lower the distances, give it more memory when that is the cause and the PC can spare it, and mods that speed
   it up without changing the game.
@@ -221,8 +239,9 @@ When there's a new version, a banner appears at the top: **Update** downloads it
   on it is not stopped even if their joining never showed in the console. If the server has a whitelist, only names on it (or ops) wake it, so internet scanners don't — the
   name isn't verified until the server is up, which then turns away anyone borrowing one. With crossplay, a
   Bedrock player trying to join wakes it too, whitelist or not (their name can't be read at that point),
-  whether their client connects the new way (NetherNet) or the old one (RakNet); the first attempt is
-  refused and they join a few seconds later. Per server and **off by default**.
+  whether their client connects the new way (NetherNet) or the old one (RakNet, which only gets in if you keep
+  it in Geyser's config; neither is expected to work through the NetherNet tunnel); the first attempt is refused and they join a few seconds later. Per server and
+  **off by default**.
 - **Starts with the app, and the app with the computer** — mark a server **Start when the app opens** and it
   comes up every time the launcher does; turn on **Open with Windows** in Settings (sign-in on Linux and
   macOS) and the launcher opens by itself, hidden in the tray if you like, so after a restart those servers
@@ -273,19 +292,27 @@ When there's a new version, a banner appears at the top: **Update** downloads it
 - **Share to the Internet with Playit.gg** — connect your account from **Tunnels** by pasting a one-time
   **setup code**. The app **creates the tunnel and runs the Playit agent for you** — **you install nothing** —
   and the address **appears on its own** within seconds. The app ships no secret of its own (the credential
-  lives in a small proxy).
+  lives in a small proxy). The server's panel follows the agent that owns its tunnel, and says when that one
+  is stopped or the tunnel is disabled. The tunnels table shows the same for each one.
 - **Tunnels** — every tunnel on your account in one table: it flags the ones that lead nowhere, the duplicates
-  and the shared ports, with a button to fix each one, and lets you rename or delete them.
+  and the shared ports, with a button to fix each one, and lets you rename, delete, disable or enable them. Each row names the
+  agent that carries it, says why it has no address and warns when Playit announces it will disable or remove it.
+  The account card says what Playit reports as wrong with the account or an agent (email not verified, agent disabled…) and shows
+  Playit's own messages, with a button to settle them on playit.gg. It shows how many ports your account is using, does not
+  create a tunnel that would not fit, links to Playit Premium (with the price Playit gives) when none are left,
+  and refreshes itself while open.
 - **Playit network** — a line in **Tunnels** says whether Playit's network is healthy and where you
   connect through; **View Playit network** opens all 22 regions with your ping to each, the datacenter that
   answers, and which ones are rerouted (served from another datacenter) or not answering. Your region is
   marked, and **Copy ping test** gives you a link to send a friend who lags. No account needed.
 - **Connection test** — **Test connection** on the Playit card measures each stretch on its own — your
-  server, your internet (latency, download and upload, via Cloudflare), the Java tunnel and the Bedrock one —
-  and says in one sentence whether lag comes from your PC, your line or the tunnel. The technical details
-  (min/avg/max, jitter, loss, peak throughput, samples) are one click away, with a report to copy.
-- **Play from Bedrock too** — one checkbox installs Geyser and Floodgate, picks a free UDP port, creates the
-  second (UDP) tunnel and sets the public port Geyser must advertise. The Bedrock port is changed in each
+  server, your internet (latency, download and upload, via Cloudflare), the Java tunnel and, with crossplay,
+  whether Geyser is taking Bedrock connections on this PC — and says in one sentence whether lag comes from your PC,
+  your line or the tunnel. The technical details
+  (min/avg/max, jitter, loss, peak throughput, samples) are one click away, with a report to copy. The speed
+  part uses up to about 35 MB of data, worth knowing on a metered connection.
+- **Play from Bedrock too** — one checkbox installs Geyser and Floodgate, picks a free UDP port and
+  configures Geyser. The Bedrock port is changed in each
   server's settings, and two servers are never given the same one. Bedrock players show up in the player
   list and the history under the name Floodgate gives them, whatever prefix you set in its config (`.` by
   default, `*` and the like too). It depends on the server type:
@@ -297,15 +324,22 @@ When there's a new version, a banner appears at the top: **Update** downloads it
   | **NeoForge** | **Sometimes** | It connects, but any mod the client is required to have shuts Bedrock out, and Hydraulic no longer publishes for NeoForge. |
   | **Vanilla**, **Forge** | **No** | Geyser publishes no build for them. |
   | **Pumpkin** | **By itself** | It speaks Bedrock natively, so no Geyser is installed. Its Bedrock support is still in development. |
+  | **Horizon** | **No** | The app does not set up Bedrock for it. |
 
-- **Bedrock without touching Geyser or Windows** — the app writes Geyser's `transport` as `both`, which the
-  current Bedrock (NetherNet) needs, and puts it back if a reinstall resets it. On Windows, the server's
+- **Bedrock without touching Geyser or Windows** — the app writes Geyser's `transport` as `nethernet`, which
+  Bedrock 26.60 and later need, and puts it back if a reinstall resets it (`both` is kept if you gave NetherNet
+  a `webrtc-port` of its own). **For players outside your network**, switch on the **NetherNet
+  tunnel** on the server's Crossplay page (needs Playit; off by default): the app creates the tunnel and sets
+  Geyser up by itself, and players type the tunnel's address with port 19132. Playit calls it experimental, it
+  takes one UDP port of your account, and with it a Bedrock player cannot wake a sleeping server. Not yet
+  tried from another network. Players on your network, over a VPN or with the port forwarded need none of that. On Windows, the server's
   **Crossplay** page has a **Windows Firewall** card that opens Bedrock's port for TCP and UDP on every network
   with one button (Windows asks you to confirm as administrator): the prompt Windows shows for `java.exe`
   usually covers only the private network, and Radmin or Hamachi count as public. A one-line notice on the
   server's page appears only when the firewall would really turn Bedrock players away on a network you are on:
   it names the network and offers the same button, or opens Windows' firewall console when a rule blocks the
-  port. **Not needed** hides it for that problem.
+  port. A network with no real address is ignored, and with a Playit NetherNet tunnel only public networks
+  are mentioned. **Not needed** hides it for that problem.
 - **Bedrock players seeing modded content** — on **Fabric**, one more checkbox installs Hydraulic (GeyserMC's
   own) and Fabric API. Its authors call it very early development, and the app says so.
 - **Play from other Minecraft versions** — one checkbox installs ViaVersion and ViaBackwards (plugin servers
@@ -324,7 +358,7 @@ When there's a new version, a banner appears at the top: **Update** downloads it
 - **Player history** — everyone who has ever joined, with their last connection. Their profile: joins and
   leaves, chat, deaths and advancements, time played, blocks broken and items used — each with its share — and
   odds and ends (jumps, damage, distance on foot, flying and by elytra). Filled from the old logs the first
-  time, kept small (500 events and 90 days per player by default) and on your computer only. **IP addresses are
+  time, kept small (500 events and 90 days per player by default, and at most about 2,000 players per server) and on your computer only. **IP addresses are
   never kept.**
 - **A console you can read** — every line coloured for what it is (errors, warnings, chat, joins and leaves,
   commands, and what the app says told apart from what the server says), **a filter per category with its own
@@ -356,7 +390,7 @@ When there's a new version, a banner appears at the top: **Update** downloads it
   that sleeps and wakes with nobody coming in does not pile up copies of the same world. Backups you take by
   hand are counted separately, so the clock never deletes them. The **Backups** tab shows each pile against
   its limit, the space they take and when the next one is due, lists them by day and marks the one the next backup will replace.
-  **Back up now** and one-click **Restore**.
+  **Back up now** and one-click **Restore**. Folders you linked into the world (a junction or a symbolic link) are included, and become ordinary folders if you restore.
 - **How much room it takes** — under the server's status, what its folder takes on disk; in
   **Configure → Storage**, how much of it is the world, the backups, the mods or plugins and the logs, with a
   button to open the folder. Measured in the background, while it runs too.
@@ -371,6 +405,11 @@ When there's a new version, a banner appears at the top: **Update** downloads it
 - **Stays out of the way** — minimize or close **to the system tray** and your servers keep running; launching
   the app again brings that window back instead of opening a second copy. It can also open at sign-in,
   straight into the tray.
+- **Discord presence** — if Discord is running, your profile shows what you are hosting: one server with its
+  name, type, version and players; several with only how many there are. Never the address or the players'
+  names, and nothing while no server is up. Others also get two buttons, **Get the app** and **View on GitHub**.
+  The whole card is in your app's language (Discord may not show you your own buttons). It switches itself on, says so the first time, and can be turned
+  off in **Settings → General**.
 - **Updates itself on all three platforms** — the download is **checked against its published SHA-256** before
   it is installed, and the **What's new** section then tells you what changed.
 - **Multi-language** — English, Spanish, Portuguese, French and German.
@@ -454,7 +493,7 @@ disagree with the architecture article, the article wins.
 **Data:** under `%APPDATA%\McServerLauncher\` (`~/.config/McServerLauncher/` on Linux and macOS):
 `servers.json`, `settings.json`, what you have read in What's new in `news-state.json`, the installed `java\`, the console `logs\` (kept 14 days, at most 50 MB a day), the store's and the announcements'
 `cache\`, what the clean-up panel remembers in `content\`, what the app has learned about each server's memory in `memory\` (its last 30 sessions, and the Java versions that refused the memory agent in `memory-agent-failures.json`), the `playit-agent\` binary, the `instance.lock` that keeps the app to one running copy, and, on
-Linux/macOS, `.secret.key`. Each server keeps its backups in its own `backups\` folder, and a hidden `.mcserverlauncher-memory\` folder
+Linux/macOS, `.secret.key` with its `.secret.key.lock`. Each server keeps its backups in its own `backups\` folder, and a hidden `.mcserverlauncher-memory\` folder
 beside its world with the GC log (two rotating files, 16 MB at most) and the memory agent's jar and two small files; the world backup
 never reads it.
 
@@ -462,7 +501,7 @@ never reads it.
 the player history (joins, leaves, deaths, advancements and, unless you turn it off in Settings → Players,
 chat; 90 days by default, never IP addresses) and the console logs above, which keep **every** line —
 chat and the IPs in login lines included — whatever the history settings say. What the app asks other
-services for, and what they see besides your IP: Mojang, Paper, Purpur, Fabric, Forge, NeoForge and Pumpkin (server
+services for, and what they see besides your IP: Mojang, Paper, Purpur, Fabric, Forge, NeoForge, Pumpkin and Horizon (server
 downloads, and Mojang a player's name when you add them to the whitelist), Modrinth and GeyserMC (mods and
 plugins), Adoptium (Java), GitHub (updates, and the store's catalogue of topics and summaries, a public file
 downloaded at most once a day), Playit (tunnels; when linking an account the one-time setup code and the key Playit returns pass through the

@@ -9,6 +9,17 @@ namespace McServerLauncher.Tests;
 /// </summary>
 public class DesktopShortcutTests
 {
+    [Theory]
+    [InlineData("#< CLIXML\r\n<Objs Version=\"1.1.0.1\"><S S=\"Error\">x</S></Objs>")]
+    [InlineData("<Objs></Objs>")]
+    [InlineData("")]
+    public void PowerShellXmlIsNotShownToTheUser(string stderr) =>
+        Assert.Equal(string.Empty, DesktopShortcutService.Readable(Task.FromResult(stderr)));
+
+    [Fact]
+    public void PlainErrorTextIsKept() =>
+        Assert.Equal("Access denied", DesktopShortcutService.Readable(Task.FromResult(" Access denied\r\n")));
+
     [Fact]
     public void OrdinaryPathIsJustQuoted()
     {

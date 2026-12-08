@@ -7,19 +7,20 @@
     "render": "remotion render"
   },
   "dependencies": {
-    "@remotion/cli": "4.0.540",
-    "@remotion/fonts": "4.0.540",
-    "@remotion/google-fonts": "4.0.540",
-    "@remotion/media": "4.0.540",
+    "@remotion/cli": "4.0.547",
+    "@remotion/fonts": "4.0.547",
+    "@remotion/google-fonts": "4.0.547",
+    "@remotion/media": "4.0.547",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "remotion": "4.0.540"
+    "remotion": "4.0.547"
   },
   "overrides": {
-    "zod": "4.6.6"
+    "zod": "4.6.6",
+    "ws": "8.23.0"
   },
   "devDependencies": {
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "typescript": "5.9.3"
   }
 }

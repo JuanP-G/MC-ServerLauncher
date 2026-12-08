@@ -46,6 +46,19 @@ public class ConnectionTestTests : IDisposable
     /// five seconds — or not wait at all, with Start greyed out — and report a server about to come
     /// up as off.
     /// </remarks>
+    [Theory]
+    [InlineData(false, false, "builtin", StepState.Bad, "Net_BedrockOff")]
+    [InlineData(false, true, "builtin", StepState.Bad, "Net_BedrockOff")]
+    [InlineData(true, false, "builtin", StepState.Good, "Net_BedrockOk")]
+    [InlineData(true, true, "builtin", StepState.Fair, "Net_BedrockLanOnly")]
+    [InlineData(true, true, "hybrid", StepState.Good, "Net_BedrockOk")]
+    public void BedrockIsJudgedByWhatACurrentClientCanReach(bool listening, bool hasTunnel, string signaling,
+        object state, string key)
+    {
+        Assert.Equal(((StepState)state, key),
+            ConnectionTestViewModel.JudgeBedrock(listening, hasTunnel, signaling));
+    }
+
     [Fact]
     public async Task AStartThatIsGettingReadyIsWaitedFor()
     {

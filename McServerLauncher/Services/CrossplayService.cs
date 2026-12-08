@@ -67,7 +67,7 @@ public class CrossplayService
     /// </remarks>
     public static string WhyNotKey(ServerType type) =>
         type == ServerType.Vanilla ? "Crossplay_UnsupportedVanilla"
-        : ServerTypeCatalog.IsNative(type) ? "Crossplay_NativeBedrock"
+        : type == ServerType.Pumpkin ? "Crossplay_NativeBedrock"
         : "Crossplay_Unsupported";
 
     /// <summary>
@@ -193,7 +193,7 @@ public class CrossplayService
     /// crossplay is switched off, so turning it back on finds the number still free.
     /// </summary>
     private static int HeldBedrockPort(ServerConfig c) =>
-        ServerTypeCatalog.IsNative(c.Type) ? BoundBedrockPort(c) ?? 0
+        c.Type == ServerType.Pumpkin ? BoundBedrockPort(c) ?? 0
         : c.BedrockPort > 0 ? c.BedrockPort
         : EffectiveBedrockPort(c) ?? 0;
 
@@ -209,7 +209,7 @@ public class CrossplayService
     /// only so the ports can be told apart; nothing else about it is crossplay.
     /// </remarks>
     public static int? BoundBedrockPort(ServerConfig config) =>
-        ServerTypeCatalog.IsNative(config.Type)
+        config.Type == ServerType.Pumpkin
             ? PumpkinConfig.BedrockPortIn(config.FolderPath)
             : EffectiveBedrockPort(config);
 
@@ -298,7 +298,8 @@ public class CrossplayService
         log?.Report(Localizer.Format("Msg_CrossplayInstallingFmt", "Floodgate",
             $"{artifact.Version}-b{artifact.Build}"));
 
-        await ContentInstall.InstallFromGeyserAsync(artifact, folder, "Floodgate", alsoCheck: null, ct);
+        await ContentInstall.InstallFromGeyserAsync(artifact, folder, "Floodgate", ServerType.Paper,
+            alsoCheck: null, ct);
     }
 
     /// <summary>
@@ -310,7 +311,10 @@ public class CrossplayService
     /// The tunnel's public port, or null when there is no tunnel — on a local network the port
     /// players use is the local one, and advertising anything else would be wrong.
     /// </param>
-    public void WriteConfig(ServerConfig config, int? publicPort)
+    /// <param name="netherNetToken">
+    /// The Playit NetherNet signalling token, written only when the server uses NetherNet.
+    /// </param>
+    public void WriteConfig(ServerConfig config, int? publicPort, string? netherNetToken = null)
     {
         var path = GeyserConfigService.ConfigPath(config.FolderPath, config.Type);
         if (path is null) return;
@@ -320,6 +324,9 @@ public class CrossplayService
         var port = config.BedrockPort > 0 ? config.BedrockPort : DefaultBedrockPort;
         var floodgate = IsFloodgateInstalled(config);
 
+        // A NetherNet tunnel has no port to broadcast: players reach it through Playit's signalling.
+        if (config.BedrockNetherNet) publicPort = null;
+
         // Written before Geyser has ever run when it has to be: Geyser fills in everything else on
         // first start, so crossplay works on that first start instead of only after a restart.
         var yaml = File.Exists(path)
@@ -328,10 +335,21 @@ public class CrossplayService
 
         yaml = GeyserConfigService.SetTransport(yaml);
         yaml = GeyserConfigService.SetJavaAuth(yaml, floodgate, FloodgateKeyPath(config));
+        if (config.BedrockNetherNet && netherNetToken is { Length: > 0 })
+            yaml = GeyserConfigService.SetPlayitSignaling(yaml, netherNetToken);
 
         // Only when it changed. This is called from the address refresh, which runs every thirty
         // seconds for as long as the server is up, and the answer is almost always the same file.
         AtomicTextFile.WriteIfChanged(path, yaml);
+    }
+
+    /// <summary>Undoes <see cref="GeyserConfigService.SetPlayitSignaling"/>, when NetherNet is switched off.</summary>
+    public void ClearNetherNet(ServerConfig config)
+    {
+        var path = GeyserConfigService.ConfigPath(config.FolderPath, config.Type);
+        if (path is null || !File.Exists(path)) return;
+
+        AtomicTextFile.WriteIfChanged(path, GeyserConfigService.ClearPlayitSignaling(File.ReadAllText(path)));
     }
 
     /// <summary>
@@ -400,6 +418,8 @@ public class CrossplayService
     /// Geyser's comment says a plugin Floodgate is picked up automatically. The mod version is not:
     /// it writes to <c>config/floodgate/key.pem</c> while Geyser looks beside its own config and
     /// finds nothing. The relative path is what Geyser resolves, so that is what gets written.
+    /// The plugin build keeps its key under <c>plugins/floodgate</c> instead, so a Paper or Purpur
+    /// server gets that path — the modded one would point Geyser at a folder that does not exist.
     /// </remarks>
     internal static string? FloodgateKeyPath(ServerConfig config)
     {
@@ -407,7 +427,9 @@ public class CrossplayService
         if (geyserConfig is null) return null;
 
         var geyserDir = Path.GetDirectoryName(geyserConfig)!;
-        var key = Path.Combine(config.FolderPath, "config", "floodgate", "key.pem");
+        var key = FloodgateComesFromModrinth(config.Type)
+            ? Path.Combine(config.FolderPath, "config", "floodgate", "key.pem")
+            : Path.Combine(config.FolderPath, "plugins", "floodgate", "key.pem");
 
         // Forward slashes: this goes into a YAML value that Geyser reads on every platform, and a
         // Windows backslash in there is an escape waiting to be misread.

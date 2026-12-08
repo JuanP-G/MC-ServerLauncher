@@ -206,11 +206,12 @@ public partial class MainViewModel : ObservableObject
     {
         if (!SettingsLetGo()) return;
         Section = AppSection.Tunnels;
-        // Read when the screen opens, never on a timer: the account is another machine's data, and
-        // asking for it while nobody is looking would spend requests on an answer no one reads. The
-        // one exception is the reading just after start (Tunnels.PrefetchAsync), so the first opening
+        // Read when the screen opens and then only while it stays in front of somebody: asking for the
+        // account when nobody is looking would spend requests on an answer no one reads. The one
+        // exception is the reading just after start (Tunnels.PrefetchAsync), so the first opening
         // shows a table straight away; this one then refreshes it without emptying it.
         _ = Tunnels.RefreshAsync();
+        Tunnels.Follow(() => IsTunnelsSection);
         // Playit's network the same way: measured on opening (if the last time is a few minutes old).
         Tunnels.OnShown();
     }
@@ -296,7 +297,14 @@ public partial class MainViewModel : ObservableObject
 
         // Make the saved notification preferences the app-wide defaults for this session.
         NotificationPreferences.Global = _appSettings.Notifications;
-        PlayerHistoryPreferences.Current = _appSettings.PlayerHistory.Clamped();
+        // Unread settings do not say how long the history is kept, so nothing of it is dropped.
+        PlayerHistoryPreferences.Current = _settings.LastLoadOutcome == AtomicJsonFile.LoadOutcome.Unreadable
+            ? new PlayerHistorySettings
+            {
+                RetentionDays = PlayerHistorySettings.MaxDays,
+                MaxEventsPerPlayer = PlayerHistorySettings.MaxEvents
+            }
+            : _appSettings.PlayerHistory.Clamped();
         MemoryPreferences.DedicatedMachine = _appSettings.DedicatedServerMachine;
         MemoryPreferences.AgentEnabled = _appSettings.MemoryAgentEnabled;
         ApplyConsoleColours();
@@ -375,18 +383,26 @@ public partial class MainViewModel : ObservableObject
         // While it is on, the sign-in entry follows this copy of the app (see Refresh).
         _ = Task.Run(LoginStartupService.Refresh);
 
-        // The history of servers no longer in the list, once it is past the retention period.
-        var liveIds = Servers.Select(s => s.Config.Id).ToList();
-        var days = PlayerHistoryPreferences.Current.RetentionDays;
-        _ = Task.Run(() => PlayerHistoryStore.PruneOrphans(liveIds, DateTime.UtcNow, days));
-        _ = Task.Run(() => ContentLedgerStore.PruneOrphans(liveIds));   // and their cleanup dates
-        _ = Task.Run(() => MemoryHistoryStore.PruneOrphans(liveIds)); // and what was learned of their memory
+        // The history of servers no longer in the list, once it is past the retention period. Only
+        // when the list is the real one: after a load that failed or fell back to the backup, servers
+        // that do exist would look gone and lose what was kept about them. The same for the settings,
+        // which say how long the user keeps it.
+        if (_storage.LastLoadOutcome == AtomicJsonFile.LoadOutcome.Ok)
+        {
+            var liveIds = Servers.Select(s => s.Config.Id).ToList();
+            var days = PlayerHistoryPreferences.Current.RetentionDays;
+            if (_settings.LastLoadOutcome == AtomicJsonFile.LoadOutcome.Ok)
+                _ = Task.Run(() => PlayerHistoryStore.PruneOrphans(liveIds, DateTime.UtcNow, days));
+            _ = Task.Run(() => ContentLedgerStore.PruneOrphans(liveIds));   // and their cleanup dates
+            _ = Task.Run(() => MemoryHistoryStore.PruneOrphans(liveIds)); // and what was learned of their memory
+        }
 
         _ = CheckForUpdatesAsync();
         _ = Tunnels.PrefetchAsync();
         _ = Task.Run(() => SelfUpdater.DeleteOldPackages(Path.GetTempPath(), DateTime.UtcNow));
         _updateTimer.Start();
         StartNews();
+        StartDiscordPresence();
     }
 
     /// <summary>
@@ -674,8 +690,19 @@ public partial class MainViewModel : ObservableObject
             cancel.Token.ThrowIfCancellationRequested();
             CanCancelUpdate = false;
             UpdateText = Localizer.Get("Update_Installing");
-            await ShutdownAllAsync();
+            var allStopped = await ShutdownAllAsync();
             stoppedEverything = true;
+            // Replacing the app under a server that is still running would leave it with nobody
+            // to stop it.
+            if (!allStopped)
+            {
+                // Not through the catches below: nothing is wrong with the release, so its page
+                // is not opened.
+                RecoverFromFailedUpdate(bannerText, updateDir, stoppedEverything);
+                await Dialogs.Current.ShowAsync(Localizer.Get("Msg_UpdateServerStillRunning"),
+                    Localizer.Get("Update_Now"), Owner);
+                return;
+            }
 
             // From here the platform decides: run the silent installer, swap the AppImage, or
             // hand the .dmg to a script that replaces the bundle once we are gone. The claim on
@@ -722,18 +749,23 @@ public partial class MainViewModel : ObservableObject
     /// agent stopped after a failure on Linux or macOS, where everything had already been shut down
     /// for the swap, and leave the downloaded package in a temporary folder for good.
     /// </remarks>
-    private void RecoverFromFailedUpdate(string bannerText, string updateDir, bool stoppedEverything)
+    internal void RecoverFromFailedUpdate(string bannerText, string updateDir, bool stoppedEverything)
     {
-        McServerLauncher.Program.ReacquireInstance();   // still the running copy after all
+        ReacquireInstance();   // still the running copy after all
         CanCancelUpdate = false;
         _updateCancel = null;
         IsUpdating = false;
         UpdateText = bannerText;
 
-        // The servers stay stopped: starting them is the user's call. The tunnels are not a
-        // decision anybody made, and without the agent every one of them is down.
+        // The servers stay stopped: starting them is the user's call. Watching them again is not
+        // (wake-on-demand, the Playit state, the tunnel addresses), and neither are the tunnels:
+        // without the agent every one of them is down.
+        if (stoppedEverything) ResumeServers();
+
         if (stoppedEverything && !string.IsNullOrWhiteSpace(_appSettings.PlayitAgentSecretKey))
             _ = PlayitAgentRunner.Shared.StartAsync(_appSettings.PlayitAgentSecretKey);
+
+        if (stoppedEverything) StartDiscordPresence();
 
         AppUpdateCoordinator.DiscardFolder(updateDir);
     }
@@ -776,9 +808,21 @@ public partial class MainViewModel : ObservableObject
     /// </summary>
     public async Task WarnIfServersFileWasCorruptAsync(Window owner)
     {
-        var outcome = _storage.LastLoadOutcome;
-        if (outcome == AtomicJsonFile.LoadOutcome.Ok || _corruptWarned) return;
+        if (_corruptWarned) return;
         _corruptWarned = true;
+
+        // A file that could not be opened is not a damaged one, and the user can do something about it.
+        var unreadable = new[]
+        {
+            (_storage.LastLoadOutcome, _storage.FilePath),
+            (_settings.LastLoadOutcome, _settings.FilePath)
+        };
+        foreach (var (_, path) in unreadable.Where(f => f.Item1 == AtomicJsonFile.LoadOutcome.Unreadable))
+            await Dialogs.Current.ShowAsync(Localizer.Format("Msg_FileUnreadableFmt", path),
+                Localizer.Get("Title_FileUnreadable"), owner);
+
+        var outcome = _storage.LastLoadOutcome;
+        if (outcome is AtomicJsonFile.LoadOutcome.Ok or AtomicJsonFile.LoadOutcome.Unreadable) return;
 
         var key = outcome == AtomicJsonFile.LoadOutcome.RecoveredFromBackup
             ? "Msg_ServersRecoveredFmt"
@@ -1073,6 +1117,13 @@ public partial class MainViewModel : ObservableObject
             Save();
         }
 
+        if (saved.NetherNetChanged)
+        {
+            var key = server.Config.PlayitEnabled && server.Config.BedrockNetherNet
+                ? await EnsurePlayitAgentAsync() : null;
+            await server.ApplyNetherNetAsync(key);
+        }
+
         if (saved.MultiVersionTurnedOn)
         {
             await server.SetUpMultiVersionAsync();
@@ -1154,6 +1205,11 @@ public partial class MainViewModel : ObservableObject
         if (!await dialog.ShowDialog<bool>(Owner))
             return;
 
+        var name = server.Name;
+        var slow = dialog.DeleteTunnel || dialog.DeleteFiles;
+        // Playit can take a while and a world longer: without a word it looks like nothing happened.
+        if (slow) SayRemoving(name, "Remove_Working");
+
         await ForgetServerAsync(server);
 
         if (dialog.DeleteTunnel)
@@ -1161,7 +1217,13 @@ public partial class MainViewModel : ObservableObject
 
         if (dialog.DeleteFiles)
             await RemovedServerLeftovers.DeleteFolderAsync(folder);
+
+        if (slow) SayRemoving(name, "Remove_Done");
     }
+
+    private static void SayRemoving(string server, string messageKey) =>
+        ToastService.Shared.Notify(Localizer.Get("Remove_Head"), server, Localizer.Get(messageKey),
+            FluentIcons.Common.Icon.Delete, NotificationLevel.Info, NotificationPreferences.Global);
 
     /// <summary>Stops <paramref name="server"/>, takes it off the list and saves the list.</summary>
     /// <remarks>
@@ -1186,16 +1248,53 @@ public partial class MainViewModel : ObservableObject
     /// <summary>True if any server is running (to warn on close).</summary>
     public bool AnyServerRunning => Servers.Any(s => s.IsRunning);
 
+    /// <summary>Claims being the running copy again; replaced by the tests.</summary>
+    internal Action ReacquireInstance { get; set; } = McServerLauncher.Program.ReacquireInstance;
+
+    /// <summary>Stops one server; replaced by the tests.</summary>
+    internal Func<ServerViewModel, Task> ShutDownServer { get; set; } = server => server.ShutdownAsync();
+
+    /// <summary>Switches one server on; replaced by the tests.</summary>
+    internal Action<ServerViewModel> ActivateServer { get; set; } = server => server.Activate();
+
     /// <summary>Stops all servers IN PARALLEL and saves when the app closes.</summary>
-    public async Task ShutdownAllAsync()
+    /// <returns>False if a server's process is still running afterwards.</returns>
+    /// <remarks>
+    /// Never throws: each step is tried and what fails is logged, so one server that cannot be
+    /// shut down does not leave the list, the console log and the player history unsaved.
+    /// </remarks>
+    public async Task<bool> ShutdownAllAsync()
     {
-        PlayitAgentRunner.Shared.Stop(); // stop the embedded Playit agent along with the servers
-        await Task.WhenAll(Servers.Select(s => s.ShutdownAsync()));
-        Save();
+        await TryShutdownStep("Discord presence", StopDiscordPresenceAsync);
+        // Stop the embedded Playit agent along with the servers.
+        await TryShutdownStep("Playit agent", () => Done(PlayitAgentRunner.Shared.Stop));
+        await Task.WhenAll(Servers.ToList().Select(server =>
+            TryShutdownStep($"server '{server.Name}'", () => ShutDownServer(server))));
+        await TryShutdownStep("server list", () => Done(Save));
         // The console log buffers and flushes on a timer (EFI-5); push the tail out before the
         // Environment.Exit that follows every shutdown path.
-        ConsoleLogService.Shared.Flush();
-        PlayerHistoryStore.FlushAll();
+        await TryShutdownStep("console log", () => Done(ConsoleLogService.Shared.Flush));
+        await TryShutdownStep("player history", () => Done(PlayerHistoryStore.FlushAll));
+        return !Servers.Any(server => server.IsProcessAlive);
+
+        static Task Done(Action action)
+        {
+            action();
+            return Task.CompletedTask;
+        }
+    }
+
+    private static async Task TryShutdownStep(string what, Func<Task> step)
+    {
+        try { await step(); }
+        catch (Exception ex) { Safe.Note("Shutdown", what, ex); }
+    }
+
+    /// <summary>Switches the servers back on after a shutdown the app did not exit from.</summary>
+    internal void ResumeServers()
+    {
+        foreach (var server in Servers)
+            ActivateServer(server);
     }
 
     /// <summary>

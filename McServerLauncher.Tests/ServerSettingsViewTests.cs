@@ -524,14 +524,21 @@ public class ServerSettingsFlowTests : IDisposable
         return port;
     }
 
+    /// <summary>Whether something is listening on <paramref name="port"/>.</summary>
+    /// <remarks>
+    /// A blocking connect, on purpose. <c>ConnectAsync(...).Wait(2 s)</c> needs a thread of the pool to
+    /// report that it connected, and with the rest of the suite holding them all it ran out of time
+    /// against a port that was listening (seen on Ubuntu).
+    /// </remarks>
     private static bool Accepts(int port)
     {
         try
         {
             using var client = new System.Net.Sockets.TcpClient();
-            return client.ConnectAsync(System.Net.IPAddress.Loopback, port).Wait(TimeSpan.FromSeconds(2));
+            client.Connect(System.Net.IPAddress.Loopback, port);
+            return true;
         }
-        catch
+        catch (System.Net.Sockets.SocketException)
         {
             return false;
         }

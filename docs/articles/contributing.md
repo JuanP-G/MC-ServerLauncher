@@ -261,6 +261,12 @@ Each of these is here because breaking it shipped a bug that no test caught at t
   `web/en`, `de`, `fr`, `pt`, the guides and the `?v=` hash of every fingerprinted file; a `web-pages`
   job in `tests.yml` regenerates them on a clean checkout and fails on any difference, so a source
   edited without the generator cannot reach `main`.
+- **The architecture diagrams are generated from `docs/diagrams/diagrams.json`.** It holds both languages
+  and, for every step, the file and the text of the code it stands for. When a change moves or renames that
+  code, or changes what a flow sends or receives, edit the file, run `python docs/diagrams/build.py` and
+  commit `docs/diagrams/img/`. `DiagramReferenceTests` fails when a reference is gone, and the `diagrams`
+  job in `tests.yml` when the images differ from a fresh build. The test cannot tell that a flow now does
+  something else: that is on whoever changes it. The interactive pages are built on deploy.
 - **A fake that tests share must hand out copies.** `FakeBackupHost.Lines` was the live list, and a test
   that enumerated it while a copy was still reporting progress failed now and then with "Collection was
   modified". A property that a test reads while the code under test is still writing returns a snapshot.
@@ -286,13 +292,14 @@ Each of these is here because breaking it shipped a bug that no test caught at t
 ## Commits, pull requests and issues
 
 Everything written about a change follows one shape, so that `git log` reads as a history of
-decisions rather than a list of edits. It is **Conventional Commits, in Spanish**:
+decisions rather than a list of edits. It is **Conventional Commits, in English** (commits made
+before this rule are in Spanish and stay as they are):
 
 ```
-tipo(ámbito): qué cambia, contado como se lo contarías a alguien
+type(scope): what changes, told the way you would tell someone
 
-Qué pasaba antes, y por qué era un problema de verdad. Qué hace ahora. Por qué
-así y no de la otra forma, con lo que se descartó.
+What happened before, and why it was a real problem. What it does now. Why this
+way and not the other, with what was rejected.
 
 Closes #12
 ```
@@ -305,15 +312,15 @@ git config commit.template .gitmessage
 
 ### The subject line
 
-In Spanish, lower case, no full stop, about **70 characters** (90 is the ceiling). It describes the
+In English, lower case, no full stop, about **70 characters** (90 is the ceiling). It describes the
 **problem or the result, not the mechanism** — the diff already says which lines moved:
 
 | | |
 |---|---|
-| **Good** | `fix(bedrock): el puerto que no aparecía, y los túneles que se pisaban` |
-| **Bad** | `fix(bedrock): cambiar PickBedrockPort para usar accountTunnels` |
+| **Good** | `fix(bedrock): the port that did not show up, and the tunnels that overwrote each other` |
+| **Bad** | `fix(bedrock): change PickBedrockPort to use accountTunnels` |
 
-Two related things join with `, y`. If they will not fit in one sentence, they are two commits.
+Two related things join with `, and`. If they will not fit in one sentence, they are two commits.
 
 ### Types
 
@@ -338,20 +345,20 @@ what each one found: [Code audits](auditing.md).
 
 ### Scopes
 
-The feature area, in Spanish, optional. Use one that already exists before inventing one, and use
+The feature area, in English, optional. Use one that already exists before inventing one, and use
 **one spelling per concept** — the history has both `notif` and `notificaciones`, which is exactly
 what this list is for:
 
-`consola` · `mods` · `tienda` · `jugadores` · `servidor` · `tipos` · `crossplay` · `bedrock` ·
-`playit` · `java` · `paper` · `forge` · `fabric` · `puertos` · `backups` · `avisos` · `colores` ·
-`actualizaciones` · `novedades` · `ajustes` · `nombres` · `seguridad` · `datos` · `ui` · `web` · `tests` ·
-`ci` · `release` · `red` · `memoria` · `despertar` · `rendimiento`
+`console` · `mods` · `store` · `players` · `server` · `types` · `crossplay` · `bedrock` ·
+`playit` · `java` · `paper` · `forge` · `fabric` · `ports` · `backups` · `notifications` · `colours` ·
+`updates` · `news` · `settings` · `names` · `security` · `data` · `ui` · `web` · `tests` ·
+`ci` · `release` · `network` · `memory` · `wake` · `performance` · `discord`
 
 Adding one that will recur? Add it to this list in the same commit.
 
 ### The body
 
-In Spanish, wrapped at **80 columns**, and expected on anything that is not trivial. Write what a
+In English, wrapped at **80 columns**, and expected on anything that is not trivial. Write what a
 `git blame` two years from now needs and cannot get from the diff: what the old behaviour was, why
 it was a real problem, and what you rejected on the way. The existing history is the reference —
 `git show bf6453a` is a good one to read before writing your first.
@@ -362,19 +369,23 @@ Footers are `Closes #12`, `Refs #12`, or `BREAKING CHANGE:` with what breaks and
 
 - **Title and description are written in English. Always.** Whatever language the issue, the commits
   or the conversation were in — a pull request has to be readable by anyone who follows the project,
-  and that includes AI assistants, who have to follow the same rule. (Commit messages stay in
-  Spanish; only the pull request is English.)
-- **The title has the shape of a commit subject** — same types, with the scope in English:
-  `feat(wake): a Bedrock player now wakes the server too`. The scope is the feature area (`console`,
-  `mods`, `store`, `players`, `server`, `types`, `crossplay`, `bedrock`, `playit`, `java`, `paper`,
-  `forge`, `fabric`, `ports`, `backups`, `notifications`, `colours`, `updates`, `news`, `settings`,
-  `names`, `security`, `data`, `ui`, `web`, `tests`, `ci`, `wake`, `memory`, `network`, `performance`); use one that exists.
+  and that includes AI assistants, who have to follow the same rule. Commit messages follow the
+  same rule.
+- **The title has the shape of a commit subject** — same types and scopes:
+  `feat(wake): a Bedrock player now wakes the server too`.
   `.github/pull_request_template.md` fills in the rest, including the checklist.
 - The description is the body of the commit you would have written for the whole branch.
 - One idea per pull request. The merge commit is `Merge pull request #N from ...`, with the title as
   its body, so the title is the line that stays in `git log`.
 - The pull requests opened before this rule were translated afterwards; the merge commits already in
   the history keep their original wording.
+
+### No AI attribution
+
+Using an assistant is fine; signing the work with it is not. No `Co-Authored-By` trailer for an
+assistant or a model, no "Generated with ..." footer, session link or model name, in commits, pull
+requests, issues, comments, release notes, code or documentation. Claude Code has this switched off in
+`.claude/settings.json`; with other tools, turn their attribution off or remove it before pushing.
 
 ### Issues
 
@@ -479,7 +490,15 @@ line icons in `docs/media/icons/` (24 px, `#2da44e`), the way the feature grid i
    in `dist/`, writes `dist/SHA256SUMS.txt` next to it, **and** signs the installer
    (`dist/…Setup-X.Y.Z.exe.sig2` and `.sig`; it asks for the signing key's password). Without the key it warns
    and skips the signature — see [Signed updates](signing.md).
+   If the publish or the installer build fails it stops there, and a previous installer of the same
+   version is deleted before building, so what is left in `dist/` is never an old one.
+   The user chooses the install folder and it can hold other files, so the installer never clears it:
+   do not add an `[InstallDelete]` section to the `.iss`. It records in the registry the files it wrote,
+   and the next update removes only those it no longer ships.
 4. Create the release with **all four** assets and **bilingual** notes:
+   - Title it `MC Server Launcher X.Y.Z — Spanish / English`: the website's version list shows the half of
+     its language. Add the German, French and Brazilian Portuguese titles to `web/_i18n/releases.json`,
+     run `python web/_i18n/build.py` and commit; until then those pages show the English one.
    ```powershell
    gh release create vX.Y.Z dist/MC-ServerLauncher-Setup-X.Y.Z.exe dist/SHA256SUMS.txt dist/MC-ServerLauncher-Setup-X.Y.Z.exe.sig2 dist/MC-ServerLauncher-Setup-X.Y.Z.exe.sig
    ```
@@ -511,6 +530,8 @@ line icons in `docs/media/icons/` (24 px, `#2da44e`), the way the feature grid i
 6. Publishing the release automatically triggers the **Linux** (`release-linux.yml`) and **macOS**
    (`release-macos.yml`) workflows, which build and attach the `.AppImage` and the two `.dmg`s. Don't
    upload those by hand — just wait for the workflows to finish.
+   Re-running one by hand builds from the tag and will not replace a package that is already signed
+   (see [Signed updates](signing.md)).
 7. **Then sign them**: `tools\signing\sign-release.ps1 -Tag vX.Y.Z`. The workflows cannot — the key
    must not live on GitHub — so this script waits for the packages, checks each against its
    `.sha256`, signs them with your local key and uploads the `.sig2` and `.sig` files. Until it has run,
