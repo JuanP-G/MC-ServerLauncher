@@ -219,7 +219,8 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   ocupado**; **CPU, RAM, tiempo activo y puerto** en vivo. La RAM es la memoria que el servidor ocupa de
   verdad en tu PC (no el total compartido del Administrador de tareas), con lo que Java tiene en uso debajo.
 - **Rendimiento** — una quinta tarjeta dice cómo lo lleva el servidor (TPS cuando se pueden medir, o Bien /
-  Justo / Saturado), medido cada 30 s con spark, `tick query` o el `tps` de Paper sin ensuciar la consola. Una
+  Justo / Saturado), medido desde los primeros segundos y luego cada 30 s con spark, `tick query` o el `tps` de
+  Paper sin ensuciar la consola. Los 2 primeros minutos la cifra sale en gris y sin valorar. Una
   banda de una línea aparece solo cuando algo va mal durante un rato, y *Ver soluciones* ofrece arreglos con un
   clic: bajar las distancias, darle más memoria si es la causa y el PC puede, y mods que lo aceleran sin
   cambiar el juego.
@@ -498,7 +499,7 @@ discrepen del artículo de arquitectura, manda el artículo.
 **Datos:** en `%APPDATA%\McServerLauncher\` (`~/.config/McServerLauncher/` en Linux y macOS): `servers.json`,
 `settings.json`, lo que has leído en Novedades en `news-state.json`, el `java\` que instala la app, los `logs\` de consola (14 días, 50 MB al día como mucho), la `cache\` de la tienda y de los anuncios, lo que recuerda
 el panel de limpieza en `content\`, lo que la app ha aprendido de la memoria de cada servidor en `memory\` (sus últimas 30 sesiones, y en `memory-agent-failures.json` las versiones de Java que rechazaron el agente de memoria), el agente en `playit-agent\`, el `instance.lock` que mantiene una sola copia abierta y, en Linux/macOS,
-`.secret.key`. Cada servidor guarda sus copias en su carpeta `backups\`, y una carpeta oculta `.mcserverlauncher-memory\`
+`.secret.key` con su `.secret.key.lock`. Cada servidor guarda sus copias en su carpeta `backups\`, y una carpeta oculta `.mcserverlauncher-memory\`
 junto a su mundo con el log de GC (dos archivos rotativos, 16 MB como mucho) y el jar del agente de memoria con dos archivos pequeños; la copia
 del mundo nunca la lee.
 

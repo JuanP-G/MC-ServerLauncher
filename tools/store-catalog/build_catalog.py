@@ -126,7 +126,7 @@ def build(args):
     print(f"{len(queue)} candidate projects for {', '.join(versions)}; "
           f"{len(catalog['projects'])} already in the catalogue.")
 
-    done = skipped = failed = 0
+    done = skipped = failed = in_a_row = 0
     stopped = None
     broken = False      # stopped because something is wrong, not because the day's allowance is spent
     for start in range(0, len(queue), 50):
@@ -153,13 +153,16 @@ def build(args):
                 catalog["projects"][pid] = lib.entry_for(models, project, kind, topics, pipeline,
                                                          with_summary=not args.no_summaries)
                 done += 1
+                in_a_row = 0
             except Exception as err:    # one odd project or reply must not cost the whole run
                 if isinstance(err, lib.ApiError) and err.out_of_budget:
                     stopped = "the account's free allowance is spent"
                     break
                 failed += 1
+                in_a_row += 1
                 print(f"  ! {project.get('slug', pid)}: {type(err).__name__}: {err}", file=sys.stderr)
-                if failed >= 10:
+                # In a row: a long run meets the odd bad reply, which is not a reason to end it.
+                if in_a_row >= 10:
                     stopped, broken = "too many failures in a row", True
                     break
             if done and done % 25 == 0:
@@ -197,10 +200,17 @@ def probe(args):
     print(json.dumps(answers, indent=1, ensure_ascii=False))
     print("-- read as --", lib.read_topic(answers.get("topic"), kind, topics))
 
-    raw = models.write(lib.summary_messages(lib.describe(data, kind), lib.LANGS), lib.summary_schema(lib.LANGS))
-    print("\n-- raw summary reply --")
-    print(raw if isinstance(raw, str) else json.dumps(raw, indent=1, ensure_ascii=False))
-    print("-- after the verifier --", json.dumps(lib.summarise(models, data, kind), ensure_ascii=False))
+    write = models.write
+
+    def shown(messages, schema):
+        raw = write(messages, schema)
+        print("\n-- raw text reply --")
+        print(raw if isinstance(raw, str) else json.dumps(raw, indent=1, ensure_ascii=False))
+        return raw
+
+    models.write = shown
+    summaries = lib.summarise(models, data, kind)
+    print("-- after the verifier --", json.dumps(summaries, ensure_ascii=False))
     print(f"\n~{models.neurons.spent:.1f} neurons")
     return 0
 

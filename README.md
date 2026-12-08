@@ -216,7 +216,8 @@ stays where it is, also when you come from an earlier version (installers up to 
   **CPU, RAM, uptime and port**. The RAM figure is the memory the server really holds on your PC (not Task
   Manager's shared total), with what Java has in use under it.
 - **Performance** — a fifth card says how the server is coping (TPS when they can be measured, or Good / Tight /
-  Overloaded), measured every 30 s with spark, `tick query` or Paper's `tps` without cluttering the console. A
+  Overloaded), measured from the first seconds and then every 30 s with spark, `tick query` or Paper's `tps`
+  without cluttering the console. For the first 2 minutes the figure is grey and not judged. A
   one-line band appears only when something is wrong for a while, and *See solutions* offers one-click fixes:
   lower the distances, give it more memory when that is the cause and the PC can spare it, and mods that speed
   it up without changing the game.
@@ -492,7 +493,7 @@ disagree with the architecture article, the article wins.
 **Data:** under `%APPDATA%\McServerLauncher\` (`~/.config/McServerLauncher/` on Linux and macOS):
 `servers.json`, `settings.json`, what you have read in What's new in `news-state.json`, the installed `java\`, the console `logs\` (kept 14 days, at most 50 MB a day), the store's and the announcements'
 `cache\`, what the clean-up panel remembers in `content\`, what the app has learned about each server's memory in `memory\` (its last 30 sessions, and the Java versions that refused the memory agent in `memory-agent-failures.json`), the `playit-agent\` binary, the `instance.lock` that keeps the app to one running copy, and, on
-Linux/macOS, `.secret.key`. Each server keeps its backups in its own `backups\` folder, and a hidden `.mcserverlauncher-memory\` folder
+Linux/macOS, `.secret.key` with its `.secret.key.lock`. Each server keeps its backups in its own `backups\` folder, and a hidden `.mcserverlauncher-memory\` folder
 beside its world with the GC log (two rotating files, 16 MB at most) and the memory agent's jar and two small files; the world backup
 never reads it.
 

@@ -263,7 +263,8 @@ and macOS):
 - `instance.lock` — the exclusive file lock that keeps the app to one running copy per user
   (`SingleInstance`).
 - `.secret.key` — the AES-GCM key that encrypts secrets on Linux/macOS (Windows uses DPAPI, so no
-  key file there).
+  key file there). `.secret.key.lock` stays beside it: whoever creates the key holds it, so that two
+  processes cannot end up with different ones.
 - *(optional)* `store-tags.json` / `store-summaries.json` — if either exists it replaces the copy
   embedded in the app, so tags and plain-language summaries can be changed without a new build.
 
@@ -1003,7 +1004,8 @@ something is wrong for a while; *See solutions* in the band opens a page that re
   disarms the probe so they see what they asked for. The answers go to the console sender, so operators in
   the game do not see them (checked with an operator connected to Paper).
 - **Judging.** `PerformanceMonitor` is pure and takes the time as an argument. It only reports problems that
-  last: nothing in the 3 minutes after `Done`, nor while a backup runs (`BackupCoordinator.CopyingChanged`)
+  last: nothing is judged in the 2 minutes after `Done` (the server is asked from the first seconds and the
+  card shows the figure in grey, and silences in that time do not count against the command), nor while a backup runs (`BackupCoordinator.CopyingChanged`)
   and 30 s after. TPS under 18 or MSPT over 50 is Saturated, under 19.5 or over 40 Tight, after two bad
   readings from spark and three from the others; three `Can't keep up!` in 5 minutes is Saturated, one or two
   Tight, and a delay over a minute is a clock jump (the PC waking up) and is ignored; CPU at 90 % for 2
@@ -1701,17 +1703,19 @@ Rules that read a title and one line of description cannot tell a backpack mod f
 beyond them there is a **catalogue made outside the app**. `tools/store-catalog/build_catalog.py` lists
 the most downloaded Modrinth projects for the newest Minecraft versions and, for each new or changed
 one, asks a *decision model* (Cloudflare's Clef, or anything speaking the same protocol, Jev included)
-one closed question — which of the app's topics is this about? — and a small text model for a sentence
-in five languages, which the decision model then checks against the text (is anything in it unsupported,
-is each translation the same sentence). It never calls from the app: a daily workflow on the free
+one closed question — which of the app's topics is this about? — and a small text model for a short
+sentence in English and then, in a second request that carries Minecraft's own names
+(`tools/store-catalog/glossary.json`), for its translations into the other four languages. The decision
+model checks them (is anything unsupported by the text, is each translation the same sentence), and a
+reply that cannot be read leaves the old entry in place. It never calls from the app: a daily workflow on the free
 Workers AI allowance publishes `store-catalog.json.gz` on the `catalog` branch, and
 `StoreCatalogService` downloads it at most once a day, with its ETag, to `cache\store-catalog.json.gz`.
 It is the same kind of request as the update check — anonymous, read-only, nothing about the user or
 the server in it — and the store works offline on the last copy. What it says never beats a person
 (`store-summaries.json` comes first) or the app's own idea of a tag (an unknown or wrong-kind topic is
-skipped), and a file that is too big, from a newer format or half broken is ignored whole. A change of
-model or of questions is first measured against 190 hand-labelled projects
-(`tools/store-catalog/golden_set.json`) and publishes nothing below 80 %.
+skipped), and a file that is too big, from a newer format or half broken is ignored whole. After a change
+of model or of questions the topics are first measured against 190 hand-labelled projects
+(`tools/store-catalog/golden_set.json`) and nothing is published below 80 %; the summaries are not scored.
 
 Both files can be overridden by a copy in the user's data folder, so tags and summaries can change
 without a new build. Opening a result shows `ModDetailsViewModel` — gallery, versions, dependencies,

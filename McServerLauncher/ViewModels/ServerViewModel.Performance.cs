@@ -27,6 +27,9 @@ public partial class ServerViewModel
     /// <summary>One probe in this many ticks of the 2 s stats timer: every 30 s.</summary>
     private const int ProbeEveryTicks = 15;
 
+    /// <summary>The tick of each round that asks, so the first ask comes seconds after the start.</summary>
+    private const int ProbeAtTick = 3;
+
     /// <summary>The big figure on the Performance card: TPS when they can be measured, else a word.</summary>
     [ObservableProperty]
     private string _performanceText = "—";
@@ -71,7 +74,7 @@ public partial class ServerViewModel
         });
     }
 
-    /// <summary>The server finished starting: begins judging, after the grace period.</summary>
+    /// <summary>The server finished starting: begins measuring, and judging after the grace period.</summary>
     private void BeginPerformanceWatch()
     {
         var now = DateTime.UtcNow;
@@ -122,18 +125,18 @@ public partial class ServerViewModel
     }
 
     /// <summary>
-    /// Asks the server for its speed every 30 s. Counted before the throttle that slows the other
+    /// Asks the server for its speed every 30 s, from a few seconds after it is ready. Counted before the throttle that slows the other
     /// work down with the window in the tray: a server nobody is watching is exactly the one whose
     /// trouble the owner will want to hear about when they come back.
     /// </summary>
     private void ProbePerformance()
     {
         if (_probe is not { } probe || State != ServerState.Running) return;
-        if (++_probeTicks % ProbeEveryTicks != 0) return;
+        if (++_probeTicks % ProbeEveryTicks != ProbeAtTick) return;
 
         var now = DateTime.UtcNow;
-        if (!_perf.IsJudging(now)) return;
-        if (probe.Ask(now) is { } command) _process.SendCommand(command);
+        if (!_perf.CanAsk(now)) return;
+        if (probe.Ask(now, settling: !_perf.IsJudging(now)) is { } command) _process.SendCommand(command);
     }
 
     /// <summary>Offers a console line to the probe. True when it was the answer and must not be shown.</summary>
@@ -265,14 +268,10 @@ public partial class ServerViewModel
             _ => Localizer.Get("Perf_Measuring")
         };
 
-        if (status.Level == PerformanceLevel.Unknown)
-        {
-            PerformanceText = word;
-            PerformanceSubText = "";
-        }
-        else if (tps is { } t)
+        if (tps is { } t)
         {
             // The figure is the TPS, because that is what people know; the word says how to read it.
+            // While the server settles the word is "Measuring" and the figure is grey.
             PerformanceText = Localizer.Format("Perf_TpsFmt", Math.Min(t, 20).ToString("0.0", CultureInfo.CurrentCulture));
             PerformanceSubText = reading?.Mspt is { } mspt
                 ? Localizer.Format("Perf_WordMsptFmt", word, mspt.ToString("0.0", CultureInfo.CurrentCulture))
@@ -281,7 +280,9 @@ public partial class ServerViewModel
         else
         {
             PerformanceText = word;
-            PerformanceSubText = status.Level == PerformanceLevel.Good ? "" : CauseText(status);
+            PerformanceSubText = status.Level is PerformanceLevel.Good or PerformanceLevel.Unknown
+                ? ""
+                : CauseText(status);
         }
 
         var problem = status.Level >= PerformanceLevel.Tight;
