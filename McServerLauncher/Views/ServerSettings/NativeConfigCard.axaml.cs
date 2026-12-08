@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using McServerLauncher.Localization;
 using McServerLauncher.Services;
 
 namespace McServerLauncher.Views.ServerSettings;
@@ -18,7 +19,20 @@ namespace McServerLauncher.Views.ServerSettings;
 public partial class NativeConfigCard : UserControl
 {
     /// <summary>The server's folder. Set by the page that shows the card.</summary>
-    public string Folder { get; set; } = string.Empty;
+    public string Folder
+    {
+        get => _folder;
+        set
+        {
+            _folder = value;
+            if (!HorizonConfig.IsServerFolder(value)) return;
+            FileTitle.Text = HorizonConfig.FileName;
+            FileDesc.Text = Localizer.Get("Horizon_TomlDesc");
+            OpenButton.Content = Localizer.Get("Horizon_OpenToml");
+        }
+    }
+
+    private string _folder = string.Empty;
 
     public NativeConfigCard()
     {
@@ -27,7 +41,9 @@ public partial class NativeConfigCard : UserControl
 
     private void Open_Click(object? sender, RoutedEventArgs e)
     {
-        var path = PumpkinConfig.PathIn(Folder);
+        var path = HorizonConfig.IsServerFolder(Folder)
+            ? HorizonConfig.PathIn(Folder)
+            : PumpkinConfig.PathIn(Folder);
 
         // Pumpkin writes the file the first time it starts; a server added by hand and never
         // started may not have it yet.

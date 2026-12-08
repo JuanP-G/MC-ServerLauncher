@@ -98,7 +98,7 @@ public sealed class StartPreflight
     /// </remarks>
     public bool BedrockPortIsFree()
     {
-        if (!ServerTypeCatalog.IsNative(Config.Type)) return true;
+        if (Config.Type != ServerType.Pumpkin) return true;
         if (PumpkinConfig.BedrockPortIn(Config.FolderPath) is not { } port) return true;
 
         var owners = _host.BedrockPortOwners?.Invoke();
