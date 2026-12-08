@@ -46,7 +46,7 @@ Nothing measures how good a summary reads, so a change of model or of instructio
 `compare.py` takes a sample of the published catalogue and writes the same sentences with the current
 model plus `glossary.json` (Minecraft's own names in each language), and with a newer one. It reports the
 three side by side and never writes the catalogue. Run it from the **Store catalogue comparison** workflow
-(by hand; the report is its artifact), or locally with the two Cloudflare variables:
+(by hand; the report is its artifact, and `results.json` has the ids to repeat it with), or locally with the two Cloudflare variables:
 
 ```bash
 git show origin/catalog:store-catalog.json > published.json
