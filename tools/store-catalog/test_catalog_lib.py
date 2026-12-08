@@ -7,12 +7,15 @@ today: that is what evaluate.py is for.
 """
 
 import gzip
+import http.client
+import io
 import json
 import os
 import sys
 import tempfile
 import types
 import unittest
+import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_catalog  # noqa: E402
@@ -315,6 +318,83 @@ class Building(unittest.TestCase):
 
         self.assertEqual(1, result)
         self.assertEqual(before, self.catalogue())
+
+
+    # What goes wrong in the middle of a run must not take the finished entries with it. In the
+    # workflow the publishing step only runs if the build ends well, so "ends well" is the test.
+
+    def fail_on(self, title, error):
+        decide = self.models.decide
+
+        def failing(state, questions):
+            if state.get("name") == title:
+                raise error
+            return decide(state, questions)
+
+        self.models.decide = failing
+
+    def test_an_unexpected_error_on_one_project_keeps_the_others(self):
+        self.fail_on("Chests", TypeError("a reply of a shape nobody expected"))
+
+        self.assertEqual(0, self.run_build())
+
+        self.assertEqual({"p1", "p3"}, set(self.catalogue()["projects"]))
+
+    def test_modrinth_failing_half_way_keeps_what_was_made(self):
+        self.projects = {f"p{i}": project(f"p{i}", f"Mod{i}") for i in range(60)}
+        fetch = lib.fetch_projects
+
+        def second_chunk_fails(ids):
+            if "p50" in ids:
+                raise lib.ApiError(503, "unavailable")
+            return fetch(ids)
+
+        lib.fetch_projects = second_chunk_fails
+
+        self.assertEqual(0, self.run_build())
+
+        self.assertEqual(50, len(self.catalogue()["projects"]))
+
+    def test_a_run_where_everything_fails_does_not_pass_for_a_good_one(self):
+        self.projects = {f"p{i}": project(f"p{i}", f"Mod{i}") for i in range(20)}
+
+        def broken(state, questions):
+            raise KeyError("answers")
+
+        self.models.decide = broken
+
+        self.assertEqual(1, self.run_build())
+
+
+class Reading(unittest.TestCase):
+    """A reply that breaks while being read is an ApiError like any other failed request."""
+
+    def setUp(self):
+        self._saved = (urllib.request.urlopen, lib.time.sleep)
+        lib.time.sleep = lambda seconds: None
+
+    def tearDown(self):
+        urllib.request.urlopen, lib.time.sleep = self._saved
+
+    def test_a_broken_reply_is_retried_and_then_reported(self):
+        not_json = "x" * 5000
+        for broken in (ConnectionResetError("reset"), http.client.IncompleteRead(b""), not_json):
+            calls = []
+
+            def answer(request, timeout=None, broken=broken):
+                calls.append(1)
+                if isinstance(broken, str):
+                    return io.BytesIO(("[" + " " * 4005 + broken).encode())
+                raise broken
+
+            urllib.request.urlopen = answer
+
+            with self.assertRaises(lib.ApiError) as caught:
+                lib.http_json("https://example.invalid/", retries=2)
+
+            self.assertEqual(3, len(calls))
+            # "4006" in a parser's column number must not read as the account being out of budget.
+            self.assertFalse(caught.exception.out_of_budget)
 
 
 class Measuring(unittest.TestCase):
