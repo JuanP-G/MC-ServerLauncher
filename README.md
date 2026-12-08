@@ -144,8 +144,7 @@ When there's a new version, a banner appears at the top: **Update** downloads it
 (**Cancel** is there while it downloads). When it opens again, the **What's new** section tells you what changed. It works the same on Windows, Linux and macOS.
 
 On Windows, from 1.23.5, updating only touches what the app itself put there: anything else in its install folder
-stays where it is. Earlier versions cleared that folder on update, so if you kept something inside, **move it out
-before pressing Update**.
+stays where it is, also when you come from an earlier version (installers up to 1.23.4 did clear that folder).
 
 <img src="docs/media/en/update.gif" width="900" alt="The update banner, the download with its Cancel button and, once installed, the What's new section">
 
