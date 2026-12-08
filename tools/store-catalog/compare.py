@@ -8,9 +8,10 @@
 * gemma:     a newer small model, with the same instructions as `glossary`.
 
 Both new ones go through the same verifier as the catalogue. It writes report.md (the three side by
-side) and summary.md (the counts) to --out. The catalogue is only read, never written.
+side), summary.md (the counts) and results.json (the ids and every sentence) to --out. --ids repeats
+the same projects, so that two runs can be compared. The catalogue is only read, never written.
 
-It spends the account's allowance, about 1,500 neurons for 50 projects: see catalog_lib.py for the
+It spends the account's allowance, about 1,200 neurons for 50 projects: see catalog_lib.py for the
 environment variables. In GitHub it is the "Store catalogue comparison" workflow, run by hand.
 """
 
@@ -29,8 +30,17 @@ GEMMA = "@cf/google/gemma-4-26b-a4b-it"
 ARMS = {"glossary": lib.DEFAULT_TEXT_MODEL, "gemma": GEMMA}
 OTHERS = [lang for lang in lib.LANGS if lang != "en"]
 
+TARGET_CHARS = 120
 DIRECT = (" Start with what it does, usually with a verb: never open with 'This mod', 'This plugin' or "
-          "'The ... plugin', and do not repeat the project's name, which the reader already sees.")
+          "'The ... plugin', and do not repeat the project's name, which the reader already sees. "
+          f"Keep the English sentence under {TARGET_CHARS} characters: the main thing it does, not a list of "
+          "its features.")
+# The catalogue's request asks to keep mechanics in English, which leaves items untranslated.
+KEEP_NAMES = "Keep names of mods and mechanics as they are."
+GAME_NAMES = ("Keep the names of mods and plugins as they are, and use the game's own name in each language "
+              "for items, blocks, creatures and enchantments.")
+# What has been written for "sign" and is not the game's word.
+_WRONG_SIGN = re.compile(r"(?<!\w)(cartels|señal|señales|signo|signos)(?!\w)", re.IGNORECASE)
 _OPENING = re.compile(r"^(this|the)\b[^.]{0,60}?\b(mod|plugin)\b", re.IGNORECASE)
 
 
@@ -46,6 +56,18 @@ def terms_in(text, glossary):
             if re.search(rf"\b{re.escape(term)}(?:(?:s|es)\b|\b(?![- ](?:in|up)\b))", text or "", re.IGNORECASE)]
 
 
+def uses(forms, text, lang):
+    """Whether a translation has the game's name, singular or plural, as whole words."""
+    if lang == "de":    # it declines and makes compounds, so the name may be part of a longer word
+        return any(form.lower() in text.lower() for form in forms)
+    return any(re.search(rf"(?<!\w){re.escape(form)}(?!\w)", text, re.IGNORECASE) for form in forms)
+
+
+def named_as(lang, forms):
+    one, many = forms
+    return f"{lang}={one}" + (f" (plural {many})" if many != one else "")
+
+
 def messages_for(facts, glossary):
     """The catalogue's request, plus the instructions on trial."""
     messages = lib.summary_messages(facts, lib.LANGS)
@@ -53,9 +75,10 @@ def messages_for(facts, glossary):
     found = terms_in(" ".join([facts["name"], facts["one_line_description"], facts["details"]]), glossary)
     if found:
         names = "; ".join(
-            f"{term}: " + ", ".join(f"{lang}={glossary[term][lang]}" for lang in OTHERS) for term in found)
-        system += " In the translations use the game's own names, in the plural or singular as needed: " + names + "."
-    return [{"role": "system", "content": system}, messages[1]]
+            f"{term}: " + ", ".join(named_as(lang, glossary[term][lang]) for lang in OTHERS) for term in found)
+        system += " In the translations use the game's own names: " + names + "."
+    user = messages[1]["content"].replace(KEEP_NAMES, GAME_NAMES)
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
 def reply_text(result):
@@ -89,16 +112,34 @@ def write(models, messages):
     return raw
 
 
+def sentences_in(raw):
+    """What the model wrote, before anything is thrown away."""
+    match = None if isinstance(raw, dict) else re.search(r"\{.*\}", raw or "", re.DOTALL)
+    try:
+        data = raw if isinstance(raw, dict) else json.loads(match.group(0)) if match else {}
+    except ValueError:
+        return {}
+    return {lang: " ".join(str(data[lang]).split()) for lang in lib.LANGS if data.get(lang)}
+
+
 def one_arm(models, facts, glossary):
-    """(summaries the verifier kept, whether the model wrote a usable English sentence at all)."""
-    summaries = lib.read_summaries(write(models, messages_for(facts, glossary)), lib.LANGS)
+    """(summaries the verifier kept, whether there was a usable English sentence, what was thrown away).
+
+    The last one is {lang: (why, sentence)}: "format" for too long or with "!", "checker" for the
+    verifier's refusal."""
+    raw = write(models, messages_for(facts, glossary))
+    summaries = lib.read_summaries(raw, lib.LANGS)
+    written = sentences_in(raw)
+    dropped = {lang: ("format", text) for lang, text in written.items() if lang not in summaries}
     if not summaries:
-        return {}, False
+        return {}, False, dropped
     judged = {
         "one_line_description": facts["one_line_description"], "details": facts["details"],
         **{f"summary_{lang}": text for lang, text in summaries.items()}}
     answers = models.decide(judged, lib.verify_questions(list(summaries)))
-    return lib.check_summaries(answers, summaries), True
+    kept = lib.check_summaries(answers, summaries)
+    dropped.update({lang: ("checker", text) for lang, text in summaries.items() if lang not in kept})
+    return kept, True, dropped
 
 
 def sample(entries, glossary, count, seed=1):
@@ -123,6 +164,14 @@ def sample(entries, glossary, count, seed=1):
     return chosen
 
 
+def refused(rows, arm, why):
+    """How many translations were thrown away for one reason; unknown for what is already published."""
+    if arm == "published":
+        return "-"
+    return sum(1 for row in rows for lang, (reason, _) in row["dropped"].get(arm, {}).items()
+               if reason == why and lang != "en")
+
+
 def counts(rows, arm, glossary):
     """What can be counted about one way of writing, over the projects it wrote something for."""
     texts = [row["arms"][arm] for row in rows if arm in row["arms"]]
@@ -133,15 +182,19 @@ def counts(rows, arm, glossary):
             for lang in OTHERS:
                 if lang in text:
                     named += 1
-                    used += glossary[term][lang].lower() in text[lang].lower()
+                    used += uses(glossary[term][lang], text[lang], lang)
     return {
         "asked": len(texts),
         "with a summary": len(kept),
         **{f"kept {lang}": sum(1 for t in kept if lang in t) for lang in OTHERS},
+        "refused by the checker": refused(rows, arm, "checker"),
+        "refused as too long or with '!'": refused(rows, arm, "format"),
         "opens with 'This/The … mod'": sum(1 for t in kept if _OPENING.match(t["en"])),
+        f"English over {TARGET_CHARS} characters": sum(1 for t in kept if len(t["en"]) > TARGET_CHARS),
         "English over 170 characters": sum(1 for t in kept if len(t["en"]) > lib.MAX_SUMMARY_CHARS),
-        # Exact words only: a declined or compound form counts as missed, in every column alike.
         "game names used": f"{used} of {named}",
+        "wrong Spanish for 'sign'": sum(
+            len(_WRONG_SIGN.findall(t.get("es", ""))) for t in kept if "sign" in terms_in(t["en"], glossary)),
     }
 
 
@@ -164,7 +217,9 @@ def render(rows, glossary, spent, failures, stopped):
             lines.append(f"**{lang}**")
             for arm in arms:
                 text = row["arms"].get(arm)
-                shown = "(not asked)" if text is None else text.get(lang, "(dropped)")
+                why, refused_text = row["dropped"].get(arm, {}).get(lang, (None, None))
+                gone = f"(dropped, {why}) {refused_text}" if why else "(dropped)"
+                shown = "(not asked)" if text is None else text.get(lang, gone)
                 lines.append(f"- {arm}: {shown}")
             lines.append("")
     return summary, "\n".join(lines) + "\n"
@@ -179,13 +234,13 @@ def compare(entries, projects, ids, arms, glossary):
             continue
         facts = lib.describe(project, lib.project_kind(project))
         row = {"name": facts["name"], "description": " ".join(facts["one_line_description"].split()),
-               "arms": {"published": entries[pid].get("s", {})}}
+               "id": pid, "arms": {"published": entries[pid].get("s", {})}, "dropped": {}}
         for arm, models in arms.items():
             if not models.neurons.has_room(60):
                 stopped = f"the budget of '{arm}' is spent"
                 break
             try:
-                row["arms"][arm], _ = one_arm(models, facts, glossary)
+                row["arms"][arm], _, row["dropped"][arm] = one_arm(models, facts, glossary)
             except Exception as err:    # one reply must not cost the whole comparison
                 if isinstance(err, lib.ApiError) and err.out_of_budget:
                     stopped = "the account's free allowance is spent"
@@ -204,6 +259,7 @@ def main(argv=None):
     parser.add_argument("--out", default="comparison")
     parser.add_argument("--count", type=int, default=50)
     parser.add_argument("--budget", type=float, default=2000, help="neurons each new way may spend")
+    parser.add_argument("--ids", default="", help="these projects, comma separated, instead of a sample")
     args = parser.parse_args(argv)
 
     models = {arm: lib.Models(model, args.budget) for arm, model in ARMS.items()}
@@ -214,12 +270,14 @@ def main(argv=None):
     with open(args.catalog, encoding="utf-8") as handle:
         entries = json.load(handle)["projects"]
     glossary = load_glossary()
-    ids = sample(entries, glossary, args.count)
+    asked = [pid.strip() for pid in args.ids.split(",") if pid.strip()]
+    ids = [pid for pid in asked if pid in entries] if asked else sample(entries, glossary, args.count)
     rows, failures, stopped = compare(entries, lib.fetch_projects(ids), ids, models, glossary)
 
     summary, report = render(rows, glossary, {a: m.neurons.spent for a, m in models.items()}, failures, stopped)
     os.makedirs(args.out, exist_ok=True)
-    for name, text in (("summary.md", summary), ("report.md", report)):
+    results = json.dumps({"ids": ids, "rows": rows}, ensure_ascii=False, indent=1)
+    for name, text in (("summary.md", summary), ("report.md", report), ("results.json", results)):
         with open(os.path.join(args.out, name), "w", encoding="utf-8", newline="\n") as handle:
             handle.write(text)
     print(summary)

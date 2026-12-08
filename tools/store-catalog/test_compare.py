@@ -53,6 +53,29 @@ class Instructions(unittest.TestCase):
         self.assertIn("sign: es=cartel", system)
         self.assertNotIn("hopper", system)
 
+    def test_every_name_has_a_singular_and_a_plural_in_each_language(self):
+        for term, languages in GLOSSARY.items():
+            self.assertEqual(set(compare.OTHERS), set(languages), term)
+            for forms in languages.values():
+                self.assertEqual(2, len(forms), term)
+                self.assertTrue(all(forms), term)
+
+    def test_the_plural_is_sent_and_the_request_to_keep_names_in_english_is_replaced(self):
+        system, user = compare.messages_for(lib.describe(project(), "plugin"), GLOSSARY)
+
+        self.assertIn("es=cartel (plural carteles)", system["content"])
+        self.assertIn(compare.GAME_NAMES, user["content"])
+        self.assertNotIn(compare.KEEP_NAMES, user["content"])
+        self.assertIn(compare.KEEP_NAMES, lib.summary_messages(lib.describe(project(), "plugin"), lib.LANGS)[1]["content"])
+
+    def test_a_wrong_plural_is_not_counted_as_the_games_name(self):
+        forms = GLOSSARY["sign"]["es"]
+
+        self.assertTrue(compare.uses(forms, "Colorea los carteles.", "es"))
+        self.assertTrue(compare.uses(forms, "Un cartel.", "es"))
+        self.assertFalse(compare.uses(forms, "Colorea los cartels.", "es"))
+        self.assertTrue(compare.uses(GLOSSARY["sign"]["de"], "Der Schildhandel.", "de"))
+
     def test_the_catalogue_keeps_its_own_instructions(self):
         compare.messages_for(lib.describe(project(), "plugin"), GLOSSARY)
 
@@ -68,12 +91,22 @@ class Gemma(unittest.TestCase):
     def test_its_reply_is_read_and_it_is_told_not_to_reason(self):
         models = Faked(compare.GEMMA, openai_shape(json.dumps(GOOD)))
 
-        kept, wrote = compare.one_arm(models, lib.describe(project(), "plugin"), GLOSSARY)
+        kept, wrote, dropped = compare.one_arm(models, lib.describe(project(), "plugin"), GLOSSARY)
 
         self.assertTrue(wrote)
+        self.assertEqual({}, dropped)
         self.assertEqual(GOOD, kept)
         self.assertEqual({"enable_thinking": False}, models.sent[0][1]["chat_template_kwargs"])
         self.assertGreater(models.neurons.spent, 0)
+
+    def test_what_is_thrown_away_is_kept_with_its_reason(self):
+        reply = dict(GOOD, de="x" * 300)
+        models = Faked(compare.GEMMA, openai_shape(json.dumps(reply)))
+
+        kept, _, dropped = compare.one_arm(models, lib.describe(project(), "plugin"), GLOSSARY)
+
+        self.assertNotIn("de", kept)
+        self.assertEqual({"de": ("format", "x" * 300)}, dropped)
 
     def test_a_reply_with_no_text_is_a_failure_not_an_empty_summary(self):
         models = Faked(compare.GEMMA, openai_shape(None))
@@ -107,6 +140,9 @@ class Comparing(unittest.TestCase):
         self.assertEqual("4 of 4", after["game names used"])
         self.assertEqual(1, before["opens with 'This/The … mod'"])
         self.assertEqual(0, after["opens with 'This/The … mod'"])
+        self.assertEqual(1, before["wrong Spanish for 'sign'"])
+        self.assertEqual(0, after["wrong Spanish for 'sign'"])
+        self.assertEqual(("-", 0), (before["refused by the checker"], after["refused by the checker"]))
 
     def test_a_spent_budget_leaves_out_the_project_only_some_arms_wrote(self):
         self.arms["gemma"] = Faked(compare.GEMMA, openai_shape(json.dumps(GOOD)), budget=1)
@@ -136,6 +172,8 @@ class Comparing(unittest.TestCase):
         self.assertEqual(0, result)
         with open(os.path.join(folder, "report.md"), encoding="utf-8") as handle:
             self.assertIn("- gemma: Colorea el texto de los carteles.", handle.read())
+        with open(os.path.join(folder, "results.json"), encoding="utf-8") as handle:
+            self.assertEqual(3, len(json.load(handle)["ids"]))
         with open(catalog, "rb") as handle:
             self.assertEqual(before, handle.read())
 
