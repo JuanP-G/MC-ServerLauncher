@@ -27,10 +27,50 @@ public class PerformanceMonitorTests
         m.AddTickReading(Start.AddMinutes(1.5), TickSource.Spark, 5, 200);
         m.AddLagWarning(Start.AddMinutes(1), TimeSpan.FromSeconds(10));
 
-        var status = m.Evaluate(Start.AddMinutes(2));
+        var status = m.Evaluate(Start.AddMinutes(1.9));
 
         Assert.Equal(PerformanceLevel.Unknown, status.Level);
         Assert.Equal(0, status.LagWarnings);
+    }
+
+    [Fact]
+    public void A_settling_server_shows_its_figure_without_a_verdict()
+    {
+        var m = new PerformanceMonitor();
+        m.Ready(Start);
+        Assert.True(m.CanAsk(Start.AddSeconds(6)));
+        Assert.False(m.IsJudging(Start.AddSeconds(6)));
+
+        m.AddTickReading(Start.AddSeconds(6), TickSource.TickQuery, 20, 2.6);
+        var status = m.Evaluate(Start.AddSeconds(7));
+
+        Assert.Equal(PerformanceLevel.Unknown, status.Level);
+        Assert.Equal(20, status.Tps);
+        Assert.Equal(2.6, status.Mspt);
+    }
+
+    [Fact]
+    public void A_figure_from_the_start_is_not_called_good_when_the_grace_ends()
+    {
+        var m = new PerformanceMonitor();
+        m.Ready(Start);
+        m.AddTickReading(Start.AddSeconds(96), TickSource.TickQuery, 5, 200);
+        var now = Start + PerformanceMonitor.Grace + TimeSpan.FromSeconds(1);
+
+        Assert.Equal(PerformanceLevel.Unknown, m.Evaluate(now).Level);
+
+        m.AddTickReading(now, TickSource.TickQuery, 20, 2);
+        Assert.Equal(PerformanceLevel.Good, m.Evaluate(now).Level);
+    }
+
+    [Fact]
+    public void A_server_being_backed_up_is_not_asked()
+    {
+        var m = new PerformanceMonitor();
+        m.Ready(Start);
+        m.BackupStarted();
+
+        Assert.False(m.CanAsk(Start.AddSeconds(6)));
     }
 
     [Fact]
@@ -220,7 +260,7 @@ public class PerformanceMonitorTests
     {
         var m = new PerformanceMonitor();
         m.Ready(Start, 4096);
-        var now = Start + PerformanceMonitor.Grace + TimeSpan.FromSeconds(1);
+        var now = Start + MemoryPressure.Grace + TimeSpan.FromSeconds(1);
         for (var s = 0; s <= 150; s += 15) m.AddGc(now.AddSeconds(s), Gc(3500));
 
         var status = m.Evaluate(now.AddSeconds(150));
@@ -235,7 +275,7 @@ public class PerformanceMonitorTests
     {
         var m = new PerformanceMonitor();
         m.Ready(Start, 4096);
-        var now = Start + PerformanceMonitor.Grace + TimeSpan.FromSeconds(1);
+        var now = Start + MemoryPressure.Grace + TimeSpan.FromSeconds(1);
         m.AddGc(now, Gc(900, GcKind.Full, pauseMs: 800));
 
         var status = m.Evaluate(now.AddSeconds(5));
@@ -249,7 +289,7 @@ public class PerformanceMonitorTests
     {
         var m = new PerformanceMonitor();
         m.Ready(Start, 4096);
-        var now = Start + PerformanceMonitor.Grace + TimeSpan.FromSeconds(1);
+        var now = Start + MemoryPressure.Grace + TimeSpan.FromSeconds(1);
         m.BackupStarted();
         m.AddGc(now, Gc(900, GcKind.Full, pauseMs: 800));
         m.BackupEnded(now.AddSeconds(5));
