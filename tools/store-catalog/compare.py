@@ -37,8 +37,9 @@ DIRECT = (" Start with what it does, usually with a verb: never open with 'This 
           "its features.")
 # The catalogue's request asks to keep mechanics in English, which leaves items untranslated.
 KEEP_NAMES = "Keep names of mods and mechanics as they are."
-GAME_NAMES = ("Keep the names of mods and plugins as they are, and use the game's own name in each language "
-              "for items, blocks, creatures and enchantments.")
+GAME_NAMES = ("Keep the names of mods and plugins as they are. The \"en\" sentence is written in English only. In "
+              "each translation, use that language's in-game name for items, blocks, creatures and enchantments. "
+              "\"Vanilla\" means the unmodified game: leave that word as it is.")
 # What has been written for "sign" and is not the game's word.
 _WRONG_SIGN = re.compile(r"(?<!\w)(cartels|señal|señales|signo|signos)(?!\w)", re.IGNORECASE)
 _OPENING = re.compile(r"^(this|the)\b[^.]{0,60}?\b(mod|plugin)\b", re.IGNORECASE)
@@ -68,6 +69,18 @@ def named_as(lang, forms):
     return f"{lang}={one}" + (f" (plural {many})" if many != one else "")
 
 
+# "vanilla" turned into the flavour.
+_FLAVOUR = {"es": "vainilla", "de": "vanille", "fr": "vanille", "pt": "baunilha"}
+
+
+def foreign_in(english, glossary):
+    """The game names of another language that slipped into an English sentence."""
+    return [form for term, languages in glossary.items() for forms in languages.values()
+            for form in sorted(set(forms))
+            if form.lower() not in (term, term + "s")       # "Spawner" is German and English alike
+            and re.search(rf"(?<!\w){re.escape(form)}(?!\w)", english, re.IGNORECASE)]
+
+
 def messages_for(facts, glossary):
     """The catalogue's request, plus the instructions on trial."""
     messages = lib.summary_messages(facts, lib.LANGS)
@@ -76,7 +89,8 @@ def messages_for(facts, glossary):
     if found:
         names = "; ".join(
             f"{term}: " + ", ".join(named_as(lang, glossary[term][lang]) for lang in OTHERS) for term in found)
-        system += " In the translations use the game's own names: " + names + "."
+        system += (" In the translations, and never in the English sentence, use the game's own names: "
+                   + names + ".")
     user = messages[1]["content"].replace(KEEP_NAMES, GAME_NAMES)
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
@@ -193,6 +207,9 @@ def counts(rows, arm, glossary):
         f"English over {TARGET_CHARS} characters": sum(1 for t in kept if len(t["en"]) > TARGET_CHARS),
         "English over 170 characters": sum(1 for t in kept if len(t["en"]) > lib.MAX_SUMMARY_CHARS),
         "game names used": f"{used} of {named}",
+        "English with another language's names": sum(1 for t in kept if foreign_in(t["en"], glossary)),
+        "'vanilla' translated as the flavour": sum(
+            1 for t in kept for lang, word in _FLAVOUR.items() if word in t.get(lang, "").lower()),
         "wrong Spanish for 'sign'": sum(
             len(_WRONG_SIGN.findall(t.get("es", ""))) for t in kept if "sign" in terms_in(t["en"], glossary)),
     }
