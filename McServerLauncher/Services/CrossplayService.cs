@@ -67,7 +67,7 @@ public class CrossplayService
     /// </remarks>
     public static string WhyNotKey(ServerType type) =>
         type == ServerType.Vanilla ? "Crossplay_UnsupportedVanilla"
-        : ServerTypeCatalog.IsNative(type) ? "Crossplay_NativeBedrock"
+        : type == ServerType.Pumpkin ? "Crossplay_NativeBedrock"
         : "Crossplay_Unsupported";
 
     /// <summary>
@@ -193,7 +193,7 @@ public class CrossplayService
     /// crossplay is switched off, so turning it back on finds the number still free.
     /// </summary>
     private static int HeldBedrockPort(ServerConfig c) =>
-        ServerTypeCatalog.IsNative(c.Type) ? BoundBedrockPort(c) ?? 0
+        c.Type == ServerType.Pumpkin ? BoundBedrockPort(c) ?? 0
         : c.BedrockPort > 0 ? c.BedrockPort
         : EffectiveBedrockPort(c) ?? 0;
 
@@ -209,7 +209,7 @@ public class CrossplayService
     /// only so the ports can be told apart; nothing else about it is crossplay.
     /// </remarks>
     public static int? BoundBedrockPort(ServerConfig config) =>
-        ServerTypeCatalog.IsNative(config.Type)
+        config.Type == ServerType.Pumpkin
             ? PumpkinConfig.BedrockPortIn(config.FolderPath)
             : EffectiveBedrockPort(config);
 

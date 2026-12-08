@@ -113,7 +113,7 @@ public sealed class NativeServerViewTests(AvaloniaFixture ui) : IDisposable
             foreach (var (type, card) in cards)
             {
                 var texts = card.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? "");
-                Assert.Equal(type == ServerType.Pumpkin, texts.Contains(badge));
+                Assert.Equal(type is ServerType.Pumpkin or ServerType.Horizon, texts.Contains(badge));
             }
         });
     }

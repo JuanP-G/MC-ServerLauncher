@@ -27,6 +27,9 @@ public sealed partial class ServerProcessManager : IDisposable
     /// <summary>Whether the process running is a native server (Pumpkin) rather than a JVM.</summary>
     private volatile bool _native;
 
+    /// <summary>Whether the process running is Horizon, which logs ordinary notices on standard error.</summary>
+    private volatile bool _horizon;
+
     /// <summary>
     /// Whether the joins and leaves in this run's console can be trusted to be all of them.
     /// </summary>
@@ -103,6 +106,12 @@ public sealed partial class ServerProcessManager : IDisposable
                 throw new UserFacingException(Localizer.Get("Msg_ServerStillStopping"));
 
             var native = ServerTypeCatalog.IsNative(config.Type);
+            // Horizon's program is shared between servers and kept outside their folders.
+            var horizon = config.Type == ServerType.Horizon;
+            var horizonProgram = horizon
+                ? HorizonSetup.ProgramFor(config)
+                    ?? throw new UserFacingException(Localizer.Get("Msg_HorizonBuildMissing"))
+                : null;
             var isForgeArgs = !native && !string.IsNullOrWhiteSpace(config.ForgeArgs);
             if (isForgeArgs)
             {
@@ -110,7 +119,7 @@ public sealed partial class ServerProcessManager : IDisposable
                     throw new UserFacingException(Localizer.Format("Msg_ForgeArgsMissingFmt",
                         Path.Combine(config.FolderPath, "libraries")));
             }
-            else if (!File.Exists(config.JarFullPath))
+            else if (!horizon && !File.Exists(config.JarFullPath))
             {
                 throw new UserFacingException(Localizer.Format("Msg_ServerJarMissingFmt",
                     config.JarFullPath));
@@ -118,10 +127,12 @@ public sealed partial class ServerProcessManager : IDisposable
 
             // A native server is its own program: no Java to ask for its version, and no arguments —
             // everything it needs is in the pumpkin.toml beside it.
-            var args = native
+            var args = horizon
+                ? new List<string> { "--dir", config.FolderPath, "run" }
+                : native
                 ? new List<string>()
                 : BuildJavaArgumentList(config, new JavaService().GetMajorVersion(config.JavaPath), memoryFlags);
-            var program = native ? config.JarFullPath : config.JavaPath;
+            var program = horizonProgram ?? (native ? config.JarFullPath : config.JavaPath);
 
             var psi = new ProcessStartInfo
             {
@@ -146,7 +157,9 @@ public sealed partial class ServerProcessManager : IDisposable
             _process.ErrorDataReceived += OnStandardError;
             _process.Exited += OnProcessExited;
 
-            _native = native;
+            // "Native" here means Pumpkin's console. Horizon logs the way a Java server does.
+            _native = native && !horizon;
+            _horizon = horizon;
             _nativeFormatRecognised = false;
 
             State = ServerState.Starting;
@@ -374,7 +387,9 @@ public sealed partial class ServerProcessManager : IDisposable
     private void OnStandardError(object sender, DataReceivedEventArgs e)
     {
         if (e.Data is null) return;
-        OutputReceived?.Invoke(AnsiEscapes.Strip(e.Data), ConsoleSource.Stderr);
+        var line = AnsiEscapes.Strip(e.Data);
+        var notice = _horizon && HorizonConsole.IsNotice(line);
+        OutputReceived?.Invoke(line, notice ? ConsoleSource.Stdout : ConsoleSource.Stderr);
     }
 
     private void OnProcessExited(object? sender, EventArgs e)

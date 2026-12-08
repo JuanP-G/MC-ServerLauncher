@@ -1634,7 +1634,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
     private void UpdateStats()
     {
-        var sample = _stats.Sample(_process.CurrentProcess);
+        var sample = _stats.Sample(_process.CurrentProcess,
+            Config.Type == ServerType.Horizon ? HorizonSetup.EngineProcessName : null);
         if (sample is null)
         {
             CpuText = RamText = UptimeText = "—";

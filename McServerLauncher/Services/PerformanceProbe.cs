@@ -83,9 +83,10 @@ public sealed class PerformanceProbe
         var paper = type is ServerType.Paper or ServerType.Purpur;
         var list = new List<ProbeKind>();
 
-        // None for a native server: its commands answer in their own words, and typing "tick query"
-        // into its console every few seconds would only fill it with what it makes of that.
-        if (ServerTypeCatalog.IsNative(type)) return list;
+        // None for Pumpkin: its commands answer in their own words, and typing "tick query" into
+        // its console every few seconds would only fill it with what it makes of that. Horizon is
+        // native too, but answers it as vanilla does (checked on nightly-2026-12-06).
+        if (ServerTypeCatalog.IsNative(type) && type != ServerType.Horizon) return list;
 
         // Paper and Purpur carry spark inside from 1.21.
         if (sparkInstalled || (paper && VersionAtLeast(gameVersion, 1, 21, 0)))
