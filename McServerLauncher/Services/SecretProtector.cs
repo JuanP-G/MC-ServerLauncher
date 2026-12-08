@@ -155,34 +155,49 @@ public static class SecretProtector
         Directory.CreateDirectory(Path.GetDirectoryName(keyFile)!);
         var key = RandomNumberGenerator.GetBytes(KeySize);
 
-        // CreateNew, not Create: Create truncates, so a second process creating the key at the same
-        // moment would overwrite the first one's, and everything the first had already encrypted
-        // would never decrypt again. With CreateNew the loser fails and reads the winner's key.
-        for (var attempt = 0; attempt < 5; attempt++)
+        // Written aside and then moved into place, so the key is never there half written: a second
+        // process creating it at the same moment finds either nothing or the whole of it. Creating it
+        // in place left a loser waiting for the winner to finish, and one that gave up too soon failed
+        // (or would have replaced the winner's key, and nothing encrypted with that would decrypt).
+        var draft = keyFile + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
         {
-            try
+            WriteKey(draft, key);
+            for (var attempt = 0; attempt < 5; attempt++)
             {
-                WriteKey(keyFile, key, FileMode.CreateNew);
-                return key;
+                try
+                {
+                    File.Move(draft, keyFile);   // refuses to replace: the first one in wins
+                    return key;
+                }
+                catch (IOException) when (File.Exists(keyFile))
+                {
+                    if (ReadKey(keyFile) is { } created) return created;
+                    Thread.Sleep(20);   // an older version of the app writes it in place
+                }
             }
-            catch (IOException) when (File.Exists(keyFile))
+
+            // Still unreadable after that: the file is damaged, not being written. Nothing it encrypted
+            // can be recovered either way, so replace it, as before.
+            File.Move(draft, keyFile, overwrite: true);
+            return key;
+        }
+        finally
+        {
+            // Only there if it was not moved. A failure to remove it must not lose the key just found.
+            try { File.Delete(draft); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                if (ReadKey(keyFile) is { } created) return created;
-                Thread.Sleep(20);   // the winner may still be writing it
+                Safe.Note("Secrets", "Could not remove a leftover draft of the key", ex);
             }
         }
-
-        // Still unreadable after that: the file is damaged, not being written. Nothing it encrypted
-        // can be recovered either way, so replace it, as before.
-        WriteKey(keyFile, key, FileMode.Create);
-        return key;
     }
 
     /// <summary>Writes the key readable and writable by the current user only (0600 on Unix).</summary>
     /// <remarks>On Windows this path is normally not reached, because DPAPI is used instead.</remarks>
-    private static void WriteKey(string keyFile, byte[] key, FileMode mode)
+    private static void WriteKey(string keyFile, byte[] key)
     {
-        var options = new FileStreamOptions { Mode = mode, Access = FileAccess.Write };
+        var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write };
         if (!OperatingSystem.IsWindows())
             options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
         using var fs = new FileStream(keyFile, options);
