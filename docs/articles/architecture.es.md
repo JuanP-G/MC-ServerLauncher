@@ -1288,6 +1288,13 @@ luego se ejecutaría con los derechos que pide el instalador. Por eso `AppUpdate
 - **macOS** — no se repite: el script corre como el usuario y reemplaza una app que el usuario ya puede
   reemplazar, así que un archivo cambiado no gana ningún privilegio.
 
+**Qué hace el instalador de Windows con la carpeta.** La elige el usuario y puede contener cosas que no son de la app,
+así que nunca la vacía (`installer/MC-ServerLauncher.iss`, sin `[InstallDelete]`). Cada instalación apunta en
+`HKLM\SOFTWARE\MC Server Launcher\Installer` los archivos que escribió; la siguiente, **después de copiar**, borra solo
+los apuntados que ya no incluye, y las carpetas que así queden vacías. No borra nada fuera de la carpeta ni detrás de
+un enlace, ignora un registro hecho para otra carpeta y una instalación cancelada o fallida no borra nada. Las
+instalaciones hasta la 1.23.4 no tienen registro: su primera actualización no borra nada. La desinstalación lo quita.
+
 Tras actualizar, `MainWindow.Loaded` llama a `MainViewModel.OpenNewsIfUpdated`, que compara la versión
 en ejecución con `AppSettings.LastVersionSeen` y, si el usuario ha actualizado, abre la sección
 **Novedades** con cada versión que aún no había visto desplegada y con la etiqueta *Nueva*
