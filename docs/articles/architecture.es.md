@@ -551,6 +551,10 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   Iniciar, y las llamadas de Modrinth que responderían a lo mismo se tragan los errores y devuelven vacío, así
   que sin conexión dirían que no falta nada justo donde equivocarse impide arrancar. Una prueba prohíbe que
   esos dos ficheros mencionen `HttpClient` o `ModrinthService`.
+  **Una librería encontrada por su nombre se abre antes de instalarla.** Un jar pide un id de mod y a la
+  tienda se le pide la página de ese nombre, que puede ocupar cualquiera: `ModDependencyInstaller` deja el
+  fichero aparte y solo lo instala si ofrece ese id, y no descarga nada de lo que pida uno rechazado. Esto
+  detecta una página que solo comparte el nombre, no un fichero que declare el id a propósito.
 - **`NotificationCatalog` / `NotificationPalette`** — qué nivel y qué icono le toca a cada tipo de aviso, y
   cuáles son los colores por defecto. Misma separación que `ServerTypeCatalog` y `ServerTypeBrushes`: los datos
   sin nada de UI aquí, las brochas de Avalonia en `NotificationBrushes`. Los colores que el usuario cambia
@@ -847,7 +851,7 @@ primero suelta el listener del encendido bajo demanda (tiene el puerto del servi
 3. **Geyser** — con el crossplay activado, `CrossplayService.RepairConfig` corrige una configuración de
    Geyser que escribió una versión anterior de la app.
 4. **Dependencias** — `CheckContentDependenciesAsync`: los mods o plugins a los que les falta algo se
-   avisan antes de arrancar, no como un crash después.
+   avisan antes de arrancar, no como un crash después. Los jars se leen en el grupo de hilos.
 5. **Java** — `EnsureCompatibleJavaAsync` (usa `JavaService` para leer el Java requerido del jar e
    instalarlo si hace falta).
 6. **Memoria, copia y lanzamiento** — fuera del hilo de la interfaz, `PlanMemory` le pregunta a la
@@ -1781,7 +1785,7 @@ atrás y abrir algo otra vez no cueste nada, y lo que hace que un proyecto ya vi
 conexión. `ImageCache` decodifica cada imagen al tamaño al que se dibuja —iconos y miniaturas a 256 px en
 su lado más largo como mucho, capturas a 1600— leyendo antes las dimensiones de la cabecera, así que una imagen que
 dice tener decenas de miles de píxeles de lado se rechaza en vez de decodificarse, y su caché en memoria
-tiene un presupuesto de 96 MB además del tope de entradas (`ImageCacheBudgetTests`).
+tiene un presupuesto de 96 MB además del tope de entradas (`ImageCacheBudgetTests`). Leer, decodificar y escribir se hace en el grupo de hilos.
 
 **Diagrama de secuencia: instalar un mod.** Qué envía y recibe cada capa, paso a paso. [Versión interactiva](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.es.html#flow-install-mod), con la línea de código de cada paso.
 
@@ -1887,7 +1891,10 @@ de la carpeta `runtime` del propio Minecraft, que es donde el lanzador oficial g
 mayoría de jugadores no sabe que tiene. **La descarga se verifica contra ese hash antes de pasársela
 a Java**, y se borra si no coincide — lo único que estos scripts pueden borrar, y hay una prueba que
 enuncia la regla con esa precisión. Si el instalador no se puede resolver al montar el paquete,
-sencillamente no va, y el script vuelve a limitarse a avisar: un paquete peor, no uno roto. `InstallScriptSmokeTests` ejecuta el script de verdad sobre un
+sencillamente no va, y el script vuelve a limitarse a avisar: un paquete peor, no uno roto. Lo mismo
+ocurre si la dirección, las versiones o el hash llevan algo más que letras, números y unos pocos
+separadores (`CanGoInAScript`): se escriben en un script que se ejecuta en el ordenador de un
+jugador. Las plantillas se rellenan de una sola pasada, así que ningún valor se lee como marcador. `InstallScriptSmokeTests` ejecuta el script de verdad sobre un
 `old.jar` plantado y comprueba que sigue existiendo después. El bit de ejecución se pone, pero nada
 depende de él: la invocación documentada es `bash install-mods-unix.sh`, que no lo necesita y además
 esquiva la cuarentena de macOS.

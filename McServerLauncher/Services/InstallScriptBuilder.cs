@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 
@@ -99,7 +100,8 @@ internal static class InstallScriptBuilder
         ClientLoaderInstall.Plan? loader = null)
     {
         var values = TranslatedValues(serverName, type, gameVersion, builtAtLocal);
-        var wiring = Wiring(loader);
+        // A plan that cannot be written safely is no plan: the script then only warns.
+        var wiring = Wiring(loader is not null && ClientLoaderInstall.CanGoInAScript(loader) ? loader : null);
 
         return new[]
         {
@@ -208,15 +210,18 @@ internal static class InstallScriptBuilder
         Func<string, string> escape,
         params (string Token, string Raw)[] verbatim)
     {
-        foreach (var (token, text) in values)
-            template = template.Replace($"@@{token}@@", escape(text), StringComparison.Ordinal);
+        var replacements = values.ToDictionary(v => v.Key, v => escape(v.Value), StringComparer.Ordinal);
 
         // Shell syntax the builder wrote itself, not text anybody translated.
         foreach (var (token, raw) in verbatim)
-            template = template.Replace($"@@{token}@@", raw, StringComparison.Ordinal);
+            replacements[token] = raw;
 
-        return template;
+        // In one pass over the template: a server called like a placeholder stays a name.
+        return Placeholder.Replace(template,
+            match => replacements.GetValueOrDefault(match.Groups[1].Value, match.Value));
     }
+
+    private static readonly Regex Placeholder = new("@@([A-Z_]+)@@");
 
     /// <summary>
     /// A message made safe to sit inside double quotes in a shell script.

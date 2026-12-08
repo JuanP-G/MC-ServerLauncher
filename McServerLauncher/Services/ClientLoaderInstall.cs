@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Net.Http;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using McServerLauncher.Models;
@@ -40,6 +41,23 @@ internal static class ClientLoaderInstall
     /// families take the directory as the final argument, which is what lets this be one string.
     /// </param>
     internal sealed record Plan(string Url, string Sha, int Bits, string Arguments);
+
+    /// <summary>
+    /// Whether every part of a plan can be written into a script as it is.
+    /// </summary>
+    /// <remarks>
+    /// The address and the versions come from the loaders' servers and from the server's settings,
+    /// and the scripts run on a player's computer. Escaping differs between a quoted address and
+    /// bare arguments, in two shells, so only characters that mean nothing in either are let through.
+    /// </remarks>
+    internal static bool CanGoInAScript(Plan plan) =>
+        SafeUrl.IsMatch(plan.Url) &&
+        SafeArguments.IsMatch(plan.Arguments) &&
+        plan.Sha.Length is 40 or 64 && plan.Sha.All(Uri.IsHexDigit);
+
+    // \z rather than $: $ also accepts a trailing line break.
+    private static readonly Regex SafeUrl = new(@"\Ahttps://[A-Za-z0-9._+\-/]+\z");
+    private static readonly Regex SafeArguments = new(@"\A[A-Za-z0-9._+\- ]+\z");
 
     /// <summary>Works out the installer for a server's loader, or null if it cannot be had.</summary>
     /// <remarks>
