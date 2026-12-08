@@ -1237,6 +1237,13 @@ it for one that then runs with the rights the installer asks for. So `AppUpdateC
 - **macOS** — not repeated: the script runs as the user and replaces an app the user can already
   replace, so a swapped file gains no privilege.
 
+**What the Windows installer does with the folder.** The user chooses it and it can hold things that are not the
+app's, so it is never cleared (`installer/MC-ServerLauncher.iss`, no `[InstallDelete]`). Each install records in
+`HKLM\SOFTWARE\MC Server Launcher\Installer` the files it wrote; the next one, **after copying**, removes only the
+recorded ones it no longer ships, and the folders left empty by that. It deletes nothing outside the folder or behind
+a link, ignores a record made for another folder, and a cancelled or failed install removes nothing. Installs up to
+1.23.4 have no record, so their first update removes nothing. Uninstalling removes it.
+
 After an update, `MainWindow.Loaded` calls `MainViewModel.OpenNewsIfUpdated`, which compares the running
 version with `AppSettings.LastVersionSeen` and, if the user updated, opens the **What's new** section with
 every version they hadn't seen unfolded and tagged *New* (`NewsBoard`, from `Changelog.All`). It does
