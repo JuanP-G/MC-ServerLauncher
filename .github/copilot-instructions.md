@@ -238,6 +238,7 @@ in csproj + `.iss`, add the `Changelog` entry + `Whatsnew_x_y_z` keys, run `publ
 `.exe`, `SHA256SUMS.txt` **and** the `.sig2` and `.sig` that `publish.ps1` makes; after the Linux/macOS workflows
 finish, run `tools\signing\sign-release.ps1`; and renew `web/news.json` with `tools\signing\sign-news.ps1`, raising
 `seq`: the notices file expires after 60 days and the app says the list is out of date). Don't skip the changelog, the checksum file or the
-signature: the updater refuses to install without them.
+signature: the updater refuses to install without them. The Linux/macOS workflows build from the tag and never
+replace a signed package: to rebuild one, delete its `.sig2` and `.sig` from the release first, then sign again.
 Title each release `MC Server Launcher X.Y.Z — Spanish / English` and add its German, French and Portuguese
 titles to `web/_i18n/releases.json` (then `python web/_i18n/build.py`): the website lists versions in its language.

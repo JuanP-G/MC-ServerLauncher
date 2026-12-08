@@ -490,6 +490,8 @@ line icons in `docs/media/icons/` (24 px, `#2da44e`), the way the feature grid i
    in `dist/`, writes `dist/SHA256SUMS.txt` next to it, **and** signs the installer
    (`dist/…Setup-X.Y.Z.exe.sig2` and `.sig`; it asks for the signing key's password). Without the key it warns
    and skips the signature — see [Signed updates](signing.md).
+   If the publish or the installer build fails it stops there, and a previous installer of the same
+   version is deleted before building, so what is left in `dist/` is never an old one.
    The user chooses the install folder and it can hold other files, so the installer never clears it:
    do not add an `[InstallDelete]` section to the `.iss`. It records in the registry the files it wrote,
    and the next update removes only those it no longer ships.
@@ -528,6 +530,8 @@ line icons in `docs/media/icons/` (24 px, `#2da44e`), the way the feature grid i
 6. Publishing the release automatically triggers the **Linux** (`release-linux.yml`) and **macOS**
    (`release-macos.yml`) workflows, which build and attach the `.AppImage` and the two `.dmg`s. Don't
    upload those by hand — just wait for the workflows to finish.
+   Re-running one by hand builds from the tag and will not replace a package that is already signed
+   (see [Signed updates](signing.md)).
 7. **Then sign them**: `tools\signing\sign-release.ps1 -Tag vX.Y.Z`. The workflows cannot — the key
    must not live on GitHub — so this script waits for the packages, checks each against its
    `.sha256`, signs them with your local key and uploads the `.sig2` and `.sig` files. Until it has run,
