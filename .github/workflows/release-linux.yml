@@ -18,8 +18,23 @@ permissions:
 jobs:
   appimage:
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || github.event.inputs.tag }}
     steps:
+      # The tag is typed by hand on a manual run: check its shape before anything uses it.
+      - name: Check the tag
+        run: |
+          pattern='^v[0-9]+(\.[0-9]+){2,3}$'
+          if [[ ! "$TAG" =~ $pattern ]]; then
+            echo "::error::The tag must look like v1.2.3."
+            exit 1
+          fi
+
+      # The tag's own source, not the branch a manual run was started from: what is attached to a
+      # release has to be built from it.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: refs/tags/${{ env.TAG }}
 
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
@@ -120,12 +135,20 @@ jobs:
           # and this is the hash the person signing can compare against.
           cat MC-ServerLauncher-x86_64.AppImage.sha256
 
+      # A signature covers one exact build. Replacing a signed package would leave a release the app
+      # refuses to install, so a rebuild needs the signatures deleted first, on purpose.
       - name: Upload to release
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PKG: MC-ServerLauncher-x86_64.AppImage
         run: |
-          TAG="${{ github.event.release.tag_name || github.event.inputs.tag }}"
-          gh release upload "$TAG" \
-            MC-ServerLauncher-x86_64.AppImage \
-            MC-ServerLauncher-x86_64.AppImage.sha256 \
-            --clobber --repo "${{ github.repository }}"
+          set -euo pipefail
+          assets=$(gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name')
+          for signature in "$PKG.sig2" "$PKG.sig"; do
+            if grep -Fxq "$signature" <<<"$assets"; then
+              echo "::error::$TAG already has $signature. Delete it from the release before replacing $PKG, then sign again."
+              exit 1
+            fi
+          done
+          gh release upload "$TAG" "$PKG" "$PKG.sha256" --clobber --repo "$REPO"
