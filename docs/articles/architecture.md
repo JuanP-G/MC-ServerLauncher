@@ -1683,9 +1683,11 @@ Rules that read a title and one line of description cannot tell a backpack mod f
 beyond them there is a **catalogue made outside the app**. `tools/store-catalog/build_catalog.py` lists
 the most downloaded Modrinth projects for the newest Minecraft versions and, for each new or changed
 one, asks a *decision model* (Cloudflare's Clef, or anything speaking the same protocol, Jev included)
-one closed question — which of the app's topics is this about? — and a small text model for a sentence
-in five languages, which the decision model then checks against the text (is anything in it unsupported,
-is each translation the same sentence). It never calls from the app: a daily workflow on the free
+one closed question — which of the app's topics is this about? — and a small text model for a short
+sentence in English and then, in a second request that carries Minecraft's own names
+(`tools/store-catalog/glossary.json`), for its translations into the other four languages. The decision
+model checks them (is anything unsupported by the text, is each translation the same sentence), and a
+reply that cannot be read leaves the old entry in place. It never calls from the app: a daily workflow on the free
 Workers AI allowance publishes `store-catalog.json.gz` on the `catalog` branch, and
 `StoreCatalogService` downloads it at most once a day, with its ETag, to `cache\store-catalog.json.gz`.
 It is the same kind of request as the update check — anonymous, read-only, nothing about the user or

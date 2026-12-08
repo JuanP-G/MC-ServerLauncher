@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import catalog_lib as lib  # noqa: E402
 import compare  # noqa: E402
 
-GLOSSARY = compare.load_glossary()
+GLOSSARY = lib.load_glossary()
 GOOD = {"en": "Colours the text of signs.", "es": "Colorea el texto de los carteles.",
         "de": "Färbt den Text von Schildern.", "fr": "Colore le texte des pancartes.",
         "pt": "Colore o texto das placas."}
@@ -49,36 +49,36 @@ def openai_shape(content):
 
 class Instructions(unittest.TestCase):
     def test_only_the_terms_the_sentence_names_are_sent_to_the_translation(self):
-        system = compare.translation_messages("Colours the text of signs.", GLOSSARY)[0]["content"]
+        system = lib.translation_messages("Colours the text of signs.", lib.OTHERS, GLOSSARY)[0]["content"]
 
         self.assertIn("sign: es=cartel (plural carteles)", system)
         self.assertNotIn("hopper", system)
 
     def test_the_request_for_the_english_sentence_has_no_name_in_another_language(self):
-        asked = json.dumps(compare.english_messages(lib.describe(project(), "plugin")), ensure_ascii=False)
+        asked = json.dumps(lib.english_messages(lib.describe(project(), "plugin")), ensure_ascii=False)
 
         self.assertNotIn("cartel", asked)
         self.assertNotIn("Spanish", asked)
 
     def test_the_translation_is_asked_only_for_the_other_languages(self):
-        models = Faked(compare.GEMMA, openai_shape(json.dumps(GOOD)))
+        models = Faked(lib.GEMMA, openai_shape(json.dumps(GOOD)))
 
-        compare.one_arm(models, lib.describe(project(), "plugin"), GLOSSARY)
+        lib.draft_summaries(models, lib.describe(project(), "plugin"), glossary=GLOSSARY)
 
         asked = [payload["response_format"]["json_schema"]["schema"]["required"]
                  for _, payload in models.sent if "response_format" in payload]
-        self.assertEqual([["en"], compare.OTHERS], asked)
+        self.assertEqual([["en"], lib.OTHERS], asked)
 
     def test_with_no_english_sentence_nothing_is_translated(self):
-        models = Faked(compare.GEMMA, openai_shape(json.dumps({"en": ""})))
+        models = Faked(lib.GEMMA, openai_shape(json.dumps({"en": ""})))
 
-        kept, wrote, _ = compare.one_arm(models, lib.describe(project(), "plugin"), GLOSSARY)
+        kept, wrote, _ = lib.draft_summaries(models, lib.describe(project(), "plugin"), glossary=GLOSSARY)
 
         self.assertEqual(({}, False, 1), (kept, wrote, len(models.sent)))
 
     def test_every_name_has_a_singular_and_a_plural_in_each_language(self):
         for term, languages in GLOSSARY.items():
-            self.assertEqual(set(compare.OTHERS), set(languages), term)
+            self.assertEqual(set(lib.OTHERS), set(languages), term)
             for forms in languages.values():
                 self.assertEqual(2, len(forms), term)
                 self.assertTrue(all(forms), term)
@@ -96,21 +96,21 @@ class Instructions(unittest.TestCase):
         self.assertTrue(compare.uses(GLOSSARY["sign"]["de"], "Der Schildhandel.", "de"))
 
     def test_the_catalogue_keeps_its_own_instructions(self):
-        compare.english_messages(lib.describe(project(), "plugin"))
+        lib.english_messages(lib.describe(project(), "plugin"))
 
         self.assertNotIn("This mod", lib.SUMMARY_SYSTEM)
 
     def test_a_term_is_not_found_inside_another_word(self):
-        self.assertEqual([], compare.terms_in("A design and assignment helper", GLOSSARY))
-        self.assertEqual(["sign"], compare.terms_in("Edit SIGNS in place", GLOSSARY))
-        self.assertEqual([], compare.terms_in("A daily sign-in reward, or sign up on the web", GLOSSARY))
+        self.assertEqual([], lib.terms_in("A design and assignment helper", GLOSSARY))
+        self.assertEqual(["sign"], lib.terms_in("Edit SIGNS in place", GLOSSARY))
+        self.assertEqual([], lib.terms_in("A daily sign-in reward, or sign up on the web", GLOSSARY))
 
 
 class Gemma(unittest.TestCase):
     def test_its_reply_is_read_and_it_is_told_not_to_reason(self):
-        models = Faked(compare.GEMMA, openai_shape(json.dumps(GOOD)))
+        models = Faked(lib.GEMMA, openai_shape(json.dumps(GOOD)))
 
-        kept, wrote, dropped = compare.one_arm(models, lib.describe(project(), "plugin"), GLOSSARY)
+        kept, wrote, dropped = lib.draft_summaries(models, lib.describe(project(), "plugin"), glossary=GLOSSARY)
 
         self.assertTrue(wrote)
         self.assertEqual({}, dropped)
@@ -120,18 +120,18 @@ class Gemma(unittest.TestCase):
 
     def test_what_is_thrown_away_is_kept_with_its_reason(self):
         reply = dict(GOOD, de="x" * 300)
-        models = Faked(compare.GEMMA, openai_shape(json.dumps(reply)))
+        models = Faked(lib.GEMMA, openai_shape(json.dumps(reply)))
 
-        kept, _, dropped = compare.one_arm(models, lib.describe(project(), "plugin"), GLOSSARY)
+        kept, _, dropped = lib.draft_summaries(models, lib.describe(project(), "plugin"), glossary=GLOSSARY)
 
         self.assertNotIn("de", kept)
         self.assertEqual({"de": ("format", "x" * 300)}, dropped)
 
     def test_a_reply_with_no_text_is_a_failure_not_an_empty_summary(self):
-        models = Faked(compare.GEMMA, openai_shape(None))
+        models = Faked(lib.GEMMA, openai_shape(None))
 
         with self.assertRaises(lib.ApiError):
-            compare.one_arm(models, lib.describe(project(), "plugin"), GLOSSARY)
+            lib.draft_summaries(models, lib.describe(project(), "plugin"), glossary=GLOSSARY)
 
 
 class Comparing(unittest.TestCase):
@@ -139,8 +139,8 @@ class Comparing(unittest.TestCase):
         self.entries = {f"p{i}": {"s": {"en": "This plugin colours signs.", "es": "Colorea las señales."}}
                         for i in range(30)}
         self.projects = {pid: project(pid) for pid in self.entries}
-        self.arms = {"glossary": Faked(lib.DEFAULT_TEXT_MODEL, {"response": json.dumps(GOOD)}),
-                     "gemma": Faked(compare.GEMMA, openai_shape(json.dumps(GOOD)))}
+        self.arms = {"llama": Faked(lib.LLAMA, {"response": json.dumps(GOOD)}),
+                     "gemma": Faked(lib.GEMMA, openai_shape(json.dumps(GOOD)))}
 
     def test_the_sample_is_the_same_each_time_and_has_no_repeats(self):
         first = compare.sample(self.entries, GLOSSARY, 12)
@@ -166,7 +166,7 @@ class Comparing(unittest.TestCase):
         self.assertEqual(("-", 0), (before["refused by the checker"], after["refused by the checker"]))
 
     def test_a_spent_budget_leaves_out_the_project_only_some_arms_wrote(self):
-        self.arms["gemma"] = Faked(compare.GEMMA, openai_shape(json.dumps(GOOD)), budget=1)
+        self.arms["gemma"] = Faked(lib.GEMMA, openai_shape(json.dumps(GOOD)), budget=1)
 
         rows, _, stopped = compare.compare(self.entries, self.projects, ["p1", "p2"], self.arms, GLOSSARY)
 
@@ -183,7 +183,7 @@ class Comparing(unittest.TestCase):
         saved = (lib.Models, lib.fetch_projects)
         lib.fetch_projects = lambda ids: {i: self.projects[i] for i in ids}
         lib.Models = lambda model, budget: Faked(
-            model, openai_shape(json.dumps(GOOD)) if model == compare.GEMMA else {"response": json.dumps(GOOD)})
+            model, openai_shape(json.dumps(GOOD)) if model == lib.GEMMA else {"response": json.dumps(GOOD)})
         try:
             with contextlib.redirect_stdout(io.StringIO()):
                 result = compare.main(["--catalog", catalog, "--out", folder, "--count", "3"])
