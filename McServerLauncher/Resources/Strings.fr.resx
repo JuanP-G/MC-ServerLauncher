@@ -1601,4 +1601,8 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Msg_DepNotWhatAskedFmt" xml:space="preserve">
     <value>« {0} » ne fournit pas «{1}», qui était nécessaire : non installé.</value>
   </data>
+  <data name="Msg_HorizonBadList" xml:space="preserve"><value>La liste des versions d'Horizon n'est pas signée avec sa clé ou est illisible : rien n'est installé. Il faut peut-être mettre l'application à jour.</value></data>
+  <data name="Msg_HorizonOldList" xml:space="preserve"><value>La liste des versions d'Horizon est plus ancienne qu'une liste déjà vue sur cet ordinateur : rien n'est installé.</value></data>
+  <data name="Msg_HorizonNoBuild" xml:space="preserve"><value>Horizon ne propose aucune version pour ce système.</value></data>
+  <data name="Msg_HorizonBadArchive" xml:space="preserve"><value>L'archive téléchargée depuis Horizon n'a pas le contenu attendu : rien n'est installé.</value></data>
 </root>

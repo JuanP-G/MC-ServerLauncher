@@ -1647,4 +1647,8 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Msg_DepNotWhatAskedFmt" xml:space="preserve">
     <value>«{0}» no ofrece «{1}», que es lo que se buscaba: no se ha instalado.</value>
   </data>
+  <data name="Msg_HorizonBadList" xml:space="preserve"><value>La lista de versiones de Horizon no está firmada con su clave o no se entiende: no se instala nada. Puede que haga falta actualizar la app.</value></data>
+  <data name="Msg_HorizonOldList" xml:space="preserve"><value>La lista de versiones de Horizon es más antigua que una ya vista en este equipo: no se instala nada.</value></data>
+  <data name="Msg_HorizonNoBuild" xml:space="preserve"><value>Horizon no ofrece ninguna versión para este sistema.</value></data>
+  <data name="Msg_HorizonBadArchive" xml:space="preserve"><value>El archivo descargado de Horizon no tiene el contenido esperado: no se instala nada.</value></data>
 </root>
