@@ -144,6 +144,10 @@ antes se guarda el mundo actual, por si te arrepientes).
 Cuando hay una versión nueva sale un aviso arriba: **Actualizar** la descarga, la comprueba y la instala
 (mientras descarga, el botón es **Cancelar**). Al volver a abrirse, la sección **Novedades** te cuenta qué ha cambiado. Funciona igual en Windows, Linux y macOS.
 
+En Windows, desde la 1.23.5, actualizar solo toca lo que puso la propia app: cualquier otra cosa que haya en su
+carpeta de instalación se queda donde está. Las versiones anteriores vaciaban esa carpeta al actualizar, así que, si
+guardaste algo dentro, **sácalo antes de dar a Actualizar**.
+
 <img src="docs/media/es/update.gif" width="900" alt="El aviso de actualización, la descarga con su botón Cancelar y, ya instalada, la sección Novedades">
 
 </details>
