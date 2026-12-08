@@ -1,80 +1,80 @@
 {
  "sign": {
-  "es": "cartel",
-  "de": "Schild",
-  "fr": "pancarte",
-  "pt": "placa"
+  "es": ["cartel", "carteles"],
+  "de": ["Schild", "Schilder"],
+  "fr": ["pancarte", "pancartes"],
+  "pt": ["placa", "placas"]
  },
  "spawner": {
-  "es": "generador de criaturas",
-  "de": "Spawner",
-  "fr": "générateur de créatures",
-  "pt": "gerador de criaturas"
+  "es": ["generador de criaturas", "generadores de criaturas"],
+  "de": ["Spawner", "Spawner"],
+  "fr": ["générateur de créatures", "générateurs de créatures"],
+  "pt": ["gerador de criaturas", "geradores de criaturas"]
  },
  "villager": {
-  "es": "aldeano",
-  "de": "Dorfbewohner",
-  "fr": "villageois",
-  "pt": "aldeão"
+  "es": ["aldeano", "aldeanos"],
+  "de": ["Dorfbewohner", "Dorfbewohner"],
+  "fr": ["villageois", "villageois"],
+  "pt": ["aldeão", "aldeões"]
  },
  "hopper": {
-  "es": "tolva",
-  "de": "Trichter",
-  "fr": "entonnoir",
-  "pt": "funil"
+  "es": ["tolva", "tolvas"],
+  "de": ["Trichter", "Trichter"],
+  "fr": ["entonnoir", "entonnoirs"],
+  "pt": ["funil", "funis"]
  },
  "crafting table": {
-  "es": "mesa de trabajo",
-  "de": "Werkbank",
-  "fr": "établi",
-  "pt": "bancada de trabalho"
+  "es": ["mesa de trabajo", "mesas de trabajo"],
+  "de": ["Werkbank", "Werkbänke"],
+  "fr": ["établi", "établis"],
+  "pt": ["bancada de trabalho", "bancadas de trabalho"]
  },
  "ender chest": {
-  "es": "cofre de ender",
-  "de": "Endertruhe",
-  "fr": "coffre de l'ender",
-  "pt": "baú de ender"
+  "es": ["cofre de ender", "cofres de ender"],
+  "de": ["Endertruhe", "Endertruhen"],
+  "fr": ["coffre de l'ender", "coffres de l'ender"],
+  "pt": ["baú de ender", "baús de ender"]
  },
  "shulker box": {
-  "es": "caja de shulker",
-  "de": "Shulker-Kiste",
-  "fr": "boîte de shulker",
-  "pt": "caixa de shulker"
+  "es": ["caja de shulker", "cajas de shulker"],
+  "de": ["Shulker-Kiste", "Shulker-Kisten"],
+  "fr": ["boîte de shulker", "boîtes de shulker"],
+  "pt": ["caixa de shulker", "caixas de shulker"]
  },
  "beacon": {
-  "es": "faro",
-  "de": "Leuchtfeuer",
-  "fr": "balise",
-  "pt": "sinalizador"
+  "es": ["faro", "faros"],
+  "de": ["Leuchtfeuer", "Leuchtfeuer"],
+  "fr": ["balise", "balises"],
+  "pt": ["sinalizador", "sinalizadores"]
  },
  "anvil": {
-  "es": "yunque",
-  "de": "Amboss",
-  "fr": "enclume",
-  "pt": "bigorna"
+  "es": ["yunque", "yunques"],
+  "de": ["Amboss", "Ambosse"],
+  "fr": ["enclume", "enclumes"],
+  "pt": ["bigorna", "bigornas"]
  },
  "enchanting table": {
-  "es": "mesa de encantamientos",
-  "de": "Zaubertisch",
-  "fr": "table d'enchantement",
-  "pt": "mesa de encantamentos"
+  "es": ["mesa de encantamientos", "mesas de encantamientos"],
+  "de": ["Zaubertisch", "Zaubertische"],
+  "fr": ["table d'enchantement", "tables d'enchantement"],
+  "pt": ["mesa de encantamentos", "mesas de encantamentos"]
  },
  "armor stand": {
-  "es": "soporte para armadura",
-  "de": "Rüstungsständer",
-  "fr": "porte-armure",
-  "pt": "suporte de armaduras"
+  "es": ["soporte para armadura", "soportes para armaduras"],
+  "de": ["Rüstungsständer", "Rüstungsständer"],
+  "fr": ["porte-armure", "porte-armures"],
+  "pt": ["suporte de armaduras", "suportes de armaduras"]
  },
  "minecart": {
-  "es": "vagoneta",
-  "de": "Lore",
-  "fr": "wagonnet",
-  "pt": "carrinho de mina"
+  "es": ["vagoneta", "vagonetas"],
+  "de": ["Lore", "Loren"],
+  "fr": ["wagonnet", "wagonnets"],
+  "pt": ["carrinho de mina", "carrinhos de mina"]
  },
  "night vision": {
-  "es": "visión nocturna",
-  "de": "Nachtsicht",
-  "fr": "vision nocturne",
-  "pt": "visão noturna"
+  "es": ["visión nocturna", "visiones nocturnas"],
+  "de": ["Nachtsicht", "Nachtsicht"],
+  "fr": ["vision nocturne", "visions nocturnes"],
+  "pt": ["visão noturna", "visões noturnas"]
  }
 }

@@ -8,8 +8,11 @@ on:
   workflow_dispatch:
     inputs:
       count:
-        description: 'Projects to compare (50 costs about 1,500 neurons)'
+        description: 'Projects to compare (50 costs about 1,200 neurons)'
         default: '50'
+      ids:
+        description: 'These project ids, comma separated, to repeat a comparison; empty takes a sample'
+        default: ''
 
 permissions:
   contents: read
@@ -42,8 +45,9 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           # Typed by hand: passed as a variable, never pasted into the command.
           COUNT: ${{ inputs.count }}
+          IDS: ${{ inputs.ids }}
         run: |
-          python tools/store-catalog/compare.py --catalog published.json --out comparison --count "$COUNT"
+          python tools/store-catalog/compare.py --catalog published.json --out comparison --count "$COUNT" --ids "$IDS"
           cat comparison/summary.md >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

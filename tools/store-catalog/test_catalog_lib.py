@@ -228,6 +228,49 @@ class OneProject(unittest.TestCase):
         self.assertNotIn(("write",), models.calls)
 
 
+class Writing(unittest.TestCase):
+    """The requests to the text model, with Cloudflare replaced."""
+
+    ENV = {"CLOUDFLARE_ACCOUNT_ID": "a", "CLOUDFLARE_API_TOKEN": "t"}
+
+    def models(self, *replies, model=lib.GEMMA):
+        models = lib.Models(model, environ=self.ENV)
+        self.sent, queue = [], list(replies)
+
+        def cloudflare(path, payload):
+            self.sent.append(payload)
+            return queue.pop(0)
+
+        models._cloudflare = cloudflare
+        return models
+
+    def test_each_model_is_asked_and_read_in_its_own_shape(self):
+        gemma = self.models({"choices": [{"message": {"content": '{"en": "x"}'}}]})
+        self.assertEqual('{"en": "x"}', gemma.write([], lib.summary_schema(["en"])))
+        self.assertEqual({"enable_thinking": False}, self.sent[0]["chat_template_kwargs"])
+        self.assertIn("max_completion_tokens", self.sent[0])
+
+        llama = self.models({"response": {"en": "x"}}, model=lib.LLAMA)
+        self.assertEqual({"en": "x"}, llama.write([], lib.summary_schema(["en"])))
+        self.assertNotIn("chat_template_kwargs", self.sent[0])
+        self.assertIn("max_tokens", self.sent[0])
+
+    def test_a_reply_that_cannot_be_read_is_an_error_not_an_empty_summary(self):
+        facts = lib.describe(project(), "mod")
+        english = {"response": '{"en": "Adds backpacks."}'}
+        for replies in ([{"choices": [{"message": {"content": None}}]}],
+                        [{"response": "I cannot help with that."}],
+                        [english, {"response": "no"}]):
+            with self.assertRaises(lib.ApiError):
+                lib.draft_summaries(self.models(*replies), facts)
+
+    def test_an_empty_english_sentence_is_an_answer(self):
+        models = self.models({"response": '{"en": ""}'})
+
+        self.assertEqual(({}, False, {}), lib.draft_summaries(models, lib.describe(project(), "mod")))
+        self.assertEqual(1, len(self.sent))
+
+
 class Building(unittest.TestCase):
     """The whole `build`, with Modrinth and the models replaced."""
 
@@ -289,7 +332,8 @@ class Building(unittest.TestCase):
 
         self.run_build()
 
-        self.assertEqual(3, len(self.models.calls) - before)       # topic, summary, verification
+        # topic, English sentence, translations, verification
+        self.assertEqual(4, len(self.models.calls) - before)
 
     def test_a_small_budget_stops_the_run_and_keeps_what_it_made(self):
         self.models = FakeModels(budget=30)
@@ -354,6 +398,37 @@ class Building(unittest.TestCase):
         self.assertEqual(0, self.run_build())
 
         self.assertEqual(50, len(self.catalogue()["projects"]))
+
+    def test_a_failed_translation_leaves_the_old_entry_in_place(self):
+        self.run_build()
+        old = self.catalogue()["projects"]["p1"]
+        self.projects["p1"]["description"] = "Adds much bigger backpacks."
+
+        def no_translation(messages, schema):
+            if "en" in schema["json_schema"]["schema"]["required"]:
+                return '{"en": "Adds bigger backpacks."}'
+            raise lib.ApiError(0, "the reply had no text")
+
+        self.models.write = no_translation
+        self.run_build()
+
+        self.assertEqual(old, self.catalogue()["projects"]["p1"])
+
+    def test_the_odd_failure_over_a_long_run_does_not_end_it(self):
+        self.projects = {f"p{i}": project(f"p{i}", f"Mod{i}") for i in range(30)}
+        decide = self.models.decide
+
+        def every_other_fails(state, questions):
+            name = state.get("name") or ""
+            if name.startswith("Mod") and int(name[3:]) % 2:
+                raise KeyError("answers")
+            return decide(state, questions)
+
+        self.models.decide = every_other_fails
+
+        self.assertEqual(0, self.run_build())
+
+        self.assertEqual(15, len(self.catalogue()["projects"]))
 
     def test_a_run_where_everything_fails_does_not_pass_for_a_good_one(self):
         self.projects = {f"p{i}": project(f"p{i}", f"Mod{i}") for i in range(20)}
