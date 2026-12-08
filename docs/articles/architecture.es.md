@@ -1025,7 +1025,9 @@ pestañas.
   pidió. Las respuestas van al emisor de la consola, así que los operadores dentro del juego no las ven
   (comprobado con un operador conectado a Paper).
 - **Juzgar.** `PerformanceMonitor` es puro y recibe la hora como argumento. Solo avisa de problemas que
-  duran: nada en los 3 minutos posteriores a `Done`, ni mientras se hace una copia
+  duran: no se juzga nada en los 2 minutos posteriores a `Done` (al servidor se le pregunta desde los
+  primeros segundos y la tarjeta muestra la cifra en gris, y los silencios de ese rato no cuentan contra el
+  comando), ni mientras se hace una copia
   (`BackupCoordinator.CopyingChanged`) ni 30 s después. TPS por debajo de 18 o MSPT por encima de 50 es
   Saturado, por debajo de 19,5 o por encima de 40 es Justo, tras dos lecturas malas de spark y tres de los
   demás; tres `Can't keep up!` en 5 minutos es Saturado, uno o dos Justo, y un retraso de más de un minuto es
