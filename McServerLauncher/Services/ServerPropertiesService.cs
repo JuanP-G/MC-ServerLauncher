@@ -25,6 +25,10 @@ public class ServerPropertiesService
     /// </remarks>
     public Dictionary<string, string> Read(string propertiesPath)
     {
+        // Before the file itself: Horizon rewrites it from server.toml at every start.
+        if (HorizonConfig.StandsInFor(propertiesPath))
+            return HorizonConfig.ReadAsProperties(Path.GetDirectoryName(propertiesPath)!);
+
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         if (!File.Exists(propertiesPath))
         {
@@ -119,6 +123,8 @@ public class ServerPropertiesService
     {
         if (PumpkinConfig.StandsInFor(propertiesPath))
             throw new UserFacingException(Localization.Localizer.Get("Msg_PumpkinEditToml"));
+        if (HorizonConfig.StandsInFor(propertiesPath))
+            throw new UserFacingException(Localization.Localizer.Get("Msg_HorizonEditToml"));
 
         var lines = File.Exists(propertiesPath)
             ? File.ReadAllLines(propertiesPath).ToList()

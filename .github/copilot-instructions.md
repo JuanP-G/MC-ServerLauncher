@@ -80,6 +80,10 @@ merged yet, ask the maintainer before rewriting it (it needs a force push).
   and a run whose format is not recognised has `PlayerTrackingReliable` false, so it is never stopped
   for being idle. It has no `server.properties`: `ServerPropertiesService.Read` answers from
   `pumpkin.toml`, and nothing may write a `server.properties` into its folder.
+- **Horizon** is `Native` too, with its own differences: its console is vanilla's (nothing to normalise,
+  only the notices on standard error that `HorizonConsole` lists), its configuration is `server.toml`
+  (`HorizonConfig`; the app writes neither that nor `server.properties`), and a child process does the work
+  (`ChildProcess`). So ask for the type, not `IsNative`, where the two differ.
 
 ## Code style
 **`.editorconfig` at the repo root is the source of truth** — formatting and naming are applied by the

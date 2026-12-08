@@ -35,6 +35,7 @@ not covered by this project's licence:
   * NeoForge      NeoForged, the icon of neoforged.net (github.com/neoforged/websites)
   * Pumpkin       Pumpkin-MC, the icon of pumpkinmc.org
   * Vanilla       Minecraft's grass block, a Mojang Studios texture
+  * Horizon       the Horizon project, the icon its game program carries (gitlab.com/horizon-rust/horizon)
 
 Bundled libraries and fonts used by the application keep their own licences,
 listed in the project's NuGet dependencies.
