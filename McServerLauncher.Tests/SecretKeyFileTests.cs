@@ -22,6 +22,17 @@ public class SecretKeyFileTests : IDisposable
     }
 
     [Fact]
+    public void CreatingItLeavesOnlyTheKeyReadableByItsOwnerAlone()
+    {
+        SecretProtector.GetOrCreateKey(KeyFile);
+
+        // It is written aside first: nothing of that may stay, and the move must keep the mode.
+        Assert.Equal(KeyFile, Assert.Single(Directory.GetFiles(_folder)));
+        if (!OperatingSystem.IsWindows())
+            Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(KeyFile));
+    }
+
+    [Fact]
     public void AnExistingKeyIsNeverOverwritten()
     {
         Directory.CreateDirectory(_folder);
