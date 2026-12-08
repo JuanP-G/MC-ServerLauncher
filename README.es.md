@@ -145,8 +145,8 @@ Cuando hay una versión nueva sale un aviso arriba: **Actualizar** la descarga, 
 (mientras descarga, el botón es **Cancelar**). Al volver a abrirse, la sección **Novedades** te cuenta qué ha cambiado. Funciona igual en Windows, Linux y macOS.
 
 En Windows, desde la 1.23.5, actualizar solo toca lo que puso la propia app: cualquier otra cosa que haya en su
-carpeta de instalación se queda donde está. Las versiones anteriores vaciaban esa carpeta al actualizar, así que, si
-guardaste algo dentro, **sácalo antes de dar a Actualizar**.
+carpeta de instalación se queda donde está, también al pasar desde una versión anterior (los instaladores hasta la
+1.23.4 sí vaciaban esa carpeta).
 
 <img src="docs/media/es/update.gif" width="900" alt="El aviso de actualización, la descarga con su botón Cancelar y, ya instalada, la sección Novedades">
 
