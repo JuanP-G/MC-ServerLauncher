@@ -263,7 +263,8 @@ and macOS):
 - `instance.lock` — the exclusive file lock that keeps the app to one running copy per user
   (`SingleInstance`).
 - `.secret.key` — the AES-GCM key that encrypts secrets on Linux/macOS (Windows uses DPAPI, so no
-  key file there).
+  key file there). `.secret.key.lock` stays beside it: whoever creates the key holds it, so that two
+  processes cannot end up with different ones.
 - *(optional)* `store-tags.json` / `store-summaries.json` — if either exists it replaces the copy
   embedded in the app, so tags and plain-language summaries can be changed without a new build.
 
