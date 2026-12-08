@@ -536,6 +536,10 @@ are no hard-coded machine paths.
   **No network, deliberately**: this is the check that runs when Start
   is pressed, and the Modrinth calls that would answer the same question swallow their errors and return empty,
   so offline they would report nothing missing on the one screen where being wrong stops the server coming up.
+  **A library found by name is opened before it is installed.** A jar asks for a mod id and the store is
+  asked for the page of that name, which anybody can take: `ModDependencyInstaller` writes the file aside
+  and installs it only if it provides that id, and downloads nothing a rejected file asks for. This
+  catches a page that only shares the name, not a file that claims the id on purpose.
   A test forbids those two files from mentioning `HttpClient` or `ModrinthService`.
 - **`NotificationCatalog` / `NotificationPalette`** — which level and which icon each kind of notification
   gets, and what the default colours are. The same split as `ServerTypeCatalog` and `ServerTypeBrushes`: the
@@ -819,7 +823,7 @@ otherwise lets go of the wake-on-demand listener first (it holds the server's po
 3. **Geyser** — with crossplay on, `CrossplayService.RepairConfig` corrects a Geyser config written by
    an older version of the app.
 4. **Dependencies** — `CheckContentDependenciesAsync`: mods or plugins missing something they need are
-   reported before the server starts, not as a crash afterwards.
+   reported before the server starts, not as a crash afterwards. The jars are read on the thread pool.
 5. **Java** — `EnsureCompatibleJavaAsync` (uses `JavaService` to read the required Java from the jar
    and install it if needed).
 6. **Memory, backup and launch** — off the UI thread, `PlanMemory` asks the Java what it is and
@@ -1699,7 +1703,7 @@ network) and `ImageCache` are what make going back and opening something again c
 make a project already seen open with no connection. `ImageCache` decodes each image at the size it is
 drawn — icons and thumbnails 256 px on their longest side at most, screenshots 1600 — reading the dimensions from the
 header first, so an image claiming tens of thousands of pixels a side is refused instead of decoded, and
-its memory cache has a 96 MB budget as well as a count (`ImageCacheBudgetTests`).
+its memory cache has a 96 MB budget as well as a count (`ImageCacheBudgetTests`). Reading, decoding and writing happen on the thread pool.
 
 **Sequence diagram: installing a mod.** What each layer sends and receives, step by step. [Interactive version](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.html#flow-install-mod), with the line of code behind every step.
 
@@ -1802,6 +1806,9 @@ handed to Java**, and deleted on a mismatch — the one thing these scripts are 
 a test states the rule that precisely. If the installer cannot be resolved when the pack is built,
 the plan is simply absent and the script falls back to warning, which is a worse pack rather than a
 broken one.
+The same happens when the address, the versions or the hash hold anything but plain letters, digits
+and a few separators (`CanGoInAScript`): they are written into a script that runs on a player's
+computer. The templates are filled in one pass, so no value is read as a placeholder.
 `InstallScriptSmokeTests` runs the real script over a planted `old.jar` and checks it still exists
 afterwards. The execute bit is set but nothing depends on it: the documented invocation is
 `bash install-mods-unix.sh`, which needs no bit and sidesteps macOS quarantine.
