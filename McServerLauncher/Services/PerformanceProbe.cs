@@ -126,11 +126,14 @@ public sealed class PerformanceProbe
     /// Starts asking. Returns the command to type, or null when there is nothing left to try. A
     /// previous ask that got no answer counts as a miss.
     /// </summary>
-    public string? Ask(DateTime now)
+    /// <param name="now">When.</param>
+    /// <param name="settling">The server has only just started and may be slow to answer, so a
+    /// silence does not count against the command.</param>
+    public string? Ask(DateTime now, bool settling = false)
     {
         lock (_gate)
         {
-            if (_armedAt is not null && !_answered && !_failed)
+            if (!settling && _armedAt is not null && !_answered && !_failed)
             {
                 if (++_misses >= MissesBeforeNext) Advance();
             }

@@ -504,7 +504,7 @@
                                 <TextBlock Text="{Binding PerformanceText}" Classes="statValue"
                                            Foreground="{Binding PerformanceBrush}" />
                                 <TextBlock Text="{Binding PerformanceSubText}" Classes="statLabel"
-                                           IsVisible="{Binding HasPerformanceSubText}" TextTrimming="CharacterEllipsis" />
+                                           IsVisible="{Binding HasPerformanceSubText}" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
                     </UniformGrid>
