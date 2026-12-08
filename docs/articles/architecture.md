@@ -493,6 +493,24 @@ are no hard-coded machine paths.
   - The lines in `PumpkinConsoleTests` were captured from a real Pumpkin. `PumpkinRealServerTests` starts and
     stops one through `ServerProcessManager` when `MCSL_PUMPKIN_EXE` points at an executable, and creates one
     from the network with `MCSL_PUMPKIN_DOWNLOAD=1`: run them when a new Pumpkin release comes out.
+- **Horizon (experimental)** — a Minecraft server written in Rust. It is `Native` in the catalogue, but unlike
+  Pumpkin it writes the vanilla console format, so nothing is normalised.
+  - **`HorizonReleases`** reads the project's list of releases, signed with Ed25519 (checked with BouncyCastle): it
+    refuses a list not signed with the pinned key, or older than one this computer already accepted, and picks the
+    newest Nightly with an archive for this system. Downloads come only from `TrustedHosts.Horizon`.
+  - **`HorizonInstall`** downloads that archive, checks the size and SHA-256 the list gives, and unpacks it into one
+    folder per build in the app's data, shared by servers. A failure leaves no folder.
+  - **`HorizonSetup`** prepares the game files with the build's own `horizon-prepare` (the official launcher's copy
+    of the game, Mojang's server jar and Java) and sets up a new folder with its `init`. A server keeps the build it
+    was created with.
+  - **`HorizonConfig`** reads `server.toml`, the real configuration: Horizon rewrites `server.properties` from it on
+    every start, so the app writes neither.
+  - Two processes: `horizon-server` supervises and `horizon-client` plays. **`ChildProcess`** finds the second, so
+    the CPU and RAM cards count both.
+  - **`HorizonConsole`** is the closed list of notices Horizon writes on standard error; they are shown as ordinary
+    output and anything else stays an error.
+  - It answers `tick query` as vanilla does, so the Performance card measures it. `PerformanceAdvice` offers no
+    settings change for it, since the app does not write `server.toml`.
 - **`ServerJarInstaller`** — the one place that knows how each type is obtained. The new-server panel and the
   Type and version page of a server's settings both call it; the chain used to be written out inline in both, and a type present in one and
   missing from the other silently produced a Vanilla server.
