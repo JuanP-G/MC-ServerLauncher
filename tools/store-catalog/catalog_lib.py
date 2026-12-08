@@ -17,6 +17,7 @@ Only the standard library is used, so the workflow installs nothing.
 """
 
 import hashlib
+import http.client
 import json
 import os
 import random
@@ -153,6 +154,13 @@ def http_json(url, data=None, headers=None, timeout=60, retries=3):
                 time.sleep(2 ** attempt * 2)
                 continue
             raise ApiError(0, str(err)) from None
+        except (OSError, http.client.HTTPException, ValueError) as err:
+            # The reply broke while being read, or is not JSON.
+            if attempt < retries:
+                time.sleep(2 ** attempt * 2)
+                continue
+            # Only the type: a parser's "column 4006" would read as the allowance being spent.
+            raise ApiError(0, f"unreadable reply ({type(err).__name__})") from None
 
 
 class ApiError(Exception):
