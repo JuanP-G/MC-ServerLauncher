@@ -34,6 +34,22 @@ python tools/store-catalog/build_catalog.py build --out catalog-data --limit 50
 after any change to the questions, because the shape of an answer is the one thing a unit test cannot
 check against the real service.
 
+## Comparing ways of writing the summaries
+
+Nothing measures how good a summary reads, so a change of model or of instructions is looked at first:
+`compare.py` takes a sample of the published catalogue and writes the same sentences with the current
+model plus `glossary.json` (Minecraft's own names in each language), and with a newer one. It reports the
+three side by side and never writes the catalogue. Run it from the **Store catalogue comparison** workflow
+(by hand; the report is its artifact), or locally with the two Cloudflare variables:
+
+```bash
+git show origin/catalog:store-catalog.json > published.json
+python tools/store-catalog/compare.py --catalog published.json --out comparison
+```
+
+Adopting what wins is a separate change: the instructions are not part of the pipeline id, so
+`PIPELINE_REVISION` has to be bumped with them.
+
 ## Choosing the thresholds
 
 `evaluate.py` ends with a table: for each confidence, what share of the labelled projects would get a
