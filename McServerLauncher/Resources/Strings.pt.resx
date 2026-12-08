@@ -1598,4 +1598,7 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Msg_NetherNetNoToken" xml:space="preserve"><value>O Playit ainda não forneceu o token do túnel NetherNet; ele será pedido novamente.</value></data>
   <data name="Tun_Fix_LegacyBedrockFmt" xml:space="preserve"><value>{0} é o túnel Bedrock antigo de “{1}”: os clientes atuais não entram por ele.</value></data>
   <data name="Tun_Notice_Open" xml:space="preserve"><value>Resolver em playit.gg</value></data>
+  <data name="Msg_DepNotWhatAskedFmt" xml:space="preserve">
+    <value>“{0}” não fornece «{1}», que era o necessário: não foi instalado.</value>
+  </data>
 </root>

@@ -864,10 +864,12 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         try
         {
             // Inline, not posted: the line below must not be overtaken by a late "downloading".
-            await _dependencyInstaller.InstallListedAsync(_missingDependencies,
+            var (installed, rejected) = await _dependencyInstaller.InstallListedAsync(_missingDependencies,
                 new InlineProgress<string>(message => UpdateStatus = message), ct);
 
-            UpdateStatus = Localizer.Format("Msg_DepsInstalledFmt", _missingDependencies.Count);
+            // What was left out is said after the count: it would otherwise be overwritten by it.
+            UpdateStatus = string.Join(" ",
+                rejected.Prepend(Localizer.Format("Msg_DepsInstalledFmt", installed)));
             ClearMissingDependencies();
             RefreshInstalledMods();
         }

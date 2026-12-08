@@ -120,29 +120,24 @@ public sealed class ModDependencyInstaller
         var folder = ContentFolder;
         Directory.CreateDirectory(folder);
 
-        foreach (var needed in plan.Install)
-        {
-            ct.ThrowIfCancellationRequested();
-            log?.Report(Localizer.Format("Msg_DownloadingMod", needed.Label));
-            await DownloadAsync(needed, folder, ct);
-        }
+        var installed = await DownloadAllAsync(plan.Install, folder, log, ct);
+        if (installed.Count == 0) return false;
 
-        log?.Report(Localizer.Format("Msg_DepsInstalledFmt", plan.Install.Count));
+        log?.Report(Localizer.Format("Msg_DepsInstalledFmt", installed.Count));
         return true;
     }
 
     /// <summary>Downloads libraries the scan already found missing, saying which one is under way.</summary>
-    public async Task InstallListedAsync(IReadOnlyList<ModDependencyService.Needed> missing,
-        IProgress<string> progress, CancellationToken ct)
+    /// <returns>How many went in, and one line for each file that was not what it was asked for.</returns>
+    public async Task<(int Installed, IReadOnlyList<string> Rejected)> InstallListedAsync(
+        IReadOnlyList<ModDependencyService.Needed> missing, IProgress<string> progress, CancellationToken ct)
     {
         var folder = ContentFolder;
         Directory.CreateDirectory(folder);
 
-        foreach (var needed in missing)
-        {
-            progress.Report(Localizer.Format("Msg_DownloadingMod", needed.Label));
-            await DownloadAsync(needed, folder, ct);
-        }
+        var rejected = new List<string>();
+        var installed = await DownloadAllAsync(missing, folder, progress, ct, rejected);
+        return (installed.Count, rejected);
     }
 
     /// <summary>
@@ -176,13 +171,7 @@ public sealed class ModDependencyInstaller
         var plan = await _dependencies.ResolveMissingAsync(
             new[] { version }, _config.Type, _config.GameVersion, installedIds, ct);
 
-        var installed = 0;
-        foreach (var needed in plan.Install)
-        {
-            progress.Report(Localizer.Format("Msg_DownloadingMod", needed.Label));
-            await DownloadAsync(needed, folder, ct);
-            installed++;
-        }
+        var installed = (await DownloadAllAsync(plan.Install, folder, progress, ct)).Count;
 
         installed += await InstallDeclaredAsync(declared, installedIds.Concat(plan.Install.Select(i => i.ProjectId)),
             folder, forPlayerPack, progress, ct);
@@ -219,12 +208,9 @@ public sealed class ModDependencyInstaller
             if (extra.Install.Count == 0) break;
 
             pending = new List<string>();
-            foreach (var needed in extra.Install)
+            foreach (var needed in await DownloadAllAsync(extra.Install, folder, progress, ct))
             {
-                progress.Report(Localizer.Format("Msg_DownloadingMod", needed.Label));
                 var written = AtomicDownload.PathIn(folder, needed.File.Filename, ".jar");
-                await DownloadAsync(needed, folder, ct);
-
                 known.Add(needed.ProjectId);
                 installed++;
                 pending.AddRange(ModDependencyService.DeclaredModIds(written, _config.Type));
@@ -234,12 +220,78 @@ public sealed class ModDependencyInstaller
         return installed;
     }
 
+    /// <summary>Downloads a plan in order, leaving out what hangs from a rejected file.</summary>
+    /// <returns>What went onto disk.</returns>
+    private async Task<List<ModDependencyService.Needed>> DownloadAllAsync(
+        IEnumerable<ModDependencyService.Needed> plan, string folder, IProgress<string>? log,
+        CancellationToken ct, List<string>? rejected = null)
+    {
+        var installed = new List<ModDependencyService.Needed>();
+        var refused = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var needed in plan)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (needed.Via is { } via && refused.Contains(via)) continue;
+
+            log?.Report(Localizer.Format("Msg_DownloadingMod", needed.Label));
+            if (await DownloadAsync(needed, folder, ct))
+            {
+                installed.Add(needed);
+                continue;
+            }
+
+            refused.Add(needed.RequestedId!);
+            var line = Localizer.Format("Msg_DepNotWhatAskedFmt", needed.Label, needed.RequestedId!);
+            rejected?.Add(line);
+            log?.Report(line);
+        }
+
+        return installed;
+    }
+
     /// <summary>One dependency onto disk, verified, with the same path safety as any other install.</summary>
-    private Task DownloadAsync(ModDependencyService.Needed needed, string folder, CancellationToken ct)
+    /// <remarks>
+    /// One found by the name a jar asked for is first written aside and opened: the store matched
+    /// the name of a page, which says nothing about what the file is. This catches a page that only
+    /// shares the name, not a file that claims the id on purpose.
+    /// </remarks>
+    /// <returns>False when the file does not provide the id it was asked for; nothing is left.</returns>
+    private async Task<bool> DownloadAsync(ModDependencyService.Needed needed, string folder,
+        CancellationToken ct)
     {
         var path = AtomicDownload.PathIn(folder, needed.File.Filename, ".jar");
-        return _store.DownloadModAsync(needed.File.Url, path,
-            needed.File.Hashes?.Sha512, needed.File.Hashes?.Sha1, ct: ct);
+        // Aside in a folder of its own, which no loader reads, and under its real name, which is the
+        // one a failed download is reported with.
+        var aside = Path.Combine(folder, ".unchecked");
+        var target = path;
+        if (needed.RequestedId is not null)
+        {
+            Directory.CreateDirectory(aside);
+            target = Path.Combine(aside, Path.GetFileName(path));
+        }
+
+        try
+        {
+            await _store.DownloadModAsync(needed.File.Url, target,
+                needed.File.Hashes?.Sha512, needed.File.Hashes?.Sha1, ct: ct);
+            if (needed.RequestedId is not { } id) return true;
+
+            if (!ContentManifest.Read(target, _config.Type).Provides.Contains(id, StringComparer.OrdinalIgnoreCase))
+                return false;
+
+            File.Move(target, path, overwrite: true);
+            return true;
+        }
+        finally
+        {
+            if (needed.RequestedId is not null)
+            {
+                FileCleanup.TryDelete(target);
+                if (Directory.Exists(aside) && !Directory.EnumerateFileSystemEntries(aside).Any())
+                    Directory.Delete(aside);
+            }
+        }
     }
 }
 
