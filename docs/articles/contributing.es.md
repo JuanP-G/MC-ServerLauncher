@@ -520,6 +520,8 @@ la rejilla de funciones de `README.md`.
    Setup en `dist/`, escribe `dist/SHA256SUMS.txt` junto a él **y** firma el instalador
    (`dist/…Setup-X.Y.Z.exe.sig2` y `.sig`; pide la contraseña de la clave de firma). Sin la clave avisa y se
    salta la firma — ver [Actualizaciones firmadas](signing.es.md).
+   Si falla la publicación o el compilador del instalador, se para ahí, y antes de compilar borra el
+   instalador anterior de la misma versión: en `dist/` nunca queda uno viejo como si fuera el nuevo.
    La carpeta de instalación la elige el usuario y puede contener otros archivos, así que el instalador
    nunca la vacía: no añadas una sección `[InstallDelete]` al `.iss`. Apunta en el registro los archivos
    que escribió y la siguiente actualización borra solo los que ya no incluye.
@@ -560,6 +562,8 @@ la rejilla de funciones de `README.md`.
 6. Publicar la release dispara automáticamente los workflows de **Linux** (`release-linux.yml`) y
    **macOS** (`release-macos.yml`), que generan y adjuntan el `.AppImage` y los dos `.dmg`. No los
    subas a mano — basta con esperar a que terminen los workflows.
+   Al relanzar uno a mano construye desde la etiqueta y no sustituye un paquete ya firmado
+   (ver [Actualizaciones firmadas](signing.es.md)).
 7. **Después, fírmalos**: `tools\signing\sign-release.ps1 -Tag vX.Y.Z`. Los workflows no pueden — la
    clave no debe vivir en GitHub — así que este script espera a los paquetes, comprueba cada uno
    contra su `.sha256`, los firma con tu clave local y sube los `.sig2` y `.sig`. Hasta que se ejecute, quien

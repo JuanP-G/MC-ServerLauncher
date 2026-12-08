@@ -31,6 +31,23 @@ $ErrorActionPreference = "Stop"
 if (-not (Test-Path $script:PrivateKeyPath)) {
     throw "No hay clave de firma en $script:PrivateKeyPath. Genérala con tools\signing\new-key.ps1."
 }
+# Antes de pedir la contraseña, y todos antes de firmar ninguno: solo se firma lo que puede ser un
+# paquete. La misma clave firma mensajes cortos que empiezan por "mcsl-" (el .sig2 y las noticias), y
+# el .sig firma los bytes del archivo tal cual, así que un archivo que se parezca a uno de esos
+# mensajes no puede pasar por aquí. Un paquete de verdad ocupa decenas de MB.
+foreach ($file in $Path) {
+    $item = Get-Item -LiteralPath (Resolve-Path $file).Path
+    if ($item.Length -lt 1MB) {
+        throw "No firmo $($item.Name): ocupa $($item.Length) bytes, demasiado poco para ser un paquete."
+    }
+    $head = New-Object byte[] 5
+    $stream = [IO.File]::OpenRead($item.FullName)
+    try { $read = $stream.Read($head, 0, $head.Length) } finally { $stream.Dispose() }
+    if ([Text.Encoding]::ASCII.GetString($head, 0, $read) -eq "mcsl-") {
+        throw "No firmo $($item.Name): empieza como un mensaje firmado, no como un paquete."
+    }
+}
+
 if (-not $Passphrase) { $Passphrase = Read-SigningPassphrase }
 
 $env:MCSL_KEY_PASS = $Passphrase

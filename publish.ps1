@@ -6,6 +6,9 @@ $root = $PSScriptRoot
 Write-Host "==> Publicando MC Server Launcher (win-x64, self-contained)..." -ForegroundColor Cyan
 dotnet publish "$root\McServerLauncher\McServerLauncher.csproj" -c Release -r win-x64 --self-contained `
     -p:PublishSingleFile=false
+# $ErrorActionPreference no mira el codigo de salida de los programas: hay que hacerlo a mano, o se
+# seguiria hasta firmar lo que hubiera quedado de antes.
+if ($LASTEXITCODE -ne 0) { throw "dotnet publish ha fallado ($LASTEXITCODE). Se para aqui." }
 
 # Buscar el compilador de Inno Setup
 $iscc = $null
@@ -39,12 +42,18 @@ if ($changelog -notlike "*$entry*") {
 
 if ($iscc) {
     Write-Host "==> Generando instalador con Inno Setup (versión $version)..." -ForegroundColor Cyan
+    # Lo de una compilacion anterior de esta version no puede pasar por el resultado de esta.
+    $setup = "MC-ServerLauncher-Setup-$version.exe"
+    foreach ($old in @($setup, "$setup.sig2", "$setup.sig", "SHA256SUMS.txt")) {
+        $path = Join-Path "$root\dist" $old
+        if (Test-Path $path) { Remove-Item $path -Force }
+    }
     & $iscc "/DMyAppVersion=$version" "$root\installer\MC-ServerLauncher.iss"
+    if ($LASTEXITCODE -ne 0) { throw "Inno Setup ha fallado ($LASTEXITCODE). Se para aqui." }
     Write-Host "==> Instalador creado en: $root\dist" -ForegroundColor Green
 
     # SHA256SUMS.txt: el actualizador in-app (UpdateService) lo busca como asset de la release para
     # verificar el .exe antes de ejecutarlo. Lo generamos para el instalador recién creado.
-    $setup = "MC-ServerLauncher-Setup-$version.exe"
     $setupPath = Join-Path "$root\dist" $setup
     if (Test-Path $setupPath) {
         $hash = (Get-FileHash $setupPath -Algorithm SHA256).Hash.ToLower()
