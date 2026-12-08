@@ -204,7 +204,8 @@ stays where it is, also when you come from an earlier version (installers up to 
   **CPU, RAM, uptime and port**. The RAM figure is the memory the server really holds on your PC (not Task
   Manager's shared total), with what Java has in use under it.
 - **Performance** — a fifth card says how the server is coping (TPS when they can be measured, or Good / Tight /
-  Overloaded), measured every 30 s with spark, `tick query` or Paper's `tps` without cluttering the console. A
+  Overloaded), measured from the first seconds and then every 30 s with spark, `tick query` or Paper's `tps`
+  without cluttering the console. For the first 2 minutes the figure is grey and not judged. A
   one-line band appears only when something is wrong for a while, and *See solutions* offers one-click fixes:
   lower the distances, give it more memory when that is the cause and the PC can spare it, and mods that speed
   it up without changing the game.
