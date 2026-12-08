@@ -168,6 +168,8 @@ def build(args):
         if stopped:
             break
 
+    if broken:      # the run may end well: GitHub still has to flag it
+        print(f"::warning::Stopped early: {stopped}")
     counts = save_catalog(args.out, catalog, pipeline, changed=done > 0)
     print(f"Done: {done} made, {skipped} already current, {failed} failed"
           f"{', stopped because ' + stopped if stopped else ''}. ~{models.neurons.spent:.0f} neurons. {counts}")
