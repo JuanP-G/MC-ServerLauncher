@@ -34,6 +34,12 @@ python tools/store-catalog/build_catalog.py build --out catalog-data --limit 50
 after any change to the questions, because the shape of an answer is the one thing a unit test cannot
 check against the real service.
 
+## When something fails
+
+A project that fails is skipped and counted, and after ten the run stops. If Modrinth stops answering, the
+run stops there. Either way what was already made is saved and the run ends well, so the workflow
+publishes it; a run that broke before making anything ends with an error.
+
 ## Choosing the thresholds
 
 `evaluate.py` ends with a table: for each confidence, what share of the labelled projects would get a
@@ -73,3 +79,6 @@ store shows first.
 ```bash
 python -m unittest discover -s tools/store-catalog
 ```
+
+They also cover `tools/generate-store-summaries.py`, the hand-written summaries shipped with the app, which
+writes nothing when Modrinth cannot be asked.
