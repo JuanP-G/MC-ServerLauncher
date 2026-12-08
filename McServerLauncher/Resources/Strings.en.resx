@@ -1601,4 +1601,8 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Msg_DepNotWhatAskedFmt" xml:space="preserve">
     <value>“{0}” does not provide «{1}», which is what was needed: not installed.</value>
   </data>
+  <data name="Msg_HorizonBadList" xml:space="preserve"><value>Horizon's release list is not signed with its key or cannot be read: nothing is installed. The app may need updating.</value></data>
+  <data name="Msg_HorizonOldList" xml:space="preserve"><value>Horizon's release list is older than one already seen on this computer: nothing is installed.</value></data>
+  <data name="Msg_HorizonNoBuild" xml:space="preserve"><value>Horizon offers no build for this system.</value></data>
+  <data name="Msg_HorizonBadArchive" xml:space="preserve"><value>The archive downloaded from Horizon does not hold what it should: nothing is installed.</value></data>
 </root>

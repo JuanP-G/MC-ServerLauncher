@@ -30,6 +30,8 @@
     <!-- Written by tools/store-catalog itself, so a test can say the app reads what the pipeline writes. -->
     <None Update="Fixtures\store-catalog.sample.json.gz" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures\console-help\*.txt" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Horizon's release list as its host served it on 2026-12-07, signature included. -->
+    <None Update="Fixtures\horizon-releases.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

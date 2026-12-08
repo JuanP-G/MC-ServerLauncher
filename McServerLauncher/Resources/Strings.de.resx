@@ -1601,4 +1601,8 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Msg_DepNotWhatAskedFmt" xml:space="preserve">
     <value>„{0}“ stellt «{1}» nicht bereit, was benötigt wurde: nicht installiert.</value>
   </data>
+  <data name="Msg_HorizonBadList" xml:space="preserve"><value>Die Versionsliste von Horizon ist nicht mit seinem Schlüssel signiert oder unlesbar: Es wird nichts installiert. Möglicherweise muss die App aktualisiert werden.</value></data>
+  <data name="Msg_HorizonOldList" xml:space="preserve"><value>Die Versionsliste von Horizon ist älter als eine auf diesem Computer bereits gesehene: Es wird nichts installiert.</value></data>
+  <data name="Msg_HorizonNoBuild" xml:space="preserve"><value>Horizon bietet keine Version für dieses System an.</value></data>
+  <data name="Msg_HorizonBadArchive" xml:space="preserve"><value>Das von Horizon heruntergeladene Archiv hat nicht den erwarteten Inhalt: Es wird nichts installiert.</value></data>
 </root>
