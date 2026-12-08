@@ -1,7 +1,9 @@
 # Horizon como tipo de servidor: especificación y plan
 
-Estado: revisada el 2026-12-07; fase 0 repetida, implementación empezada. Versión en inglés:
-[horizon.md](horizon.md) (mantener las dos a la par).
+Estado: 2026-12-08. Las fases 1 a 3, con la parte de README y arquitectura de la fase 6, están en la app (#264, en
+una sola pull request en vez de una por fase). Las fases 4 y 5 y la web no están hechas, y todavía no se descarga un
+26.3 que falte: hace falta la copia del launcher oficial. Versión en inglés: [horizon.md](horizon.md) (mantener las
+dos a la par).
 
 ## 1. Qué es Horizon y por qué encaja
 

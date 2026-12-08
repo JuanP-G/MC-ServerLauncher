@@ -1,7 +1,9 @@
 # Horizon as a server type: specification and plan
 
-Status: revised 2026-12-07; phase 0 repeated, implementation started. Spanish version:
-[horizon.es.md](horizon.es.md) (keep both in step).
+Status: 2026-12-08. Phases 1 to 3, with the README and architecture part of phase 6, are in the app (#264, one
+pull request rather than one per phase). Phases 4 and 5 and the web are not done, and a missing 26.3 is not
+downloaded yet: the official launcher's copy is needed. Spanish version: [horizon.es.md](horizon.es.md) (keep both
+in step).
 
 ## 1. What Horizon is and why it fits
 
