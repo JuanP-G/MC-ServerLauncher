@@ -53,7 +53,19 @@ public class ModDependencyService
         ?? new ModrinthService();
 
     /// <summary>One dependency that has to be downloaded, already resolved to a concrete file.</summary>
-    public record Needed(string ProjectId, VersionResult Version, VersionFile File)
+    /// <param name="ProjectId">The store's project.</param>
+    /// <param name="Version">The version chosen for this loader and Minecraft version.</param>
+    /// <param name="File">The file of that version to download.</param>
+    /// <param name="RequestedId">
+    /// The id a jar asked for, when this was found by that name: the file then has to turn out to
+    /// provide it.
+    /// </param>
+    /// <param name="Via">
+    /// The id found by name that brought this one in, directly or further down: nothing a rejected
+    /// file asks for is downloaded either.
+    /// </param>
+    public record Needed(string ProjectId, VersionResult Version, VersionFile File,
+        string? RequestedId = null, string? Via = null)
     {
         /// <summary>
         /// What to show the user. The file name is the only name we have without another request.
@@ -111,6 +123,8 @@ public class ModDependencyService
             await ResolveMissingAsync(new[] { root }, loader, mcVersion, installedProjectIds, ct));
     }
 
+    private const string ModIdRootProject = "jar metadata";
+
     /// <summary>
     /// A root that exists only to hang mod ids off.
     /// </summary>
@@ -120,7 +134,7 @@ public class ModDependencyService
     /// </remarks>
     internal static VersionResult ModIdRoot(IEnumerable<string> modIds)
     {
-        var root = new VersionResult { ProjectId = "jar metadata" };
+        var root = new VersionResult { ProjectId = ModIdRootProject };
         foreach (var id in modIds.Where(i => !string.IsNullOrWhiteSpace(i))
                                  .Distinct(StringComparer.OrdinalIgnoreCase))
             root.Dependencies.Add(new VersionDependency { ProjectId = id, DependencyType = "required" });
@@ -188,17 +202,18 @@ public class ModDependencyService
         // A single set is what keeps a dependency cycle (A needs B, B needs A) from looping.
         var settled = new HashSet<string>(installedProjectIds, StringComparer.OrdinalIgnoreCase);
 
-        var pending = new Queue<VersionResult>();
+        var pending = new Queue<(VersionResult Version, string? Via)>();
         foreach (var root in roots)
         {
             settled.Add(root.ProjectId);
-            pending.Enqueue(root);
+            pending.Enqueue((root, null));
         }
 
         while (pending.Count > 0 && install.Count < MaxInstalls)
         {
             ct.ThrowIfCancellationRequested();
-            var version = pending.Dequeue();
+            var (version, via) = pending.Dequeue();
+            var byName = version.ProjectId == ModIdRootProject;
 
             foreach (var dep in version.Dependencies)
             {
@@ -227,8 +242,9 @@ public class ModDependencyService
                 if (!settled.Add(resolved.ProjectId)) continue;
                 if (dep.ProjectId is { Length: > 0 }) settled.Add(dep.ProjectId);
 
-                install.Add(new Needed(resolved.ProjectId, resolved, file));
-                pending.Enqueue(resolved);
+                var requested = byName ? dep.ProjectId : null;
+                install.Add(new Needed(resolved.ProjectId, resolved, file, requested, requested ?? via));
+                pending.Enqueue((resolved, requested ?? via));
 
                 if (install.Count >= MaxInstalls) break;
             }
