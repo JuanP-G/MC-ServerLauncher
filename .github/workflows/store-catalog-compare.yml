@@ -1,0 +1,52 @@
+name: Store catalogue comparison
+
+# Writes the summaries of a sample of projects in other ways, for a person to compare with the ones
+# the app shows today (tools/store-catalog/compare.py). Only by hand: it spends the day's allowance.
+# It reads the published catalogue and never writes it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: 'Projects to compare (50 costs about 1,500 neurons)'
+        default: '50'
+
+permissions:
+  contents: read
+
+# The same group as the daily build: the two share one account's allowance.
+concurrency:
+  group: store-catalog
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test the pipeline
+        run: python -m unittest discover -s tools/store-catalog
+
+      - name: Get the published catalogue
+        run: |
+          git fetch --depth 1 "https://github.com/${GITHUB_REPOSITORY}" catalog
+          git show FETCH_HEAD:store-catalog.json > published.json
+
+      - name: Compare
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          # Typed by hand: passed as a variable, never pasted into the command.
+          COUNT: ${{ inputs.count }}
+        run: |
+          python tools/store-catalog/compare.py --catalog published.json --out comparison --count "$COUNT"
+          cat comparison/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: comparison
+          path: comparison/

@@ -1,0 +1,80 @@
+{
+ "sign": {
+  "es": "cartel",
+  "de": "Schild",
+  "fr": "pancarte",
+  "pt": "placa"
+ },
+ "spawner": {
+  "es": "generador de criaturas",
+  "de": "Spawner",
+  "fr": "générateur de créatures",
+  "pt": "gerador de criaturas"
+ },
+ "villager": {
+  "es": "aldeano",
+  "de": "Dorfbewohner",
+  "fr": "villageois",
+  "pt": "aldeão"
+ },
+ "hopper": {
+  "es": "tolva",
+  "de": "Trichter",
+  "fr": "entonnoir",
+  "pt": "funil"
+ },
+ "crafting table": {
+  "es": "mesa de trabajo",
+  "de": "Werkbank",
+  "fr": "établi",
+  "pt": "bancada de trabalho"
+ },
+ "ender chest": {
+  "es": "cofre de ender",
+  "de": "Endertruhe",
+  "fr": "coffre de l'ender",
+  "pt": "baú de ender"
+ },
+ "shulker box": {
+  "es": "caja de shulker",
+  "de": "Shulker-Kiste",
+  "fr": "boîte de shulker",
+  "pt": "caixa de shulker"
+ },
+ "beacon": {
+  "es": "faro",
+  "de": "Leuchtfeuer",
+  "fr": "balise",
+  "pt": "sinalizador"
+ },
+ "anvil": {
+  "es": "yunque",
+  "de": "Amboss",
+  "fr": "enclume",
+  "pt": "bigorna"
+ },
+ "enchanting table": {
+  "es": "mesa de encantamientos",
+  "de": "Zaubertisch",
+  "fr": "table d'enchantement",
+  "pt": "mesa de encantamentos"
+ },
+ "armor stand": {
+  "es": "soporte para armadura",
+  "de": "Rüstungsständer",
+  "fr": "porte-armure",
+  "pt": "suporte de armaduras"
+ },
+ "minecart": {
+  "es": "vagoneta",
+  "de": "Lore",
+  "fr": "wagonnet",
+  "pt": "carrinho de mina"
+ },
+ "night vision": {
+  "es": "visión nocturna",
+  "de": "Nachtsicht",
+  "fr": "vision nocturne",
+  "pt": "visão noturna"
+ }
+}
