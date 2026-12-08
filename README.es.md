@@ -207,7 +207,8 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   ocupado**; **CPU, RAM, tiempo activo y puerto** en vivo. La RAM es la memoria que el servidor ocupa de
   verdad en tu PC (no el total compartido del Administrador de tareas), con lo que Java tiene en uso debajo.
 - **Rendimiento** — una quinta tarjeta dice cómo lo lleva el servidor (TPS cuando se pueden medir, o Bien /
-  Justo / Saturado), medido cada 30 s con spark, `tick query` o el `tps` de Paper sin ensuciar la consola. Una
+  Justo / Saturado), medido desde los primeros segundos y luego cada 30 s con spark, `tick query` o el `tps` de
+  Paper sin ensuciar la consola. Los 2 primeros minutos la cifra sale en gris y sin valorar. Una
   banda de una línea aparece solo cuando algo va mal durante un rato, y *Ver soluciones* ofrece arreglos con un
   clic: bajar las distancias, darle más memoria si es la causa y el PC puede, y mods que lo aceleran sin
   cambiar el juego.

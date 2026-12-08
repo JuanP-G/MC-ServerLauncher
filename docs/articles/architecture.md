@@ -986,7 +986,8 @@ something is wrong for a while; *See solutions* in the band opens a page that re
   disarms the probe so they see what they asked for. The answers go to the console sender, so operators in
   the game do not see them (checked with an operator connected to Paper).
 - **Judging.** `PerformanceMonitor` is pure and takes the time as an argument. It only reports problems that
-  last: nothing in the 3 minutes after `Done`, nor while a backup runs (`BackupCoordinator.CopyingChanged`)
+  last: nothing is judged in the 2 minutes after `Done` (the server is asked from the first seconds and the
+  card shows the figure in grey, and silences in that time do not count against the command), nor while a backup runs (`BackupCoordinator.CopyingChanged`)
   and 30 s after. TPS under 18 or MSPT over 50 is Saturated, under 19.5 or over 40 Tight, after two bad
   readings from spark and three from the others; three `Can't keep up!` in 5 minutes is Saturated, one or two
   Tight, and a delay over a minute is a clock jump (the PC waking up) and is ignored; CPU at 90 % for 2
