@@ -272,7 +272,8 @@ Los datos se guardan **por usuario** en `%APPDATA%\McServerLauncher\`
 - `instance.lock` — el bloqueo exclusivo de archivo que mantiene la app en una sola copia por usuario
   (`SingleInstance`).
 - `.secret.key` — la clave AES-GCM que cifra los secretos en Linux/macOS (Windows usa DPAPI, así que
-  ahí no hay archivo de clave).
+  ahí no hay archivo de clave). A su lado queda `.secret.key.lock`: lo tiene abierto quien crea la
+  clave, para que dos procesos no acaben con claves distintas.
 - *(opcional)* `store-tags.json` / `store-summaries.json` — si existe cualquiera de los dos,
   sustituye a la copia embebida en la app, así que las etiquetas y los resúmenes en lenguaje llano se
   pueden cambiar sin compilar nada.
@@ -1042,7 +1043,9 @@ pestañas.
   pidió. Las respuestas van al emisor de la consola, así que los operadores dentro del juego no las ven
   (comprobado con un operador conectado a Paper).
 - **Juzgar.** `PerformanceMonitor` es puro y recibe la hora como argumento. Solo avisa de problemas que
-  duran: nada en los 3 minutos posteriores a `Done`, ni mientras se hace una copia
+  duran: no se juzga nada en los 2 minutos posteriores a `Done` (al servidor se le pregunta desde los
+  primeros segundos y la tarjeta muestra la cifra en gris, y los silencios de ese rato no cuentan contra el
+  comando), ni mientras se hace una copia
   (`BackupCoordinator.CopyingChanged`) ni 30 s después. TPS por debajo de 18 o MSPT por encima de 50 es
   Saturado, por debajo de 19,5 o por encima de 40 es Justo, tras dos lecturas malas de spark y tres de los
   demás; tres `Can't keep up!` en 5 minutos es Saturado, uno o dos Justo, y un retraso de más de un minuto es
@@ -1783,16 +1786,19 @@ armaduras, así que además hay un **catálogo hecho fuera de la app**. `tools/s
 lista los proyectos más descargados de Modrinth para las últimas versiones de Minecraft y, por cada uno
 nuevo o cambiado, le hace a un *modelo de decisión* (Clef de Cloudflare, o cualquiera que hable el mismo
 protocolo, Jev incluido) una pregunta cerrada — ¿de cuál de los temas de la app trata? — y a un modelo de
-texto una frase en cinco idiomas, que el modelo de decisión comprueba contra el texto (¿dice algo que no
-está?, ¿cada traducción es la misma frase?). Nunca se llama desde la app: un flujo diario con la cuota
+texto una frase corta en inglés y después, en una segunda petición que lleva los nombres del propio
+Minecraft (`tools/store-catalog/glossary.json`), sus traducciones a los otros cuatro idiomas. El modelo
+de decisión las comprueba (¿dice algo que no está en el texto?, ¿cada traducción es la misma frase?), y
+una respuesta que no se puede leer deja la entrada anterior como estaba. Nunca se llama desde la app: un flujo diario con la cuota
 gratuita de Workers AI publica `store-catalog.json.gz` en la rama `catalog`, y `StoreCatalogService` lo
 descarga como mucho una vez al día, con su ETag, a `cache\store-catalog.json.gz`. Es el mismo tipo de
 petición que la comprobación de actualizaciones — anónima, de solo lectura, sin nada del usuario ni del
 servidor — y la tienda funciona sin conexión con la última copia. Lo que dice nunca pasa por encima de
 una persona (`store-summaries.json` va primero) ni de la idea que la app tiene de una etiqueta (un tema
 desconocido o de otro tipo se salta), y un archivo demasiado grande, de un formato más nuevo o a medio
-romper se ignora entero. Un cambio de modelo o de preguntas se mide antes contra 190 proyectos
-etiquetados a mano (`tools/store-catalog/golden_set.json`) y no publica nada por debajo del 80 %.
+romper se ignora entero. Tras un cambio de modelo o de preguntas, los temas se miden antes contra 190
+proyectos etiquetados a mano (`tools/store-catalog/golden_set.json`) y no se publica nada por debajo del
+80 %; los resúmenes no se puntúan.
 
 Los dos archivos se pueden sustituir por una copia en la carpeta de datos del usuario, así que las
 etiquetas y los resúmenes se cambian sin compilar. Abrir un resultado muestra `ModDetailsViewModel` —

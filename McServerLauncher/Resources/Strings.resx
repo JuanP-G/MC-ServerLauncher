@@ -1407,7 +1407,7 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Perf_Saturated" xml:space="preserve"><value>Saturado</value></data>
   <data name="Perf_TpsFmt" xml:space="preserve"><value>{0} TPS</value></data>
   <data name="Perf_WordMsptFmt" xml:space="preserve"><value>{0} · {1} ms/tick</value></data>
-  <data name="Perf_Tip" xml:space="preserve"><value>Cómo va el servidor. Los TPS son los ticks por segundo (20 es lo ideal) y los ms por tick, lo que tarda cada uno (más de 50 es no dar abasto). Se mide cada 30 s sin ensuciar la consola y solo avisa de problemas que duran: no juzga los primeros 3 minutos ni mientras se hace una copia.</value></data>
+  <data name="Perf_Tip" xml:space="preserve"><value>Cómo va el servidor. Los TPS son los ticks por segundo (20 es lo ideal) y los ms por tick, lo que tarda cada uno (más de 50 es no dar abasto). Se mide desde que el servidor arranca y luego cada 30 s, sin ensuciar la consola. Los primeros 2 minutos la cifra sale en gris, sin valorar, y solo avisa de problemas que duran; tampoco juzga mientras se hace una copia.</value></data>
   <data name="Perf_CauseOom" xml:space="preserve"><value>El servidor se ha quedado sin memoria.</value></data>
   <data name="Perf_CauseMemoryFmt" xml:space="preserve"><value>Al servidor le falta memoria; al reiniciar tendrá {0}.</value></data>
   <data name="Perf_CauseMemoryManual" xml:space="preserve"><value>Al servidor le falta memoria. Puedes subirla en Ver soluciones.</value></data>

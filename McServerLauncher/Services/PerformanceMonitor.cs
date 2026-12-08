@@ -62,7 +62,8 @@ public sealed record PerformanceStatus(
 /// </para>
 /// <list type="bullet">
 /// <item>No judgement for <see cref="Grace"/> after the server says it is ready, nor while a backup
-/// runs and for <see cref="AfterBackup"/> after it: both are lag the owner asked for.</item>
+/// runs and for <see cref="AfterBackup"/> after it: both are lag the owner asked for. The figures a
+/// settling server gives are kept to be shown, and left out of the verdict.</item>
 /// <item>Ticks: TPS under 18 or MSPT over 50 is Saturated, TPS under 19.5 or MSPT over 40 is Tight.
 /// It takes two bad readings in a row from spark (which already averages a minute) and three from the
 /// others; two good ones clear it.</item>
@@ -78,8 +79,11 @@ public sealed record PerformanceStatus(
 /// </remarks>
 public sealed class PerformanceMonitor
 {
-    /// <summary>How long after "Done" nothing is judged.</summary>
-    public static readonly TimeSpan Grace = TimeSpan.FromMinutes(3);
+    /// <summary>
+    /// How long after "Done" nothing is judged. Memory waits longer, by its own
+    /// <see cref="MemoryPressure.Grace"/>.
+    /// </summary>
+    public static readonly TimeSpan Grace = TimeSpan.FromMinutes(2);
 
     /// <summary>How long after a backup ends nothing is judged.</summary>
     public static readonly TimeSpan AfterBackup = TimeSpan.FromSeconds(30);
@@ -98,6 +102,9 @@ public sealed class PerformanceMonitor
     private PerformanceLevel _tickLevel = PerformanceLevel.Good;
     private double? _tps;
     private double? _mspt;
+
+    /// <summary>True while the figures shown were all taken while the server was settling.</summary>
+    private bool _unjudgedFigure;
 
     private readonly List<DateTime> _lag = [];
 
@@ -118,6 +125,7 @@ public sealed class PerformanceMonitor
         _ticks.Clear();
         _tickLevel = PerformanceLevel.Good;
         _tps = _mspt = null;
+        _unjudgedFigure = false;
         _lag.Clear();
         _cpuTightSince = _cpuSaturatedSince = null;
         _memory.Ready(now, ceilingMb);
@@ -150,9 +158,11 @@ public sealed class PerformanceMonitor
     /// <summary>A reading from the server itself. Either figure may be missing.</summary>
     public void AddTickReading(DateTime now, TickSource source, double? tps, double? mspt)
     {
-        if (!Judging(now)) return;
+        if (!CanAsk(now)) return;
         if (tps is not null) _tps = tps;
         if (mspt is not null) _mspt = mspt;
+        _unjudgedFigure = !Judging(now);
+        if (_unjudgedFigure) return;
 
         var level = PerformanceLevel.Good;
         if (tps < 18 || mspt > 50) level = PerformanceLevel.Saturated;
@@ -225,16 +235,24 @@ public sealed class PerformanceMonitor
         Consider(memory != MemoryPressureReason.None ? PerformanceLevel.Tight : PerformanceLevel.Good,
             PerformanceCause.Memory);
 
-        return new PerformanceStatus(level, level == PerformanceLevel.Good ? PerformanceCause.None : cause,
+        // "Good" next to a figure from the start would be vouching for a reading nobody judged.
+        if (level == PerformanceLevel.Good && _unjudgedFigure) level = PerformanceLevel.Unknown;
+
+        return new PerformanceStatus(level, level <= PerformanceLevel.Good ? PerformanceCause.None : cause,
             _tps, _mspt, lag, memory);
     }
 
     /// <summary>False while the server is settling, stopped or being backed up.</summary>
     public bool IsJudging(DateTime now) => Judging(now);
 
-    private bool Judging(DateTime now) =>
-        _readyAt is { } ready
-        && now - ready >= Grace
+    /// <summary>
+    /// True while the server can be asked for its speed: ready and not being backed up. It starts
+    /// before judging does, so the owner sees a figure from the first moment.
+    /// </summary>
+    public bool CanAsk(DateTime now) =>
+        _readyAt is not null
         && !_backupRunning
         && (_backupEndedAt is not { } ended || now - ended >= AfterBackup);
+
+    private bool Judging(DateTime now) => CanAsk(now) && now - _readyAt!.Value >= Grace;
 }
