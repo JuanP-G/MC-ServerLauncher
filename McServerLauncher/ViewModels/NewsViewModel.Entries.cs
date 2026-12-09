@@ -73,7 +73,6 @@ public partial class NewsViewModel
 
     /// <summary>Whether the row of chips is unfolded under the title.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(FiltersHeight), nameof(FiltersOpacity))]
     private bool _filtersOpen;
 
     /// <summary>0 for the summary, 1 for the technical tab.</summary>
@@ -82,9 +81,7 @@ public partial class NewsViewModel
     private int _tab;
 
     /// <summary>The row of chips is as tall as its content when open, and nothing when closed: it unfolds with an animation.</summary>
-    public double FiltersHeight => FiltersOpen ? 36 : 0;
 
-    public double FiltersOpacity => FiltersOpen ? 1 : 0;
 
     public bool HasSelection => Selected is not null;
     public bool ShowTabs => Selected?.HasTechnical == true;
