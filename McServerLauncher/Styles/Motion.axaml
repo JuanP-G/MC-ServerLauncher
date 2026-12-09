@@ -362,15 +362,20 @@
         </Style.Animations>
     </Style>
     <!-- ===================== NOVEDADES =====================
-         The bar of the entry being read grows in, the line under the
+         The block behind the entry being read glides from row to row, the line under the
          two tabs of an article slides from one to the other. -->
-    <Style Selector="Border.bar">
+    <Style Selector="Border.glide">
         <Setter Property="Transitions">
             <Transitions>
-                <DoubleTransition Property="Opacity" Duration="0:0:0.16" />
-                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" />
+                <DoubleTransition Property="Height" Duration="0:0:0.18" Easing="CubicEaseOut" />
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="CubicEaseOut" />
+                <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
             </Transitions>
         </Setter>
+    </Style>
+    <!-- Placing it for the first time, or after the list was rebuilt, must not be seen travelling. -->
+    <Style Selector="Border.glide.still">
+        <Setter Property="Transitions" Value="{x:Null}" />
     </Style>
     <Style Selector="Border.slide">
         <Setter Property="Transitions">

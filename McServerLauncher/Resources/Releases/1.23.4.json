@@ -34,13 +34,6 @@
           }
         }
       ],
-      "callout": {
-        "kind": "note",
-        "text": {
-          "es": "No tienes que cambiar nada: se aplica al arrancar el servidor.",
-          "en": "You do not have to change anything: it applies when the server starts."
-        }
-      },
       "changes": [
         {
           "file": "McServerLauncher/Services/ServerProcessManager.cs",

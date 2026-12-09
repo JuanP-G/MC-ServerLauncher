@@ -40,7 +40,7 @@ A release is a list of **notes**, one per change worth explaining. Small fixes c
 | `summary` | yes | Two sentences that say what changed and why a person would care. |
 | `sections` | no | `{ heading, body }` pairs: what was wrong, what changes, who it is for. |
 | `steps` | no | `{ title, items }`: what the person has to do, in order. Only if they have to do something. |
-| `callout` | no | A closing box, `note` or `important`. |
+| `callout` | no | A closing box, `note` or `important`. Only when the reader has to do or watch out for something; "nothing to do" is not worth a box. |
 | `audience` | no | Who it is for: `{ serverType, tunnel }`. Any field set must match; no audience means everybody. |
 | `media` | no | Pictures: `image`, `gif`, or `compare` (a before and an after with a bar to drag). |
 | `changes` | no | The technical part, below. |
