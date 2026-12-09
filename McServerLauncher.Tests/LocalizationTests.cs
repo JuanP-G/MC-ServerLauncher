@@ -62,6 +62,7 @@ public class LocalizationTests
         "Cmd_",            // ServerViewModel.Cmd: "Cmd_Say" + "_Title" / "_Desc"
         "Console_Kind",    // ConsoleKindFilter: "Console_Kind" + the kind
         "MotdColor_",      // the colour chooser: "MotdColor_" + the code
+        "News_Area_",      // NewsEntryViewModel.Areas: "News_Area_" + the area
         "Net_Local",       // ConnectionTestViewModel.Judge: prefix + state + "Detail"
         "Net_Tunnel",
         "Net_Bedrock",      // ConnectionTestViewModel.TestBedrockAsync: key + "Detail"

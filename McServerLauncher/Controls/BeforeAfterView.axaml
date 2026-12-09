@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:McServerLauncher.Localization"
+             x:Class="McServerLauncher.Controls.BeforeAfterView"
+             Focusable="True"
+             Cursor="SizeWestEast">
+    <!-- Two pictures of the same thing, one above the other. The "before" is cut at the bar, which the
+         reader drags (or moves with the arrow keys): the pictures never move, only the cut does. -->
+    <Grid x:Name="Stage" ClipToBounds="True" Background="Transparent">
+        <Image x:Name="AfterImage" Stretch="Uniform" />
+        <Image x:Name="BeforeImage" Stretch="Uniform" />
+        <Border x:Name="Bar" Width="2" HorizontalAlignment="Left" Background="White" IsHitTestVisible="False" />
+        <Border x:Name="Knob" Width="30" Height="30" CornerRadius="15" HorizontalAlignment="Left"
+                VerticalAlignment="Center" Background="White" IsHitTestVisible="False">
+            <TextBlock Text="&#x2039; &#x203A;" Foreground="Black" FontSize="14" FontWeight="Bold"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <Border Classes="tag" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10"
+                Background="{StaticResource ScrimHover}" IsHitTestVisible="False">
+            <TextBlock Text="{loc:Loc News_Before}" FontSize="11" Foreground="White" />
+        </Border>
+        <Border Classes="tag" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="10"
+                Background="{StaticResource ScrimHover}" IsHitTestVisible="False">
+            <TextBlock Text="{loc:Loc News_After}" FontSize="11" Foreground="White" />
+        </Border>
+    </Grid>
+</UserControl>

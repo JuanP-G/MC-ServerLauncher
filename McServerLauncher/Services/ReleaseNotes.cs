@@ -73,7 +73,16 @@ public sealed record CodeChange(string File, CodeChangeStatus Status, LocalizedT
 /// </summary>
 /// <param name="ServerType">A server type ("bedrock", "paper"...), or null for any.</param>
 /// <param name="Tunnel">A tunnel provider ("playit"), or null for any.</param>
-public sealed record ReleaseAudience(string? ServerType, string? Tunnel);
+public sealed record ReleaseAudience(string? ServerType, string? Tunnel)
+{
+    /// <summary>Whether <paramref name="server"/> is one of the servers this audience describes.</summary>
+    public bool Matches(ServerFact server) =>
+        (ServerType is null
+            || string.Equals(ServerType, server.Type, StringComparison.OrdinalIgnoreCase)
+            // "bedrock" is not a server type of its own: it is a Java server that Bedrock players join.
+            || (server.Crossplay && string.Equals(ServerType, "bedrock", StringComparison.OrdinalIgnoreCase)))
+        && (Tunnel is null || string.Equals(Tunnel, server.Tunnel, StringComparison.OrdinalIgnoreCase));
+}
 
 /// <summary>One article of a release: a change explained for the people it matters to.</summary>
 public sealed record ReleaseNote(

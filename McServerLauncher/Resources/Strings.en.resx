@@ -428,6 +428,48 @@
   <data name="Whatsnew_Title" xml:space="preserve"><value>What's new</value></data>
   <data name="Whatsnew_Ok" xml:space="preserve"><value>Got it</value></data>
   <data name="News_Subtitle" xml:space="preserve"><value>Release notes for every version, and important notices.</value></data>
+  <data name="News_FilterButton" xml:space="preserve"><value>Filter</value></data>
+  <data name="News_FilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="News_FilterReleases" xml:space="preserve"><value>New</value></data>
+  <data name="News_FilterFixes" xml:space="preserve"><value>Fixes</value></data>
+  <data name="News_FilterSecurity" xml:space="preserve"><value>Security</value></data>
+  <data name="News_FilterNotices" xml:space="preserve"><value>Notices</value></data>
+  <data name="News_FilterMine" xml:space="preserve"><value>For me</value></data>
+  <data name="News_NothingMatches" xml:space="preserve"><value>Nothing matches this filter. Try “All” or turn off “For me”.</value></data>
+  <data name="News_TabSummary" xml:space="preserve"><value>Summary</value></data>
+  <data name="News_TabTechnical" xml:space="preserve"><value>Technical</value></data>
+  <data name="News_AffectsFmt" xml:space="preserve"><value>Affects your servers: {0}</value></data>
+  <data name="News_ChangeWhat" xml:space="preserve"><value>What</value></data>
+  <data name="News_ChangeHow" xml:space="preserve"><value>How</value></data>
+  <data name="News_ChangeWhy" xml:space="preserve"><value>Why</value></data>
+  <data name="News_ChangeNew" xml:space="preserve"><value>New</value></data>
+  <data name="News_ChangeModified" xml:space="preserve"><value>Modified</value></data>
+  <data name="News_ViewFile" xml:space="preserve"><value>View the file</value></data>
+  <data name="News_ViewChangeFmt" xml:space="preserve"><value>View the change in #{0}</value></data>
+  <data name="News_PullRequests" xml:space="preserve"><value>Pull requests</value></data>
+  <data name="News_CalloutNote" xml:space="preserve"><value>NOTE</value></data>
+  <data name="News_CalloutImportant" xml:space="preserve"><value>IMPORTANT</value></data>
+  <data name="News_KindFeature" xml:space="preserve"><value>New</value></data>
+  <data name="News_KindImprovement" xml:space="preserve"><value>Improvement</value></data>
+  <data name="News_KindFix" xml:space="preserve"><value>Fix</value></data>
+  <data name="News_KindVersion" xml:space="preserve"><value>Version</value></data>
+  <data name="News_Before" xml:space="preserve"><value>Before</value></data>
+  <data name="News_After" xml:space="preserve"><value>After</value></data>
+  <data name="News_BeforeAfterHelp" xml:space="preserve"><value>Drag to compare before and after</value></data>
+  <data name="News_Area_servers" xml:space="preserve"><value>Servers</value></data>
+  <data name="News_Area_console" xml:space="preserve"><value>Console</value></data>
+  <data name="News_Area_tunnels" xml:space="preserve"><value>Tunnels</value></data>
+  <data name="News_Area_playit" xml:space="preserve"><value>Playit</value></data>
+  <data name="News_Area_bedrock" xml:space="preserve"><value>Bedrock</value></data>
+  <data name="News_Area_java" xml:space="preserve"><value>Java</value></data>
+  <data name="News_Area_mods" xml:space="preserve"><value>Mods</value></data>
+  <data name="News_Area_backups" xml:space="preserve"><value>Backups</value></data>
+  <data name="News_Area_performance" xml:space="preserve"><value>Performance</value></data>
+  <data name="News_Area_network" xml:space="preserve"><value>Network</value></data>
+  <data name="News_Area_security" xml:space="preserve"><value>Security</value></data>
+  <data name="News_Area_interface" xml:space="preserve"><value>Interface</value></data>
+  <data name="News_Area_updates" xml:space="preserve"><value>Updates</value></data>
+  <data name="News_Area_docs" xml:space="preserve"><value>Documentation</value></data>
   <data name="News_MarkAllRead" xml:space="preserve"><value>Mark all as read</value></data>
   <data name="News_NoticesTitle" xml:space="preserve"><value>Notices</value></data>
   <data name="News_NoNotices" xml:space="preserve"><value>There are no notices right now.</value></data>
