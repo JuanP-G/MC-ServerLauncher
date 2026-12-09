@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "version": "1.23.1",
+  "date": "2026-11-14",
+  "notes": [
+    {
+      "id": "console-autocomplete",
+      "kind": "feature",
+      "areas": [
+        "console",
+        "servers"
+      ],
+      "title": {
+        "es": "La consola completa los comandos mientras escribes",
+        "en": "The console completes commands as you type"
+      },
+      "summary": {
+        "es": "Como el chat del juego: una lista con lo que encaja y qué es cada opción, la más probable en gris, Tab para aceptarla y la sintaxis debajo. Los comandos, incluidos los de mods y plugins, los da el propio servidor.",
+        "en": "Like the game's chat: a list of what fits and what each option is, the likeliest one greyed, Tab to take it and the usage underneath. Commands, mod and plugin ones included, come from the server itself."
+      },
+      "media": [
+        {
+          "type": "gif",
+          "file": "console.gif",
+          "caption": {
+            "es": "Escribe un comando y pulsa Tab",
+            "en": "Type a command and press Tab"
+          }
+        }
+      ]
+    },
+    {
+      "id": "disk-usage",
+      "kind": "feature",
+      "areas": [
+        "servers",
+        "backups",
+        "performance"
+      ],
+      "title": {
+        "es": "Cuánto ocupa cada servidor",
+        "en": "How much room each server takes"
+      },
+      "summary": {
+        "es": "Bajo el estado de cada servidor sale lo que ocupa en el disco. En Configurar, Almacenamiento, está el desglose (mundo, copias, mods o plugins, registros) con un botón para abrir la carpeta.",
+        "en": "Under each server's status you see what it takes on disk. In Configure, Storage, there is the breakdown (world, backups, mods or plugins, logs) with a button to open the folder."
+      }
+    },
+    {
+      "id": "start-with-windows",
+      "kind": "feature",
+      "areas": [
+        "servers",
+        "interface"
+      ],
+      "title": {
+        "es": "La app y tus servidores vuelven solos tras reiniciar",
+        "en": "The app and your servers come back by themselves after a restart"
+      },
+      "summary": {
+        "es": "La app puede abrirse sola al iniciar sesión, escondida en la bandeja si quieres, y cada servidor puede encenderse solo al abrir la app. Así, después de reiniciar el ordenador, tus servidores vuelven.",
+        "en": "The app can open by itself when you sign in, hidden in the tray if you like, and each server can start by itself when the app opens. After a restart of the computer, your servers come back."
+      },
+      "steps": {
+        "title": {
+          "es": "Para activarlo",
+          "en": "To turn it on"
+        },
+        "items": [
+          {
+            "es": "Abre Ajustes, General, y activa abrir con Windows (viene desactivado).",
+            "en": "Open Settings, General, and turn on opening with Windows (it is off by default)."
+          },
+          {
+            "es": "En Configurar, Encendido, de cada servidor, marca que se encienda al abrir la app.",
+            "en": "In each server's Configure, Power, tick that it starts when the app opens."
+          }
+        ]
+      }
+    },
+    {
+      "id": "type-logos",
+      "kind": "improvement",
+      "areas": [
+        "interface",
+        "servers"
+      ],
+      "title": {
+        "es": "Cada tipo de servidor lleva su logo",
+        "en": "Each server type shows its logo"
+      },
+      "summary": {
+        "es": "Al elegir el tipo de servidor se ve el logo de su proyecto, y los colores se distinguen mejor en la lista: NeoForge y Fabric ya no comparten el naranja de Pumpkin. La tarjeta del tipo elegido ya no cambia de tamaño ni mueve el texto.",
+        "en": "Picking a server type shows its project's logo, and the colours are easier to tell apart in the list: NeoForge and Fabric no longer share Pumpkin's orange. The picked type's card no longer changes size or moves its text."
+      }
+    }
+  ]
+}

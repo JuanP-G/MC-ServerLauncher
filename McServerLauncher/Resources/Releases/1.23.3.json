@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "version": "1.23.3",
+  "date": "2026-12-03",
+  "notes": [
+    {
+      "id": "discord-presence",
+      "kind": "feature",
+      "areas": [
+        "interface",
+        "servers"
+      ],
+      "title": {
+        "es": "Tu perfil de Discord muestra tus servidores encendidos",
+        "en": "Your Discord profile shows your running servers"
+      },
+      "summary": {
+        "es": "Mientras tienes servidores encendidos, tu perfil de Discord lo muestra, con botones para descargar la app y ver el código. Viene activado y se apaga en Ajustes.",
+        "en": "While you have servers running, your Discord profile shows it, with buttons to get the app and view the code. It comes on and can be turned off in Settings."
+      },
+      "steps": {
+        "title": {
+          "es": "Si no lo quieres",
+          "en": "If you do not want it"
+        },
+        "items": [
+          {
+            "es": "Abre Ajustes y desactiva la presencia de Discord.",
+            "en": "Open Settings and turn off Discord presence."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bedrock-26-60",
+      "kind": "fix",
+      "areas": [
+        "bedrock",
+        "playit",
+        "network"
+      ],
+      "title": {
+        "es": "Bedrock 26.60 o superior vuelve a poder entrar",
+        "en": "Bedrock 26.60 and later can join again"
+      },
+      "summary": {
+        "es": "Las versiones nuevas de Bedrock dejaron de entrar por el método de conexión anterior. La app usa ahora NetherNet, el que usan ellas, y en Crossplay hay un interruptor experimental para crear su túnel de Playit.",
+        "en": "Newer Bedrock versions stopped joining through the old connection method. The app now uses NetherNet, which they use, and Crossplay has an experimental switch to create its Playit tunnel."
+      },
+      "audience": [
+        {
+          "serverType": "bedrock"
+        }
+      ]
+    },
+    {
+      "id": "tunnel-health",
+      "kind": "feature",
+      "areas": [
+        "tunnels",
+        "playit"
+      ],
+      "title": {
+        "es": "Los túneles de Playit se pueden activar, desactivar y vigilar",
+        "en": "Playit tunnels can be turned on, off and watched"
+      },
+      "summary": {
+        "es": "Activa y desactiva un túnel desde la app, lee los avisos y mensajes de tu cuenta de Playit, ve el límite de puertos y el estado de cada agente. El agente de Playit pasa a la 2.1.0.",
+        "en": "Turn a tunnel on and off from the app, read the notices and messages of your Playit account, and see the port limit and each agent's state. The Playit agent moves to 2.1.0."
+      },
+      "audience": [
+        {
+          "tunnel": "playit"
+        }
+      ]
+    },
+    {
+      "id": "fixes-1-23-3",
+      "kind": "fix",
+      "areas": [
+        "backups",
+        "mods",
+        "servers",
+        "java"
+      ],
+      "title": {
+        "es": "Correcciones en copias, mods, arranque y archivos bloqueados",
+        "en": "Fixes in backups, mods, starting and locked files"
+      },
+      "summary": {
+        "es": "Se corrigen fallos en las copias de seguridad, los mods y modpacks, el arranque y la parada de servidores, el despertar, la elección de Java y los archivos bloqueados.",
+        "en": "Fixes for problems in backups, mods and modpacks, starting and stopping servers, waking, Java selection and locked files."
+      }
+    },
+    {
+      "id": "christmas-icon",
+      "kind": "improvement",
+      "areas": [
+        "interface"
+      ],
+      "title": {
+        "es": "Icono navideño",
+        "en": "Christmas icon"
+      },
+      "summary": {
+        "es": "La app estrena un icono de fiestas. Felices fiestas.",
+        "en": "The app wears a holiday icon. Happy holidays."
+      }
+    }
+  ]
+}

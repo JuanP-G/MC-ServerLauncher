@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "version": "1.23.2",
+  "date": "2026-11-15",
+  "notes": [
+    {
+      "id": "playit-network",
+      "kind": "feature",
+      "areas": [
+        "tunnels",
+        "playit",
+        "network"
+      ],
+      "title": {
+        "es": "Mira cómo va la red de Playit y por dónde sales",
+        "en": "See how Playit's network is doing and where you connect through"
+      },
+      "summary": {
+        "es": "En Túneles, una línea dice si la red de Playit va bien y por dónde sales. «Ver red de Playit» enseña las 22 regiones con tu ping a cada una, cuáles van redirigidas o no responden, y marca la tuya.",
+        "en": "In Tunnels, a line says whether Playit's network is healthy and where you connect through. \"View Playit network\" shows all 22 regions with your ping to each, which ones are rerouted or not answering, and marks yours."
+      },
+      "media": [
+        {
+          "type": "gif",
+          "file": "network.gif",
+          "caption": {
+            "es": "La red de Playit en la pantalla de Túneles",
+            "en": "Playit's network on the Tunnels screen"
+          }
+        }
+      ],
+      "audience": [
+        {
+          "tunnel": "playit"
+        }
+      ]
+    },
+    {
+      "id": "copy-ping-test",
+      "kind": "improvement",
+      "areas": [
+        "tunnels",
+        "playit",
+        "network"
+      ],
+      "title": {
+        "es": "Pasa la prueba de ping a un amigo con lag",
+        "en": "Send a friend who lags your ping test"
+      },
+      "summary": {
+        "es": "«Copiar prueba de ping» te da un enlace para pasárselo a un amigo con lag, para que vea por qué centro de datos de Playit entra.",
+        "en": "\"Copy ping test\" gives you a link to send a friend who lags, so they can see which Playit datacenter they come in through."
+      },
+      "audience": [
+        {
+          "tunnel": "playit"
+        }
+      ]
+    },
+    {
+      "id": "playit-agent-2-0-2",
+      "kind": "improvement",
+      "areas": [
+        "playit",
+        "updates"
+      ],
+      "title": {
+        "es": "Playit.gg al día: el agente pasa a la 2.0.2",
+        "en": "Playit.gg up to date: the agent moves to 2.0.2"
+      },
+      "summary": {
+        "es": "El agente que descarga la app venía de la 1.0.10 y pasa a la 2.0.2. Se cambia solo la primera vez que arranca, sin volver a conectar tu cuenta.",
+        "en": "The agent the app downloads was 1.0.10 and moves to 2.0.2. It is swapped by itself the first time it starts, without connecting your account again."
+      },
+      "audience": [
+        {
+          "tunnel": "playit"
+        }
+      ]
+    }
+  ]
+}
