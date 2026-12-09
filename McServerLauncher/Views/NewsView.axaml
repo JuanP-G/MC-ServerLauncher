@@ -75,6 +75,12 @@
             <Setter Property="BorderBrush" Value="{StaticResource AccentSelected}" />
         </Style>
 
+        <Style Selector="Button.chip.menu">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="10,7" />
+        </Style>
+
         <!-- The two tabs of an article. -->
         <Style Selector="Button.tab">
             <Setter Property="Background" Value="Transparent" />
@@ -96,14 +102,13 @@
         </Style>
 
         <!-- The band behind the title of an article, tinted by what it is. -->
-        <Style Selector="Border.hero">
+        <Style Selector="Border.heroTint">
             <Setter Property="Background" Value="{StaticResource SurfaceChip}" />
-            <Setter Property="Padding" Value="24,20,24,16" />
         </Style>
-        <Style Selector="Border.hero.feat"><Setter Property="Background" Value="{StaticResource SemanticOkPanel}" /></Style>
-        <Style Selector="Border.hero.fix"><Setter Property="Background" Value="{StaticResource SemanticInfoPanel}" /></Style>
-        <Style Selector="Border.hero.sec"><Setter Property="Background" Value="{StaticResource SemanticDangerPanel}" /></Style>
-        <Style Selector="Border.hero.warn"><Setter Property="Background" Value="{StaticResource SemanticWarnPanel}" /></Style>
+        <Style Selector="Border.heroTint.feat"><Setter Property="Background" Value="{StaticResource SemanticOkRing}" /></Style>
+        <Style Selector="Border.heroTint.fix"><Setter Property="Background" Value="{StaticResource SemanticInfoRing}" /></Style>
+        <Style Selector="Border.heroTint.sec"><Setter Property="Background" Value="{StaticResource SemanticDangerRing}" /></Style>
+        <Style Selector="Border.heroTint.warn"><Setter Property="Background" Value="{StaticResource SemanticWarnRing}" /></Style>
 
         <Style Selector="TextBlock.h3">
             <Setter Property="FontSize" Value="15" />
@@ -134,24 +139,50 @@
          the left and the article on the right. -->
     <Grid RowDefinitions="Auto,Auto,*" Margin="16">
 
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,10">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
             <StackPanel>
                 <TextBlock Text="{loc:Loc Whatsnew_Title}" FontSize="18" FontWeight="SemiBold" />
                 <TextBlock Text="{loc:Loc News_Subtitle}" Classes="desc" />
             </StackPanel>
-            <Button Grid.Column="1" Command="{Binding ToggleFiltersCommand}" VerticalAlignment="Center" Margin="0,0,8,0">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <ic:FluentIcon Icon="Filter" FontSize="14" />
-                    <TextBlock Text="{loc:Loc News_FilterButton}" />
-                    <Border IsVisible="{Binding HasActiveFilters}" Background="{StaticResource AccentSelected}"
-                            CornerRadius="9" MinWidth="18" Height="18" Padding="5,0">
-                        <TextBlock Text="{Binding ActiveFilters}" FontSize="11" FontWeight="Bold" Foreground="Black"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                <Button Classes="accent" Content="{Binding OfferText}" Command="{Binding UpdateNowCommand}"
+                        IsVisible="{Binding HasOffer}" Margin="8,0,0,0" />
+                <Button Content="{loc:Loc News_MarkAllRead}" Command="{Binding MarkAllReadCommand}"
+                        IsEnabled="{Binding HasMarks}" Margin="8,0,0,0" />
+                <Button x:Name="FilterButton" Classes.on="{Binding FiltersOpen}" Command="{Binding ToggleFiltersCommand}"
+                        Margin="8,0,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ic:FluentIcon Icon="Filter" FontSize="14" />
+                        <TextBlock Text="{loc:Loc News_FilterButton}" />
+                        <Border IsVisible="{Binding HasActiveFilters}" Background="{StaticResource AccentSelected}"
+                                CornerRadius="9" MinWidth="18" Height="18" Padding="5,0">
+                            <TextBlock Text="{Binding ActiveFilters}" FontSize="11" FontWeight="Bold" Foreground="Black"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </StackPanel>
+                </Button>
+                <!-- The filters hang from the button, so what the press did is next to it. -->
+                <Popup PlacementTarget="{Binding #FilterButton}" Placement="BottomEdgeAlignedRight"
+                       IsOpen="{Binding FiltersOpen, Mode=TwoWay}" IsLightDismissEnabled="True" VerticalOffset="6">
+                    <Border Classes="card" Margin="0" Padding="8" MinWidth="210" MaxHeight="360" Background="{StaticResource GroundPopup}">
+                        <ScrollViewer>
+                            <ItemsControl ItemsSource="{Binding Chips}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Classes="chip menu" Classes.on="{Binding IsOn}" Command="{Binding ChooseCommand}"
+                                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <Ellipse Classes="dot" Width="7" Height="7" IsVisible="{Binding IsForYou}" />
+                                                <TextBlock Text="{Binding Label}" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
                     </Border>
-                </StackPanel>
-            </Button>
-            <Button Grid.Column="2" Content="{loc:Loc News_MarkAllRead}" Command="{Binding MarkAllReadCommand}"
-                    IsVisible="{Binding HasMarks}" VerticalAlignment="Center" />
+                </Popup>
+            </WrapPanel>
         </Grid>
 
         <StackPanel Grid.Row="1" Spacing="8">
@@ -177,15 +208,13 @@
 
             <!-- A newer version than the one running, with the same button as the banner. -->
             <Border Classes="card" Classes.marked="{Binding OfferMarked}" Margin="0" IsVisible="{Binding HasOffer}">
-                <Grid ColumnDefinitions="Auto,*,Auto">
+                <Grid ColumnDefinitions="Auto,*">
                     <Border Classes="ring" Margin="0,0,12,0">
                         <ic:FluentIcon Icon="ArrowDownload" FontSize="16" Foreground="{StaticResource SemanticInfo}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <TextBlock Grid.Column="1" Text="{Binding OfferText}" VerticalAlignment="Center"
                                TextWrapping="Wrap" />
-                    <Button Grid.Column="2" Classes="accent" Content="{loc:Loc Update_Now}" Margin="12,0,0,0"
-                            Command="{Binding UpdateNowCommand}" VerticalAlignment="Center" />
                 </Grid>
             </Border>
 
@@ -208,27 +237,6 @@
                     <Button Grid.Column="1" Content="{loc:Loc News_MoveGoSettings}" Margin="12,0,0,0"
                             Command="{Binding OpenSettingsCommand}" />
                 </Grid>
-            </Border>
-
-            <!-- The filters, folded away until asked for: they unfold in place and push the list down. -->
-            <Border Classes="fold" ClipToBounds="True" Height="{Binding FiltersHeight}" Opacity="{Binding FiltersOpacity}">
-                <ItemsControl ItemsSource="{Binding Chips}" VerticalAlignment="Top">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <StackPanel Orientation="Horizontal" Spacing="6" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Button Classes="chip" Classes.on="{Binding IsOn}" Command="{Binding ChooseCommand}">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <Ellipse Classes="dot" Width="7" Height="7" IsVisible="{Binding IsForYou}" />
-                                    <TextBlock Text="{Binding Label}" />
-                                </StackPanel>
-                            </Button>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
             </Border>
         </StackPanel>
 
@@ -316,8 +324,20 @@
                     <StackPanel x:Name="Article">
 
                         <!-- The band: kind, areas and date, the title, and who it is for. -->
-                        <Border Classes="hero" Classes.feat="{Binding Selected.IsFeat}" Classes.fix="{Binding Selected.IsFix}"
-                                Classes.sec="{Binding Selected.IsSec}" Classes.warn="{Binding Selected.IsWarn}">
+                        <Panel>
+                        <!-- The colour of the kind, fading out from the top left corner to nothing. -->
+                        <Border Classes="heroTint" Classes.feat="{Binding Selected.IsFeat}" Classes.fix="{Binding Selected.IsFix}"
+                                Classes.sec="{Binding Selected.IsSec}" Classes.warn="{Binding Selected.IsWarn}"
+                                IsHitTestVisible="False">
+                            <Border.OpacityMask>
+                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                    <GradientStop Color="#99000000" Offset="0" />
+                                    <GradientStop Color="#33000000" Offset="0.45" />
+                                    <GradientStop Color="Transparent" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.OpacityMask>
+                        </Border>
+                        <Border Padding="24,20,24,16">
                             <StackPanel DataContext="{Binding Selected}" Spacing="10">
                                 <WrapPanel>
                                     <Border Classes="tag" Classes.ok="{Binding TagOk}" Classes.info="{Binding TagInfo}"
@@ -347,6 +367,7 @@
                                 </StackPanel>
                             </StackPanel>
                         </Border>
+                        </Panel>
 
                         <!-- Two tabs, only for an article that has a technical part. The bar under them slides. -->
                         <Grid IsVisible="{Binding ShowTabs}" Margin="12,0,12,0" Height="38">
