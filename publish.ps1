@@ -37,7 +37,7 @@ $entry = if ($verParts.Count -ge 4) {
 $changelog = Get-Content "$root\McServerLauncher\Services\Changelog.cs" -Raw
 if ($changelog -notlike "*$entry*") {
     throw ("Services/Changelog.cs no tiene entrada para la versión $version ($entry). " +
-           "Añádela al principio de Entries (y su clave Whatsnew_$($verParts -join '_') en los 5 .resx) antes de publicar.")
+           "Añádela al principio de Entries (con null como clave) y escribe Resources/Releases/X.Y.Z.json (docs/articles/release-notes.es.md) antes de publicar.")
 }
 
 if ($iscc) {

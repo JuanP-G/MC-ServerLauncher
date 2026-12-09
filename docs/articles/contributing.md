@@ -482,10 +482,11 @@ line icons in `docs/media/icons/` (24 px, `#2da44e`), the way the feature grid i
    truth**. `publish.ps1` reads it and passes it to Inno Setup. Keep the `.iss` fallback
    `MyAppVersion` aligned only so a direct/manual Inno Setup build doesn't produce a stale filename.
 2. Add a **what's-new** entry so the What's new section has something to show after the update:
-   - A new tuple at the top of `Entries` in `Services/Changelog.cs` (newest first), e.g.
-     `(new Version(1, 6, 0), "Whatsnew_1_6_0")`.
-   - The matching `Whatsnew_x_y_z` key in **all five** `.resx` files (Spanish text in the neutral
-     `Strings.resx`, translations in the rest). See *Add a translatable text* above.
+   - The notes go in `Resources/Releases/X.Y.Z.json`, written as articles (what changed, who it is
+     for, and for each file what, how and why). The format and the checklist are in
+     [Release notes](release-notes.md).
+   - A new tuple at the top of `Entries` in `Services/Changelog.cs` (newest first), with `null` as
+     the key: `(new Version(1, 24, 0), null)`. Releases up to 1.23.3 keep their `Whatsnew_x_y_z` keys.
 3. Run `publish.ps1`. It publishes the self-contained `win-x64` build, builds the Inno Setup installer
    in `dist/`, writes `dist/SHA256SUMS.txt` next to it, **and** signs the installer
    (`dist/…Setup-X.Y.Z.exe.sig2` and `.sig`; it asks for the signing key's password). Without the key it warns
