@@ -89,7 +89,16 @@ public sealed partial class NewsMediaViewModel : ObservableObject
 
     public string Caption => _media.Caption.Current;
     public bool IsCompare => _media.Kind == ReleaseMediaKind.Compare;
-    public bool IsSingle => !IsCompare;
+    public bool IsGif => _media.Kind == ReleaseMediaKind.Gif;
+    public bool IsSingle => !IsCompare && !IsGif;
+
+    /// <summary>The pictures of an animation, which <see cref="Controls.AnimatedPicture"/> plays.</summary>
+    public IReadOnlyList<GifFrame> Frames
+    {
+        get { Load(); return _frames; }
+    }
+
+    private IReadOnlyList<GifFrame> _frames = [];
 
     /// <summary>Where the bar of a before and an after is, from 0 (all "after") to 100 (all "before").</summary>
     [ObservableProperty]
@@ -107,16 +116,42 @@ public sealed partial class NewsMediaViewModel : ObservableObject
         get { Load(); return _second; }
     }
 
-    public bool HasImage => First is not null && (IsSingle || Second is not null);
+    public bool HasImage => First is not null && (!IsCompare || Second is not null);
 
-    /// <summary>Where a release keeps its pictures, inside the app.</summary>
+    /// <summary>
+    /// Where a release keeps its pictures, inside the app: in the folder of the language when a
+    /// recording shows the app's text, otherwise next to the rest.
+    /// </summary>
     internal static Uri AssetUri(Version version, string file) =>
-        new($"avares://McServerLauncher/Resources/Releases/Media/{Changelog.Format(version)}/{file}");
+        Candidates(version, file).FirstOrDefault(Exists) ?? Candidates(version, file).Last();
+
+    private static IEnumerable<Uri> Candidates(Version version, string file)
+    {
+        var folder = $"avares://McServerLauncher/Resources/Releases/Media/{Changelog.Format(version)}/";
+        var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        yield return new Uri($"{folder}{language}/{file}");
+        yield return new Uri($"{folder}en/{file}");
+        yield return new Uri($"{folder}{file}");
+    }
+
+    private static bool Exists(Uri uri) => AssetLoader.Exists(uri);
 
     private void Load()
     {
         if (_loaded) return;
         _loaded = true;
+        if (IsGif)
+        {
+            try
+            {
+                using var stream = AssetLoader.Open(AssetUri(_version, _media.File));
+                _frames = GifFrames.Read(stream);
+            }
+            catch (Exception ex) when (ex is IOException or FileNotFoundException or ArgumentException) { }
+            _first = _frames.Count > 0 ? _frames[0].Image : null;
+            return;
+        }
+
         _first = Open(_media.File);
         _second = _media.AfterFile is null ? null : Open(_media.AfterFile);
     }

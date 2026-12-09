@@ -280,4 +280,23 @@ public class ReleaseNotesTests
         Assert.Equal("https://github.com/JuanP-G/MC-ServerLauncher/pull/246", ReleaseLinks.PullRequest(246));
         Assert.Equal("https://github.com/JuanP-G/MC-ServerLauncher/pull/246/files", ReleaseLinks.PullRequestFiles(246));
     }
+
+    [Fact]
+    public void EveryPictureANoteNamesIsShippedWithTheApp()
+    {
+        // A missing picture would leave the article without it and nobody would notice: the words
+        // are the news. A recording with the app's text may sit in a folder of its language.
+        var media = Path.Combine(LocalizationTests.RepoRoot(), "McServerLauncher", "Resources", "Releases", "Media");
+        foreach (var label in ReleaseNotesCatalog.Labels())
+        {
+            var notes = ReleaseNotesCatalog.Find(Version.Parse(label))!;
+            foreach (var m in notes.Notes.SelectMany(n => n.Media))
+                foreach (var file in new[] { m.File, m.AfterFile }.OfType<string>())
+                {
+                    var folder = Path.Combine(media, label);
+                    Assert.True(File.Exists(Path.Combine(folder, file)) || File.Exists(Path.Combine(folder, "en", file)),
+                        $"{label}: falta la imagen {file}");
+                }
+        }
+    }
 }

@@ -16,10 +16,10 @@ public static class Changelog
     private static readonly (Version Version, string? Key)[] Entries =
     {
         (new Version(1, 23, 4), null),
-        (new Version(1, 23, 3), "Whatsnew_1_23_3"),
-        (new Version(1, 23, 2), "Whatsnew_1_23_2"),
-        (new Version(1, 23, 1), "Whatsnew_1_23_1"),
-        (new Version(1, 23, 0), "Whatsnew_1_23_0"),
+        (new Version(1, 23, 3), null),
+        (new Version(1, 23, 2), null),
+        (new Version(1, 23, 1), null),
+        (new Version(1, 23, 0), null),
         (new Version(1, 22, 0), "Whatsnew_1_22_0"),
         (new Version(1, 21, 6), "Whatsnew_1_21_6"),
         (new Version(1, 21, 5), "Whatsnew_1_21_5"),

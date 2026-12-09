@@ -38,7 +38,9 @@
         </Style>
         <!-- The block that marks the entry being read: it slides from row to row (Motion.axaml). -->
         <Style Selector="Border.glide">
-            <Setter Property="Background" Value="{DynamicResource SystemControlHighlightAccentBrush}" />
+            <Setter Property="Background" Value="{StaticResource AccentSelectedFill}" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentSelected}" />
+            <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="VerticalAlignment" Value="Top" />
             <Setter Property="IsHitTestVisible" Value="False" />
@@ -114,7 +116,7 @@
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <Style Selector="Ellipse.dot.mine">
-            <Setter Property="Fill" Value="{StaticResource AccentSelected}" />
+            <Setter Property="Fill" Value="{StaticResource SemanticOk}" />
         </Style>
         <Style Selector="Button.link">
             <Setter Property="Padding" Value="10,4" />
@@ -309,6 +311,7 @@
 
             <!-- ===================== THE ARTICLE ===================== -->
             <Border x:Name="ArticleCard" Grid.Column="2" Classes="card" Margin="0" Padding="0" ClipToBounds="True"
+                    VerticalAlignment="Top"
                     IsVisible="{Binding HasSelection}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel x:Name="Article">
@@ -387,6 +390,8 @@
                                                     <Panel>
                                                         <Image Source="{Binding First}" Stretch="Uniform" MaxHeight="340"
                                                                IsVisible="{Binding IsSingle}" />
+                                                        <ctl:AnimatedPicture Frames="{Binding Frames}" Stretch="Uniform" MaxHeight="340"
+                                                                             IsVisible="{Binding IsGif}" />
                                                         <ctl:BeforeAfterView Before="{Binding First}" After="{Binding Second}"
                                                                              Position="{Binding Position, Mode=TwoWay}"
                                                                              IsVisible="{Binding IsCompare}" />

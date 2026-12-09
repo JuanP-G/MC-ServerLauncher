@@ -83,8 +83,9 @@ secciones, los pasos y las imágenes; **Técnico** es cada cambio con su archivo
 enlaces al archivo y a la pull request. El botón **Filtrar** despliega los chips (todo, novedades,
 correcciones, seguridad, avisos, «me afecta»). «Me afecta» y la marca verde salen de `audience`: la app lo
 compara con los servidores de la persona, así que un artículo sobre servidores Paper solo se marca a quien
-tiene uno. Las imágenes van en `Resources/Releases/Media/X.Y.Z/` y se incluyen en la app. Un GIF muestra su
-primer fotograma.
+tiene uno. Las imágenes van en `Resources/Releases/Media/X.Y.Z/` y se incluyen en la app. Una grabación que
+muestra el texto de la app va en la carpeta de su idioma (`es/`, `en/`; el inglés es el de reserva). Un
+GIF se mueve mientras su artículo está en pantalla.
 
 ## Lista de pasos de una versión
 
