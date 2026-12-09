@@ -41,7 +41,7 @@ pequeñas pueden compartir nota.
 | `summary` | sí | Dos frases que dicen qué cambia y por qué le importa a alguien. |
 | `sections` | no | Pares `{ heading, body }`: qué pasaba, qué cambia, para quién es. |
 | `steps` | no | `{ title, items }`: qué tiene que hacer la persona, en orden. Solo si tiene que hacer algo. |
-| `callout` | no | Un recuadro final, `note` o `important`. |
+| `callout` | no | Un recuadro final, `note` o `important`. Solo si la persona tiene que hacer algo o andar con cuidado; «no hay que hacer nada» no merece recuadro. |
 | `audience` | no | A quién va dirigida: `{ serverType, tunnel }`. Todo campo puesto debe coincidir; sin audiencia es para todos. |
 | `media` | no | Imágenes: `image`, `gif` o `compare` (un antes y un después con una barra que se arrastra). |
 | `changes` | no | La parte técnica, abajo. |
