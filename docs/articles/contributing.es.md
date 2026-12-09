@@ -511,11 +511,12 @@ la rejilla de funciones de `README.md`.
    `publish.ps1` la lee y se la pasa a Inno Setup. Mantén alineado el fallback `MyAppVersion` del
    `.iss` solo para que una compilación manual/directa con Inno Setup no genere un nombre antiguo.
 2. Añade una entrada de **novedades** para que la sección Novedades tenga algo que mostrar tras actualizar:
-   - Una nueva tupla al principio de `Entries` en `Services/Changelog.cs` (la más nueva primero),
-     p. ej. `(new Version(1, 6, 0), "Whatsnew_1_6_0")`.
-   - La clave `Whatsnew_x_y_z` correspondiente en **los cinco** archivos `.resx` (el texto en español
-     en el neutral `Strings.resx`, las traducciones en el resto). Mira *Añadir un texto traducible*
-     más arriba.
+   - Las notas van en `Resources/Releases/X.Y.Z.json`, escritas como artículos (qué cambia, para quién
+     es y, de cada archivo, qué, cómo y por qué). El formato y la lista de pasos están en
+     [Notas de versión](release-notes.es.md).
+   - Una nueva tupla al principio de `Entries` en `Services/Changelog.cs` (la más nueva primero), con
+     `null` como clave: `(new Version(1, 24, 0), null)`. Las versiones hasta la 1.23.3 conservan sus
+     claves `Whatsnew_x_y_z`.
 3. Ejecuta `publish.ps1`. Publica el build self-contained `win-x64`, genera el instalador de Inno
    Setup en `dist/`, escribe `dist/SHA256SUMS.txt` junto a él **y** firma el instalador
    (`dist/…Setup-X.Y.Z.exe.sig2` y `.sig`; pide la contraseña de la clave de firma). Sin la clave avisa y se

@@ -54,6 +54,13 @@ views keep them organised. **The one exception is security**: a finding that cou
 and is not fixed yet goes through the private channel in `SECURITY.md` and is published once the fix is
 out. When unsure, treat it as security and ask. Details: "Publishing" in `docs/articles/auditing.md`.
 
+## Release notes are articles
+
+From 1.23.4 on, a release's notes are `McServerLauncher/Resources/Releases/X.Y.Z.json`, not resx keys: each
+change is a note with its summary, who it affects, and per file **what, how and why**, plus links to its
+pull requests. Format, checklist and the rules the parser enforces: `docs/articles/release-notes.md`.
+The GitHub release is written from the same file, so the app and GitHub say the same thing.
+
 ## Everything else
 
 - Docs move with the code, in both languages (`README.md` + `README.es.md`,

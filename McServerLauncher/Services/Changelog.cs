@@ -11,10 +11,11 @@ namespace McServerLauncher.Services;
 /// </summary>
 public static class Changelog
 {
-    // Newest first. Each version's notes live in a localized resx key.
-    private static readonly (Version Version, string Key)[] Entries =
+    // Newest first. A release's notes live in Resources/Releases/X.Y.Z.json (see ReleaseNotes) or, for
+    // the older ones, in a localized resx key. A null key means the notes are in the file.
+    private static readonly (Version Version, string? Key)[] Entries =
     {
-        (new Version(1, 23, 4), "Whatsnew_1_23_4"),
+        (new Version(1, 23, 4), null),
         (new Version(1, 23, 3), "Whatsnew_1_23_3"),
         (new Version(1, 23, 2), "Whatsnew_1_23_2"),
         (new Version(1, 23, 1), "Whatsnew_1_23_1"),
@@ -87,13 +88,17 @@ public static class Changelog
     /// <see cref="Notes"/> asks the resources every time it is read. There are about fifty releases and
     /// a screen that lists them all only needs the text of the ones that are open.
     /// </remarks>
-    public readonly record struct Release(Version Version, string Key)
+    public readonly record struct Release(Version Version, string? Key)
     {
         /// <summary>The version as its release calls it: "1.22.0".</summary>
         public string Label => Format(Version);
 
-        /// <summary>The notes in the language of the interface.</summary>
-        public string Notes => Localizer.Get(Key);
+        /// <summary>The notes written as articles, or null for a release that only has its resx text.</summary>
+        public ReleaseNotes? Structured => ReleaseNotesCatalog.Find(Version);
+
+        /// <summary>The notes as plain text, in the language of the interface.</summary>
+        public string Notes => Structured?.ToPlainText()
+            ?? (Key is null ? string.Empty : Localizer.Get(Key));
     }
 
     /// <summary>
@@ -139,12 +144,12 @@ public static class Changelog
 
             if (lastSeen is null)
             {
-                result.Add(new Section(Format(v), Localizer.Get(key)));
+                result.Add(new Section(Format(v), new Release(v, key).Notes));
                 break; // fresh install: only the newest applicable entry
             }
 
             if (v > lastSeen)
-                result.Add(new Section(Format(v), Localizer.Get(key)));
+                result.Add(new Section(Format(v), new Release(v, key).Notes));
         }
         return result;
     }
