@@ -361,4 +361,30 @@
             </Animation>
         </Style.Animations>
     </Style>
+    <!-- ===================== NOVEDADES =====================
+         The bar of the entry being read grows in, the filter row folds open and the line under the
+         two tabs of an article slides from one to the other. -->
+    <Style Selector="Border.bar">
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.16" />
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.fold">
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Height" Duration="0:0:0.18" />
+                <DoubleTransition Property="Opacity" Duration="0:0:0.18" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.slide">
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Canvas.Left" Duration="0:0:0.18" />
+            </Transitions>
+        </Setter>
+    </Style>
 </Styles>

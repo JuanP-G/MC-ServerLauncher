@@ -75,6 +75,15 @@ list of changed files.
 `media` entries name files by plain name (no folders). A `compare` has `file` (before) and `after`.
 Give every picture a `caption`: it is what a screen reader reads.
 
+### Where the notes are read
+
+Novedades shows the list on the left and the article on the right. **Summary** is the summary, the
+sections, the steps and the pictures; **Technical** is every change with its file, what, how and why, and
+links to the file and to the pull request. The **Filter** button unfolds the chips (all, new, fixes,
+security, notices, "for me"). "For me" and the green mark come from `audience`: the app compares it with
+the user's own servers, so an article about Paper servers is marked only for whoever has one. Media files
+go in `Resources/Releases/Media/X.Y.Z/` and are embedded in the app. A GIF shows its first frame.
+
 ## Checklist for a release
 
 1. Create `Resources/Releases/X.Y.Z.json`. Start from the previous release's file.

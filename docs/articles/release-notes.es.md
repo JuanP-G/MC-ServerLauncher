@@ -76,6 +76,16 @@ pull request con su lista de archivos cambiados.
 Las entradas de `media` nombran archivos por su nombre simple (sin carpetas). Un `compare` tiene `file`
 (antes) y `after` (después). Todas llevan `caption`: es lo que lee un lector de pantalla.
 
+### Dónde se leen las notas
+
+Novedades muestra la lista a la izquierda y el artículo a la derecha. **Resumen** es el resumen, las
+secciones, los pasos y las imágenes; **Técnico** es cada cambio con su archivo, qué, cómo y por qué, y
+enlaces al archivo y a la pull request. El botón **Filtrar** despliega los chips (todo, novedades,
+correcciones, seguridad, avisos, «me afecta»). «Me afecta» y la marca verde salen de `audience`: la app lo
+compara con los servidores de la persona, así que un artículo sobre servidores Paper solo se marca a quien
+tiene uno. Las imágenes van en `Resources/Releases/Media/X.Y.Z/` y se incluyen en la app. Un GIF muestra su
+primer fotograma.
+
 ## Lista de pasos de una versión
 
 1. Crea `Resources/Releases/X.Y.Z.json`. Parte del archivo de la versión anterior.
