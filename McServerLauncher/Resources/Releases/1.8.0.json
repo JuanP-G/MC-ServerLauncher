@@ -46,11 +46,11 @@
         "de": "Filter-Panel"
       },
       "summary": {
-        "es": "Nuevo panel de Filtros: elige varias categorías a la vez, ve cuáles tienes puestas y quítalas de una en una. Al cambiar un filtro, la lista vuelve al principio.",
-        "en": "New Filters panel: pick several categories at once, see which ones are applied and remove them one by one. Changing a filter takes the list back to the top.",
-        "pt": "Novo painel de Filtros: escolhe várias categorias ao mesmo tempo, vê quais estão aplicadas e remove-as uma a uma. Ao mudar um filtro, a lista volta ao início.",
-        "fr": "Nouveau panneau de Filtres : choisis plusieurs catégories à la fois, vois celles qui sont appliquées et retire-les une par une. En changeant un filtre, la liste revient au début.",
-        "de": "Neues Filter-Panel: Wähle mehrere Kategorien gleichzeitig, sieh welche aktiv sind und entferne sie einzeln. Beim Ändern eines Filters springt die Liste wieder nach oben."
+        "es": "Elige varias categorías a la vez, ve cuáles tienes puestas y quítalas de una en una. Al cambiar un filtro, la lista vuelve al principio.",
+        "en": "Pick several categories at once, see which ones are applied and remove them one by one. Changing a filter takes the list back to the top.",
+        "pt": "Escolhe várias categorias ao mesmo tempo, vê quais estão aplicadas e remove-as uma a uma. Ao mudar um filtro, a lista volta ao início.",
+        "fr": "Choisis plusieurs catégories à la fois, vois celles qui sont appliquées et retire-les une par une. En changeant un filtre, la liste revient au début.",
+        "de": "Wähle mehrere Kategorien gleichzeitig, sieh welche aktiv sind und entferne sie einzeln. Beim Ändern eines Filters springt die Liste wieder nach oben."
       }
     }
   ]

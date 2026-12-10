@@ -69,7 +69,7 @@
       },
       "summary": {
         "es": "Arregladas las preferencias de la bandeja del sistema: ya no vuelven a su valor por defecto al reiniciar la app.",
-        "en": "Fixed the system tray preferences: they no longer fall back to their defaults when the app restarts.",
+        "en": "They no longer fall back to their defaults when the app restarts.",
         "pt": "Corrigidas as preferências da bandeja do sistema: já não voltam aos valores por omissão ao reiniciar a aplicação.",
         "fr": "Correction des préférences de la zone de notification : elles ne reviennent plus à leurs valeurs par défaut au redémarrage.",
         "de": "Die Einstellungen für den Infobereich werden wieder gespeichert: Sie fallen beim Neustart nicht mehr auf die Standardwerte zurück."

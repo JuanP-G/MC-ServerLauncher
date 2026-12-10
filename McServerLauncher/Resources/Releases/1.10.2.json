@@ -25,20 +25,20 @@
         "de": "Geyser und Floodgate erscheinen ohne Aktualisieren"
       },
       "summary": {
-        "es": "Arreglado: al crear un servidor con Bedrock, Geyser y Floodgate ya aparecen en la pestaña de mods sin tener que refrescar.",
-        "en": "Fixed: when creating a server with Bedrock, Geyser and Floodgate now show up in the mods tab without pressing refresh.",
-        "pt": "Corrigido: ao criar um servidor com Bedrock, o Geyser e o Floodgate já aparecem no separador de mods sem ter de atualizar.",
-        "fr": "Corrigé : à la création d’un serveur avec Bedrock, Geyser et Floodgate apparaissent désormais dans l’onglet des mods sans avoir à rafraîchir.",
-        "de": "Behoben: Beim Anlegen eines Servers mit Bedrock erscheinen Geyser und Floodgate jetzt im Mods-Tab, ohne dass man aktualisieren muss."
+        "es": "Al crear un servidor con Bedrock, Geyser y Floodgate ya aparecen en la pestaña de mods sin tener que refrescar.",
+        "en": "When creating a server with Bedrock, Geyser and Floodgate now show up in the mods tab without pressing refresh.",
+        "pt": "Ao criar um servidor com Bedrock, o Geyser e o Floodgate já aparecem no separador de mods sem ter de atualizar.",
+        "fr": "À la création d’un serveur avec Bedrock, Geyser et Floodgate apparaissent désormais dans l’onglet des mods sans avoir à rafraîchir.",
+        "de": "Beim Anlegen eines Servers mit Bedrock erscheinen Geyser und Floodgate jetzt im Mods-Tab, ohne dass man aktualisieren muss."
       },
       "callout": {
         "kind": "important",
         "text": {
-          "es": "AVISO: sigue siendo una BETA.",
-          "en": "WARNING: this is still a BETA.",
-          "pt": "AVISO: continua a ser uma BETA.",
-          "fr": "ATTENTION : c’est toujours une BÊTA.",
-          "de": "ACHTUNG: Dies ist weiterhin eine BETA."
+          "es": "Sigue siendo una BETA.",
+          "en": "This is still a BETA.",
+          "pt": "Continua a ser uma BETA.",
+          "fr": "C’est toujours une BÊTA.",
+          "de": "Dies ist weiterhin eine BETA."
         }
       }
     },
