@@ -38,8 +38,8 @@
         <SolidColorBrush x:Key="SemanticInfoPanel" Color="#337BA6CE" />
         <!-- A notice in the Novedades list: a card of the info blue, faint enough for the block of the
              selected row to show through. -->
-        <SolidColorBrush x:Key="SemanticInfoCard" Color="#1A7BA6CE" />
-        <SolidColorBrush x:Key="SemanticInfoCardEdge" Color="#2E7BA6CE" />
+        <SolidColorBrush x:Key="SemanticInfoCard" Color="#267BA6CE" />
+        <SolidColorBrush x:Key="SemanticInfoCardEdge" Color="#407BA6CE" />
         <!-- The versions of the Novedades list: their heading and their number, a gold apart from the
              blue of the notices above them. -->
         <SolidColorBrush x:Key="AccentVersion" Color="#C9A44C" />
