@@ -239,6 +239,20 @@ public class NewsViewModelTests : IDisposable
     }
 
     [Fact]
+    public void FoldingWhileReadingAFoldedNoticeFoldsAndReadsTheFirst()
+    {
+        var (vm, _, _) = Make();
+        vm.SetNotices([Tip("a", 1), Tip("b", 2), Tip("c", 3), Tip("d", 4), Tip("e", 5)], Here);
+        vm.ToggleNoticesCommand.Execute(null);
+        vm.SelectCommand.Execute(vm.NoticeEntries[4]);
+
+        vm.ToggleNoticesCommand.Execute(null);
+
+        Assert.Equal(3, vm.NoticeEntries.Count);
+        Assert.Same(vm.NoticeEntries[0], vm.Selected);
+    }
+
+    [Fact]
     public void ThreeNoticesOrFewerAreNeverFolded()
     {
         var (vm, _, _) = Make();
