@@ -88,6 +88,11 @@ public partial class NewsViewModel
     private void ToggleNotices()
     {
         _noticesExpanded = !_noticesExpanded;
+        // Folding away the notice being read would only unfold the list again to keep it in sight: the
+        // reader asked to fold, so the first notice is read instead.
+        if (!_noticesExpanded && Selected is { IsNotice: true } selected
+            && NoticeEntries.IndexOf(selected) >= NoticesShown)
+            _selectedKey = NoticeEntries[0].Key;
         ApplyFilters();
     }
 
