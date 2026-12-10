@@ -63,6 +63,34 @@ public partial class NewsViewModel
     public bool HasNoticeEntries => NoticeEntries.Count > 0;
     public bool HasReleaseEntries => ReleaseEntries.Count > 0;
 
+    /// <summary>
+    /// How many notices the list shows before "See N more": the versions must always show under them,
+    /// however many notices there are at once.
+    /// </summary>
+    internal const int NoticesShown = 3;
+
+    private bool _noticesExpanded;
+    private int _noticeCount;
+
+    /// <summary>The notices that pass the chips, shown or folded: the number beside the heading.</summary>
+    public int NoticeCount => _noticeCount;
+    public int ReleaseCount => ReleaseEntries.Count;
+
+    /// <summary>There are more notices than the list shows folded, and the chips have not left only notices.</summary>
+    public bool HasMoreNotices => _noticeCount > NoticesShown && _category != NewsCategory.Notice;
+
+    public string MoreNoticesText => _noticesExpanded
+        ? Localizer.Get("News_FewerNotices")
+        : Localizer.Format("News_MoreNoticesFmt", _noticeCount - NoticesShown);
+
+    /// <summary>Unfolds the notices the list keeps folded, or folds them again.</summary>
+    [RelayCommand]
+    private void ToggleNotices()
+    {
+        _noticesExpanded = !_noticesExpanded;
+        ApplyFilters();
+    }
+
     /// <summary>The chips: "All" and the four categories, then "For me".</summary>
     public IReadOnlyList<NewsFilterChipViewModel> Chips { get; }
 
@@ -130,6 +158,7 @@ public partial class NewsViewModel
             _category = chip.Category;
             foreach (var other in Chips.Where(c => !c.IsForYou)) other.IsOn = other.Category == chip.Category;
         }
+        _noticesExpanded = false;
         ApplyFilters();
     }
 
@@ -158,15 +187,25 @@ public partial class NewsViewModel
     {
         var shown = _entries.Where(e => NewsEntries.Passes(e, _category, OnlyForYou)).ToList();
 
-        NoticeEntries.Clear();
-        ReleaseEntries.Clear();
+        var notices = new List<NewsEntryViewModel>();
+        var releases = new List<NewsEntryViewModel>();
         foreach (var entry in shown)
         {
             // A notice is marked while unread (or for the visit); a version while it is new.
             var marked = entry.Notice is { } n ? n.Unread || _visitMarks.Contains(n.Key) : entry.IsFresh;
             var viewModel = new NewsEntryViewModel(entry, marked, OpenLink);
-            (entry.Notice is null ? ReleaseEntries : NoticeEntries).Add(viewModel);
+            (entry.Notice is null ? releases : notices).Add(viewModel);
         }
+
+        _noticeCount = notices.Count;
+        // The one being read is never folded away: the list unfolds to keep it in sight.
+        if (HasMoreNotices && notices.Skip(NoticesShown).Any(e => e.Key == _selectedKey)) _noticesExpanded = true;
+        var folded = HasMoreNotices && !_noticesExpanded;
+
+        NoticeEntries.Clear();
+        ReleaseEntries.Clear();
+        foreach (var notice in folded ? notices.Take(NoticesShown) : notices) NoticeEntries.Add(notice);
+        foreach (var release in releases) ReleaseEntries.Add(release);
 
         var keep = Shown.FirstOrDefault(e => e.Key == _selectedKey) ?? Shown.FirstOrDefault();
         Selected = keep;
@@ -176,6 +215,10 @@ public partial class NewsViewModel
 
         OnPropertyChanged(nameof(HasNoticeEntries));
         OnPropertyChanged(nameof(HasReleaseEntries));
+        OnPropertyChanged(nameof(NoticeCount));
+        OnPropertyChanged(nameof(ReleaseCount));
+        OnPropertyChanged(nameof(HasMoreNotices));
+        OnPropertyChanged(nameof(MoreNoticesText));
         OnPropertyChanged(nameof(NothingMatches));
         OnPropertyChanged(nameof(ActiveFilters));
         OnPropertyChanged(nameof(HasActiveFilters));

@@ -215,6 +215,51 @@ public class NewsViewModelTests : IDisposable
         return (vm, settings, log);
     }
 
+    private static NewsItem Tip(string id, int daysAgo) => new(id, NewsKind.Tip, NewsStatus.Active,
+        DateTimeOffset.UtcNow.AddDays(-daysAgo), null, null, NewsAudience.Everyone, null,
+        new Dictionary<string, NewsText> { ["en"] = new("Tip " + id, "Body") });
+
+    private static NewsContext Here => new("windows", new Version(1, 22, 0), false, "en");
+
+    [Fact]
+    public void TheListShowsThreeNoticesAndFoldsTheRestSoTheVersionsStayInSight()
+    {
+        var (vm, _, _) = Make();
+        vm.SetNotices([Tip("a", 1), Tip("b", 2), Tip("c", 3), Tip("d", 4), Tip("e", 5)], Here);
+
+        Assert.Equal(5, vm.NoticeCount);
+        Assert.Equal(3, vm.NoticeEntries.Count);
+        Assert.True(vm.HasMoreNotices);
+
+        vm.ToggleNoticesCommand.Execute(null);
+        Assert.Equal(5, vm.NoticeEntries.Count);
+
+        vm.ToggleNoticesCommand.Execute(null);
+        Assert.Equal(3, vm.NoticeEntries.Count);
+    }
+
+    [Fact]
+    public void ThreeNoticesOrFewerAreNeverFolded()
+    {
+        var (vm, _, _) = Make();
+        vm.SetNotices([Tip("a", 1), Tip("b", 2), Tip("c", 3)], Here);
+
+        Assert.Equal(3, vm.NoticeEntries.Count);
+        Assert.False(vm.HasMoreNotices);
+    }
+
+    [Fact]
+    public void LeavingOnlyNoticesShowsThemAll()
+    {
+        var (vm, _, _) = Make();
+        vm.SetNotices([Tip("a", 1), Tip("b", 2), Tip("c", 3), Tip("d", 4), Tip("e", 5)], Here);
+
+        vm.Chips.Single(c => c.Category == NewsCategory.Notice).ChooseCommand.Execute(null);
+
+        Assert.Equal(5, vm.NoticeEntries.Count);
+        Assert.False(vm.HasMoreNotices);
+    }
+
     [Fact]
     public void AnOfferMarksTheRailUntilTheSectionIsOpened()
     {
