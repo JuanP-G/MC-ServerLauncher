@@ -96,7 +96,7 @@
         <Style Selector="Button.tab">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Width" Value="130" />
+            <Setter Property="Width" Value="160" />
             <Setter Property="Height" Value="38" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="Opacity" Value="0.65" />
@@ -502,7 +502,7 @@
                                         Content="{loc:Loc News_TabTechnical}" />
                             </StackPanel>
                             <Canvas VerticalAlignment="Bottom" Height="3" HorizontalAlignment="Stretch">
-                                <Border Classes="slide" Width="130" Height="3" CornerRadius="2"
+                                <Border Classes="slide" Width="160" Height="3" CornerRadius="2"
                                         Background="{StaticResource AccentSelected}" Canvas.Left="{Binding TabIndicatorX}" />
                             </Canvas>
                         </Grid>

@@ -43,7 +43,7 @@ public sealed partial class NewsFilterChipViewModel : ObservableObject
 public partial class NewsViewModel
 {
     /// <summary>The width of one tab, which the indicator under them moves by.</summary>
-    internal const double TabWidth = 130;
+    internal const double TabWidth = 160;
 
     private IReadOnlyList<NewsEntry> _entries = [];
     private NewsCategory? _category;
