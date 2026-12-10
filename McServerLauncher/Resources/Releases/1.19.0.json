@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "version": "1.19.0",
+  "date": "2026-10-13",
+  "headline": {
+    "es": "Mods sin basura",
+    "en": "Mods without leftovers",
+    "pt": "Mods sem sobras",
+    "fr": "Des mods sans restes",
+    "de": "Mods ohne Überbleibsel"
+  },
+  "notes": [
+    {
+      "id": "updating-a-mod-removes-the-old-version",
+      "kind": "improvement",
+      "areas": [
+        "mods"
+      ],
+      "title": {
+        "es": "Actualizar un mod quita la versión vieja",
+        "en": "Updating a mod removes the old version",
+        "pt": "Atualizar um mod remove a versão antiga",
+        "fr": "Mettre à jour un mod supprime l'ancienne version",
+        "de": "Ein Mod-Update entfernt die alte Version"
+      },
+      "summary": {
+        "es": "Actualizar o reinstalar un mod o plugin ya no deja basura: se borran la versión antigua y cualquier otra copia del mismo (un duplicado con otro nombre, una copia apagada), también sin conexión, y la app te dice qué archivos ha quitado. Si el servidor está usando alguno, no se toca nada y te pide que lo detengas. Crossplay, Hydraulic y el acceso desde otras versiones sustituyen la versión que ya había en vez de dejar dos, e Hydraulic ya no instala una segunda Fabric API si ya tienes una.",
+        "en": "Updating or reinstalling a mod or plugin no longer leaves junk behind: the old version and any other copy of it (a duplicate under another name, a disabled copy) are removed, offline too, and the app tells you which files went. If the server is using any of them, nothing is touched and it asks you to stop it. Crossplay, Hydraulic and joining from other versions replace the version that was already there instead of leaving two, and Hydraulic no longer installs a second Fabric API when you already have one.",
+        "pt": "Atualizar ou reinstalar um mod ou plugin já não deixa lixo: a versão antiga e qualquer outra cópia (um duplicado com outro nome, uma cópia desligada) são apagadas, mesmo sem ligação, e a app diz-te que ficheiros retirou. Se o servidor estiver a usar algum, nada é tocado e pede-te que o pares. O crossplay, o Hydraulic e o acesso a partir de outras versões substituem a versão que já existia em vez de deixar duas, e o Hydraulic já não instala uma segunda Fabric API se já tiveres uma.",
+        "fr": "Mettre à jour ou réinstaller un mod ou un plugin ne laisse plus de déchets : l'ancienne version et toute autre copie (un doublon sous un autre nom, une copie désactivée) sont supprimées, même hors ligne, et l'application te dit quels fichiers ont été retirés. Si le serveur en utilise un, rien n'est touché et il te demande de l'arrêter. Crossplay, Hydraulic et l'accès depuis d'autres versions remplacent la version déjà présente au lieu d'en laisser deux, et Hydraulic n'installe plus un second Fabric API si tu en as déjà un.",
+        "de": "Ein Mod oder Plugin zu aktualisieren oder neu zu installieren hinterlässt keinen Müll mehr: die alte Version und jede andere Kopie davon (ein Duplikat unter anderem Namen, eine ausgeschaltete Kopie) werden gelöscht, auch offline, und die App sagt dir, welche Dateien entfernt wurden. Verwendet der Server eine davon, wird nichts angefasst und du wirst gebeten, ihn zu stoppen. Crossplay, Hydraulic und der Zugang von anderen Versionen ersetzen die vorhandene Version, statt zwei liegen zu lassen, und Hydraulic installiert keine zweite Fabric API mehr, wenn du schon eine hast."
+      }
+    },
+    {
+      "id": "suggested-cleanup",
+      "kind": "feature",
+      "areas": [
+        "mods"
+      ],
+      "title": {
+        "es": "Limpieza sugerida",
+        "en": "Suggested cleanup",
+        "pt": "Limpeza sugerida",
+        "fr": "Nettoyage suggéré",
+        "de": "Vorgeschlagene Bereinigung"
+      },
+      "summary": {
+        "es": "Limpieza sugerida en la pestaña Mods: un aviso con las librerías que ya no usa ningún mod (con el motivo, por ejemplo «solo la usaba Litematica, que ya no está instalado») y los mods apagados desde hace más de un mes. Solo lo propone: tú marcas y pulsas Quitar, y «Ahora no» lo esconde 30 días.",
+        "en": "Suggested clean-up in the Mods tab: a notice with the libraries no mod uses any more (with the reason, for example \"only Litematica used it, and it is no longer installed\") and the mods switched off for over a month. It only suggests: you tick and press Remove, and \"Not now\" hides it for 30 days.",
+        "pt": "Limpeza sugerida no separador Mods: um aviso com as bibliotecas que nenhum mod usa (com o motivo, por exemplo «só o Litematica a usava, e já não está instalado») e os mods desligados há mais de um mês. Só é proposto: marcas e carregas em Retirar, e «Agora não» esconde-o durante 30 dias.",
+        "fr": "Nettoyage suggéré dans l'onglet Mods : un avis avec les bibliothèques qu'aucun mod n'utilise plus (avec la raison, par exemple « seul Litematica l'utilisait, et il n'est plus installé ») et les mods désactivés depuis plus d'un mois. Ce n'est qu'une suggestion : tu coches et tu appuies sur Retirer, et « Pas maintenant » le masque 30 jours.",
+        "de": "Vorgeschlagenes Aufräumen im Mods-Tab: ein Hinweis mit den Bibliotheken, die kein Mod mehr nutzt (mit dem Grund, zum Beispiel „nur Litematica hat sie benutzt, und das ist nicht mehr installiert“), und den Mods, die seit über einem Monat aus sind. Es wird nur vorgeschlagen: du hakst an und drückst Entfernen, und „Nicht jetzt“ blendet es 30 Tage aus."
+      }
+    }
+  ]
+}

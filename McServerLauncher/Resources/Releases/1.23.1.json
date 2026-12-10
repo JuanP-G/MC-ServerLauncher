@@ -4,7 +4,10 @@
   "date": "2026-11-14",
   "headline": {
     "es": "Autocompletado en la consola, disco y arranque con Windows",
-    "en": "Console autocomplete, disk use and starting with Windows"
+    "en": "Console autocomplete, disk use and starting with Windows",
+    "pt": "Autocompletar no console, disco e iniciar com o Windows",
+    "fr": "Saisie semi-automatique dans la console, disque et démarrage avec Windows",
+    "de": "Autovervollständigung in der Konsole, Speicherplatz und Start mit Windows"
   },
   "notes": [
     {
@@ -16,11 +19,17 @@
       ],
       "title": {
         "es": "La consola completa los comandos mientras escribes",
-        "en": "The console completes commands as you type"
+        "en": "The console completes commands as you type",
+        "pt": "O console completa os comandos enquanto você digita",
+        "fr": "La console complète les commandes pendant la saisie",
+        "de": "Die Konsole vervollständigt Befehle beim Tippen"
       },
       "summary": {
         "es": "Como el chat del juego: una lista con lo que encaja y qué es cada opción, la más probable en gris, Tab para aceptarla y la sintaxis debajo. Los comandos, incluidos los de mods y plugins, los da el propio servidor.",
-        "en": "Like the game's chat: a list of what fits and what each option is, the likeliest one greyed, Tab to take it and the usage underneath. Commands, mod and plugin ones included, come from the server itself."
+        "en": "Like the game's chat: a list of what fits and what each option is, the likeliest one greyed, Tab to take it and the usage underneath. Commands, mod and plugin ones included, come from the server itself.",
+        "pt": "Como o chat do jogo: uma lista com o que se encaixa e o que é cada opção, a mais provável em cinza, Tab para aceitá-la e a sintaxe embaixo. Os comandos, incluindo os de mods e plugins, vêm do próprio servidor.",
+        "fr": "Comme le chat du jeu : une liste de ce qui correspond et de ce qu'est chaque option, la plus probable en gris, Tab pour l'accepter et la syntaxe en dessous. Les commandes, y compris celles des mods et plugins, viennent du serveur lui-même.",
+        "de": "Wie der Chat im Spiel: eine Liste mit dem, was passt, und was jede Option ist, die wahrscheinlichste in Grau, Tab zum Übernehmen und die Syntax darunter. Die Befehle, auch die von Mods und Plugins, kommen vom Server selbst."
       },
       "media": [
         {
@@ -28,7 +37,10 @@
           "file": "console.gif",
           "caption": {
             "es": "Escribe un comando y pulsa Tab",
-            "en": "Type a command and press Tab"
+            "en": "Type a command and press Tab",
+            "pt": "Digite um comando e pressione Tab",
+            "fr": "Tapez une commande et appuyez sur Tab",
+            "de": "Tippe einen Befehl und drücke Tab"
           }
         }
       ],
@@ -39,15 +51,24 @@
           "pr": 190,
           "what": {
             "es": "Saca los comandos del propio servidor.",
-            "en": "Gets the commands from the server itself."
+            "en": "Gets the commands from the server itself.",
+            "pt": "Obtém os comandos do próprio servidor.",
+            "fr": "Récupère les commandes auprès du serveur lui-même.",
+            "de": "Holt die Befehle vom Server selbst."
           },
           "how": {
             "es": "La primera vez que escribes algo en una sesión, pide `help` al servidor y lee su respuesta.",
-            "en": "The first time something is typed in a run, it asks the server for `help` and reads the answer."
+            "en": "The first time something is typed in a run, it asks the server for `help` and reads the answer.",
+            "pt": "Na primeira vez que você digita algo em uma sessão, pede `help` ao servidor e lê a resposta.",
+            "fr": "La première fois que vous tapez quelque chose dans une session, il demande `help` au serveur et lit la réponse.",
+            "de": "Beim ersten Tippen in einer Sitzung fragt er den Server nach `help` und liest die Antwort."
           },
           "why": {
             "es": "Cada servidor y cada plugin tiene sus comandos: la lista sale de él, no de una lista fija.",
-            "en": "Every server and plugin has its own commands: the list comes from it, not from a fixed one."
+            "en": "Every server and plugin has its own commands: the list comes from it, not from a fixed one.",
+            "pt": "Cada servidor e cada plugin tem seus comandos: a lista vem dele, não de uma lista fixa.",
+            "fr": "Chaque serveur et chaque plugin a ses commandes : la liste vient de lui, pas d'une liste fixe.",
+            "de": "Jeder Server und jedes Plugin hat eigene Befehle: Die Liste kommt von ihm, nicht aus einer festen Liste."
           }
         },
         {
@@ -56,15 +77,24 @@
           "pr": 190,
           "what": {
             "es": "Decide qué encaja con lo que escribes.",
-            "en": "Decides what fits what you type."
+            "en": "Decides what fits what you type.",
+            "pt": "Decide o que se encaixa no que você digita.",
+            "fr": "Décide ce qui correspond à votre saisie.",
+            "de": "Entscheidet, was zu deiner Eingabe passt."
           },
           "how": {
             "es": "Compara la palabra que estás escribiendo con los comandos y sus argumentos y ordena las opciones, la más probable primero.",
-            "en": "Matches the word being typed against the commands and their arguments and orders the options, likeliest first."
+            "en": "Matches the word being typed against the commands and their arguments and orders the options, likeliest first.",
+            "pt": "Compara a palavra que você está digitando com os comandos e seus argumentos e ordena as opções, a mais provável primeiro.",
+            "fr": "Compare le mot en cours de saisie aux commandes et à leurs arguments et trie les options, la plus probable en premier.",
+            "de": "Vergleicht das gerade getippte Wort mit den Befehlen und ihren Argumenten und sortiert die Optionen, die wahrscheinlichste zuerst."
           },
           "why": {
             "es": "La caja de órdenes no ayudaba: había que saberse el comando.",
-            "en": "The command box gave no help: you had to know the command."
+            "en": "The command box gave no help: you had to know the command.",
+            "pt": "A caixa de comandos não ajudava: era preciso saber o comando.",
+            "fr": "La zone de commande n'aidait pas : il fallait connaître la commande.",
+            "de": "Das Befehlsfeld half nicht: Man musste den Befehl kennen."
           }
         },
         {
@@ -73,15 +103,24 @@
           "pr": 190,
           "what": {
             "es": "La lista, el texto en gris y las teclas.",
-            "en": "The list, the grey text and the keys."
+            "en": "The list, the grey text and the keys.",
+            "pt": "A lista, o texto em cinza e as teclas.",
+            "fr": "La liste, le texte en gris et les touches.",
+            "de": "Die Liste, der graue Text und die Tasten."
           },
           "how": {
             "es": "Tab acepta, las flechas eligen otra opción, Escape oculta la lista, y la sintaxis va debajo con la palabra actual resaltada.",
-            "en": "Tab accepts, the arrows pick another option, Escape hides the list, and the usage sits underneath with the current word highlighted."
+            "en": "Tab accepts, the arrows pick another option, Escape hides the list, and the usage sits underneath with the current word highlighted.",
+            "pt": "Tab aceita, as setas escolhem outra opção, Esc esconde a lista, e a sintaxe fica embaixo com a palavra atual destacada.",
+            "fr": "Tab accepte, les flèches choisissent une autre option, Échap masque la liste, et la syntaxe est en dessous avec le mot en cours surligné.",
+            "de": "Tab übernimmt, die Pfeiltasten wählen eine andere Option, Esc blendet die Liste aus, und die Syntax steht darunter mit dem aktuellen Wort hervorgehoben."
           },
           "why": {
             "es": "Funciona como el chat del juego, que la gente ya conoce.",
-            "en": "It works like the game's chat, which people already know."
+            "en": "It works like the game's chat, which people already know.",
+            "pt": "Funciona como o chat do jogo, que as pessoas já conhecem.",
+            "fr": "Ça fonctionne comme le chat du jeu, que tout le monde connaît déjà.",
+            "de": "Es funktioniert wie der Chat im Spiel, den man schon kennt."
           }
         }
       ]
@@ -96,11 +135,17 @@
       ],
       "title": {
         "es": "Cuánto ocupa cada servidor",
-        "en": "How much room each server takes"
+        "en": "How much room each server takes",
+        "pt": "Quanto espaço cada servidor ocupa",
+        "fr": "La place que prend chaque serveur",
+        "de": "Wie viel Platz jeder Server belegt"
       },
       "summary": {
         "es": "Bajo el estado de cada servidor sale lo que ocupa en el disco. En Configurar, Almacenamiento, está el desglose (mundo, copias, mods o plugins, registros) con un botón para abrir la carpeta.",
-        "en": "Under each server's status you see what it takes on disk. In Configure, Storage, there is the breakdown (world, backups, mods or plugins, logs) with a button to open the folder."
+        "en": "Under each server's status you see what it takes on disk. In Configure, Storage, there is the breakdown (world, backups, mods or plugins, logs) with a button to open the folder.",
+        "pt": "Sob o status de cada servidor aparece o que ele ocupa no disco. Em Configurar, Armazenamento, está o detalhamento (mundo, backups, mods ou plugins, registros) com um botão para abrir a pasta.",
+        "fr": "Sous l'état de chaque serveur s'affiche la place qu'il prend sur le disque. Dans Configurer, Stockage, se trouve le détail (monde, sauvegardes, mods ou plugins, journaux) avec un bouton pour ouvrir le dossier.",
+        "de": "Unter dem Status jedes Servers steht, wie viel er auf der Festplatte belegt. Unter Konfigurieren, Speicher, gibt es die Aufschlüsselung (Welt, Sicherungen, Mods oder Plugins, Protokolle) mit einer Schaltfläche, um den Ordner zu öffnen."
       },
       "changes": [
         {
@@ -109,15 +154,24 @@
           "pr": 188,
           "what": {
             "es": "Mide lo que ocupa cada servidor.",
-            "en": "Measures how much room each server takes."
+            "en": "Measures how much room each server takes.",
+            "pt": "Mede quanto espaço cada servidor ocupa.",
+            "fr": "Mesure la place que prend chaque serveur.",
+            "de": "Misst, wie viel Platz jeder Server belegt."
           },
           "how": {
             "es": "Suma por partes: el mundo (con las dimensiones de Bukkit), las copias, los mods o plugins, los registros y el resto.",
-            "en": "Adds it up by part: the world (with Bukkit's dimensions), backups, mods or plugins, logs and the rest."
+            "en": "Adds it up by part: the world (with Bukkit's dimensions), backups, mods or plugins, logs and the rest.",
+            "pt": "Soma por partes: o mundo (com as dimensões do Bukkit), os backups, os mods ou plugins, os registros e o resto.",
+            "fr": "Additionne par partie : le monde (avec les dimensions de Bukkit), les sauvegardes, les mods ou plugins, les journaux et le reste.",
+            "de": "Rechnet nach Teilen zusammen: die Welt (mit Bukkits Dimensionen), Sicherungen, Mods oder Plugins, Protokolle und der Rest."
           },
           "why": {
             "es": "El mundo y las copias crecen en la misma carpeta sin que se note.",
-            "en": "The world and the backups grow in the same folder unnoticed."
+            "en": "The world and the backups grow in the same folder unnoticed.",
+            "pt": "O mundo e os backups crescem na mesma pasta sem que se perceba.",
+            "fr": "Le monde et les sauvegardes grossissent dans le même dossier sans qu'on le remarque.",
+            "de": "Welt und Sicherungen wachsen unbemerkt im selben Ordner."
           }
         },
         {
@@ -126,15 +180,24 @@
           "pr": 188,
           "what": {
             "es": "La página Configurar, Almacenamiento.",
-            "en": "The Configure, Storage page."
+            "en": "The Configure, Storage page.",
+            "pt": "A página Configurar, Armazenamento.",
+            "fr": "La page Configurer, Stockage.",
+            "de": "Die Seite Konfigurieren, Speicher."
           },
           "how": {
             "es": "Enseña el total y una barra partida por partes.",
-            "en": "Shows the total and one bar split by part."
+            "en": "Shows the total and one bar split by part.",
+            "pt": "Mostra o total e uma barra dividida por partes.",
+            "fr": "Affiche le total et une barre découpée par partie.",
+            "de": "Zeigt die Summe und einen nach Teilen aufgeteilten Balken."
           },
           "why": {
             "es": "Saber qué parte conviene limpiar.",
-            "en": "To know which part is worth cleaning."
+            "en": "To know which part is worth cleaning.",
+            "pt": "Saber qual parte vale a pena limpar.",
+            "fr": "Savoir quelle partie il vaut la peine de nettoyer.",
+            "de": "Wissen, welcher Teil sich zum Aufräumen lohnt."
           }
         }
       ]
@@ -148,25 +211,40 @@
       ],
       "title": {
         "es": "La app y tus servidores vuelven solos tras reiniciar",
-        "en": "The app and your servers come back by themselves after a restart"
+        "en": "The app and your servers come back by themselves after a restart",
+        "pt": "O app e seus servidores voltam sozinhos após reiniciar",
+        "fr": "L'application et vos serveurs reviennent tout seuls après un redémarrage",
+        "de": "App und Server kommen nach einem Neustart von selbst zurück"
       },
       "summary": {
         "es": "La app puede abrirse sola al iniciar sesión, escondida en la bandeja si quieres, y cada servidor puede encenderse solo al abrir la app. Así, después de reiniciar el ordenador, tus servidores vuelven.",
-        "en": "The app can open by itself when you sign in, hidden in the tray if you like, and each server can start by itself when the app opens. After a restart of the computer, your servers come back."
+        "en": "The app can open by itself when you sign in, hidden in the tray if you like, and each server can start by itself when the app opens. After a restart of the computer, your servers come back.",
+        "pt": "O app pode abrir sozinho ao iniciar a sessão, escondido na bandeja se você quiser, e cada servidor pode ligar sozinho ao abrir o app. Depois de reiniciar o computador, seus servidores voltam.",
+        "fr": "L'application peut s'ouvrir toute seule à l'ouverture de session, cachée dans la zone de notification si vous le souhaitez, et chaque serveur peut démarrer tout seul à l'ouverture de l'application. Après un redémarrage de l'ordinateur, vos serveurs reviennent.",
+        "de": "Die App kann sich bei der Anmeldung von selbst öffnen, auf Wunsch versteckt im Infobereich, und jeder Server kann beim Öffnen der App von selbst starten. Nach einem Neustart des Computers sind deine Server wieder da."
       },
       "steps": {
         "title": {
           "es": "Para activarlo",
-          "en": "To turn it on"
+          "en": "To turn it on",
+          "pt": "Para ativar",
+          "fr": "Pour l'activer",
+          "de": "So schaltest du es ein"
         },
         "items": [
           {
             "es": "Abre Ajustes, General, y activa abrir con Windows (viene desactivado).",
-            "en": "Open Settings, General, and turn on opening with Windows (it is off by default)."
+            "en": "Open Settings, General, and turn on opening with Windows (it is off by default).",
+            "pt": "Abra Configurações, Geral, e ative abrir com o Windows (vem desativado).",
+            "fr": "Ouvrez Paramètres, Général, et activez l'ouverture avec Windows (désactivée par défaut).",
+            "de": "Öffne Einstellungen, Allgemein, und schalte das Öffnen mit Windows ein (standardmäßig aus)."
           },
           {
             "es": "En Configurar, Encendido, de cada servidor, marca que se encienda al abrir la app.",
-            "en": "In each server's Configure, Power, tick that it starts when the app opens."
+            "en": "In each server's Configure, Power, tick that it starts when the app opens.",
+            "pt": "Em Configurar de cada servidor, Energia, marque que ele liga ao abrir o app.",
+            "fr": "Dans Configurer de chaque serveur, Alimentation, cochez qu'il démarre à l'ouverture de l'application.",
+            "de": "Hake bei jedem Server unter Konfigurieren, Start, an, dass er beim Öffnen der App startet."
           }
         ]
       },
@@ -177,15 +255,24 @@
           "pr": 188,
           "what": {
             "es": "Abre la app al iniciar sesión.",
-            "en": "Opens the app at sign-in."
+            "en": "Opens the app at sign-in.",
+            "pt": "Abre o app ao iniciar a sessão.",
+            "fr": "Ouvre l'application à l'ouverture de session.",
+            "de": "Öffnet die App bei der Anmeldung."
           },
           "how": {
             "es": "Crea la entrada de inicio de sesión del sistema apuntando a esta copia de la app, que puede abrirse escondida en la bandeja; luego cada servidor puede encenderse solo.",
-            "en": "Creates the system's sign-in entry pointing at this copy of the app, which can open hidden in the tray; then each server can start by itself."
+            "en": "Creates the system's sign-in entry pointing at this copy of the app, which can open hidden in the tray; then each server can start by itself.",
+            "pt": "Cria a entrada de início de sessão do sistema apontando para esta cópia do app, que pode abrir escondida na bandeja; depois cada servidor pode ligar sozinho.",
+            "fr": "Crée l'entrée d'ouverture de session du système pointant vers cette copie de l'application, qui peut s'ouvrir cachée dans la zone de notification ; ensuite chaque serveur peut démarrer tout seul.",
+            "de": "Legt den Anmeldeeintrag des Systems an, der auf diese Kopie der App zeigt, die sich versteckt im Infobereich öffnen kann; danach kann jeder Server von selbst starten."
           },
           "why": {
             "es": "Tras reiniciar el equipo no volvía nada: ni la app, ni los servidores, ni el despertar.",
-            "en": "After a restart nothing came back: not the app, not the servers, not wake-on-demand."
+            "en": "After a restart nothing came back: not the app, not the servers, not wake-on-demand.",
+            "pt": "Depois de reiniciar não voltava nada: nem o app, nem os servidores, nem o despertar.",
+            "fr": "Après un redémarrage, rien ne revenait : ni l'application, ni les serveurs, ni le réveil.",
+            "de": "Nach einem Neustart kam nichts zurück: weder die App noch die Server noch das Aufwecken."
           }
         }
       ]
@@ -199,11 +286,17 @@
       ],
       "title": {
         "es": "Cada tipo de servidor lleva su logo",
-        "en": "Each server type shows its logo"
+        "en": "Each server type shows its logo",
+        "pt": "Cada tipo de servidor mostra seu logo",
+        "fr": "Chaque type de serveur affiche son logo",
+        "de": "Jeder Servertyp zeigt sein Logo"
       },
       "summary": {
         "es": "Al elegir el tipo de servidor se ve el logo de su proyecto, y los colores se distinguen mejor en la lista: NeoForge y Fabric ya no comparten el naranja de Pumpkin. La tarjeta del tipo elegido ya no cambia de tamaño ni mueve el texto.",
-        "en": "Picking a server type shows its project's logo, and the colours are easier to tell apart in the list: NeoForge and Fabric no longer share Pumpkin's orange. The picked type's card no longer changes size or moves its text."
+        "en": "Picking a server type shows its project's logo, and the colours are easier to tell apart in the list: NeoForge and Fabric no longer share Pumpkin's orange. The picked type's card no longer changes size or moves its text.",
+        "pt": "Ao escolher o tipo de servidor aparece o logo do projeto, e as cores se distinguem melhor na lista: NeoForge e Fabric já não compartilham o laranja do Pumpkin. O cartão do tipo escolhido já não muda de tamanho nem move o texto.",
+        "fr": "En choisissant le type de serveur, le logo du projet s'affiche, et les couleurs se distinguent mieux dans la liste : NeoForge et Fabric ne partagent plus l'orange de Pumpkin. La carte du type choisi ne change plus de taille et ne déplace plus son texte.",
+        "de": "Bei der Wahl des Servertyps erscheint das Logo des Projekts, und die Farben sind in der Liste besser zu unterscheiden: NeoForge und Fabric teilen sich nicht mehr Pumpkins Orange. Die Karte des gewählten Typs ändert ihre Größe nicht mehr und verschiebt ihren Text nicht."
       },
       "changes": [
         {
@@ -212,15 +305,24 @@
           "pr": 189,
           "what": {
             "es": "Carga el logo de cada tipo.",
-            "en": "Loads each type's logo."
+            "en": "Loads each type's logo.",
+            "pt": "Carrega o logo de cada tipo.",
+            "fr": "Charge le logo de chaque type.",
+            "de": "Lädt das Logo jedes Typs."
           },
           "how": {
             "es": "Usa los logos oficiales sin editar, pasados a PNG de 144 px a la misma escala; los de pixel art se dibujan sin suavizar.",
-            "en": "Uses the official logos unedited, rasterised to 144 px PNG at one scale; pixel-art ones are drawn without smoothing."
+            "en": "Uses the official logos unedited, rasterised to 144 px PNG at one scale; pixel-art ones are drawn without smoothing.",
+            "pt": "Usa os logos oficiais sem edição, convertidos em PNG de 144 px na mesma escala; os de pixel art são desenhados sem suavização.",
+            "fr": "Utilise les logos officiels non retouchés, convertis en PNG de 144 px à la même échelle ; ceux en pixel art sont dessinés sans lissage.",
+            "de": "Nutzt die offiziellen Logos unbearbeitet, als PNG mit 144 px im selben Maßstab; Pixel-Art-Logos werden ohne Glättung gezeichnet."
           },
           "why": {
             "es": "Reconocer Paper, Fabric o NeoForge de un vistazo.",
-            "en": "To recognise Paper, Fabric or NeoForge at a glance."
+            "en": "To recognise Paper, Fabric or NeoForge at a glance.",
+            "pt": "Reconhecer Paper, Fabric ou NeoForge de relance.",
+            "fr": "Reconnaître Paper, Fabric ou NeoForge d'un coup d'œil.",
+            "de": "Paper, Fabric oder NeoForge auf einen Blick erkennen."
           }
         },
         {
@@ -229,15 +331,24 @@
           "pr": 191,
           "what": {
             "es": "Colores de tipo que se distinguen.",
-            "en": "Type colours you can tell apart."
+            "en": "Type colours you can tell apart.",
+            "pt": "Cores de tipo que se distinguem.",
+            "fr": "Des couleurs de type qu'on distingue.",
+            "de": "Typfarben, die man unterscheiden kann."
           },
           "how": {
             "es": "Separa los tonos de Fabric, NeoForge y Pumpkin, que estaban a menos de 6° entre sí.",
-            "en": "Moves apart the hues of Fabric, NeoForge and Pumpkin, which were within 6° of each other."
+            "en": "Moves apart the hues of Fabric, NeoForge and Pumpkin, which were within 6° of each other.",
+            "pt": "Separa os tons de Fabric, NeoForge e Pumpkin, que estavam a menos de 6° entre si.",
+            "fr": "Écarte les teintes de Fabric, NeoForge et Pumpkin, qui étaient à moins de 6° les unes des autres.",
+            "de": "Trennt die Farbtöne von Fabric, NeoForge und Pumpkin, die weniger als 6° auseinanderlagen."
           },
           "why": {
             "es": "En la lista de servidores eran el mismo naranja.",
-            "en": "In the server list they were the same orange."
+            "en": "In the server list they were the same orange.",
+            "pt": "Na lista de servidores eram o mesmo laranja.",
+            "fr": "Dans la liste des serveurs, c'était le même orange.",
+            "de": "In der Serverliste waren sie dasselbe Orange."
           }
         }
       ]

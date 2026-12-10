@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "version": "1.20.0",
+  "date": "2026-10-22",
+  "notes": [
+    {
+      "id": "automatic-memory",
+      "kind": "feature",
+      "areas": [
+        "performance",
+        "java"
+      ],
+      "title": {
+        "es": "Memoria automática",
+        "en": "Automatic memory",
+        "pt": "Memória automática",
+        "fr": "Mémoire automatique",
+        "de": "Automatischer Speicher"
+      },
+      "summary": {
+        "es": "Memoria automática: la app decide cuánta memoria puede usar cada servidor y Java devuelve la que no necesita. Un servidor vacío pasa de quedarse con 3,5-4,7 GB a ocupar alrededor de 1 GB, con el mismo rendimiento. Tus servidores pasan a automático y conservan su máximo si era mayor. Una línea en su cabecera lo explica y te deja volver a manual con tus números de antes; si tus argumentos de Java ya fijan la memoria, se respetan tal cual. Entre todos, los servidores usan como mucho la mitad de la memoria del PC, para dejar sitio al juego. En Ajustes, «Este PC es solo para servidores» les deja usar toda menos 2 GB. Al crear un servidor ya no hace falta elegir la RAM; «Manual» sigue ahí si prefieres ponerla tú.",
+        "en": "Automatic memory: the app decides how much memory each server may use, and Java gives back what it does not need. An empty server goes from holding on to 3.5-4.7 GB to taking about 1 GB, with the same performance. Your servers switch to automatic and keep their maximum if it was larger. A line in their header explains it and lets you go back to manual with your previous numbers; if your Java arguments already set the memory, they are kept as they are. Together, the servers use at most half of the PC's memory, to leave room for the game. In Settings, “This PC is only for servers” lets them use all but 2 GB. Creating a server no longer asks for the RAM; “Manual” is still there if you would rather set it yourself.",
+        "pt": "Memória automática: a app decide quanta memória cada servidor pode usar e o Java devolve a que não precisa. Um servidor vazio deixa de ficar com 3,5-4,7 GB e passa a ocupar cerca de 1 GB, com o mesmo desempenho. Os teus servidores passam para automático e mantêm o máximo se era maior. Uma linha no cabeçalho explica-o e deixa-te voltar ao manual com os números de antes; se os teus argumentos de Java já definem a memória, são respeitados tal como estão. Juntos, os servidores usam no máximo metade da memória do PC, para deixar espaço ao jogo. Em Definições, «Este PC é só para servidores» deixa-os usar toda menos 2 GB. Ao criar um servidor já não é preciso escolher a RAM; «Manual» continua lá se preferires defini-la tu.",
+        "fr": "Mémoire automatique : l'app décide de la mémoire que chaque serveur peut utiliser, et Java rend celle dont il n'a pas besoin. Un serveur vide ne garde plus 3,5 à 4,7 Go : il en occupe environ 1, avec les mêmes performances. Tes serveurs passent en automatique et gardent leur maximum s'il était plus grand. Une ligne dans leur en-tête l'explique et te permet de revenir au manuel avec tes anciennes valeurs ; si tes arguments Java fixent déjà la mémoire, ils sont respectés tels quels. Ensemble, les serveurs utilisent au plus la moitié de la mémoire du PC, pour laisser de la place au jeu. Dans les Paramètres, « Ce PC sert uniquement aux serveurs » leur permet de tout utiliser sauf 2 Go. Créer un serveur ne demande plus la RAM ; « Manuel » est toujours là si tu préfères la choisir toi-même.",
+        "de": "Automatischer Speicher: Die App entscheidet, wie viel Speicher jeder Server nutzen darf, und Java gibt zurück, was nicht gebraucht wird. Ein leerer Server belegt nicht mehr 3,5-4,7 GB, sondern etwa 1 GB, bei gleicher Leistung. Deine Server wechseln zu automatisch und behalten ihr Maximum, wenn es größer war. Eine Zeile im Kopfbereich erklärt das und lässt dich mit deinen bisherigen Werten zu manuell zurückkehren; legen deine Java-Argumente den Speicher schon fest, bleiben sie unverändert. Zusammen nutzen die Server höchstens die Hälfte des PC-Speichers, damit Platz für das Spiel bleibt. In den Einstellungen erlaubt „Dieser PC ist nur für Server“ alles bis auf 2 GB. Beim Erstellen eines Servers musst du den RAM nicht mehr wählen; „Manuell“ gibt es weiterhin, wenn du ihn lieber selbst festlegst."
+      }
+    }
+  ]
+}

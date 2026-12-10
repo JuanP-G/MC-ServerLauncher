@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "version": "1.5.0",
+  "date": "2026-07-04",
+  "notes": [
+    {
+      "id": "mod-and-plugin-updates",
+      "kind": "feature",
+      "areas": [
+        "mods"
+      ],
+      "title": {
+        "es": "Actualizaciones de mods y plugins",
+        "en": "Mod and plugin updates",
+        "pt": "Atualizações de mods e plugins",
+        "fr": "Mises à jour des mods et plugins",
+        "de": "Updates für Mods und Plugins"
+      },
+      "summary": {
+        "es": "Ahora puedes buscar actualizaciones de tus mods y plugins instalados con un botón: la app identifica cada archivo en Modrinth y te avisa de cuáles tienen una versión más nueva. Actualiza cada mod con un clic (descarga verificada con checksum, conserva su estado activado/desactivado).",
+        "en": "You can now check your installed mods and plugins for updates with one button: the app identifies each file on Modrinth and flags the ones with a newer version. Update each mod in one click (checksum-verified download, keeps its enabled/disabled state).",
+        "pt": "Já podes procurar atualizações dos teus mods e plugins instalados com um botão: a app identifica cada ficheiro no Modrinth e avisa-te dos que têm uma versão mais recente. Atualiza cada mod com um clique (transferência verificada por checksum, mantém o estado ativado/desativado).",
+        "fr": "Tu peux maintenant rechercher des mises à jour de tes mods et plugins installés d'un bouton : l'app identifie chaque fichier sur Modrinth et signale ceux qui ont une version plus récente. Mets à jour chaque mod en un clic (téléchargement vérifié par checksum, conserve son état activé/désactivé).",
+        "de": "Du kannst jetzt deine installierten Mods und Plugins per Knopfdruck auf Updates prüfen: Die App erkennt jede Datei auf Modrinth und markiert die mit einer neueren Version. Aktualisiere jeden Mod mit einem Klick (per Checksumme geprüfter Download, behält den aktiviert/deaktiviert-Zustand bei)."
+      }
+    }
+  ]
+}

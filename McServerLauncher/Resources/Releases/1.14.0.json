@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "version": "1.14.0",
+  "date": "2026-09-19",
+  "headline": {
+    "es": "Historial de jugadores y semillas",
+    "en": "Player history and seeds",
+    "pt": "Histórico de jogadores e sementes",
+    "fr": "Historique des joueurs et graines",
+    "de": "Spielerverlauf und Seeds"
+  },
+  "notes": [
+    {
+      "id": "player-history",
+      "kind": "feature",
+      "areas": [
+        "servers"
+      ],
+      "title": {
+        "es": "Historial de jugadores",
+        "en": "Player history",
+        "pt": "Histórico de jogadores",
+        "fr": "Historique des joueurs",
+        "de": "Spielerverlauf"
+      },
+      "summary": {
+        "es": "Historial de jugadores: la pestaña Jugadores muestra a todos los que han entrado alguna vez, con su última conexión. Pulsa uno para ver su ficha: entradas y salidas, lo que dijo por el chat, muertes, logros, tiempo jugado y las estadísticas del propio servidor. La primera vez se rellena con los logs antiguos del servidor. El historial ocupa poco (500 eventos y 90 días por jugador de serie) y se puede cambiar o desactivar en Ajustes. Se queda en tu equipo, y la IP de los jugadores no se guarda nunca.",
+        "en": "Player history: the Players tab shows everyone who has ever joined, with their last connection. Click one to see their profile: joins and leaves, what they said in chat, deaths, advancements, time played and the server's own statistics. The first time, it is filled in from the server's old logs. The history stays small (500 events and 90 days per player by default) and can be changed or turned off in Settings. It stays on your computer, and players' IP addresses are never kept.",
+        "pt": "Histórico de jogadores: o separador Jogadores mostra todos os que já entraram, com a última ligação. Clica num para ver a ficha: entradas e saídas, o que disse no chat, mortes, conquistas, tempo jogado e as estatísticas do próprio servidor. Da primeira vez é preenchido com os logs antigos do servidor. O histórico ocupa pouco (500 eventos e 90 dias por jogador por omissão) e pode ser alterado ou desativado nas Definições. Fica no teu computador, e o IP dos jogadores nunca é guardado.",
+        "fr": "Historique des joueurs : l'onglet Joueurs affiche tous ceux qui se sont déjà connectés, avec leur dernière connexion. Clique sur l'un d'eux pour voir sa fiche : arrivées et départs, ce qu'il a dit dans le chat, morts, progrès, temps de jeu et les statistiques du serveur. La première fois, il est rempli à partir des anciens journaux du serveur. L'historique reste léger (500 événements et 90 jours par joueur par défaut) et peut être modifié ou désactivé dans les Paramètres. Il reste sur ton ordinateur, et l'adresse IP des joueurs n'est jamais conservée.",
+        "de": "Spielerverlauf: Der Tab Spieler zeigt alle, die je beigetreten sind, mit ihrer letzten Verbindung. Klicke auf einen, um sein Profil zu sehen: Beitritte und Abgänge, was er im Chat gesagt hat, Tode, Fortschritte, Spielzeit und die Statistiken des Servers. Beim ersten Mal wird er aus den alten Logs des Servers gefüllt. Der Verlauf bleibt klein (standardmäßig 500 Ereignisse und 90 Tage pro Spieler) und lässt sich in den Einstellungen ändern oder abschalten. Er bleibt auf deinem Computer, und IP-Adressen werden nie gespeichert."
+      }
+    },
+    {
+      "id": "choose-and-copy-the-world-seed",
+      "kind": "feature",
+      "areas": [
+        "servers"
+      ],
+      "title": {
+        "es": "Elige y copia la semilla del mundo",
+        "en": "Choose and copy the world seed",
+        "pt": "Escolha e copie a semente do mundo",
+        "fr": "Choisissez et copiez la graine du monde",
+        "de": "Den Welt-Seed wählen und kopieren"
+      },
+      "summary": {
+        "es": "Semillas: al crear un servidor puedes elegir la semilla del mundo. En la configuración se ve la semilla real, con botones para copiarla y para abrir su mapa en Chunkbase, en la versión de tu servidor.",
+        "en": "Seeds: when creating a server you can choose the world's seed. The configuration shows the real seed, with buttons to copy it and to open its map on Chunkbase, for your server's version.",
+        "pt": "Sementes: ao criar um servidor podes escolher a semente do mundo. A configuração mostra a semente real, com botões para a copiar e abrir o mapa no Chunkbase, na versão do teu servidor.",
+        "fr": "Graines : en créant un serveur, tu peux choisir la graine du monde. La configuration affiche la vraie graine, avec des boutons pour la copier et ouvrir sa carte sur Chunkbase, pour la version de ton serveur.",
+        "de": "Seeds: Beim Erstellen eines Servers kannst du den Seed der Welt wählen. Die Konfiguration zeigt den echten Seed, mit Knöpfen zum Kopieren und zum Öffnen seiner Karte auf Chunkbase, für die Version deines Servers."
+      }
+    },
+    {
+      "id": "server-chat-shows-in-its-colour",
+      "kind": "fix",
+      "areas": [
+        "console"
+      ],
+      "title": {
+        "es": "El chat del servidor sale con su color",
+        "en": "Server chat shows in its colour",
+        "pt": "O chat do servidor aparece com sua cor",
+        "fr": "Le chat du serveur s'affiche dans sa couleur",
+        "de": "Server-Chat erscheint in seiner Farbe"
+      },
+      "summary": {
+        "es": "Lo que responde el servidor al usar say, /me y el chat de servidores sin perfiles seguros ahora sale del color del chat; antes salía en gris, como salida normal.",
+        "en": "What the server answers to say, /me, and chat on servers without secure profiles now comes out in the chat colour; it used to be grey, like ordinary output.",
+        "pt": "O que o servidor responde ao say, ao /me e o chat de servidores sem perfis seguros saem agora na cor do chat; antes saíam a cinzento, como saída normal.",
+        "fr": "Ce que le serveur répond à say, /me et le chat des serveurs sans profils sécurisés s'affichent maintenant dans la couleur du chat ; avant, ils étaient gris, comme une sortie ordinaire.",
+        "de": "Die Antwort des Servers auf say, /me und der Chat auf Servern ohne sichere Profile erscheinen jetzt in der Chatfarbe; vorher waren sie grau wie normale Ausgabe."
+      }
+    }
+  ]
+}

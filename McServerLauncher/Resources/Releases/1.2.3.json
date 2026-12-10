@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "version": "1.2.3",
+  "date": "2026-07-03",
+  "notes": [
+    {
+      "id": "modrinth-mods-are-checked-too",
+      "kind": "security",
+      "areas": [
+        "security",
+        "mods"
+      ],
+      "title": {
+        "es": "Los mods de Modrinth también se comprueban",
+        "en": "Modrinth mods are checked too",
+        "pt": "Os mods do Modrinth também são verificados",
+        "fr": "Les mods Modrinth sont aussi vérifiés",
+        "de": "Auch Mods von Modrinth werden geprüft"
+      },
+      "summary": {
+        "es": "Más seguridad: los mods y plugins que instalas desde Modrinth también se verifican ahora con su checksum oficial antes de usarlos.",
+        "en": "More security: mods and plugins you install from Modrinth are now also verified against their official checksum before use.",
+        "pt": "Mais segurança: os mods e plugins que instalas a partir do Modrinth agora também são verificados com o checksum oficial antes de serem usados.",
+        "fr": "Plus de sécurité : les mods et plugins que tu installes depuis Modrinth sont désormais aussi vérifiés par leur somme de contrôle officielle avant utilisation.",
+        "de": "Mehr Sicherheit: Mods und Plugins, die du von Modrinth installierst, werden jetzt vor der Verwendung ebenfalls anhand ihrer offiziellen Prüfsumme überprüft."
+      }
+    }
+  ]
+}

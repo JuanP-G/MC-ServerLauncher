@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "version": "1.11.0",
+  "date": "2026-08-30",
+  "headline": {
+    "es": "Dependencias solas y crossplay estable",
+    "en": "Automatic dependencies and stable crossplay",
+    "pt": "Dependências automáticas e crossplay estável",
+    "fr": "Dépendances automatiques et crossplay stable",
+    "de": "Automatische Abhängigkeiten und stabiles Crossplay"
+  },
+  "notes": [
+    {
+      "id": "a-mod-installs-with-its-libraries",
+      "kind": "feature",
+      "areas": [
+        "mods"
+      ],
+      "title": {
+        "es": "Un mod se instala con sus librerías",
+        "en": "A mod installs with its libraries",
+        "pt": "Um mod é instalado com suas bibliotecas",
+        "fr": "Un mod s'installe avec ses bibliothèques",
+        "de": "Ein Mod wird mit seinen Bibliotheken installiert"
+      },
+      "summary": {
+        "es": "Instalar un mod ahora trae también las librerías que necesita. Era lo que faltaba cuando Fabric se negaba a arrancar con «necesita fabric-api, que no tienes»: se resuelven en Modrinth, también las dependencias de las dependencias, y se instalan en el mismo clic. Solo las obligatorias, y nunca una segunda copia de algo que ya está, porque dos copias del mismo mod rompen el arranque igual que ninguna. Para los servidores que ya tenías, el botón de buscar actualizaciones dice además qué librerías faltan y ofrece instalarlas.",
+        "en": "Installing a mod now brings the libraries it needs. That was what was missing when Fabric refused to start with “needs fabric-api, which you do not have”: they are resolved on Modrinth, dependencies of dependencies included, and installed in the same click. Only the required ones, and never a second copy of something already there, because two copies of one mod break start-up just as thoroughly as none. For servers you already had, the check-for-updates button now also says which libraries are missing and offers to install them.",
+        "pt": "Instalar um mod passa a trazer também as bibliotecas de que precisa. Era o que faltava quando o Fabric se recusava a arrancar com “precisa de fabric-api, que não tens”: resolvem-se no Modrinth, incluindo as dependências das dependências, e instalam-se no mesmo clique. Só as obrigatórias, e nunca uma segunda cópia de algo que já lá está, porque duas cópias do mesmo mod estragam o arranque tanto como nenhuma. Nos servidores que já tinhas, o botão de procurar atualizações diz agora que bibliotecas faltam e oferece instalá-las.",
+        "fr": "Installer un mod apporte désormais les bibliothèques dont il a besoin. C’est ce qui manquait quand Fabric refusait de démarrer avec « a besoin de fabric-api, que tu n’as pas » : elles sont résolues sur Modrinth, dépendances des dépendances comprises, et installées dans le même clic. Uniquement les obligatoires, et jamais une deuxième copie de ce qui est déjà là : deux copies d’un même mod cassent le démarrage tout autant qu’aucune. Pour les serveurs que tu avais déjà, le bouton de recherche de mises à jour indique aussi quelles bibliothèques manquent et propose de les installer.",
+        "de": "Beim Installieren einer Mod kommen jetzt auch die Bibliotheken mit, die sie braucht. Genau das fehlte, wenn Fabric mit „braucht fabric-api, das du nicht hast“ nicht startete: Sie werden über Modrinth aufgelöst, samt Abhängigkeiten der Abhängigkeiten, und im selben Klick installiert. Nur die erforderlichen, und nie eine zweite Kopie von etwas, das schon da ist — zwei Kopien derselben Mod verhindern den Start genauso wie gar keine. Bei bereits bestehenden Servern nennt die Schaltfläche zur Update-Suche jetzt auch die fehlenden Bibliotheken und bietet an, sie zu installieren."
+      }
+    },
+    {
+      "id": "crossplay-leaves-beta",
+      "kind": "improvement",
+      "areas": [
+        "bedrock"
+      ],
+      "title": {
+        "es": "El crossplay sale de beta",
+        "en": "Crossplay leaves beta",
+        "pt": "O crossplay sai da beta",
+        "fr": "Le crossplay sort de bêta",
+        "de": "Crossplay verlässt die Beta"
+      },
+      "summary": {
+        "es": "El crossplay ahora dice hasta dónde llega en cada tipo: funciona en Paper, Purpur y Fabric; en NeoForge conecta y a partir de ahí depende de los mods, y la tarjeta lo avisa en ámbar; en Vanilla y Forge no hay Geyser. Y con esto la función multiplataforma sale de beta.",
+        "en": "Crossplay now says how far it gets on each type: it works on Paper, Purpur and Fabric; on NeoForge it connects and from there depends on the mods, which the card warns about in amber; on Vanilla and Forge there is no Geyser. And with this, playing across platforms leaves beta.",
+        "pt": "O crossplay passa a dizer até onde chega em cada tipo: funciona em Paper, Purpur e Fabric; no NeoForge liga-se e a partir daí depende dos mods, e o cartão avisa a âmbar; em Vanilla e Forge não há Geyser. E com isto o multiplataforma deixa de estar em beta.",
+        "fr": "Le crossplay dit maintenant jusqu’où il va selon le type : il fonctionne sur Paper, Purpur et Fabric ; sur NeoForge il se connecte puis dépend des mods, ce que la carte signale en ambre ; sur Vanilla et Forge il n’y a pas de Geyser. Et avec cela, le multiplateforme sort de bêta.",
+        "de": "Crossplay sagt nun, wie weit es je Typ reicht: Es funktioniert bei Paper, Purpur und Fabric; bei NeoForge verbindet es sich und hängt danach von den Mods ab, worauf die Karte in Bernstein hinweist; bei Vanilla und Forge gibt es kein Geyser. Und damit verlässt das Spielen über Plattformen hinweg die Beta."
+      }
+    }
+  ]
+}

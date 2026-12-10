@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "version": "1.11.2",
+  "date": "2026-08-31",
+  "headline": {
+    "es": "El puerto de Bedrock, siempre a la vista",
+    "en": "The Bedrock port, always in sight",
+    "pt": "A porta do Bedrock, sempre à vista",
+    "fr": "Le port Bedrock, toujours visible",
+    "de": "Der Bedrock-Port, immer sichtbar"
+  },
+  "notes": [
+    {
+      "id": "the-bedrock-port-and-its-state",
+      "kind": "improvement",
+      "areas": [
+        "bedrock",
+        "tunnels"
+      ],
+      "title": {
+        "es": "El puerto de Bedrock y su estado",
+        "en": "The Bedrock port and its state",
+        "pt": "A porta do Bedrock e seu estado",
+        "fr": "Le port Bedrock et son état",
+        "de": "Der Bedrock-Port und sein Status"
+      },
+      "summary": {
+        "es": "El puerto de Bedrock ya aparece desde el primer momento. Antes el panel entero se escondía hasta que la consulta del túnel salía bien, así que tres situaciones distintas se veían igual: un hueco en blanco. Y ahora dice en qué estado está: esperando a que Playit publique la dirección, sin túnel (solo red local), lista, o que no se ha podido consultar.",
+        "en": "The Bedrock port now shows from the first moment. The whole panel used to stay hidden until a tunnel lookup succeeded, so three different situations looked the same: a blank gap. And it now says which state it is in: waiting for Playit to publish the address, no tunnel (local network only), ready, or could not be looked up.",
+        "pt": "A porta de Bedrock aparece agora desde o primeiro momento. Antes o painel inteiro ficava escondido até a consulta do túnel correr bem, por isso três situações diferentes viam-se igual: um espaço em branco. E agora diz em que estado está: à espera de que o Playit publique o endereço, sem túnel (só rede local), pronta, ou que não foi possível consultar.",
+        "fr": "Le port Bedrock apparaît maintenant dès le premier instant. Tout le panneau restait caché jusqu'à ce qu'une consultation du tunnel réussisse, si bien que trois situations différentes se ressemblaient : un vide. Et il dit désormais dans quel état il est : en attente de la publication de l'adresse par Playit, sans tunnel (réseau local seulement), prêt, ou impossible à consulter.",
+        "de": "Der Bedrock-Port erscheint jetzt vom ersten Moment an. Vorher blieb das ganze Feld verborgen, bis eine Tunnel-Abfrage gelang — drei verschiedene Situationen sahen also gleich aus: eine leere Lücke. Und es sagt jetzt, in welchem Zustand es ist: Warten darauf, dass Playit die Adresse veröffentlicht, kein Tunnel (nur lokales Netzwerk), bereit, oder nicht abfragbar."
+      }
+    },
+    {
+      "id": "turning-on-crossplay-no-longer-stops-halfway",
+      "kind": "fix",
+      "areas": [
+        "bedrock"
+      ],
+      "title": {
+        "es": "Activar el crossplay ya no se queda a medias",
+        "en": "Turning on crossplay no longer stops halfway",
+        "pt": "Ativar o crossplay já não fica pela metade",
+        "fr": "Activer le crossplay ne s'arrête plus à mi-chemin",
+        "de": "Crossplay einschalten bleibt nicht mehr halb stehen"
+      },
+      "summary": {
+        "es": "Arreglado que activar el crossplay se quedara a medias para siempre: si fallaba una descarga, el ajuste se quedaba apagado por dentro y la dirección no volvía a aparecer nunca, ni reiniciando la app.",
+        "en": "Fixed crossplay being left half-enabled for ever: if a download failed, the setting stayed off internally and the address never appeared again, not even after restarting the app.",
+        "pt": "Corrigido que ativar o crossplay ficasse a meio para sempre: se uma transferência falhava, a definição ficava desligada por dentro e o endereço nunca mais aparecia, nem reiniciando a app.",
+        "fr": "Corrigé : activer le crossplay pouvait rester à moitié fait pour toujours. Si un téléchargement échouait, le réglage restait éteint en interne et l'adresse ne réapparaissait jamais, même en redémarrant l'app.",
+        "de": "Behoben, dass das Einschalten von Crossplay für immer halb fertig blieb: Schlug ein Download fehl, blieb die Einstellung intern aus und die Adresse erschien nie wieder, auch nicht nach einem Neustart der App."
+      }
+    },
+    {
+      "id": "ports-that-do-not-step-on-other-tunnels",
+      "kind": "fix",
+      "areas": [
+        "tunnels",
+        "network"
+      ],
+      "title": {
+        "es": "Puertos que no pisan túneles ajenos",
+        "en": "Ports that do not step on other tunnels",
+        "pt": "Portas que não pisam em túneis alheios",
+        "fr": "Des ports qui n'empiètent plus sur d'autres tunnels",
+        "de": "Ports, die keine fremden Tunnel belegen"
+      },
+      "summary": {
+        "es": "Los servidores nuevos ya no se llevan un puerto que un túnel de tu cuenta de Playit ya estaba usando. Antes la búsqueda solo miraba tu propio equipo, y crear un túnel ahí adoptaba el ajeno en silencio: dos servidores anunciando una sola dirección. Si aun así hay un túnel que no es de este servidor, se busca otro puerto y se dice en la consola, en vez de quedarse con el de otro. Además: al borrar un servidor, su túnel de Bedrock se borra aunque no se pueda leer su server.properties — antes se quedaba huérfano y su puerto se le daba al siguiente servidor como libre.",
+        "en": "New servers no longer take a port a tunnel on your Playit account was already using. The search only looked at your own machine, and creating a tunnel there silently adopted the other one: two servers advertising a single address. If a tunnel that is not this server's is there anyway, another port is chosen and it is said in the console, instead of keeping somebody else's. Also: deleting a server now deletes its Bedrock tunnel even when its server.properties cannot be read — it used to be left orphaned, and its port handed to the next server as free.",
+        "pt": "Os servidores novos já não levam uma porta que um túnel da tua conta Playit já usava. A procura só olhava para o teu próprio computador, e criar um túnel ali adotava o alheio em silêncio: dois servidores a anunciar um só endereço. Se mesmo assim houver um túnel que não é deste servidor, procura-se outra porta e diz-se na consola, em vez de ficar com o de outro. Além disso: ao apagar um servidor, o seu túnel de Bedrock é apagado mesmo que não se consiga ler o server.properties — antes ficava órfão e a sua porta era dada ao servidor seguinte como livre.",
+        "fr": "Les nouveaux serveurs ne prennent plus un port qu'un tunnel de ton compte Playit utilisait déjà. La recherche ne regardait que ta propre machine, et créer un tunnel là adoptait celui de l'autre en silence : deux serveurs annonçant une seule adresse. Si un tunnel qui n'est pas celui de ce serveur s'y trouve quand même, un autre port est choisi et c'est dit dans la console, au lieu de garder celui d'autrui. Aussi : supprimer un serveur supprime son tunnel Bedrock même si son server.properties est illisible — il restait orphelin, et son port était donné au serveur suivant comme libre.",
+        "de": "Neue Server bekommen keinen Port mehr, den ein Tunnel deines Playit-Kontos bereits nutzte. Die Suche sah nur deinen eigenen Rechner, und ein dort erstellter Tunnel übernahm den fremden stillschweigend: zwei Server mit einer einzigen Adresse. Liegt dort trotzdem ein Tunnel, der nicht zu diesem Server gehört, wird ein anderer Port gewählt und es in der Konsole gesagt, statt den fremden zu behalten. Außerdem: Beim Löschen eines Servers wird sein Bedrock-Tunnel auch dann gelöscht, wenn seine server.properties nicht lesbar ist — vorher blieb er verwaist und sein Port wurde dem nächsten Server als frei angeboten."
+      }
+    }
+  ]
+}

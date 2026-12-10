@@ -486,7 +486,7 @@ line icons in `docs/media/icons/` (24 px, `#2da44e`), the way the feature grid i
      for, and for each file what, how and why). The format and the checklist are in
      [Release notes](release-notes.md).
    - A new tuple at the top of `Entries` in `Services/Changelog.cs` (newest first), with `null` as
-     the key: `(new Version(1, 24, 0), null)`. Releases up to 1.23.3 keep their `Whatsnew_x_y_z` keys.
+     the key: `(new Version(1, 24, 0), null)`. Every release, the old ones too, has its own file.
 3. Run `publish.ps1`. It publishes the self-contained `win-x64` build, builds the Inno Setup installer
    in `dist/`, writes `dist/SHA256SUMS.txt` next to it, **and** signs the installer
    (`dist/…Setup-X.Y.Z.exe.sig2` and `.sig`; it asks for the signing key's password). Without the key it warns

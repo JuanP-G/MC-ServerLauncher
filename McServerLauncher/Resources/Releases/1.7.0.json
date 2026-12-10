@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "version": "1.7.0",
+  "date": "2026-07-08",
+  "headline": {
+    "es": "Avisos a medida y Playit con un código",
+    "en": "Custom notifications and Playit with a code",
+    "pt": "Avisos sob medida e Playit com um código",
+    "fr": "Alertes sur mesure et Playit avec un code",
+    "de": "Eigene Benachrichtigungen und Playit mit einem Code"
+  },
+  "notes": [
+    {
+      "id": "choose-which-notifications-you-get",
+      "kind": "feature",
+      "areas": [
+        "interface"
+      ],
+      "title": {
+        "es": "Elige qué avisos recibes",
+        "en": "Choose which notifications you get",
+        "pt": "Escolha quais avisos receber",
+        "fr": "Choisissez les alertes que vous recevez",
+        "de": "Wähle, welche Benachrichtigungen du bekommst"
+      },
+      "summary": {
+        "es": "Notificaciones configurables: elige por tipo (entra/sale un jugador, muertes y bajas PvP, servidor caído, reinicio agotado), con interruptor maestro y ajustes propios por servidor. Cada aviso dice de qué servidor viene, y hay un botón para probar cómo se ven. Nuevo botón de Ajustes que reúne el idioma y las notificaciones en un solo sitio.",
+        "en": "Configurable notifications: choose by type (player joins/leaves, deaths and PvP kills, server crash, auto-restart gave up), with a master switch and per-server overrides. Each alert says which server it's from, and there's a button to preview how they look. New Settings button that gathers language and notifications in one place.",
+        "pt": "Notificações configuráveis: escolhe por tipo (jogador entra/sai, mortes e abates PvP, servidor caiu, reinício esgotado), com interruptor mestre e definições próprias por servidor. Cada aviso diz de que servidor é, e há um botão para ver como ficam. Novo botão de Definições que junta o idioma e as notificações num só sítio.",
+        "fr": "Notifications configurables : choisis par type (un joueur se connecte/déconnecte, morts et éliminations PvP, plantage du serveur, redémarrage automatique abandonné), avec un interrupteur principal et des réglages propres à chaque serveur. Chaque alerte indique de quel serveur elle vient, et un bouton permet de prévisualiser leur apparence. Nouveau bouton Paramètres qui regroupe la langue et les notifications au même endroit.",
+        "de": "Konfigurierbare Benachrichtigungen: wähle nach Typ (Spieler tritt bei/geht, Tode und PvP-Kills, Serverabsturz, Auto-Neustart aufgegeben), mit Hauptschalter und eigenen Einstellungen pro Server. Jeder Hinweis nennt den Server, und ein Button zeigt eine Vorschau. Neue Einstellungen-Schaltfläche, die Sprache und Benachrichtigungen an einem Ort vereint."
+      }
+    },
+    {
+      "id": "connect-playit-by-pasting-a-code",
+      "kind": "feature",
+      "areas": [
+        "playit",
+        "tunnels"
+      ],
+      "title": {
+        "es": "Conecta Playit pegando un código",
+        "en": "Connect Playit by pasting a code",
+        "pt": "Conecte o Playit colando um código",
+        "fr": "Connectez Playit en collant un code",
+        "de": "Playit per eingefügtem Code verbinden"
+      },
+      "summary": {
+        "es": "Playit mucho más fácil: conecta tu cuenta pegando un código (sin claves ni archivos) desde Ajustes o al crear un túnel; la app crea y gestiona el túnel por ti.",
+        "en": "Playit made much easier: connect your account by pasting a code (no keys or files) from Settings or when creating a tunnel; the app creates and manages the tunnel for you.",
+        "pt": "Playit muito mais fácil: liga a tua conta colando um código (sem chaves nem ficheiros) a partir das Definições ou ao criar um túnel; a app cria e gere o túnel por ti.",
+        "fr": "Playit beaucoup plus simple : connecte ton compte en collant un code (sans clés ni fichiers) depuis les Paramètres ou en créant un tunnel ; l'app crée et gère le tunnel pour toi.",
+        "de": "Playit viel einfacher: Verbinde dein Konto durch Einfügen eines Codes (ohne Schlüssel oder Dateien) über die Einstellungen oder beim Erstellen eines Tunnels; die App erstellt und verwaltet den Tunnel für dich."
+      }
+    }
+  ]
+}

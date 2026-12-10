@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "version": "1.10.0",
+  "date": "2026-08-21",
+  "headline": {
+    "es": "NeoForge llega a la app",
+    "en": "NeoForge comes to the app",
+    "pt": "O NeoForge chega ao app",
+    "fr": "NeoForge arrive dans l'application",
+    "de": "NeoForge kommt in die App"
+  },
+  "notes": [
+    {
+      "id": "neoforge-servers",
+      "kind": "feature",
+      "areas": [
+        "servers",
+        "mods"
+      ],
+      "title": {
+        "es": "Servidores NeoForge",
+        "en": "NeoForge servers",
+        "pt": "Servidores NeoForge",
+        "fr": "Serveurs NeoForge",
+        "de": "NeoForge-Server"
+      },
+      "summary": {
+        "es": "Ya puedes crear y gestionar servidores de NeoForge, o convertir uno que ya tengas conservando el mundo. La tienda de mods se filtra sola por NeoForge. En las versiones de Minecraft donde NeoForge solo publica una beta, la app la usa y te avisa antes de instalar, no después.",
+        "en": "You can now create and manage NeoForge servers, or convert one you already have while keeping the world. The mod store filters itself by NeoForge. For the Minecraft versions where NeoForge only ever published a beta, the app uses it and tells you before installing, not after.",
+        "pt": "Já podes criar e gerir servidores NeoForge, ou converter um que já tenhas mantendo o mundo. A loja de mods filtra-se sozinha por NeoForge. Nas versões do Minecraft em que o NeoForge só publica uma beta, a app usa-a e avisa-te antes de instalar, não depois.",
+        "fr": "Tu peux maintenant créer et gérer des serveurs NeoForge, ou convertir un serveur existant en gardant le monde. La boutique de mods se filtre toute seule sur NeoForge. Pour les versions de Minecraft où NeoForge ne publie qu’une bêta, l’application l’utilise et te prévient avant d’installer, pas après.",
+        "de": "Du kannst jetzt NeoForge-Server erstellen und verwalten oder einen vorhandenen umwandeln, ohne die Welt zu verlieren. Der Mod-Store filtert automatisch nach NeoForge. Für Minecraft-Versionen, für die NeoForge nur eine Beta veröffentlicht, nutzt die App sie und sagt es dir vor der Installation, nicht danach."
+      }
+    },
+    {
+      "id": "the-neoforge-installer-is-checked-with-sha-256",
+      "kind": "security",
+      "areas": [
+        "security",
+        "java"
+      ],
+      "title": {
+        "es": "El instalador de NeoForge se comprueba con SHA-256",
+        "en": "The NeoForge installer is checked with SHA-256",
+        "pt": "O instalador do NeoForge é verificado com SHA-256",
+        "fr": "L'installateur de NeoForge est vérifié en SHA-256",
+        "de": "Der NeoForge-Installer wird mit SHA-256 geprüft"
+      },
+      "summary": {
+        "es": "El instalador de NeoForge se verifica con SHA-256, más fuerte que el SHA-1 que es todo lo que ofrece Forge. Sin huella no se instala.",
+        "en": "The NeoForge installer is verified with SHA-256, stronger than the SHA-1 that is all Forge offers. No checksum, no install.",
+        "pt": "O instalador do NeoForge é verificado com SHA-256, mais forte que o SHA-1 que é tudo o que o Forge oferece. Sem impressão digital não há instalação.",
+        "fr": "L’installateur NeoForge est vérifié en SHA-256, plus solide que le SHA-1 qui est tout ce que propose Forge. Pas d’empreinte, pas d’installation.",
+        "de": "Der NeoForge-Installer wird mit SHA-256 geprüft, stärker als das SHA-1, das Forge als Einziges bietet. Ohne Prüfsumme keine Installation."
+      }
+    },
+    {
+      "id": "countdown-notifications-and-a-single-window",
+      "kind": "feature",
+      "areas": [
+        "servers",
+        "interface"
+      ],
+      "title": {
+        "es": "Cuenta atrás, avisos y una sola ventana",
+        "en": "Countdown, notifications and a single window",
+        "pt": "Contagem regressiva, avisos e uma só janela",
+        "fr": "Compte à rebours, alertes et une seule fenêtre",
+        "de": "Countdown, Benachrichtigungen und ein einziges Fenster"
+      },
+      "summary": {
+        "es": "La cuenta atrás del apagado por inactividad, los avisos de encendido y apagado automáticos, y que la app ya no se abra dos veces.",
+        "en": "The idle-shutdown countdown, alerts for stopping and starting by itself, and the app no longer opening twice.",
+        "pt": "A contagem decrescente do encerramento por inatividade, os avisos de ligar e desligar sozinho, e a app já não abre duas vezes.",
+        "fr": "Le compte à rebours de l’arrêt pour inactivité, les alertes de démarrage et d’arrêt automatiques, et l’application ne s’ouvre plus deux fois.",
+        "de": "Der Countdown bis zum Stopp bei Leerlauf, Hinweise zum automatischen Starten und Stoppen, und die App öffnet sich nicht mehr zweimal."
+      }
+    },
+    {
+      "id": "linux-tray-notice-colour-and-shortcuts",
+      "kind": "fix",
+      "areas": [
+        "interface",
+        "updates"
+      ],
+      "title": {
+        "es": "Bandeja en Linux, color del aviso y accesos directos",
+        "en": "Linux tray, notice colour and shortcuts",
+        "pt": "Bandeja no Linux, cor do aviso e atalhos",
+        "fr": "Zone de notification sous Linux, couleur de l'avis et raccourcis",
+        "de": "Infobereich unter Linux, Hinweisfarbe und Verknüpfungen"
+      },
+      "summary": {
+        "es": "Arreglado en Linux: minimizar a la bandeja dejaba la ventana en la barra de tareas y la devolvía vacía. El aviso de servidor dormido tiene su propio color en la lista de servidores, y actualizar ya no te descoloca los iconos del escritorio.",
+        "en": "Fixed on Linux: minimizing to the tray left the window in the taskbar and brought it back empty. The sleeping-server notice has its own colour in the server list, and updating no longer rearranges your desktop icons.",
+        "pt": "Corrigido no Linux: minimizar para a bandeja deixava a janela na barra de tarefas e devolvia-a vazia. O aviso de servidor adormecido tem a sua própria cor na lista de servidores, e atualizar já não desarruma os ícones do ambiente de trabalho.",
+        "fr": "Corrigé sous Linux : réduire dans la zone de notification laissait la fenêtre dans la barre des tâches et la rouvrait vide. L’avis de serveur endormi a sa propre couleur dans la liste des serveurs, et mettre à jour ne déplace plus tes icônes de bureau.",
+        "de": "Unter Linux behoben: Minimieren in die Taskleiste liess das Fenster in der Taskleiste und brachte es leer zurück. Der Hinweis für schlafende Server hat eine eigene Farbe in der Serverliste, und ein Update verschiebt deine Desktop-Symbole nicht mehr."
+      }
+    }
+  ]
+}

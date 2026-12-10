@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "version": "1.6.1",
+  "date": "2026-07-05",
+  "headline": {
+    "es": "Fiabilidad y seguridad",
+    "en": "Reliability and security",
+    "pt": "Confiabilidade e segurança",
+    "fr": "Fiabilité et sécurité",
+    "de": "Zuverlässigkeit und Sicherheit"
+  },
+  "notes": [
+    {
+      "id": "the-server-list-recovers-by-itself",
+      "kind": "fix",
+      "areas": [
+        "servers"
+      ],
+      "title": {
+        "es": "La lista de servidores se recupera sola",
+        "en": "The server list recovers by itself",
+        "pt": "A lista de servidores se recupera sozinha",
+        "fr": "La liste des serveurs se rétablit toute seule",
+        "de": "Die Serverliste stellt sich selbst wieder her"
+      },
+      "summary": {
+        "es": "Fiabilidad: la lista de servidores se guarda de forma atómica con copia de seguridad; si el archivo se daña, se recupera solo y te avisa.",
+        "en": "Reliability: the server list is saved atomically with a backup copy; if the file gets damaged, it recovers on its own and lets you know.",
+        "pt": "Fiabilidade: a lista de servidores é guardada de forma atómica com cópia de segurança; se o ficheiro se danificar, recupera sozinha e avisa-te.",
+        "fr": "Fiabilité : la liste de serveurs est enregistrée de façon atomique avec une copie de secours ; si le fichier est endommagé, elle se récupère toute seule et te prévient.",
+        "de": "Zuverlässigkeit: Die Serverliste wird atomar mit Sicherungskopie gespeichert; wird die Datei beschädigt, stellt sie sich selbst wieder her und sagt dir Bescheid."
+      }
+    },
+    {
+      "id": "restart-forge-and-the-backup-on-stop",
+      "kind": "fix",
+      "areas": [
+        "servers",
+        "java",
+        "backups"
+      ],
+      "title": {
+        "es": "Reiniciar, Forge y la copia al detener",
+        "en": "Restart, Forge and the backup on stop",
+        "pt": "Reiniciar, Forge e o backup ao parar",
+        "fr": "Redémarrer, Forge et la sauvegarde à l'arrêt",
+        "de": "Neustart, Forge und die Sicherung beim Stoppen"
+      },
+      "summary": {
+        "es": "Reiniciar un servidor colgado ya no se queda \"sin hacer nada\", y la copia del mundo al detener espera a que el proceso muera del todo. Los servidores Forge modernos también comprueban e instalan el Java correcto antes de arrancar.",
+        "en": "Restarting a hung server no longer silently \"does nothing\", and the world backup on stop waits until the process is fully gone. Modern Forge servers also check and install the right Java before starting.",
+        "pt": "Reiniciar um servidor bloqueado já não fica \"sem fazer nada\", e a cópia do mundo ao parar espera que o processo termine de vez. Os servidores Forge modernos também verificam e instalam o Java correto antes de arrancar.",
+        "fr": "Redémarrer un serveur bloqué ne reste plus \"sans rien faire\", et la sauvegarde du monde à l'arrêt attend que le processus soit complètement terminé. Les serveurs Forge modernes vérifient et installent aussi le bon Java avant de démarrer.",
+        "de": "Das Neustarten eines hängenden Servers bleibt nicht mehr stumm \"ohne Wirkung\", und das Welt-Backup beim Stoppen wartet, bis der Prozess vollständig beendet ist. Moderne Forge-Server prüfen und installieren jetzt ebenfalls das richtige Java vor dem Start."
+      }
+    },
+    {
+      "id": "the-installer-and-fabric-are-checked-before-use",
+      "kind": "security",
+      "areas": [
+        "security",
+        "updates"
+      ],
+      "title": {
+        "es": "El instalador y Fabric se comprueban antes de usarse",
+        "en": "The installer and Fabric are checked before use",
+        "pt": "O instalador e o Fabric são verificados antes do uso",
+        "fr": "L'installateur et Fabric sont vérifiés avant usage",
+        "de": "Installer und Fabric werden vor der Nutzung geprüft"
+      },
+      "summary": {
+        "es": "Seguridad: la actualización de la app exige verificar el instalador (checksum) antes de ejecutarlo, y el jar de Fabric descargado se valida antes de usarse.",
+        "en": "Security: the in-app update requires verifying the installer (checksum) before running it, and the downloaded Fabric jar is validated before use.",
+        "pt": "Segurança: a atualização da app exige verificar o instalador (checksum) antes de o executar, e o jar de Fabric transferido é validado antes de ser usado.",
+        "fr": "Sécurité : la mise à jour de l'app exige de vérifier l'installateur (checksum) avant de l'exécuter, et le jar Fabric téléchargé est validé avant usage.",
+        "de": "Sicherheit: Das In-App-Update verlangt die Prüfung des Installers (Checksumme) vor der Ausführung, und das heruntergeladene Fabric-Jar wird vor der Nutzung validiert."
+      }
+    },
+    {
+      "id": "details-in-type-players-and-ram",
+      "kind": "fix",
+      "areas": [
+        "servers",
+        "interface"
+      ],
+      "title": {
+        "es": "Detalles del tipo, los jugadores y la RAM",
+        "en": "Details in type, players and RAM",
+        "pt": "Detalhes do tipo, jogadores e RAM",
+        "fr": "Détails du type, des joueurs et de la RAM",
+        "de": "Details bei Typ, Spielern und RAM"
+      },
+      "summary": {
+        "es": "Detalles: instalar un loader y cancelar la edición ya no desincroniza el tipo del servidor; el contador de jugadores no se puede engañar desde el chat; RAM por defecto unificada (2/4 GB).",
+        "en": "Details: installing a loader and then cancelling the edit no longer desyncs the server type; the player counter can't be spoofed from chat; default RAM unified (2/4 GB).",
+        "pt": "Detalhes: instalar um loader e cancelar a edição já não dessincroniza o tipo do servidor; o contador de jogadores não pode ser enganado pelo chat; RAM por omissão unificada (2/4 GB).",
+        "fr": "Détails : installer un loader puis annuler l'édition ne désynchronise plus le type du serveur ; le compteur de joueurs ne peut plus être trompé depuis le chat ; RAM par défaut unifiée (2/4 Go).",
+        "de": "Details: Einen Loader installieren und dann die Bearbeitung abbrechen bringt den Servertyp nicht mehr durcheinander; der Spielerzähler lässt sich nicht mehr über den Chat täuschen; Standard-RAM vereinheitlicht (2/4 GB)."
+      }
+    }
+  ]
+}

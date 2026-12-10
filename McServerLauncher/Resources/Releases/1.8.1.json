@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "version": "1.8.1",
+  "date": "2026-08-18",
+  "headline": {
+    "es": "Descargas y errores que se ven",
+    "en": "Downloads and errors you can see",
+    "pt": "Downloads e erros visíveis",
+    "fr": "Téléchargements et erreurs visibles",
+    "de": "Downloads und sichtbare Fehler"
+  },
+  "notes": [
+    {
+      "id": "a-cut-download-no-longer-breaks-anything",
+      "kind": "fix",
+      "areas": [
+        "mods",
+        "java",
+        "servers"
+      ],
+      "title": {
+        "es": "Una descarga cortada ya no rompe nada",
+        "en": "A cut download no longer breaks anything",
+        "pt": "Um download interrompido já não quebra nada",
+        "fr": "Un téléchargement interrompu ne casse plus rien",
+        "de": "Ein abgebrochener Download macht nichts mehr kaputt"
+      },
+      "summary": {
+        "es": "Una descarga que se corta a medias ya no destruye el archivo que tenías: mods, servidores y Java se bajan aparte y solo sustituyen al bueno cuando están completos y verificados.",
+        "en": "A download cut off halfway no longer destroys the file you already had: mods, servers and Java are fetched to one side and only replace the working file once complete and verified.",
+        "pt": "Uma transferência interrompida já não destrói o ficheiro que tinhas: mods, servidores e Java são transferidos à parte e só substituem o bom quando estão completos e verificados.",
+        "fr": "Un téléchargement interrompu ne détruit plus le fichier que tu avais : les mods, les serveurs et Java sont téléchargés à côté et ne remplacent le bon fichier qu'une fois complets et vérifiés.",
+        "de": "Ein abgebrochener Download zerstört nicht mehr die vorhandene Datei: Mods, Server und Java werden separat geladen und ersetzen die funktionierende Datei erst, wenn sie vollständig und geprüft sind."
+      }
+    },
+    {
+      "id": "errors-when-installing-a-mod-are-shown",
+      "kind": "fix",
+      "areas": [
+        "mods"
+      ],
+      "title": {
+        "es": "Los errores al instalar un mod se ven",
+        "en": "Errors when installing a mod are shown",
+        "pt": "Os erros ao instalar um mod aparecem",
+        "fr": "Les erreurs d'installation d'un mod s'affichent",
+        "de": "Fehler beim Installieren eines Mods werden angezeigt"
+      },
+      "summary": {
+        "es": "Los errores al instalar un mod ahora se ven: si el checksum no cuadra, se cae la red o el servidor está encendido, te lo dice en pantalla en vez de no hacer nada.",
+        "en": "Mod install errors are now visible: a checksum that doesn't match, a dropped connection or a running server is reported on screen instead of failing silently.",
+        "pt": "Os erros ao instalar um mod passam a ver-se: uma soma de verificação que não bate certo, a rede em baixo ou o servidor ligado são mostrados no ecrã em vez de falharem em silêncio.",
+        "fr": "Les erreurs d'installation d'un mod sont désormais visibles : une somme de contrôle qui ne correspond pas, une connexion coupée ou un serveur allumé s'affichent au lieu d'échouer en silence.",
+        "de": "Fehler beim Installieren eines Mods sind jetzt sichtbar: eine nicht passende Prüfsumme, eine abgebrochene Verbindung oder ein laufender Server werden angezeigt, statt still zu scheitern."
+      }
+    },
+    {
+      "id": "tray-preferences-are-kept",
+      "kind": "fix",
+      "areas": [
+        "interface"
+      ],
+      "title": {
+        "es": "Las preferencias de la bandeja se guardan",
+        "en": "Tray preferences are kept",
+        "pt": "As preferências da bandeja são guardadas",
+        "fr": "Les préférences de la zone de notification sont conservées",
+        "de": "Einstellungen zum Infobereich bleiben erhalten"
+      },
+      "summary": {
+        "es": "Arregladas las preferencias de la bandeja del sistema: ya no vuelven a su valor por defecto al reiniciar la app.",
+        "en": "Fixed the system tray preferences: they no longer fall back to their defaults when the app restarts.",
+        "pt": "Corrigidas as preferências da bandeja do sistema: já não voltam aos valores por omissão ao reiniciar a aplicação.",
+        "fr": "Correction des préférences de la zone de notification : elles ne reviennent plus à leurs valeurs par défaut au redémarrage.",
+        "de": "Die Einstellungen für den Infobereich werden wieder gespeichert: Sie fallen beim Neustart nicht mehr auf die Standardwerte zurück."
+      }
+    }
+  ]
+}

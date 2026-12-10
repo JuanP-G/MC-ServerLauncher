@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "version": "1.6.3",
+  "date": "2026-07-05",
+  "headline": {
+    "es": "Menos consumo",
+    "en": "Lighter on resources",
+    "pt": "Menos consumo",
+    "fr": "Moins de ressources",
+    "de": "Weniger Verbrauch"
+  },
+  "notes": [
+    {
+      "id": "uses-less-in-the-background",
+      "kind": "improvement",
+      "areas": [
+        "performance",
+        "playit"
+      ],
+      "title": {
+        "es": "Gasta menos en segundo plano",
+        "en": "Uses less in the background",
+        "pt": "Gasta menos em segundo plano",
+        "fr": "Consomme moins en arrière-plan",
+        "de": "Verbraucht weniger im Hintergrund"
+      },
+      "summary": {
+        "es": "Menos consumo en segundo plano: con la app en la bandeja, los sondeos de estado corren a una décima parte de su ritmo (todo vuelve a la normalidad al abrir la ventana). Con varios servidores, la consulta de túneles de Playit se hace una sola vez y se comparte, en vez de repetirse por servidor.",
+        "en": "Lower background usage: with the app in the tray, status polling runs at a tenth of its usual rate (everything returns to normal when you open the window). With several servers, the Playit tunnel lookup is done once and shared instead of repeated per server.",
+        "pt": "Menos consumo em segundo plano: com a app na bandeja, as sondagens de estado correm a um décimo do ritmo habitual (tudo volta ao normal ao abrir a janela). Com vários servidores, a consulta de túneis do Playit faz-se uma só vez e é partilhada, em vez de se repetir por servidor.",
+        "fr": "Moins de consommation en arrière-plan : avec l'app dans la zone de notification, les sondages d'état tournent à un dixième de leur rythme (tout redevient normal quand tu ouvres la fenêtre). Avec plusieurs serveurs, la recherche de tunnels Playit se fait une seule fois et se partage, au lieu de se répéter par serveur.",
+        "de": "Weniger Verbrauch im Hintergrund: Liegt die App im Infobereich, laufen die Status-Abfragen mit einem Zehntel ihres üblichen Takts (beim Öffnen des Fensters wird alles wieder normal). Bei mehreren Servern wird die Playit-Tunnelabfrage nur einmal gemacht und geteilt, statt pro Server wiederholt."
+      }
+    },
+    {
+      "id": "the-console-copes-with-very-chatty-servers",
+      "kind": "improvement",
+      "areas": [
+        "console",
+        "performance"
+      ],
+      "title": {
+        "es": "La consola aguanta servidores muy habladores",
+        "en": "The console copes with very chatty servers",
+        "pt": "O console aguenta servidores muito falantes",
+        "fr": "La console tient avec des serveurs très bavards",
+        "de": "Die Konsole verkraftet sehr gesprächige Server"
+      },
+      "summary": {
+        "es": "La consola aguanta servidores muy verbosos (p. ej. Forge arrancando) con mucho menos trabajo de interfaz, y el log en disco se escribe por lotes. Limpieza interna: menos lecturas repetidas de configuración y código duplicado unificado.",
+        "en": "The console handles very verbose servers (e.g. Forge booting) with far less UI work, and the on-disk log is written in batches. Internal cleanup: fewer repeated settings reads and unified duplicated code.",
+        "pt": "A consola aguenta servidores muito verbosos (p. ex. Forge a arrancar) com muito menos trabalho de interface, e o log em disco escreve-se por lotes. Limpeza interna: menos leituras repetidas de configuração e código duplicado unificado.",
+        "fr": "La console supporte les serveurs très bavards (p. ex. Forge au démarrage) avec beaucoup moins de travail d'interface, et le log sur disque s'écrit par lots. Nettoyage interne : moins de lectures répétées de la configuration et code dupliqué unifié.",
+        "de": "Die Konsole verkraftet sehr gesprächige Server (z. B. startendes Forge) mit deutlich weniger UI-Arbeit, und das Log auf der Festplatte wird gebündelt geschrieben. Interne Aufräumarbeiten: weniger wiederholte Einstellungs-Lesevorgänge und vereinheitlichter doppelter Code."
+      }
+    }
+  ]
+}

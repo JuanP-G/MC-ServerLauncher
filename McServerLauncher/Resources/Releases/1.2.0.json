@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "version": "1.2.0",
+  "date": "2026-07-03",
+  "headline": {
+    "es": "Forge, Paper y el buscador de mods",
+    "en": "Forge, Paper and the mod finder",
+    "pt": "Forge, Paper e o buscador de mods",
+    "fr": "Forge, Paper et la recherche de mods",
+    "de": "Forge, Paper und die Mod-Suche"
+  },
+  "notes": [
+    {
+      "id": "forge-and-paper-servers",
+      "kind": "feature",
+      "areas": [
+        "servers"
+      ],
+      "title": {
+        "es": "Servidores Forge y Paper",
+        "en": "Forge and Paper servers",
+        "pt": "Servidores Forge e Paper",
+        "fr": "Serveurs Forge et Paper",
+        "de": "Forge- und Paper-Server"
+      },
+      "summary": {
+        "es": "Ahora puedes crear servidores Forge y Paper, además de Vanilla y Fabric. Cada servidor muestra una etiqueta con su tipo.",
+        "en": "You can now create Forge and Paper servers, on top of Vanilla and Fabric. Each server now shows a type badge.",
+        "pt": "Agora podes criar servidores Forge e Paper, além de Vanilla e Fabric. Cada servidor mostra agora uma etiqueta de tipo.",
+        "fr": "Tu peux maintenant créer des serveurs Forge et Paper, en plus de Vanilla et Fabric. Chaque serveur affiche désormais une étiquette de type.",
+        "de": "Du kannst jetzt Forge- und Paper-Server erstellen, zusätzlich zu Vanilla und Fabric. Jeder Server zeigt jetzt eine Typ-Kennzeichnung."
+      }
+    },
+    {
+      "id": "mod-and-plugin-finder",
+      "kind": "feature",
+      "areas": [
+        "mods"
+      ],
+      "title": {
+        "es": "Buscador de mods y plugins",
+        "en": "Mod and plugin finder",
+        "pt": "Buscador de mods e plugins",
+        "fr": "Recherche de mods et de plugins",
+        "de": "Mod- und Plugin-Suche"
+      },
+      "summary": {
+        "es": "Buscador de mods y plugins integrado (Modrinth), filtrado por el tipo y la versión de tu servidor, con orden e instalación en un clic. Activa/desactiva o borra lo instalado, y convierte un servidor existente a otro tipo conservando el mundo.",
+        "en": "Built-in mods & plugins browser (Modrinth), filtered by your server's type and version, with sorting and one-click install. Enable/disable or delete what's installed, and convert an existing server to another type while keeping the world.",
+        "pt": "Explorador de mods e plugins integrado (Modrinth), filtrado pelo tipo e versão do teu servidor, com ordenação e instalação num clique. Ativa/desativa ou apaga o que está instalado, e converte um servidor existente para outro tipo mantendo o mundo.",
+        "fr": "Explorateur de mods et plugins intégré (Modrinth), filtré selon le type et la version de ton serveur, avec tri et installation en un clic. Active/désactive ou supprime ce qui est installé, et convertis un serveur existant en un autre type en conservant le monde.",
+        "de": "Integrierter Mod- und Plugin-Browser (Modrinth), gefiltert nach Servertyp und -version, mit Sortierung und Ein-Klick-Installation. Installiertes aktivieren/deaktivieren oder löschen und einen vorhandenen Server unter Beibehaltung der Welt in einen anderen Typ umwandeln."
+      }
+    }
+  ]
+}
