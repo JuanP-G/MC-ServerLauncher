@@ -250,11 +250,19 @@
                                         <StackPanel Spacing="5">
                                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                             <WrapPanel>
-                                                <Border Classes="tag" Classes.ok="{Binding TagOk}" Classes.info="{Binding TagInfo}"
-                                                        Classes.warn="{Binding IsWarn}" Classes.danger="{Binding IsSec}"
-                                                        Margin="0,0,8,0">
-                                                    <TextBlock Text="{Binding KindText}" FontSize="11" />
-                                                </Border>
+                                                <ItemsControl ItemsSource="{Binding Tags}" Margin="0,0,8,0">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="5" /></ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Classes="tag" Classes.ok="{Binding IsOk}" Classes.info="{Binding IsInfo}"
+                                                                    Classes.warn="{Binding IsWarn}" Classes.danger="{Binding IsDanger}">
+                                                                <TextBlock Text="{Binding Text}" FontSize="11" />
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
                                                 <TextBlock Text="{Binding Meta}" Classes="desc" Margin="0,0,8,0" VerticalAlignment="Center" />
                                             </WrapPanel>
                                         </StackPanel>
@@ -278,11 +286,19 @@
                                         <StackPanel Spacing="5">
                                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                             <WrapPanel>
-                                                <Border Classes="tag" Classes.ok="{Binding TagOk}" Classes.info="{Binding TagInfo}"
-                                                        Classes.warn="{Binding IsWarn}" Classes.danger="{Binding IsSec}"
-                                                        Classes.plain="{Binding IsLegacy}" Margin="0,0,8,0">
-                                                    <TextBlock Text="{Binding KindText}" FontSize="11" />
-                                                </Border>
+                                                <ItemsControl ItemsSource="{Binding Tags}" Margin="0,0,8,0">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="5" /></ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Classes="tag" Classes.ok="{Binding IsOk}" Classes.info="{Binding IsInfo}"
+                                                                    Classes.warn="{Binding IsWarn}" Classes.danger="{Binding IsDanger}">
+                                                                <TextBlock Text="{Binding Text}" FontSize="11" />
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
                                                 <TextBlock Text="{Binding Meta}" Classes="desc" Margin="0,0,8,0" VerticalAlignment="Center" />
                                                 <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding IsForYou}"
                                                             VerticalAlignment="Center">
@@ -333,11 +349,19 @@
                         <Border Padding="24,20,24,16">
                             <StackPanel DataContext="{Binding Selected}" Spacing="10">
                                 <WrapPanel>
-                                    <Border Classes="tag" Classes.ok="{Binding TagOk}" Classes.info="{Binding TagInfo}"
-                                            Classes.warn="{Binding IsWarn}" Classes.danger="{Binding IsSec}"
-                                            Classes.plain="{Binding IsLegacy}" Margin="0,0,6,4">
-                                        <TextBlock Text="{Binding KindText}" FontSize="11" />
-                                    </Border>
+                                    <ItemsControl ItemsSource="{Binding Tags}" Margin="0,0,6,4">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="5" /></ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Classes="tag" Classes.ok="{Binding IsOk}" Classes.info="{Binding IsInfo}"
+                                                                    Classes.warn="{Binding IsWarn}" Classes.danger="{Binding IsDanger}">
+                                                                <TextBlock Text="{Binding Text}" FontSize="11" />
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
                                     <ItemsControl ItemsSource="{Binding Areas}">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -376,123 +400,151 @@
                             </Canvas>
                         </Grid>
 
-                        <!-- SUMMARY -->
+                        <!-- SUMMARY: each thing the release brought, with its own tag, then the older kinds. -->
                         <Panel IsVisible="{Binding IsSummaryTab}">
-                            <StackPanel DataContext="{Binding Selected}" Margin="24,14,24,24">
-                                <TextBlock Text="{Binding Summary}" IsVisible="{Binding HasSummary}" Classes="p" FontSize="14" />
-
-                                <ItemsControl ItemsSource="{Binding Media}" IsVisible="{Binding HasMedia}" Margin="0,14,0,0">
+                            <StackPanel DataContext="{Binding Selected}" Margin="24,8,24,24">
+                                <ItemsControl ItemsSource="{Binding Notes}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <StackPanel Margin="0,0,0,10" MaxWidth="640" HorizontalAlignment="Left">
-                                                <Border CornerRadius="8" BorderThickness="1" BorderBrush="{StaticResource SurfaceEdgeStrong}"
-                                                        ClipToBounds="True" IsVisible="{Binding HasImage}">
-                                                    <Panel>
-                                                        <Image Source="{Binding First}" Stretch="Uniform" MaxHeight="340"
-                                                               IsVisible="{Binding IsSingle}" />
-                                                        <ctl:AnimatedPicture Frames="{Binding Frames}" Stretch="Uniform" MaxHeight="340"
-                                                                             IsVisible="{Binding IsGif}" />
-                                                        <ctl:BeforeAfterView Before="{Binding First}" After="{Binding Second}"
-                                                                             Position="{Binding Position, Mode=TwoWay}"
-                                                                             IsVisible="{Binding IsCompare}" />
-                                                    </Panel>
+                                            <StackPanel Margin="0,10,0,12">
+                                                <WrapPanel IsVisible="{Binding ShowTitle}" Margin="0,6,0,6">
+                                                    <Border Classes="tag" Classes.ok="{Binding Tag.IsOk}" Classes.info="{Binding Tag.IsInfo}"
+                                                            Classes.danger="{Binding Tag.IsDanger}" Margin="0,0,8,0">
+                                                        <TextBlock Text="{Binding Tag.Text}" FontSize="11" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"
+                                                               VerticalAlignment="Center" />
+                                                    <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding IsForYou}"
+                                                                VerticalAlignment="Center" Margin="10,0,0,0">
+                                                        <Ellipse Classes="dot mine" Width="7" Height="7" />
+                                                        <TextBlock Text="{loc:Loc News_FilterMine}" FontSize="11.5"
+                                                                   Foreground="{StaticResource SemanticOk}" />
+                                                    </StackPanel>
+                                                </WrapPanel>
+                                                <TextBlock Text="{Binding Summary}" Classes="p" FontSize="14" />
+
+                                                <ItemsControl ItemsSource="{Binding Media}" IsVisible="{Binding HasMedia}" Margin="0,12,0,0">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <StackPanel Margin="0,0,0,10">
+                                                                <Border CornerRadius="8" BorderThickness="1" BorderBrush="{StaticResource SurfaceEdgeStrong}"
+                                                                        ClipToBounds="True" IsVisible="{Binding HasImage}">
+                                                                    <Panel>
+                                                                        <Image Source="{Binding First}" Stretch="Uniform" IsVisible="{Binding IsSingle}" />
+                                                                        <ctl:AnimatedPicture Frames="{Binding Frames}" Stretch="Uniform" IsVisible="{Binding IsGif}" />
+                                                                        <ctl:BeforeAfterView Before="{Binding First}" After="{Binding Second}"
+                                                                                             Position="{Binding Position, Mode=TwoWay}"
+                                                                                             IsVisible="{Binding IsCompare}" />
+                                                                    </Panel>
+                                                                </Border>
+                                                                <TextBlock Text="{Binding Caption}" Classes="desc" Margin="2,6,0,0" />
+                                                            </StackPanel>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+
+                                                <ItemsControl ItemsSource="{Binding Sections}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <StackPanel>
+                                                                <TextBlock Text="{Binding Heading}" Classes="h3" />
+                                                                <TextBlock Text="{Binding Body}" Classes="p" />
+                                                            </StackPanel>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+
+                                                <StackPanel IsVisible="{Binding HasSteps}">
+                                                    <TextBlock Text="{Binding StepsTitle}" Classes="h3" />
+                                                    <ItemsControl ItemsSource="{Binding Steps}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Grid ColumnDefinitions="26,*" Margin="0,2">
+                                                                    <TextBlock Text="{Binding Marker}" Foreground="{StaticResource AccentSelected}"
+                                                                               FontWeight="SemiBold" />
+                                                                    <TextBlock Grid.Column="1" Text="{Binding Text}" Classes="p" />
+                                                                </Grid>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+
+                                                <Border Classes="card" Margin="0,16,0,0" IsVisible="{Binding HasCallout}">
+                                                    <StackPanel Spacing="3">
+                                                        <TextBlock Text="{Binding CalloutLabel}" FontSize="11.5" FontWeight="Bold"
+                                                                   Foreground="{StaticResource AccentSelected}" />
+                                                        <TextBlock Text="{Binding CalloutText}" Classes="p" />
+                                                    </StackPanel>
                                                 </Border>
-                                                <TextBlock Text="{Binding Caption}" Classes="desc" Margin="2,6,0,0" />
                                             </StackPanel>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-
-                                <ItemsControl ItemsSource="{Binding Sections}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <StackPanel>
-                                                <TextBlock Text="{Binding Heading}" Classes="h3" />
-                                                <TextBlock Text="{Binding Body}" Classes="p" />
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-
-                                <StackPanel IsVisible="{Binding HasSteps}">
-                                    <TextBlock Text="{Binding StepsTitle}" Classes="h3" />
-                                    <ItemsControl ItemsSource="{Binding Steps}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Grid ColumnDefinitions="26,*" Margin="0,2">
-                                                    <TextBlock Text="{Binding Marker}" Foreground="{StaticResource AccentSelected}"
-                                                               FontWeight="SemiBold" />
-                                                    <TextBlock Grid.Column="1" Text="{Binding Text}" Classes="p" />
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
 
                                 <!-- A release written before the articles: its text as it was. -->
-                                <TextBlock Text="{Binding LegacyText}" IsVisible="{Binding IsLegacy}" Classes="p" />
+                                <TextBlock Text="{Binding LegacyText}" IsVisible="{Binding IsLegacy}" Classes="p" Margin="0,10,0,0" />
 
                                 <!-- A notice of the signed file. -->
-                                <StackPanel IsVisible="{Binding IsNotice}" Spacing="10">
+                                <StackPanel IsVisible="{Binding IsNotice}" Spacing="10" Margin="0,10,0,0">
                                     <TextBlock Text="{Binding NoticeBody}" IsVisible="{Binding HasNoticeBody}" Classes="p" FontSize="14" />
                                     <Button Content="{loc:Loc News_MoreInfo}" Command="{Binding OpenLinkCommand}"
                                             IsVisible="{Binding HasLink}" HorizontalAlignment="Left" />
                                 </StackPanel>
-
-                                <Border Classes="card" Margin="0,20,0,0" IsVisible="{Binding HasCallout}">
-                                    <StackPanel Spacing="3">
-                                        <TextBlock Text="{Binding CalloutLabel}" FontSize="11.5" FontWeight="Bold"
-                                                   Foreground="{StaticResource AccentSelected}" />
-                                        <TextBlock Text="{Binding CalloutText}" Classes="p" />
-                                    </StackPanel>
-                                </Border>
                             </StackPanel>
                         </Panel>
 
-                        <!-- TECHNICAL: where each change is, and for each file what, how and why. -->
+                        <!-- TECHNICAL: for each thing, where each change is, and for each file what, how and why. -->
                         <Panel IsVisible="{Binding IsTechnicalTab}">
-                            <StackPanel DataContext="{Binding Selected}" Margin="24,14,24,24" Spacing="10">
-                                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasPullRequests}">
-                                    <TextBlock Text="{loc:Loc News_PullRequests}" Classes="desc" VerticalAlignment="Center" />
-                                    <ItemsControl ItemsSource="{Binding PullRequests}">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Button Classes="link" Content="{Binding Label}" Command="{Binding OpenCommand}" />
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
-
-                                <ItemsControl ItemsSource="{Binding Changes}">
+                            <StackPanel DataContext="{Binding Selected}" Margin="24,8,24,24">
+                                <ItemsControl ItemsSource="{Binding TechnicalNotes}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border Classes="card" Margin="0,0,0,10">
-                                                <StackPanel Spacing="8">
-                                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                                        <TextBlock Text="{Binding File}" FontFamily="{StaticResource MonoFont}" FontSize="12.5"
-                                                                   Foreground="{StaticResource AccentSelected}" TextWrapping="Wrap" />
-                                                        <Border Classes="tag plain" Classes.ok="{Binding IsNew}">
-                                                            <TextBlock Text="{Binding StatusText}" FontSize="11" />
-                                                        </Border>
-                                                    </StackPanel>
-                                                    <Grid ColumnDefinitions="64,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
-                                                        <TextBlock Text="{loc:Loc News_ChangeWhat}" Foreground="{StaticResource AccentSelected}" FontSize="12" FontWeight="SemiBold" />
-                                                        <TextBlock Grid.Column="1" Text="{Binding What}" Classes="p" />
-                                                        <TextBlock Grid.Row="1" Text="{loc:Loc News_ChangeHow}" Foreground="{StaticResource AccentSelected}" FontSize="12" FontWeight="SemiBold" />
-                                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding How}" Classes="p" />
-                                                        <TextBlock Grid.Row="2" Text="{loc:Loc News_ChangeWhy}" Foreground="{StaticResource AccentSelected}" FontSize="12" FontWeight="SemiBold" />
-                                                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Why}" Classes="p" />
-                                                    </Grid>
-                                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                                        <Button Classes="link" Content="{loc:Loc News_ViewFile}" Command="{Binding OpenFileCommand}" />
-                                                        <Button Classes="link" Content="{Binding PrText}" Command="{Binding OpenChangeCommand}"
-                                                                IsVisible="{Binding HasPr}" />
-                                                    </StackPanel>
+                                            <StackPanel Margin="0,10,0,6" Spacing="10">
+                                                <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasPullRequests}">
+                                                    <TextBlock Text="{loc:Loc News_PullRequests}" Classes="desc" VerticalAlignment="Center" />
+                                                    <ItemsControl ItemsSource="{Binding PullRequests}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Button Classes="link" Content="{Binding Label}" Command="{Binding OpenCommand}" />
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
                                                 </StackPanel>
-                                            </Border>
+                                                <ItemsControl ItemsSource="{Binding Changes}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Classes="card" Margin="0,0,0,10">
+                                                                <StackPanel Spacing="8">
+                                                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                                                        <TextBlock Text="{Binding File}" FontFamily="{StaticResource MonoFont}" FontSize="12.5"
+                                                                                   Foreground="{StaticResource AccentSelected}" TextWrapping="Wrap" />
+                                                                        <Border Classes="tag plain" Classes.ok="{Binding IsNew}">
+                                                                            <TextBlock Text="{Binding StatusText}" FontSize="11" />
+                                                                        </Border>
+                                                                    </StackPanel>
+                                                                    <Grid ColumnDefinitions="64,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+                                                                        <TextBlock Text="{loc:Loc News_ChangeWhat}" Foreground="{StaticResource AccentSelected}" FontSize="12" FontWeight="SemiBold" />
+                                                                        <TextBlock Grid.Column="1" Text="{Binding What}" Classes="p" />
+                                                                        <TextBlock Grid.Row="1" Text="{loc:Loc News_ChangeHow}" Foreground="{StaticResource AccentSelected}" FontSize="12" FontWeight="SemiBold" />
+                                                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding How}" Classes="p" />
+                                                                        <TextBlock Grid.Row="2" Text="{loc:Loc News_ChangeWhy}" Foreground="{StaticResource AccentSelected}" FontSize="12" FontWeight="SemiBold" />
+                                                                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Why}" Classes="p" />
+                                                                    </Grid>
+                                                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                                                        <Button Classes="link" Content="{loc:Loc News_ViewFile}" Command="{Binding OpenFileCommand}" />
+                                                                        <Button Classes="link" Content="{Binding PrText}" Command="{Binding OpenChangeCommand}"
+                                                                                IsVisible="{Binding HasPr}" />
+                                                                    </StackPanel>
+                                                                </StackPanel>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>

@@ -115,7 +115,7 @@ public class SectionBindingTests
         [
             typeof(NewsViewModel), typeof(NewsEntryViewModel), typeof(NewsFilterChipViewModel),
             typeof(NewsSectionViewModel), typeof(NewsStepViewModel), typeof(NewsMediaViewModel),
-            typeof(NewsChangeViewModel), typeof(NewsPullRequestViewModel),
+            typeof(NewsChangeViewModel), typeof(NewsPullRequestViewModel), typeof(NewsNoteViewModel), typeof(NewsTagViewModel),
         ];
 
         var names = Regex.Matches(xaml, @"\{Binding (?:Selected\.)?(\w+)[,}]").Select(m => m.Groups[1].Value).Distinct().ToList();

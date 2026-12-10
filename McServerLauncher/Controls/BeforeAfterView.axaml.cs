@@ -35,8 +35,15 @@ public partial class BeforeAfterView : UserControl
     public BeforeAfterView()
     {
         InitializeComponent();
-        Height = 240;
-        AutomationProperties.SetName(this, Localizer.Get("News_BeforeAfterHelp"));
+        BeforeButton.Click += (_, _) => Position = 100;
+        CompareButton.Click += (_, _) => Position = 50;
+        AfterButton.Click += (_, _) => Position = 0;
+        Stage.PointerPressed += OnStagePressed;
+        Stage.PointerMoved += OnStageMoved;
+        Stage.PointerReleased += OnStageReleased;
+        Stage.KeyDown += OnStageKeyDown;
+        Stage.SizeChanged += (_, _) => Place();
+        AutomationProperties.SetName(Stage, Localizer.Get("News_BeforeAfterHelp"));
     }
 
     public IImage? Before { get => GetValue(BeforeProperty); set => SetValue(BeforeProperty, value); }
@@ -48,33 +55,29 @@ public partial class BeforeAfterView : UserControl
         base.OnPropertyChanged(change);
         if (change.Property == BeforeProperty) BeforeImage.Source = Before;
         else if (change.Property == AfterProperty) AfterImage.Source = After;
-        else if (change.Property == PositionProperty || change.Property == BoundsProperty) Place();
+        else if (change.Property == PositionProperty) Place();
     }
 
-    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    private void OnStagePressed(object? sender, PointerPressedEventArgs e)
     {
-        base.OnPointerPressed(e);
-        Focus();
-        e.Pointer.Capture(this);
-        MoveTo(e.GetPosition(this).X);
+        Stage.Focus();
+        e.Pointer.Capture(Stage);
+        MoveTo(e.GetPosition(Stage).X);
         e.Handled = true;
     }
 
-    protected override void OnPointerMoved(PointerEventArgs e)
+    private void OnStageMoved(object? sender, PointerEventArgs e)
     {
-        base.OnPointerMoved(e);
-        if (ReferenceEquals(e.Pointer.Captured, this)) MoveTo(e.GetPosition(this).X);
+        if (ReferenceEquals(e.Pointer.Captured, Stage)) MoveTo(e.GetPosition(Stage).X);
     }
 
-    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    private void OnStageReleased(object? sender, PointerReleasedEventArgs e)
     {
-        base.OnPointerReleased(e);
-        if (ReferenceEquals(e.Pointer.Captured, this)) e.Pointer.Capture(null);
+        if (ReferenceEquals(e.Pointer.Captured, Stage)) e.Pointer.Capture(null);
     }
 
-    protected override void OnKeyDown(KeyEventArgs e)
+    private void OnStageKeyDown(object? sender, KeyEventArgs e)
     {
-        base.OnKeyDown(e);
         switch (e.Key)
         {
             case Key.Left: Position -= KeyStep; e.Handled = true; break;
@@ -86,16 +89,27 @@ public partial class BeforeAfterView : UserControl
 
     private void MoveTo(double x)
     {
-        if (Bounds.Width > 0) Position = x / Bounds.Width * 100;
+        if (Stage.Bounds.Width > 0) Position = x / Stage.Bounds.Width * 100;
     }
 
     /// <summary>Cuts the "before" at the bar and puts the bar and its knob there.</summary>
     private void Place()
     {
-        var width = Bounds.Width;
+        var width = Stage.Bounds.Width;
         var cut = width * Position / 100;
-        BeforeImage.Clip = new RectangleGeometry(new Rect(0, 0, cut, Bounds.Height));
+        BeforeImage.Clip = new RectangleGeometry(new Rect(0, 0, cut, Stage.Bounds.Height));
         Bar.Margin = new Thickness(Math.Max(0, cut - 1), 0, 0, 0);
-        Knob.Margin = new Thickness(Math.Max(0, cut - 15), 0, 0, 0);
+        Knob.Margin = new Thickness(Math.Max(0, cut - 14), 0, 0, 0);
+
+        // The selector says where the bar is: all "before", all "after", or somewhere between.
+        Mark(BeforeButton, Position >= 99.5);
+        Mark(AfterButton, Position <= 0.5);
+        Mark(CompareButton, Position is > 0.5 and < 99.5);
+    }
+
+    private static void Mark(Button button, bool on)
+    {
+        if (on) { if (!button.Classes.Contains("on")) button.Classes.Add("on"); }
+        else button.Classes.Remove("on");
     }
 }

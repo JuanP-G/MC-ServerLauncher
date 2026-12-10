@@ -19,11 +19,11 @@ public class NewsEntriesTests
         new("Mine", type, crossplay, tunnel);
 
     [Fact]
-    public void AStructuredReleaseListsOneEntryPerNoteAndAnOldOneListsItself()
+    public void AStructuredReleaseIsOneEntryWithAllItsNotesAndAnOldOneListsItself()
     {
         var entries = Build();
 
-        Assert.Contains(entries, e => e.Key == "note:1.23.4:console-utf8" && e.Category == NewsCategory.Fix);
+        Assert.Contains(entries, e => e.Key == "release:1.23.4" && e.Categories.Contains(NewsCategory.Fix) && e.Notes.Any(n => n.Note.Id == "console-utf8"));
         Assert.Contains(entries, e => e.IsLegacy && e.Key.StartsWith("release:", StringComparison.Ordinal));
         Assert.Equal(entries.Select(e => e.Key).Distinct().Count(), entries.Count);
     }
@@ -33,7 +33,7 @@ public class NewsEntriesTests
     {
         var entries = Build(Server("vanilla"), Server("paper"));
 
-        Assert.All(entries.Where(e => e.Note is { Audience.Count: 0 }), e => Assert.False(e.IsForYou));
+        Assert.All(entries.Where(e => e.Notes.Count > 0 && e.Notes.All(n => n.Note.Audience.Count == 0)), e => Assert.False(e.IsForYou));
     }
 
     [Fact]
@@ -51,7 +51,7 @@ public class NewsEntriesTests
     public void TheChipsFilterByCategoryAndByWhatIsForYou()
     {
         var entries = Build();
-        var fix = entries.First(e => e.Category == NewsCategory.Fix);
+        var fix = entries.First(e => e.Categories.Contains(NewsCategory.Fix));
 
         Assert.True(NewsEntries.Passes(fix, null, false));
         Assert.True(NewsEntries.Passes(fix, NewsCategory.Fix, false));

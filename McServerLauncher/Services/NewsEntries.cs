@@ -26,24 +26,39 @@ public enum NewsCategory
     Notice,
 }
 
+/// <summary>One note of a release and the servers it is for.</summary>
+public sealed record NoteFit(ReleaseNote Note, IReadOnlyList<ServerFact> Affected)
+{
+    public bool IsForYou => Affected.Count > 0;
+}
+
 /// <summary>
-/// One entry of the News list: a notice, an article of a release, or a release that only has plain text.
+/// One entry of the News list: a notice, a release written as notes (all of them together, as one
+/// article) or a release that only has plain text.
 /// </summary>
 /// <param name="Key">Names it for the selection to survive a refresh of the list.</param>
-/// <param name="Category">Which chip it belongs under.</param>
 /// <param name="Release">The release it is about; null for a notice.</param>
-/// <param name="Note">The article, for a release written as articles.</param>
+/// <param name="Notes">What the release brought, for a release written as notes.</param>
 /// <param name="Notice">The notice, for an entry from the signed file.</param>
 /// <param name="Tag">What to say next to its version (installed, new).</param>
-/// <param name="Affected">The user's servers it is for; empty when it is for nobody in particular or not for them.</param>
-public sealed record NewsEntry(string Key, NewsCategory Category, Changelog.Release? Release, ReleaseNote? Note,
-    NewsNoticeRow? Notice, NewsTag Tag, IReadOnlyList<ServerFact> Affected)
+public sealed record NewsEntry(string Key, Changelog.Release? Release, IReadOnlyList<NoteFit> Notes,
+    NewsNoticeRow? Notice, NewsTag Tag)
 {
+    /// <summary>The servers any of its notes is for, each once.</summary>
+    public IReadOnlyList<ServerFact> Affected =>
+        Notes.SelectMany(n => n.Affected).DistinctBy(s => s.Name).ToList();
+
     /// <summary>Whether it is for at least one of the user's servers.</summary>
-    public bool IsForYou => Affected.Count > 0;
+    public bool IsForYou => Notes.Any(n => n.IsForYou);
 
     /// <summary>A release listed with its plain text, from before the notes were articles.</summary>
-    public bool IsLegacy => Release is not null && Note is null;
+    public bool IsLegacy => Release is not null && Notes.Count == 0;
+
+    /// <summary>The chips it is listed under: one for each kind of thing its notes hold.</summary>
+    public IReadOnlySet<NewsCategory> Categories =>
+        Notice is { } notice ? new HashSet<NewsCategory> { NewsEntries.CategoryOf(notice.Item.Kind) }
+        : IsLegacy ? new HashSet<NewsCategory> { NewsCategory.Release }
+        : Notes.Select(n => NewsEntries.CategoryOf(n.Note.Kind)).ToHashSet();
 
     /// <summary>Unread notices and the versions that came with the last update.</summary>
     public bool IsFresh => Notice is { Unread: true } || Tag == NewsTag.New;
@@ -54,7 +69,7 @@ public static class NewsEntries
 {
     /// <summary>
     /// The entries, in the order they are listed: the notices first (what is going on before what
-    /// ended), then every release newest first, each with its notes in the order the file has them.
+    /// ended), then every release newest first, each with all its notes together.
     /// </summary>
     /// <param name="versions">The releases and what to say about each (<see cref="NewsBoardModel.Versions"/>).</param>
     /// <param name="notices">The notices that apply to this machine (<see cref="NewsBoardModel.Notices"/>).</param>
@@ -65,21 +80,14 @@ public static class NewsEntries
         var entries = new List<NewsEntry>();
 
         foreach (var notice in notices)
-            entries.Add(new NewsEntry("notice:" + notice.Key, CategoryOf(notice.Item.Kind), null, null, notice,
-                NewsTag.None, []));
+            entries.Add(new NewsEntry("notice:" + notice.Key, null, [], notice, NewsTag.None));
 
         foreach (var row in versions)
         {
-            if (row.Release.Structured is not { } notes)
-            {
-                entries.Add(new NewsEntry("release:" + row.Release.Label, NewsCategory.Release, row.Release, null, null,
-                    row.Tag, []));
-                continue;
-            }
-
-            foreach (var note in notes.Notes)
-                entries.Add(new NewsEntry($"note:{row.Release.Label}:{note.Id}", CategoryOf(note.Kind), row.Release, note,
-                    null, row.Tag, AffectedBy(note, servers)));
+            var notes = row.Release.Structured is { } structured
+                ? structured.Notes.Select(n => new NoteFit(n, AffectedBy(n, servers))).ToList()
+                : [];
+            entries.Add(new NewsEntry("release:" + row.Release.Label, row.Release, notes, null, row.Tag));
         }
 
         return entries;
@@ -105,5 +113,5 @@ public static class NewsEntries
 
     /// <summary>Whether <paramref name="entry"/> passes the chips: a category (null for all) and "only mine".</summary>
     public static bool Passes(NewsEntry entry, NewsCategory? category, bool onlyForYou) =>
-        (category is null || entry.Category == category) && (!onlyForYou || entry.IsForYou);
+        (category is null || entry.Categories.Contains(category.Value)) && (!onlyForYou || entry.IsForYou);
 }

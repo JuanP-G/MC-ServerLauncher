@@ -2,6 +2,10 @@
   "schema": 1,
   "version": "1.23.3",
   "date": "2026-12-03",
+  "headline": {
+    "es": "Discord, Bedrock 26.60 y salud de los túneles",
+    "en": "Discord, Bedrock 26.60 and tunnel health"
+  },
   "notes": [
     {
       "id": "discord-presence",
