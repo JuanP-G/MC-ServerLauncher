@@ -362,18 +362,6 @@
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
-                                    <ItemsControl ItemsSource="{Binding Areas}">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Border Classes="tag plain" Margin="0,0,6,4">
-                                                    <TextBlock Text="{Binding}" FontSize="11" />
-                                                </Border>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
                                     <TextBlock Text="{Binding Meta}" Classes="desc" Margin="4,0,0,4" VerticalAlignment="Center" />
                                 </WrapPanel>
                                 <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" />
@@ -421,6 +409,9 @@
                                                                    Foreground="{StaticResource SemanticOk}" />
                                                     </StackPanel>
                                                 </WrapPanel>
+                                                <!-- The parts of the app this change touches, next to the change itself. -->
+                                                <TextBlock Text="{Binding AreasText}" IsVisible="{Binding HasAreas}" Classes="desc"
+                                                           TextWrapping="Wrap" Margin="0,0,0,6" />
                                                 <TextBlock Text="{Binding Summary}" Classes="p" FontSize="14" />
 
                                                 <ItemsControl ItemsSource="{Binding Media}" IsVisible="{Binding HasMedia}" Margin="0,12,0,0">
