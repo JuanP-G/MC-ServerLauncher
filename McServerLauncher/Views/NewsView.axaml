@@ -249,21 +249,28 @@
                                     <Grid ColumnDefinitions="*,Auto">
                                         <StackPanel Spacing="5">
                                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                            <WrapPanel>
-                                                <ItemsControl ItemsSource="{Binding Tags}" Margin="0,0,8,0">
-                                                    <ItemsControl.ItemsPanel>
-                                                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="5" /></ItemsPanelTemplate>
-                                                    </ItemsControl.ItemsPanel>
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate>
-                                                            <Border Classes="tag" Classes.ok="{Binding IsOk}" Classes.info="{Binding IsInfo}"
-                                                                    Classes.warn="{Binding IsWarn}" Classes.danger="{Binding IsDanger}">
-                                                                <TextBlock Text="{Binding Text}" FontSize="11" />
-                                                            </Border>
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
-                                                <TextBlock Text="{Binding Meta}" Classes="desc" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                            <!-- Three rows: the title above, the tags, then when and whether it is for you. -->
+                                            <ItemsControl ItemsSource="{Binding Tags}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate><WrapPanel ItemSpacing="5" LineSpacing="4" /></ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Classes="tag" Classes.ok="{Binding IsOk}" Classes.info="{Binding IsInfo}"
+                                                                Classes.warn="{Binding IsWarn}" Classes.danger="{Binding IsDanger}">
+                                                            <TextBlock Text="{Binding Text}" FontSize="11" />
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <WrapPanel ItemSpacing="10">
+                                                <TextBlock Text="{Binding Meta}" Classes="desc" VerticalAlignment="Center" />
+                                                <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding IsForYou}"
+                                                            VerticalAlignment="Center">
+                                                    <Ellipse Classes="dot mine" Width="7" Height="7" />
+                                                    <TextBlock Text="{loc:Loc News_FilterMine}" FontSize="11.5"
+                                                               Foreground="{StaticResource SemanticOk}" />
+                                                </StackPanel>
                                             </WrapPanel>
                                         </StackPanel>
                                         <Ellipse Grid.Column="1" Classes="dot" IsVisible="{Binding ShowDot}" Margin="8,6,0,0"
@@ -285,21 +292,22 @@
                                     <Grid ColumnDefinitions="*,Auto">
                                         <StackPanel Spacing="5">
                                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                            <WrapPanel>
-                                                <ItemsControl ItemsSource="{Binding Tags}" Margin="0,0,8,0">
-                                                    <ItemsControl.ItemsPanel>
-                                                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="5" /></ItemsPanelTemplate>
-                                                    </ItemsControl.ItemsPanel>
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate>
-                                                            <Border Classes="tag" Classes.ok="{Binding IsOk}" Classes.info="{Binding IsInfo}"
-                                                                    Classes.warn="{Binding IsWarn}" Classes.danger="{Binding IsDanger}">
-                                                                <TextBlock Text="{Binding Text}" FontSize="11" />
-                                                            </Border>
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
-                                                <TextBlock Text="{Binding Meta}" Classes="desc" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                            <!-- Three rows: the title above, the tags, then when and whether it is for you. -->
+                                            <ItemsControl ItemsSource="{Binding Tags}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate><WrapPanel ItemSpacing="5" LineSpacing="4" /></ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Classes="tag" Classes.ok="{Binding IsOk}" Classes.info="{Binding IsInfo}"
+                                                                Classes.warn="{Binding IsWarn}" Classes.danger="{Binding IsDanger}">
+                                                            <TextBlock Text="{Binding Text}" FontSize="11" />
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <WrapPanel ItemSpacing="10">
+                                                <TextBlock Text="{Binding Meta}" Classes="desc" VerticalAlignment="Center" />
                                                 <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding IsForYou}"
                                                             VerticalAlignment="Center">
                                                     <Ellipse Classes="dot mine" Width="7" Height="7" />
