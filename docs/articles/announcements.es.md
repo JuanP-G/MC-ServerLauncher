@@ -97,7 +97,7 @@ archivo (ver *Para quién es un aviso*); nada de lo que hace el usuario sale del
 | `from` / `until` | El aviso se muestra desde `from` (por defecto, desde `issued`) hasta `until`. **`until` es obligatorio en una incidencia y en un aviso de seguridad**, y se limita a 30 días desde `from`, así un aviso olvidado no puede volverse permanente. Un consejo puede no tenerlo, y entonces acaba 60 días después de `from`. |
 | `resolvedAt` | Obligatorio cuando `status` es `resolved`. El aviso se retira siete días después, o en `until` si llega antes. |
 | `only` | Para quién es (abajo). Si falta, es para todos. |
-| `link` | Adónde va *Más información*: `https`, y solo `github.com`, `playit.gg`, `mc-server-launcher.vercel.app` o `juanp-g.github.io`. Cualquier otra cosa se descarta. |
+| `link` | Adónde va el botón del aviso: `https`, y solo `github.com`, `playit.gg`, `mc-server-launcher.vercel.app`, `juanp-g.github.io` o `discord.gg`. Cualquier otra cosa se descarta. Las apps anteriores a la 1.24.0 no conocen `discord.gg`: muestran ese aviso sin su botón. |
 | `text` | `es`, `en`, `de`, `fr` y `pt`, cada uno con un `title` (80 caracteres como mucho) y un `body` (400 como mucho). |
 | `style` | Cómo se abre en Novedades. Si falta, su imagen va en un cuadrado junto al título. `banner` la pone en una franja a lo ancho arriba del artículo: resérvalo para los pocos avisos que más importan. |
 | `brand` | `discord` muestra el logo de Discord sobre su color en vez de la imagen de su tipo (un megáfono para un consejo, una advertencia para una incidencia, un escudo para seguridad). La app lo dibuja: el archivo nunca apunta a una imagen. |

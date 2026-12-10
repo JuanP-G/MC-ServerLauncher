@@ -51,9 +51,12 @@ public static class NewsFeedParser
     /// </summary>
     internal static readonly TimeSpan TipDefaultSpan = TimeSpan.FromDays(60);
 
-    /// <summary>The hosts a notice's "more information" link may point to: the project, its site and Playit.</summary>
+    /// <summary>
+    /// The hosts a notice's link may point to: the project, its site, Playit and the invite to the
+    /// project's Discord.
+    /// </summary>
     internal static readonly string[] LinkHosts =
-        ["github.com", "playit.gg", "mc-server-launcher.vercel.app", "juanp-g.github.io"];
+        ["github.com", "playit.gg", "mc-server-launcher.vercel.app", "juanp-g.github.io", "discord.gg"];
 
     private static readonly Regex IdPattern = new(@"^[A-Za-z0-9][A-Za-z0-9._-]*$", RegexOptions.Compiled);
 

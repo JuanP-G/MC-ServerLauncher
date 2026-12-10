@@ -95,7 +95,7 @@ website and the Pages workflow publish the `web/` folder as it is.
 | `from` / `until` | The notice is shown from `from` (by default, from `issued`) until `until`. **`until` is mandatory for an incident and a security notice**, and it is capped at 30 days after `from`, so a forgotten notice cannot become permanent. A tip may leave it out, and then it ends 60 days after `from`. |
 | `resolvedAt` | Mandatory when `status` is `resolved`. The notice is retired seven days after it, or at `until` if that comes first. |
 | `only` | Who it is for (below). Left out, it is for everybody. |
-| `link` | Where *More information* goes: `https`, and only `github.com`, `playit.gg`, `mc-server-launcher.vercel.app` or `juanp-g.github.io`. Anything else is dropped. |
+| `link` | Where the notice's button goes: `https`, and only `github.com`, `playit.gg`, `mc-server-launcher.vercel.app`, `juanp-g.github.io` or `discord.gg`. Anything else is dropped. Apps before 1.24.0 do not know `discord.gg`: they show such a notice without its button. |
 | `text` | `es`, `en`, `de`, `fr` and `pt`, each with a `title` (80 characters at most) and a `body` (400 at most). |
 | `style` | How it opens in Novedades. Left out, its picture sits in a square beside the title. `banner` puts it in a band across the top of the article: keep it for the few notices that matter most. |
 | `brand` | `discord` shows Discord's mark on its colour instead of the picture of the kind (a megaphone for a tip, a warning for an incident, a shield for security). The app draws it: the file never points at an image. |
