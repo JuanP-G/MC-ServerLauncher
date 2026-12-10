@@ -9,7 +9,7 @@ estructural y las demás lenguas debajo.
 
 Salida: web/guias/<slug>/index.html (español) y web/<xx>/guides/<slug>/index.html.
 También reescribe las entradas de las guías en web/sitemap.xml (entre los marcadores
-guides:start y guides:end).
+guides:start y guides:end) y escribe web/llms.txt, el resumen para los asistentes de IA.
 
 Cómo se reutiliza el estilo sin duplicarlo: la hoja de estilos, el escenario, la barra, la
 sección de descargas, el pie y el script se recortan de la landing YA traducida de cada
@@ -579,6 +579,57 @@ def write_sitemap(guides):
                                    text, 1), encoding="utf-8")
 
 
+LLMS = ROOT / "llms.txt"
+REPO_URL = "https://github.com/JuanP-G/MC-ServerLauncher"
+LANG_NAMES = {"es": "Spanish", "en": "English", "de": "German", "fr": "French", "pt": "Brazilian Portuguese"}
+
+
+def llms_text(guides):
+    """web/llms.txt (formato de llmstxt.org): qué es la app, en inglés, para los asistentes de IA.
+
+    Sale de la portada inglesa ya generada (tarjetas de funciones y preguntas frecuentes) y de las
+    guías, así que no hay un segundo texto que mantener: cambia solo cuando cambian ellas."""
+    landing = landing_file("en").read_text(encoding="utf-8")
+
+    def section(sid):
+        m = re.search(r'<section id="%s">(.*?)</section>' % sid, landing, re.S)
+        if not m:
+            fail("llms.txt: falta la sección #%s en la portada inglesa" % sid)
+        return m.group(1)
+
+    features = re.findall(r'<article class="card reveal">.*?<h3>(.*?)</h3><p>(.*?)</p>', section("caracteristicas"))
+    faq = re.findall(r'<summary>(.*?)</summary><p>(.*?)</p>', section("faqs"))
+    if len(features) < 6 or len(faq) < 5:
+        fail("llms.txt: no se encuentran las tarjetas o las preguntas de la portada inglesa")
+    what_is = next((a for q, a in faq if q.startswith("What is")), None)
+    if what_is is None:
+        fail("llms.txt: falta la pregunta «What is MC Server Launcher?» en la portada inglesa")
+
+    out = ["# MC Server Launcher", "", "> " + plain(what_is), ""]
+    out += ["Desktop app for Windows, Linux and macOS, in English, Spanish, Portuguese, French and German. "
+            "Free and open source under the MIT licence. The website below is the official one.", ""]
+    out += ["## Main pages", ""]
+    for code in LANGS:
+        out.append("- [Website in %s](%s/%s): what the app does, downloads and FAQ"
+                   % (LANG_NAMES[code], BASE_URL, landing_path(code)))
+    out += ["- [Downloads](%s/releases/latest): Windows installer, Linux AppImage and macOS DMG" % REPO_URL,
+            "- [Source code](%s): GitHub repository, issues and release notes" % REPO_URL,
+            "- [Documentation](https://juanp-g.github.io/MC-ServerLauncher/docs/): user guide, architecture and API",
+            ""]
+    out += ["## Guides", ""]
+    for gid, g in guides.items():
+        out.append("- [%s](%s/%s): %s" % (plain(g["en"]["card_title"]), BASE_URL, guide_path("en", g["slug"]["en"]),
+                                           plain(g["en"]["description"])))
+        out.append("  Also in: " + ", ".join("[%s](%s/%s)" % (LANG_NAMES[c], BASE_URL, guide_path(c, g["slug"][c]))
+                                            for c in LANGS if c != "en"))
+    out += ["", "## Features", ""]
+    out += ["- %s: %s" % (plain(t), plain(d)) for t, d in features]
+    out += ["", "## FAQ", ""]
+    for q, a in faq:
+        out += ["### " + plain(q), "", plain(a), ""]
+    return "\n".join(out).rstrip("\n") + "\n"
+
+
 def landing_strings(code):
     """Textos de las tarjetas de guía de la landing: (español -> idioma), para build.py."""
     _, guides = load()
@@ -645,6 +696,8 @@ def main():
         print("guía %-7s %s -> %sindex.html" % (gid, code, path))
     write_sitemap(guides)
     print("sitemap.xml actualizado con %d páginas de guías" % len(pages))
+    LLMS.write_text(llms_text(guides), encoding="utf-8", newline="\n")
+    print("llms.txt actualizado")
 
 
 if __name__ == "__main__":

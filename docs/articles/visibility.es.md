@@ -63,6 +63,26 @@ haya fotos de esa antigüedad), visitas al repositorio y de dónde vienen. Los C
 - **Listados con tráfico propio**: Softpedia, MajorGeeks, SourceForge, Flathub (para el AppImage).
 - **Comunidades**: r/admincraft, r/Minecraft (con las normas de autopromoción de cada una), Modrinth.
 
+## Asistentes de IA
+
+Desde finales de octubre de 2026 también llega gente desde ChatGPT (`chatgpt.com` entre los orígenes de
+GoatCounter, y entre los del repositorio). Los asistentes que buscan en la web no tienen un índice propio
+de todo: ChatGPT y Copilot se apoyan sobre todo en Bing, Gemini y los resúmenes con IA de Google en Google,
+y Claude en Brave Search. Así que estar bien indexado en cada buscador es casi todo el trabajo; el resto es
+que se hable de la app en sitios que leen (Reddit, foros, AlternativeTo, listas de GitHub, YouTube).
+
+- **Bing Webmaster Tools → Rendimiento de IA** (beta) cuenta cuántas veces citan la web Copilot y sus
+  socios, por página y por pregunta. Medido el 2026-12-10: 901 citas en tres meses.
+- **La indexación en Google** es el punto débil: el 2026-12-10 Google tenía 10 de las 30 páginas indexadas
+  y la mayoría de las guías como «Rastreada/Descubierta: actualmente sin indexar». Lo que suele moverlo son
+  enlaces desde otras webs; por eso los README enlazan las guías.
+- **`web/llms.txt`** es un resumen en texto plano para los asistentes ([llmstxt.org](https://llmstxt.org)):
+  qué es la app, las guías en cada idioma, las funciones y las preguntas frecuentes. Lo escribe `guides.py`
+  a partir de la portada inglesa y de las guías, así que nunca se edita a mano. Todavía son pocos los
+  asistentes que se sabe que lo leen; mantenerlo no cuesta nada.
+- `robots.txt` deja entrar a todos los rastreadores, también a los de los asistentes. Bloquearlos sacaría
+  la web de sus respuestas.
+
 ## El nombre de la marca en los buscadores
 
 Medido el 2026-12-02. Buscando «mc server launcher» la web sale entre las primeras (posición media 2,4 en
