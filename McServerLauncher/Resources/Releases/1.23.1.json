@@ -2,6 +2,10 @@
   "schema": 1,
   "version": "1.23.1",
   "date": "2026-11-14",
+  "headline": {
+    "es": "Autocompletado en la consola, disco y arranque con Windows",
+    "en": "Console autocomplete, disk use and starting with Windows"
+  },
   "notes": [
     {
       "id": "console-autocomplete",

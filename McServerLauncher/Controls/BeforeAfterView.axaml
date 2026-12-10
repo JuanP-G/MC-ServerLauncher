@@ -1,27 +1,53 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:McServerLauncher.Localization"
-             x:Class="McServerLauncher.Controls.BeforeAfterView"
-             Focusable="True"
-             Cursor="SizeWestEast">
-    <!-- Two pictures of the same thing, one above the other. The "before" is cut at the bar, which the
-         reader drags (or moves with the arrow keys): the pictures never move, only the cut does. -->
-    <Grid x:Name="Stage" ClipToBounds="True" Background="Transparent">
-        <Image x:Name="AfterImage" Stretch="Uniform" />
-        <Image x:Name="BeforeImage" Stretch="Uniform" />
-        <Border x:Name="Bar" Width="2" HorizontalAlignment="Left" Background="White" IsHitTestVisible="False" />
-        <Border x:Name="Knob" Width="30" Height="30" CornerRadius="15" HorizontalAlignment="Left"
-                VerticalAlignment="Center" Background="White" IsHitTestVisible="False">
-            <TextBlock Text="&#x2039; &#x203A;" Foreground="Black" FontSize="14" FontWeight="Bold"
-                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-        </Border>
-        <Border Classes="tag" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10"
-                Background="{StaticResource ScrimHover}" IsHitTestVisible="False">
-            <TextBlock Text="{loc:Loc News_Before}" FontSize="11" Foreground="White" />
-        </Border>
-        <Border Classes="tag" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="10"
-                Background="{StaticResource ScrimHover}" IsHitTestVisible="False">
-            <TextBlock Text="{loc:Loc News_After}" FontSize="11" Foreground="White" />
-        </Border>
-    </Grid>
+             x:Class="McServerLauncher.Controls.BeforeAfterView">
+    <UserControl.Styles>
+        <Style Selector="Button.seg">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Padding" Value="16,5" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="FontSize" Value="12.5" />
+        </Style>
+        <Style Selector="Button.seg.on">
+            <Setter Property="Background" Value="{StaticResource AccentSelectedFill}" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentSelected}" />
+        </Style>
+        <Style Selector="Button.seg.on:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource AccentSelectedFill}" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentSelected}" />
+        </Style>
+    </UserControl.Styles>
+    <!-- A selector above the pictures (Before, Compare, After) and the two pictures one over the other.
+         The "before" is cut at the bar, which the reader drags (or moves with the arrow keys): the
+         pictures never move, only the cut does. The picture sets the height, so nothing is cropped. -->
+    <StackPanel Spacing="8">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+            <Border Background="{StaticResource SurfaceChip}" CornerRadius="6" Padding="3" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                    <Button x:Name="BeforeButton" Classes="seg" Content="{loc:Loc News_Before}" />
+                    <Button x:Name="CompareButton" Classes="seg" Content="{loc:Loc News_Compare}" />
+                    <Button x:Name="AfterButton" Classes="seg" Content="{loc:Loc News_After}" />
+                </StackPanel>
+            </Border>
+            <TextBlock x:Name="Hint" Text="{loc:Loc News_DragHint}" FontSize="12" Opacity="0.65" VerticalAlignment="Center" />
+        </StackPanel>
+        <Grid x:Name="Stage" ClipToBounds="True" Background="Transparent" Focusable="True" Cursor="SizeWestEast">
+            <Image x:Name="AfterImage" Stretch="Uniform" />
+            <Image x:Name="BeforeImage" Stretch="Uniform" />
+            <Border x:Name="Bar" Width="2" HorizontalAlignment="Left" Background="{StaticResource AccentSelected}" IsHitTestVisible="False" />
+            <!-- The handle: a circle with two arrows, centred on the bar. -->
+            <Border x:Name="Knob" Width="28" Height="28" CornerRadius="14" HorizontalAlignment="Left"
+                    VerticalAlignment="Center" Background="White" IsHitTestVisible="False">
+                <Grid ColumnDefinitions="*,*" Width="16" Height="10" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Path Data="M 5,0 L 0,5 L 5,10" Stroke="Black" StrokeThickness="2" HorizontalAlignment="Left"
+                          StrokeLineCap="Round" StrokeJoin="Round" />
+                    <Path Grid.Column="1" Data="M 0,0 L 5,5 L 0,10" Stroke="Black" StrokeThickness="2"
+                          HorizontalAlignment="Right" StrokeLineCap="Round" StrokeJoin="Round" />
+                </Grid>
+            </Border>
+        </Grid>
+    </StackPanel>
 </UserControl>

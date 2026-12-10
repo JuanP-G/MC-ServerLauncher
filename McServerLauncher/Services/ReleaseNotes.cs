@@ -100,7 +100,11 @@ public sealed record ReleaseNote(
     IReadOnlyList<int> Prs);
 
 /// <summary>Everything a release says about itself.</summary>
-public sealed record ReleaseNotes(Version Version, DateOnly Date, IReadOnlyList<ReleaseNote> Notes)
+/// <param name="Version">The release.</param>
+/// <param name="Date">The day it came out.</param>
+/// <param name="Notes">What it brought, one note for each thing.</param>
+/// <param name="Headline">One line for the whole release, for its title in the list; without it a release with several notes is called by its version.</param>
+public sealed record ReleaseNotes(Version Version, DateOnly Date, IReadOnlyList<ReleaseNote> Notes, LocalizedText? Headline = null)
 {
     /// <summary>The notes as plain text, for a place that cannot show the article (a window title, a log).</summary>
     public string ToPlainText()

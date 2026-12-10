@@ -2,6 +2,10 @@
   "schema": 1,
   "version": "1.23.0",
   "date": "2026-11-14",
+  "headline": {
+    "es": "Sección Novedades, Pumpkin, Firewall y apagado por inactividad",
+    "en": "News section, Pumpkin, Firewall and idle shutdown"
+  },
   "notes": [
     {
       "id": "news-section",

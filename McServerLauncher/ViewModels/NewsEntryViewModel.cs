@@ -171,9 +171,58 @@ public sealed partial class NewsMediaViewModel : ObservableObject
     }
 }
 
+/// <summary>A small coloured label: what kind of thing a note or a notice is.</summary>
+public sealed record NewsTagViewModel(string Text, bool IsOk, bool IsInfo, bool IsWarn, bool IsDanger, bool IsPlain);
+
+/// <summary>One note of a release, shown inside the article of the release.</summary>
+public sealed class NewsNoteViewModel
+{
+    private readonly NoteFit _fit;
+
+    public NewsNoteViewModel(NoteFit fit, Version version, bool showTitle, Action<string?> openLink)
+    {
+        _fit = fit;
+        var note = fit.Note;
+        ShowTitle = showTitle;
+        Tag = NewsEntryViewModel.TagOf(note.Kind);
+        Sections = note.Sections.Select(s => new NewsSectionViewModel(s.Heading.Current, s.Body.Current)).ToList();
+        Steps = note.Steps?.Items.Select((t, i) => new NewsStepViewModel(i + 1, t.Current)).ToList() ?? [];
+        Changes = note.Changes.Select(c => new NewsChangeViewModel(c, version, openLink)).ToList();
+        PullRequests = note.Prs.Select(n => new NewsPullRequestViewModel(n, openLink)).ToList();
+        Media = note.Media.Select(m => new NewsMediaViewModel(m, version)).ToList();
+    }
+
+    public NewsTagViewModel Tag { get; }
+
+    /// <summary>Whether to put its title over it: a release of a single note already has that title.</summary>
+    public bool ShowTitle { get; }
+
+    public string Title => _fit.Note.Title.Current;
+    public string Summary => _fit.Note.Summary.Current;
+    public bool IsForYou => _fit.IsForYou;
+    public string AffectsText => Localizer.Format("News_AffectsFmt", string.Join(", ", _fit.Affected.Select(a => a.Name)));
+
+    public IReadOnlyList<NewsSectionViewModel> Sections { get; }
+    public bool HasSteps => Steps.Count > 0;
+    public string StepsTitle => _fit.Note.Steps?.Title.Current ?? string.Empty;
+    public IReadOnlyList<NewsStepViewModel> Steps { get; }
+
+    public bool HasCallout => _fit.Note.Callout is not null;
+    public string CalloutLabel => Localizer.Get(_fit.Note.Callout?.Kind == ReleaseCalloutKind.Important ? "News_CalloutImportant" : "News_CalloutNote");
+    public string CalloutText => _fit.Note.Callout?.Text.Current ?? string.Empty;
+
+    public IReadOnlyList<NewsMediaViewModel> Media { get; }
+    public bool HasMedia => Media.Count > 0;
+
+    public IReadOnlyList<NewsChangeViewModel> Changes { get; }
+    public IReadOnlyList<NewsPullRequestViewModel> PullRequests { get; }
+    public bool HasChanges => Changes.Count > 0;
+    public bool HasPullRequests => PullRequests.Count > 0;
+}
+
 /// <summary>
-/// One entry of the News list and, when selected, the article beside it: a notice, a change of a
-/// release explained, or a release that only has plain text.
+/// One entry of the News list and, when selected, the article beside it: a notice, a release with
+/// everything it brought, or a release that only has plain text.
 /// </summary>
 public sealed partial class NewsEntryViewModel : ObservableObject
 {
@@ -186,15 +235,13 @@ public sealed partial class NewsEntryViewModel : ObservableObject
         _openLink = openLink;
         _showDot = marked;
 
-        if (entry.Note is { } note && entry.Release is { } release)
+        if (entry.Release is { } release)
         {
-            Sections = note.Sections
-                .Select(s => new NewsSectionViewModel(s.Heading.Current, s.Body.Current)).ToList();
-            Steps = note.Steps?.Items.Select((t, i) => new NewsStepViewModel(i + 1, t.Current)).ToList() ?? [];
-            Changes = note.Changes.Select(c => new NewsChangeViewModel(c, release.Version, openLink)).ToList();
-            PullRequests = note.Prs.Select(n => new NewsPullRequestViewModel(n, openLink)).ToList();
-            Media = note.Media.Select(m => new NewsMediaViewModel(m, release.Version)).ToList();
+            var several = entry.Notes.Count > 1;
+            Notes = entry.Notes.Select(n => new NewsNoteViewModel(n, release.Version, several, openLink)).ToList();
         }
+
+        Tags = BuildTags();
     }
 
     public NewsEntry Entry => _entry;
@@ -202,14 +249,22 @@ public sealed partial class NewsEntryViewModel : ObservableObject
 
     // ---- the list row ----
 
-    public string Title => _entry switch
+    public string Title
     {
-        { Note: { } note } => note.Title.Current,
-        { Notice: { } notice } => notice.Text.Title,
-        _ => Localizer.Format("News_VersionFmt", _entry.Release!.Value.Label),
-    };
+        get
+        {
+            if (_entry.Notice is { } notice) return notice.Text.Title;
+            var release = _entry.Release!.Value;
+            if (release.Structured is { } notes)
+            {
+                if (notes.Headline is { } headline) return headline.Current;
+                if (notes.Notes.Count == 1) return notes.Notes[0].Title.Current;
+            }
+            return Localizer.Format("News_VersionFmt", release.Label);
+        }
+    }
 
-    /// <summary>"Version 1.23.4 · 4 Dec 2026", or the date of a notice.</summary>
+    /// <summary>"1.23.4 · 4 Dec 2026", or the date of a notice.</summary>
     public string Meta
     {
         get
@@ -222,46 +277,55 @@ public sealed partial class NewsEntryViewModel : ObservableObject
         }
     }
 
-    /// <summary>The words "Notices" or "Versions" above the first entry of each, in the list.</summary>
+    /// <summary>Whether it is a notice of the signed file, which the list keeps apart from the versions.</summary>
     public bool IsNotice => _entry.Notice is not null;
 
-    public string KindText => _entry switch
+    /// <summary>The kinds of thing it holds, each once: a release with new things and fixes carries both.</summary>
+    public IReadOnlyList<NewsTagViewModel> Tags { get; }
+
+    internal static NewsTagViewModel TagOf(ReleaseNoteKind kind) => kind switch
     {
-        { Note: { } note } => note.Kind switch
-        {
-            ReleaseNoteKind.Feature => Localizer.Get("News_KindFeature"),
-            ReleaseNoteKind.Improvement => Localizer.Get("News_KindImprovement"),
-            ReleaseNoteKind.Fix => Localizer.Get("News_KindFix"),
-            _ => Localizer.Get("News_KindSecurity"),
-        },
-        { Notice: { } notice } => notice.Item.Kind switch
-        {
-            NewsKind.Incident => Localizer.Get("News_KindIncident"),
-            NewsKind.Security => Localizer.Get("News_KindSecurity"),
-            _ => Localizer.Get("News_KindTip"),
-        },
-        _ => Localizer.Get("News_KindVersion"),
+        ReleaseNoteKind.Feature => new(Localizer.Get("News_KindFeature"), true, false, false, false, false),
+        ReleaseNoteKind.Improvement => new(Localizer.Get("News_KindImprovement"), true, false, false, false, false),
+        ReleaseNoteKind.Fix => new(Localizer.Get("News_KindFix"), false, true, false, false, false),
+        _ => new(Localizer.Get("News_KindSecurity"), false, false, false, true, false),
     };
 
-    // The colour of the tag and of the band behind the article: green for what is new, blue for a
-    // correction, red for security, amber for what is going on now, and nothing for the older text.
-    public bool IsFeat => _entry.Note is { Kind: ReleaseNoteKind.Feature or ReleaseNoteKind.Improvement };
-    public bool IsFix => _entry.Note is { Kind: ReleaseNoteKind.Fix };
-    public bool IsSec => _entry.Note is { Kind: ReleaseNoteKind.Security } || _entry.Notice is { Resolved: false, Item.Kind: NewsKind.Security };
+    private IReadOnlyList<NewsTagViewModel> BuildTags()
+    {
+        if (_entry.Notice is { } notice)
+            return
+            [
+                notice.Item.Kind switch
+                {
+                    NewsKind.Incident => new(Localizer.Get("News_KindIncident"), notice.Resolved, false, !notice.Resolved, false, false),
+                    NewsKind.Security => new(Localizer.Get("News_KindSecurity"), notice.Resolved, false, false, !notice.Resolved, false),
+                    _ => new NewsTagViewModel(Localizer.Get("News_KindTip"), false, true, false, false, false),
+                },
+            ];
+
+        if (_entry.IsLegacy)
+            return [new(Localizer.Get("News_KindVersion"), false, false, false, false, true)];
+
+        // Security first, then new things, then fixes: what matters most reads first.
+        return _entry.Notes.Select(n => n.Note.Kind)
+            .OrderBy(k => k switch { ReleaseNoteKind.Security => 0, ReleaseNoteKind.Feature => 1, ReleaseNoteKind.Improvement => 2, _ => 3 })
+            .Select(TagOf).DistinctBy(t => t.Text).ToList();
+    }
+
+    // The band behind the article takes the colour of what matters most in it.
+    public bool IsSec => _entry.Notice is { Resolved: false, Item.Kind: NewsKind.Security } || _entry.Notes.Any(n => n.Note.Kind == ReleaseNoteKind.Security);
     public bool IsWarn => _entry.Notice is { Resolved: false, Item.Kind: NewsKind.Incident };
+    public bool IsFeat => !IsSec && _entry.Notes.Any(n => n.Note.Kind is ReleaseNoteKind.Feature or ReleaseNoteKind.Improvement);
+    public bool IsFix => !IsSec && !IsFeat && _entry.Notes.Any(n => n.Note.Kind == ReleaseNoteKind.Fix);
     public bool IsTip => _entry.Notice is { Item.Kind: NewsKind.Tip };
     public bool IsResolved => _entry.Notice is { Resolved: true };
     public bool HasInstalledTag => _entry.Tag == NewsTag.Installed;
     public bool IsNewVersion => _entry.Tag == NewsTag.New;
 
-    /// <summary>Whether it is the entry being read: the row takes the accent bar.</summary>
+    /// <summary>Whether it is the entry being read: the row takes the block.</summary>
     [ObservableProperty]
     private bool _isSelected;
-
-    // The tag takes the colour of what the entry is: green for what is new or ended, blue for a
-    // correction or a tip, red for security, amber for what is going on.
-    public bool TagOk => IsFeat || IsResolved;
-    public bool TagInfo => IsFix || IsTip;
 
     /// <summary>A small dot for what has not been read (and for what came with this update) until it is selected.</summary>
     [ObservableProperty]
@@ -276,40 +340,21 @@ public sealed partial class NewsEntryViewModel : ObservableObject
 
     // ---- the article ----
 
-    public string Summary => _entry switch
-    {
-        { Note: { } note } => note.Summary.Current,
-        _ => string.Empty,
-    };
-
-    public bool HasSummary => Summary.Length > 0;
-
+    /// <summary>The areas its notes touch, each once.</summary>
     public IReadOnlyList<string> Areas =>
-        _entry.Note?.Areas.Select(a => Localizer.Get("News_Area_" + a)).ToList() ?? [];
+        _entry.Notes.SelectMany(n => n.Note.Areas).Distinct().Select(a => Localizer.Get("News_Area_" + a)).ToList();
 
-    public IReadOnlyList<NewsSectionViewModel> Sections { get; } = [];
-
-    public bool HasSteps => Steps.Count > 0;
-    public string StepsTitle => _entry.Note?.Steps?.Title.Current ?? string.Empty;
-    public IReadOnlyList<NewsStepViewModel> Steps { get; } = [];
-
-    public bool HasCallout => _entry.Note?.Callout is not null;
-    public bool CalloutIsImportant => _entry.Note?.Callout?.Kind == ReleaseCalloutKind.Important;
-    public string CalloutLabel => Localizer.Get(CalloutIsImportant ? "News_CalloutImportant" : "News_CalloutNote");
-    public string CalloutText => _entry.Note?.Callout?.Text.Current ?? string.Empty;
-
-    public IReadOnlyList<NewsMediaViewModel> Media { get; } = [];
-    public bool HasMedia => Media.Count > 0;
+    /// <summary>One block for each thing the release brought.</summary>
+    public IReadOnlyList<NewsNoteViewModel> Notes { get; } = [];
+    public bool HasNotes => Notes.Count > 0;
 
     // ---- the technical part ----
 
-    public IReadOnlyList<NewsChangeViewModel> Changes { get; } = [];
-    public IReadOnlyList<NewsPullRequestViewModel> PullRequests { get; } = [];
+    /// <summary>The notes that have something to say about the code.</summary>
+    public IReadOnlyList<NewsNoteViewModel> TechnicalNotes => Notes.Where(n => n.HasChanges).ToList();
 
     /// <summary>Whether the article has a Technical tab: a release with nothing to say about the code has only the summary.</summary>
-    public bool HasTechnical => Changes.Count > 0;
-
-    public bool HasPullRequests => PullRequests.Count > 0;
+    public bool HasTechnical => Notes.Any(n => n.HasChanges);
 
     // ---- the older kinds ----
 

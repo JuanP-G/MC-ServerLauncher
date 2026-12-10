@@ -70,7 +70,10 @@ public static class ReleaseNotesParser
             }
             if (notes.Count == 0) throw new InvalidDataException("$.notes: a release with nothing to say");
 
-            return new ReleaseNotes(version, date, notes);
+            LocalizedText? headline = root.TryGetProperty("headline", out var headlineElement)
+                ? Localized(headlineElement, "$.headline")
+                : null;
+            return new ReleaseNotes(version, date, notes, headline);
         }
     }
 

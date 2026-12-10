@@ -2,6 +2,10 @@
   "schema": 1,
   "version": "1.23.2",
   "date": "2026-11-15",
+  "headline": {
+    "es": "Red de Playit, agente 2.0.2 y copiar el resultado del ping",
+    "en": "Playit network, agent 2.0.2 and copying the ping result"
+  },
   "notes": [
     {
       "id": "playit-network",

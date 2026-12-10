@@ -456,6 +456,8 @@
   <data name="News_Before" xml:space="preserve"><value>Avant</value></data>
   <data name="News_After" xml:space="preserve"><value>Après</value></data>
   <data name="News_BeforeAfterHelp" xml:space="preserve"><value>Faites glisser pour comparer avant et après</value></data>
+  <data name="News_Compare" xml:space="preserve"><value>Comparer</value></data>
+  <data name="News_DragHint" xml:space="preserve"><value>Faites glisser la barre pour voir chaque détail</value></data>
   <data name="News_Area_servers" xml:space="preserve"><value>Serveurs</value></data>
   <data name="News_Area_console" xml:space="preserve"><value>Console</value></data>
   <data name="News_Area_tunnels" xml:space="preserve"><value>Tunnels</value></data>
