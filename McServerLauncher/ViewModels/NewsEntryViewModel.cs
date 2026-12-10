@@ -199,6 +199,10 @@ public sealed class NewsNoteViewModel
 
     public string Title => _fit.Note.Title.Current;
     public string Summary => _fit.Note.Summary.Current;
+
+    /// <summary>"Bedrock · Network · Playit": the parts of the app this change touches.</summary>
+    public string AreasText => string.Join(" · ", _fit.Note.Areas.Select(a => Localizer.Get("News_Area_" + a)));
+    public bool HasAreas => _fit.Note.Areas.Count > 0;
     public bool IsForYou => _fit.IsForYou;
     public string AffectsText => Localizer.Format("News_AffectsFmt", string.Join(", ", _fit.Affected.Select(a => a.Name)));
 
@@ -340,9 +344,6 @@ public sealed partial class NewsEntryViewModel : ObservableObject
 
     // ---- the article ----
 
-    /// <summary>The areas its notes touch, each once.</summary>
-    public IReadOnlyList<string> Areas =>
-        _entry.Notes.SelectMany(n => n.Note.Areas).Distinct().Select(a => Localizer.Get("News_Area_" + a)).ToList();
 
     /// <summary>One block for each thing the release brought.</summary>
     public IReadOnlyList<NewsNoteViewModel> Notes { get; } = [];
