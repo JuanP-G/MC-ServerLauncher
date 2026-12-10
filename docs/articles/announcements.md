@@ -92,7 +92,7 @@ website and the Pages workflow publish the `web/` folder as it is.
 | `id` | Names the notice for ever: what is read, closed and announced is remembered by it. Up to 64 characters from letters, digits, `.`, `_` and `-`. |
 | `kind` | `incident`, `security` or `tip`. |
 | `status` | `active` (the default) or `resolved`. A tip has nothing to resolve: it is listed while it is in the file. |
-| `from` / `until` | The notice is shown from `from` (by default, from `issued`) until `until`. **`until` is mandatory for an incident and a security notice**, and it is capped at 30 days after `from`, so a forgotten notice cannot become permanent. A tip may have none. |
+| `from` / `until` | The notice is shown from `from` (by default, from `issued`) until `until`. **`until` is mandatory for an incident and a security notice**, and it is capped at 30 days after `from`, so a forgotten notice cannot become permanent. A tip may leave it out, and then it ends 60 days after `from`. |
 | `resolvedAt` | Mandatory when `status` is `resolved`. The notice is retired seven days after it, or at `until` if that comes first. |
 | `only` | Who it is for (below). Left out, it is for everybody. |
 | `link` | Where *More information* goes: `https`, and only `github.com`, `playit.gg`, `mc-server-launcher.vercel.app` or `juanp-g.github.io`. Anything else is dropped. |

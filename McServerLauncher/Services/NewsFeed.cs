@@ -69,7 +69,7 @@ public sealed record NewsContext(string Os, Version AppVersion, bool UsesTunnels
 /// <param name="Kind">What it is about.</param>
 /// <param name="Status">Whether it is still going on.</param>
 /// <param name="From">Not shown before this moment.</param>
-/// <param name="Until">Not shown after it. Always set for an incident or a security notice; a tip may have none.</param>
+/// <param name="Until">Not shown after it. Always set: an incident or a security notice must give it, and a tip without one ends 60 days after it starts.</param>
 /// <param name="ResolvedAt">When it was resolved. Set exactly when <paramref name="Status"/> is <see cref="NewsStatus.Resolved"/>.</param>
 /// <param name="Only">Who it is for.</param>
 /// <param name="Link">Where "more information" goes: https, on a short list of hosts; null for none.</param>

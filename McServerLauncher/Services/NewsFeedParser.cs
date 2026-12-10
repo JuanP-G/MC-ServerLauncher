@@ -44,6 +44,13 @@ public static class NewsFeedParser
     /// </summary>
     internal static readonly TimeSpan MaxUrgentSpan = TimeSpan.FromDays(30);
 
+    /// <summary>
+    /// How long a tip written without <c>until</c> is listed, from its start. A tip may leave the end
+    /// out, but one left in the file and forgotten would otherwise stay at the top of the list for
+    /// good.
+    /// </summary>
+    internal static readonly TimeSpan TipDefaultSpan = TimeSpan.FromDays(60);
+
     /// <summary>The hosts a notice's "more information" link may point to: the project, its site and Playit.</summary>
     internal static readonly string[] LinkHosts =
         ["github.com", "playit.gg", "mc-server-launcher.vercel.app", "juanp-g.github.io"];
@@ -128,6 +135,7 @@ public static class NewsFeedParser
             until = parsedUntil;
         }
         if (urgent && until is null) return null;
+        until ??= from + TipDefaultSpan;
         if (until is { } end && end <= from) return null;
         if (urgent && until is { } limit && limit > from + MaxUrgentSpan) until = from + MaxUrgentSpan;
 

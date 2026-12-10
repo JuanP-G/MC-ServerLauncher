@@ -1353,7 +1353,7 @@ tiene el formato y la receta para publicar; esto es cómo está montado en la ap
 - **`NewsFeedParser`** es puro. Un aviso inválido se salta por su cuenta; el texto pasa por
   `UntrustedText.Clean` (una línea, sin caracteres de control, cortado a su límite), los enlaces tienen que
   ser `https` de cuatro sitios, y una incidencia o un aviso de seguridad sin `until` se descarta, con el
-  resto limitado a 30 días desde `from`.
+  resto limitado a 30 días desde `from`. Un consejo sin `until` acaba 60 días después de `from`.
 - **`NewsBoard`** también es puro, y decide todo lo que muestra la pantalla a partir de los avisos, el
   equipo (`NewsContext`: sistema, versión, si usa túneles, idioma), el reloj y los ajustes del usuario:
   qué avisos se listan y en qué orden, qué está sin leer (por clave `id:estado`, así una incidencia que pasa

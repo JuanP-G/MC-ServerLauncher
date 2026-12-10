@@ -579,7 +579,7 @@ Un aviso para todas las apps instaladas (una caída de Playit, un asunto de segu
 1. Edita `web/news.json` y sube `seq`. Finales de línea **LF** y sin BOM (`.gitattributes` marca el
    archivo como `-text`, y el script se niega a firmar un archivo con CR: una firma hecha sobre una copia
    CRLF no verificaría sobre la LF que se publica). Una incidencia o un aviso de seguridad necesita `until`;
-   uno resuelto necesita `resolvedAt`. Escribe el texto en los cinco idiomas (`es`, `en`, `de`, `fr`, `pt`)
+   uno resuelto necesita `resolvedAt`. Un consejo sin `until` acaba 60 días después de `from`. Escribe el texto en los cinco idiomas (`es`, `en`, `de`, `fr`, `pt`)
    o al menos en `en`, que es el de respaldo.
 2. Ejecuta `.\tools\signing\sign-news.ps1`. Pide la contraseña de la clave de firma y escribe
    `web/news.json.sig`. También escribe `expires` (60 días desde ahora): pasada esa fecha el archivo deja
