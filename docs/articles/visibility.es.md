@@ -90,7 +90,11 @@ Search Console a tres meses). Escrito junto, «mcserverlauncher», Google propon
 insiste en la junta, la web no sale en la primera página: ese nombre exacto es de otro proyecto
 ([MCServerLauncher](https://github.com/MCSLTeam/MCServerLauncher-Future), de MCSLTeam). Bing sí la pone
 primera. Lo que se hizo en la web: `alternateName` con la grafía «MC Server Launcher» en los datos estructurados, la
-pregunta «¿Qué es MC Server Launcher?» (que aclara que no tiene relación con MCSL) y enlaces al canal de YouTube y a AlternativeTo (`sameAs`). Eso no
+pregunta «¿Qué es MC Server Launcher?» (que aclara que no tiene relación con MCSL ni con las apps llamadas
+MC Server Manager) y enlaces al canal de YouTube y a AlternativeTo (`sameAs`). Desde el 2026-12-10 hay además un
+bloque `Organization` con el logo (`web/assets/brand-logo.png`): ChatGPT llegó a mostrar la imagen de «MC Server
+Manager by Natchland» al hablar de esta app. Ese archivo es el logo de siempre y no cambia con los iconos de
+temporada (como el de Navidad), para que los buscadores vean siempre la misma imagen. Eso no
 garantiza ganar el nombre junto; lo que más pesa son los enlaces y menciones desde otros sitios, y un
 dominio propio con la marca.
 

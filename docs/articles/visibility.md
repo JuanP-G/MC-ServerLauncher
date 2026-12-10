@@ -90,8 +90,12 @@ Measured on 2026-12-02. Searching for "mc server launcher" puts the site near th
 spaced spelling and, if you insist on the joined one, the site is not on the first page: that exact name
 belongs to another project ([MCServerLauncher](https://github.com/MCSLTeam/MCServerLauncher-Future), by
 MCSLTeam). Bing does rank the site first. What the site now does: `alternateName` with the spelling "MC Server Launcher"
-in the structured data, a "What is MC Server Launcher?" question (which says it is unrelated to MCSL), and links to the YouTube channel and the
-AlternativeTo listing (`sameAs`). None of this guarantees winning the joined name; links and mentions from
+in the structured data, a "What is MC Server Launcher?" question (which says it is unrelated to MCSL and to the apps
+called MC Server Manager), and links to the YouTube channel and the
+AlternativeTo listing (`sameAs`). Since 2026-12-10 there is also an `Organization` block with the logo
+(`web/assets/brand-logo.png`): ChatGPT once showed the image of "MC Server Manager by Natchland" when talking
+about this app. That file is the regular logo and does not change with the seasonal icons (like the Christmas one),
+so search engines always see the same image. None of this guarantees winning the joined name; links and mentions from
 other sites, and an own domain carrying the brand, weigh more.
 
 ## Stars on GitHub
