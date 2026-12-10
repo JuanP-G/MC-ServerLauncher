@@ -94,7 +94,7 @@ archivo (ver *Para quién es un aviso*); nada de lo que hace el usuario sale del
 | `id` | Nombra el aviso para siempre: lo leído, lo cerrado y lo anunciado se recuerda por él. Hasta 64 caracteres entre letras, cifras, `.`, `_` y `-`. |
 | `kind` | `incident`, `security` o `tip`. |
 | `status` | `active` (por defecto) o `resolved`. Un consejo no tiene nada que resolver: sale mientras esté en el archivo. |
-| `from` / `until` | El aviso se muestra desde `from` (por defecto, desde `issued`) hasta `until`. **`until` es obligatorio en una incidencia y en un aviso de seguridad**, y se limita a 30 días desde `from`, así un aviso olvidado no puede volverse permanente. Un consejo puede no tenerlo. |
+| `from` / `until` | El aviso se muestra desde `from` (por defecto, desde `issued`) hasta `until`. **`until` es obligatorio en una incidencia y en un aviso de seguridad**, y se limita a 30 días desde `from`, así un aviso olvidado no puede volverse permanente. Un consejo puede no tenerlo, y entonces acaba 60 días después de `from`. |
 | `resolvedAt` | Obligatorio cuando `status` es `resolved`. El aviso se retira siete días después, o en `until` si llega antes. |
 | `only` | Para quién es (abajo). Si falta, es para todos. |
 | `link` | Adónde va *Más información*: `https`, y solo `github.com`, `playit.gg`, `mc-server-launcher.vercel.app` o `juanp-g.github.io`. Cualquier otra cosa se descarta. |

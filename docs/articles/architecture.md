@@ -1299,7 +1299,7 @@ format and the publishing recipe; this is how the app is put together.
 - **`NewsFeedParser`** is pure. An invalid item is skipped on its own; text goes through
   `UntrustedText.Clean` (one line, no control characters, cut to its limit), links must be `https` on four
   hosts, and an incident or a security notice without `until` is dropped, with the rest capped at 30 days
-  from `from`.
+  from `from`. A tip without `until` ends 60 days after `from`.
 - **`NewsBoard`** is pure too, and decides everything the screen shows from the notices, the machine
   (`NewsContext`: system, version, whether it uses tunnels, language), the clock and the user's settings:
   which notices are listed and in what order, what is unread (by key `id:status`, so an incident that

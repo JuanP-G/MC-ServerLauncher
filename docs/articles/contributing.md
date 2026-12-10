@@ -547,7 +547,7 @@ signed. The whole reference is [Announcements](announcements.md); the short vers
 1. Edit `web/news.json` and raise `seq`. **LF** line ends and no BOM (`.gitattributes` marks the file
    `-text`, and the script refuses a file with CR: a signature made over a CRLF copy would not verify over
    the LF that is published).
-   An incident or a security notice needs `until`; a resolved one needs `resolvedAt`. Write the text in the
+   An incident or a security notice needs `until`; a resolved one needs `resolvedAt`. A tip without `until` ends 60 days after `from`. Write the text in the
    five languages (`es`, `en`, `de`, `fr`, `pt`) or at least in `en`, which is the fallback.
 2. Run `.\tools\signing\sign-news.ps1`. It asks for the signing key's password and writes
    `web/news.json.sig`. It also writes `expires` (60 days from now): the file stops vouching that it is the
