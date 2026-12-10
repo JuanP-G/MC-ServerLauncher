@@ -6,8 +6,8 @@ What the app says about a release lives in one file per version, written as **ar
 explained for the people it matters to, and for the ones who want to know how it was done. The News
 section of the app shows them, and the notes of the GitHub release are written from the same file.
 
-The older releases (up to 1.23.3) keep their plain text in the `Whatsnew_x_y_z` resource keys and are
-shown as before. A release uses one or the other, never both.
+Every release has its file, the old ones included: they were converted from their plain text, with
+tags and the five languages. The `Whatsnew_x_y_z` resource keys no longer exist.
 
 ## Where it lives
 

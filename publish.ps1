@@ -26,7 +26,7 @@ if (-not $iscc) { $cmd = Get-Command iscc.exe -ErrorAction SilentlyContinue; if 
 $version = ($csproj.Project.PropertyGroup.Version | Where-Object { $_ }) | Select-Object -First 1
 
 # Una release no debe salir sin sus notas de novedades: comprobamos que Changelog.cs tiene la
-# entrada de esta versión (su clave Whatsnew_x_y_z en los 5 .resx va de la mano de esa entrada).
+# entrada de esta versión (y su archivo Resources/Releases/X.Y.Z.json va de la mano de esa entrada).
 # Las betas llevan un cuarto numero (1.10.4.1); las estables, tres.
 $verParts = $version.Split('.')
 $entry = if ($verParts.Count -ge 4) {

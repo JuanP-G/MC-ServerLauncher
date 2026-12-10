@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "version": "1.21.3",
+  "date": "2026-10-25",
+  "headline": {
+    "es": "Avisos más sobrios",
+    "en": "Calmer notifications",
+    "pt": "Avisos mais sóbrios",
+    "fr": "Des alertes plus sobres",
+    "de": "Ruhigere Benachrichtigungen"
+  },
+  "notes": [
+    {
+      "id": "redesigned-pop-up-notifications",
+      "kind": "improvement",
+      "areas": [
+        "interface"
+      ],
+      "title": {
+        "es": "Avisos emergentes rediseñados",
+        "en": "Redesigned pop-up notifications",
+        "pt": "Avisos pop-up redesenhados",
+        "fr": "Alertes contextuelles repensées",
+        "de": "Neu gestaltete Pop-up-Benachrichtigungen"
+      },
+      "summary": {
+        "es": "Los avisos emergentes se rediseñan con un aire más sobrio: tarjeta oscura con el icono del suceso en un anillo, lo ocurrido en la cabecera con su color, el servidor y la hora pequeños a la derecha y una barra que marca el tiempo que queda. Sin emojis. Si pasas el ratón por encima de un aviso, se pausa. Los errores se quedan 10 segundos y el resto 6.",
+        "en": "Pop-up notifications get a more sober look: a dark card with the event's icon in a ring, what happened in a coloured header, the server and the time small on the right, and a bar showing the time left. No emoji. Hovering over a notification pauses it. Errors stay for 10 seconds and the rest for 6.",
+        "pt": "As notificações ganham um aspeto mais sóbrio: um cartão escuro com o ícone do acontecimento num anel, o que aconteceu num cabeçalho colorido, o servidor e a hora pequenos à direita e uma barra que mostra o tempo restante. Sem emojis. Se passar o rato por cima de uma notificação, ela fica em pausa. Os erros ficam 10 segundos e as restantes 6.",
+        "fr": "Les notifications ont un style plus sobre : une carte sombre avec l'icône de l'événement dans un anneau, ce qui s'est passé dans un en-tête coloré, le serveur et l'heure en petit à droite et une barre qui indique le temps restant. Plus d'emojis. Passer la souris sur une notification la met en pause. Les erreurs restent 10 secondes et les autres 6.",
+        "de": "Die Benachrichtigungen sehen jetzt nüchterner aus: eine dunkle Karte mit dem Symbol des Ereignisses in einem Ring, dem Geschehen in einer farbigen Kopfzeile, Server und Uhrzeit klein rechts und einem Balken, der die verbleibende Zeit zeigt. Keine Emojis mehr. Fährst du mit der Maus über eine Benachrichtigung, wird sie angehalten. Fehler bleiben 10 Sekunden stehen, alles andere 6."
+      }
+    },
+    {
+      "id": "status-colours-and-fewer-emojis",
+      "kind": "improvement",
+      "areas": [
+        "interface"
+      ],
+      "title": {
+        "es": "Colores de estado y menos emojis",
+        "en": "Status colours and fewer emojis",
+        "pt": "Cores de estado e menos emojis",
+        "fr": "Couleurs d'état et moins d'emojis",
+        "de": "Statusfarben und weniger Emojis"
+      },
+      "summary": {
+        "es": "Los cuatro colores de estado (verde, azul, ámbar y rojo) son ahora más apagados y se usan igual en los avisos, la consola, los paneles y los indicadores de toda la app. Si tenías los colores por defecto de antes, pasan a los nuevos; los que elegiste tú se respetan. El aviso de actualización es ahora una franja oscura con el icono en un anillo, y desaparecen los emojis y los signos de visto de los textos de la interfaz (historial de jugadores, detección de servidores, selector de color).",
+        "en": "The four status colours (green, blue, amber and red) are now more muted and are used the same way in notifications, the console, panels and indicators across the app. If you had the previous default colours, they move to the new ones; colours you picked yourself are kept. The update notice is now a dark strip with the icon in a ring, and emoji and tick marks are gone from the interface text (player history, server detection, colour picker).",
+        "pt": "As quatro cores de estado (verde, azul, âmbar e vermelho) são agora mais discretas e usam-se da mesma forma nas notificações, na consola, nos painéis e nos indicadores de toda a aplicação. Se tinha as cores predefinidas anteriores, passam para as novas; as que escolheu são mantidas. O aviso de atualização é agora uma faixa escura com o ícone num anel, e os emojis e os sinais de visto desaparecem dos textos da interface (histórico de jogadores, deteção de servidores, seletor de cor).",
+        "fr": "Les quatre couleurs d'état (vert, bleu, ambre et rouge) sont désormais plus discrètes et s'emploient de la même façon dans les notifications, la console, les panneaux et les indicateurs de toute l'application. Si vous aviez les anciennes couleurs par défaut, elles passent aux nouvelles ; celles que vous avez choisies sont conservées. L'avis de mise à jour est maintenant une bande sombre avec l'icône dans un anneau, et les emojis et les coches disparaissent des textes de l'interface (historique des joueurs, détection des serveurs, sélecteur de couleur).",
+        "de": "Die vier Statusfarben (Grün, Blau, Bernstein und Rot) sind jetzt gedämpfter und werden in Benachrichtigungen, Konsole, Panels und Anzeigen der ganzen App gleich verwendet. Wenn du die bisherigen Standardfarben hattest, wechseln sie zu den neuen; selbst gewählte Farben bleiben erhalten. Der Update-Hinweis ist jetzt ein dunkler Streifen mit dem Symbol in einem Ring, und Emojis und Häkchen sind aus den Texten der Oberfläche verschwunden (Spielerverlauf, Servererkennung, Farbauswahl)."
+      }
+    }
+  ]
+}

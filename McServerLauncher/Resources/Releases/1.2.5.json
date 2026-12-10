@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "version": "1.2.5",
+  "date": "2026-07-04",
+  "headline": {
+    "es": "Reinicio automático y consola guardada",
+    "en": "Automatic restart and a saved console",
+    "pt": "Reinício automático e console salvo",
+    "fr": "Redémarrage automatique et console enregistrée",
+    "de": "Automatischer Neustart und gespeicherte Konsole"
+  },
+  "notes": [
+    {
+      "id": "a-crashed-server-restarts-by-itself",
+      "kind": "feature",
+      "areas": [
+        "servers"
+      ],
+      "title": {
+        "es": "Un servidor caído se reinicia solo",
+        "en": "A crashed server restarts by itself",
+        "pt": "Um servidor que caiu reinicia sozinho",
+        "fr": "Un serveur planté redémarre tout seul",
+        "de": "Ein abgestürzter Server startet von selbst neu"
+      },
+      "summary": {
+        "es": "Si un servidor se cierra solo de forma inesperada (no por el botón Detener), ahora se reinicia automáticamente (hasta 3 intentos), mostrando el motivo si hay un crash-report disponible.",
+        "en": "If a server exits unexpectedly on its own (not via the Stop button), it's now restarted automatically (up to 3 attempts), showing the reason if a crash report is available.",
+        "pt": "Se um servidor encerrar sozinho de forma inesperada (não pelo botão Parar), agora é reiniciado automaticamente (até 3 tentativas), mostrando o motivo se houver um crash-report disponível.",
+        "fr": "Si un serveur s'arrête tout seul de manière inattendue (pas via le bouton Arrêter), il redémarre maintenant automatiquement (jusqu'à 3 tentatives), en affichant la raison si un rapport de plantage est disponible.",
+        "de": "Wenn ein Server unerwartet von selbst beendet wird (nicht über den Stopp-Button), wird er jetzt automatisch neu gestartet (bis zu 3 Versuche) und zeigt den Grund an, falls ein Absturzbericht verfügbar ist."
+      }
+    },
+    {
+      "id": "the-console-is-saved-to-a-file",
+      "kind": "feature",
+      "areas": [
+        "console"
+      ],
+      "title": {
+        "es": "La consola se guarda en un archivo",
+        "en": "The console is saved to a file",
+        "pt": "O console é salvo em um arquivo",
+        "fr": "La console est enregistrée dans un fichier",
+        "de": "Die Konsole wird in einer Datei gespeichert"
+      },
+      "summary": {
+        "es": "La consola de cada servidor ahora también se guarda en un archivo de log persistente, para no perder el historial si cierras la app.",
+        "en": "Each server's console is now also saved to a persistent log file, so you don't lose the history when you close the app.",
+        "pt": "A consola de cada servidor também passa a ser guardada num ficheiro de log persistente, para não perderes o histórico ao fechar a aplicação.",
+        "fr": "La console de chaque serveur est désormais aussi enregistrée dans un fichier journal persistant, pour ne pas perdre l'historique en fermant l'application.",
+        "de": "Die Konsole jedes Servers wird jetzt zusätzlich in einer dauerhaften Protokolldatei gespeichert, damit der Verlauf beim Schließen der App nicht verloren geht."
+      }
+    }
+  ]
+}

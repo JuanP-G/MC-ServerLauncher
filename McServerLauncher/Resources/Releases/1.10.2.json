@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "version": "1.10.2",
+  "date": "2026-08-22",
+  "headline": {
+    "es": "Beta: Bedrock con mods, explicado",
+    "en": "Beta: Bedrock with mods, explained",
+    "pt": "Beta: Bedrock com mods, explicado",
+    "fr": "Bêta : Bedrock avec des mods, expliqué",
+    "de": "Beta: Bedrock mit Mods, erklärt"
+  },
+  "notes": [
+    {
+      "id": "geyser-and-floodgate-show-without-refreshing",
+      "kind": "fix",
+      "areas": [
+        "bedrock",
+        "mods"
+      ],
+      "title": {
+        "es": "Geyser y Floodgate aparecen sin refrescar",
+        "en": "Geyser and Floodgate show without refreshing",
+        "pt": "Geyser e Floodgate aparecem sem atualizar",
+        "fr": "Geyser et Floodgate s'affichent sans actualiser",
+        "de": "Geyser und Floodgate erscheinen ohne Aktualisieren"
+      },
+      "summary": {
+        "es": "Arreglado: al crear un servidor con Bedrock, Geyser y Floodgate ya aparecen en la pestaña de mods sin tener que refrescar.",
+        "en": "Fixed: when creating a server with Bedrock, Geyser and Floodgate now show up in the mods tab without pressing refresh.",
+        "pt": "Corrigido: ao criar um servidor com Bedrock, o Geyser e o Floodgate já aparecem no separador de mods sem ter de atualizar.",
+        "fr": "Corrigé : à la création d’un serveur avec Bedrock, Geyser et Floodgate apparaissent désormais dans l’onglet des mods sans avoir à rafraîchir.",
+        "de": "Behoben: Beim Anlegen eines Servers mit Bedrock erscheinen Geyser und Floodgate jetzt im Mods-Tab, ohne dass man aktualisieren muss."
+      },
+      "callout": {
+        "kind": "important",
+        "text": {
+          "es": "AVISO: sigue siendo una BETA.",
+          "en": "WARNING: this is still a BETA.",
+          "pt": "AVISO: continua a ser uma BETA.",
+          "fr": "ATTENTION : c’est toujours une BÊTA.",
+          "de": "ACHTUNG: Dies ist weiterhin eine BETA."
+        }
+      }
+    },
+    {
+      "id": "warning-about-mods-that-keep-bedrock-out",
+      "kind": "improvement",
+      "areas": [
+        "bedrock",
+        "mods",
+        "console"
+      ],
+      "title": {
+        "es": "Aviso de los mods que dejan fuera a Bedrock",
+        "en": "Warning about mods that keep Bedrock out",
+        "pt": "Aviso dos mods que deixam o Bedrock de fora",
+        "fr": "Avertissement sur les mods qui excluent Bedrock",
+        "de": "Hinweis auf Mods, die Bedrock aussperren"
+      },
+      "summary": {
+        "es": "Nuevo aviso en Fabric y NeoForge: quien entra desde Bedrock lo hace como un cliente sin mods, así que los mods que añaden bloques u objetos lo dejan fuera. Ahora se dice al marcar la casilla, no cuando ya no puedes entrar. Y si pasa igualmente, la app reconoce el rechazo en la consola y lo explica, en vez de dejarte el mensaje en inglés pidiéndote instalar NeoForge en el móvil. Para tener contenido y jugadores de Bedrock a la vez, el camino es Paper con plugins.",
+        "en": "New warning on Fabric and NeoForge: players joining from Bedrock arrive as a client with no mods, so mods adding blocks or items shut them out. It is said when you tick the box now, not once you can no longer get in. And if it happens anyway, the app recognises the rejection in the console and explains it, instead of leaving you the English message telling you to install NeoForge on your phone. To have both content and Bedrock players, the way is Paper with plugins.",
+        "pt": "Novo aviso no Fabric e no NeoForge: quem entra pelo Bedrock chega como um cliente sem mods, por isso os mods que acrescentam blocos ou objetos deixam-no de fora. Agora diz-se ao marcar a caixa, não quando já não consegues entrar. E se acontecer mesmo assim, a app reconhece a recusa na consola e explica-a, em vez de te deixar a mensagem em inglês a pedir que instales o NeoForge no telemóvel. Para teres conteúdo e jogadores de Bedrock ao mesmo tempo, o caminho é Paper com plugins.",
+        "fr": "Nouvel avertissement sur Fabric et NeoForge : ceux qui arrivent depuis Bedrock le font comme un client sans mods, donc les mods qui ajoutent des blocs ou des objets les excluent. C’est dit au moment de cocher la case, plus une fois que tu ne peux plus entrer. Et si cela arrive quand même, l’application reconnaît le refus dans la console et l’explique, au lieu de te laisser le message en anglais te demandant d’installer NeoForge sur ton téléphone. Pour avoir à la fois du contenu et des joueurs Bedrock, la voie est Paper avec des plugins.",
+        "de": "Neuer Hinweis bei Fabric und NeoForge: Wer von Bedrock aus beitritt, kommt als Client ohne Mods an, also sperren Mods mit neuen Blöcken oder Gegenständen ihn aus. Das steht jetzt beim Setzen des Häkchens da, nicht erst, wenn du nicht mehr hineinkommst. Und falls es doch passiert, erkennt die App die Ablehnung in der Konsole und erklärt sie, statt dir die englische Meldung zu lassen, du sollest NeoForge auf dem Handy installieren. Um Inhalte und Bedrock-Spieler zugleich zu haben, führt der Weg über Paper mit Plugins."
+      }
+    }
+  ]
+}

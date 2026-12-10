@@ -4,7 +4,10 @@
   "date": "2026-11-14",
   "headline": {
     "es": "Sección Novedades, Pumpkin, Firewall y apagado por inactividad",
-    "en": "News section, Pumpkin, Firewall and idle shutdown"
+    "en": "News section, Pumpkin, Firewall and idle shutdown",
+    "pt": "Seção Novidades, Pumpkin, Firewall e desligamento por inatividade",
+    "fr": "Section Nouveautés, Pumpkin, pare-feu et arrêt en cas d'inactivité",
+    "de": "Bereich Neuigkeiten, Pumpkin, Firewall und Abschalten bei Leerlauf"
   },
   "notes": [
     {
@@ -16,11 +19,17 @@
       ],
       "title": {
         "es": "Novedades dentro de la app",
-        "en": "What's new inside the app"
+        "en": "What's new inside the app",
+        "pt": "As novidades dentro do app",
+        "fr": "Les nouveautés dans l'application",
+        "de": "Neuigkeiten in der App"
       },
       "summary": {
         "es": "Una sección con las notas de cada versión y una marca en la barra lateral cuando hay algo sin leer. También recibe avisos del proyecto (incidencias, seguridad, consejos) desde un archivo firmado: la app comprueba la firma y que no haya caducado antes de mostrar nada, y los avisos urgentes salen como una franja y una notificación.",
-        "en": "A section with the notes of every version and a mark on the side bar when something is unread. It also receives project notices (incidents, security, tips) from a signed file: the app checks the signature and that it has not expired before showing anything, and urgent notices appear as a strip and a notification."
+        "en": "A section with the notes of every version and a mark on the side bar when something is unread. It also receives project notices (incidents, security, tips) from a signed file: the app checks the signature and that it has not expired before showing anything, and urgent notices appear as a strip and a notification.",
+        "pt": "Uma seção com as notas de cada versão e uma marca na barra lateral quando há algo não lido. Também recebe avisos do projeto (incidentes, segurança, dicas) de um arquivo assinado: o app verifica a assinatura e que não expirou antes de mostrar qualquer coisa, e os avisos urgentes aparecem como faixa e notificação.",
+        "fr": "Une section avec les notes de chaque version et une marque dans la barre latérale quand quelque chose n'est pas lu. Elle reçoit aussi les avis du projet (incidents, sécurité, conseils) depuis un fichier signé : l'application vérifie la signature et qu'il n'a pas expiré avant d'afficher quoi que ce soit, et les avis urgents apparaissent en bandeau et en notification.",
+        "de": "Ein Bereich mit den Notizen jeder Version und einer Markierung in der Seitenleiste, wenn etwas ungelesen ist. Er empfängt auch Hinweise des Projekts (Störungen, Sicherheit, Tipps) aus einer signierten Datei: Die App prüft die Signatur und dass sie nicht abgelaufen ist, bevor sie etwas zeigt, und dringende Hinweise erscheinen als Leiste und Benachrichtigung."
       },
       "changes": [
         {
@@ -29,15 +38,24 @@
           "pr": 138,
           "what": {
             "es": "La sección Novedades.",
-            "en": "The News section."
+            "en": "The News section.",
+            "pt": "A seção Novidades.",
+            "fr": "La section Nouveautés.",
+            "de": "Der Bereich Neuigkeiten."
           },
           "how": {
             "es": "Lista las notas de cada versión, que ya van dentro de la app, marca la instalada y las nuevas, y pone una marca en la barra lateral mientras hay algo sin leer.",
-            "en": "Lists every version's notes, which already ship inside the app, tags the installed and the new ones, and puts a mark on the side rail while something is unread."
+            "en": "Lists every version's notes, which already ship inside the app, tags the installed and the new ones, and puts a mark on the side rail while something is unread.",
+            "pt": "Lista as notas de cada versão, que já vêm dentro do app, marca a instalada e as novas, e coloca uma marca na barra lateral enquanto há algo não lido.",
+            "fr": "Liste les notes de chaque version, déjà incluses dans l'application, marque celle installée et les nouvelles, et met une marque dans la barre latérale tant que quelque chose n'est pas lu.",
+            "de": "Listet die Notizen jeder Version, die schon in der App stecken, markiert die installierte und die neuen und setzt eine Markierung in die Seitenleiste, solange etwas ungelesen ist."
           },
           "why": {
             "es": "Las notas salían una vez en una ventana al actualizar y luego desaparecían.",
-            "en": "The notes appeared once in a window after updating and were gone after that."
+            "en": "The notes appeared once in a window after updating and were gone after that.",
+            "pt": "As notas apareciam uma vez numa janela ao atualizar e depois sumiam.",
+            "fr": "Les notes apparaissaient une fois dans une fenêtre après la mise à jour, puis disparaissaient.",
+            "de": "Die Notizen erschienen einmal in einem Fenster nach dem Update und waren danach weg."
           }
         },
         {
@@ -46,15 +64,24 @@
           "pr": 140,
           "what": {
             "es": "Descarga los avisos del proyecto.",
-            "en": "Fetches the project's notices."
+            "en": "Fetches the project's notices.",
+            "pt": "Baixa os avisos do projeto.",
+            "fr": "Récupère les avis du projet.",
+            "de": "Holt die Hinweise des Projekts."
           },
           "how": {
             "es": "Lee news.json de la web y comprueba su firma y su caducidad antes de mirar nada; no acepta uno más antiguo que el último que aceptó.",
-            "en": "Reads news.json from the website and checks its signature and expiry before looking at anything; it does not accept one older than the last it accepted."
+            "en": "Reads news.json from the website and checks its signature and expiry before looking at anything; it does not accept one older than the last it accepted.",
+            "pt": "Lê o news.json do site e verifica a assinatura e a validade antes de olhar qualquer coisa; não aceita um mais antigo que o último aceito.",
+            "fr": "Lit news.json depuis le site et vérifie sa signature et son expiration avant de regarder quoi que ce soit ; il n'en accepte pas un plus ancien que le dernier accepté.",
+            "de": "Liest news.json von der Website und prüft Signatur und Ablauf, bevor es irgendetwas ansieht; eine ältere als die zuletzt akzeptierte wird nicht angenommen."
           },
           "why": {
             "es": "Avisar de una caída de Playit sin sacar una versión, y que nadie pueda colar un aviso falso.",
-            "en": "To warn about a Playit outage without shipping a release, without anyone being able to slip in a fake notice."
+            "en": "To warn about a Playit outage without shipping a release, without anyone being able to slip in a fake notice.",
+            "pt": "Avisar de uma queda do Playit sem lançar uma versão, e sem que ninguém consiga colocar um aviso falso.",
+            "fr": "Prévenir d'une panne de Playit sans publier de version, sans que personne puisse glisser un faux avis.",
+            "de": "Vor einem Playit-Ausfall warnen, ohne eine Version zu veröffentlichen, und ohne dass jemand einen falschen Hinweis einschleusen kann."
           }
         },
         {
@@ -63,15 +90,24 @@
           "pr": 140,
           "what": {
             "es": "Lee el archivo de avisos.",
-            "en": "Reads the notices file."
+            "en": "Reads the notices file.",
+            "pt": "Lê o arquivo de avisos.",
+            "fr": "Lit le fichier des avis.",
+            "de": "Liest die Hinweisdatei."
           },
           "how": {
             "es": "Valida cada aviso, limita el largo de títulos y textos, y solo permite enlaces a unos pocos sitios.",
-            "en": "Validates each notice, caps the length of titles and texts, and only allows links to a few sites."
+            "en": "Validates each notice, caps the length of titles and texts, and only allows links to a few sites.",
+            "pt": "Valida cada aviso, limita o tamanho de títulos e textos, e só permite links para poucos sites.",
+            "fr": "Valide chaque avis, limite la longueur des titres et des textes, et n'autorise des liens que vers quelques sites.",
+            "de": "Prüft jeden Hinweis, begrenzt die Länge von Titeln und Texten und erlaubt Links nur zu wenigen Seiten."
           },
           "why": {
             "es": "El archivo viene de fuera: se trata como no fiable aunque esté firmado.",
-            "en": "The file comes from outside: it is treated as untrusted even when signed."
+            "en": "The file comes from outside: it is treated as untrusted even when signed.",
+            "pt": "O arquivo vem de fora: é tratado como não confiável mesmo assinado.",
+            "fr": "Le fichier vient de l'extérieur : il est traité comme non fiable même signé.",
+            "de": "Die Datei kommt von außen: Sie gilt auch signiert als nicht vertrauenswürdig."
           }
         }
       ]
@@ -85,11 +121,17 @@
       ],
       "title": {
         "es": "Pumpkin, un servidor nativo, ya es un tipo de servidor",
-        "en": "Pumpkin, a native server, is now a server type"
+        "en": "Pumpkin, a native server, is now a server type",
+        "pt": "Pumpkin, um servidor nativo, agora é um tipo de servidor",
+        "fr": "Pumpkin, un serveur natif, devient un type de serveur",
+        "de": "Pumpkin, ein nativer Server, ist jetzt ein Servertyp"
       },
       "summary": {
         "es": "Pumpkin es un servidor de Minecraft nativo (no usa Java) y entra como tipo experimental. La app lee su pumpkin.toml, y un servidor Pumpkin ya no choca con el puerto de Bedrock de otro servidor.",
-        "en": "Pumpkin is a native Minecraft server (it does not use Java) and arrives as an experimental type. The app reads its pumpkin.toml, and a Pumpkin server no longer collides with another server's Bedrock port."
+        "en": "Pumpkin is a native Minecraft server (it does not use Java) and arrives as an experimental type. The app reads its pumpkin.toml, and a Pumpkin server no longer collides with another server's Bedrock port.",
+        "pt": "Pumpkin é um servidor de Minecraft nativo (não usa Java) e entra como tipo experimental. O app lê o pumpkin.toml, e um servidor Pumpkin já não colide com a porta Bedrock de outro servidor.",
+        "fr": "Pumpkin est un serveur Minecraft natif (il n'utilise pas Java) et arrive comme type expérimental. L'application lit son pumpkin.toml, et un serveur Pumpkin n'entre plus en conflit avec le port Bedrock d'un autre serveur.",
+        "de": "Pumpkin ist ein nativer Minecraft-Server (ohne Java) und kommt als experimenteller Typ. Die App liest seine pumpkin.toml, und ein Pumpkin-Server kollidiert nicht mehr mit dem Bedrock-Port eines anderen Servers."
       },
       "audience": [
         {
@@ -103,15 +145,24 @@
           "pr": 176,
           "what": {
             "es": "Descarga e instala Pumpkin.",
-            "en": "Downloads and installs Pumpkin."
+            "en": "Downloads and installs Pumpkin.",
+            "pt": "Baixa e instala o Pumpkin.",
+            "fr": "Télécharge et installe Pumpkin.",
+            "de": "Lädt Pumpkin herunter und installiert es."
           },
           "how": {
             "es": "Pumpkin es un único ejecutable nativo: sin JVM, sin archivo EULA y con su consola en otro formato.",
-            "en": "Pumpkin is one native executable: no JVM, no EULA file and a console in another format."
+            "en": "Pumpkin is one native executable: no JVM, no EULA file and a console in another format.",
+            "pt": "O Pumpkin é um único executável nativo: sem JVM, sem arquivo EULA e com o console em outro formato.",
+            "fr": "Pumpkin est un seul exécutable natif : pas de JVM, pas de fichier EULA et une console dans un autre format.",
+            "de": "Pumpkin ist eine einzige native ausführbare Datei: keine JVM, keine EULA-Datei und eine Konsole in anderem Format."
           },
           "why": {
             "es": "Es el primer tipo de servidor que no es un jar de Java.",
-            "en": "It is the first server type that is not a Java jar."
+            "en": "It is the first server type that is not a Java jar.",
+            "pt": "É o primeiro tipo de servidor que não é um jar de Java.",
+            "fr": "C'est le premier type de serveur qui n'est pas un jar Java.",
+            "de": "Es ist der erste Servertyp, der kein Java-Jar ist."
           }
         },
         {
@@ -120,15 +171,24 @@
           "pr": 176,
           "what": {
             "es": "Lee y escribe pumpkin.toml.",
-            "en": "Reads and writes pumpkin.toml."
+            "en": "Reads and writes pumpkin.toml.",
+            "pt": "Lê e escreve o pumpkin.toml.",
+            "fr": "Lit et écrit pumpkin.toml.",
+            "de": "Liest und schreibt pumpkin.toml."
           },
           "how": {
             "es": "Su configuración va en pumpkin.toml en lugar de server.properties, y desde #180 también da el puerto de Bedrock.",
-            "en": "Its settings live in pumpkin.toml instead of server.properties, and since #180 it also gives the Bedrock port."
+            "en": "Its settings live in pumpkin.toml instead of server.properties, and since #180 it also gives the Bedrock port.",
+            "pt": "A configuração dele fica no pumpkin.toml em vez do server.properties, e desde #180 também dá a porta do Bedrock.",
+            "fr": "Sa configuration est dans pumpkin.toml au lieu de server.properties, et depuis #180 il donne aussi le port Bedrock.",
+            "de": "Seine Einstellungen liegen in pumpkin.toml statt server.properties, und seit #180 liefert es auch den Bedrock-Port."
           },
           "why": {
             "es": "Media app daba por hecho un server.properties.",
-            "en": "Half the app took a server.properties for granted."
+            "en": "Half the app took a server.properties for granted.",
+            "pt": "Metade do app dava um server.properties como certo.",
+            "fr": "La moitié de l'application tenait un server.properties pour acquis.",
+            "de": "Die halbe App setzte eine server.properties voraus."
           }
         },
         {
@@ -137,15 +197,24 @@
           "pr": 180,
           "what": {
             "es": "El puerto de Bedrock de Pumpkin cuenta como ocupado.",
-            "en": "Pumpkin's Bedrock port counts as taken."
+            "en": "Pumpkin's Bedrock port counts as taken.",
+            "pt": "A porta Bedrock do Pumpkin conta como ocupada.",
+            "fr": "Le port Bedrock de Pumpkin compte comme pris.",
+            "de": "Pumpkins Bedrock-Port gilt als belegt."
           },
           "how": {
             "es": "Lo lee de `[networking.bedrock.nethernet] address` y lo tiene en cuenta al repartir puertos y antes de arrancar.",
-            "en": "Reads it from `[networking.bedrock.nethernet] address` and counts it when handing out ports and before a start."
+            "en": "Reads it from `[networking.bedrock.nethernet] address` and counts it when handing out ports and before a start.",
+            "pt": "Lê de `[networking.bedrock.nethernet] address` e a considera ao distribuir portas e antes de iniciar.",
+            "fr": "Le lit dans `[networking.bedrock.nethernet] address` et en tient compte en attribuant les ports et avant un démarrage.",
+            "de": "Liest ihn aus `[networking.bedrock.nethernet] address` und berücksichtigt ihn bei der Portvergabe und vor einem Start."
           },
           "why": {
             "es": "Chocaba con el 19132 de un servidor Geyser dormido y Pumpkin se cerraba sin explicar por qué.",
-            "en": "It collided with a sleeping Geyser server's 19132 and Pumpkin exited with nothing saying why."
+            "en": "It collided with a sleeping Geyser server's 19132 and Pumpkin exited with nothing saying why.",
+            "pt": "Colidia com o 19132 de um servidor Geyser adormecido e o Pumpkin fechava sem explicar por quê.",
+            "fr": "Il entrait en conflit avec le 19132 d'un serveur Geyser endormi et Pumpkin se fermait sans dire pourquoi.",
+            "de": "Er kollidierte mit dem 19132 eines schlafenden Geyser-Servers, und Pumpkin beendete sich, ohne zu sagen, warum."
           }
         }
       ]
@@ -160,11 +229,17 @@
       ],
       "title": {
         "es": "Si el Firewall bloquea Bedrock, la app te lo dice y lo arregla",
-        "en": "If the Firewall blocks Bedrock, the app tells you and fixes it"
+        "en": "If the Firewall blocks Bedrock, the app tells you and fixes it",
+        "pt": "Se o Firewall bloqueia o Bedrock, o app avisa e corrige",
+        "fr": "Si le pare-feu bloque Bedrock, l'application le dit et le corrige",
+        "de": "Blockiert die Firewall Bedrock, sagt die App es und behebt es"
       },
       "summary": {
         "es": "Si el Firewall de Windows bloquea de verdad el puerto de Bedrock, la app lo avisa y ofrece un botón para permitirlo. Además configura el transporte de Geyser para NetherNet.",
-        "en": "If Windows Firewall really blocks Bedrock's port, the app says so and offers a button to allow it. It also sets up Geyser's transport for NetherNet."
+        "en": "If Windows Firewall really blocks Bedrock's port, the app says so and offers a button to allow it. It also sets up Geyser's transport for NetherNet.",
+        "pt": "Se o Firewall do Windows bloqueia de verdade a porta do Bedrock, o app avisa e oferece um botão para permiti-la. Também configura o transporte do Geyser para NetherNet.",
+        "fr": "Si le pare-feu Windows bloque vraiment le port Bedrock, l'application le signale et propose un bouton pour l'autoriser. Elle configure aussi le transport de Geyser pour NetherNet.",
+        "de": "Blockiert die Windows-Firewall den Bedrock-Port wirklich, sagt die App es und bietet eine Schaltfläche, um ihn freizugeben. Außerdem richtet sie Geysers Transport für NetherNet ein."
       },
       "audience": [
         {
@@ -178,15 +253,24 @@
           "pr": 148,
           "what": {
             "es": "Comprueba si el Firewall bloquea de verdad.",
-            "en": "Checks whether the Firewall really blocks."
+            "en": "Checks whether the Firewall really blocks.",
+            "pt": "Verifica se o Firewall bloqueia de verdade.",
+            "fr": "Vérifie si le pare-feu bloque vraiment.",
+            "de": "Prüft, ob die Firewall wirklich blockiert."
           },
           "how": {
             "es": "Para cada red conectada mira si su perfil tiene el firewall activo, si descarta el tráfico que no se pidió y si alguna regla deja pasar el puerto al programa que lo usa.",
-            "en": "For every connected network it checks whether its profile has the firewall on, drops unsolicited traffic, and whether any rule lets the port in for the program that owns it."
+            "en": "For every connected network it checks whether its profile has the firewall on, drops unsolicited traffic, and whether any rule lets the port in for the program that owns it.",
+            "pt": "Para cada rede conectada verifica se o perfil tem o firewall ativo, se descarta o tráfego não solicitado e se alguma regra deixa passar a porta para o programa que a usa.",
+            "fr": "Pour chaque réseau connecté, vérifie si son profil a le pare-feu actif, s'il rejette le trafic non sollicité et si une règle laisse passer le port pour le programme qui l'utilise.",
+            "de": "Prüft für jedes verbundene Netz, ob sein Profil die Firewall aktiv hat, unaufgeforderten Verkehr verwirft und ob eine Regel den Port für das Programm durchlässt, das ihn nutzt."
           },
           "why": {
             "es": "Avisar solo cuando hay un problema real.",
-            "en": "To warn only when there is a real problem."
+            "en": "To warn only when there is a real problem.",
+            "pt": "Avisar só quando há um problema real.",
+            "fr": "Ne prévenir qu'en cas de vrai problème.",
+            "de": "Nur warnen, wenn es ein echtes Problem gibt."
           }
         },
         {
@@ -195,15 +279,24 @@
           "pr": 147,
           "what": {
             "es": "Abre el puerto de Bedrock en el Firewall.",
-            "en": "Opens Bedrock's port in the Firewall."
+            "en": "Opens Bedrock's port in the Firewall.",
+            "pt": "Abre a porta do Bedrock no Firewall.",
+            "fr": "Ouvre le port Bedrock dans le pare-feu.",
+            "de": "Öffnet den Bedrock-Port in der Firewall."
           },
           "how": {
             "es": "Crea las reglas TCP y UDP para el puerto de Bedrock del servidor, también en las redes públicas.",
-            "en": "Creates the TCP and UDP rules for the server's Bedrock port, public networks included."
+            "en": "Creates the TCP and UDP rules for the server's Bedrock port, public networks included.",
+            "pt": "Cria as regras TCP e UDP para a porta Bedrock do servidor, incluindo as redes públicas.",
+            "fr": "Crée les règles TCP et UDP pour le port Bedrock du serveur, réseaux publics compris.",
+            "de": "Legt die TCP- und UDP-Regeln für den Bedrock-Port des Servers an, öffentliche Netze eingeschlossen."
           },
           "why": {
             "es": "El aviso de Windows solo cubre el perfil privado, y Radmin o Hamachi suelen ser públicos.",
-            "en": "Windows' prompt only covers the private profile, and Radmin or Hamachi are usually public."
+            "en": "Windows' prompt only covers the private profile, and Radmin or Hamachi are usually public.",
+            "pt": "O aviso do Windows só cobre o perfil privado, e Radmin ou Hamachi costumam ser públicos.",
+            "fr": "L'invite de Windows ne couvre que le profil privé, et Radmin ou Hamachi sont souvent publics.",
+            "de": "Die Windows-Abfrage deckt nur das private Profil ab, und Radmin oder Hamachi sind meist öffentlich."
           }
         },
         {
@@ -212,15 +305,24 @@
           "pr": 146,
           "what": {
             "es": "Configura el transporte de Geyser.",
-            "en": "Sets Geyser's transport."
+            "en": "Sets Geyser's transport.",
+            "pt": "Configura o transporte do Geyser.",
+            "fr": "Configure le transport de Geyser.",
+            "de": "Richtet Geysers Transport ein."
           },
           "how": {
             "es": "Escribe `bedrock.transport` cuando falta, está comentado o es `raknet`, y respeta el valor que eligió el usuario.",
-            "en": "Writes `bedrock.transport` when it is missing, commented out or `raknet`, and leaves alone a value the user chose."
+            "en": "Writes `bedrock.transport` when it is missing, commented out or `raknet`, and leaves alone a value the user chose.",
+            "pt": "Escreve `bedrock.transport` quando falta, está comentado ou é `raknet`, e respeita o valor que o usuário escolheu.",
+            "fr": "Écrit `bedrock.transport` quand il manque, est commenté ou vaut `raknet`, et respecte la valeur choisie par l'utilisateur.",
+            "de": "Schreibt `bedrock.transport`, wenn es fehlt, auskommentiert ist oder `raknet` lautet, und lässt einen vom Nutzer gewählten Wert in Ruhe."
           },
           "why": {
             "es": "Quien reportó el fallo tuvo que hacerlo a mano.",
-            "en": "The person who reported the problem had to do it by hand."
+            "en": "The person who reported the problem had to do it by hand.",
+            "pt": "Quem relatou o problema teve de fazer isso à mão.",
+            "fr": "La personne qui a signalé le problème a dû le faire à la main.",
+            "de": "Die Person, die das Problem meldete, musste es von Hand machen."
           }
         }
       ]
@@ -234,11 +336,17 @@
       ],
       "title": {
         "es": "Los jugadores de Bedrock despiertan el servidor dormido",
-        "en": "Bedrock players wake a sleeping server"
+        "en": "Bedrock players wake a sleeping server",
+        "pt": "Jogadores do Bedrock acordam um servidor adormecido",
+        "fr": "Les joueurs Bedrock réveillent un serveur endormi",
+        "de": "Bedrock-Spieler wecken einen schlafenden Server"
       },
       "summary": {
         "es": "Los jugadores de Bedrock que entran por RakNet también despiertan el servidor dormido, y la app lee el prefijo de Floodgate de cada servidor en lugar de aceptar solo el punto.",
-        "en": "Bedrock players joining over RakNet now wake a sleeping server too, and the app reads each server's Floodgate prefix instead of accepting only the dot."
+        "en": "Bedrock players joining over RakNet now wake a sleeping server too, and the app reads each server's Floodgate prefix instead of accepting only the dot.",
+        "pt": "Os jogadores do Bedrock que entram por RakNet também acordam o servidor adormecido, e o app lê o prefixo do Floodgate de cada servidor em vez de aceitar só o ponto.",
+        "fr": "Les joueurs Bedrock qui se connectent par RakNet réveillent aussi le serveur endormi, et l'application lit le préfixe Floodgate de chaque serveur au lieu d'accepter seulement le point.",
+        "de": "Bedrock-Spieler, die über RakNet beitreten, wecken jetzt auch den schlafenden Server, und die App liest das Floodgate-Präfix jedes Servers, statt nur den Punkt zu akzeptieren."
       },
       "audience": [
         {
@@ -252,15 +360,24 @@
           "pr": 174,
           "what": {
             "es": "Despierta el servidor con un jugador de Bedrock por RakNet.",
-            "en": "Wakes the server for a Bedrock player on RakNet."
+            "en": "Wakes the server for a Bedrock player on RakNet.",
+            "pt": "Acorda o servidor com um jogador do Bedrock por RakNet.",
+            "fr": "Réveille le serveur pour un joueur Bedrock en RakNet.",
+            "de": "Weckt den Server für einen Bedrock-Spieler über RakNet."
           },
           "how": {
             "es": "Mientras el servidor duerme sujeta el puerto UDP: a un ping responde con el nombre y el aviso de dormido, y una petición de conexión (pulsar Unirse) lo despierta.",
-            "en": "While the server sleeps it holds the UDP port: a ping gets the name and the asleep notice, and a connection request (pressing Join) wakes it."
+            "en": "While the server sleeps it holds the UDP port: a ping gets the name and the asleep notice, and a connection request (pressing Join) wakes it.",
+            "pt": "Enquanto o servidor dorme segura a porta UDP: a um ping responde com o nome e o aviso de adormecido, e um pedido de conexão (apertar Entrar) o acorda.",
+            "fr": "Pendant que le serveur dort, il tient le port UDP : un ping reçoit le nom et l'avis d'endormissement, et une demande de connexion (appuyer sur Rejoindre) le réveille.",
+            "de": "Während der Server schläft, hält er den UDP-Port: Ein Ping bekommt den Namen und den Schlafhinweis, und eine Verbindungsanfrage (Beitreten drücken) weckt ihn."
           },
           "why": {
             "es": "Esos clientes veían el servidor apagado y no podían despertarlo.",
-            "en": "Those clients saw the server as offline and could not wake it."
+            "en": "Those clients saw the server as offline and could not wake it.",
+            "pt": "Esses clientes viam o servidor desligado e não conseguiam acordá-lo.",
+            "fr": "Ces clients voyaient le serveur hors ligne et ne pouvaient pas le réveiller.",
+            "de": "Diese Clients sahen den Server als offline und konnten ihn nicht wecken."
           }
         },
         {
@@ -269,15 +386,24 @@
           "pr": 175,
           "what": {
             "es": "Lee el prefijo de Floodgate de cada servidor.",
-            "en": "Reads each server's Floodgate prefix."
+            "en": "Reads each server's Floodgate prefix.",
+            "pt": "Lê o prefixo do Floodgate de cada servidor.",
+            "fr": "Lit le préfixe Floodgate de chaque serveur.",
+            "de": "Liest das Floodgate-Präfix jedes Servers."
           },
           "how": {
             "es": "Lo saca de `plugins/floodgate/config.yml` o de `config/floodgate/config.yml` una vez por arranque.",
-            "en": "Takes it from `plugins/floodgate/config.yml` or `config/floodgate/config.yml` once per start."
+            "en": "Takes it from `plugins/floodgate/config.yml` or `config/floodgate/config.yml` once per start.",
+            "pt": "Tira de `plugins/floodgate/config.yml` ou de `config/floodgate/config.yml` uma vez por inicialização.",
+            "fr": "Le prend dans `plugins/floodgate/config.yml` ou `config/floodgate/config.yml` une fois par démarrage.",
+            "de": "Holt es einmal pro Start aus `plugins/floodgate/config.yml` oder `config/floodgate/config.yml`."
           },
           "why": {
             "es": "Con un prefijo distinto del punto, el jugador de Bedrock no salía en la lista ni en el historial.",
-            "en": "With a prefix other than the dot, the Bedrock player did not appear in the list or the history."
+            "en": "With a prefix other than the dot, the Bedrock player did not appear in the list or the history.",
+            "pt": "Com um prefixo diferente do ponto, o jogador do Bedrock não aparecia na lista nem no histórico.",
+            "fr": "Avec un préfixe autre que le point, le joueur Bedrock n'apparaissait ni dans la liste ni dans l'historique.",
+            "de": "Mit einem anderen Präfix als dem Punkt erschien der Bedrock-Spieler weder in der Liste noch im Verlauf."
           }
         }
       ]
@@ -290,11 +416,17 @@
       ],
       "title": {
         "es": "El apagado por inactividad ya no apaga con jugadores dentro",
-        "en": "Idle shutdown no longer stops a server with players in it"
+        "en": "Idle shutdown no longer stops a server with players in it",
+        "pt": "O desligamento por inatividade já não para um servidor com jogadores",
+        "fr": "L'arrêt en cas d'inactivité n'arrête plus un serveur avec des joueurs",
+        "de": "Das Abschalten bei Leerlauf stoppt keinen Server mit Spielern mehr"
       },
       "summary": {
         "es": "Antes de apagar, la app pregunta al servidor cuántos jugadores hay. Los avisos de entrada y salida también funcionan con el prefijo «System chat:» de Minecraft 26.3.",
-        "en": "Before stopping, the app asks the server how many players there are. The join and leave notices also work with Minecraft 26.3's \"System chat:\" prefix."
+        "en": "Before stopping, the app asks the server how many players there are. The join and leave notices also work with Minecraft 26.3's \"System chat:\" prefix.",
+        "pt": "Antes de desligar, o app pergunta ao servidor quantos jogadores há. Os avisos de entrada e saída também funcionam com o prefixo «System chat:» do Minecraft 26.3.",
+        "fr": "Avant d'arrêter, l'application demande au serveur combien de joueurs il y a. Les avis d'arrivée et de départ fonctionnent aussi avec le préfixe « System chat: » de Minecraft 26.3.",
+        "de": "Vor dem Abschalten fragt die App den Server, wie viele Spieler da sind. Die Meldungen zum Betreten und Verlassen funktionieren auch mit dem Präfix „System chat:“ von Minecraft 26.3."
       },
       "changes": [
         {
@@ -303,15 +435,24 @@
           "pr": 173,
           "what": {
             "es": "Pregunta al servidor antes de apagarlo.",
-            "en": "Asks the server before stopping it."
+            "en": "Asks the server before stopping it.",
+            "pt": "Pergunta ao servidor antes de desligá-lo.",
+            "fr": "Demande au serveur avant de l'arrêter.",
+            "de": "Fragt den Server, bevor er ihn stoppt."
           },
           "how": {
             "es": "Antes de parar pide al servidor cuántos jugadores hay en vez de fiarse solo de las líneas de la consola, y la gracia de un servidor despertado cuenta desde que arranca.",
-            "en": "Before stopping it asks the server how many players there are instead of trusting only the console lines, and a woken server's grace counts from when it is up."
+            "en": "Before stopping it asks the server how many players there are instead of trusting only the console lines, and a woken server's grace counts from when it is up.",
+            "pt": "Antes de parar, pergunta ao servidor quantos jogadores há em vez de confiar só nas linhas do console, e a carência de um servidor acordado conta a partir de quando ele está pronto.",
+            "fr": "Avant d'arrêter, il demande au serveur combien de joueurs il y a au lieu de se fier aux seules lignes de la console, et le délai de grâce d'un serveur réveillé compte à partir du moment où il est prêt.",
+            "de": "Vor dem Stoppen fragt er den Server, wie viele Spieler da sind, statt nur den Konsolenzeilen zu trauen, und die Schonfrist eines geweckten Servers zählt ab dem Moment, in dem er bereit ist."
           },
           "why": {
             "es": "Si la consola no se leía bien, se apagaba un servidor con gente dentro.",
-            "en": "If the console was misread, a server with people on it was stopped."
+            "en": "If the console was misread, a server with people on it was stopped.",
+            "pt": "Se o console fosse mal lido, um servidor com gente dentro era desligado.",
+            "fr": "Si la console était mal lue, un serveur avec du monde était arrêté.",
+            "de": "Wurde die Konsole falsch gelesen, wurde ein Server mit Leuten darauf gestoppt."
           }
         },
         {
@@ -320,15 +461,24 @@
           "pr": 170,
           "what": {
             "es": "Lee el prefijo «System chat:» de Minecraft 26.3.",
-            "en": "Reads Minecraft 26.3's \"System chat:\" prefix."
+            "en": "Reads Minecraft 26.3's \"System chat:\" prefix.",
+            "pt": "Lê o prefixo «System chat:» do Minecraft 26.3.",
+            "fr": "Lit le préfixe « System chat: » de Minecraft 26.3.",
+            "de": "Liest das Präfix „System chat:“ von Minecraft 26.3."
           },
           "how": {
             "es": "Quita ese prefijo antes de buscar el nombre del jugador en la línea.",
-            "en": "Strips that prefix before looking for the player name in the line."
+            "en": "Strips that prefix before looking for the player name in the line.",
+            "pt": "Remove esse prefixo antes de procurar o nome do jogador na linha.",
+            "fr": "Retire ce préfixe avant de chercher le nom du joueur dans la ligne.",
+            "de": "Entfernt dieses Präfix, bevor der Spielername in der Zeile gesucht wird."
           },
           "why": {
             "es": "En la 26.3 nadie aparecía entrando y el servidor se apagaba con gente jugando.",
-            "en": "On 26.3 nobody was seen joining and the server stopped with people playing."
+            "en": "On 26.3 nobody was seen joining and the server stopped with people playing.",
+            "pt": "Na 26.3 ninguém aparecia entrando e o servidor desligava com gente jogando.",
+            "fr": "En 26.3 personne n'apparaissait en train de se connecter et le serveur s'arrêtait avec des gens en jeu.",
+            "de": "In 26.3 sah man niemanden beitreten, und der Server stoppte, während Leute spielten."
           }
         }
       ]
@@ -342,11 +492,17 @@
       ],
       "title": {
         "es": "El panel del servidor encuentra su túnel de Playit",
-        "en": "The server panel finds its Playit tunnel"
+        "en": "The server panel finds its Playit tunnel",
+        "pt": "O painel do servidor encontra seu túnel do Playit",
+        "fr": "Le panneau du serveur trouve son tunnel Playit",
+        "de": "Das Serverpanel findet seinen Playit-Tunnel"
       },
       "summary": {
         "es": "El panel de cada servidor encuentra su túnel aunque esté en el otro agente (el de la app o el que instalaste tú). Ya no crea túneles duplicados al arrancar ni borra la dirección guardada.",
-        "en": "Each server's panel finds its tunnel even when it lives on the other agent (the app's or the one you installed). It no longer creates duplicate tunnels at start-up or wipes the saved address."
+        "en": "Each server's panel finds its tunnel even when it lives on the other agent (the app's or the one you installed). It no longer creates duplicate tunnels at start-up or wipes the saved address.",
+        "pt": "O painel de cada servidor encontra seu túnel mesmo quando ele está no outro agente (o do app ou o que você instalou). Já não cria túneis duplicados ao iniciar nem apaga o endereço salvo.",
+        "fr": "Le panneau de chaque serveur trouve son tunnel même quand il est sur l'autre agent (celui de l'application ou celui que vous avez installé). Il ne crée plus de tunnels en double au démarrage et n'efface plus l'adresse enregistrée.",
+        "de": "Das Panel jedes Servers findet seinen Tunnel, auch wenn er auf dem anderen Agenten liegt (dem der App oder dem, den du installiert hast). Es legt beim Start keine doppelten Tunnel mehr an und löscht die gespeicherte Adresse nicht mehr."
       },
       "audience": [
         {
@@ -360,15 +516,24 @@
           "pr": 185,
           "what": {
             "es": "El panel del servidor mira los dos agentes.",
-            "en": "The server panel looks at both agents."
+            "en": "The server panel looks at both agents.",
+            "pt": "O painel do servidor olha os dois agentes.",
+            "fr": "Le panneau du serveur regarde les deux agents.",
+            "de": "Das Serverpanel sieht bei beiden Agenten nach."
           },
           "how": {
             "es": "Busca el túnel del servidor tanto en el agente de la app como en el que instalaste tú, y lo tiene en cuenta antes de crear otro.",
-            "en": "Looks for the server's tunnel on both the app's agent and the one you installed, and counts it before creating another."
+            "en": "Looks for the server's tunnel on both the app's agent and the one you installed, and counts it before creating another.",
+            "pt": "Procura o túnel do servidor tanto no agente do app quanto no que você instalou, e o considera antes de criar outro.",
+            "fr": "Cherche le tunnel du serveur à la fois sur l'agent de l'application et sur celui que vous avez installé, et en tient compte avant d'en créer un autre.",
+            "de": "Sucht den Tunnel des Servers sowohl beim Agenten der App als auch bei dem, den du installiert hast, und berücksichtigt ihn, bevor ein weiterer angelegt wird."
           },
           "why": {
             "es": "Con el túnel en el otro agente, el panel decía que no había túnel y al arrancar se creaba otro.",
-            "en": "With the tunnel on the other agent, the panel said there was none and starting created another."
+            "en": "With the tunnel on the other agent, the panel said there was none and starting created another.",
+            "pt": "Com o túnel no outro agente, o painel dizia que não havia túnel e ao iniciar se criava outro.",
+            "fr": "Avec le tunnel sur l'autre agent, le panneau disait qu'il n'y en avait pas et le démarrage en créait un autre.",
+            "de": "Lag der Tunnel auf dem anderen Agenten, sagte das Panel, es gebe keinen, und beim Start wurde ein weiterer angelegt."
           }
         }
       ]
@@ -383,11 +548,17 @@
       ],
       "title": {
         "es": "Actualizaciones y descargas más seguras",
-        "en": "Safer updates and downloads"
+        "en": "Safer updates and downloads",
+        "pt": "Atualizações e downloads mais seguros",
+        "fr": "Mises à jour et téléchargements plus sûrs",
+        "de": "Sicherere Updates und Downloads"
       },
       "summary": {
         "es": "Se puede cancelar una actualización mientras se descarga, y un error de GitHub (403, 429 o 5xx) ya no se lee como «estás al día». Las descargas solo vienen del servidor de su editor y la clave de Playit aparece enmascarada.",
-        "en": "An update can be cancelled while it downloads, and a GitHub error (403, 429 or 5xx) no longer reads as \"you are up to date\". Downloads only come from their publisher's server and the Playit key is masked."
+        "en": "An update can be cancelled while it downloads, and a GitHub error (403, 429 or 5xx) no longer reads as \"you are up to date\". Downloads only come from their publisher's server and the Playit key is masked.",
+        "pt": "Dá para cancelar uma atualização enquanto ela baixa, e um erro do GitHub (403, 429 ou 5xx) já não é lido como «você está em dia». Os downloads só vêm do servidor de quem os publica e a chave do Playit fica oculta.",
+        "fr": "On peut annuler une mise à jour pendant son téléchargement, et une erreur GitHub (403, 429 ou 5xx) ne se lit plus comme « vous êtes à jour ». Les téléchargements ne viennent que du serveur de leur éditeur et la clé Playit est masquée.",
+        "de": "Ein Update lässt sich während des Downloads abbrechen, und ein GitHub-Fehler (403, 429 oder 5xx) gilt nicht mehr als „du bist aktuell“. Downloads kommen nur vom Server ihres Herausgebers, und der Playit-Schlüssel wird verdeckt."
       },
       "media": [
         {
@@ -395,7 +566,10 @@
           "file": "update.gif",
           "caption": {
             "es": "Una actualización con el botón de cancelar",
-            "en": "An update with its cancel button"
+            "en": "An update with its cancel button",
+            "pt": "Uma atualização com o botão de cancelar",
+            "fr": "Une mise à jour avec son bouton d'annulation",
+            "de": "Ein Update mit Abbrechen-Schaltfläche"
           }
         }
       ],
@@ -406,15 +580,24 @@
           "pr": 178,
           "what": {
             "es": "Cancelar una actualización.",
-            "en": "Cancelling an update."
+            "en": "Cancelling an update.",
+            "pt": "Cancelar uma atualização.",
+            "fr": "Annuler une mise à jour.",
+            "de": "Ein Update abbrechen."
           },
           "how": {
             "es": "Mientras se descarga y comprueba el paquete, Actualizar pasa a Cancelar, que para la descarga, borra la carpeta y deja el aviso como estaba.",
-            "en": "While the package downloads and is verified, Update becomes Cancel, which stops the transfer, deletes the folder and restores the banner."
+            "en": "While the package downloads and is verified, Update becomes Cancel, which stops the transfer, deletes the folder and restores the banner.",
+            "pt": "Enquanto o pacote baixa e é verificado, Atualizar vira Cancelar, que para a transferência, apaga a pasta e deixa o aviso como estava.",
+            "fr": "Pendant le téléchargement et la vérification du paquet, Mettre à jour devient Annuler, qui arrête le transfert, supprime le dossier et rétablit le bandeau.",
+            "de": "Während das Paket heruntergeladen und geprüft wird, wird Aktualisieren zu Abbrechen, das die Übertragung stoppt, den Ordner löscht und das Banner wiederherstellt."
           },
           "why": {
             "es": "Con una conexión lenta solo quedaba esperar o cerrar la app.",
-            "en": "On a slow connection the only choices were to wait or quit the app."
+            "en": "On a slow connection the only choices were to wait or quit the app.",
+            "pt": "Com uma conexão lenta só restava esperar ou fechar o app.",
+            "fr": "Avec une connexion lente, il ne restait qu'à attendre ou quitter l'application.",
+            "de": "Bei einer langsamen Verbindung blieb nur Warten oder die App zu beenden."
           }
         },
         {
@@ -423,15 +606,24 @@
           "pr": 139,
           "what": {
             "es": "Un error de GitHub ya no es «estás al día».",
-            "en": "A GitHub error no longer reads as \"up to date\"."
+            "en": "A GitHub error no longer reads as \"up to date\".",
+            "pt": "Um erro do GitHub já não é «você está em dia».",
+            "fr": "Une erreur GitHub n'est plus « vous êtes à jour ».",
+            "de": "Ein GitHub-Fehler ist nicht mehr „du bist aktuell“."
           },
           "how": {
             "es": "Un 403, 429 o 5xx se trata como un fallo de la comprobación y no como «no hay nada nuevo».",
-            "en": "A 403, 429 or 5xx is treated as a failed check, not as \"nothing newer\"."
+            "en": "A 403, 429 or 5xx is treated as a failed check, not as \"nothing newer\".",
+            "pt": "Um 403, 429 ou 5xx é tratado como falha da verificação e não como «não há nada novo».",
+            "fr": "Un 403, 429 ou 5xx est traité comme un échec de la vérification et non comme « rien de nouveau ».",
+            "de": "Ein 403, 429 oder 5xx gilt als fehlgeschlagene Prüfung, nicht als „nichts Neueres“."
           },
           "why": {
             "es": "Si GitHub limitaba las peticiones, la app decía que estabas al día y hasta retiraba una actualización ya ofrecida.",
-            "en": "When GitHub rate-limited, the app said you were up to date and could even take back an update already on offer."
+            "en": "When GitHub rate-limited, the app said you were up to date and could even take back an update already on offer.",
+            "pt": "Quando o GitHub limitava as requisições, o app dizia que você estava em dia e até retirava uma atualização já oferecida.",
+            "fr": "Quand GitHub limitait les requêtes, l'application disait que vous étiez à jour et pouvait même retirer une mise à jour déjà proposée.",
+            "de": "Wenn GitHub Anfragen drosselte, sagte die App, du seist aktuell, und konnte sogar ein bereits angebotenes Update zurücknehmen."
           }
         },
         {
@@ -440,15 +632,24 @@
           "pr": 177,
           "what": {
             "es": "De dónde puede venir cada descarga.",
-            "en": "Where each download may come from."
+            "en": "Where each download may come from.",
+            "pt": "De onde pode vir cada download.",
+            "fr": "D'où peut venir chaque téléchargement.",
+            "de": "Woher jeder Download kommen darf."
           },
           "how": {
             "es": "Cada origen tiene su lista de servidores en un solo archivo, que se comprueba también tras cada redirección, y los nombres de archivo remotos se limpian.",
-            "en": "Each source has its own list of hosts in one file, checked after every redirect too, and remote file names are cleaned."
+            "en": "Each source has its own list of hosts in one file, checked after every redirect too, and remote file names are cleaned.",
+            "pt": "Cada origem tem sua lista de servidores num único arquivo, verificada também após cada redirecionamento, e os nomes de arquivo remotos são limpos.",
+            "fr": "Chaque source a sa liste de serveurs dans un seul fichier, vérifiée aussi après chaque redirection, et les noms de fichiers distants sont nettoyés.",
+            "de": "Jede Quelle hat ihre Serverliste in einer Datei, die auch nach jeder Weiterleitung geprüft wird, und entfernte Dateinamen werden bereinigt."
           },
           "why": {
             "es": "Un enlace dentro de una respuesta se seguía a donde apuntara.",
-            "en": "A link inside a response was followed wherever it pointed."
+            "en": "A link inside a response was followed wherever it pointed.",
+            "pt": "Um link dentro de uma resposta era seguido para onde apontasse.",
+            "fr": "Un lien dans une réponse était suivi où qu'il pointe.",
+            "de": "Ein Link in einer Antwort wurde verfolgt, wohin er auch zeigte."
           }
         }
       ]
@@ -461,11 +662,17 @@
       ],
       "title": {
         "es": "Un error de disco ya no cierra el lanzador",
-        "en": "A disk error no longer closes the launcher"
+        "en": "A disk error no longer closes the launcher",
+        "pt": "Um erro de disco já não fecha o launcher",
+        "fr": "Une erreur de disque ne ferme plus le lanceur",
+        "de": "Ein Festplattenfehler schließt den Launcher nicht mehr"
       },
       "summary": {
         "es": "Un error de disco al guardar el historial de jugadores ya no cierra el lanzador.",
-        "en": "A disk error while saving the player history no longer closes the launcher."
+        "en": "A disk error while saving the player history no longer closes the launcher.",
+        "pt": "Um erro de disco ao salvar o histórico de jogadores já não fecha o launcher.",
+        "fr": "Une erreur de disque en enregistrant l'historique des joueurs ne ferme plus le lanceur.",
+        "de": "Ein Festplattenfehler beim Speichern des Spielerverlaufs schließt den Launcher nicht mehr."
       },
       "changes": [
         {
@@ -474,15 +681,24 @@
           "pr": 151,
           "what": {
             "es": "Un error de disco ya no cierra el lanzador.",
-            "en": "A disk error no longer closes the launcher."
+            "en": "A disk error no longer closes the launcher.",
+            "pt": "Um erro de disco já não fecha o launcher.",
+            "fr": "Une erreur de disque ne ferme plus le lanceur.",
+            "de": "Ein Festplattenfehler schließt den Launcher nicht mehr."
           },
           "how": {
             "es": "Si no se puede escribir el historial, lo anota una vez en el registro y sigue; el resumen del jugador se sigue contando.",
-            "en": "If the history cannot be written, it logs that once and carries on; the player's summary is still counted."
+            "en": "If the history cannot be written, it logs that once and carries on; the player's summary is still counted.",
+            "pt": "Se o histórico não pode ser escrito, anota isso uma vez no registro e segue; o resumo do jogador continua sendo contado.",
+            "fr": "Si l'historique ne peut pas être écrit, il le note une fois dans le journal et continue ; le résumé du joueur est toujours compté.",
+            "de": "Kann der Verlauf nicht geschrieben werden, vermerkt er das einmal im Protokoll und macht weiter; die Zusammenfassung des Spielers wird weiter gezählt."
           },
           "why": {
             "es": "La escritura iba en el hilo de la consola sin protección, y la app moría mientras Java seguía con el puerto.",
-            "en": "The write ran on the console thread unguarded, and the app died while Java kept holding the port."
+            "en": "The write ran on the console thread unguarded, and the app died while Java kept holding the port.",
+            "pt": "A escrita rodava na thread do console sem proteção, e o app morria enquanto o Java seguia com a porta.",
+            "fr": "L'écriture tournait sur le fil de la console sans protection, et l'application mourait pendant que Java gardait le port.",
+            "de": "Das Schreiben lief ungeschützt im Konsolen-Thread, und die App starb, während Java den Port weiter hielt."
           }
         }
       ]

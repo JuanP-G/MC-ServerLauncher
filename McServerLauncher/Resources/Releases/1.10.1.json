@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "version": "1.10.1",
+  "date": "2026-08-22",
+  "headline": {
+    "es": "Beta: entrar desde Bedrock",
+    "en": "Beta: joining from Bedrock",
+    "pt": "Beta: entrar pelo Bedrock",
+    "fr": "Bêta : rejoindre depuis Bedrock",
+    "de": "Beta: Beitreten über Bedrock"
+  },
+  "notes": [
+    {
+      "id": "players-can-join-from-bedrock",
+      "kind": "feature",
+      "areas": [
+        "bedrock",
+        "tunnels",
+        "mods"
+      ],
+      "title": {
+        "es": "Se puede entrar desde Bedrock",
+        "en": "Players can join from Bedrock",
+        "pt": "Dá para entrar pelo Bedrock",
+        "fr": "On peut rejoindre depuis Bedrock",
+        "de": "Beitreten über Bedrock ist möglich"
+      },
+      "summary": {
+        "es": "Nuevo: se puede entrar al servidor también desde Bedrock (móvil, consola, Windows 10/11). Se activa con una casilla al crear o editar el servidor. La app instala Geyser y Floodgate, elige el puerto, crea el segundo túnel y configura sola el puerto que hay que anunciar — que es lo que casi nadie acierta a mano. Funciona en Paper, Fabric y NeoForge. En Forge y Vanilla la casilla sale desactivada y te dice por qué: Geyser no publica versión para ellos. Ojo con Floodgate: quien entre desde Bedrock no necesita cuenta de Java, su identidad no la verifica Mojang y su nombre sale con un punto delante. La lista blanca los admite igual.",
+        "en": "New: people can join the server from Bedrock too (phone, console, Windows 10/11). Turn it on with a checkbox when creating or editing a server. The app installs Geyser and Floodgate, picks the port, creates the second tunnel and sets the port to advertise by itself — the part almost nobody gets right by hand. Works on Paper, Fabric and NeoForge. On Forge and Vanilla the checkbox is greyed out and tells you why: Geyser publishes no build for them. Note about Floodgate: players joining from Bedrock don't need a Java account, their identity isn't verified by Mojang, and their name shows with a dot in front. The whitelist accepts them all the same.",
+        "pt": "Novo: também se pode entrar no servidor a partir do Bedrock (telemóvel, consola, Windows 10/11). Ativa-se com uma caixa ao criar ou editar o servidor. A app instala o Geyser e o Floodgate, escolhe a porta, cria o segundo túnel e configura sozinha a porta a anunciar — a parte que quase ninguém acerta à mão. Funciona em Paper, Fabric e NeoForge. No Forge e no Vanilla a caixa fica desativada e diz-te porquê: o Geyser não publica versão para eles. Atenção ao Floodgate: quem entrar pelo Bedrock não precisa de conta Java, a identidade não é verificada pela Mojang e o nome aparece com um ponto à frente. A lista branca aceita-os na mesma.",
+        "fr": "Nouveau : on peut aussi rejoindre le serveur depuis Bedrock (mobile, console, Windows 10/11). À activer avec une case à la création ou la modification du serveur. L’application installe Geyser et Floodgate, choisit le port, crée le second tunnel et configure seule le port à annoncer — la partie que presque personne ne réussit à la main. Fonctionne sur Paper, Fabric et NeoForge. Sur Forge et Vanilla la case est grisée et t’explique pourquoi : Geyser ne publie rien pour eux. À savoir sur Floodgate : les joueurs venant de Bedrock n’ont pas besoin d’un compte Java, leur identité n’est pas vérifiée par Mojang et leur nom s’affiche avec un point devant. La liste blanche les accepte quand même.",
+        "de": "Neu: Man kann dem Server auch von Bedrock aus beitreten (Handy, Konsole, Windows 10/11). Einzuschalten über ein Kästchen beim Erstellen oder Bearbeiten des Servers. Die App installiert Geyser und Floodgate, wählt den Port, erstellt den zweiten Tunnel und stellt den anzukündigenden Port selbst ein — der Teil, den von Hand fast niemand trifft. Funktioniert mit Paper, Fabric und NeoForge. Bei Forge und Vanilla ist das Kästchen ausgegraut und nennt den Grund: Geyser veröffentlicht dafür nichts. Zu Floodgate: Wer von Bedrock aus beitritt, braucht kein Java-Konto, die Identität wird nicht von Mojang geprüft, und der Name erscheint mit einem Punkt davor. Die Whitelist nimmt sie trotzdem an."
+      },
+      "callout": {
+        "kind": "important",
+        "text": {
+          "es": "AVISO: esta versión es una BETA. La función principal no se ha podido probar entera, porque hace falta entrar desde un móvil o una consola de verdad.",
+          "en": "WARNING: this is a BETA. Its main feature could not be tested end to end, because that needs joining from a real phone or console.",
+          "pt": "AVISO: esta versão é uma BETA. A função principal não pôde ser testada de ponta a ponta, porque é preciso entrar de um telemóvel ou consola a sério.",
+          "fr": "ATTENTION : cette version est une BÊTA. Sa fonction principale n’a pas pu être testée de bout en bout, car il faut se connecter depuis un vrai téléphone ou une console.",
+          "de": "ACHTUNG: Diese Version ist eine BETA. Ihre Hauptfunktion konnte nicht durchgehend getestet werden, denn dafür muss man von einem echten Handy oder einer Konsole beitreten."
+        }
+      }
+    },
+    {
+      "id": "the-update-notice-tells-betas-apart",
+      "kind": "improvement",
+      "areas": [
+        "updates"
+      ],
+      "title": {
+        "es": "El aviso de actualización distingue las betas",
+        "en": "The update notice tells betas apart",
+        "pt": "O aviso de atualização distingue as betas",
+        "fr": "L'avis de mise à jour distingue les bêtas",
+        "de": "Der Update-Hinweis erkennt Betas"
+      },
+      "summary": {
+        "es": "El aviso de actualización ahora distingue las betas y lo dice antes de que pulses Actualizar.",
+        "en": "The update banner now tells betas apart, and says so before you press Update.",
+        "pt": "O aviso de atualização distingue agora as betas, e di-lo antes de carregares em Atualizar.",
+        "fr": "L’avis de mise à jour distingue désormais les bêtas, et le dit avant que tu appuies sur Mettre à jour.",
+        "de": "Der Update-Hinweis unterscheidet jetzt Betas und sagt es, bevor du auf Aktualisieren drückst."
+      }
+    }
+  ]
+}

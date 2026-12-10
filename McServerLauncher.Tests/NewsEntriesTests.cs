@@ -19,12 +19,13 @@ public class NewsEntriesTests
         new("Mine", type, crossplay, tunnel);
 
     [Fact]
-    public void AStructuredReleaseIsOneEntryWithAllItsNotesAndAnOldOneListsItself()
+    public void AReleaseIsOneEntryWithAllItsNotes()
     {
         var entries = Build();
 
         Assert.Contains(entries, e => e.Key == "release:1.23.4" && e.Categories.Contains(NewsCategory.Fix) && e.Notes.Any(n => n.Note.Id == "console-utf8"));
-        Assert.Contains(entries, e => e.IsLegacy && e.Key.StartsWith("release:", StringComparison.Ordinal));
+        // Every release has its notes file now: none is left as plain text.
+        Assert.DoesNotContain(entries, e => e.IsLegacy);
         Assert.Equal(entries.Select(e => e.Key).Distinct().Count(), entries.Count);
     }
 

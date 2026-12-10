@@ -6,8 +6,8 @@ Lo que la app cuenta de una versión vive en un archivo por versión, escrito co
 cambio se explica para quien le importa y para quien quiere saber cómo se hizo. La sección Novedades de
 la app los muestra, y las notas de la release de GitHub se escriben desde el mismo archivo.
 
-Las versiones antiguas (hasta la 1.23.3) conservan su texto plano en las claves `Whatsnew_x_y_z` y se
-muestran como siempre. Una versión usa una cosa u otra, nunca las dos.
+Todas las versiones tienen su archivo, también las antiguas: se pasaron desde su texto plano, con
+etiquetas y los cinco idiomas. Las claves de recurso `Whatsnew_x_y_z` ya no existen.
 
 ## Dónde está
 

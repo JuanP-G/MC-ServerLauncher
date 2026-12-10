@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "version": "1.11.1",
+  "date": "2026-08-31",
+  "headline": {
+    "es": "Arreglos del crossplay y de las descargas",
+    "en": "Crossplay and download fixes",
+    "pt": "Correções do crossplay e dos downloads",
+    "fr": "Corrections du crossplay et des téléchargements",
+    "de": "Korrekturen bei Crossplay und Downloads"
+  },
+  "notes": [
+    {
+      "id": "geyser-s-config-is-valid-again",
+      "kind": "fix",
+      "areas": [
+        "bedrock"
+      ],
+      "title": {
+        "es": "La configuración de Geyser vuelve a ser válida",
+        "en": "Geyser's config is valid again",
+        "pt": "A configuração do Geyser volta a ser válida",
+        "fr": "La configuration de Geyser redevient valide",
+        "de": "Die Geyser-Konfiguration ist wieder gültig"
+      },
+      "summary": {
+        "es": "Arreglado un fallo que rompía el crossplay de la 1.11.0: al escribir el puerto que Geyser anuncia, la clave quedaba con dos espacios de más y el fichero de configuración dejaba de ser válido. Se corrige sola al arrancar. Y se escribía cada treinta segundos aunque no hubiera cambiado nada, así que el fallo llegaba al disco sin que nadie tocara nada. Ahora solo se escribe cuando de verdad cambia, y de forma que un corte de luz no pueda dejarlo a medias.",
+        "en": "Fixed a bug that broke crossplay in 1.11.0: writing the port Geyser advertises left the key indented two spaces too far, which made the config file invalid. It corrects itself at start-up. And it was written every thirty seconds whether or not anything had changed, so the bug reached the disk with nobody touching anything. It is now written only when it really changes, and in a way a power cut cannot leave half done.",
+        "pt": "Corrigido um erro que partia o crossplay na 1.11.0: ao escrever a porta que o Geyser anuncia, a chave ficava com dois espaços a mais e o ficheiro de configuração deixava de ser válido. Corrige-se sozinho ao arrancar. E era escrito de trinta em trinta segundos mesmo sem nada ter mudado, por isso o erro chegava ao disco sem ninguém mexer em nada. Agora só se escreve quando muda mesmo, e de modo que uma falha de energia não o deixe a meio.",
+        "fr": "Corrigé un bug qui cassait le crossplay en 1.11.0 : en écrivant le port annoncé par Geyser, la clé se retrouvait indentée de deux espaces de trop, ce qui rendait le fichier de configuration invalide. Cela se corrige au démarrage. Et il était réécrit toutes les trente secondes même sans le moindre changement, donc le bug atteignait le disque sans que personne ne touche à rien. Il n’est plus écrit que lorsqu’il change vraiment, et d’une manière qu’une coupure de courant ne peut pas laisser à moitié.",
+        "de": "Ein Fehler behoben, der das Crossplay in 1.11.0 kaputt machte: Beim Schreiben des von Geyser angekündigten Ports wurde der Schlüssel zwei Leerzeichen zu weit eingerückt, wodurch die Konfigurationsdatei ungültig wurde. Das korrigiert sich beim Start von selbst. Und sie wurde alle dreißig Sekunden geschrieben, auch wenn sich nichts geändert hatte — der Fehler landete also von allein auf der Festplatte. Jetzt wird nur geschrieben, wenn sich wirklich etwas ändert, und so, dass ein Stromausfall sie nicht halb fertig zurücklassen kann."
+      }
+    },
+    {
+      "id": "downloads-stay-inside-the-server-folder",
+      "kind": "security",
+      "areas": [
+        "security"
+      ],
+      "title": {
+        "es": "Las descargas no salen de la carpeta del servidor",
+        "en": "Downloads stay inside the server folder",
+        "pt": "Os downloads não saem da pasta do servidor",
+        "fr": "Les téléchargements restent dans le dossier du serveur",
+        "de": "Downloads bleiben im Serverordner"
+      },
+      "summary": {
+        "es": "Cinco descargas usaban el nombre de archivo que da la API sin comprobar que se quedara dentro de la carpeta del servidor. Ahora todas pasan por la misma comprobación.",
+        "en": "Five downloads used the file name the API gives without checking that it stayed inside the server's folder. They all go through the same check now.",
+        "pt": "Cinco transferências usavam o nome de ficheiro dado pela API sem verificar que ficava dentro da pasta do servidor. Agora passam todas pela mesma verificação.",
+        "fr": "Cinq téléchargements utilisaient le nom de fichier fourni par l’API sans vérifier qu’il restait dans le dossier du serveur. Ils passent tous par la même vérification désormais.",
+        "de": "Fünf Downloads verwendeten den von der API gelieferten Dateinamen, ohne zu prüfen, ob er im Serverordner bleibt. Jetzt gehen alle durch dieselbe Prüfung."
+      }
+    },
+    {
+      "id": "bedrock-tunnels-and-ports-without-clashes",
+      "kind": "fix",
+      "areas": [
+        "tunnels",
+        "bedrock"
+      ],
+      "title": {
+        "es": "Túneles y puertos de Bedrock sin choques",
+        "en": "Bedrock tunnels and ports without clashes",
+        "pt": "Túneis e portas do Bedrock sem conflitos",
+        "fr": "Tunnels et ports Bedrock sans conflit",
+        "de": "Bedrock-Tunnel und -Ports ohne Konflikte"
+      },
+      "summary": {
+        "es": "Al borrar un servidor con crossplay, el túnel se buscaba solo por el número de puerto: si otro túnel de tu cuenta compartía ese número en el otro protocolo, se borraba el equivocado. Ahora se mira también el protocolo. Configurar crossplay en dos servidores parados les daba el mismo puerto de Bedrock a los dos, y el segundo Geyser no arrancaba. Ahora se tienen en cuenta los puertos de los demás servidores.",
+        "en": "Deleting a crossplay server looked its tunnel up by port number alone: if another tunnel on your account shared that number on the other protocol, the wrong one was deleted. The protocol is part of the match now. Setting crossplay up on two stopped servers gave both the same Bedrock port, and the second Geyser failed to start. The other servers' ports are taken into account now.",
+        "pt": "Ao apagar um servidor com crossplay, o túnel era procurado só pelo número da porta: se outro túnel da tua conta partilhasse esse número no outro protocolo, apagava-se o errado. O protocolo passa a fazer parte da comparação. Configurar crossplay em dois servidores parados dava a mesma porta Bedrock aos dois, e o segundo Geyser não arrancava. As portas dos outros servidores passam a contar.",
+        "fr": "En supprimant un serveur crossplay, le tunnel était cherché par le seul numéro de port : si un autre tunnel de ton compte partageait ce numéro sur l’autre protocole, le mauvais était supprimé. Le protocole fait maintenant partie de la comparaison. Configurer le crossplay sur deux serveurs arrêtés leur donnait le même port Bedrock, et le second Geyser ne démarrait pas. Les ports des autres serveurs sont pris en compte.",
+        "de": "Beim Löschen eines Crossplay-Servers wurde der Tunnel nur über die Portnummer gesucht: Teilte sich ein anderer Tunnel deines Kontos diese Nummer im anderen Protokoll, wurde der falsche gelöscht. Das Protokoll gehört jetzt zum Vergleich. Crossplay auf zwei gestoppten Servern einzurichten gab beiden denselben Bedrock-Port, und das zweite Geyser startete nicht. Die Ports der anderen Server werden jetzt berücksichtigt."
+      }
+    },
+    {
+      "id": "versions-like-1-21-x-and-a-lighter-mods-tab",
+      "kind": "fix",
+      "areas": [
+        "mods"
+      ],
+      "title": {
+        "es": "Versiones como «1.21.x» y una pestaña de mods más ligera",
+        "en": "Versions like \"1.21.x\" and a lighter mods tab",
+        "pt": "Versões como «1.21.x» e uma aba de mods mais leve",
+        "fr": "Versions comme « 1.21.x » et un onglet des mods plus léger",
+        "de": "Versionen wie „1.21.x“ und ein leichterer Mods-Tab"
+      },
+      "summary": {
+        "es": "Además: se entienden bien las versiones de Minecraft escritas como «1.21.x» o «>= 1.21», y la pestaña de mods deja de leer dos veces cada archivo de la carpeta en cada instalación.",
+        "en": "Also: Minecraft versions written as “1.21.x” or “>= 1.21” are understood properly, and the Mods tab stops reading every file in the folder twice per install.",
+        "pt": "Além disso: as versões do Minecraft escritas como “1.21.x” ou “>= 1.21” são bem interpretadas, e o separador de mods deixa de ler duas vezes cada ficheiro da pasta em cada instalação.",
+        "fr": "Aussi : les versions de Minecraft écrites « 1.21.x » ou « >= 1.21 » sont correctement comprises, et l’onglet des mods cesse de lire deux fois chaque fichier du dossier à chaque installation.",
+        "de": "Außerdem: Minecraft-Versionen wie „1.21.x“ oder „>= 1.21“ werden korrekt verstanden, und der Mods-Tab liest nicht mehr jede Datei im Ordner zweimal pro Installation."
+      }
+    }
+  ]
+}

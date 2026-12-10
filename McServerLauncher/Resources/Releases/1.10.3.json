@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "version": "1.10.3",
+  "date": "2026-08-30",
+  "headline": {
+    "es": "Beta: Purpur, tarjetas y otras versiones",
+    "en": "Beta: Purpur, cards and other versions",
+    "pt": "Beta: Purpur, cartões e outras versões",
+    "fr": "Bêta : Purpur, cartes et autres versions",
+    "de": "Beta: Purpur, Karten und andere Versionen"
+  },
+  "notes": [
+    {
+      "id": "picking-the-type-with-cards",
+      "kind": "improvement",
+      "areas": [
+        "servers",
+        "interface"
+      ],
+      "title": {
+        "es": "Elegir el tipo con tarjetas",
+        "en": "Picking the type with cards",
+        "pt": "Escolher o tipo com cartões",
+        "fr": "Choisir le type avec des cartes",
+        "de": "Den Typ mit Karten wählen"
+      },
+      "summary": {
+        "es": "Elegir el tipo de servidor ya no es una lista de nombres: es una rejilla de tarjetas que dice cuáles llevan plugins, cuáles mods y a cuáles se puede entrar desde Bedrock.",
+        "en": "Picking the server type is no longer a list of names: it is a grid of cards saying which take plugins, which take mods, and which can be joined from Bedrock.",
+        "pt": "Escolher o tipo de servidor deixou de ser uma lista de nomes: é uma grelha de cartões que diz quais levam plugins, quais levam mods e em quais se pode entrar pelo Bedrock.",
+        "fr": "Choisir le type de serveur n’est plus une liste de noms : c’est une grille de cartes qui indique lesquels prennent des plugins, lesquels des mods, et lesquels acceptent Bedrock.",
+        "de": "Die Serverart wählt man nicht mehr aus einer Namensliste: Es ist ein Raster aus Karten, das sagt, welche Plugins nehmen, welche Mods, und welchen man von Bedrock aus beitreten kann."
+      },
+      "callout": {
+        "kind": "important",
+        "text": {
+          "es": "AVISO: sigue siendo una BETA.",
+          "en": "WARNING: this is still a BETA.",
+          "pt": "AVISO: continua a ser uma BETA.",
+          "fr": "ATTENTION : c’est toujours une BÊTA.",
+          "de": "ACHTUNG: Dies ist weiterhin eine BETA."
+        }
+      }
+    },
+    {
+      "id": "new-type-purpur",
+      "kind": "feature",
+      "areas": [
+        "servers"
+      ],
+      "title": {
+        "es": "Nuevo tipo: Purpur",
+        "en": "New type: Purpur",
+        "pt": "Novo tipo: Purpur",
+        "fr": "Nouveau type : Purpur",
+        "de": "Neuer Typ: Purpur"
+      },
+      "summary": {
+        "es": "Nuevo tipo: Purpur. Es un Paper con más ajustes y ejecuta exactamente los mismos plugins.",
+        "en": "New type: Purpur. It is Paper with more settings, and it runs exactly the same plugins.",
+        "pt": "Novo tipo: Purpur. É um Paper com mais definições e corre exatamente os mesmos plugins.",
+        "fr": "Nouveau type : Purpur. C’est un Paper avec plus de réglages, et il exécute exactement les mêmes plugins.",
+        "de": "Neue Art: Purpur. Ein Paper mit mehr Einstellungen, das genau dieselben Plugins ausführt."
+      }
+    },
+    {
+      "id": "joining-from-other-minecraft-versions",
+      "kind": "feature",
+      "areas": [
+        "mods",
+        "network"
+      ],
+      "title": {
+        "es": "Entrar desde otras versiones de Minecraft",
+        "en": "Joining from other Minecraft versions",
+        "pt": "Entrar por outras versões do Minecraft",
+        "fr": "Rejoindre depuis d'autres versions de Minecraft",
+        "de": "Beitreten mit anderen Minecraft-Versionen"
+      },
+      "summary": {
+        "es": "Nueva casilla para entrar desde otras versiones de Minecraft: instala ViaVersion y ViaBackwards, para clientes más nuevos y más antiguos que el servidor.",
+        "en": "New checkbox for joining from other Minecraft versions: installs ViaVersion and ViaBackwards, for clients both newer and older than the server.",
+        "pt": "Nova caixa para entrar a partir de outras versões do Minecraft: instala o ViaVersion e o ViaBackwards, para clientes mais recentes e mais antigos que o servidor.",
+        "fr": "Nouvelle case pour rejoindre depuis d’autres versions de Minecraft : installe ViaVersion et ViaBackwards, pour les clients plus récents comme plus anciens que le serveur.",
+        "de": "Neues Kästchen für den Beitritt aus anderen Minecraft-Versionen: installiert ViaVersion und ViaBackwards, für Clients neuer wie älter als der Server."
+      }
+    },
+    {
+      "id": "crossplay-from-edit-and-the-default-type",
+      "kind": "fix",
+      "areas": [
+        "bedrock",
+        "servers"
+      ],
+      "title": {
+        "es": "Crossplay desde editar y el tipo por defecto",
+        "en": "Crossplay from edit and the default type",
+        "pt": "Crossplay ao editar e o tipo padrão",
+        "fr": "Crossplay depuis l'édition et le type par défaut",
+        "de": "Crossplay beim Bearbeiten und der Standardtyp"
+      },
+      "summary": {
+        "es": "Arreglado: activar el crossplay desde la ventana de edición guardaba la casilla pero no instalaba nada. Arreglado: la ventana de cambiar el tipo abría siempre en Fabric, con lo que la conversión destructiva era la opción por defecto. Ahora abre en el tipo que ya tiene el servidor.",
+        "en": "Fixed: turning crossplay on from the edit window saved the checkbox but installed nothing. Fixed: the change-type window always opened on Fabric, which made the destructive conversion the default. It now opens on the type the server already is.",
+        "pt": "Corrigido: ativar o crossplay pela janela de edição guardava a caixa mas não instalava nada. Corrigido: a janela de mudar o tipo abria sempre no Fabric, o que fazia da conversão destrutiva a opção por omissão. Agora abre no tipo que o servidor já tem.",
+        "fr": "Corrigé : activer le crossplay depuis la fenêtre de modification enregistrait la case sans rien installer. Corrigé : la fenêtre de changement de type s’ouvrait toujours sur Fabric, ce qui faisait de la conversion destructrice l’option par défaut. Elle s’ouvre désormais sur le type actuel du serveur.",
+        "de": "Behoben: Crossplay im Bearbeiten-Fenster einzuschalten merkte sich das Häkchen, installierte aber nichts. Behoben: Das Fenster zum Ändern der Art öffnete immer mit Fabric, womit die zerstörerische Umwandlung die Vorgabe war. Es öffnet jetzt mit der Art, die der Server bereits hat."
+      }
+    }
+  ]
+}

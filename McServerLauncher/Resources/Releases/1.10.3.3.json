@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "version": "1.10.3.3",
+  "date": "2026-08-30",
+  "headline": {
+    "es": "Beta: Bedrock ve los mods en Fabric",
+    "en": "Beta: Bedrock sees mods on Fabric",
+    "pt": "Beta: o Bedrock vê os mods no Fabric",
+    "fr": "Bêta : Bedrock voit les mods sur Fabric",
+    "de": "Beta: Bedrock sieht Mods auf Fabric"
+  },
+  "notes": [
+    {
+      "id": "bedrock-sees-mod-content-on-fabric",
+      "kind": "feature",
+      "areas": [
+        "bedrock",
+        "mods"
+      ],
+      "title": {
+        "es": "Bedrock ve el contenido de los mods en Fabric",
+        "en": "Bedrock sees mod content on Fabric",
+        "pt": "O Bedrock vê o conteúdo dos mods no Fabric",
+        "fr": "Bedrock voit le contenu des mods sur Fabric",
+        "de": "Bedrock sieht Mod-Inhalte auf Fabric"
+      },
+      "summary": {
+        "es": "Bedrock ya puede ver el contenido de los mods, en Fabric: una casilla nueva instala Hydraulic y Fabric API, y los bloques y objetos que añaden los mods se convierten para los clientes de Bedrock. En NeoForge no se puede, y ahora la app lo dice con precisión: Hydraulic dejó de publicar para NeoForge en febrero de 2026 y su módulo sigue fuera de la compilación. Si quieres mods y Bedrock a la vez, hoy el camino es Fabric.",
+        "en": "Bedrock can now see mod content, on Fabric: a new checkbox installs Hydraulic and Fabric API, and the blocks and items the mods add are converted for Bedrock clients. On NeoForge it cannot, and the app now says exactly why: Hydraulic stopped publishing NeoForge builds in February 2026 and its module is still out of the build. For mods and Bedrock together, Fabric is today's route.",
+        "pt": "O Bedrock já pode ver o conteúdo dos mods, no Fabric: uma caixa nova instala o Hydraulic e a Fabric API, e os blocos e objetos que os mods acrescentam são convertidos para os clientes de Bedrock. No NeoForge não dá, e agora a app diz porquê com precisão: o Hydraulic deixou de publicar para NeoForge em fevereiro de 2026 e o módulo continua fora da compilação. Para mods e Bedrock ao mesmo tempo, hoje o caminho é o Fabric.",
+        "fr": "Bedrock peut enfin voir le contenu des mods, sur Fabric : une nouvelle case installe Hydraulic et Fabric API, et les blocs et objets ajoutés par les mods sont convertis pour les clients Bedrock. Sur NeoForge, non, et l’application dit maintenant précisément pourquoi : Hydraulic n’y publie plus depuis février 2026 et son module reste hors compilation. Pour mods et Bedrock ensemble, la voie d’aujourd’hui est Fabric.",
+        "de": "Bedrock kann jetzt Mod-Inhalte sehen — bei Fabric: Ein neues Kästchen installiert Hydraulic und die Fabric API, und die Blöcke und Gegenstände der Mods werden für Bedrock-Clients umgewandelt. Bei NeoForge geht es nicht, und die App sagt nun genau warum: Hydraulic veröffentlicht seit Februar 2026 keine NeoForge-Builds mehr und das Modul ist weiterhin aus der Kompilierung genommen. Für Mods und Bedrock zugleich führt der Weg heute über Fabric."
+      },
+      "callout": {
+        "kind": "important",
+        "text": {
+          "es": "AVISO: sigue siendo una BETA.",
+          "en": "WARNING: this is still a BETA.",
+          "pt": "AVISO: continua a ser uma BETA.",
+          "fr": "ATTENTION : c’est toujours une BÊTA.",
+          "de": "ACHTUNG: Dies ist weiterhin eine BETA."
+        }
+      }
+    },
+    {
+      "id": "renaming-the-folder-that-blocks-paper",
+      "kind": "improvement",
+      "areas": [
+        "servers"
+      ],
+      "title": {
+        "es": "Renombrar la carpeta que bloquea a Paper",
+        "en": "Renaming the folder that blocks Paper",
+        "pt": "Renomear a pasta que bloqueia o Paper",
+        "fr": "Renommer le dossier qui bloque Paper",
+        "de": "Den Ordner umbenennen, der Paper blockiert"
+      },
+      "summary": {
+        "es": "Paper ya no gasta tres reintentos en un fallo que no puede cambiar: si la carpeta tiene un «+» o un «!», se comprueba antes de arrancar y se ofrece renombrarla, conservando el servidor y el mundo. Si el carácter está en una carpeta superior no se ofrece renombrar nada, porque eso afectaría a todo lo que hay dentro; se explica y se deja en tus manos.",
+        "en": "Paper no longer burns three retries on a failure it cannot change: if the folder has a “+” or a “!”, it is checked before starting and you are offered a rename, keeping the server and its world. When the character sits in a folder above, no rename is offered — that would move everything else under it too; it is explained and left to you.",
+        "pt": "O Paper já não gasta três tentativas numa falha que não pode mudar: se a pasta tiver um “+” ou um “!”, verifica-se antes de arrancar e propõe-se mudar-lhe o nome, mantendo o servidor e o mundo. Se o carácter estiver numa pasta acima, não se propõe mudar nada, porque afetaria tudo o que está lá dentro; explica-se e fica nas tuas mãos.",
+        "fr": "Paper ne gaspille plus trois tentatives sur un échec qu’elles ne changeront pas : si le dossier contient un « + » ou un « ! », c’est vérifié avant le démarrage et un renommage est proposé, en conservant le serveur et son monde. Si le caractère se trouve dans un dossier supérieur, aucun renommage n’est proposé — cela déplacerait tout ce qui s’y trouve ; c’est expliqué et laissé à ton appréciation.",
+        "de": "Paper verbrennt keine drei Neustarts mehr an einem Fehler, den sie nicht ändern: Enthält der Ordner ein „+“ oder ein „!“, wird das vor dem Start geprüft und ein Umbenennen angeboten — Server und Welt bleiben erhalten. Liegt das Zeichen in einem übergeordneten Ordner, wird nichts angeboten: Das würde alles darin mitbewegen. Es wird erklärt und dir überlassen."
+      }
+    }
+  ]
+}

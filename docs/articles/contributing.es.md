@@ -515,8 +515,8 @@ la rejilla de funciones de `README.md`.
      es y, de cada archivo, qué, cómo y por qué). El formato y la lista de pasos están en
      [Notas de versión](release-notes.es.md).
    - Una nueva tupla al principio de `Entries` en `Services/Changelog.cs` (la más nueva primero), con
-     `null` como clave: `(new Version(1, 24, 0), null)`. Las versiones hasta la 1.23.3 conservan sus
-     claves `Whatsnew_x_y_z`.
+     `null` como clave: `(new Version(1, 24, 0), null)`. Todas las versiones, también las antiguas, tienen
+     su propio archivo.
 3. Ejecuta `publish.ps1`. Publica el build self-contained `win-x64`, genera el instalador de Inno
    Setup en `dist/`, escribe `dist/SHA256SUMS.txt` junto a él **y** firma el instalador
    (`dist/…Setup-X.Y.Z.exe.sig2` y `.sig`; pide la contraseña de la clave de firma). Sin la clave avisa y se

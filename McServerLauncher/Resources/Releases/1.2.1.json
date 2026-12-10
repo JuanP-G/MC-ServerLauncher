@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "version": "1.2.1",
+  "date": "2026-07-03",
+  "headline": {
+    "es": "La clave de Playit, cifrada",
+    "en": "The Playit key, encrypted",
+    "pt": "A chave do Playit, criptografada",
+    "fr": "La clé Playit, chiffrée",
+    "de": "Der Playit-Schlüssel, verschlüsselt"
+  },
+  "notes": [
+    {
+      "id": "the-playit-key-is-stored-encrypted",
+      "kind": "security",
+      "areas": [
+        "playit",
+        "security"
+      ],
+      "title": {
+        "es": "La clave de Playit se guarda cifrada",
+        "en": "The Playit key is stored encrypted",
+        "pt": "A chave do Playit é guardada criptografada",
+        "fr": "La clé Playit est enregistrée chiffrée",
+        "de": "Der Playit-Schlüssel wird verschlüsselt gespeichert"
+      },
+      "summary": {
+        "es": "Más seguridad: la clave de la API de Playit ahora se guarda cifrada (antes en texto plano), en todos los sistemas. La migración es automática.",
+        "en": "More security: the Playit API key is now stored encrypted (previously plain text), on every OS. Migration is automatic.",
+        "pt": "Mais segurança: a chave da API do Playit agora é guardada cifrada (antes texto simples), em todos os sistemas. A migração é automática.",
+        "fr": "Plus de sécurité : la clé API de Playit est désormais stockée chiffrée (auparavant en clair), sur tous les systèmes. La migration est automatique.",
+        "de": "Mehr Sicherheit: der Playit-API-Schlüssel wird jetzt verschlüsselt gespeichert (vorher Klartext), auf allen Systemen. Die Migration erfolgt automatisch."
+      }
+    },
+    {
+      "id": "new-high-resolution-icon",
+      "kind": "improvement",
+      "areas": [
+        "interface"
+      ],
+      "title": {
+        "es": "Icono nuevo en alta resolución",
+        "en": "New high-resolution icon",
+        "pt": "Novo ícone em alta resolução",
+        "fr": "Nouvelle icône haute résolution",
+        "de": "Neues Symbol in hoher Auflösung"
+      },
+      "summary": {
+        "es": "Icono de la aplicación renovado en alta resolución.",
+        "en": "Refreshed high-resolution app icon.",
+        "pt": "Ícone da aplicação renovado em alta resolução.",
+        "fr": "Icône de l'application renouvelée en haute résolution.",
+        "de": "Überarbeitetes App-Symbol in hoher Auflösung."
+      }
+    }
+  ]
+}
