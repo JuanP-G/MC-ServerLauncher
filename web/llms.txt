@@ -1,0 +1,86 @@
+# MC Server Launcher
+
+> A free, open-source app to create and manage Minecraft servers on your own computer. You may also see it written as MC-ServerLauncher. It is not a game launcher or a paid host: the server runs on your PC. It is not related to MCServerLauncher, the project by MCSLTeam.
+
+Desktop app for Windows, Linux and macOS, in English, Spanish, Portuguese, French and German. Free and open source under the MIT licence. The website below is the official one.
+
+## Main pages
+
+- [Website in Spanish](https://mc-server-launcher.vercel.app/): what the app does, downloads and FAQ
+- [Website in English](https://mc-server-launcher.vercel.app/en/): what the app does, downloads and FAQ
+- [Website in German](https://mc-server-launcher.vercel.app/de/): what the app does, downloads and FAQ
+- [Website in French](https://mc-server-launcher.vercel.app/fr/): what the app does, downloads and FAQ
+- [Website in Brazilian Portuguese](https://mc-server-launcher.vercel.app/pt/): what the app does, downloads and FAQ
+- [Downloads](https://github.com/JuanP-G/MC-ServerLauncher/releases/latest): Windows installer, Linux AppImage and macOS DMG
+- [Source code](https://github.com/JuanP-G/MC-ServerLauncher): GitHub repository, issues and release notes
+- [Documentation](https://juanp-g.github.io/MC-ServerLauncher/docs/): user guide, architecture and API
+
+## Guides
+
+- [Best Minecraft server manager for Windows](https://mc-server-launcher.vercel.app/en/guides/best-minecraft-server-manager-windows/): What to look for in a Minecraft server manager for Windows, and how MC Server Launcher compares with Crafty Controller, Pterodactyl, AMP and MCSManager.
+  Also in: [Spanish](https://mc-server-launcher.vercel.app/guias/mejor-gestor-servidores-minecraft-windows/), [German](https://mc-server-launcher.vercel.app/de/guides/bester-minecraft-server-manager-windows/), [French](https://mc-server-launcher.vercel.app/fr/guides/meilleur-gestionnaire-serveur-minecraft-windows/), [Brazilian Portuguese](https://mc-server-launcher.vercel.app/pt/guides/melhor-gerenciador-servidor-minecraft-windows/)
+- [Download the Minecraft server (official jar)](https://mc-server-launcher.vercel.app/en/guides/download-minecraft-server-jar-official/): Where to download the Minecraft server (Mojang's official server.jar), how to run it by hand, and how to do it in a few clicks with MC Server Launcher, with no commands.
+  Also in: [Spanish](https://mc-server-launcher.vercel.app/guias/descargar-servidor-minecraft-jar-oficial/), [German](https://mc-server-launcher.vercel.app/de/guides/minecraft-server-herunterladen-offizielle-jar/), [French](https://mc-server-launcher.vercel.app/fr/guides/telecharger-serveur-minecraft-jar-officiel/), [Brazilian Portuguese](https://mc-server-launcher.vercel.app/pt/guides/baixar-servidor-minecraft-jar-oficial/)
+- [Minecraft server that stops itself when it is empty](https://mc-server-launcher.vercel.app/en/guides/minecraft-server-stops-itself-when-empty/): Make your Minecraft server stop on its own when nobody is left and start again when someone tries to join, saving RAM and CPU. Step by step with MC Server Launcher.
+  Also in: [Spanish](https://mc-server-launcher.vercel.app/guias/servidor-minecraft-se-apaga-solo-cuando-esta-vacio/), [German](https://mc-server-launcher.vercel.app/de/guides/minecraft-server-schaltet-sich-bei-leerlauf-ab/), [French](https://mc-server-launcher.vercel.app/fr/guides/serveur-minecraft-eteint-seul-quand-vide/), [Brazilian Portuguese](https://mc-server-launcher.vercel.app/pt/guides/servidor-minecraft-desliga-sozinho-quando-vazio/)
+- [How to host a free Minecraft server without port forwarding](https://mc-server-launcher.vercel.app/en/guides/host-free-minecraft-server-no-port-forwarding/): Host a free Minecraft server on your PC and let friends join with no port forwarding: built-in Playit.gg tunnel, no fees, no router setup. Made with MC Server Launcher.
+  Also in: [Spanish](https://mc-server-launcher.vercel.app/guias/hostear-servidor-minecraft-gratis-sin-abrir-puertos/), [German](https://mc-server-launcher.vercel.app/de/guides/minecraft-server-kostenlos-hosten-ohne-portfreigabe/), [French](https://mc-server-launcher.vercel.app/fr/guides/heberger-serveur-minecraft-gratuit-sans-ouvrir-ports/), [Brazilian Portuguese](https://mc-server-launcher.vercel.app/pt/guides/alojar-servidor-minecraft-gratis-sem-abrir-portas/)
+- [How to make a Minecraft server with mods](https://mc-server-launcher.vercel.app/en/guides/make-minecraft-server-with-mods/): How to add mods to a Minecraft server: pick Fabric, Forge or NeoForge, install Modrinth mods with their dependencies, and share them. Free, with MC Server Launcher.
+  Also in: [Spanish](https://mc-server-launcher.vercel.app/guias/crear-servidor-minecraft-con-mods/), [German](https://mc-server-launcher.vercel.app/de/guides/minecraft-server-mit-mods-erstellen/), [French](https://mc-server-launcher.vercel.app/fr/guides/creer-serveur-minecraft-avec-mods/), [Brazilian Portuguese](https://mc-server-launcher.vercel.app/pt/guides/criar-servidor-minecraft-com-mods/)
+
+## Features
+
+- Create servers in 2 minutes: Pick a version, accept the EULA and you're done: it downloads the official JAR and generates the world for you. Vanilla, Paper, Purpur, Forge, NeoForge and Fabric. Pumpkin too, experimental and without Java.
+- Mods and plugins from Modrinth: Search and install mods without leaving the app, filtered by your version and server type. Every download is verified.
+- Automatic backups: Saves your world before every start, on stop and every hour while people are playing, without interrupting the game. Keeping as many copies as you want, with one-click restore.
+- Play with friends over the Internet: Built-in Playit.gg tunnel: share an address and they join from anywhere. No router port forwarding. And if something feels slow, the app shows how the Playit network is doing and your ping to each region.
+- Bedrock players too: Tick one box and your friends join the same Java server from their phone or Windows: the app installs and configures Geyser and Floodgate. On Paper, Purpur and Fabric.
+- Console, players and stats: The memory the server really holds, its live TPS and what it takes up on disk. A searchable console that completes commands as you type, and each player’s profile: when they joined, what they said and what they mined. OPs, bans and whitelist with buttons.
+- It recovers from crashes on its own: If the server dies it restarts by itself and tells you why, reading the crash report. With desktop notifications.
+- It uses only the memory it needs: The app decides how much RAM each server may use and Java gives back what it does not need: an empty server goes from 3.5-4.7 GB to about 1 GB. It learns from how you use it and, if the PC runs short of memory, tightens sooner.
+- It warns you when it is at its limit: A card shows the server’s TPS and a band appears only when something is wrong for a while. “See solutions” offers one-click fixes: lower the distances, more memory, or mods that speed it up.
+- It stops by itself when empty: It stops the server when nobody is left and starts it when a friend tries to join, without wasting RAM or CPU. The app can also open when you sign in and start your servers.
+- Bring the server you already have: Point at its folder and the app recognises the type, version, port and memory, without changing anything inside.
+- Switch types and keep your world: Move from Vanilla to Paper, Fabric, NeoForge or Forge, or back, keeping the world and with warnings about what may change.
+
+## FAQ
+
+### What is MC Server Launcher?
+
+A free, open-source app to create and manage Minecraft servers on your own computer. You may also see it written as MC-ServerLauncher. It is not a game launcher or a paid host: the server runs on your PC. It is not related to MCServerLauncher, the project by MCSLTeam.
+
+### How do I make a Minecraft server on my PC?
+
+Install MC-ServerLauncher, click “+ New”, choose “Create a new one”, then the version and type (Vanilla, Paper, Purpur, Forge, NeoForge or Fabric), accept the Minecraft EULA, and the app downloads the official files and generates the world for you.
+
+### How do I host a Minecraft server for free?
+
+By hosting it yourself on your own computer. MC-ServerLauncher downloads the official server, configures it and keeps it running, and the built-in tunnel gives it a public address so your friends can join without a monthly fee or router port forwarding.
+
+### Is a free server on my PC better than a paid one?
+
+On your PC you pay nothing, there are no player or mod limits imposed by a plan, and the world is yours: the files are on your disk. In exchange, it is only available while your computer is on. A paid one is always online, but it costs a fee and usually caps RAM and mods.
+
+### Is it free and safe?
+
+Yes. It is free and open source: you can review the code on GitHub. Every download (Minecraft, Java, mods and the app's own updates) is checked against its official checksum before running. The app's own updates are also signed with a key that isn't on GitHub.
+
+### Do I need to forward router ports to play with friends?
+
+No. The app includes a Playit.gg tunnel: it gives you a public address you can share, without touching your router settings.
+
+### Can Bedrock players join?
+
+Yes. With one checkbox the app installs Geyser and Floodgate and picks a UDP port. For players outside your network, also switch on the NetherNet tunnel. It works on Paper, Purpur and Fabric; on NeoForge only sometimes, and Vanilla and Forge don't support it because Geyser has no build for them. Pumpkin, experimental, speaks Bedrock out of the box.
+
+### Does it work on Linux and macOS?
+
+Yes. There is an AppImage for Linux and a DMG for macOS 15 or later (Apple Silicon and Intel), plus the Windows installer.
+
+### Can I install mods and plugins?
+
+Yes, from the built-in Modrinth browser, which automatically filters by your Minecraft version and your server type.
+
+### What happens if the server goes down?
+
+It restarts by itself (up to three attempts) and shows you why, reading Minecraft's crash report, and notifies you as well.

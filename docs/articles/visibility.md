@@ -63,6 +63,26 @@ exist), repository views and where they come from. The CSV files (`downloads.csv
 - **Listings with their own traffic**: Softpedia, MajorGeeks, SourceForge, Flathub (for the AppImage).
 - **Communities**: r/admincraft, r/Minecraft (mind each one's self-promotion rules), Modrinth.
 
+## AI assistants
+
+Since late October 2026 people also arrive from ChatGPT (`chatgpt.com` among GoatCounter's referrers, and
+among the repository's). The assistants that search the web do not have an index of their own for
+everything: ChatGPT and Copilot lean largely on Bing, Gemini and Google's AI Overviews on Google, and
+Claude on Brave Search. So being well indexed in each search engine is most of the work; the rest is
+being talked about on sites they read (Reddit, forums, AlternativeTo, lists on GitHub, YouTube).
+
+- **Bing Webmaster Tools → AI Performance** (beta) counts how often Copilot and its partners cite the site,
+  per page and per question. Measured on 2026-12-10: 901 citations in three months.
+- **Google indexing** is the weak spot: on 2026-12-10 Google had 10 of the 30 pages indexed and most guides
+  marked "Crawled/Discovered — currently not indexed". Links from other sites are what usually moves it;
+  the READMEs link the guides for that reason.
+- **`web/llms.txt`** is a plain-text summary for assistants ([llmstxt.org](https://llmstxt.org)): what the
+  app is, the guides in every language, the features and the FAQ. `guides.py` writes it from the English
+  landing page and the guides, so it is never edited by hand. Few assistants are known to read it yet; it
+  costs nothing to keep.
+- `robots.txt` lets every crawler in, assistant crawlers included. Blocking them would also remove the site
+  from their answers.
+
 ## The brand name in search engines
 
 Measured on 2026-12-02. Searching for "mc server launcher" puts the site near the top (average position
