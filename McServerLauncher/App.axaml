@@ -40,8 +40,12 @@
              selected row to show through. -->
         <SolidColorBrush x:Key="SemanticInfoCard" Color="#1A7BA6CE" />
         <SolidColorBrush x:Key="SemanticInfoCardEdge" Color="#2E7BA6CE" />
+        <!-- The versions of the Novedades list: their heading and their number, a gold apart from the
+             blue of the notices above them. -->
+        <SolidColorBrush x:Key="AccentVersion" Color="#C9A44C" />
         <!-- Discord's own colour, behind its mark on a notice that names it: a brand's, not ours to tint. -->
         <SolidColorBrush x:Key="BrandDiscord" Color="#5865F2" />
+        <SolidColorBrush x:Key="BrandDiscordHover" Color="#4752C4" />
         <!-- The ring round the icon of the update banner: the info blue, half faded. -->
         <SolidColorBrush x:Key="SemanticInfoRing" Color="#887BA6CE" />
         <!-- The same ring for the other kinds of notice in Novedades and in the strip: amber for an

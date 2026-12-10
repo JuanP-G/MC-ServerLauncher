@@ -36,6 +36,29 @@
         <Style Selector="Button.entry:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{StaticResource SurfaceChip}" />
         </Style>
+        <!-- A row does not rise under the pointer like other buttons: the block of the selected row stays
+             where it is, and a row that moved would come out of it. It keeps its own edge, too. -->
+        <Style Selector="Button.entry:pointerover">
+            <Setter Property="RenderTransform" Value="none" />
+        </Style>
+        <Style Selector="Button.entry:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.entry:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.entry.notice:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.entry.notice:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource SemanticInfoPanel}" />
+            <Setter Property="BorderBrush" Value="{StaticResource SemanticInfoRing}" />
+        </Style>
+        <!-- A brand's button wears the brand. -->
+        <Style Selector="Button.brand.discord">
+            <Setter Property="Background" Value="{StaticResource BrandDiscord}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Button.brand.discord:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource BrandDiscordHover}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+
         <!-- The block that marks the entry being read: it slides from row to row (Motion.axaml). -->
         <Style Selector="Border.glide">
             <Setter Property="Background" Value="{StaticResource AccentSelectedFill}" />
@@ -275,7 +298,7 @@
             </Border>
         </StackPanel>
 
-        <Grid Grid.Row="2" ColumnDefinitions="340,16,*">
+        <Grid Grid.Row="2" ColumnDefinitions="340,16,*" Margin="0,12,0,0">
 
             <!-- ===================== THE LIST ===================== -->
             <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
@@ -339,12 +362,13 @@
                     <Button Classes="link" Content="{Binding MoreNoticesText}" Command="{Binding ToggleNoticesCommand}"
                             IsVisible="{Binding HasMoreNotices}" Margin="2,0,0,6" Background="Transparent" BorderThickness="0" />
 
-                    <StackPanel Classes="listHead" Margin="10,10,0,6" IsVisible="{Binding HasReleaseEntries}">
-                        <Path Width="16" Height="16" Stretch="Uniform" Stroke="{Binding #VersionsHeading.Foreground}"
+                    <StackPanel Classes="listHead" Margin="10,10,0,6" IsVisible="{Binding HasReleaseEntries}"
+                                TextElement.Foreground="{StaticResource AccentVersion}">
+                        <Path Width="16" Height="16" Stretch="Uniform" Stroke="{StaticResource AccentVersion}"
                               StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center"
                               Data="M20 12 12 20 4 12V4h8Z M8.5 7a1.5 1.5 0 1 0 0.01 0Z" />
                         <TextBlock x:Name="VersionsHeading" Text="{loc:Loc News_VersionsTitle}" />
-                        <TextBlock Classes="count" Text="{Binding ReleaseCount}" Opacity="0.7" />
+                        <TextBlock Classes="count" Text="{Binding ReleaseCount}" />
                     </StackPanel>
                     <ItemsControl ItemsSource="{Binding ReleaseEntries}">
                         <ItemsControl.ItemTemplate>
@@ -370,7 +394,11 @@
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
                                             <WrapPanel ItemSpacing="10">
-                                                <TextBlock Text="{Binding Meta}" Classes="desc" VerticalAlignment="Center" />
+                                                <TextBlock Classes="desc" VerticalAlignment="Center">
+                                                    <Run Text="{Binding VersionLabel}" Foreground="{StaticResource AccentVersion}"
+                                                         FontWeight="SemiBold" FontSize="13" />
+                                                    <Run Text="{Binding DateText}" />
+                                                </TextBlock>
                                                 <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding IsForYou}"
                                                             VerticalAlignment="Center">
                                                     <Ellipse Classes="dot mine" Width="7" Height="7" />
@@ -569,7 +597,8 @@
                                 <!-- A notice of the signed file. -->
                                 <StackPanel IsVisible="{Binding IsNotice}" Spacing="10" Margin="0,10,0,0">
                                     <TextBlock Text="{Binding NoticeBody}" IsVisible="{Binding HasNoticeBody}" Classes="p" FontSize="14" />
-                                    <Button Content="{loc:Loc News_MoreInfo}" Command="{Binding OpenLinkCommand}"
+                                    <Button Content="{Binding LinkText}" Command="{Binding OpenLinkCommand}"
+                                            Classes="brand" Classes.discord="{Binding IsDiscord}" FontWeight="SemiBold"
                                             IsVisible="{Binding HasLink}" HorizontalAlignment="Left" />
                                 </StackPanel>
                             </StackPanel>
