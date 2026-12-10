@@ -1,6 +1,6 @@
 # MC Server Launcher
 
-> A free, open-source app to create and manage Minecraft servers on your own computer. You may also see it written as MC-ServerLauncher. It is not a game launcher or a paid host: the server runs on your PC. It is not related to MCServerLauncher, the project by MCSLTeam.
+> A free, open-source app to create and manage Minecraft servers on your own computer. You may also see it written as MC-ServerLauncher. It is not a game launcher or a paid host: the server runs on your PC. It is not related to MCServerLauncher, the project by MCSLTeam, or to the apps called MC Server Manager.
 
 Desktop app for Windows, Linux and macOS, in English, Spanish, Portuguese, French and German. Free and open source under the MIT licence. The website below is the official one.
 
@@ -47,7 +47,7 @@ Desktop app for Windows, Linux and macOS, in English, Spanish, Portuguese, Frenc
 
 ### What is MC Server Launcher?
 
-A free, open-source app to create and manage Minecraft servers on your own computer. You may also see it written as MC-ServerLauncher. It is not a game launcher or a paid host: the server runs on your PC. It is not related to MCServerLauncher, the project by MCSLTeam.
+A free, open-source app to create and manage Minecraft servers on your own computer. You may also see it written as MC-ServerLauncher. It is not a game launcher or a paid host: the server runs on your PC. It is not related to MCServerLauncher, the project by MCSLTeam, or to the apps called MC Server Manager.
 
 ### How do I make a Minecraft server on my PC?
 
