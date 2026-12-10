@@ -37,6 +37,59 @@
         {
           "tunnel": "playit"
         }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/PlayitNetwork.cs",
+          "status": "new",
+          "pr": 195,
+          "what": {
+            "es": "Mide la red de Playit región por región.",
+            "en": "Measures Playit's network region by region."
+          },
+          "how": {
+            "es": "Hace lo mismo que la página de ping de Playit: pide la lista pública de regiones y mide desde este equipo el ping, la variación y qué centro de datos responde en cada una.",
+            "en": "Does what Playit's own ping page does: asks for the public list of regions and measures from this machine the ping, the jitter and which datacenter answers each one."
+          },
+          "why": {
+            "es": "Playit no tiene página de estado: cuando un jugador iba con lag, nada decía si era culpa de Playit.",
+            "en": "Playit has no status page: when a player lagged, nothing said whether Playit was to blame."
+          }
+        },
+        {
+          "file": "McServerLauncher/Views/TunnelsView.axaml",
+          "status": "modified",
+          "pr": 195,
+          "what": {
+            "es": "La línea de estado encima de la tabla.",
+            "en": "The status line above the table."
+          },
+          "how": {
+            "es": "Resume si la red va bien y por dónde sales, por ejemplo «Todo funciona salvo Polonia, que va por Suecia · entras por Madrid (16 ms)».",
+            "en": "Sums up whether the network is healthy and where you connect through, for example \"Everything works except Poland, which goes through Sweden · you connect through Madrid (16 ms)\"."
+          },
+          "why": {
+            "es": "Ver de un vistazo si el problema es Playit.",
+            "en": "To see at a glance whether the problem is Playit."
+          }
+        },
+        {
+          "file": "McServerLauncher/ViewModels/PlayitNetworkViewModel.cs",
+          "status": "new",
+          "pr": 195,
+          "what": {
+            "es": "La página «Ver red de Playit».",
+            "en": "The \"View Playit network\" page."
+          },
+          "how": {
+            "es": "Una página dentro de Túneles, con botón de volver y no una ventana, con las 22 regiones, su ping, las redirigidas y la tuya marcada.",
+            "en": "A page inside Tunnels, with a back button rather than a window, with the 22 regions, their ping, the re-routed ones and yours marked."
+          },
+          "why": {
+            "es": "Todo dentro de la app, sin ventanas aparte.",
+            "en": "Everything inside the app, without separate windows."
+          }
+        }
       ]
     },
     {
@@ -59,6 +112,25 @@
         {
           "tunnel": "playit"
         }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/ViewModels/PlayitNetworkViewModel.cs",
+          "status": "new",
+          "pr": 195,
+          "what": {
+            "es": "El botón «Copiar prueba de ping».",
+            "en": "The \"Copy ping test\" button."
+          },
+          "how": {
+            "es": "Copia un enlace que tu amigo abre para ver por qué centro de datos de Playit entra.",
+            "en": "Copies a link your friend opens to see which Playit datacenter they come in through."
+          },
+          "why": {
+            "es": "El lag de un amigo depende de su camino hasta Playit, no del tuyo.",
+            "en": "A friend's lag depends on their own path to Playit, not on yours."
+          }
+        }
       ]
     },
     {
@@ -79,6 +151,42 @@
       "audience": [
         {
           "tunnel": "playit"
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/PlayitAgentRunner.cs",
+          "status": "modified",
+          "pr": 187,
+          "what": {
+            "es": "El agente de Playit pasa de la 1.0.10 a la 2.0.2.",
+            "en": "The Playit agent moves from 1.0.10 to 2.0.2."
+          },
+          "how": {
+            "es": "Fija la versión nueva y, en Windows, descarga `playitd-windows-*-signed.exe`, porque en la 2.x el antiguo `playit-windows` es la línea de órdenes y no el servicio.",
+            "en": "Pins the new version and, on Windows, downloads `playitd-windows-*-signed.exe`, because in 2.x the old `playit-windows` asset is the CLI, not the daemon."
+          },
+          "why": {
+            "es": "Subir solo el número habría roto Windows.",
+            "en": "Bumping only the number would have broken Windows."
+          }
+        },
+        {
+          "file": "tools/playit-agent/check-release.sh",
+          "status": "new",
+          "pr": 194,
+          "what": {
+            "es": "Avisa cuando Playit saca un agente nuevo.",
+            "en": "Warns when Playit ships a new agent."
+          },
+          "how": {
+            "es": "Un flujo diario de GitHub abre un issue si hay una versión estable más nueva que la fijada.",
+            "en": "A daily GitHub workflow opens an issue when there is a stable version newer than the pinned one."
+          },
+          "why": {
+            "es": "Que el agente no vuelva a quedarse meses atrás.",
+            "en": "So the agent does not fall months behind again."
+          }
         }
       ]
     }

@@ -98,8 +98,10 @@ public partial class BeforeAfterView : UserControl
         var width = Stage.Bounds.Width;
         var cut = width * Position / 100;
         BeforeImage.Clip = new RectangleGeometry(new Rect(0, 0, cut, Stage.Bounds.Height));
-        Bar.Margin = new Thickness(Math.Max(0, cut - 1), 0, 0, 0);
-        Knob.Margin = new Thickness(Math.Max(0, cut - 14), 0, 0, 0);
+        // The bar and its handle stay whole inside the picture at both ends, so "all before" and
+        // "all after" look the same, each against its own edge.
+        Bar.Margin = new Thickness(Math.Clamp(cut - 1, 0, Math.Max(0, width - Bar.Width)), 0, 0, 0);
+        Knob.Margin = new Thickness(Math.Clamp(cut - Knob.Width / 2, 0, Math.Max(0, width - Knob.Width)), 0, 0, 0);
 
         // The selector says where the bar is: all "before", all "after", or somewhere between.
         Mark(BeforeButton, Position >= 99.5);

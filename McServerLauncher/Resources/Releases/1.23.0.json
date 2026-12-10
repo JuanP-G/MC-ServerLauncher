@@ -21,7 +21,60 @@
       "summary": {
         "es": "Una sección con las notas de cada versión y una marca en la barra lateral cuando hay algo sin leer. También recibe avisos del proyecto (incidencias, seguridad, consejos) desde un archivo firmado: la app comprueba la firma y que no haya caducado antes de mostrar nada, y los avisos urgentes salen como una franja y una notificación.",
         "en": "A section with the notes of every version and a mark on the side bar when something is unread. It also receives project notices (incidents, security, tips) from a signed file: the app checks the signature and that it has not expired before showing anything, and urgent notices appear as a strip and a notification."
-      }
+      },
+      "changes": [
+        {
+          "file": "McServerLauncher/ViewModels/NewsViewModel.cs",
+          "status": "new",
+          "pr": 138,
+          "what": {
+            "es": "La sección Novedades.",
+            "en": "The News section."
+          },
+          "how": {
+            "es": "Lista las notas de cada versión, que ya van dentro de la app, marca la instalada y las nuevas, y pone una marca en la barra lateral mientras hay algo sin leer.",
+            "en": "Lists every version's notes, which already ship inside the app, tags the installed and the new ones, and puts a mark on the side rail while something is unread."
+          },
+          "why": {
+            "es": "Las notas salían una vez en una ventana al actualizar y luego desaparecían.",
+            "en": "The notes appeared once in a window after updating and were gone after that."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/NewsFeedService.cs",
+          "status": "new",
+          "pr": 140,
+          "what": {
+            "es": "Descarga los avisos del proyecto.",
+            "en": "Fetches the project's notices."
+          },
+          "how": {
+            "es": "Lee news.json de la web y comprueba su firma y su caducidad antes de mirar nada; no acepta uno más antiguo que el último que aceptó.",
+            "en": "Reads news.json from the website and checks its signature and expiry before looking at anything; it does not accept one older than the last it accepted."
+          },
+          "why": {
+            "es": "Avisar de una caída de Playit sin sacar una versión, y que nadie pueda colar un aviso falso.",
+            "en": "To warn about a Playit outage without shipping a release, without anyone being able to slip in a fake notice."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/NewsFeedParser.cs",
+          "status": "new",
+          "pr": 140,
+          "what": {
+            "es": "Lee el archivo de avisos.",
+            "en": "Reads the notices file."
+          },
+          "how": {
+            "es": "Valida cada aviso, limita el largo de títulos y textos, y solo permite enlaces a unos pocos sitios.",
+            "en": "Validates each notice, caps the length of titles and texts, and only allows links to a few sites."
+          },
+          "why": {
+            "es": "El archivo viene de fuera: se trata como no fiable aunque esté firmado.",
+            "en": "The file comes from outside: it is treated as untrusted even when signed."
+          }
+        }
+      ]
     },
     {
       "id": "pumpkin",
@@ -41,6 +94,59 @@
       "audience": [
         {
           "serverType": "pumpkin"
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/PumpkinService.cs",
+          "status": "new",
+          "pr": 176,
+          "what": {
+            "es": "Descarga e instala Pumpkin.",
+            "en": "Downloads and installs Pumpkin."
+          },
+          "how": {
+            "es": "Pumpkin es un único ejecutable nativo: sin JVM, sin archivo EULA y con su consola en otro formato.",
+            "en": "Pumpkin is one native executable: no JVM, no EULA file and a console in another format."
+          },
+          "why": {
+            "es": "Es el primer tipo de servidor que no es un jar de Java.",
+            "en": "It is the first server type that is not a Java jar."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/PumpkinConfig.cs",
+          "status": "new",
+          "pr": 176,
+          "what": {
+            "es": "Lee y escribe pumpkin.toml.",
+            "en": "Reads and writes pumpkin.toml."
+          },
+          "how": {
+            "es": "Su configuración va en pumpkin.toml en lugar de server.properties, y desde #180 también da el puerto de Bedrock.",
+            "en": "Its settings live in pumpkin.toml instead of server.properties, and since #180 it also gives the Bedrock port."
+          },
+          "why": {
+            "es": "Media app daba por hecho un server.properties.",
+            "en": "Half the app took a server.properties for granted."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/CrossplayService.cs",
+          "status": "modified",
+          "pr": 180,
+          "what": {
+            "es": "El puerto de Bedrock de Pumpkin cuenta como ocupado.",
+            "en": "Pumpkin's Bedrock port counts as taken."
+          },
+          "how": {
+            "es": "Lo lee de `[networking.bedrock.nethernet] address` y lo tiene en cuenta al repartir puertos y antes de arrancar.",
+            "en": "Reads it from `[networking.bedrock.nethernet] address` and counts it when handing out ports and before a start."
+          },
+          "why": {
+            "es": "Chocaba con el 19132 de un servidor Geyser dormido y Pumpkin se cerraba sin explicar por qué.",
+            "en": "It collided with a sleeping Geyser server's 19132 and Pumpkin exited with nothing saying why."
+          }
         }
       ]
     },
@@ -64,6 +170,59 @@
         {
           "serverType": "bedrock"
         }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/FirewallDiagnosis.cs",
+          "status": "new",
+          "pr": 148,
+          "what": {
+            "es": "Comprueba si el Firewall bloquea de verdad.",
+            "en": "Checks whether the Firewall really blocks."
+          },
+          "how": {
+            "es": "Para cada red conectada mira si su perfil tiene el firewall activo, si descarta el tráfico que no se pidió y si alguna regla deja pasar el puerto al programa que lo usa.",
+            "en": "For every connected network it checks whether its profile has the firewall on, drops unsolicited traffic, and whether any rule lets the port in for the program that owns it."
+          },
+          "why": {
+            "es": "Avisar solo cuando hay un problema real.",
+            "en": "To warn only when there is a real problem."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/WindowsFirewallService.cs",
+          "status": "new",
+          "pr": 147,
+          "what": {
+            "es": "Abre el puerto de Bedrock en el Firewall.",
+            "en": "Opens Bedrock's port in the Firewall."
+          },
+          "how": {
+            "es": "Crea las reglas TCP y UDP para el puerto de Bedrock del servidor, también en las redes públicas.",
+            "en": "Creates the TCP and UDP rules for the server's Bedrock port, public networks included."
+          },
+          "why": {
+            "es": "El aviso de Windows solo cubre el perfil privado, y Radmin o Hamachi suelen ser públicos.",
+            "en": "Windows' prompt only covers the private profile, and Radmin or Hamachi are usually public."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/GeyserConfigService.cs",
+          "status": "modified",
+          "pr": 146,
+          "what": {
+            "es": "Configura el transporte de Geyser.",
+            "en": "Sets Geyser's transport."
+          },
+          "how": {
+            "es": "Escribe `bedrock.transport` cuando falta, está comentado o es `raknet`, y respeta el valor que eligió el usuario.",
+            "en": "Writes `bedrock.transport` when it is missing, commented out or `raknet`, and leaves alone a value the user chose."
+          },
+          "why": {
+            "es": "Quien reportó el fallo tuvo que hacerlo a mano.",
+            "en": "The person who reported the problem had to do it by hand."
+          }
+        }
       ]
     },
     {
@@ -85,6 +244,42 @@
         {
           "serverType": "bedrock"
         }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/RakNetWakeListener.cs",
+          "status": "new",
+          "pr": 174,
+          "what": {
+            "es": "Despierta el servidor con un jugador de Bedrock por RakNet.",
+            "en": "Wakes the server for a Bedrock player on RakNet."
+          },
+          "how": {
+            "es": "Mientras el servidor duerme sujeta el puerto UDP: a un ping responde con el nombre y el aviso de dormido, y una petición de conexión (pulsar Unirse) lo despierta.",
+            "en": "While the server sleeps it holds the UDP port: a ping gets the name and the asleep notice, and a connection request (pressing Join) wakes it."
+          },
+          "why": {
+            "es": "Esos clientes veían el servidor apagado y no podían despertarlo.",
+            "en": "Those clients saw the server as offline and could not wake it."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/FloodgateConfig.cs",
+          "status": "new",
+          "pr": 175,
+          "what": {
+            "es": "Lee el prefijo de Floodgate de cada servidor.",
+            "en": "Reads each server's Floodgate prefix."
+          },
+          "how": {
+            "es": "Lo saca de `plugins/floodgate/config.yml` o de `config/floodgate/config.yml` una vez por arranque.",
+            "en": "Takes it from `plugins/floodgate/config.yml` or `config/floodgate/config.yml` once per start."
+          },
+          "why": {
+            "es": "Con un prefijo distinto del punto, el jugador de Bedrock no salía en la lista ni en el historial.",
+            "en": "With a prefix other than the dot, the Bedrock player did not appear in the list or the history."
+          }
+        }
       ]
     },
     {
@@ -100,7 +295,43 @@
       "summary": {
         "es": "Antes de apagar, la app pregunta al servidor cuántos jugadores hay. Los avisos de entrada y salida también funcionan con el prefijo «System chat:» de Minecraft 26.3.",
         "en": "Before stopping, the app asks the server how many players there are. The join and leave notices also work with Minecraft 26.3's \"System chat:\" prefix."
-      }
+      },
+      "changes": [
+        {
+          "file": "McServerLauncher/ViewModels/IdleShutdownController.cs",
+          "status": "modified",
+          "pr": 173,
+          "what": {
+            "es": "Pregunta al servidor antes de apagarlo.",
+            "en": "Asks the server before stopping it."
+          },
+          "how": {
+            "es": "Antes de parar pide al servidor cuántos jugadores hay en vez de fiarse solo de las líneas de la consola, y la gracia de un servidor despertado cuenta desde que arranca.",
+            "en": "Before stopping it asks the server how many players there are instead of trusting only the console lines, and a woken server's grace counts from when it is up."
+          },
+          "why": {
+            "es": "Si la consola no se leía bien, se apagaba un servidor con gente dentro.",
+            "en": "If the console was misread, a server with people on it was stopped."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/ConsoleLineClassifier.cs",
+          "status": "modified",
+          "pr": 170,
+          "what": {
+            "es": "Lee el prefijo «System chat:» de Minecraft 26.3.",
+            "en": "Reads Minecraft 26.3's \"System chat:\" prefix."
+          },
+          "how": {
+            "es": "Quita ese prefijo antes de buscar el nombre del jugador en la línea.",
+            "en": "Strips that prefix before looking for the player name in the line."
+          },
+          "why": {
+            "es": "En la 26.3 nadie aparecía entrando y el servidor se apagaba con gente jugando.",
+            "en": "On 26.3 nobody was seen joining and the server stopped with people playing."
+          }
+        }
+      ]
     },
     {
       "id": "playit-panel",
@@ -120,6 +351,25 @@
       "audience": [
         {
           "tunnel": "playit"
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/PlayitApiService.cs",
+          "status": "modified",
+          "pr": 185,
+          "what": {
+            "es": "El panel del servidor mira los dos agentes.",
+            "en": "The server panel looks at both agents."
+          },
+          "how": {
+            "es": "Busca el túnel del servidor tanto en el agente de la app como en el que instalaste tú, y lo tiene en cuenta antes de crear otro.",
+            "en": "Looks for the server's tunnel on both the app's agent and the one you installed, and counts it before creating another."
+          },
+          "why": {
+            "es": "Con el túnel en el otro agente, el panel decía que no había túnel y al arrancar se creaba otro.",
+            "en": "With the tunnel on the other agent, the panel said there was none and starting created another."
+          }
         }
       ]
     },
@@ -148,6 +398,59 @@
             "en": "An update with its cancel button"
           }
         }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/ViewModels/MainViewModel.cs",
+          "status": "modified",
+          "pr": 178,
+          "what": {
+            "es": "Cancelar una actualización.",
+            "en": "Cancelling an update."
+          },
+          "how": {
+            "es": "Mientras se descarga y comprueba el paquete, Actualizar pasa a Cancelar, que para la descarga, borra la carpeta y deja el aviso como estaba.",
+            "en": "While the package downloads and is verified, Update becomes Cancel, which stops the transfer, deletes the folder and restores the banner."
+          },
+          "why": {
+            "es": "Con una conexión lenta solo quedaba esperar o cerrar la app.",
+            "en": "On a slow connection the only choices were to wait or quit the app."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/UpdateService.cs",
+          "status": "modified",
+          "pr": 139,
+          "what": {
+            "es": "Un error de GitHub ya no es «estás al día».",
+            "en": "A GitHub error no longer reads as \"up to date\"."
+          },
+          "how": {
+            "es": "Un 403, 429 o 5xx se trata como un fallo de la comprobación y no como «no hay nada nuevo».",
+            "en": "A 403, 429 or 5xx is treated as a failed check, not as \"nothing newer\"."
+          },
+          "why": {
+            "es": "Si GitHub limitaba las peticiones, la app decía que estabas al día y hasta retiraba una actualización ya ofrecida.",
+            "en": "When GitHub rate-limited, the app said you were up to date and could even take back an update already on offer."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/TrustedHosts.cs",
+          "status": "new",
+          "pr": 177,
+          "what": {
+            "es": "De dónde puede venir cada descarga.",
+            "en": "Where each download may come from."
+          },
+          "how": {
+            "es": "Cada origen tiene su lista de servidores en un solo archivo, que se comprueba también tras cada redirección, y los nombres de archivo remotos se limpian.",
+            "en": "Each source has its own list of hosts in one file, checked after every redirect too, and remote file names are cleaned."
+          },
+          "why": {
+            "es": "Un enlace dentro de una respuesta se seguía a donde apuntara.",
+            "en": "A link inside a response was followed wherever it pointed."
+          }
+        }
       ]
     },
     {
@@ -163,7 +466,26 @@
       "summary": {
         "es": "Un error de disco al guardar el historial de jugadores ya no cierra el lanzador.",
         "en": "A disk error while saving the player history no longer closes the launcher."
-      }
+      },
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/PlayerHistoryStore.cs",
+          "status": "modified",
+          "pr": 151,
+          "what": {
+            "es": "Un error de disco ya no cierra el lanzador.",
+            "en": "A disk error no longer closes the launcher."
+          },
+          "how": {
+            "es": "Si no se puede escribir el historial, lo anota una vez en el registro y sigue; el resumen del jugador se sigue contando.",
+            "en": "If the history cannot be written, it logs that once and carries on; the player's summary is still counted."
+          },
+          "why": {
+            "es": "La escritura iba en el hilo de la consola sin protección, y la app moría mientras Java seguía con el puerto.",
+            "en": "The write ran on the console thread unguarded, and the app died while Java kept holding the port."
+          }
+        }
+      ]
     }
   ]
 }
