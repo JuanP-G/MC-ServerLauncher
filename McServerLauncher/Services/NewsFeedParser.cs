@@ -155,7 +155,12 @@ public static class NewsFeedParser
         var text = ReadText(element);
         if (text.Count == 0) return null;
 
-        return new NewsItem(id, kind, status, from, until, resolvedAt, audience, link, text);
+        // How it looks never costs the notice: a value this version does not know means the plain look,
+        // so a later app can add one without older ones dropping the notice.
+        var style = Str(element, "style", out var rawStyle) && rawStyle == "banner" ? NewsStyle.Banner : NewsStyle.Icon;
+        var brand = Str(element, "brand", out var rawBrand) && rawBrand == "discord" ? NewsBrand.Discord : NewsBrand.None;
+
+        return new NewsItem(id, kind, status, from, until, resolvedAt, audience, link, text, style, brand);
     }
 
     private static bool ReadAudience(JsonElement element, out NewsAudience audience)

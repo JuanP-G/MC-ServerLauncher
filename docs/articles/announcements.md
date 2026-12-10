@@ -97,6 +97,8 @@ website and the Pages workflow publish the `web/` folder as it is.
 | `only` | Who it is for (below). Left out, it is for everybody. |
 | `link` | Where *More information* goes: `https`, and only `github.com`, `playit.gg`, `mc-server-launcher.vercel.app` or `juanp-g.github.io`. Anything else is dropped. |
 | `text` | `es`, `en`, `de`, `fr` and `pt`, each with a `title` (80 characters at most) and a `body` (400 at most). |
+| `style` | How it opens in Novedades. Left out, its picture sits in a square beside the title. `banner` puts it in a band across the top of the article: keep it for the few notices that matter most. |
+| `brand` | `discord` shows Discord's mark on its colour instead of the picture of the kind (a megaphone for a tip, a warning for an incident, a shield for security). The app draws it: the file never points at an image. |
 
 At most 64 KiB per file, and the app reads the first 50 items. An item that is not valid is skipped on its
 own and the rest of the file is used; when two items share an `id`, the first one counts.

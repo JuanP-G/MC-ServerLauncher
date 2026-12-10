@@ -458,6 +458,8 @@
   <data name="News_BeforeAfterHelp" xml:space="preserve"><value>Drag to compare before and after</value></data>
   <data name="News_Compare" xml:space="preserve"><value>Compare</value></data>
   <data name="News_DragHint" xml:space="preserve"><value>Drag the bar to see every detail</value></data>
+  <data name="News_MoreNoticesFmt" xml:space="preserve"><value>Show {0} more</value></data>
+  <data name="News_FewerNotices" xml:space="preserve"><value>Show fewer</value></data>
   <data name="News_Area_servers" xml:space="preserve"><value>Servers</value></data>
   <data name="News_Area_console" xml:space="preserve"><value>Console</value></data>
   <data name="News_Area_tunnels" xml:space="preserve"><value>Tunnels</value></data>

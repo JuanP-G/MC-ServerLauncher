@@ -368,6 +368,22 @@ public sealed partial class NewsEntryViewModel : ObservableObject
     public bool HasNoticeBody => NoticeBody.Length > 0;
     public bool HasLink => _entry.Notice?.Item.Link is not null;
 
+    // ---- how a notice looks: its picture beside the title, or across the top ----
+
+    /// <summary>Opens with a band across the top instead of the square beside the title.</summary>
+    public bool IsBanner => _entry.Notice?.Item.Style == NewsStyle.Banner;
+
+    /// <summary>The square with its picture: every notice in the list, and the article of one without a band.</summary>
+    public bool ShowBadge => IsNotice && !IsBanner;
+
+    public bool IsDiscord => _entry.Notice?.Item.Brand == NewsBrand.Discord;
+
+    // Which picture: the brand's, or else the kind's. One of the four is true for every notice.
+    public bool GlyphDiscord => IsDiscord;
+    public bool GlyphTip => IsNotice && !IsDiscord && _entry.Notice!.Item.Kind == NewsKind.Tip;
+    public bool GlyphIncident => IsNotice && !IsDiscord && _entry.Notice!.Item.Kind == NewsKind.Incident;
+    public bool GlyphSecurity => IsNotice && !IsDiscord && _entry.Notice!.Item.Kind == NewsKind.Security;
+
     /// <summary>The status of a notice that ended: "Resolved".</summary>
     public string StatusText => IsResolved ? Localizer.Get("News_StatusResolved") : string.Empty;
 

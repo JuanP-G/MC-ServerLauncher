@@ -504,6 +504,8 @@
   <data name="News_BeforeAfterHelp" xml:space="preserve"><value>Arrastra para comparar el antes y el después</value></data>
   <data name="News_Compare" xml:space="preserve"><value>Comparar</value></data>
   <data name="News_DragHint" xml:space="preserve"><value>Arrastra la barra para ver cada detalle</value></data>
+  <data name="News_MoreNoticesFmt" xml:space="preserve"><value>Ver {0} más</value></data>
+  <data name="News_FewerNotices" xml:space="preserve"><value>Ver menos</value></data>
   <data name="News_Area_servers" xml:space="preserve"><value>Servidores</value></data>
   <data name="News_Area_console" xml:space="preserve"><value>Consola</value></data>
   <data name="News_Area_tunnels" xml:space="preserve"><value>Túneles</value></data>

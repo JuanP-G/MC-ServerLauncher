@@ -197,6 +197,37 @@ public class NewsFeedParserTests
     }
 
     [Fact]
+    public void ANoticeThatSaysNothingOfItsLookGetsThePlainOne()
+    {
+        var item = Single("{\"id\":\"t\",\"kind\":\"tip\"," + Words + "}");
+
+        Assert.Equal(NewsStyle.Icon, item.Style);
+        Assert.Equal(NewsBrand.None, item.Brand);
+    }
+
+    [Fact]
+    public void ABannerAndABrandAreRead()
+    {
+        var item = Single("{\"id\":\"t\",\"kind\":\"tip\",\"style\":\"banner\",\"brand\":\"discord\"," + Words + "}");
+
+        Assert.Equal(NewsStyle.Banner, item.Style);
+        Assert.Equal(NewsBrand.Discord, item.Brand);
+    }
+
+    [Theory]
+    [InlineData("\"style\":\"carousel\",\"brand\":\"twitch\"")]
+    [InlineData("\"style\":3,\"brand\":{}")]
+    [InlineData("\"style\":\"BANNER\",\"brand\":\"Discord\"")]
+    public void ALookThisVersionDoesNotKnowKeepsTheNoticeWithThePlainLook(string look)
+    {
+        // A later app may add a look: this one must still list the notice, only plainer.
+        var item = Single("{\"id\":\"t\",\"kind\":\"tip\"," + look + "," + Words + "}");
+
+        Assert.Equal(NewsStyle.Icon, item.Style);
+        Assert.Equal(NewsBrand.None, item.Brand);
+    }
+
+    [Fact]
     public void ATipKeepsTheEndDateItGives()
     {
         // Only a missing end is filled in: a tip may still end sooner, or later, than sixty days.

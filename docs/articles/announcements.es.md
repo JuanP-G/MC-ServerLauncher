@@ -99,6 +99,8 @@ archivo (ver *Para quién es un aviso*); nada de lo que hace el usuario sale del
 | `only` | Para quién es (abajo). Si falta, es para todos. |
 | `link` | Adónde va *Más información*: `https`, y solo `github.com`, `playit.gg`, `mc-server-launcher.vercel.app` o `juanp-g.github.io`. Cualquier otra cosa se descarta. |
 | `text` | `es`, `en`, `de`, `fr` y `pt`, cada uno con un `title` (80 caracteres como mucho) y un `body` (400 como mucho). |
+| `style` | Cómo se abre en Novedades. Si falta, su imagen va en un cuadrado junto al título. `banner` la pone en una franja a lo ancho arriba del artículo: resérvalo para los pocos avisos que más importan. |
+| `brand` | `discord` muestra el logo de Discord sobre su color en vez de la imagen de su tipo (un megáfono para un consejo, una advertencia para una incidencia, un escudo para seguridad). La app lo dibuja: el archivo nunca apunta a una imagen. |
 
 Como mucho 64 KiB por archivo, y la app lee los primeros 50 avisos. Un aviso que no es válido se salta por
 su cuenta y se usa el resto del archivo; si dos avisos comparten `id`, cuenta el primero.

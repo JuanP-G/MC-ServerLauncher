@@ -1,5 +1,28 @@
 namespace McServerLauncher.Services;
 
+/// <summary>How a notice opens in Novedades.</summary>
+public enum NewsStyle
+{
+    /// <summary>A small square with its picture beside the title. What every notice gets unless it asks.</summary>
+    Icon,
+
+    /// <summary>A band with its picture across the top of the article, for the few that matter most.</summary>
+    Banner,
+}
+
+/// <summary>
+/// A brand whose picture and colour the app draws by itself. The file only names it: a picture is never
+/// downloaded, so a notice cannot point the app at an image somewhere else.
+/// </summary>
+public enum NewsBrand
+{
+    /// <summary>The picture of its kind (a megaphone, a warning, a shield).</summary>
+    None,
+
+    /// <summary>Discord's mark on its colour.</summary>
+    Discord,
+}
+
 /// <summary>What a notice is about, which decides how loudly it speaks.</summary>
 public enum NewsKind
 {
@@ -74,9 +97,11 @@ public sealed record NewsContext(string Os, Version AppVersion, bool UsesTunnels
 /// <param name="Only">Who it is for.</param>
 /// <param name="Link">Where "more information" goes: https, on a short list of hosts; null for none.</param>
 /// <param name="Text">Its words, by two-letter language code.</param>
+/// <param name="Style">How it opens: its picture beside the title, or across the top.</param>
+/// <param name="Brand">A brand whose picture it shows instead of its kind's.</param>
 public sealed record NewsItem(string Id, NewsKind Kind, NewsStatus Status, DateTimeOffset From,
     DateTimeOffset? Until, DateTimeOffset? ResolvedAt, NewsAudience Only, string? Link,
-    IReadOnlyDictionary<string, NewsText> Text)
+    IReadOnlyDictionary<string, NewsText> Text, NewsStyle Style = NewsStyle.Icon, NewsBrand Brand = NewsBrand.None)
 {
     /// <summary>How long a resolved incident stays listed before it is retired.</summary>
     public static readonly TimeSpan ResolvedStays = TimeSpan.FromDays(7);

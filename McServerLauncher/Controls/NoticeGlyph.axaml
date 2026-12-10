@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="McServerLauncher.Controls.NoticeGlyph"
+             x:Name="Root"
+             x:CompileBindings="False">
+    <!-- The picture of a notice, drawn in its foreground: a brand's mark, or else its kind's. The data
+         context is the entry; exactly one of the four is visible. -->
+    <Viewbox Stretch="Uniform">
+        <Canvas Width="24" Height="24">
+            <Path IsVisible="{Binding GlyphTip}" Stroke="{Binding #Root.Foreground}" StrokeThickness="2"
+                  StrokeLineCap="Round" StrokeJoin="Round"
+                  Data="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1Z M16 9a3 3 0 0 1 0 6 M19 6a7 7 0 0 1 0 12" />
+            <Path IsVisible="{Binding GlyphIncident}" Stroke="{Binding #Root.Foreground}" StrokeThickness="2"
+                  StrokeLineCap="Round" StrokeJoin="Round"
+                  Data="M12 3 2 20h20Z M12 9v5 M12 17v0.5" />
+            <Path IsVisible="{Binding GlyphSecurity}" Stroke="{Binding #Root.Foreground}" StrokeThickness="2"
+                  StrokeLineCap="Round" StrokeJoin="Round"
+                  Data="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z M9 12l2 2 4-4" />
+            <Path IsVisible="{Binding GlyphDiscord}" Fill="{Binding #Root.Foreground}"
+                  Data="M19.5 5.3A17 17 0 0 0 15.3 4l-.5 1a15.7 15.7 0 0 0-4.6 0l-.5-1a17 17 0 0 0-4.2 1.3C2.8 9.3 2.1 13.2 2.4 17a17 17 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.4 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a17 17 0 0 0 5.2-2.6c.4-4.4-.7-8.3-2.9-11.7ZM9 14.7c-1 0-1.9-.9-1.9-2s.8-2 1.9-2 1.9.9 1.9 2-.8 2-1.9 2Zm6 0c-1 0-1.9-.9-1.9-2s.8-2 1.9-2 1.9.9 1.9 2-.8 2-1.9 2Z" />
+        </Canvas>
+    </Viewbox>
+</UserControl>

@@ -36,6 +36,12 @@
         <SolidColorBrush x:Key="SemanticOkPanel" Color="#336FB57F" />
 
         <SolidColorBrush x:Key="SemanticInfoPanel" Color="#337BA6CE" />
+        <!-- A notice in the Novedades list: a card of the info blue, faint enough for the block of the
+             selected row to show through. -->
+        <SolidColorBrush x:Key="SemanticInfoCard" Color="#1A7BA6CE" />
+        <SolidColorBrush x:Key="SemanticInfoCardEdge" Color="#2E7BA6CE" />
+        <!-- Discord's own colour, behind its mark on a notice that names it: a brand's, not ours to tint. -->
+        <SolidColorBrush x:Key="BrandDiscord" Color="#5865F2" />
         <!-- The ring round the icon of the update banner: the info blue, half faded. -->
         <SolidColorBrush x:Key="SemanticInfoRing" Color="#887BA6CE" />
         <!-- The same ring for the other kinds of notice in Novedades and in the strip: amber for an
