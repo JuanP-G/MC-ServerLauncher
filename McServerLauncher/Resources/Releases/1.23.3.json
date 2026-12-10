@@ -33,7 +33,60 @@
             "en": "Open Settings and turn off Discord presence."
           }
         ]
-      }
+      },
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/DiscordIpc.cs",
+          "status": "new",
+          "pr": 202,
+          "what": {
+            "es": "Habla con Discord por su conexión local.",
+            "en": "Talks to Discord over its local connection."
+          },
+          "how": {
+            "es": "Abre la tubería con nombre de Windows (o el socket de Unix), hace el saludo y envía la actividad, sin paquetes externos. Con #225 añade los dos botones.",
+            "en": "Opens Windows' named pipe (or the Unix socket), does the handshake and sends the activity, with no external package. #225 adds the two buttons."
+          },
+          "why": {
+            "es": "Es un saludo y una orden: no hacía falta un paquete entero.",
+            "en": "It is one handshake and one command: a whole package was not needed."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/DiscordPresenceService.cs",
+          "status": "new",
+          "pr": 202,
+          "what": {
+            "es": "Decide qué se muestra y cuándo.",
+            "en": "Decides what is shown and when."
+          },
+          "how": {
+            "es": "Con un servidor encendido muestra su nombre, tipo, versión, jugadores y tiempo; con varios, cuántos hay y el total de jugadores; con ninguno, nada. La dirección del túnel y los nombres de los jugadores no se envían nunca.",
+            "en": "With one server running it shows its name, type, version, players and time; with several, how many and the total players; with none, nothing. The tunnel address and player names are never sent."
+          },
+          "why": {
+            "es": "Que Discord enseñe lo que alojas sin exponer nada privado.",
+            "en": "So Discord shows what you host without exposing anything private."
+          }
+        },
+        {
+          "file": "McServerLauncher/ViewModels/MainViewModel.Discord.cs",
+          "status": "new",
+          "pr": 202,
+          "what": {
+            "es": "Une la presencia al estado de los servidores y al ajuste.",
+            "en": "Ties the presence to the servers' state and to the setting."
+          },
+          "how": {
+            "es": "Se enciende sola al detectar Discord, lo avisa la primera vez y se apaga en Ajustes, General.",
+            "en": "It turns on by itself once Discord is detected, says so the first time, and is switched off in Settings, General."
+          },
+          "why": {
+            "es": "Que funcione sin configurar nada y se pueda quitar.",
+            "en": "So it works without setup and can be turned off."
+          }
+        }
+      ]
     },
     {
       "id": "bedrock-26-60",
@@ -54,6 +107,59 @@
       "audience": [
         {
           "serverType": "bedrock"
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/GeyserConfigService.cs",
+          "status": "modified",
+          "pr": 235,
+          "what": {
+            "es": "Escribe el transporte de Geyser que entienden los clientes nuevos.",
+            "en": "Writes the Geyser transport that new clients speak."
+          },
+          "how": {
+            "es": "Pone `nethernet` en vez de `both`, arregla el `both` roto de los servidores que ya existían y solo deja `both` cuando NetherNet tiene un puerto propio.",
+            "en": "Writes `nethernet` instead of `both`, fixes the broken `both` in existing servers and keeps `both` only when NetherNet has a port of its own."
+          },
+          "why": {
+            "es": "Con `both` y sin `webrtc-port`, Geyser no arrancaba NetherNet y solo hablaba RakNet, que Bedrock 26.60 ya no usa.",
+            "en": "With `both` and no `webrtc-port`, Geyser did not start NetherNet and only spoke RakNet, which Bedrock 26.60 no longer uses."
+          }
+        },
+        {
+          "file": "McServerLauncher/ViewModels/ConnectionTestViewModel.cs",
+          "status": "modified",
+          "pr": 235,
+          "what": {
+            "es": "La prueba de conexión comprueba NetherNet.",
+            "en": "The connection test checks NetherNet."
+          },
+          "how": {
+            "es": "Abre una conexión TCP a la señalización NetherNet de Geyser en este equipo y avisa cuando la única entrada desde fuera es el túnel RakNet de la app.",
+            "en": "Opens a TCP connection to Geyser's NetherNet signalling on this machine and warns when the only way in from outside is the app's RakNet tunnel."
+          },
+          "why": {
+            "es": "Con un ping RakNet la prueba salía bien mientras los clientes actuales no podían entrar.",
+            "en": "With a RakNet ping the test passed while current clients could not join."
+          }
+        },
+        {
+          "file": "McServerLauncher/ViewModels/ServerViewModel.Crossplay.cs",
+          "status": "modified",
+          "pr": 240,
+          "what": {
+            "es": "El interruptor experimental para el túnel NetherNet.",
+            "en": "The experimental switch for the NetherNet tunnel."
+          },
+          "how": {
+            "es": "Crea un túnel `nethernet` en Playit, lee su token, configura la señalización `nxs` de Geyser y enseña la dirección con el puerto 19132.",
+            "en": "Creates a `nethernet` tunnel in Playit, reads its token, sets up Geyser's `nxs` signalling and shows the address with port 19132."
+          },
+          "why": {
+            "es": "El único túnel de Bedrock que creaba la app era el de RakNet.",
+            "en": "The only Bedrock tunnel the app created was the RakNet one."
+          }
         }
       ]
     },
@@ -76,6 +182,76 @@
         {
           "tunnel": "playit"
         }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/PlayitApiService.cs",
+          "status": "modified",
+          "pr": 233,
+          "what": {
+            "es": "Lee de Playit todo lo que ahora se enseña.",
+            "en": "Reads from Playit everything that is now shown."
+          },
+          "how": {
+            "es": "Guarda el agente y el estado de cada túnel (#231), lee los pendientes, usa `/tunnels/list` para las direcciones, `/tunnels/enable` para activar y desactivar (#242), y lee el estado de la cuenta, los avisos de caducidad (#239) y los mensajes de Playit (#243).",
+            "en": "Keeps each tunnel's agent and state (#231), reads the pending ones, uses `/tunnels/list` for addresses, `/tunnels/enable` to switch them on and off (#242), and reads the account status, expiry notices (#239) and Playit's messages (#243)."
+          },
+          "why": {
+            "es": "Mucho de eso Playit ya lo enviaba y la app lo tiraba.",
+            "en": "Playit already sent much of it and the app threw it away."
+          }
+        },
+        {
+          "file": "McServerLauncher/ViewModels/TunnelsViewModel.cs",
+          "status": "modified",
+          "pr": 232,
+          "what": {
+            "es": "La tabla de túneles dice quién lleva cada uno y si funciona.",
+            "en": "The tunnels table says who carries each one and whether it works."
+          },
+          "how": {
+            "es": "Cada fila sabe qué agente la leyó. Un túnel desactivado lleva un punto rojo y uno con su agente parado un punto gris, con una línea que dice por qué. La tabla se relee cada 8 segundos mientras está en pantalla.",
+            "en": "Each row knows which agent read it. A disabled tunnel gets a red dot and one whose agent is stopped a grey one, with a line saying why. The table re-reads itself every 8 seconds while on screen."
+          },
+          "why": {
+            "es": "Un túnel apagado o sin agente se veía como si funcionara.",
+            "en": "A disabled tunnel, or one without its agent, looked as if it worked."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/PlayitPremium.cs",
+          "status": "new",
+          "pr": 233,
+          "what": {
+            "es": "El límite de puertos de tu cuenta.",
+            "en": "Your account's port limit."
+          },
+          "how": {
+            "es": "Cuenta los puertos usados frente a los permitidos y no crea un túnel que no cabría. Sin hueco, enlaza a Premium con el precio de la lista pública de Playit.",
+            "en": "Counts the ports used against those allowed and does not create a tunnel that would not fit. With none left, it links to Premium with the price from Playit's public list."
+          },
+          "why": {
+            "es": "Antes el túnel se quedaba sin dirección sin decir por qué.",
+            "en": "Before, the tunnel was left without an address and nothing said why."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/PlayitAgentRunner.cs",
+          "status": "modified",
+          "pr": 237,
+          "what": {
+            "es": "El agente pasa a la 2.1.0.",
+            "en": "The agent moves to 2.1.0."
+          },
+          "how": {
+            "es": "Cambia la versión fijada y los cuatro hashes SHA-256 de las descargas.",
+            "en": "Changes the pinned version and the four SHA-256 hashes of the downloads."
+          },
+          "why": {
+            "es": "Iba una versión por detrás, y la 2.1.0 maneja el tipo de túnel nuevo de NetherNet.",
+            "en": "It was one release behind, and 2.1.0 handles the new NetherNet tunnel type."
+          }
+        }
       ]
     },
     {
@@ -94,7 +270,77 @@
       "summary": {
         "es": "Se corrigen fallos en las copias de seguridad, los mods y modpacks, el arranque y la parada de servidores, el despertar, la elección de Java y los archivos bloqueados.",
         "en": "Fixes for problems in backups, mods and modpacks, starting and stopping servers, waking, Java selection and locked files."
-      }
+      },
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/AtomicJsonFile.cs",
+          "status": "modified",
+          "pr": 203,
+          "what": {
+            "es": "Un archivo bloqueado ya no se trata como roto.",
+            "en": "A locked file is no longer treated as broken."
+          },
+          "how": {
+            "es": "Reintenta medio segundo y, si sigue sin abrirse, lo marca como ilegible: no lo mueve ni lo sobrescribe en toda la sesión, y un aviso dice por qué.",
+            "en": "Retries for half a second and, if it still cannot be opened, marks it unreadable: it is not moved or written over for the rest of the session, and a notice says why."
+          },
+          "why": {
+            "es": "Un antivirus que sujetaba servers.json un instante hacía que se restaurara una copia vieja y se perdieran cambios.",
+            "en": "An antivirus holding servers.json for an instant got an older copy restored and changes lost."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/ServerProcessManager.cs",
+          "status": "modified",
+          "pr": 204,
+          "what": {
+            "es": "Detener siempre termina.",
+            "en": "Stop always comes back."
+          },
+          "how": {
+            "es": "El plazo de la parada cubre también la escritura de `stop`, y solo la línea `Done (` del propio servidor lo marca como encendido.",
+            "en": "The stop's deadline also covers writing `stop`, and only the server's own `Done (` line marks it as running."
+          },
+          "why": {
+            "es": "Un servidor que ya no leía su entrada dejaba Detener colgado.",
+            "en": "A server that no longer read its input left Stop hanging."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/WorldBackupService.cs",
+          "status": "modified",
+          "pr": 208,
+          "what": {
+            "es": "Copias de seguridad que dicen qué pasa.",
+            "en": "Backups that say what happens."
+          },
+          "how": {
+            "es": "Dice por qué falló un borrado, numera dos copias hechas en el mismo segundo y nombra en la consola las carpetas enlazadas que copia.",
+            "en": "Says why a delete failed, numbers two backups made in the same second and names in the console the linked folders it copies."
+          },
+          "why": {
+            "es": "Fallaban en silencio o chocaban entre sí.",
+            "en": "They failed silently or clashed with each other."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/JavaService.cs",
+          "status": "modified",
+          "pr": 215,
+          "what": {
+            "es": "Elige la Java más cercana.",
+            "en": "Picks the closest Java."
+          },
+          "how": {
+            "es": "Toma la versión exacta o, si no está, la más pequeña de las más nuevas, y busca un `java` a secas en el PATH.",
+            "en": "Takes the exact version or, without it, the smallest newer one, and looks a bare `java` up on the PATH."
+          },
+          "why": {
+            "es": "Cogía la primera compatible que encontraba, así que un servidor de Java 21 podía arrancar con la 25.",
+            "en": "It took the first compatible one it found, so a Java 21 server could start on 25."
+          }
+        }
+      ]
     },
     {
       "id": "christmas-icon",

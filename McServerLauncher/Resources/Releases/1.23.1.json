@@ -31,6 +31,59 @@
             "en": "Type a command and press Tab"
           }
         }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/CommandHelpProbe.cs",
+          "status": "new",
+          "pr": 190,
+          "what": {
+            "es": "Saca los comandos del propio servidor.",
+            "en": "Gets the commands from the server itself."
+          },
+          "how": {
+            "es": "La primera vez que escribes algo en una sesión, pide `help` al servidor y lee su respuesta.",
+            "en": "The first time something is typed in a run, it asks the server for `help` and reads the answer."
+          },
+          "why": {
+            "es": "Cada servidor y cada plugin tiene sus comandos: la lista sale de él, no de una lista fija.",
+            "en": "Every server and plugin has its own commands: the list comes from it, not from a fixed one."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/CommandCompleter.cs",
+          "status": "new",
+          "pr": 190,
+          "what": {
+            "es": "Decide qué encaja con lo que escribes.",
+            "en": "Decides what fits what you type."
+          },
+          "how": {
+            "es": "Compara la palabra que estás escribiendo con los comandos y sus argumentos y ordena las opciones, la más probable primero.",
+            "en": "Matches the word being typed against the commands and their arguments and orders the options, likeliest first."
+          },
+          "why": {
+            "es": "La caja de órdenes no ayudaba: había que saberse el comando.",
+            "en": "The command box gave no help: you had to know the command."
+          }
+        },
+        {
+          "file": "McServerLauncher/ViewModels/ServerViewModel.Completion.cs",
+          "status": "new",
+          "pr": 190,
+          "what": {
+            "es": "La lista, el texto en gris y las teclas.",
+            "en": "The list, the grey text and the keys."
+          },
+          "how": {
+            "es": "Tab acepta, las flechas eligen otra opción, Escape oculta la lista, y la sintaxis va debajo con la palabra actual resaltada.",
+            "en": "Tab accepts, the arrows pick another option, Escape hides the list, and the usage sits underneath with the current word highlighted."
+          },
+          "why": {
+            "es": "Funciona como el chat del juego, que la gente ya conoce.",
+            "en": "It works like the game's chat, which people already know."
+          }
+        }
       ]
     },
     {
@@ -48,7 +101,43 @@
       "summary": {
         "es": "Bajo el estado de cada servidor sale lo que ocupa en el disco. En Configurar, Almacenamiento, está el desglose (mundo, copias, mods o plugins, registros) con un botón para abrir la carpeta.",
         "en": "Under each server's status you see what it takes on disk. In Configure, Storage, there is the breakdown (world, backups, mods or plugins, logs) with a button to open the folder."
-      }
+      },
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/ServerDiskUsage.cs",
+          "status": "new",
+          "pr": 188,
+          "what": {
+            "es": "Mide lo que ocupa cada servidor.",
+            "en": "Measures how much room each server takes."
+          },
+          "how": {
+            "es": "Suma por partes: el mundo (con las dimensiones de Bukkit), las copias, los mods o plugins, los registros y el resto.",
+            "en": "Adds it up by part: the world (with Bukkit's dimensions), backups, mods or plugins, logs and the rest."
+          },
+          "why": {
+            "es": "El mundo y las copias crecen en la misma carpeta sin que se note.",
+            "en": "The world and the backups grow in the same folder unnoticed."
+          }
+        },
+        {
+          "file": "McServerLauncher/Views/ServerSettings/StorageSection.axaml",
+          "status": "new",
+          "pr": 188,
+          "what": {
+            "es": "La página Configurar, Almacenamiento.",
+            "en": "The Configure, Storage page."
+          },
+          "how": {
+            "es": "Enseña el total y una barra partida por partes.",
+            "en": "Shows the total and one bar split by part."
+          },
+          "why": {
+            "es": "Saber qué parte conviene limpiar.",
+            "en": "To know which part is worth cleaning."
+          }
+        }
+      ]
     },
     {
       "id": "start-with-windows",
@@ -80,7 +169,26 @@
             "en": "In each server's Configure, Power, tick that it starts when the app opens."
           }
         ]
-      }
+      },
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/LoginStartupService.cs",
+          "status": "new",
+          "pr": 188,
+          "what": {
+            "es": "Abre la app al iniciar sesión.",
+            "en": "Opens the app at sign-in."
+          },
+          "how": {
+            "es": "Crea la entrada de inicio de sesión del sistema apuntando a esta copia de la app, que puede abrirse escondida en la bandeja; luego cada servidor puede encenderse solo.",
+            "en": "Creates the system's sign-in entry pointing at this copy of the app, which can open hidden in the tray; then each server can start by itself."
+          },
+          "why": {
+            "es": "Tras reiniciar el equipo no volvía nada: ni la app, ni los servidores, ni el despertar.",
+            "en": "After a restart nothing came back: not the app, not the servers, not wake-on-demand."
+          }
+        }
+      ]
     },
     {
       "id": "type-logos",
@@ -96,7 +204,43 @@
       "summary": {
         "es": "Al elegir el tipo de servidor se ve el logo de su proyecto, y los colores se distinguen mejor en la lista: NeoForge y Fabric ya no comparten el naranja de Pumpkin. La tarjeta del tipo elegido ya no cambia de tamaño ni mueve el texto.",
         "en": "Picking a server type shows its project's logo, and the colours are easier to tell apart in the list: NeoForge and Fabric no longer share Pumpkin's orange. The picked type's card no longer changes size or moves its text."
-      }
+      },
+      "changes": [
+        {
+          "file": "McServerLauncher/ViewModels/ServerTypeLogos.cs",
+          "status": "new",
+          "pr": 189,
+          "what": {
+            "es": "Carga el logo de cada tipo.",
+            "en": "Loads each type's logo."
+          },
+          "how": {
+            "es": "Usa los logos oficiales sin editar, pasados a PNG de 144 px a la misma escala; los de pixel art se dibujan sin suavizar.",
+            "en": "Uses the official logos unedited, rasterised to 144 px PNG at one scale; pixel-art ones are drawn without smoothing."
+          },
+          "why": {
+            "es": "Reconocer Paper, Fabric o NeoForge de un vistazo.",
+            "en": "To recognise Paper, Fabric or NeoForge at a glance."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/ServerTypeCatalog.cs",
+          "status": "modified",
+          "pr": 191,
+          "what": {
+            "es": "Colores de tipo que se distinguen.",
+            "en": "Type colours you can tell apart."
+          },
+          "how": {
+            "es": "Separa los tonos de Fabric, NeoForge y Pumpkin, que estaban a menos de 6° entre sí.",
+            "en": "Moves apart the hues of Fabric, NeoForge and Pumpkin, which were within 6° of each other."
+          },
+          "why": {
+            "es": "En la lista de servidores eran el mismo naranja.",
+            "en": "In the server list they were the same orange."
+          }
+        }
+      ]
     }
   ]
 }

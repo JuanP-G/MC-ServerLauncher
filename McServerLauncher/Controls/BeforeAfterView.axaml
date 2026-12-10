@@ -24,7 +24,7 @@
          The "before" is cut at the bar, which the reader drags (or moves with the arrow keys): the
          pictures never move, only the cut does. The picture sets the height, so nothing is cropped. -->
     <StackPanel Spacing="8">
-        <StackPanel Orientation="Horizontal" Spacing="12">
+        <WrapPanel ItemSpacing="12" LineSpacing="6">
             <Border Background="{StaticResource SurfaceChip}" CornerRadius="6" Padding="3" HorizontalAlignment="Left">
                 <StackPanel Orientation="Horizontal" Spacing="2">
                     <Button x:Name="BeforeButton" Classes="seg" Content="{loc:Loc News_Before}" />
@@ -33,7 +33,7 @@
                 </StackPanel>
             </Border>
             <TextBlock x:Name="Hint" Text="{loc:Loc News_DragHint}" FontSize="12" Opacity="0.65" VerticalAlignment="Center" />
-        </StackPanel>
+        </WrapPanel>
         <Grid x:Name="Stage" ClipToBounds="True" Background="Transparent" Focusable="True" Cursor="SizeWestEast">
             <Image x:Name="AfterImage" Stretch="Uniform" />
             <Image x:Name="BeforeImage" Stretch="Uniform" />
