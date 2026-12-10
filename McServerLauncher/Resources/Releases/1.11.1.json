@@ -88,11 +88,11 @@
         "de": "Versionen wie „1.21.x“ und ein leichterer Mods-Tab"
       },
       "summary": {
-        "es": "Además: se entienden bien las versiones de Minecraft escritas como «1.21.x» o «>= 1.21», y la pestaña de mods deja de leer dos veces cada archivo de la carpeta en cada instalación.",
-        "en": "Also: Minecraft versions written as “1.21.x” or “>= 1.21” are understood properly, and the Mods tab stops reading every file in the folder twice per install.",
-        "pt": "Além disso: as versões do Minecraft escritas como “1.21.x” ou “>= 1.21” são bem interpretadas, e o separador de mods deixa de ler duas vezes cada ficheiro da pasta em cada instalação.",
-        "fr": "Aussi : les versions de Minecraft écrites « 1.21.x » ou « >= 1.21 » sont correctement comprises, et l’onglet des mods cesse de lire deux fois chaque fichier du dossier à chaque installation.",
-        "de": "Außerdem: Minecraft-Versionen wie „1.21.x“ oder „>= 1.21“ werden korrekt verstanden, und der Mods-Tab liest nicht mehr jede Datei im Ordner zweimal pro Installation."
+        "es": "Se entienden bien las versiones de Minecraft escritas como «1.21.x» o «>= 1.21», y la pestaña de mods deja de leer dos veces cada archivo de la carpeta en cada instalación.",
+        "en": "Minecraft versions written as “1.21.x” or “>= 1.21” are understood properly, and the Mods tab stops reading every file in the folder twice per install.",
+        "pt": "As versões do Minecraft escritas como “1.21.x” ou “>= 1.21” são bem interpretadas, e o separador de mods deixa de ler duas vezes cada ficheiro da pasta em cada instalação.",
+        "fr": "Les versions de Minecraft écrites « 1.21.x » ou « >= 1.21 » sont correctement comprises, et l’onglet des mods cesse de lire deux fois chaque fichier du dossier à chaque installation.",
+        "de": "Minecraft-Versionen wie „1.21.x“ oder „>= 1.21“ werden korrekt verstanden, und der Mods-Tab liest nicht mehr jede Datei im Ordner zweimal pro Installation."
       }
     }
   ]

@@ -25,11 +25,11 @@
         "de": "Der Playit-Schlüssel wird verschlüsselt gespeichert"
       },
       "summary": {
-        "es": "Más seguridad: la clave de la API de Playit ahora se guarda cifrada (antes en texto plano), en todos los sistemas. La migración es automática.",
-        "en": "More security: the Playit API key is now stored encrypted (previously plain text), on every OS. Migration is automatic.",
-        "pt": "Mais segurança: a chave da API do Playit agora é guardada cifrada (antes texto simples), em todos os sistemas. A migração é automática.",
-        "fr": "Plus de sécurité : la clé API de Playit est désormais stockée chiffrée (auparavant en clair), sur tous les systèmes. La migration est automatique.",
-        "de": "Mehr Sicherheit: der Playit-API-Schlüssel wird jetzt verschlüsselt gespeichert (vorher Klartext), auf allen Systemen. Die Migration erfolgt automatisch."
+        "es": "La clave de la API de Playit ahora se guarda cifrada (antes en texto plano), en todos los sistemas. La migración es automática.",
+        "en": "The Playit API key is now stored encrypted (previously plain text), on every OS. Migration is automatic.",
+        "pt": "A chave da API do Playit agora é guardada cifrada (antes texto simples), em todos os sistemas. A migração é automática.",
+        "fr": "La clé API de Playit est désormais stockée chiffrée (auparavant en clair), sur tous les systèmes. La migration est automatique.",
+        "de": "Der Playit-API-Schlüssel wird jetzt verschlüsselt gespeichert (vorher Klartext), auf allen Systemen. Die Migration erfolgt automatisch."
       }
     },
     {

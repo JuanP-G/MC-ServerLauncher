@@ -34,11 +34,11 @@
       "callout": {
         "kind": "important",
         "text": {
-          "es": "AVISO: sigue siendo una BETA.",
-          "en": "WARNING: this is still a BETA.",
-          "pt": "AVISO: continua a ser uma BETA.",
-          "fr": "ATTENTION : c’est toujours une BÊTA.",
-          "de": "ACHTUNG: Dies ist weiterhin eine BETA."
+          "es": "Sigue siendo una BETA.",
+          "en": "This is still a BETA.",
+          "pt": "Continua a ser uma BETA.",
+          "fr": "C’est toujours une BÊTA.",
+          "de": "Dies ist weiterhin eine BETA."
         }
       }
     },
@@ -56,11 +56,11 @@
         "de": "Neuer Typ: Purpur"
       },
       "summary": {
-        "es": "Nuevo tipo: Purpur. Es un Paper con más ajustes y ejecuta exactamente los mismos plugins.",
-        "en": "New type: Purpur. It is Paper with more settings, and it runs exactly the same plugins.",
-        "pt": "Novo tipo: Purpur. É um Paper com mais definições e corre exatamente os mesmos plugins.",
-        "fr": "Nouveau type : Purpur. C’est un Paper avec plus de réglages, et il exécute exactement les mêmes plugins.",
-        "de": "Neue Art: Purpur. Ein Paper mit mehr Einstellungen, das genau dieselben Plugins ausführt."
+        "es": "Purpur. Es un Paper con más ajustes y ejecuta exactamente los mismos plugins.",
+        "en": "Purpur. It is Paper with more settings, and it runs exactly the same plugins.",
+        "pt": "Purpur. É um Paper com mais definições e corre exatamente os mesmos plugins.",
+        "fr": "Purpur. C’est un Paper avec plus de réglages, et il exécute exactement les mêmes plugins.",
+        "de": "Purpur. Ein Paper mit mehr Einstellungen, das genau dieselben Plugins ausführt."
       }
     },
     {
@@ -100,11 +100,11 @@
         "de": "Crossplay beim Bearbeiten und der Standardtyp"
       },
       "summary": {
-        "es": "Arreglado: activar el crossplay desde la ventana de edición guardaba la casilla pero no instalaba nada. Arreglado: la ventana de cambiar el tipo abría siempre en Fabric, con lo que la conversión destructiva era la opción por defecto. Ahora abre en el tipo que ya tiene el servidor.",
-        "en": "Fixed: turning crossplay on from the edit window saved the checkbox but installed nothing. Fixed: the change-type window always opened on Fabric, which made the destructive conversion the default. It now opens on the type the server already is.",
-        "pt": "Corrigido: ativar o crossplay pela janela de edição guardava a caixa mas não instalava nada. Corrigido: a janela de mudar o tipo abria sempre no Fabric, o que fazia da conversão destrutiva a opção por omissão. Agora abre no tipo que o servidor já tem.",
-        "fr": "Corrigé : activer le crossplay depuis la fenêtre de modification enregistrait la case sans rien installer. Corrigé : la fenêtre de changement de type s’ouvrait toujours sur Fabric, ce qui faisait de la conversion destructrice l’option par défaut. Elle s’ouvre désormais sur le type actuel du serveur.",
-        "de": "Behoben: Crossplay im Bearbeiten-Fenster einzuschalten merkte sich das Häkchen, installierte aber nichts. Behoben: Das Fenster zum Ändern der Art öffnete immer mit Fabric, womit die zerstörerische Umwandlung die Vorgabe war. Es öffnet jetzt mit der Art, die der Server bereits hat."
+        "es": "Activar el crossplay desde la ventana de edición guardaba la casilla pero no instalaba nada. Arreglado: la ventana de cambiar el tipo abría siempre en Fabric, con lo que la conversión destructiva era la opción por defecto. Ahora abre en el tipo que ya tiene el servidor.",
+        "en": "Turning crossplay on from the edit window saved the checkbox but installed nothing. Fixed: the change-type window always opened on Fabric, which made the destructive conversion the default. It now opens on the type the server already is.",
+        "pt": "Ativar o crossplay pela janela de edição guardava a caixa mas não instalava nada. Corrigido: a janela de mudar o tipo abria sempre no Fabric, o que fazia da conversão destrutiva a opção por omissão. Agora abre no tipo que o servidor já tem.",
+        "fr": "Activer le crossplay depuis la fenêtre de modification enregistrait la case sans rien installer. Corrigé : la fenêtre de changement de type s’ouvrait toujours sur Fabric, ce qui faisait de la conversion destructrice l’option par défaut. Elle s’ouvre désormais sur le type actuel du serveur.",
+        "de": "Crossplay im Bearbeiten-Fenster einzuschalten merkte sich das Häkchen, installierte aber nichts. Behoben: Das Fenster zum Ändern der Art öffnete immer mit Fabric, womit die zerstörerische Umwandlung die Vorgabe war. Es öffnet jetzt mit der Art, die der Server bereits hat."
       }
     }
   ]

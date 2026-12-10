@@ -18,11 +18,11 @@
         "de": "Downloads werden per Prüfsumme geprüft"
       },
       "summary": {
-        "es": "Más seguridad: las descargas de Minecraft (Mojang), Java (Adoptium) y Paper ahora se verifican con su checksum oficial; si no coincide, se elimina el archivo y se avisa en vez de usarlo.",
-        "en": "More security: Minecraft (Mojang), Java (Adoptium) and Paper downloads are now verified against their official checksum; a mismatch deletes the file and warns instead of using it.",
-        "pt": "Mais segurança: os downloads do Minecraft (Mojang), Java (Adoptium) e Paper agora são verificados com o checksum oficial; se não corresponder, o ficheiro é eliminado e é dado um aviso em vez de o usar.",
-        "fr": "Plus de sécurité : les téléchargements Minecraft (Mojang), Java (Adoptium) et Paper sont désormais vérifiés par leur somme de contrôle officielle ; en cas de différence, le fichier est supprimé et un avertissement s'affiche au lieu de l'utiliser.",
-        "de": "Mehr Sicherheit: Downloads von Minecraft (Mojang), Java (Adoptium) und Paper werden jetzt anhand ihrer offiziellen Prüfsumme verifiziert; bei einer Abweichung wird die Datei gelöscht und gewarnt, statt sie zu verwenden."
+        "es": "Las descargas de Minecraft (Mojang), Java (Adoptium) y Paper ahora se verifican con su checksum oficial; si no coincide, se elimina el archivo y se avisa en vez de usarlo.",
+        "en": "Minecraft (Mojang), Java (Adoptium) and Paper downloads are now verified against their official checksum; a mismatch deletes the file and warns instead of using it.",
+        "pt": "Os downloads do Minecraft (Mojang), Java (Adoptium) e Paper agora são verificados com o checksum oficial; se não corresponder, o ficheiro é eliminado e é dado um aviso em vez de o usar.",
+        "fr": "Les téléchargements Minecraft (Mojang), Java (Adoptium) et Paper sont désormais vérifiés par leur somme de contrôle officielle ; en cas de différence, le fichier est supprimé et un avertissement s'affiche au lieu de l'utiliser.",
+        "de": "Downloads von Minecraft (Mojang), Java (Adoptium) und Paper werden jetzt anhand ihrer offiziellen Prüfsumme verifiziert; bei einer Abweichung wird die Datei gelöscht und gewarnt, statt sie zu verwenden."
       }
     }
   ]

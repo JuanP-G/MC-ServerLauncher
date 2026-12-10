@@ -24,11 +24,11 @@
         "de": "Die Serverliste stellt sich selbst wieder her"
       },
       "summary": {
-        "es": "Fiabilidad: la lista de servidores se guarda de forma atómica con copia de seguridad; si el archivo se daña, se recupera solo y te avisa.",
-        "en": "Reliability: the server list is saved atomically with a backup copy; if the file gets damaged, it recovers on its own and lets you know.",
-        "pt": "Fiabilidade: a lista de servidores é guardada de forma atómica com cópia de segurança; se o ficheiro se danificar, recupera sozinha e avisa-te.",
-        "fr": "Fiabilité : la liste de serveurs est enregistrée de façon atomique avec une copie de secours ; si le fichier est endommagé, elle se récupère toute seule et te prévient.",
-        "de": "Zuverlässigkeit: Die Serverliste wird atomar mit Sicherungskopie gespeichert; wird die Datei beschädigt, stellt sie sich selbst wieder her und sagt dir Bescheid."
+        "es": "La lista de servidores se guarda de forma atómica con copia de seguridad; si el archivo se daña, se recupera solo y te avisa.",
+        "en": "The server list is saved atomically with a backup copy; if the file gets damaged, it recovers on its own and lets you know.",
+        "pt": "A lista de servidores é guardada de forma atómica com cópia de segurança; se o ficheiro se danificar, recupera sozinha e avisa-te.",
+        "fr": "La liste de serveurs est enregistrée de façon atomique avec une copie de secours ; si le fichier est endommagé, elle se récupère toute seule et te prévient.",
+        "de": "Die Serverliste wird atomar mit Sicherungskopie gespeichert; wird die Datei beschädigt, stellt sie sich selbst wieder her und sagt dir Bescheid."
       }
     },
     {
@@ -69,11 +69,11 @@
         "de": "Installer und Fabric werden vor der Nutzung geprüft"
       },
       "summary": {
-        "es": "Seguridad: la actualización de la app exige verificar el instalador (checksum) antes de ejecutarlo, y el jar de Fabric descargado se valida antes de usarse.",
-        "en": "Security: the in-app update requires verifying the installer (checksum) before running it, and the downloaded Fabric jar is validated before use.",
-        "pt": "Segurança: a atualização da app exige verificar o instalador (checksum) antes de o executar, e o jar de Fabric transferido é validado antes de ser usado.",
-        "fr": "Sécurité : la mise à jour de l'app exige de vérifier l'installateur (checksum) avant de l'exécuter, et le jar Fabric téléchargé est validé avant usage.",
-        "de": "Sicherheit: Das In-App-Update verlangt die Prüfung des Installers (Checksumme) vor der Ausführung, und das heruntergeladene Fabric-Jar wird vor der Nutzung validiert."
+        "es": "La actualización de la app exige verificar el instalador (checksum) antes de ejecutarlo, y el jar de Fabric descargado se valida antes de usarse.",
+        "en": "The in-app update requires verifying the installer (checksum) before running it, and the downloaded Fabric jar is validated before use.",
+        "pt": "A atualização da app exige verificar o instalador (checksum) antes de o executar, e o jar de Fabric transferido é validado antes de ser usado.",
+        "fr": "La mise à jour de l'app exige de vérifier l'installateur (checksum) avant de l'exécuter, et le jar Fabric téléchargé est validé avant usage.",
+        "de": "Das In-App-Update verlangt die Prüfung des Installers (Checksumme) vor der Ausführung, und das heruntergeladene Fabric-Jar wird vor der Nutzung validiert."
       }
     },
     {
@@ -91,11 +91,11 @@
         "de": "Details bei Typ, Spielern und RAM"
       },
       "summary": {
-        "es": "Detalles: instalar un loader y cancelar la edición ya no desincroniza el tipo del servidor; el contador de jugadores no se puede engañar desde el chat; RAM por defecto unificada (2/4 GB).",
-        "en": "Details: installing a loader and then cancelling the edit no longer desyncs the server type; the player counter can't be spoofed from chat; default RAM unified (2/4 GB).",
-        "pt": "Detalhes: instalar um loader e cancelar a edição já não dessincroniza o tipo do servidor; o contador de jogadores não pode ser enganado pelo chat; RAM por omissão unificada (2/4 GB).",
-        "fr": "Détails : installer un loader puis annuler l'édition ne désynchronise plus le type du serveur ; le compteur de joueurs ne peut plus être trompé depuis le chat ; RAM par défaut unifiée (2/4 Go).",
-        "de": "Details: Einen Loader installieren und dann die Bearbeitung abbrechen bringt den Servertyp nicht mehr durcheinander; der Spielerzähler lässt sich nicht mehr über den Chat täuschen; Standard-RAM vereinheitlicht (2/4 GB)."
+        "es": "Instalar un loader y cancelar la edición ya no desincroniza el tipo del servidor; el contador de jugadores no se puede engañar desde el chat; RAM por defecto unificada (2/4 GB).",
+        "en": "Installing a loader and then cancelling the edit no longer desyncs the server type; the player counter can't be spoofed from chat; default RAM unified (2/4 GB).",
+        "pt": "Instalar um loader e cancelar a edição já não dessincroniza o tipo do servidor; o contador de jogadores não pode ser enganado pelo chat; RAM por omissão unificada (2/4 GB).",
+        "fr": "Installer un loader puis annuler l'édition ne désynchronise plus le type du serveur ; le compteur de joueurs ne peut plus être trompé depuis le chat ; RAM par défaut unifiée (2/4 Go).",
+        "de": "Einen Loader installieren und dann die Bearbeitung abbrechen bringt den Servertyp nicht mehr durcheinander; der Spielerzähler lässt sich nicht mehr über den Chat täuschen; Standard-RAM vereinheitlicht (2/4 GB)."
       }
     }
   ]

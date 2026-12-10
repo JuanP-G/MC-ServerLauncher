@@ -49,7 +49,7 @@
         "es": "Arreglado que activar el crossplay se quedara a medias para siempre: si fallaba una descarga, el ajuste se quedaba apagado por dentro y la dirección no volvía a aparecer nunca, ni reiniciando la app.",
         "en": "Fixed crossplay being left half-enabled for ever: if a download failed, the setting stayed off internally and the address never appeared again, not even after restarting the app.",
         "pt": "Corrigido que ativar o crossplay ficasse a meio para sempre: se uma transferência falhava, a definição ficava desligada por dentro e o endereço nunca mais aparecia, nem reiniciando a app.",
-        "fr": "Corrigé : activer le crossplay pouvait rester à moitié fait pour toujours. Si un téléchargement échouait, le réglage restait éteint en interne et l'adresse ne réapparaissait jamais, même en redémarrant l'app.",
+        "fr": "Activer le crossplay pouvait rester à moitié fait pour toujours. Si un téléchargement échouait, le réglage restait éteint en interne et l'adresse ne réapparaissait jamais, même en redémarrant l'app.",
         "de": "Behoben, dass das Einschalten von Crossplay für immer halb fertig blieb: Schlug ein Download fehl, blieb die Einstellung intern aus und die Adresse erschien nie wieder, auch nicht nach einem Neustart der App."
       }
     },

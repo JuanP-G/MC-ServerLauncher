@@ -18,11 +18,11 @@
         "de": "Der Forge-Installer und der der App werden geprüft"
       },
       "summary": {
-        "es": "Más seguridad: el instalador de Forge se verifica ahora con el checksum del propio maven de Forge, y el propio actualizador de la app comprueba el instalador descargado antes de ejecutarlo.",
-        "en": "More security: the Forge installer is now verified against Forge's own maven checksum, and the app's own updater checks the downloaded installer before running it.",
-        "pt": "Mais segurança: o instalador do Forge agora é verificado com o checksum do próprio maven do Forge, e o atualizador da aplicação verifica o instalador descarregado antes de o executar.",
-        "fr": "Plus de sécurité : l'installateur Forge est désormais vérifié via la somme de contrôle du maven de Forge, et le propre outil de mise à jour de l'appli vérifie l'installateur téléchargé avant de l'exécuter.",
-        "de": "Mehr Sicherheit: Der Forge-Installer wird jetzt anhand der Prüfsumme von Forges eigenem Maven verifiziert, und der App-Updater prüft den heruntergeladenen Installer, bevor er ihn ausführt."
+        "es": "El instalador de Forge se verifica ahora con el checksum del propio maven de Forge, y el propio actualizador de la app comprueba el instalador descargado antes de ejecutarlo.",
+        "en": "The Forge installer is now verified against Forge's own maven checksum, and the app's own updater checks the downloaded installer before running it.",
+        "pt": "O instalador do Forge agora é verificado com o checksum do próprio maven do Forge, e o atualizador da aplicação verifica o instalador descarregado antes de o executar.",
+        "fr": "L'installateur Forge est désormais vérifié via la somme de contrôle du maven de Forge, et le propre outil de mise à jour de l'appli vérifie l'installateur téléchargé avant de l'exécuter.",
+        "de": "Der Forge-Installer wird jetzt anhand der Prüfsumme von Forges eigenem Maven verifiziert, und der App-Updater prüft den heruntergeladenen Installer, bevor er ihn ausführt."
       }
     }
   ]

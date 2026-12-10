@@ -26,11 +26,11 @@
         "de": "Forge und der Playit-Schlüssel, besser geschützt"
       },
       "summary": {
-        "es": "Seguridad: el instalador de Forge exige ahora su checksum y se valida su estructura antes de ejecutarse; el jar de Fabric ya se validaba desde la 1.6.1. La clave de Playit nunca se guarda sin cifrar: si el cifrado fallara, no se guarda y se te avisa.",
-        "en": "Security: the Forge installer now requires its checksum and its structure is validated before it runs; the Fabric jar was already validated since 1.6.1. The Playit key is never saved unencrypted: if encryption ever fails, it isn't saved and you're warned.",
-        "pt": "Segurança: o instalador do Forge agora exige o seu checksum e a sua estrutura é validada antes de ser executado; o jar de Fabric já era validado desde a 1.6.1. A chave do Playit nunca é guardada sem cifrar: se a cifra falhar, não é guardada e és avisado.",
-        "fr": "Sécurité : l'installateur Forge exige désormais son checksum et sa structure est validée avant exécution ; le jar Fabric était déjà validé depuis la 1.6.1. La clé Playit n'est jamais enregistrée sans chiffrement : si le chiffrement échoue, elle n'est pas enregistrée et tu es prévenu.",
-        "de": "Sicherheit: Der Forge-Installer verlangt jetzt seine Checksumme und seine Struktur wird vor der Ausführung validiert; das Fabric-Jar wurde bereits seit 1.6.1 validiert. Der Playit-Schlüssel wird nie unverschlüsselt gespeichert: Schlägt die Verschlüsselung fehl, wird er nicht gespeichert und du wirst gewarnt."
+        "es": "El instalador de Forge exige ahora su checksum y se valida su estructura antes de ejecutarse; el jar de Fabric ya se validaba desde la 1.6.1. La clave de Playit nunca se guarda sin cifrar: si el cifrado fallara, no se guarda y se te avisa.",
+        "en": "The Forge installer now requires its checksum and its structure is validated before it runs; the Fabric jar was already validated since 1.6.1. The Playit key is never saved unencrypted: if encryption ever fails, it isn't saved and you're warned.",
+        "pt": "O instalador do Forge agora exige o seu checksum e a sua estrutura é validada antes de ser executado; o jar de Fabric já era validado desde a 1.6.1. A chave do Playit nunca é guardada sem cifrar: se a cifra falhar, não é guardada e és avisado.",
+        "fr": "L'installateur Forge exige désormais son checksum et sa structure est validée avant exécution ; le jar Fabric était déjà validé depuis la 1.6.1. La clé Playit n'est jamais enregistrée sans chiffrement : si le chiffrement échoue, elle n'est pas enregistrée et tu es prévenu.",
+        "de": "Der Forge-Installer verlangt jetzt seine Checksumme und seine Struktur wird vor der Ausführung validiert; das Fabric-Jar wurde bereits seit 1.6.1 validiert. Der Playit-Schlüssel wird nie unverschlüsselt gespeichert: Schlägt die Verschlüsselung fehl, wird er nicht gespeichert und du wirst gewarnt."
       }
     },
     {

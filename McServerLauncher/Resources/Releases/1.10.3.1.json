@@ -18,20 +18,20 @@
         "de": "Die Kästchen folgen dem neuen Typ"
       },
       "summary": {
-        "es": "Arreglado: al cambiar el tipo de un servidor desde la ventana de edición, las casillas de Bedrock y de otras versiones se quedaban con la respuesta del tipo anterior. Convertías un Vanilla a Paper y seguían diciendo que Vanilla no admite plugins, como si el cambio no hubiera ocurrido.",
-        "en": "Fixed: changing a server's type from the edit window left the Bedrock and other-versions checkboxes holding the previous type's answer. You converted a Vanilla server to Paper and they still said Vanilla takes no plugins, as if the change had not happened.",
-        "pt": "Corrigido: ao mudar o tipo de um servidor pela janela de edição, as caixas do Bedrock e de outras versões ficavam com a resposta do tipo anterior. Convertias um Vanilla para Paper e continuavam a dizer que o Vanilla não aceita plugins, como se a mudança não tivesse acontecido.",
-        "fr": "Corrigé : changer le type d’un serveur depuis la fenêtre de modification laissait les cases Bedrock et autres versions sur la réponse du type précédent. Tu convertissais un Vanilla en Paper et elles disaient encore que Vanilla ne prend pas de plugins, comme si le changement n’avait pas eu lieu.",
-        "de": "Behoben: Beim Ändern der Serverart im Bearbeiten-Fenster behielten die Kästchen für Bedrock und andere Versionen die Antwort der vorherigen Art. Man wandelte einen Vanilla-Server in Paper um, und sie sagten weiterhin, Vanilla nehme keine Plugins — als wäre nichts geschehen."
+        "es": "Al cambiar el tipo de un servidor desde la ventana de edición, las casillas de Bedrock y de otras versiones se quedaban con la respuesta del tipo anterior. Convertías un Vanilla a Paper y seguían diciendo que Vanilla no admite plugins, como si el cambio no hubiera ocurrido.",
+        "en": "Changing a server's type from the edit window left the Bedrock and other-versions checkboxes holding the previous type's answer. You converted a Vanilla server to Paper and they still said Vanilla takes no plugins, as if the change had not happened.",
+        "pt": "Ao mudar o tipo de um servidor pela janela de edição, as caixas do Bedrock e de outras versões ficavam com a resposta do tipo anterior. Convertias um Vanilla para Paper e continuavam a dizer que o Vanilla não aceita plugins, como se a mudança não tivesse acontecido.",
+        "fr": "Changer le type d’un serveur depuis la fenêtre de modification laissait les cases Bedrock et autres versions sur la réponse du type précédent. Tu convertissais un Vanilla en Paper et elles disaient encore que Vanilla ne prend pas de plugins, comme si le changement n’avait pas eu lieu.",
+        "de": "Beim Ändern der Serverart im Bearbeiten-Fenster behielten die Kästchen für Bedrock und andere Versionen die Antwort der vorherigen Art. Man wandelte einen Vanilla-Server in Paper um, und sie sagten weiterhin, Vanilla nehme keine Plugins — als wäre nichts geschehen."
       },
       "callout": {
         "kind": "important",
         "text": {
-          "es": "AVISO: sigue siendo una BETA. Desde ahora las betas llevan un cuarto número (1.10.3.1) para distinguirlas de las estables.",
-          "en": "WARNING: this is still a BETA. From now on betas carry a fourth number (1.10.3.1) to tell them apart from stable releases.",
-          "pt": "AVISO: continua a ser uma BETA. A partir de agora as betas levam um quarto número (1.10.3.1) para as distinguir das estáveis.",
-          "fr": "ATTENTION : c’est toujours une BÊTA. Désormais les bêtas portent un quatrième numéro (1.10.3.1) pour les distinguer des versions stables.",
-          "de": "ACHTUNG: Dies ist weiterhin eine BETA. Ab jetzt tragen Betas eine vierte Zahl (1.10.3.1), um sie von stabilen Versionen zu unterscheiden."
+          "es": "Sigue siendo una BETA. Desde ahora las betas llevan un cuarto número (1.10.3.1) para distinguirlas de las estables.",
+          "en": "This is still a BETA. From now on betas carry a fourth number (1.10.3.1) to tell them apart from stable releases.",
+          "pt": "Continua a ser uma BETA. A partir de agora as betas levam um quarto número (1.10.3.1) para as distinguir das estáveis.",
+          "fr": "C’est toujours une BÊTA. Désormais les bêtas portent un quatrième numéro (1.10.3.1) pour les distinguer des versions stables.",
+          "de": "Dies ist weiterhin eine BETA. Ab jetzt tragen Betas eine vierte Zahl (1.10.3.1), um sie von stabilen Versionen zu unterscheiden."
         }
       }
     },

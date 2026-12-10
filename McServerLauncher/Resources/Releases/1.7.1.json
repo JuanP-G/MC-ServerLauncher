@@ -25,11 +25,11 @@
         "de": "Agent und Proxy von Playit, geprüft"
       },
       "summary": {
-        "es": "Playit es más seguro: el agente oficial que descarga la app se verifica con un SHA-256 fijado antes de ejecutarse, también si ya estaba en caché. El proxy de conexión de Playit ahora rechaza tráfico que no sea el flujo esperado, limita intentos por IP y usa la misma versión del agente que la app descarga.",
-        "en": "Playit is safer: the official agent downloaded by the app is verified against a pinned SHA-256 before it runs, including cached copies. The Playit connection proxy now rejects traffic outside the expected flow, rate-limits attempts per IP, and uses the same agent version the app downloads.",
-        "pt": "O Playit está mais seguro: o agente oficial que a app transfere é verificado com um SHA-256 fixado antes de ser executado, também quando já estava em cache. O proxy de ligação do Playit agora rejeita tráfego fora do fluxo esperado, limita tentativas por IP e usa a mesma versão do agente que a app transfere.",
-        "fr": "Playit est plus sûr : l'agent officiel téléchargé par l'app est vérifié avec un SHA-256 épinglé avant son exécution, y compris pour les copies en cache. Le proxy de connexion Playit rejette désormais le trafic hors du flux attendu, limite les tentatives par IP et utilise la même version d'agent que celle téléchargée par l'app.",
-        "de": "Playit ist sicherer: Der offizielle Agent, den die App herunterlädt, wird vor dem Start gegen einen fest hinterlegten SHA-256 geprüft, auch bei zwischengespeicherten Kopien. Der Playit-Verbindungsproxy weist jetzt Verkehr außerhalb des erwarteten Ablaufs ab, begrenzt Versuche pro IP und nutzt dieselbe Agent-Version, die die App herunterlädt."
+        "es": "El agente oficial que descarga la app se verifica con un SHA-256 fijado antes de ejecutarse, también si ya estaba en caché. El proxy de conexión de Playit ahora rechaza tráfico que no sea el flujo esperado, limita intentos por IP y usa la misma versión del agente que la app descarga.",
+        "en": "The official agent downloaded by the app is verified against a pinned SHA-256 before it runs, including cached copies. The Playit connection proxy now rejects traffic outside the expected flow, rate-limits attempts per IP, and uses the same agent version the app downloads.",
+        "pt": "O agente oficial que a app transfere é verificado com um SHA-256 fixado antes de ser executado, também quando já estava em cache. O proxy de ligação do Playit agora rejeita tráfego fora do fluxo esperado, limita tentativas por IP e usa a mesma versão do agente que a app transfere.",
+        "fr": "L'agent officiel téléchargé par l'app est vérifié avec un SHA-256 épinglé avant son exécution, y compris pour les copies en cache. Le proxy de connexion Playit rejette désormais le trafic hors du flux attendu, limite les tentatives par IP et utilise la même version d'agent que celle téléchargée par l'app.",
+        "de": "Der offizielle Agent, den die App herunterlädt, wird vor dem Start gegen einen fest hinterlegten SHA-256 geprüft, auch bei zwischengespeicherten Kopien. Der Playit-Verbindungsproxy weist jetzt Verkehr außerhalb des erwarteten Ablaufs ab, begrenzt Versuche pro IP und nutzt dieselbe Agent-Version, die die App herunterlädt."
       }
     },
     {

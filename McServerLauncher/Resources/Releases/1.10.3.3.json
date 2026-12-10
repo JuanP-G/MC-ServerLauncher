@@ -34,11 +34,11 @@
       "callout": {
         "kind": "important",
         "text": {
-          "es": "AVISO: sigue siendo una BETA.",
-          "en": "WARNING: this is still a BETA.",
-          "pt": "AVISO: continua a ser uma BETA.",
-          "fr": "ATTENTION : c’est toujours une BÊTA.",
-          "de": "ACHTUNG: Dies ist weiterhin eine BETA."
+          "es": "Sigue siendo una BETA.",
+          "en": "This is still a BETA.",
+          "pt": "Continua a ser uma BETA.",
+          "fr": "C’est toujours une BÊTA.",
+          "de": "Dies ist weiterhin eine BETA."
         }
       }
     },

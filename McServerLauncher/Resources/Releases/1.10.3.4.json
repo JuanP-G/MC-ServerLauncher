@@ -33,11 +33,11 @@
       "callout": {
         "kind": "important",
         "text": {
-          "es": "AVISO: sigue siendo una BETA.",
-          "en": "WARNING: this is still a BETA.",
-          "pt": "AVISO: continua a ser uma BETA.",
-          "fr": "ATTENTION : c’est toujours une BÊTA.",
-          "de": "ACHTUNG: Dies ist weiterhin eine BETA."
+          "es": "Sigue siendo una BETA.",
+          "en": "This is still a BETA.",
+          "pt": "Continua a ser uma BETA.",
+          "fr": "C’est toujours une BÊTA.",
+          "de": "Dies ist weiterhin eine BETA."
         }
       }
     },
@@ -56,10 +56,10 @@
       },
       "summary": {
         "es": "Los nombres de carpeta se comprueban de verdad: caracteres que Windows prohíbe (antes se borraban en silencio y te salía otra carpeta), nombres reservados como CON o COM1, y puntos o espacios al final. También se mira la carpeta padre. Los caracteres que bloquean Paper siguen siendo solo «+» y «!»: lo comprobé arrancando un Paper real en veintiuna carpetas distintas. Ni #, ni &, ni %, ni acentos, ni paréntesis dan problema, así que no se prohíben.",
-        "en": "Folder names are properly checked: characters Windows forbids (silently removed before, leaving you with a different folder), reserved names like CON or COM1, and trailing dots or spaces. The parent folder is checked too. The characters that stop Paper are still just “+” and “!”: I checked by starting a real Paper server in twenty-one differently named folders. Not #, not &, not %, not accents, not parentheses — so none of those are banned.",
+        "en": "Characters Windows forbids (silently removed before, leaving you with a different folder), reserved names like CON or COM1, and trailing dots or spaces. The parent folder is checked too. The characters that stop Paper are still just “+” and “!”: I checked by starting a real Paper server in twenty-one differently named folders. Not #, not &, not %, not accents, not parentheses — so none of those are banned.",
         "pt": "Os nomes de pasta são mesmo verificados: caracteres que o Windows proíbe (antes apagavam-se em silêncio e ficavas com outra pasta), nomes reservados como CON ou COM1, e pontos ou espaços no fim. A pasta acima também se verifica. Os caracteres que travam o Paper continuam a ser só “+” e “!”: confirmei-o arrancando um Paper real em vinte e uma pastas diferentes. Nem #, nem &, nem %, nem acentos, nem parênteses — por isso nenhum deles se proíbe.",
         "fr": "Les noms de dossier sont vraiment vérifiés : caractères interdits par Windows (supprimés en silence auparavant, te laissant un autre dossier), noms réservés comme CON ou COM1, points ou espaces finaux. Le dossier parent est vérifié aussi. Les caractères qui bloquent Paper restent seulement « + » et « ! » : vérifié en démarrant un vrai Paper dans vingt-et-un dossiers aux noms différents. Ni #, ni &, ni %, ni accents, ni parenthèses — aucun n’est donc interdit.",
-        "de": "Ordnernamen werden wirklich geprüft: von Windows verbotene Zeichen (vorher stillschweigend entfernt, sodass ein anderer Ordner entstand), reservierte Namen wie CON oder COM1, sowie Punkte und Leerzeichen am Ende. Auch der übergeordnete Ordner wird geprüft. Die Zeichen, die Paper stoppen, sind weiterhin nur „+“ und „!“: geprüft, indem ein echter Paper-Server in einundzwanzig unterschiedlich benannten Ordnern gestartet wurde. Weder #, noch &, noch %, noch Akzente oder Klammern — also wird keines davon verboten."
+        "de": "Von Windows verbotene Zeichen (vorher stillschweigend entfernt, sodass ein anderer Ordner entstand), reservierte Namen wie CON oder COM1, sowie Punkte und Leerzeichen am Ende. Auch der übergeordnete Ordner wird geprüft. Die Zeichen, die Paper stoppen, sind weiterhin nur „+“ und „!“: geprüft, indem ein echter Paper-Server in einundzwanzig unterschiedlich benannten Ordnern gestartet wurde. Weder #, noch &, noch %, noch Akzente oder Klammern — also wird keines davon verboten."
       }
     }
   ]

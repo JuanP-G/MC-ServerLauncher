@@ -46,11 +46,11 @@
         "de": "Mehr Formatierung beim Aussehen"
       },
       "summary": {
-        "es": "Apariencia: la barra enseña el color y el formato del texto donde está el cursor, los 16 colores tienen nombre, hay colores recientes y degradados letra a letra, y en Paper y Purpur cualquier color hex.",
-        "en": "Appearance: the bar shows the colour and format of the text at the cursor, the 16 colours have names, there are recent colours and letter-by-letter gradients, and any hex colour on Paper and Purpur.",
-        "pt": "Aparência: a barra mostra a cor e o formato do texto onde está o cursor, as 16 cores têm nome, há cores recentes e gradientes letra a letra, e em Paper e Purpur qualquer cor hex.",
-        "fr": "Apparence : la barre montre la couleur et le format du texte sous le curseur, les 16 couleurs ont un nom, il y a les couleurs récentes et des dégradés lettre par lettre, et toute couleur hex sur Paper et Purpur.",
-        "de": "Aussehen: Die Leiste zeigt Farbe und Format des Textes am Cursor, die 16 Farben haben Namen, es gibt zuletzt benutzte Farben und Verläufe Buchstabe für Buchstabe, und auf Paper und Purpur jede Hex-Farbe."
+        "es": "La barra enseña el color y el formato del texto donde está el cursor, los 16 colores tienen nombre, hay colores recientes y degradados letra a letra, y en Paper y Purpur cualquier color hex.",
+        "en": "The bar shows the colour and format of the text at the cursor, the 16 colours have names, there are recent colours and letter-by-letter gradients, and any hex colour on Paper and Purpur.",
+        "pt": "A barra mostra a cor e o formato do texto onde está o cursor, as 16 cores têm nome, há cores recentes e gradientes letra a letra, e em Paper e Purpur qualquer cor hex.",
+        "fr": "La barre montre la couleur et le format du texte sous le curseur, les 16 couleurs ont un nom, il y a les couleurs récentes et des dégradés lettre par lettre, et toute couleur hex sur Paper et Purpur.",
+        "de": "Die Leiste zeigt Farbe und Format des Textes am Cursor, die 16 Farben haben Namen, es gibt zuletzt benutzte Farben und Verläufe Buchstabe für Buchstabe, und auf Paper und Purpur jede Hex-Farbe."
       }
     },
     {
@@ -67,11 +67,11 @@
         "de": "Sicherungen mit Kontingenten und Daten"
       },
       "summary": {
-        "es": "Copias: la pestaña cuenta cuántas hay de cada tipo frente a su cupo, cuánto ocupan y cuándo toca la próxima, las ordena por días y avisa de cuál se sustituirá.",
-        "en": "Backups: the tab counts how many of each kind there are against their limit, how much space they take and when the next one is due, sorts them by day and flags the one that will be replaced.",
-        "pt": "Cópias: o separador conta quantas há de cada tipo face ao limite, quanto ocupam e quando vem a próxima, ordena-as por dias e avisa qual vai ser substituída.",
-        "fr": "Sauvegardes : l'onglet compte combien il y en a de chaque type face à sa limite, la place qu'elles prennent et quand vient la prochaine, les range par jour et signale celle qui sera remplacée.",
-        "de": "Sicherungen: Der Tab zählt, wie viele es von jeder Art im Verhältnis zum Limit gibt, wie viel Platz sie brauchen und wann die nächste kommt, sortiert sie nach Tagen und markiert die, die ersetzt wird."
+        "es": "La pestaña cuenta cuántas hay de cada tipo frente a su cupo, cuánto ocupan y cuándo toca la próxima, las ordena por días y avisa de cuál se sustituirá.",
+        "en": "The tab counts how many of each kind there are against their limit, how much space they take and when the next one is due, sorts them by day and flags the one that will be replaced.",
+        "pt": "O separador conta quantas há de cada tipo face ao limite, quanto ocupam e quando vem a próxima, ordena-as por dias e avisa qual vai ser substituída.",
+        "fr": "L'onglet compte combien il y en a de chaque type face à sa limite, la place qu'elles prennent et quand vient la prochaine, les range par jour et signale celle qui sera remplacée.",
+        "de": "Der Tab zählt, wie viele es von jeder Art im Verhältnis zum Limit gibt, wie viel Platz sie brauchen und wann die nächste kommt, sortiert sie nach Tagen und markiert die, die ersetzt wird."
       }
     },
     {
@@ -89,11 +89,11 @@
         "de": "Verbindungstest"
       },
       "summary": {
-        "es": "Prueba de conexión: mide por separado tu servidor, tu internet y los túneles de Playit, y te dice en una frase de dónde viene el retraso, con todos los datos técnicos a un clic.",
-        "en": "Connection test: measures your server, your internet and the Playit tunnels separately, and tells you in one sentence where lag comes from, with every technical detail one click away.",
-        "pt": "Teste de ligação: mede em separado o teu servidor, a tua internet e os túneis do Playit, e diz numa frase de onde vem o atraso, com todos os dados técnicos a um clique.",
-        "fr": "Test de connexion : mesure séparément votre serveur, votre internet et les tunnels Playit, et dit en une phrase d'où vient le retard, avec tous les détails techniques à un clic.",
-        "de": "Verbindungstest: misst Server, Internet und Playit-Tunnel einzeln und sagt in einem Satz, woher die Verzögerung kommt, mit allen technischen Details einen Klick entfernt."
+        "es": "Mide por separado tu servidor, tu internet y los túneles de Playit, y te dice en una frase de dónde viene el retraso, con todos los datos técnicos a un clic.",
+        "en": "Measures your server, your internet and the Playit tunnels separately, and tells you in one sentence where lag comes from, with every technical detail one click away.",
+        "pt": "Mede em separado o teu servidor, a tua internet e os túneis do Playit, e diz numa frase de onde vem o atraso, com todos os dados técnicos a um clique.",
+        "fr": "Mesure séparément votre serveur, votre internet et les tunnels Playit, et dit en une phrase d'où vient le retard, avec tous les détails techniques à un clic.",
+        "de": "Misst Server, Internet und Playit-Tunnel einzeln und sagt in einem Satz, woher die Verzögerung kommt, mit allen technischen Details einen Klick entfernt."
       }
     },
     {

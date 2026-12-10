@@ -45,11 +45,11 @@
         "de": "Sicherere Sicherungen"
       },
       "summary": {
-        "es": "Copias: parar o reiniciar espera a la copia que está leyendo el mundo (antes podía quedar un zip roto que luego contaba como «al día»), las copias se escriben primero a un archivo temporal, una restauración fallida ya no deja world.restoring, un archivo con fecha anterior a 1980 ya no impide arrancar el servidor y las copias de Paper y Purpur incluyen el Nether y el End.",
-        "en": "Backups: Stop and Restart now wait for a backup that is reading the world (a broken zip could be left behind and later count as \"up to date\"), backups are written to a temporary file first, a failed restore no longer leaves world.restoring, a file dated before 1980 no longer stops the server from starting, and Paper and Purpur backups include the Nether and the End.",
-        "pt": "Cópias: parar ou reiniciar espera pela cópia que está a ler o mundo (antes podia ficar um zip partido que depois contava como «em dia»), as cópias são escritas primeiro num ficheiro temporário, uma restauração falhada já não deixa world.restoring, um ficheiro com data anterior a 1980 já não impede o servidor de arrancar e as cópias de Paper e Purpur incluem o Nether e o End.",
-        "fr": "Sauvegardes : arrêter ou redémarrer attend la sauvegarde qui lit le monde (un zip cassé pouvait rester et compter ensuite comme « à jour »), les sauvegardes sont d'abord écrites dans un fichier temporaire, une restauration échouée ne laisse plus world.restoring, un fichier daté d'avant 1980 n'empêche plus le serveur de démarrer, et les sauvegardes de Paper et Purpur incluent le Nether et l'End.",
-        "de": "Sicherungen: Stoppen und Neustarten warten auf eine Sicherung, die gerade die Welt liest (früher konnte ein defektes Zip übrig bleiben, das später als „aktuell“ zählte), Sicherungen werden zuerst in eine temporäre Datei geschrieben, eine fehlgeschlagene Wiederherstellung hinterlässt kein world.restoring mehr, eine Datei mit Datum vor 1980 verhindert den Serverstart nicht mehr, und Sicherungen von Paper und Purpur enthalten den Nether und das End."
+        "es": "Parar o reiniciar espera a la copia que está leyendo el mundo (antes podía quedar un zip roto que luego contaba como «al día»), las copias se escriben primero a un archivo temporal, una restauración fallida ya no deja world.restoring, un archivo con fecha anterior a 1980 ya no impide arrancar el servidor y las copias de Paper y Purpur incluyen el Nether y el End.",
+        "en": "Stop and Restart now wait for a backup that is reading the world (a broken zip could be left behind and later count as \"up to date\"), backups are written to a temporary file first, a failed restore no longer leaves world.restoring, a file dated before 1980 no longer stops the server from starting, and Paper and Purpur backups include the Nether and the End.",
+        "pt": "Parar ou reiniciar espera pela cópia que está a ler o mundo (antes podia ficar um zip partido que depois contava como «em dia»), as cópias são escritas primeiro num ficheiro temporário, uma restauração falhada já não deixa world.restoring, um ficheiro com data anterior a 1980 já não impede o servidor de arrancar e as cópias de Paper e Purpur incluem o Nether e o End.",
+        "fr": "Arrêter ou redémarrer attend la sauvegarde qui lit le monde (un zip cassé pouvait rester et compter ensuite comme « à jour »), les sauvegardes sont d'abord écrites dans un fichier temporaire, une restauration échouée ne laisse plus world.restoring, un fichier daté d'avant 1980 n'empêche plus le serveur de démarrer, et les sauvegardes de Paper et Purpur incluent le Nether et l'End.",
+        "de": "Stoppen und Neustarten warten auf eine Sicherung, die gerade die Welt liest (früher konnte ein defektes Zip übrig bleiben, das später als „aktuell“ zählte), Sicherungen werden zuerst in eine temporäre Datei geschrieben, eine fehlgeschlagene Wiederherstellung hinterlässt kein world.restoring mehr, eine Datei mit Datum vor 1980 verhindert den Serverstart nicht mehr, und Sicherungen von Paper und Purpur enthalten den Nether und das End."
       }
     },
     {
@@ -67,11 +67,11 @@
         "de": "Einstellungen speichern, ohne sie halb zu lassen"
       },
       "summary": {
-        "es": "Ajustes: un guardado que falla ya no deja el servidor a medias, cambiar el puerto mueve «entrar para arrancar», «1.5» en una caja de números ya no se guarda como 15, no se puede instalar un loader con el servidor encendido y los fallos al guardar salen en la barra.",
-        "en": "Settings: a failed save no longer leaves the server half-changed, changing the port moves \"join to start\", \"1.5\" in a number box is no longer saved as 15, a loader cannot be installed while the server is on, and save errors show in the bar.",
-        "pt": "Definições: uma gravação que falha já não deixa o servidor a meio, mudar a porta move «entrar para arrancar», «1.5» numa caixa de números já não é guardado como 15, não se pode instalar um loader com o servidor ligado e as falhas ao guardar aparecem na barra.",
-        "fr": "Réglages : un enregistrement qui échoue ne laisse plus le serveur à moitié modifié, changer le port déplace « rejoindre pour démarrer », « 1.5 » dans un champ numérique n'est plus enregistré comme 15, on ne peut plus installer un loader serveur allumé, et les échecs d'enregistrement s'affichent dans la barre.",
-        "de": "Einstellungen: ein fehlgeschlagenes Speichern lässt den Server nicht mehr halb geändert zurück, ein neuer Port verschiebt „Beitreten zum Starten“, „1.5“ in einem Zahlenfeld wird nicht mehr als 15 gespeichert, bei laufendem Server lässt sich kein Loader installieren, und Speicherfehler erscheinen in der Leiste."
+        "es": "Un guardado que falla ya no deja el servidor a medias, cambiar el puerto mueve «entrar para arrancar», «1.5» en una caja de números ya no se guarda como 15, no se puede instalar un loader con el servidor encendido y los fallos al guardar salen en la barra.",
+        "en": "A failed save no longer leaves the server half-changed, changing the port moves \"join to start\", \"1.5\" in a number box is no longer saved as 15, a loader cannot be installed while the server is on, and save errors show in the bar.",
+        "pt": "Uma gravação que falha já não deixa o servidor a meio, mudar a porta move «entrar para arrancar», «1.5» numa caixa de números já não é guardado como 15, não se pode instalar um loader com o servidor ligado e as falhas ao guardar aparecem na barra.",
+        "fr": "Un enregistrement qui échoue ne laisse plus le serveur à moitié modifié, changer le port déplace « rejoindre pour démarrer », « 1.5 » dans un champ numérique n'est plus enregistré comme 15, on ne peut plus installer un loader serveur allumé, et les échecs d'enregistrement s'affichent dans la barre.",
+        "de": "Ein fehlgeschlagenes Speichern lässt den Server nicht mehr halb geändert zurück, ein neuer Port verschiebt „Beitreten zum Starten“, „1.5“ in einem Zahlenfeld wird nicht mehr als 15 gespeichert, bei laufendem Server lässt sich kein Loader installieren, und Speicherfehler erscheinen in der Leiste."
       }
     },
     {
@@ -88,11 +88,11 @@
         "de": "Korrekturen bei Mods"
       },
       "summary": {
-        "es": "Mods: actualizar una fila apagada ya no apaga la copia que usaba el servidor, el panel de limpieza solo quita lo que sigue como lo vio y se puede plegar, y sustituir un mod nunca lo deja sin ninguna copia.",
-        "en": "Mods: updating a switched-off row no longer switches off the copy the server was using, the cleanup panel only removes what is still as it saw it and can be folded, and replacing a mod never leaves it without a copy.",
-        "pt": "Mods: atualizar uma linha desligada já não desliga a cópia que o servidor usava, o painel de limpeza só remove o que continua como o viu e pode recolher-se, e substituir um mod nunca o deixa sem nenhuma cópia.",
-        "fr": "Mods : mettre à jour une ligne éteinte n'éteint plus la copie que le serveur utilisait, le panneau de nettoyage ne retire que ce qui est resté tel qu'il l'a vu et peut se replier, et remplacer un mod ne le laisse jamais sans copie.",
-        "de": "Mods: das Aktualisieren einer ausgeschalteten Zeile schaltet die vom Server genutzte Kopie nicht mehr aus, das Aufräum-Panel entfernt nur, was noch so ist, wie es gesehen wurde, und lässt sich einklappen, und das Ersetzen eines Mods lässt ihn nie ohne Kopie zurück."
+        "es": "Actualizar una fila apagada ya no apaga la copia que usaba el servidor, el panel de limpieza solo quita lo que sigue como lo vio y se puede plegar, y sustituir un mod nunca lo deja sin ninguna copia.",
+        "en": "Updating a switched-off row no longer switches off the copy the server was using, the cleanup panel only removes what is still as it saw it and can be folded, and replacing a mod never leaves it without a copy.",
+        "pt": "Atualizar uma linha desligada já não desliga a cópia que o servidor usava, o painel de limpeza só remove o que continua como o viu e pode recolher-se, e substituir um mod nunca o deixa sem nenhuma cópia.",
+        "fr": "Mettre à jour une ligne éteinte n'éteint plus la copie que le serveur utilisait, le panneau de nettoyage ne retire que ce qui est resté tel qu'il l'a vu et peut se replier, et remplacer un mod ne le laisse jamais sans copie.",
+        "de": "Das Aktualisieren einer ausgeschalteten Zeile schaltet die vom Server genutzte Kopie nicht mehr aus, das Aufräum-Panel entfernt nur, was noch so ist, wie es gesehen wurde, und lässt sich einklappen, und das Ersetzen eines Mods lässt ihn nie ohne Kopie zurück."
       }
     },
     {
@@ -110,11 +110,11 @@
         "de": "Verbindungstest, Java und online-mode"
       },
       "summary": {
-        "es": "Prueba de conexión: espera mientras el servidor se prepara, se para al salir de la página, copia su informe en tu idioma y avisa cuando no pudo medir la velocidad. Dos servidores que piden la misma Java ya no se pisan la descarga, y online-mode=yes se trata como un servidor sin conexión.",
-        "en": "Connection test: it waits while the server gets ready, stops when you leave the page, copies its report in your language, and says when it could not measure the speed. Two servers that need the same Java no longer clash on the download, and online-mode=yes is treated as an offline server.",
-        "pt": "Teste de ligação: espera enquanto o servidor se prepara, pára ao sair da página, copia o relatório no teu idioma e avisa quando não conseguiu medir a velocidade. Dois servidores que pedem a mesma Java já não se atropelam na descarga, e online-mode=yes é tratado como um servidor sem ligação.",
-        "fr": "Test de connexion : il attend pendant que le serveur se prépare, s'arrête quand on quitte la page, copie son rapport dans votre langue et dit quand il n'a pas pu mesurer la vitesse. Deux serveurs qui ont besoin de la même Java ne se marchent plus dessus pendant le téléchargement, et online-mode=yes est traité comme un serveur hors ligne.",
-        "de": "Verbindungstest: er wartet, während sich der Server vorbereitet, hört auf, wenn du die Seite verlässt, kopiert seinen Bericht in deiner Sprache und sagt, wenn er die Geschwindigkeit nicht messen konnte. Zwei Server, die dieselbe Java brauchen, stören sich beim Download nicht mehr, und online-mode=yes wird als Server ohne Online-Modus behandelt."
+        "es": "Espera mientras el servidor se prepara, se para al salir de la página, copia su informe en tu idioma y avisa cuando no pudo medir la velocidad. Dos servidores que piden la misma Java ya no se pisan la descarga, y online-mode=yes se trata como un servidor sin conexión.",
+        "en": "It waits while the server gets ready, stops when you leave the page, copies its report in your language, and says when it could not measure the speed. Two servers that need the same Java no longer clash on the download, and online-mode=yes is treated as an offline server.",
+        "pt": "Espera enquanto o servidor se prepara, pára ao sair da página, copia o relatório no teu idioma e avisa quando não conseguiu medir a velocidade. Dois servidores que pedem a mesma Java já não se atropelam na descarga, e online-mode=yes é tratado como um servidor sem ligação.",
+        "fr": "Il attend pendant que le serveur se prépare, s'arrête quand on quitte la page, copie son rapport dans votre langue et dit quand il n'a pas pu mesurer la vitesse. Deux serveurs qui ont besoin de la même Java ne se marchent plus dessus pendant le téléchargement, et online-mode=yes est traité comme un serveur hors ligne.",
+        "de": "Er wartet, während sich der Server vorbereitet, hört auf, wenn du die Seite verlässt, kopiert seinen Bericht in deiner Sprache und sagt, wenn er die Geschwindigkeit nicht messen konnte. Zwei Server, die dieselbe Java brauchen, stören sich beim Download nicht mehr, und online-mode=yes wird als Server ohne Online-Modus behandelt."
       }
     }
   ]
