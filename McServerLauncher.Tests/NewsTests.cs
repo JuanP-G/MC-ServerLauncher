@@ -253,6 +253,21 @@ public class NewsViewModelTests : IDisposable
     }
 
     [Fact]
+    public void TheNoticeOpenOnTheRightLosesItsMarkAndDoesNotGetItBack()
+    {
+        var (vm, _, _) = Make();
+        vm.SetNotices([Tip("a", 1), Tip("b", 2)], Here);
+        vm.Opened();
+        vm.SelectCommand.Execute(vm.NoticeEntries[0]);
+        Assert.False(vm.NoticeEntries[0].ShowDot);
+
+        vm.Closed();
+        vm.Opened();
+
+        Assert.False(vm.NoticeEntries.Single(e => e.Key == vm.Selected!.Key).ShowDot);
+    }
+
+    [Fact]
     public void ThreeNoticesOrFewerAreNeverFolded()
     {
         var (vm, _, _) = Make();

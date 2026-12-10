@@ -460,6 +460,7 @@
   <data name="News_DragHint" xml:space="preserve"><value>Ziehe den Balken, um jedes Detail zu sehen</value></data>
   <data name="News_MoreNoticesFmt" xml:space="preserve"><value>{0} weitere anzeigen</value></data>
   <data name="News_FewerNotices" xml:space="preserve"><value>Weniger anzeigen</value></data>
+  <data name="News_JoinDiscord" xml:space="preserve"><value>Dem Discord beitreten</value></data>
   <data name="News_Area_servers" xml:space="preserve"><value>Server</value></data>
   <data name="News_Area_console" xml:space="preserve"><value>Konsole</value></data>
   <data name="News_Area_tunnels" xml:space="preserve"><value>Tunnel</value></data>

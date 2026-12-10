@@ -70,6 +70,12 @@ public partial class NewsViewModel
     internal const int NoticesShown = 3;
 
     private bool _noticesExpanded;
+
+    /// <summary>
+    /// The rows read on this run: their mark does not come back when the list is built again (the
+    /// section left and opened, a filter changed). Not saved: what is read for good is in the state.
+    /// </summary>
+    private readonly HashSet<string> _readRows = new(StringComparer.Ordinal);
     private int _noticeCount;
 
     /// <summary>The notices that pass the chips, shown or folded: the number beside the heading.</summary>
@@ -151,6 +157,7 @@ public partial class NewsViewModel
         Selected = entry;
         entry.IsSelected = true;
         entry.ShowDot = false;
+        _readRows.Add(entry.Key);
         _selectedKey = entry.Key;
     }
 
@@ -197,7 +204,8 @@ public partial class NewsViewModel
         foreach (var entry in shown)
         {
             // A notice is marked while unread (or for the visit); a version while it is new.
-            var marked = entry.Notice is { } n ? n.Unread || _visitMarks.Contains(n.Key) : entry.IsFresh;
+            var marked = (entry.Notice is { } n ? n.Unread || _visitMarks.Contains(n.Key) : entry.IsFresh)
+                && !_readRows.Contains(entry.Key);
             var viewModel = new NewsEntryViewModel(entry, marked, OpenLink);
             (entry.Notice is null ? releases : notices).Add(viewModel);
         }
@@ -214,7 +222,13 @@ public partial class NewsViewModel
 
         var keep = Shown.FirstOrDefault(e => e.Key == _selectedKey) ?? Shown.FirstOrDefault();
         Selected = keep;
-        if (keep is not null) keep.IsSelected = true;
+        if (keep is not null)
+        {
+            // The one open on the right is being read, whether the reader clicked it or it opened first.
+            keep.IsSelected = true;
+            keep.ShowDot = false;
+            _readRows.Add(keep.Key);
+        }
         _selectedKey = keep?.Key;
         if (Selected?.HasTechnical != true) Tab = 0;
 

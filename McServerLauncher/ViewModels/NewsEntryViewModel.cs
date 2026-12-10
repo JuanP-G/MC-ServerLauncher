@@ -281,6 +281,15 @@ public sealed partial class NewsEntryViewModel : ObservableObject
         }
     }
 
+    /// <summary>The version of a release, which the list shows in its own colour: "1.23.4". Empty for a notice.</summary>
+    public string VersionLabel => _entry.Release?.Label ?? string.Empty;
+
+    /// <summary>What follows the version in the list: " · 4 Dec 2026", or the date of a notice.</summary>
+    public string DateText => _entry.Notice is not null ? Meta
+        : _entry.Release!.Value.Structured is { } notes
+            ? " · " + notes.Date.ToString("d MMM yyyy", CultureInfo.CurrentUICulture)
+            : string.Empty;
+
     /// <summary>Whether it is a notice of the signed file, which the list keeps apart from the versions.</summary>
     public bool IsNotice => _entry.Notice is not null;
 
@@ -367,6 +376,12 @@ public sealed partial class NewsEntryViewModel : ObservableObject
     public string NoticeBody => _entry.Notice?.Text.Body ?? string.Empty;
     public bool HasNoticeBody => NoticeBody.Length > 0;
     public bool HasLink => _entry.Notice?.Item.Link is not null;
+
+    /// <summary>The words of the notice's button: "Join the Discord" for one that names Discord.</summary>
+    public string LinkText => Localizer.Get(IsDiscord ? "News_JoinDiscord" : "News_MoreInfo");
+
+    /// <summary>A brand's button wears the brand; any other is a plain button.</summary>
+    public bool IsBrandLink => IsDiscord;
 
     // ---- how a notice looks: its picture beside the title, or across the top ----
 
