@@ -34,6 +34,13 @@ archivos `.bat`, ventanas de consola ni configuraciones a mano**.
 
 Todo en **una sola ventana**, en español, inglés, portugués, francés y alemán.
 
+**Guías paso a paso en la web:**
+[un servidor con mods](https://mc-server-launcher.vercel.app/guias/crear-servidor-minecraft-con-mods/) ·
+[hostearlo gratis sin abrir puertos](https://mc-server-launcher.vercel.app/guias/hostear-servidor-minecraft-gratis-sin-abrir-puertos/) ·
+[un servidor que se apaga solo cuando está vacío](https://mc-server-launcher.vercel.app/guias/servidor-minecraft-se-apaga-solo-cuando-esta-vacio/) ·
+[descargar el jar oficial del servidor](https://mc-server-launcher.vercel.app/guias/descargar-servidor-minecraft-jar-oficial/) ·
+[mejor gestor de servidores para Windows](https://mc-server-launcher.vercel.app/guias/mejor-gestor-servidores-minecraft-windows/)
+
 ## Cómo se hace
 
 Pulsa cada apartado para verlo en marcha.

@@ -34,6 +34,13 @@ files, black console windows or editing config files by hand**.
 
 All in **one window**, in English, Spanish, Portuguese, French and German.
 
+**Step-by-step guides on the website:**
+[a server with mods](https://mc-server-launcher.vercel.app/en/guides/make-minecraft-server-with-mods/) ·
+[host it free without port forwarding](https://mc-server-launcher.vercel.app/en/guides/host-free-minecraft-server-no-port-forwarding/) ·
+[a server that stops when empty](https://mc-server-launcher.vercel.app/en/guides/minecraft-server-stops-itself-when-empty/) ·
+[download the official server jar](https://mc-server-launcher.vercel.app/en/guides/download-minecraft-server-jar-official/) ·
+[best server manager for Windows](https://mc-server-launcher.vercel.app/en/guides/best-minecraft-server-manager-windows/)
+
 ## How to
 
 Open each one to see it in action.
