@@ -507,6 +507,7 @@
   <data name="News_MoreNoticesFmt" xml:space="preserve"><value>Ver {0} más</value></data>
   <data name="News_FewerNotices" xml:space="preserve"><value>Ver menos</value></data>
   <data name="News_JoinDiscord" xml:space="preserve"><value>Unirme al Discord</value></data>
+  <data name="News_UnreadCount" xml:space="preserve"><value>Sin leer</value></data>
   <data name="News_Area_servers" xml:space="preserve"><value>Servidores</value></data>
   <data name="News_Area_console" xml:space="preserve"><value>Consola</value></data>
   <data name="News_Area_tunnels" xml:space="preserve"><value>Túneles</value></data>

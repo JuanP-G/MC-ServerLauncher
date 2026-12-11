@@ -227,7 +227,6 @@ public class NewsViewModelTests : IDisposable
         var (vm, _, _) = Make();
         vm.SetNotices([Tip("a", 1), Tip("b", 2), Tip("c", 3), Tip("d", 4), Tip("e", 5)], Here);
 
-        Assert.Equal(5, vm.NoticeCount);
         Assert.Equal(3, vm.NoticeEntries.Count);
         Assert.True(vm.HasMoreNotices);
 
@@ -265,6 +264,27 @@ public class NewsViewModelTests : IDisposable
         vm.Opened();
 
         Assert.False(vm.NoticeEntries.Single(e => e.Key == vm.Selected!.Key).ShowDot);
+    }
+
+    [Fact]
+    public void TheNumberBesideTheNoticesCountsOnlyTheUnreadOnes()
+    {
+        var (vm, _, _) = Make();
+        vm.SetNotices([Tip("a", 1), Tip("b", 2), Tip("c", 3), Tip("d", 4), Tip("e", 5)], Here);
+
+        Assert.Equal(5, vm.NoticeCount);
+
+        // Reading one takes it off; the folded ones still count.
+        vm.SelectCommand.Execute(vm.NoticeEntries[0]);
+        Assert.Equal(4, vm.NoticeCount);
+
+        vm.SelectCommand.Execute(vm.NoticeEntries[1]);
+        Assert.Equal(3, vm.NoticeCount);
+
+        vm.ToggleNoticesCommand.Execute(null);
+        foreach (var notice in vm.NoticeEntries.ToList()) vm.SelectCommand.Execute(notice);
+        Assert.Equal(0, vm.NoticeCount);
+        Assert.False(vm.HasUnreadNotices);
     }
 
     [Fact]

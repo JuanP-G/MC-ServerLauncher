@@ -78,9 +78,33 @@ public partial class NewsViewModel
     private readonly HashSet<string> _readRows = new(StringComparer.Ordinal);
     private int _noticeCount;
 
-    /// <summary>The notices that pass the chips, shown or folded: the number beside the heading.</summary>
-    public int NoticeCount => _noticeCount;
-    public int ReleaseCount => ReleaseEntries.Count;
+    private int _unreadNotices;
+    private int _unreadReleases;
+
+    /// <summary>
+    /// The notices still unread, folded ones included: the number beside the heading. Only what is
+    /// unread, so it goes back to nothing instead of growing with every release.
+    /// </summary>
+    public int NoticeCount => _unreadNotices;
+
+    /// <summary>The versions still unread: the number beside their heading.</summary>
+    public int ReleaseCount => _unreadReleases;
+
+    public bool HasUnreadNotices => _unreadNotices > 0;
+    public bool HasUnreadReleases => _unreadReleases > 0;
+
+    private List<NewsEntryViewModel> _allNotices = [];
+
+    /// <summary>Counts the marks again and tells the headings.</summary>
+    private void CountUnread()
+    {
+        _unreadNotices = _allNotices.Count(e => e.ShowDot);
+        _unreadReleases = ReleaseEntries.Count(e => e.ShowDot);
+        OnPropertyChanged(nameof(NoticeCount));
+        OnPropertyChanged(nameof(ReleaseCount));
+        OnPropertyChanged(nameof(HasUnreadNotices));
+        OnPropertyChanged(nameof(HasUnreadReleases));
+    }
 
     /// <summary>There are more notices than the list shows folded, and the chips have not left only notices.</summary>
     public bool HasMoreNotices => _noticeCount > NoticesShown && _category != NewsCategory.Notice;
@@ -159,6 +183,7 @@ public partial class NewsViewModel
         entry.ShowDot = false;
         _readRows.Add(entry.Key);
         _selectedKey = entry.Key;
+        CountUnread();
     }
 
     private void ChooseChip(NewsFilterChipViewModel chip)
@@ -211,6 +236,7 @@ public partial class NewsViewModel
         }
 
         _noticeCount = notices.Count;
+        _allNotices = notices;
         // The one being read is never folded away: the list unfolds to keep it in sight.
         if (HasMoreNotices && notices.Skip(NoticesShown).Any(e => e.Key == _selectedKey)) _noticesExpanded = true;
         var folded = HasMoreNotices && !_noticesExpanded;
@@ -234,8 +260,7 @@ public partial class NewsViewModel
 
         OnPropertyChanged(nameof(HasNoticeEntries));
         OnPropertyChanged(nameof(HasReleaseEntries));
-        OnPropertyChanged(nameof(NoticeCount));
-        OnPropertyChanged(nameof(ReleaseCount));
+        CountUnread();
         OnPropertyChanged(nameof(HasMoreNotices));
         OnPropertyChanged(nameof(MoreNoticesText));
         OnPropertyChanged(nameof(NothingMatches));
