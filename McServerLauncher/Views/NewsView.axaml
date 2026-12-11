@@ -311,7 +311,8 @@
                               StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" RenderTransform="translate(0px,3px)"
                               Data="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1Z M16 9a3 3 0 0 1 0 6 M19 6a7 7 0 0 1 0 12" />
                         <TextBlock Text="{loc:Loc News_NoticesTitle}" />
-                        <TextBlock Classes="count" Text="{Binding NoticeCount}" />
+                        <TextBlock Classes="count" Text="{Binding NoticeCount}" IsVisible="{Binding HasUnreadNotices}"
+                                   ToolTip.Tip="{loc:Loc News_UnreadCount}" />
                     </StackPanel>
                     <ItemsControl ItemsSource="{Binding NoticeEntries}">
                         <ItemsControl.ItemTemplate>
@@ -368,7 +369,8 @@
                               StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" RenderTransform="translate(1px,1px)"
                               Data="M20 12 12 20 4 12V4h8Z M8.5 7a1.5 1.5 0 1 0 0.01 0Z" />
                         <TextBlock x:Name="VersionsHeading" Text="{loc:Loc News_VersionsTitle}" />
-                        <TextBlock Classes="count" Text="{Binding ReleaseCount}" />
+                        <TextBlock Classes="count" Text="{Binding ReleaseCount}" IsVisible="{Binding HasUnreadReleases}"
+                                   ToolTip.Tip="{loc:Loc News_UnreadCount}" />
                     </StackPanel>
                     <ItemsControl ItemsSource="{Binding ReleaseEntries}">
                         <ItemsControl.ItemTemplate>
