@@ -210,8 +210,10 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   - Sus ajustes están en **`server.toml`**. Juego, Mundo, Red y el MOTD son las mismas páginas que en cualquier
     servidor, y Rendimiento tiene dos interruptores propios de Horizon; la app los guarda con el `config set` del
     propio Horizon, que comprueba cada valor. Con el servidor encendido, Horizon aplica algunos al momento y el resto al reiniciar. El resto del archivo (anticheat, filtro de
-    chat) se cambia a mano: Avanzado lo abre. No se muestran las páginas de Java y del cargador ni la tienda de mods.
-  - Uno nuevo arranca **sin lista blanca**, y se queda en la versión con la que se creó: todavía no se actualiza.
+    chat) se cambia a mano: Avanzado lo abre. No se muestran la página de Java ni la tienda de mods.
+  - Uno nuevo arranca **sin lista blanca**. Se queda en la versión con la que se creó hasta que la actualices: en
+    Tipo y versión, **Actualizar** prepara la compilación más nueva, copia el mundo y pasa el servidor a ella, y se
+    puede volver a la anterior.
   - Todavía no se puede añadir una carpeta que ya tenga un servidor Horizon, ni cambiar un servidor existente a
     Horizon. Solo se ha probado en Windows.
 - **Memoria automática** — la app decide cuánta memoria puede usar cada servidor y le da a Java las

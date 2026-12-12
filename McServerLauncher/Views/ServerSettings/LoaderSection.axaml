@@ -9,7 +9,7 @@
     <!-- What kind of server this is, and changing it. Not part of Save: installing downloads and
          writes at once, so it has its own button, and it waits for the rest of the page to be saved
          or discarded first. -->
-    <StackPanel>
+    <StackPanel x:Name="Cards">
         <Border Classes="card">
             <StackPanel>
                 <TextBlock Text="{loc:Loc Loader_Section}" Classes="title" />
@@ -17,7 +17,7 @@
             </StackPanel>
         </Border>
 
-        <Border Classes="card">
+        <Border x:Name="ConvertCard" Classes="card">
             <StackPanel>
                 <StackPanel x:Name="FormPanel">
                     <TextBlock Text="{loc:Loc Loader_Title}" Classes="title" />
