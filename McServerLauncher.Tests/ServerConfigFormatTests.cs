@@ -33,7 +33,8 @@ public class ServerConfigFormatTests : IDisposable
     /// </summary>
     private static readonly string[] ExpectedKeys =
     {
-        "Id", "Name", "FolderPath", "JarFile", "Type", "GameVersion", "ModLoaderVersion", "ForgeArgs",
+        "Id", "Name", "FolderPath", "JarFile", "Type", "GameVersion", "ModLoaderVersion",
+        "PreviousModLoaderVersion", "ForgeArgs",
         "JavaPath", "MemoryMode", "MinRamGb", "MaxRamGb", "ExtraJvmArgs", "PlayitEnabled", "TunnelAddress",
         "BackupsEnabled", "BackupRetention", "AutoBackupEnabled", "BackupIntervalMinutes",
         "ManualBackupRetention", "IdleShutdownMinutes", "WakeOnDemand", "WakeOnlyForWhitelist",

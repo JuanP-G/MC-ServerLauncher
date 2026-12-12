@@ -2,8 +2,8 @@
 
 Estado: 2026-12-11. Las fases 1 a 3, con la parte de README y arquitectura de la fase 6, están en la app (#264, en
 una sola pull request en vez de una por fase), y la fase 4, el editor de ajustes, va detrás: las páginas de ajustes
-de siempre guardan en `server.toml` con `config set`. La fase 5 y la web no están hechas, y todavía no se descarga
-un 26.3 que falte: hace falta la copia del launcher oficial. Versión en inglés: [horizon.md](horizon.md) (mantener las
+de siempre guardan en `server.toml` con `config set`. De la fase 5, las copias usan las de la app y
+actualizar y volver atrás están en Tipo y versión. La web no está hecha, y todavía no se descarga un 26.3 que falte: hace falta la copia del launcher oficial. Versión en inglés: [horizon.md](horizon.md) (mantener las
 dos a la par).
 
 ## 1. Qué es Horizon y por qué encaja
