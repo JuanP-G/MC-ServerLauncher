@@ -375,6 +375,8 @@ public partial class BackupItemViewModel : ObservableObject
             "manual" => "Backup_TriggerManual",
             "auto" => "Backup_TriggerAuto",
             "before-restore" => "Backup_TriggerBeforeRestore",
+            "before-update" => "Backup_TriggerBeforeUpdate",
+            "before-rollback" => "Backup_TriggerBeforeRollback",
             _ => "Backup_Foreign"
         });
         Icon = info.Trigger switch
@@ -384,6 +386,8 @@ public partial class BackupItemViewModel : ObservableObject
             "auto" => Icon.Clock,
             "manual" => Icon.Person,
             "before-restore" => Icon.ArrowUndo,
+            "before-update" => Icon.ArrowUp,
+            "before-rollback" => Icon.ArrowDown,
             _ => Icon.Document,
         };
         Title = info.CreatedAt.ToString("t", CultureInfo.CurrentCulture) + " · " + TriggerText;

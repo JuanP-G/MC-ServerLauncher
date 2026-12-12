@@ -56,14 +56,20 @@ public partial class LoaderSection : UserControl, IServerSettingsSection
     private bool _versionsRequested;
     private bool _busy;
 
+    /// <summary>Shown instead of the change of type on a Horizon server; null on any other.</summary>
+    private readonly HorizonVersionCard? _horizon;
+
     // Buffered progress log (see LogBatcher: the Forge installer prints thousands of lines).
     private readonly LogBatcher _log;
 
     /// <summary>Raised once a loader is installed: the live config and the disk have changed.</summary>
     public event Action? Installed;
 
+    /// <summary>Raised with a Horizon build this server no longer uses.</summary>
+    public event Action<string>? BuildDropped;
+
     /// <summary>True while an install is downloading or writing into the server's folder.</summary>
-    public bool IsBusy => _busy;
+    public bool IsBusy => _busy || _horizon?.IsBusy == true;
 
     // Parameterless constructor for the Avalonia XAML loader / designer only.
     public LoaderSection()
@@ -86,6 +92,15 @@ public partial class LoaderSection : UserControl, IServerSettingsSection
         TypePicker.SelectionChanged += (_, _) => UpdateWarning();
         draft.Changed += UpdateInstallable;
 
+        if (draft.Live.Type == ServerType.Horizon)
+        {
+            ConvertCard.IsVisible = false;
+            _horizon = new HorizonVersionCard(draft, server);
+            _horizon.Switched += () => Installed?.Invoke();
+            _horizon.BuildDropped += tag => BuildDropped?.Invoke(tag);
+            Cards.Children.Add(_horizon);
+        }
+
         Reload();
     }
 
@@ -94,7 +109,7 @@ public partial class LoaderSection : UserControl, IServerSettingsSection
         base.OnAttachedToVisualTree(e);
         _log.Start();
         // Only the first time it is shown: a page nobody opens should not reach the network.
-        if (_versionsRequested) return;
+        if (_versionsRequested || _horizon is not null) return;
         _versionsRequested = true;
         await LoadVersionsAsync();
     }
@@ -113,11 +128,13 @@ public partial class LoaderSection : UserControl, IServerSettingsSection
             ServerTypeCatalog.For(config.Type).DisplayName, config.GameVersion);
         UpdateWarning();
         UpdateInstallable();
+        _horizon?.Refresh();
     }
 
     /// <inheritdoc />
     public void ShowError(string? message)
     {
+        _horizon?.ShowError(message);
         Error.Text = message;
         Error.IsVisible = message is not null;
     }
