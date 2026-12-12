@@ -594,7 +594,7 @@ public class WorldBackupService
     internal static bool IsAutomatic(string trigger) => trigger is "start" or "stop" or "auto";
 
     /// <summary>A backup somebody asked for, directly or by restoring another one.</summary>
-    internal static bool IsTheUsers(string trigger) => trigger is "manual" or "before-restore";
+    internal static bool IsTheUsers(string trigger) => trigger is "manual" or "before-restore" or "before-update" or "before-rollback";
 
     /// <summary>
     /// Deletes what is past the retention, counting the automatic backups and the user's own
