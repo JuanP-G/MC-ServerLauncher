@@ -1606,7 +1606,7 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Msg_HorizonNoBuild" xml:space="preserve"><value>Horizon offers no build for this system.</value></data>
   <data name="Msg_HorizonBadArchive" xml:space="preserve"><value>The archive downloaded from Horizon does not hold what it should: nothing is installed.</value></data>
   <data name="TypeDesc_Horizon" xml:space="preserve"><value>Written in Rust. Uses very little memory.</value></data>
-  <data name="Horizon_VersionNote" xml:space="preserve"><value>The latest Horizon build is installed, for Minecraft 26.3. You need to have run Minecraft 26.3 at least once from the official launcher: the game files are prepared from it. The first time takes about 1 GB and a few minutes.</value></data>
+  <data name="Horizon_VersionNote" xml:space="preserve"><value>The latest Horizon build is installed, for Minecraft 26.3. The game files are prepared from your official launcher; if it does not have 26.3, they are downloaded from Mojang. The first time takes about 1 GB and a few minutes.</value></data>
   <data name="Horizon_OpenToml" xml:space="preserve"><value>Open server.toml</value></data>
   <data name="Horizon_TomlDesc" xml:space="preserve"><value>The other settings pages are saved here. What they leave out, such as the anticheat or the chat filter, is changed in this file. server.properties is written again from it at every start.</value></data>
   <data name="Msg_HorizonResolving" xml:space="preserve"><value>Looking up the latest Horizon build...</value></data>
@@ -1625,4 +1625,7 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Horizon_ParallelTickDesc" xml:space="preserve"><value>Horizon shares the work of each tick among helper threads. It can help with many players on a processor with several cores. Applied after a restart.</value></data>
   <data name="Horizon_LowMemory" xml:space="preserve"><value>Save memory</value></data>
   <data name="Horizon_LowMemoryDesc" xml:space="preserve"><value>No transparent huge pages: about 60 MB less while idle for about 1 % more time per tick. Applied after a restart.</value></data>
+  <data name="Msg_HorizonGameMissingFmt" xml:space="preserve"><value>The official launcher does not have Minecraft {0}: the files needed are downloaded from Mojang ({1} MB).</value></data>
+  <data name="Msg_HorizonGameProgressFmt" xml:space="preserve"><value>Downloading Minecraft: {0}%</value></data>
+  <data name="Msg_HorizonBadGameList" xml:space="preserve"><value>The list of Minecraft’s files cannot be read: nothing is downloaded.</value></data>
 </root>

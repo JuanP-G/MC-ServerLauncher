@@ -502,7 +502,7 @@ are no hard-coded machine paths.
   - **`HorizonInstall`** downloads that archive, checks the size and SHA-256 the list gives, and unpacks it into one
     folder per build in the app's data, shared by servers. A failure leaves no folder.
   - **`HorizonSetup`** prepares the game files with the build's own `horizon-prepare` (the official launcher's copy
-    of the game, Mojang's server jar and Java) and sets up a new folder with its `init`. A server keeps the build it
+    of the game or, where it has none, what `HorizonGameFiles` downloads from Mojang; the server jar and Java) and sets up a new folder with its `init`. A server keeps the build it
     was created with.
   - **`HorizonConfig`** is `server.toml`, the real configuration, under `server.properties` names: Horizon rewrites
     `server.properties` from it on every start, so the app never writes that file. It reads three layers (the last
