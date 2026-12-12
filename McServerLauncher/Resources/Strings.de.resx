@@ -1627,4 +1627,17 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Horizon_LowMemoryDesc" xml:space="preserve"><value>Keine Transparent Huge Pages: etwa 60 MB weniger im Leerlauf für etwa 1 % mehr Zeit pro Tick. Gilt nach einem Neustart.</value></data>
   <data name="Horizon_ExistingNote" xml:space="preserve"><value>Die neueste Horizon-Version wird vorbereitet und die server.toml des Ordners auf ihre Spieldateien gesetzt. Die Welt und die übrigen Einstellungen bleiben unberührt. Minecraft 26.3 muss einmal mit dem offiziellen Launcher gestartet worden sein.</value></data>
   <data name="Cs_ExistingHorizonBuildFmt" xml:space="preserve"><value>Der Ordner verwendet jetzt Horizon {0}.</value></data>
+  <data name="HorizonUpdate_Title" xml:space="preserve"><value>Horizon-Version</value></data>
+  <data name="HorizonUpdate_InstalledFmt" xml:space="preserve"><value>Installiert: {0}</value></data>
+  <data name="HorizonUpdate_AvailableFmt" xml:space="preserve"><value>Verfügbar: {0}</value></data>
+  <data name="HorizonUpdate_Checking" xml:space="preserve"><value>Suche nach Versionen…</value></data>
+  <data name="HorizonUpdate_UpToDate" xml:space="preserve"><value>Du hast bereits die neueste.</value></data>
+  <data name="HorizonUpdate_Intro" xml:space="preserve"><value>Zuerst wird die neue heruntergeladen und vorbereitet, dann wird die Welt gesichert und der Server wechselt zu ihr. Es sind Testversionen von Horizon.</value></data>
+  <data name="HorizonUpdate_Button" xml:space="preserve"><value>Aktualisieren</value></data>
+  <data name="HorizonUpdate_PreviousFmt" xml:space="preserve"><value>Vorherige: {0}</value></data>
+  <data name="HorizonUpdate_BackButton" xml:space="preserve"><value>Zurück zur vorherigen</value></data>
+  <data name="HorizonUpdate_BackDesc" xml:space="preserve"><value>Die Welt bleibt, wie sie ist. Falls die neue Version sie beschädigt hat, stelle danach die Sicherung „Vor einem Update“ unter Sicherungen wieder her.</value></data>
+  <data name="HorizonUpdate_DoneFmt" xml:space="preserve"><value>Der Server verwendet jetzt {0}.</value></data>
+  <data name="Backup_TriggerBeforeUpdate" xml:space="preserve"><value>Vor einem Update</value></data>
+  <data name="Backup_TriggerBeforeRollback" xml:space="preserve"><value>Vor dem Zurückgehen</value></data>
 </root>

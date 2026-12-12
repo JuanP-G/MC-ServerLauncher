@@ -208,8 +208,10 @@ stays where it is, also when you come from an earlier version (installers up to 
   - Its settings are kept in **`server.toml`**. The Game, World, Network and MOTD settings are the same pages as
     on any server, and Performance has two of Horizon's own switches; the app saves them through Horizon's own
     `config set`, which checks every value. With the server running, Horizon applies some at once and the rest after a restart. The rest of the file (anticheat, chat
-    filter) is changed by hand: Advanced opens it. The Java and loader pages and the mod store are not shown.
-  - A new one starts **without a whitelist**, and stays on the build it was created with: there is no update yet.
+    filter) is changed by hand: Advanced opens it. The Java page and the mod store are not shown.
+  - A new one starts **without a whitelist**. It stays on the build it was created with until you update it: in
+    Type and version, **Update** prepares the newest build, copies the world and moves the server to it, and you can go
+    back to the one before.
   - A folder that already holds a Horizon server can be added: the app prepares its newest build and points the
     folder’s `server.toml` at it, leaving the world and the other settings alone. An existing server cannot be changed to
     Horizon. Only Windows has been tried.

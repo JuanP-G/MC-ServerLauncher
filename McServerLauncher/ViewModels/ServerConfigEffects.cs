@@ -157,6 +157,8 @@ public static class ServerConfigEffects
 
         Unshown(nameof(ServerConfig.ModLoaderVersion),
             "Recorded for the installer; the badge shows the type and the Minecraft version."),
+        Unshown(nameof(ServerConfig.PreviousModLoaderVersion),
+            "Read by the Horizon version card when it is shown."),
         Unshown(nameof(ServerConfig.ForgeArgs),
             "The launch method for Forge and NeoForge, read when starting."),
         Unshown(nameof(ServerConfig.JavaPath),
