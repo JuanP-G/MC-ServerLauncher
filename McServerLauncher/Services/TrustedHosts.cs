@@ -30,6 +30,11 @@ public static class TrustedHosts
     /// </summary>
     public static readonly string[] Mojang = ["mojang.com"];
 
+    /// <summary>
+    /// What a version JSON lists for the game itself: Mojang's hosts and its library repository.
+    /// </summary>
+    public static readonly string[] MojangGame = ["mojang.com", "libraries.minecraft.net"];
+
     /// <summary>PaperMC's API and the host its build files are served from.</summary>
     public static readonly string[] Paper = ["papermc.io"];
 

@@ -1606,7 +1606,7 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Msg_HorizonNoBuild" xml:space="preserve"><value>Horizon bietet keine Version für dieses System an.</value></data>
   <data name="Msg_HorizonBadArchive" xml:space="preserve"><value>Das von Horizon heruntergeladene Archiv hat nicht den erwarteten Inhalt: Es wird nichts installiert.</value></data>
   <data name="TypeDesc_Horizon" xml:space="preserve"><value>In Rust geschrieben. Braucht sehr wenig Speicher.</value></data>
-  <data name="Horizon_VersionNote" xml:space="preserve"><value>Der neueste Horizon-Build wird installiert, für Minecraft 26.3. Minecraft 26.3 muss mindestens einmal mit dem offiziellen Launcher gestartet worden sein: Daraus werden die Spieldateien vorbereitet. Beim ersten Mal braucht das rund 1 GB und einige Minuten.</value></data>
+  <data name="Horizon_VersionNote" xml:space="preserve"><value>Der neueste Horizon-Build wird installiert, für Minecraft 26.3. Die Spieldateien werden aus dem offiziellen Launcher vorbereitet; fehlt dort 26.3, werden sie von Mojang heruntergeladen. Beim ersten Mal braucht das rund 1 GB und einige Minuten.</value></data>
   <data name="Horizon_OpenToml" xml:space="preserve"><value>server.toml öffnen</value></data>
   <data name="Horizon_TomlDesc" xml:space="preserve"><value>Die anderen Einstellungsseiten werden hier gespeichert. Was dort fehlt, etwa der Anticheat oder der Chatfilter, wird in dieser Datei geändert. server.properties wird bei jedem Start daraus neu geschrieben.</value></data>
   <data name="Msg_HorizonResolving" xml:space="preserve"><value>Neuester Horizon-Build wird gesucht...</value></data>
@@ -1625,4 +1625,7 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Horizon_ParallelTickDesc" xml:space="preserve"><value>Horizon verteilt die Arbeit jedes Ticks auf Hilfsthreads. Das kann bei vielen Spielern auf einem Prozessor mit mehreren Kernen helfen. Gilt nach einem Neustart.</value></data>
   <data name="Horizon_LowMemory" xml:space="preserve"><value>Speicher sparen</value></data>
   <data name="Horizon_LowMemoryDesc" xml:space="preserve"><value>Keine Transparent Huge Pages: etwa 60 MB weniger im Leerlauf für etwa 1 % mehr Zeit pro Tick. Gilt nach einem Neustart.</value></data>
+  <data name="Msg_HorizonGameMissingFmt" xml:space="preserve"><value>Der offizielle Launcher hat Minecraft {0} nicht: die nötigen Dateien werden von Mojang heruntergeladen ({1} MB).</value></data>
+  <data name="Msg_HorizonGameProgressFmt" xml:space="preserve"><value>Minecraft wird heruntergeladen: {0} %</value></data>
+  <data name="Msg_HorizonBadGameList" xml:space="preserve"><value>Die Liste der Minecraft-Dateien ist unlesbar: es wird nichts heruntergeladen.</value></data>
 </root>

@@ -515,7 +515,7 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   - **`HorizonInstall`** descarga ese archivo, comprueba el tamaño y el SHA-256 que da la lista y lo descomprime en
     una carpeta por versión en los datos de la app, compartida entre servidores. Un fallo no deja carpeta.
   - **`HorizonSetup`** prepara los archivos del juego con el `horizon-prepare` de la propia versión (la copia del
-    juego del launcher oficial, el jar de servidor de Mojang y Java) y monta una carpeta nueva con su `init`. Cada
+    juego del launcher oficial o, si no la tiene, lo que `HorizonGameFiles` baja de Mojang; el jar de servidor y Java) y monta una carpeta nueva con su `init`. Cada
     servidor se queda con la versión con la que se creó.
   - **`HorizonConfig`** es `server.toml`, la configuración de verdad, con los nombres de `server.properties`:
     Horizon reescribe `server.properties` a partir de él en cada arranque, así que la app nunca escribe ese archivo.
