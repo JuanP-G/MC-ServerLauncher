@@ -1608,8 +1608,7 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="TypeDesc_Horizon" xml:space="preserve"><value>In Rust geschrieben. Braucht sehr wenig Speicher.</value></data>
   <data name="Horizon_VersionNote" xml:space="preserve"><value>Der neueste Horizon-Build wird installiert, für Minecraft 26.3. Minecraft 26.3 muss mindestens einmal mit dem offiziellen Launcher gestartet worden sein: Daraus werden die Spieldateien vorbereitet. Beim ersten Mal braucht das rund 1 GB und einige Minuten.</value></data>
   <data name="Horizon_OpenToml" xml:space="preserve"><value>server.toml öffnen</value></data>
-  <data name="Horizon_TomlDesc" xml:space="preserve"><value>Horizon wird mit dieser Datei eingestellt: Port, Nachricht, Spielerlimit, Whitelist und Regeln. server.properties wird bei jedem Start daraus neu geschrieben. Bei gestopptem Server ändern.</value></data>
-  <data name="Msg_HorizonEditToml" xml:space="preserve"><value>Ein Horizon-Server wird in server.toml eingestellt. Öffne diese Datei und ändere die Einstellung dort.</value></data>
+  <data name="Horizon_TomlDesc" xml:space="preserve"><value>Die anderen Einstellungsseiten werden hier gespeichert. Was dort fehlt, etwa der Anticheat oder der Chatfilter, wird in dieser Datei geändert. server.properties wird bei jedem Start daraus neu geschrieben.</value></data>
   <data name="Msg_HorizonResolving" xml:space="preserve"><value>Neuester Horizon-Build wird gesucht...</value></data>
   <data name="Msg_HorizonFoundFmt" xml:space="preserve"><value>Horizon {0}.</value></data>
   <data name="Msg_HorizonDownloadingFmt" xml:space="preserve"><value>Horizon wird heruntergeladen: {0} %</value></data>
@@ -1620,4 +1619,10 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Msg_HorizonTomlKept" xml:space="preserve"><value>Der Ordner hatte schon eine server.toml; sie bleibt unverändert.</value></data>
   <data name="Msg_HorizonEulaRequired" xml:space="preserve"><value>Zum Erstellen eines Horizon-Servers muss die Minecraft-EULA akzeptiert werden.</value></data>
   <data name="Horizon_ExperimentalNote" xml:space="preserve"><value>Horizon ist ein sehr junges Projekt: Es gibt nur Nightly-Builds, lädt weder Paper-Plugins noch Java-Mods, ist nur für Minecraft 26.3 und bringt einen eingeschalteten Anti-Cheat und Chatfilter mit, die der Originalserver nicht hat. Es kann sich anders als Vanilla verhalten. Zum Ausprobieren, nicht für eine Welt, die du ohne Sicherung nicht verlieren willst.</value></data>
+  <data name="Msg_HorizonConfigRefusedFmt" xml:space="preserve"><value>Horizon hat die Einstellungen nicht gespeichert: {0}</value></data>
+  <data name="Msg_HorizonConfigTimeout" xml:space="preserve"><value>keine Antwort in der vorgesehenen Zeit</value></data>
+  <data name="Horizon_ParallelTick" xml:space="preserve"><value>Jeden Tick auf mehrere Threads verteilen</value></data>
+  <data name="Horizon_ParallelTickDesc" xml:space="preserve"><value>Horizon verteilt die Arbeit jedes Ticks auf Hilfsthreads. Das kann bei vielen Spielern auf einem Prozessor mit mehreren Kernen helfen. Gilt nach einem Neustart.</value></data>
+  <data name="Horizon_LowMemory" xml:space="preserve"><value>Speicher sparen</value></data>
+  <data name="Horizon_LowMemoryDesc" xml:space="preserve"><value>Keine Transparent Huge Pages: etwa 60 MB weniger im Leerlauf für etwa 1 % mehr Zeit pro Tick. Gilt nach einem Neustart.</value></data>
 </root>

@@ -1,20 +1,80 @@
+using System.Diagnostics;
 using System.IO;
+using System.Text;
+using McServerLauncher.Localization;
 
 namespace McServerLauncher.Services;
 
 /// <summary>
-/// The little the app needs from <c>server.toml</c>, the file a Horizon server is configured with.
+/// <c>server.toml</c>, the file a Horizon server is configured with, seen through the
+/// <c>server.properties</c> names the rest of the app already speaks.
 /// </summary>
 /// <remarks>
+/// <para>
 /// Horizon writes <c>server.properties</c> from this file before every start, so a value changed in
-/// that one is lost: the app reads here and does not write there. Read-only, with the same plain
-/// <c>key = value</c> reader as <see cref="PumpkinConfig"/>; changes go through Horizon's own
-/// <c>config set</c> or through the file.
+/// that one is lost: the app reads here and writes here, never there.
+/// </para>
+/// <para>
+/// Reading uses the same plain <c>key = value</c> reader as <see cref="PumpkinConfig"/>. Writing is
+/// left to Horizon's own <c>config set</c>, which knows every key and its range, keeps the file's
+/// comments, and saves all the values of one call or none of them. The app never rewrites a file it
+/// only partly understands.
+/// </para>
 /// </remarks>
 public static class HorizonConfig
 {
     /// <summary>The file's name, in the server's folder.</summary>
     public const string FileName = "server.toml";
+
+    /// <summary>
+    /// Marks a key the settings page keeps that is a <c>server.toml</c> key with no
+    /// <c>server.properties</c> name, such as <c>toml:engine.parallel_tick</c>.
+    /// </summary>
+    /// <remarks>A prefix and not the dot alone: vanilla has dotted keys of its own (<c>rcon.port</c>).</remarks>
+    public const string TomlPrefix = "toml:";
+
+    /// <summary>The <c>server.toml</c> keys with no <c>server.properties</c> name that the app edits.</summary>
+    public static readonly IReadOnlyList<string> EngineKeys = ["engine.parallel_tick", "engine.low_memory"];
+
+    /// <summary>The <c>server.properties</c> keys that have a name of their own in <c>server.toml</c>.</summary>
+    /// <remarks>
+    /// One table for reading and writing. Any other key goes to the <c>[properties]</c> table, which
+    /// Horizon copies into <c>server.properties</c> as it is; a key from this table must never go
+    /// there as well, or the two would fight over the value.
+    /// </remarks>
+    internal static readonly IReadOnlyDictionary<string, string> TomlKeys =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["motd"] = "server.motd",
+            ["server-port"] = "server.port",
+            ["server-ip"] = "server.bind",
+            ["max-players"] = "server.max_players",
+            ["online-mode"] = "server.online_mode",
+            ["white-list"] = "server.whitelist",
+            ["enforce-whitelist"] = "server.enforce_whitelist",
+            ["view-distance"] = "server.view_distance",
+            ["simulation-distance"] = "server.simulation_distance",
+            [ServerPropertiesService.LevelNameKey] = "world.name",
+            ["level-seed"] = "world.seed",
+            ["gamemode"] = "world.game_mode",
+            ["difficulty"] = "world.difficulty",
+            ["hardcore"] = "world.hardcore",
+            ["level-type"] = "world.level_type",
+            ["generator-settings"] = "world.generator_settings",
+            ["generate-structures"] = "world.generate_structures",
+        };
+
+    /// <summary>The values Horizon starts from when the file leaves one out or leaves it empty.</summary>
+    private static readonly IReadOnlyDictionary<string, string> Defaults =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["server-port"] = "25565",
+            ["motd"] = ServerPropertiesService.DefaultMotd,
+            ["max-players"] = "20",
+            ["white-list"] = "true",
+            ["online-mode"] = "true",
+            [ServerPropertiesService.LevelNameKey] = ServerPropertiesService.DefaultLevelName,
+        };
 
     /// <summary>The path of <c>server.toml</c> in a server folder.</summary>
     public static string PathIn(string folder) => Path.Combine(folder, FileName);
@@ -31,22 +91,182 @@ public static class HorizonConfig
         string.Equals(Path.GetFileName(propertiesPath), "server.properties", StringComparison.OrdinalIgnoreCase)
         && IsServerFolder(Path.GetDirectoryName(propertiesPath));
 
-    /// <summary>What <c>server.toml</c> says, under the names <c>server.properties</c> uses.</summary>
+    /// <summary>What the server will run with, under the names <c>server.properties</c> uses.</summary>
+    /// <remarks>
+    /// Three layers, the later ones winning: the <c>server.properties</c> Horizon wrote at the last
+    /// start (vanilla's values for everything <c>server.toml</c> leaves out), the <c>[properties]</c>
+    /// table, and the keys <c>server.toml</c> has names for. A value saved since the last start is
+    /// therefore already what is shown. The <see cref="EngineKeys"/> come along under
+    /// <see cref="TomlPrefix"/>. The MOTD is given in <c>server.properties</c> form, escapes and all,
+    /// as everything that reads one expects.
+    /// </remarks>
     public static Dictionary<string, string> ReadAsProperties(string folder)
     {
+        var result = ServerPropertiesService.ReadFile(Path.Combine(folder, "server.properties"));
         var toml = PumpkinConfig.Read(PathIn(folder));
-        string Of(string key, string fallback) =>
-            toml.TryGetValue(key, out var value) && value.Length > 0 ? value : fallback;
 
-        return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        const string table = "properties.";
+        foreach (var (key, value) in toml)
+            if (key.StartsWith(table, StringComparison.Ordinal) && !TomlKeys.ContainsKey(key[table.Length..]))
+                result[key[table.Length..]] = value;
+
+        foreach (var (property, tomlKey) in TomlKeys)
         {
-            ["server-port"] = Of("server.port", "25565"),
-            ["server-ip"] = Of("server.bind", string.Empty),
-            ["motd"] = Of("server.motd", "A Minecraft Server"),
-            ["max-players"] = Of("server.max_players", "20"),
-            ["white-list"] = Of("server.whitelist", "true"),
-            ["online-mode"] = Of("server.online_mode", "true"),
-            [ServerPropertiesService.LevelNameKey] = Of("world.name", ServerPropertiesService.DefaultLevelName),
+            var hasValue = toml.TryGetValue(tomlKey, out var value);
+            if (Defaults.TryGetValue(property, out var fallback) && (!hasValue || value!.Length == 0))
+                result[property] = fallback;
+            else if (hasValue)
+                result[property] = property == "motd" ? MotdDocument.ToPropertiesText(value!) : value!;
+        }
+
+        foreach (var key in EngineKeys)
+            if (toml.TryGetValue(key, out var value)) result[TomlPrefix + key] = value;
+
+        return result;
+    }
+
+    /// <summary>
+    /// The <c>KEY=VALUE</c> arguments of <c>config set</c> for <paramref name="changes"/>, given
+    /// under their <c>server.properties</c> names.
+    /// </summary>
+    internal static List<string> SetArguments(IEnumerable<KeyValuePair<string, string>> changes)
+    {
+        var args = new List<string>();
+        foreach (var (key, raw) in changes)
+        {
+            string tomlKey;
+            if (key.StartsWith(TomlPrefix, StringComparison.Ordinal)) tomlKey = key[TomlPrefix.Length..];
+            else if (TomlKeys.TryGetValue(key, out var named)) tomlKey = named;
+            else tomlKey = "properties." + ServerPropertiesService.SanitizeValue(key);
+
+            // The page keeps the MOTD escaped, the way server.properties holds it; the TOML file holds
+            // the real characters, line break included.
+            var value = string.Equals(key, "motd", StringComparison.OrdinalIgnoreCase)
+                ? MotdDocument.FromProperties(raw).ToCodes()
+                : ServerPropertiesService.SanitizeValue(raw);
+
+            args.Add(tomlKey + "=" + value);
+        }
+        return args;
+    }
+
+    /// <summary>
+    /// Saves <paramref name="changes"/>, given under their <c>server.properties</c> names, into the
+    /// <c>server.toml</c> of <paramref name="folder"/> with Horizon's <c>config set</c>.
+    /// </summary>
+    /// <remarks>
+    /// One call for every value: Horizon checks them all first and writes none if one is wrong. A
+    /// running server takes some of them at once and the rest at its next start.
+    /// </remarks>
+    /// <exception cref="UserFacingException">
+    /// No Horizon build is installed to run, or Horizon refused a value: its own words are kept.
+    /// </exception>
+    public static void Write(string folder, IDictionary<string, string> changes) =>
+        Write(folder, changes, changes.Count == 0 ? null : ProgramFor(folder));
+
+    /// <summary><see cref="Write(string, IDictionary{string, string})"/> with the program given.</summary>
+    internal static void Write(string folder, IDictionary<string, string> changes, string? program)
+    {
+        if (changes.Count == 0) return;
+        if (program is null) throw new UserFacingException(Localizer.Get("Msg_HorizonBuildMissing"));
+
+        List<string> args = ["--dir", folder, "config", "set", .. SetArguments(changes)];
+        var (code, message) = Run(program, args);
+        if (code != 0)
+            throw new UserFacingException(Localizer.Format("Msg_HorizonConfigRefusedFmt", message));
+    }
+
+    /// <summary>
+    /// The Horizon program to run <c>config set</c> with: the build whose game files the server uses,
+    /// else the newest one installed. Every build reads and writes the same file.
+    /// </summary>
+    internal static string? ProgramFor(string folder)
+    {
+        var resources = PumpkinConfig.Read(PathIn(folder)).GetValueOrDefault("engine.resources", string.Empty);
+        var tag = Path.GetFileName(resources.TrimEnd('/', '\\'));
+        try
+        {
+            if (tag.Length > 0 && new HorizonInstall().FindServer(tag) is { } own) return own;
+        }
+        catch (UserFacingException)
+        {
+            // Not a name a build could have: fall through to any installed one.
+        }
+
+        var versions = AppPaths.In("horizon", "versions");
+        if (!Directory.Exists(versions)) return null;
+        return Directory.EnumerateDirectories(versions)
+            .OrderByDescending(Path.GetFileName, StringComparer.Ordinal)
+            .Select(dir => Directory.EnumerateFiles(dir, HorizonInstall.ServerExecutableName,
+                SearchOption.AllDirectories).FirstOrDefault())
+            .FirstOrDefault(path => path is not null);
+    }
+
+    /// <summary>How long <c>config set</c> may take.</summary>
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(15);
+
+    /// <summary>
+    /// Runs Horizon to its end and gives its exit code and the last line it wrote.
+    /// </summary>
+    /// <remarks>
+    /// Synchronous on purpose: it is called where a <c>server.properties</c> would have been written,
+    /// from code that is not asynchronous, and nothing here waits on the UI thread. <c>config set</c>
+    /// only edits a file and is done in well under a second; one that hangs is killed after
+    /// <see cref="Timeout"/>.
+    /// </remarks>
+    internal static (int Code, string Message) Run(string program, IReadOnlyList<string> args)
+    {
+        var psi = new ProcessStartInfo
+        {
+            FileName = program,
+            WorkingDirectory = Path.GetDirectoryName(program)!,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8
         };
+        foreach (var arg in args) psi.ArgumentList.Add(arg);
+
+        Process? process;
+        try
+        {
+            process = Process.Start(psi);
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException)
+        {
+            throw new UserFacingException(Localizer.Format("Msg_HorizonConfigRefusedFmt", ErrorMessages.Describe(ex)));
+        }
+        if (process is null) throw new UserFacingException(Localizer.Get("Msg_HorizonBuildMissing"));
+
+        using (process)
+        {
+            process.StandardInput.Close();
+            var output = process.StandardOutput.ReadToEndAsync();
+            var error = process.StandardError.ReadToEndAsync();
+            if (!process.WaitForExit(Timeout))
+            {
+                try { process.Kill(entireProcessTree: true); }
+                catch (InvalidOperationException) { /* it ended just now */ }
+                throw new UserFacingException(Localizer.Format("Msg_HorizonConfigRefusedFmt",
+                    Localizer.Get("Msg_HorizonConfigTimeout")));
+            }
+            process.WaitForExit();
+            return (process.ExitCode, LastLine(error.Result) ?? LastLine(output.Result) ?? string.Empty);
+        }
+    }
+
+    /// <summary>
+    /// The last line worth showing, without the program's name it starts with
+    /// (<c>horizon-server: world.difficulty is "x": use ...</c>).
+    /// </summary>
+    internal static string? LastLine(string text)
+    {
+        var line = text.Split('\n').Select(l => AnsiEscapes.Strip(l).Trim()).LastOrDefault(l => l.Length > 0);
+        if (line is null) return null;
+        const string prefix = "horizon-server:";
+        return line.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? line[prefix.Length..].Trim() : line;
     }
 }

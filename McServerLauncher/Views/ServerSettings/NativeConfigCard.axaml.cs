@@ -8,8 +8,9 @@ using McServerLauncher.Services;
 namespace McServerLauncher.Views.ServerSettings;
 
 /// <summary>
-/// The card that takes the place of the game and network settings on a native server: it says they
-/// live in <c>pumpkin.toml</c> and opens that file.
+/// The card that takes the place of the game and network settings on Pumpkin, saying they live in
+/// <c>pumpkin.toml</c> and opening that file. On Horizon it stands in Advanced only, for the parts of
+/// <c>server.toml</c> the settings pages do not show.
 /// </summary>
 /// <remarks>
 /// Opened with whatever the system uses for the file, not edited here. The app reads a handful of

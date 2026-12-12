@@ -208,8 +208,11 @@ internal sealed class PlayerAdmin
                 _host.SendToConsole(command);
                 await Task.Delay(500);
 
-                if (_savedWhileRunning.ToRestore() is { Count: > 0 } owed)
-                    _properties.Update(Config.PropertiesPath, owed);
+                var owed = _savedWhileRunning.ToRestore();
+                // Horizon starts from server.toml, not from the server.properties the command writes:
+                // the switch is kept there as well, or the next start would put it back.
+                if (HorizonConfig.StandsInFor(Config.PropertiesPath)) owed["white-list"] = on ? "true" : "false";
+                if (owed.Count > 0) _properties.Update(Config.PropertiesPath, owed);
             }
             else
             {

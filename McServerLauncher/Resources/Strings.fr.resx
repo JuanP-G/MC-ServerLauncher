@@ -1608,8 +1608,7 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="TypeDesc_Horizon" xml:space="preserve"><value>Écrit en Rust. Consomme très peu de mémoire.</value></data>
   <data name="Horizon_VersionNote" xml:space="preserve"><value>La dernière version compilée de Horizon est installée, pour Minecraft 26.3. Il faut avoir lancé Minecraft 26.3 au moins une fois avec le launcher officiel : les fichiers du jeu en sont tirés. La première fois, comptez environ 1 Go et quelques minutes.</value></data>
   <data name="Horizon_OpenToml" xml:space="preserve"><value>Ouvrir server.toml</value></data>
-  <data name="Horizon_TomlDesc" xml:space="preserve"><value>Horizon se configure avec ce fichier : le port, le message, la limite de joueurs, la liste blanche et les règles. server.properties est réécrit à partir de lui à chaque démarrage. Modifiez-le serveur arrêté.</value></data>
-  <data name="Msg_HorizonEditToml" xml:space="preserve"><value>Un serveur Horizon se configure dans server.toml. Ouvrez ce fichier et changez le réglage là.</value></data>
+  <data name="Horizon_TomlDesc" xml:space="preserve"><value>Les autres pages de réglages sont enregistrées ici. Ce qu'elles ne contiennent pas, comme l'anticheat ou le filtre du chat, se modifie dans ce fichier. server.properties est réécrit à partir de lui à chaque démarrage.</value></data>
   <data name="Msg_HorizonResolving" xml:space="preserve"><value>Recherche de la dernière version de Horizon...</value></data>
   <data name="Msg_HorizonFoundFmt" xml:space="preserve"><value>Horizon {0}.</value></data>
   <data name="Msg_HorizonDownloadingFmt" xml:space="preserve"><value>Téléchargement de Horizon : {0} %</value></data>
@@ -1620,4 +1619,10 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Msg_HorizonTomlKept" xml:space="preserve"><value>Le dossier avait déjà un server.toml, laissé tel quel.</value></data>
   <data name="Msg_HorizonEulaRequired" xml:space="preserve"><value>La création d'un serveur Horizon demande d'accepter le CLUF de Minecraft.</value></data>
   <data name="Horizon_ExperimentalNote" xml:space="preserve"><value>Horizon est un projet très récent : il ne publie que des versions nightly, ne charge ni plugins Paper ni mods Java, ne sert que Minecraft 26.3 et active d'office un anti-triche et un filtre de discussion que le serveur d'origine n'a pas. Son comportement peut différer de vanilla. Pour l'essayer, pas avec un monde que vous refusez de perdre sans sauvegarde.</value></data>
+  <data name="Msg_HorizonConfigRefusedFmt" xml:space="preserve"><value>Horizon n'a pas enregistré les réglages : {0}</value></data>
+  <data name="Msg_HorizonConfigTimeout" xml:space="preserve"><value>il n'a pas répondu à temps</value></data>
+  <data name="Horizon_ParallelTick" xml:space="preserve"><value>Répartir chaque tick sur plusieurs threads</value></data>
+  <data name="Horizon_ParallelTickDesc" xml:space="preserve"><value>Horizon répartit le travail de chaque tick sur des threads d'aide. Cela peut aider avec beaucoup de joueurs sur un processeur à plusieurs cœurs. Appliqué au redémarrage.</value></data>
+  <data name="Horizon_LowMemory" xml:space="preserve"><value>Économiser la mémoire</value></data>
+  <data name="Horizon_LowMemoryDesc" xml:space="preserve"><value>Sans pages énormes transparentes : environ 60 Mo de moins au repos pour environ 1 % de temps en plus par tick. Appliqué au redémarrage.</value></data>
 </root>
