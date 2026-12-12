@@ -210,7 +210,8 @@ stays where it is, also when you come from an earlier version (installers up to 
     `config set`, which checks every value. With the server running, Horizon applies some at once and the rest after a restart. The rest of the file (anticheat, chat
     filter) is changed by hand: Advanced opens it. The Java and loader pages and the mod store are not shown.
   - A new one starts **without a whitelist**, and stays on the build it was created with: there is no update yet.
-  - A folder that already holds a Horizon server cannot be added yet, and an existing server cannot be changed to
+  - A folder that already holds a Horizon server can be added: the app prepares its newest build and points the
+    folder’s `server.toml` at it, leaving the world and the other settings alone. An existing server cannot be changed to
     Horizon. Only Windows has been tried.
 - **Automatic memory** — the app decides how much memory each server may use and gives Java the flags
   that make it hand back what it does not need: an empty server measured at about **1 GB instead of

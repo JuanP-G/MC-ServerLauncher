@@ -212,8 +212,9 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
     propio Horizon, que comprueba cada valor. Con el servidor encendido, Horizon aplica algunos al momento y el resto al reiniciar. El resto del archivo (anticheat, filtro de
     chat) se cambia a mano: Avanzado lo abre. No se muestran las páginas de Java y del cargador ni la tienda de mods.
   - Uno nuevo arranca **sin lista blanca**, y se queda en la versión con la que se creó: todavía no se actualiza.
-  - Todavía no se puede añadir una carpeta que ya tenga un servidor Horizon, ni cambiar un servidor existente a
-    Horizon. Solo se ha probado en Windows.
+  - Se puede añadir una carpeta que ya tenga un servidor Horizon: la app prepara su compilación más nueva y hace que
+    el `server.toml` de la carpeta la use, sin tocar el mundo ni los demás ajustes. No se puede cambiar un servidor
+    existente a Horizon. Solo se ha probado en Windows.
 - **Memoria automática** — la app decide cuánta memoria puede usar cada servidor y le da a Java las
   opciones para que devuelva la que no necesita: un servidor vacío medido en **1 GB en vez de 3,5-4,7 GB**,
   con el mismo tick. Entre todos los servidores usan como mucho la mitad del PC, o todo menos 2 GB si es
