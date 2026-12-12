@@ -504,14 +504,17 @@ are no hard-coded machine paths.
   - **`HorizonSetup`** prepares the game files with the build's own `horizon-prepare` (the official launcher's copy
     of the game, Mojang's server jar and Java) and sets up a new folder with its `init`. A server keeps the build it
     was created with.
-  - **`HorizonConfig`** reads `server.toml`, the real configuration: Horizon rewrites `server.properties` from it on
-    every start, so the app writes neither.
+  - **`HorizonConfig`** is `server.toml`, the real configuration, under `server.properties` names: Horizon rewrites
+    `server.properties` from it on every start, so the app never writes that file. It reads three layers (the last
+    `server.properties`, the `[properties]` table, the keys `server.toml` names) and saves with Horizon's own
+    `config set`, all values in one call, which Horizon checks and writes all or none of. `ServerPropertiesService`
+    sends a Horizon server's `Update` there, so the settings pages and the whitelist switch work unchanged.
   - Two processes: `horizon-server` supervises and `horizon-client` plays. **`ChildProcess`** finds the second, so
     the CPU and RAM cards count both.
   - **`HorizonConsole`** is the closed list of notices Horizon writes on standard error; they are shown as ordinary
     output and anything else stays an error.
   - It answers `tick query` as vanilla does, so the Performance card measures it. `PerformanceAdvice` offers no
-    settings change for it, since the app does not write `server.toml`.
+    settings change for it: its advice is about Java.
 - **`ServerJarInstaller`** — the one place that knows how each type is obtained. The new-server panel and the
   Type and version page of a server's settings both call it; the chain used to be written out inline in both, and a type present in one and
   missing from the other silently produced a Vanilla server.

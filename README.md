@@ -205,8 +205,10 @@ stays where it is, also when you come from an earlier version (installers up to 
   expect missing parts of the game. What is different from the other types:
   - You need **Minecraft 26.3 installed with the official launcher**: Horizon prepares its game files from your copy,
     without changing it. The first server takes a while and about 1 GB of disk; later ones reuse those files.
-  - It is configured in **`server.toml`**, which the app reads and opens for you but does not rewrite. As with
-    Pumpkin, the pages about Java and `server.properties` are not shown, nor the mod store.
+  - Its settings are kept in **`server.toml`**. The Game, World, Network and MOTD settings are the same pages as
+    on any server, and Performance has two of Horizon's own switches; the app saves them through Horizon's own
+    `config set`, which checks every value. With the server running, Horizon applies some at once and the rest after a restart. The rest of the file (anticheat, chat
+    filter) is changed by hand: Advanced opens it. The Java and loader pages and the mod store are not shown.
   - A new one starts **without a whitelist**, and stays on the build it was created with: there is no update yet.
   - A folder that already holds a Horizon server cannot be added yet, and an existing server cannot be changed to
     Horizon. Only Windows has been tried.

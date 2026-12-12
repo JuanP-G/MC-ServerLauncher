@@ -82,7 +82,8 @@ merged yet, ask the maintainer before rewriting it (it needs a force push).
   `pumpkin.toml`, and nothing may write a `server.properties` into its folder.
 - **Horizon** is `Native` too, with its own differences: its console is vanilla's (nothing to normalise,
   only the notices on standard error that `HorizonConsole` lists), its configuration is `server.toml`
-  (`HorizonConfig`; the app writes neither that nor `server.properties`), and a child process does the work
+  (`HorizonConfig`: never write `server.properties`; changes go through Horizon's own `config set`, which
+  `ServerPropertiesService.Update` already does for it), and a child process does the work
   (`ChildProcess`). So ask for the type, not `IsNative`, where the two differ.
 
 ## Code style

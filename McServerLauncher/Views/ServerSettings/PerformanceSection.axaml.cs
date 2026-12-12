@@ -8,10 +8,14 @@ using McServerLauncher.ViewModels;
 
 namespace McServerLauncher.Views.ServerSettings;
 
-/// <summary>What the server runs on: how much memory it gets, and which Java.</summary>
+/// <summary>
+/// What the server runs on: how much memory it gets, and which Java. On Horizon, which has neither,
+/// its engine switches instead.
+/// </summary>
 public partial class PerformanceSection : UserControl, IServerSettingsSection
 {
     private readonly ServerSettingsDraft _draft;
+    private readonly PropertyBindings _bindings;
 
     // Parameterless constructor for the Avalonia XAML loader / designer only.
     public PerformanceSection() : this(new ServerSettingsDraft(new ServerConfig())) { }
@@ -24,6 +28,21 @@ public partial class PerformanceSection : UserControl, IServerSettingsSection
         InitializeComponent();
         _draft = draft;
         DataContext = draft.Config;
+
+        _bindings = new PropertyBindings(draft);
+        var horizon = draft.Live.Type == ServerType.Horizon;
+        RamCard.IsVisible = JavaCard.IsVisible = !horizon;
+        if (horizon)
+        {
+            ParallelTickCard.IsVisible = true;
+            _bindings.Toggle(ParallelTickToggle, HorizonConfig.TomlPrefix + "engine.parallel_tick", false);
+            // Transparent huge pages are a Linux thing: elsewhere the switch would do nothing.
+            if (OperatingSystem.IsLinux())
+            {
+                LowMemoryCard.IsVisible = true;
+                _bindings.Toggle(LowMemoryToggle, HorizonConfig.TomlPrefix + "engine.low_memory", false);
+            }
+        }
         MinRamBox.ValueChanged += (_, _) => ShowError(null);
         MaxRamBox.ValueChanged += (_, _) => ShowError(null);
 
@@ -39,11 +58,15 @@ public partial class PerformanceSection : UserControl, IServerSettingsSection
             if (e.PropertyName is nameof(ServerConfig.ExtraJvmArgs) or nameof(ServerConfig.MemoryMode))
                 ShowMode();
         };
-        ShowMode();
+        Reload();
     }
 
     /// <inheritdoc />
-    public void Reload() => ShowMode();
+    public void Reload()
+    {
+        _bindings.Load();
+        ShowMode();
+    }
 
     private void OnModePicked()
     {

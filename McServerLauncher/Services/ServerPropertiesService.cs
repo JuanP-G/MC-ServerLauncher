@@ -29,13 +29,17 @@ public class ServerPropertiesService
         if (HorizonConfig.StandsInFor(propertiesPath))
             return HorizonConfig.ReadAsProperties(Path.GetDirectoryName(propertiesPath)!);
 
+        if (!File.Exists(propertiesPath) && PumpkinConfig.StandsInFor(propertiesPath))
+            return PumpkinConfig.ReadAsProperties(Path.GetDirectoryName(propertiesPath)!);
+
+        return ReadFile(propertiesPath);
+    }
+
+    /// <summary>The file's own <c>key=value</c> lines, whatever server it belongs to. Empty when it does not exist.</summary>
+    internal static Dictionary<string, string> ReadFile(string propertiesPath)
+    {
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        if (!File.Exists(propertiesPath))
-        {
-            return PumpkinConfig.StandsInFor(propertiesPath)
-                ? PumpkinConfig.ReadAsProperties(Path.GetDirectoryName(propertiesPath)!)
-                : result;
-        }
+        if (!File.Exists(propertiesPath)) return result;
 
         foreach (var raw in File.ReadAllLines(propertiesPath))
         {
@@ -114,6 +118,10 @@ public class ServerPropertiesService
     /// comments and order. New keys are appended at the end. Creates the file if it doesn't exist.
     /// Keys and values are sanitized (no CR/LF) so no input can inject extra lines.
     /// </summary>
+    /// <remarks>
+    /// A Horizon server's changes go to its <c>server.toml</c> instead, through Horizon's own
+    /// <c>config set</c> (<see cref="HorizonConfig.Write"/>): that is the file it starts from.
+    /// </remarks>
     /// <exception cref="UserFacingException">
     /// The folder is a Pumpkin server's. Writing a <c>server.properties</c> there would create a
     /// file Pumpkin never reads, and from then on <see cref="Read"/> would answer from it instead
@@ -124,7 +132,10 @@ public class ServerPropertiesService
         if (PumpkinConfig.StandsInFor(propertiesPath))
             throw new UserFacingException(Localization.Localizer.Get("Msg_PumpkinEditToml"));
         if (HorizonConfig.StandsInFor(propertiesPath))
-            throw new UserFacingException(Localization.Localizer.Get("Msg_HorizonEditToml"));
+        {
+            HorizonConfig.Write(Path.GetDirectoryName(propertiesPath)!, changes);
+            return;
+        }
 
         var lines = File.Exists(propertiesPath)
             ? File.ReadAllLines(propertiesPath).ToList()
