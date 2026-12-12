@@ -1627,4 +1627,17 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Horizon_LowMemoryDesc" xml:space="preserve"><value>No transparent huge pages: about 60 MB less while idle for about 1 % more time per tick. Applied after a restart.</value></data>
   <data name="Horizon_ExistingNote" xml:space="preserve"><value>The newest Horizon build is prepared and the folder’s server.toml is pointed at its game files. The world and the other settings are not touched. You need to have opened Minecraft 26.3 once with the official launcher.</value></data>
   <data name="Cs_ExistingHorizonBuildFmt" xml:space="preserve"><value>The folder now uses Horizon {0}.</value></data>
+  <data name="HorizonUpdate_Title" xml:space="preserve"><value>Horizon version</value></data>
+  <data name="HorizonUpdate_InstalledFmt" xml:space="preserve"><value>Installed: {0}</value></data>
+  <data name="HorizonUpdate_AvailableFmt" xml:space="preserve"><value>Available: {0}</value></data>
+  <data name="HorizonUpdate_Checking" xml:space="preserve"><value>Looking for versions…</value></data>
+  <data name="HorizonUpdate_UpToDate" xml:space="preserve"><value>You already have the newest one.</value></data>
+  <data name="HorizonUpdate_Intro" xml:space="preserve"><value>The new one is downloaded and prepared first, then the world is copied and the server moves to it. These are Horizon test builds.</value></data>
+  <data name="HorizonUpdate_Button" xml:space="preserve"><value>Update</value></data>
+  <data name="HorizonUpdate_PreviousFmt" xml:space="preserve"><value>Previous: {0}</value></data>
+  <data name="HorizonUpdate_BackButton" xml:space="preserve"><value>Go back to it</value></data>
+  <data name="HorizonUpdate_BackDesc" xml:space="preserve"><value>The world stays as it is. If the new version damaged it, then restore the “Before an update” copy in Backups.</value></data>
+  <data name="HorizonUpdate_DoneFmt" xml:space="preserve"><value>The server now uses {0}.</value></data>
+  <data name="Backup_TriggerBeforeUpdate" xml:space="preserve"><value>Before an update</value></data>
+  <data name="Backup_TriggerBeforeRollback" xml:space="preserve"><value>Before going back</value></data>
 </root>

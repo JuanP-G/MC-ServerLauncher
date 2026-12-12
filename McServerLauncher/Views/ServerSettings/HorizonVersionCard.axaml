@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:McServerLauncher.Localization"
+             x:Class="McServerLauncher.Views.ServerSettings.HorizonVersionCard"
+             x:CompileBindings="False">
+
+    <!-- The Horizon build of this server: moving to the newest one and back. Like the change of type it
+         replaces on this page, it acts at once and is not part of Save. -->
+    <StackPanel>
+        <Border Classes="card">
+            <StackPanel>
+                <TextBlock Text="{loc:Loc HorizonUpdate_Title}" Classes="title" />
+                <TextBlock x:Name="InstalledText" Classes="desc" />
+                <TextBlock x:Name="AvailableText" Classes="desc" />
+                <TextBlock Text="{loc:Loc HorizonUpdate_Intro}" Classes="desc" Margin="0,8,0,0" />
+                <Button x:Name="UpdateButton" Classes="accent" HorizontalAlignment="Right" Margin="0,12,0,0"
+                        Content="{loc:Loc HorizonUpdate_Button}" IsEnabled="False" Click="Update_Click" />
+            </StackPanel>
+        </Border>
+
+        <Border x:Name="PreviousCard" Classes="card" IsVisible="False">
+            <StackPanel>
+                <TextBlock x:Name="PreviousText" Classes="title" />
+                <TextBlock Text="{loc:Loc HorizonUpdate_BackDesc}" Classes="desc" />
+                <Button x:Name="BackButton" HorizontalAlignment="Right" Margin="0,12,0,0"
+                        Content="{loc:Loc HorizonUpdate_BackButton}" Click="Back_Click" />
+            </StackPanel>
+        </Border>
+
+        <Border x:Name="ProgressBox" Margin="0,0,0,12" Padding="12" CornerRadius="8"
+                Background="{StaticResource GroundPopup}" IsVisible="False" Height="160">
+            <Grid RowDefinitions="Auto,*">
+                <ProgressBar x:Name="Spinner" IsIndeterminate="False" Height="4" Margin="0,0,0,6" />
+                <TextBox Grid.Row="1" x:Name="ProgressLog" IsReadOnly="True" TextWrapping="Wrap"
+                         Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextOnPopup}"
+                         FontFamily="{StaticResource MonoFont}" FontSize="12" AcceptsReturn="True" />
+            </Grid>
+        </Border>
+
+        <TextBlock x:Name="Error" Classes="desc error" IsVisible="False" />
+        <TextBlock x:Name="NeedsSaveNote" Classes="desc warn" Text="{loc:Loc Sset_LoaderNeedsSave}" IsVisible="False" />
+    </StackPanel>
+</UserControl>

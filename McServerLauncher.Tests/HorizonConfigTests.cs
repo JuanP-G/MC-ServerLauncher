@@ -179,7 +179,7 @@ public sealed class HorizonConfigTests : IDisposable
     [InlineData(ServerSettingsPage.Game, true)]
     [InlineData(ServerSettingsPage.World, true)]
     [InlineData(ServerSettingsPage.Performance, true)]
-    [InlineData(ServerSettingsPage.Loader, false)]
+    [InlineData(ServerSettingsPage.Loader, true)]
     [InlineData(ServerSettingsPage.Crossplay, false)]
     public void HorizonGetsThePagesItsServerTomlCanSave(ServerSettingsPage page, bool offered) =>
         Assert.Equal(offered, ServerSettingsPages.IsOffered(page, ServerType.Horizon));
