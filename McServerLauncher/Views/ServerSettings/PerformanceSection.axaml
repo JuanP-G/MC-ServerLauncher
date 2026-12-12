@@ -7,9 +7,31 @@
              x:Class="McServerLauncher.Views.ServerSettings.PerformanceSection"
              x:DataType="models:ServerConfig">
 
-    <!-- What the server runs on: its memory and its Java. DataContext: the draft's copy of the config. -->
+    <!-- What the server runs on: its memory and its Java, or Horizon's engine switches. DataContext: the
+         draft's copy of the config. -->
     <StackPanel>
-        <Border Classes="card">
+        <!-- Only on Horizon, in place of the memory and Java below: it has neither, and sizes its own
+             memory. These two are server.toml switches, saved through Horizon itself. -->
+        <Border x:Name="ParallelTickCard" Classes="card" IsVisible="False">
+            <DockPanel Classes="setting">
+                <ToggleSwitch x:Name="ParallelTickToggle" Classes="ctl" />
+                <StackPanel>
+                    <TextBlock Text="{loc:Loc Horizon_ParallelTick}" Classes="title" />
+                    <TextBlock Classes="desc" Text="{loc:Loc Horizon_ParallelTickDesc}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Border x:Name="LowMemoryCard" Classes="card" IsVisible="False">
+            <DockPanel Classes="setting">
+                <ToggleSwitch x:Name="LowMemoryToggle" Classes="ctl" />
+                <StackPanel>
+                    <TextBlock Text="{loc:Loc Horizon_LowMemory}" Classes="title" />
+                    <TextBlock Classes="desc" Text="{loc:Loc Horizon_LowMemoryDesc}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border x:Name="RamCard" Classes="card">
             <StackPanel>
                 <TextBlock Text="{loc:Loc Sset_RamTitle}" Classes="title" />
                 <TextBlock Classes="desc" Text="{loc:Loc Sset_RamDesc}" />
@@ -48,7 +70,7 @@
             </StackPanel>
         </Border>
 
-        <Border Classes="card">
+        <Border x:Name="JavaCard" Classes="card">
             <StackPanel>
                 <TextBlock Text="{loc:Loc Ae_Java}" Classes="title" />
                 <TextBlock Classes="desc" Text="{loc:Loc Sset_JavaDesc}" />

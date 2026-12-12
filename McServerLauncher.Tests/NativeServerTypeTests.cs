@@ -77,7 +77,6 @@ public class NativeServerTypeTests
         Assert.False(ServerSettingsPages.IsOffered(page, ServerType.Pumpkin));
         Assert.Equal(ServerSettingsPage.Appearance, ServerSettingsPages.Offered(page, ServerType.Pumpkin));
 
-        Assert.False(ServerSettingsPages.IsOffered(page, ServerType.Horizon));
         foreach (var java in Enum.GetValues<ServerType>().Where(t => !ServerTypeCatalog.IsNative(t)))
             Assert.True(ServerSettingsPages.IsOffered(page, java));
     }

@@ -517,14 +517,18 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   - **`HorizonSetup`** prepara los archivos del juego con el `horizon-prepare` de la propia versión (la copia del
     juego del launcher oficial, el jar de servidor de Mojang y Java) y monta una carpeta nueva con su `init`. Cada
     servidor se queda con la versión con la que se creó.
-  - **`HorizonConfig`** lee `server.toml`, la configuración de verdad: Horizon reescribe `server.properties` a partir
-    de él en cada arranque, así que la app no escribe ninguno de los dos.
+  - **`HorizonConfig`** es `server.toml`, la configuración de verdad, con los nombres de `server.properties`:
+    Horizon reescribe `server.properties` a partir de él en cada arranque, así que la app nunca escribe ese archivo.
+    Lee tres capas (el último `server.properties`, la tabla `[properties]` y las claves que `server.toml` nombra) y
+    guarda con el `config set` del propio Horizon, todos los valores en una llamada, que Horizon comprueba y escribe
+    todos o ninguno. `ServerPropertiesService` manda ahí el `Update` de un servidor Horizon, así que las páginas de
+    ajustes y el interruptor de la lista blanca funcionan sin cambios.
   - Dos procesos: `horizon-server` vigila y `horizon-client` juega. **`ChildProcess`** encuentra el segundo, para que
     las tarjetas de CPU y RAM cuenten los dos.
   - **`HorizonConsole`** es la lista cerrada de avisos que Horizon escribe por la salida de error; se muestran como
     salida normal y todo lo demás sigue siendo error.
   - Responde a `tick query` como vanilla, así que la tarjeta Rendimiento lo mide. `PerformanceAdvice` no le ofrece
-    cambios de ajustes, porque la app no escribe `server.toml`.
+    cambios de ajustes: sus consejos son sobre Java.
 - **`ServerJarInstaller`** — el único sitio que sabe cómo se obtiene cada tipo. Lo llaman el panel de nuevo servidor y
   la página Tipo y versión de la configuración; antes la cadena estaba escrita en los dos, y un tipo presente en uno y ausente en el otro
   producía un servidor Vanilla sin decir nada.

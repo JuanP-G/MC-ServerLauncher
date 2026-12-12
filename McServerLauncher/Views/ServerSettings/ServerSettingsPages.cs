@@ -49,7 +49,8 @@ internal static class ServerSettingsPages
             [], []),
         new(ServerSettingsPage.Performance, Icon.Gauge, "Sset_Performance", "Sset_PerformanceHint", null,
             [nameof(ServerConfig.MemoryMode), nameof(ServerConfig.MinRamGb), nameof(ServerConfig.MaxRamGb),
-             nameof(ServerConfig.JavaPath)], []),
+             nameof(ServerConfig.JavaPath)],
+            [.. HorizonConfig.EngineKeys.Select(k => HorizonConfig.TomlPrefix + k)]),
         new(ServerSettingsPage.Network, Icon.PlugConnected, "Sset_Network", "Sset_NetworkHint", null,
             [nameof(ServerConfig.BedrockPort), nameof(ServerConfig.PlayitEnabled)],
             ["server-port", "online-mode", "white-list"]),
@@ -87,13 +88,22 @@ internal static class ServerSettingsPages
         ServerSettingsPage.Performance, ServerSettingsPage.Crossplay,
     ];
 
+    /// <summary>
+    /// The ones of <see cref="JavaOnly"/> a Horizon server has after all: it takes the
+    /// <c>server.properties</c> keys through its <c>server.toml</c>, and Performance shows its engine
+    /// switches in place of the memory and Java.
+    /// </summary>
+    private static readonly ServerSettingsPage[] HorizonToo =
+        [ServerSettingsPage.Game, ServerSettingsPage.World, ServerSettingsPage.Performance];
+
     /// <summary>Whether <paramref name="page"/> has anything to say about a server of this type.</summary>
     /// <remarks>
     /// A page left out is not built, so it can neither show a setting that does nothing nor try to
     /// save one into a file the server never reads.
     /// </remarks>
     public static bool IsOffered(ServerSettingsPage page, ServerType type) =>
-        !ServerTypeCatalog.IsNative(type) || !JavaOnly.Contains(page);
+        !ServerTypeCatalog.IsNative(type) || !JavaOnly.Contains(page)
+        || (type == ServerType.Horizon && HorizonToo.Contains(page));
 
     /// <summary>The page to open when the one asked for is not offered for this type.</summary>
     public static ServerSettingsPage Offered(ServerSettingsPage page, ServerType type) =>

@@ -103,7 +103,8 @@
         </Border>
 
         <!-- ===================== TEXT ===================== -->
-        <!-- Not on a native server: its MOTD is in pumpkin.toml, which the app does not rewrite. -->
+        <!-- Not on Pumpkin: its MOTD is in pumpkin.toml, which the app does not rewrite. Horizon's is
+             saved through Horizon itself. -->
         <Border x:Name="MotdCard" Classes="card">
             <StackPanel>
                 <TextBlock Text="{loc:Loc Look_Motd}" Classes="title" />

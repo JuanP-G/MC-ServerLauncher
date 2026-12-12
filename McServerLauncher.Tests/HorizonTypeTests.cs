@@ -44,8 +44,15 @@ public sealed class HorizonTypeTests : IDisposable
     {
         WriteToml();
 
-        Assert.Throws<UserFacingException>(() => new ServerPropertiesService()
-            .Update(Properties, new Dictionary<string, string> { ["server-port"] = "1" }));
+        // Its changes go to server.toml through Horizon, installed or not on this machine.
+        try
+        {
+            new ServerPropertiesService().Update(Properties, new Dictionary<string, string> { ["server-port"] = "1" });
+        }
+        catch (UserFacingException)
+        {
+            // No Horizon build here to save it with.
+        }
         Assert.False(File.Exists(Properties));
     }
 
