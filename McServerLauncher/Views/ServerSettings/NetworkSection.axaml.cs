@@ -34,9 +34,10 @@ public partial class NetworkSection : UserControl, IServerSettingsSection
 
         _bindings = new PropertyBindings(draft);
 
-        // A native server keeps these three in pumpkin.toml. Not bound at all for it, rather than
-        // bound and hidden: an untracked key is one a save cannot try to write.
-        var native = ServerTypeCatalog.IsNative(draft.Live.Type);
+        // Pumpkin keeps these three in pumpkin.toml, which the app does not write. Not bound at all
+        // for it, rather than bound and hidden: an untracked key is one a save cannot try to write.
+        // Horizon's go to its server.toml through Horizon itself, so it has them like a Java server.
+        var native = ServerTypeCatalog.IsNative(draft.Live.Type) && draft.Live.Type != ServerType.Horizon;
         NativeCard.IsVisible = native;
         NativeCard.Folder = draft.Live.FolderPath;
         PortCard.IsVisible = OnlineModeCard.IsVisible = WhitelistCard.IsVisible = !native;

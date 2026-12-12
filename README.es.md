@@ -207,8 +207,10 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   partes del juego. En qué se distingue de los demás tipos:
   - Necesitas **Minecraft 26.3 instalado con el launcher oficial**: Horizon prepara sus archivos del juego a partir
     de tu copia, sin cambiarla. El primer servidor tarda un rato y ocupa cerca de 1 GB; los siguientes los reutilizan.
-  - Se configura en **`server.toml`**, que la app lee y te abre pero no reescribe. Como con Pumpkin, no se muestran
-    las páginas sobre Java y `server.properties`, ni la tienda de mods.
+  - Sus ajustes están en **`server.toml`**. Juego, Mundo, Red y el MOTD son las mismas páginas que en cualquier
+    servidor, y Rendimiento tiene dos interruptores propios de Horizon; la app los guarda con el `config set` del
+    propio Horizon, que comprueba cada valor. Con el servidor encendido, Horizon aplica algunos al momento y el resto al reiniciar. El resto del archivo (anticheat, filtro de
+    chat) se cambia a mano: Avanzado lo abre. No se muestran las páginas de Java y del cargador ni la tienda de mods.
   - Uno nuevo arranca **sin lista blanca**, y se queda en la versión con la que se creó: todavía no se actualiza.
   - Todavía no se puede añadir una carpeta que ya tenga un servidor Horizon, ni cambiar un servidor existente a
     Horizon. Solo se ha probado en Windows.
