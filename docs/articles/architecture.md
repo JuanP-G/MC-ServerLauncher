@@ -503,7 +503,9 @@ are no hard-coded machine paths.
     folder per build in the app's data, shared by servers. A failure leaves no folder.
   - **`HorizonSetup`** prepares the game files with the build's own `horizon-prepare` (the official launcher's copy
     of the game, Mojang's server jar and Java) and sets up a new folder with its `init`. A server keeps the build it
-    was created with.
+    was created with. A folder that already holds a Horizon server is recognised by the `engine.resources` key of its
+    `server.toml`; `ServerProvisioningService` prepares the newest build and writes only that key (and the port if it
+    was changed).
   - **`HorizonConfig`** is `server.toml`, the real configuration, under `server.properties` names: Horizon rewrites
     `server.properties` from it on every start, so the app never writes that file. It reads three layers (the last
     `server.properties`, the `[properties]` table, the keys `server.toml` names) and saves with Horizon's own

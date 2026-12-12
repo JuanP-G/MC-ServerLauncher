@@ -516,7 +516,9 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
     una carpeta por versión en los datos de la app, compartida entre servidores. Un fallo no deja carpeta.
   - **`HorizonSetup`** prepara los archivos del juego con el `horizon-prepare` de la propia versión (la copia del
     juego del launcher oficial, el jar de servidor de Mojang y Java) y monta una carpeta nueva con su `init`. Cada
-    servidor se queda con la versión con la que se creó.
+    servidor se queda con la versión con la que se creó. Una carpeta que ya tiene un servidor Horizon se reconoce por
+    la clave `engine.resources` de su `server.toml`; `ServerProvisioningService` prepara la compilación más nueva y
+    escribe solo esa clave (y el puerto, si se cambió).
   - **`HorizonConfig`** es `server.toml`, la configuración de verdad, con los nombres de `server.properties`:
     Horizon reescribe `server.properties` a partir de él en cada arranque, así que la app nunca escribe ese archivo.
     Lee tres capas (el último `server.properties`, la tabla `[properties]` y las claves que `server.toml` nombra) y
