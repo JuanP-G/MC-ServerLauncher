@@ -1339,6 +1339,7 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Mem_NoticeManualFmt" xml:space="preserve"><value>Voltar ao manual ({0}–{1} GB)</value></data>
   <data name="Mem_RamJavaFmt" xml:space="preserve"><value>Java: {0} de {1}</value></data>
   <data name="Mem_RamTip" xml:space="preserve"><value>Memória que este servidor ocupa no seu PC e que nada mais partilha. Não coincide com o Gestor de Tarefas, que conta também a partilhada. Abaixo: o que o Java tem em uso após a última limpeza e o que tem reservado no total.</value></data>
+  <data name="Mem_RamTipNative" xml:space="preserve"><value>Memória que este servidor ocupa no seu PC e que nada mais partilha. Não coincide com o Gestor de Tarefas, que conta também a partilhada.</value></data>
   <data name="Perf_Label" xml:space="preserve"><value>Desempenho</value></data>
   <data name="Perf_Measuring" xml:space="preserve"><value>A medir…</value></data>
   <data name="Perf_Good" xml:space="preserve"><value>Bem</value></data>
@@ -1591,10 +1592,9 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Msg_HorizonNoBuild" xml:space="preserve"><value>O Horizon não oferece nenhuma versão para este sistema.</value></data>
   <data name="Msg_HorizonBadArchive" xml:space="preserve"><value>O arquivo transferido do Horizon não tem o conteúdo esperado: nada é instalado.</value></data>
   <data name="TypeDesc_Horizon" xml:space="preserve"><value>Escrito em Rust. Gasta muito pouca memória.</value></data>
-  <data name="Horizon_VersionNote" xml:space="preserve"><value>É instalada a compilação mais recente do Horizon, para Minecraft 26.3. É preciso ter aberto o Minecraft 26.3 pelo menos uma vez no launcher oficial: os ficheiros do jogo são preparados a partir dele. Da primeira vez ocupa cerca de 1 GB e demora alguns minutos.</value></data>
+  <data name="Horizon_VersionNote" xml:space="preserve"><value>É instalada a compilação mais recente do Horizon, para Minecraft 26.3. Os ficheiros do jogo são preparados a partir do seu launcher oficial; se ele não tiver a 26.3, são baixados da Mojang. Da primeira vez ocupa cerca de 1 GB e demora alguns minutos.</value></data>
   <data name="Horizon_OpenToml" xml:space="preserve"><value>Abrir server.toml</value></data>
-  <data name="Horizon_TomlDesc" xml:space="preserve"><value>O Horizon configura-se com este ficheiro: a porta, a mensagem, o limite de jogadores, a lista branca e as regras. O server.properties é reescrito a partir dele em cada arranque. Altere-o com o servidor parado.</value></data>
-  <data name="Msg_HorizonEditToml" xml:space="preserve"><value>Um servidor Horizon configura-se em server.toml. Abra esse ficheiro e altere a definição aí.</value></data>
+  <data name="Horizon_TomlDesc" xml:space="preserve"><value>As outras páginas de definições são guardadas aqui. O que não está nelas, como a tua própria lista de palavras para o filtro de chat, altera-se neste ficheiro. O server.properties é reescrito a partir dele em cada arranque.</value></data>
   <data name="Msg_HorizonResolving" xml:space="preserve"><value>A procurar a compilação mais recente do Horizon...</value></data>
   <data name="Msg_HorizonFoundFmt" xml:space="preserve"><value>Horizon {0}.</value></data>
   <data name="Msg_HorizonDownloadingFmt" xml:space="preserve"><value>A transferir o Horizon: {0} %</value></data>
@@ -1605,4 +1605,64 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Msg_HorizonTomlKept" xml:space="preserve"><value>A pasta já tinha um server.toml, que ficou como estava.</value></data>
   <data name="Msg_HorizonEulaRequired" xml:space="preserve"><value>Para criar um servidor Horizon é preciso aceitar o EULA do Minecraft.</value></data>
   <data name="Horizon_ExperimentalNote" xml:space="preserve"><value>O Horizon é um projeto muito recente: só publica compilações nightly, não carrega plugins do Paper nem mods Java, só serve o Minecraft 26.3 e traz ligados um anticheat e um filtro de conversa que o servidor original não tem. Pode comportar-se de forma diferente do vanilla. Use-o para experimentar, e não com um mundo que não queira perder sem ter cópia.</value></data>
+  <data name="Msg_HorizonConfigRefusedFmt" xml:space="preserve"><value>O Horizon não guardou as definições: {0}</value></data>
+  <data name="Msg_HorizonConfigTimeout" xml:space="preserve"><value>não respondeu a tempo</value></data>
+  <data name="Horizon_ParallelTick" xml:space="preserve"><value>Repartir cada tick por várias threads</value></data>
+  <data name="Horizon_ParallelTickDesc" xml:space="preserve"><value>O Horizon reparte o trabalho de cada tick por threads de ajuda. Pode ajudar com muitos jogadores num processador com vários núcleos. Aplica-se ao reiniciar.</value></data>
+  <data name="Horizon_LowMemory" xml:space="preserve"><value>Poupar memória</value></data>
+  <data name="Horizon_LowMemoryDesc" xml:space="preserve"><value>Sem páginas enormes transparentes: cerca de 60 MB a menos em repouso por cerca de 1 % mais de tempo por tick. Aplica-se ao reiniciar.</value></data>
+  <data name="Horizon_Anticheat" xml:space="preserve"><value>Anticheat (contra batoteiros)</value></data>
+  <data name="Horizon_AnticheatDesc" xml:space="preserve"><value>Apanha os jogadores que fazem batota. O Minecraft normal não tem isto.</value></data>
+  <data name="Horizon_ChatFilter" xml:space="preserve"><value>Filtro de insultos</value></data>
+  <data name="Horizon_ChatFilterDesc" xml:space="preserve"><value>Se uma mensagem, placa ou nome tiver um insulto grave (racista ou parecido), ninguém o vê. Os palavrões normais passam.</value></data>
+  <data name="Horizon_ExistingNote" xml:space="preserve"><value>A versão mais nova do Horizon é preparada e o server.toml da pasta passa a usar os arquivos do jogo dela. O mundo e as outras configurações não são alterados. Se o seu launcher oficial não tiver o Minecraft 26.3, ele é baixado da Mojang.</value></data>
+  <data name="Cs_ExistingHorizonBuildFmt" xml:space="preserve"><value>A pasta agora usa o Horizon {0}.</value></data>
+  <data name="HorizonUpdate_Title" xml:space="preserve"><value>Versão do Horizon</value></data>
+  <data name="HorizonUpdate_InstalledFmt" xml:space="preserve"><value>Instalada: {0}</value></data>
+  <data name="HorizonUpdate_AvailableFmt" xml:space="preserve"><value>Disponível: {0}</value></data>
+  <data name="HorizonUpdate_Checking" xml:space="preserve"><value>Procurando versões…</value></data>
+  <data name="HorizonUpdate_UpToDate" xml:space="preserve"><value>Você já tem a mais recente.</value></data>
+  <data name="HorizonUpdate_Intro" xml:space="preserve"><value>Primeiro a nova é baixada e preparada, depois o mundo é copiado e o servidor passa a usá-la. São versões de teste do Horizon.</value></data>
+  <data name="HorizonUpdate_Button" xml:space="preserve"><value>Atualizar</value></data>
+  <data name="HorizonUpdate_PreviousFmt" xml:space="preserve"><value>Anterior: {0}</value></data>
+  <data name="HorizonUpdate_BackButton" xml:space="preserve"><value>Voltar para a anterior</value></data>
+  <data name="HorizonUpdate_BackDesc" xml:space="preserve"><value>O mundo fica como está. Se a versão nova o estragou, restaure depois a cópia “Antes de atualizar” em Backups.</value></data>
+  <data name="HorizonUpdate_DoneFmt" xml:space="preserve"><value>O servidor agora usa {0}.</value></data>
+  <data name="Backup_TriggerBeforeUpdate" xml:space="preserve"><value>Antes de atualizar</value></data>
+  <data name="Backup_TriggerBeforeRollback" xml:space="preserve"><value>Antes de voltar</value></data>
+  <data name="Msg_HorizonGameMissingFmt" xml:space="preserve"><value>O launcher oficial não tem o Minecraft {0}: os arquivos necessários são baixados da Mojang ({1} MB).</value></data>
+  <data name="Msg_HorizonGameProgressFmt" xml:space="preserve"><value>Baixando o Minecraft: {0} %</value></data>
+  <data name="Msg_HorizonBadGameList" xml:space="preserve"><value>A lista de arquivos do Minecraft não pode ser lida: nada é baixado.</value></data>
+  <data name="Sset_Protection" xml:space="preserve"><value>Proteção</value></data>
+  <data name="Sset_ProtectionHint" xml:space="preserve"><value>Para travar batoteiros e insultos. As alterações aplicam-se quando o servidor reinicia.</value></data>
+  <data name="Prot_Combat" xml:space="preserve"><value>Batota a lutar</value></data>
+  <data name="Prot_CombatDesc" xml:space="preserve"><value>Programas que batem sozinhos (kill aura) ou em vários de uma vez.</value></data>
+  <data name="Prot_Ground" xml:space="preserve"><value>Cair sem se magoar e andar sobre a água</value></data>
+  <data name="Prot_GroundDesc" xml:space="preserve"><value>Batotas que fazem o servidor acreditar que o jogador está a pisar o chão.</value></data>
+  <data name="Prot_Timer" xml:space="preserve"><value>Jogar em câmara rápida</value></data>
+  <data name="Prot_TimerDesc" xml:space="preserve"><value>O jogo do batoteiro anda mais depressa do que o normal. Ainda está em testes e pode enganar-se, por isso por omissão só é anotado.</value></data>
+  <data name="Prot_Prediction" xml:space="preserve"><value>Mover-se de forma impossível</value></data>
+  <data name="Prot_PredictionDesc" xml:space="preserve"><value>Correr depressa demais, voar ou não ser empurrado ao levar um golpe. Ainda está em testes e pode enganar-se, por isso por omissão só é anotado.</value></data>
+  <data name="Prot_Act" xml:space="preserve"><value>Impedir e expulsar</value></data>
+  <data name="Prot_LogOnly" xml:space="preserve"><value>Só anotar</value></data>
+  <data name="Prot_Off" xml:space="preserve"><value>Não vigiar</value></data>
+  <data name="Prot_Ban" xml:space="preserve"><value>Quando bani-lo?</value></data>
+  <data name="Prot_BanDefault" xml:space="preserve"><value>De origem</value></data>
+  <data name="Prot_BanNever" xml:space="preserve"><value>Nunca</value></data>
+  <data name="Prot_BanAtFmt" xml:space="preserve"><value>Após {0} expulsões</value></data>
+  <data name="Prot_Alerts" xml:space="preserve"><value>Avisar no jogo quando alguém fizer batota</value></data>
+  <data name="Prot_AlertsDesc" xml:space="preserve"><value>Os administradores (operadores) veem o aviso no chat. Na consola aparece sempre.</value></data>
+  <data name="Prot_MuteAfter" xml:space="preserve"><value>Silenciá-lo ao chegar a este número de insultos</value></data>
+  <data name="Prot_MuteMinutes" xml:space="preserve"><value>Minutos sem poder escrever</value></data>
+  <data name="Prot_TempbanAfter" xml:space="preserve"><value>Bani-lo ao chegar a este número de insultos</value></data>
+  <data name="Prot_TempbanHours" xml:space="preserve"><value>Horas sem poder entrar</value></data>
+  <data name="Prot_Window" xml:space="preserve"><value>Esquecer um insulto ao fim destes minutos</value></data>
+  <data name="Prot_NeverAtZero" xml:space="preserve"><value>Põe 0 para nunca o fazer.</value></data>
+  <data name="Prot_Logs" xml:space="preserve"><value>O que aconteceu</value></data>
+  <data name="Prot_LogsDesc" xml:space="preserve"><value>As últimas deteções. No do chat lê-se o que foi bloqueado, insultos incluídos.</value></data>
+  <data name="Prot_Refresh" xml:space="preserve"><value>Atualizar</value></data>
+  <data name="Prot_LogEmpty" xml:space="preserve"><value>Ainda não aconteceu nada.</value></data>
+  <data name="Prot_Punish" xml:space="preserve"><value>O que acontece a quem insulta</value></data>
+  <data name="Prot_LogCheats" xml:space="preserve"><value>Batotas</value></data>
+  <data name="Prot_LogChat" xml:space="preserve"><value>Insultos</value></data>
 </root>

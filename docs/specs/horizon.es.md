@@ -1,8 +1,9 @@
 # Horizon como tipo de servidor: especificación y plan
 
-Estado: 2026-12-08. Las fases 1 a 3, con la parte de README y arquitectura de la fase 6, están en la app (#264, en
-una sola pull request en vez de una por fase). Las fases 4 y 5 y la web no están hechas, y todavía no se descarga un
-26.3 que falte: hace falta la copia del launcher oficial. Versión en inglés: [horizon.md](horizon.md) (mantener las
+Estado: 2026-12-11. Las fases 1 a 3, con la parte de README y arquitectura de la fase 6, están en la app (#264, en
+una sola pull request en vez de una por fase), y la fase 4, el editor de ajustes, va detrás: las páginas de ajustes
+de siempre guardan en `server.toml` con `config set`. De la fase 5, las copias usan las de la app y
+actualizar y volver atrás están en Tipo y versión. La web no está hecha, y un 26.3 que falte en el launcher oficial se descarga de Mojang. Versión en inglés: [horizon.md](horizon.md) (mantener las
 dos a la par).
 
 ## 1. Qué es Horizon y por qué encaja
@@ -108,7 +109,8 @@ Valores que la app escribe en `server.toml`:
 - `panel.bind = ""`: el puerto fijo 8130 choca con un segundo servidor.
 - `backups.every = "0"` mientras la app programe sus propias copias. En la fase 5 se decide si usar en su lugar
   `backup` y `restore` de Horizon.
-- El anticheat y el filtro de chat vienen activados y no son vanilla: se muestran en el editor.
+- El anticheat y el filtro de chat vienen activados y no son vanilla: se muestran en el editor. Hecho como una página Protección propia (interruptores, modo y baneo de cada comprobación,
+  silencios y los registros); `config set` no admite esas claves, así que la app escribe sus líneas y comprueba el archivo con `config`.
 - No editar nunca `server.properties`; el servidor lo reescribe desde `server.toml`.
 - No llamar a `horizon-server update` ni `rollback`: las versiones las gestiona la app.
 - Parar con `stop` por la entrada estándar o con `horizon-server stop`, nunca matando solo el supervisor. Contar la

@@ -33,6 +33,17 @@ public class MemoryProfileTests
         Assert.True(MemoryProfile.ShowsMigrationNotice(config));
     }
 
+    [Theory]
+    [InlineData(ServerType.Horizon, false)]
+    [InlineData(ServerType.Pumpkin, false)]
+    [InlineData(ServerType.Paper, true)]
+    public void OnlyAJavaServerShowsTheNotice(ServerType type, bool shown)
+    {
+        var config = new ServerConfig { Type = type };
+
+        Assert.Equal(shown, MemoryProfile.ShowsMigrationNotice(config));
+    }
+
     [Fact]
     public void ChoosingEitherModeEndsTheNotice()
     {

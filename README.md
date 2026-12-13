@@ -34,6 +34,13 @@ files, black console windows or editing config files by hand**.
 
 All in **one window**, in English, Spanish, Portuguese, French and German.
 
+**Step-by-step guides on the website:**
+[a server with mods](https://mc-server-launcher.vercel.app/en/guides/make-minecraft-server-with-mods/) ·
+[host it free without port forwarding](https://mc-server-launcher.vercel.app/en/guides/host-free-minecraft-server-no-port-forwarding/) ·
+[a server that stops when empty](https://mc-server-launcher.vercel.app/en/guides/minecraft-server-stops-itself-when-empty/) ·
+[download the official server jar](https://mc-server-launcher.vercel.app/en/guides/download-minecraft-server-jar-official/) ·
+[best server manager for Windows](https://mc-server-launcher.vercel.app/en/guides/best-minecraft-server-manager-windows/)
+
 ## How to
 
 Open each one to see it in action.
@@ -196,12 +203,18 @@ stays where it is, also when you come from an earlier version (installers up to 
   Windows PC with the Nightly of 2026-12-06. The app downloads the latest Nightly from the project's signed list,
   creates the server, starts and stops it, backs up its world and measures its TPS. It is a very young project, so
   expect missing parts of the game. What is different from the other types:
-  - You need **Minecraft 26.3 installed with the official launcher**: Horizon prepares its game files from your copy,
-    without changing it. The first server takes a while and about 1 GB of disk; later ones reuse those files.
-  - It is configured in **`server.toml`**, which the app reads and opens for you but does not rewrite. As with
-    Pumpkin, the pages about Java and `server.properties` are not shown, nor the mod store.
-  - A new one starts **without a whitelist**, and stays on the build it was created with: there is no update yet.
-  - A folder that already holds a Horizon server cannot be added yet, and an existing server cannot be changed to
+  - Horizon prepares its game files from **your official launcher's copy of Minecraft 26.3**, without changing it. If
+    the launcher does not have it, the app downloads what is needed from Mojang (about 130 MB). The first server takes a while and about 1 GB of disk; later ones reuse those files.
+  - Its settings are kept in **`server.toml`**. The Game, World, Network and MOTD settings are the same pages as
+    on any server, and Performance has two of Horizon's own switches; the app saves them through Horizon's own
+    `config set`, which checks every value. With the server running, Horizon applies some at once and the rest after a restart. A **Protection** page holds Horizon's anticheat and chat filter: what each check does (act, only
+    log or off), bans, mutes and the latest lines of both records. The rest of the file
+    is changed by hand: Advanced opens it. The Java page and the mod store are not shown.
+  - A new one starts **without a whitelist**. It stays on the build it was created with until you update it: in
+    Type and version, **Update** prepares the newest build, copies the world and moves the server to it, and you can go
+    back to the one before.
+  - A folder that already holds a Horizon server can be added: the app prepares its newest build and points the
+    folder’s `server.toml` at it, leaving the world and the other settings alone. An existing server cannot be changed to
     Horizon. Only Windows has been tried.
 - **Automatic memory** — the app decides how much memory each server may use and gives Java the flags
   that make it hand back what it does not need: an empty server measured at about **1 GB instead of

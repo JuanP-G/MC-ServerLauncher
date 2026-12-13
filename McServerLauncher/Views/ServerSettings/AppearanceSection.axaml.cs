@@ -69,7 +69,9 @@ public partial class AppearanceSection : UserControl, IServerSettingsSection
             string.IsNullOrWhiteSpace(raw) ? ServerPropertiesService.DefaultMotd : raw);
         draft.Track("motd", _doc.ToProperties());
         ExtraLinesNote.IsVisible = _doc.HadExtraLines;
-        MotdCard.IsVisible = !ServerTypeCatalog.IsNative(draft.Live.Type);
+        // Not Pumpkin's: its MOTD is in pumpkin.toml, which the app does not write. Horizon's is
+        // saved through Horizon into server.toml.
+        MotdCard.IsVisible = !ServerTypeCatalog.IsNative(draft.Live.Type) || draft.Live.Type == ServerType.Horizon;
         PreviewAsleep.IsCheckedChanged += (_, _) => Refresh();
 
         for (var line = 0; line < _boxes.Length; line++)

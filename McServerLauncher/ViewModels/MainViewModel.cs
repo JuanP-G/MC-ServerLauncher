@@ -1062,6 +1062,11 @@ public partial class MainViewModel : ObservableObject
         // A loader install changes the config and the disk in the act (files already downloaded),
         // so it is persisted at once, whatever then happens to the rest of the page.
         panel.LoaderInstalled += Save;
+        panel.HorizonBuildDropped += tag =>
+        {
+            var configs = Servers.Select(s => s.Config).ToList();
+            _ = Task.Run(() => HorizonUpdate.Prune(tag, configs));
+        };
 
         // Forgetting a server's players happens the moment it is confirmed, not on Save, so the
         // Players tab would otherwise go on listing people whose history is no longer there.

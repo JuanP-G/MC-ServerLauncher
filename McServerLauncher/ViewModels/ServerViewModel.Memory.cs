@@ -28,6 +28,9 @@ public partial class ServerViewModel
     public string MemoryNoticeManualText =>
         Localizer.Format("Mem_NoticeManualFmt", Config.MinRamGb, Config.MaxRamGb);
 
+    /// <summary>What the RAM card explains on hover. A native server has no Java line under the figure.</summary>
+    public string RamTipText => Localizer.Get(IsNative ? "Mem_RamTipNative" : "Mem_RamTip");
+
     /// <summary>Stays Automatic, which is a choice now, so the notice goes.</summary>
     [RelayCommand]
     private void KeepAutomaticMemory()

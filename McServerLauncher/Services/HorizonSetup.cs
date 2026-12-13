@@ -16,10 +16,10 @@ namespace McServerLauncher.Services;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Horizon ships none of Minecraft. Its preparer builds what the server needs out of the user's own
-/// copy of the game (the official launcher's, read and never changed) and the official server jar,
-/// which is downloaded from Mojang. Which version and which exact files is written in the build's
-/// <c>research-lock.json</c>.
+/// Horizon ships none of Minecraft. Its preparer builds what the server needs out of the game's own
+/// files (the official launcher's, read and never changed, or downloaded from Mojang where it has
+/// none: <see cref="HorizonGameFiles"/>) and the official server jar. Which version and which exact
+/// files is written in the build's <c>research-lock.json</c>.
 /// </para>
 /// <para>
 /// A build and its game files are shared by every Horizon server on the machine; a server's folder
@@ -30,6 +30,9 @@ public partial class HorizonSetup
 {
     /// <summary>The process a running server spawns to play the game, which holds most of its memory.</summary>
     public const string EngineProcessName = "horizon-client";
+
+    /// <summary>The Minecraft every Horizon build serves.</summary>
+    public const string SupportedGameVersion = "26.3";
 
     private static readonly HttpClient Http = AppHttp.Create(TimeSpan.FromMinutes(10));
 
@@ -100,6 +103,8 @@ public partial class HorizonSetup
             $"https://piston-data.mojang.com/v1/objects/{game.ServerSha1}/server.jar",
             serverJar, game.ServerSha1, log, ct);
 
+        var ownFiles = await GameFilesAsync(await File.ReadAllTextAsync(versionJson, ct), game.Version, cache, log, ct);
+
         log?.Report(Localizer.Format("Msg_CheckingJava", game.Version, game.JavaMajor));
         var java = await new JavaService().EnsureJavaAsync(game.JavaMajor, log, ct);
 
@@ -109,7 +114,7 @@ public partial class HorizonSetup
         var failure = string.Empty;
         var code = await RunAsync(preparer,
             ["--prepare", "--server-jar", serverJar, "--version-json", versionJson,
-             "--output", resources, "--progress", "json"],
+             "--output", resources, "--progress", "json", .. ownFiles],
             JavaHomeOf(java),
             line =>
             {
@@ -125,13 +130,41 @@ public partial class HorizonSetup
     }
 
     /// <summary>
-    /// Whether what <c>--check</c> answered is good enough to run a server. It counts the sounds as a
-    /// gap and exits 1 for them alone, and only a player's client would ever miss them.
+    /// Nothing to add when the official launcher has the game. When it does not, its files are downloaded
+    /// from Mojang into the app's cache and the preparer is pointed there.
+    /// </summary>
+    private static async Task<string[]> GameFilesAsync(string versionJson, string version, string cache,
+        IProgress<string>? log, CancellationToken ct)
+    {
+        var (os, arch) = HorizonGameFiles.ThisSystem();
+        var wanted = HorizonGameFiles.Read(versionJson, os, arch);
+        if (await HorizonGameFiles.LauncherHasAsync(wanted, HorizonGameFiles.LauncherFolder(), version, ct))
+            return [];
+
+        log?.Report(Localizer.Format("Msg_HorizonGameMissingFmt", version,
+            wanted.All.Sum(f => f.Size) / (1024 * 1024)));
+        await HorizonGameFiles.DownloadAsync(wanted, cache,
+            (file, path) => HorizonGameFiles.FetchAsync(Http, file, path, ct),
+            Steps(log, "Msg_HorizonGameProgressFmt"), ct);
+        return HorizonGameFiles.PreparerArguments(cache);
+    }
+
+    /// <summary>
+    /// What <c>--check</c> may find missing without a server missing it: only a player's client draws,
+    /// plays or translates anything.
+    /// </summary>
+    private static readonly string[] ClientOnlyGaps = ["sounds", "packs", "panorama", "fonts", "languages"];
+
+    /// <summary>
+    /// Whether what <c>--check</c> answered is good enough to run a server. It exits 1 for any gap,
+    /// and what is prepared from <see cref="HorizonGameFiles">downloaded files</see> always has the
+    /// client-only ones.
     /// </summary>
     internal static bool IsPrepared(int exitCode, IReadOnlyList<string> gaps) =>
         exitCode == 0
         || (exitCode == 1 && gaps.Count > 0
-            && gaps.All(g => g.EndsWith("horizon-prepare sounds", StringComparison.Ordinal)));
+            && gaps.All(g => ClientOnlyGaps.Any(
+                part => g.EndsWith("horizon-prepare " + part, StringComparison.Ordinal))));
 
     /// <summary>
     /// Sets up a new server's folder with Horizon's own <c>init</c>. Only called once the user has

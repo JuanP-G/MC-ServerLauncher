@@ -71,7 +71,7 @@ public static class PerformanceAdvice
         var advice = new List<Advice>();
         if (status.Level < PerformanceLevel.Tight) return advice;
 
-        // Horizon is set up in server.toml, which the app does not write, and has no Java heap.
+        // The advice is about Java's heap and flags, which Horizon has neither of.
         if (input.Type == ServerType.Horizon) return advice;
 
         var saturated = status.Level == PerformanceLevel.Saturated;
