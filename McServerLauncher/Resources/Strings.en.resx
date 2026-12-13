@@ -1354,6 +1354,7 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Mem_NoticeManualFmt" xml:space="preserve"><value>Back to manual ({0}–{1} GB)</value></data>
   <data name="Mem_RamJavaFmt" xml:space="preserve"><value>Java: {0} of {1}</value></data>
   <data name="Mem_RamTip" xml:space="preserve"><value>Memory this server holds on your PC that nothing else shares. It differs from Task Manager, which also counts shared memory. Below: what Java has in use after its latest cleanup, and what it holds in total.</value></data>
+  <data name="Mem_RamTipNative" xml:space="preserve"><value>Memory this server holds on your PC that nothing else shares. It differs from Task Manager, which also counts shared memory.</value></data>
   <data name="Perf_Label" xml:space="preserve"><value>Performance</value></data>
   <data name="Perf_Measuring" xml:space="preserve"><value>Measuring…</value></data>
   <data name="Perf_Good" xml:space="preserve"><value>Good</value></data>
