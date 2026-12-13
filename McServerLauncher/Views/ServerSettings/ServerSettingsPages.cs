@@ -45,6 +45,8 @@ internal static class ServerSettingsPages
                  "enable-command-block", "spawn-protection"]),
         new(ServerSettingsPage.World, Icon.Globe, "Sset_World", "Sset_WorldHint", null,
             [], ["view-distance", "simulation-distance", "generate-structures"]),
+        new(ServerSettingsPage.Protection, Icon.Shield, "Sset_Protection", "Sset_ProtectionHint", null,
+            [], [.. HorizonConfig.ProtectionKeys.Select(k => HorizonConfig.TomlPrefix + k)]),
         new(ServerSettingsPage.Loader, Icon.Box, "Sset_Loader", "Sset_LoaderHint", "Sset_GroupServer",
             [], []),
         new(ServerSettingsPage.Performance, Icon.Gauge, "Sset_Performance", "Sset_PerformanceHint", null,
@@ -105,8 +107,11 @@ internal static class ServerSettingsPages
     /// save one into a file the server never reads.
     /// </remarks>
     public static bool IsOffered(ServerSettingsPage page, ServerType type) =>
-        !ServerTypeCatalog.IsNative(type) || !JavaOnly.Contains(page)
-        || (type == ServerType.Horizon && HorizonToo.Contains(page));
+        // Horizon's own protections: no other server has them.
+        page == ServerSettingsPage.Protection
+            ? type == ServerType.Horizon
+            : !ServerTypeCatalog.IsNative(type) || !JavaOnly.Contains(page)
+              || (type == ServerType.Horizon && HorizonToo.Contains(page));
 
     /// <summary>The page to open when the one asked for is not offered for this type.</summary>
     public static ServerSettingsPage Offered(ServerSettingsPage page, ServerType type) =>
