@@ -1080,7 +1080,11 @@ of `MainWindow` and switched by `IsVisible` (`MainViewModel.Section`), so a sect
 - **What's new** (`NewsViewModel`/`NewsView`) lists the version waiting to be installed (with the same
   *Update now* as the banner), the notices of the signed file (see *Announcements* below), and the notes
   of every version this build knows
-  (`Changelog.All`). Each version folds open onto its notes, which are only looked up while it is open.
+  (`Changelog.All`). On the left, the list (notices first, three until *See more*, then one row per
+  version); on the right, the article of the chosen entry. A version's notes are a structured file,
+  `Resources/Releases/X.Y.Z.json` (see [Release notes](release-notes.md)), read by
+  `ReleaseNotesParser` through `ReleaseNotesCatalog`; `NewsEntries`, pure, turns notes and notices into
+  the rows, the filters and what concerns the user's servers. `GifFrames` plays an article's pictures.
   `NewsBoard` decides, as a pure function, what is listed and what is unread; `NewsState` remembers what
   has been read in its own file, `news-state.json`, and not in the settings. While something is unread
   the rail wears a mark (`Views/NewsBadge`: a number, a dot, a dot that pulses, or nothing — chosen in
@@ -1297,7 +1301,7 @@ format and the publishing recipe; this is how the app is put together.
   *304* for an expired copy), and a failure is never turned into "no notices". An expired copy is kept and
   its notices stay listed, with its own card (`News_FeedExpired*`, not the "could not check" one).
 - **`NewsFeedParser`** is pure. An invalid item is skipped on its own; text goes through
-  `UntrustedText.Clean` (one line, no control characters, cut to its limit), links must be `https` on four
+  `UntrustedText.Clean` (one line, no control characters, cut to its limit), links must be `https` on five
   hosts, and an incident or a security notice without `until` is dropped, with the rest capped at 30 days
   from `from`. A tip without `until` ends 60 days after `from`.
   `style` and `brand` only change how a notice looks: a value it does not know gives the plain look and
