@@ -502,8 +502,15 @@ are no hard-coded machine paths.
   - **`HorizonInstall`** downloads that archive, checks the size and SHA-256 the list gives, and unpacks it into one
     folder per build in the app's data, shared by servers. A failure leaves no folder.
   - **`HorizonSetup`** prepares the game files with the build's own `horizon-prepare` (the official launcher's copy
-    of the game, Mojang's server jar and Java) and sets up a new folder with its `init`. A server keeps the build it
-    was created with.
+    of the game or, where it has none, what `HorizonGameFiles` downloads from Mojang; the server jar and Java) and sets up a new folder with its `init`. A server keeps the build it
+    was created with until it is updated. A folder that already holds a Horizon server is recognised by the `engine.resources` key of its
+    `server.toml`; `ServerProvisioningService` prepares the newest build and writes only that key (and the port if it
+    was changed).
+  - **`HorizonUpdate`** moves a server to another build and back. A server points at its build twice
+    (`ModLoaderVersion` starts the program, `engine.resources` in `server.toml` names its game files) and both move
+    together or neither: the new program must read the settings file, or the file is put back. The build left is
+    kept in `PreviousModLoaderVersion`; one that no server uses or can go back to is deleted. The card on the
+    loader page downloads and prepares first, then copies the world (`before-update`), then switches.
   - **`HorizonConfig`** is `server.toml`, the real configuration, under `server.properties` names: Horizon rewrites
     `server.properties` from it on every start, so the app never writes that file. It reads three layers (the last
     `server.properties`, the `[properties]` table, the keys `server.toml` names) and saves with Horizon's own

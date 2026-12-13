@@ -1606,7 +1606,7 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Msg_HorizonNoBuild" xml:space="preserve"><value>Horizon ne propose aucune version pour ce système.</value></data>
   <data name="Msg_HorizonBadArchive" xml:space="preserve"><value>L'archive téléchargée depuis Horizon n'a pas le contenu attendu : rien n'est installé.</value></data>
   <data name="TypeDesc_Horizon" xml:space="preserve"><value>Écrit en Rust. Consomme très peu de mémoire.</value></data>
-  <data name="Horizon_VersionNote" xml:space="preserve"><value>La dernière version compilée de Horizon est installée, pour Minecraft 26.3. Il faut avoir lancé Minecraft 26.3 au moins une fois avec le launcher officiel : les fichiers du jeu en sont tirés. La première fois, comptez environ 1 Go et quelques minutes.</value></data>
+  <data name="Horizon_VersionNote" xml:space="preserve"><value>La dernière version compilée de Horizon est installée, pour Minecraft 26.3. Les fichiers du jeu sont tirés de votre launcher officiel ; s’il n’a pas la 26.3, ils sont téléchargés chez Mojang. La première fois, comptez environ 1 Go et quelques minutes.</value></data>
   <data name="Horizon_OpenToml" xml:space="preserve"><value>Ouvrir server.toml</value></data>
   <data name="Horizon_TomlDesc" xml:space="preserve"><value>Les autres pages de réglages sont enregistrées ici. Ce qu'elles ne contiennent pas, comme l'anticheat ou le filtre du chat, se modifie dans ce fichier. server.properties est réécrit à partir de lui à chaque démarrage.</value></data>
   <data name="Msg_HorizonResolving" xml:space="preserve"><value>Recherche de la dernière version de Horizon...</value></data>
@@ -1625,4 +1625,22 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Horizon_ParallelTickDesc" xml:space="preserve"><value>Horizon répartit le travail de chaque tick sur des threads d'aide. Cela peut aider avec beaucoup de joueurs sur un processeur à plusieurs cœurs. Appliqué au redémarrage.</value></data>
   <data name="Horizon_LowMemory" xml:space="preserve"><value>Économiser la mémoire</value></data>
   <data name="Horizon_LowMemoryDesc" xml:space="preserve"><value>Sans pages énormes transparentes : environ 60 Mo de moins au repos pour environ 1 % de temps en plus par tick. Appliqué au redémarrage.</value></data>
+  <data name="Horizon_ExistingNote" xml:space="preserve"><value>La dernière version d’Horizon est préparée et le server.toml du dossier est pointé vers ses fichiers de jeu. Le monde et les autres réglages ne sont pas touchés. Si votre launcher officiel n’a pas Minecraft 26.3, il est téléchargé chez Mojang.</value></data>
+  <data name="Cs_ExistingHorizonBuildFmt" xml:space="preserve"><value>Le dossier utilise désormais Horizon {0}.</value></data>
+  <data name="HorizonUpdate_Title" xml:space="preserve"><value>Version d’Horizon</value></data>
+  <data name="HorizonUpdate_InstalledFmt" xml:space="preserve"><value>Installée : {0}</value></data>
+  <data name="HorizonUpdate_AvailableFmt" xml:space="preserve"><value>Disponible : {0}</value></data>
+  <data name="HorizonUpdate_Checking" xml:space="preserve"><value>Recherche de versions…</value></data>
+  <data name="HorizonUpdate_UpToDate" xml:space="preserve"><value>Vous avez déjà la plus récente.</value></data>
+  <data name="HorizonUpdate_Intro" xml:space="preserve"><value>La nouvelle est d’abord téléchargée et préparée, puis le monde est copié et le serveur passe dessus. Ce sont des versions de test d’Horizon.</value></data>
+  <data name="HorizonUpdate_Button" xml:space="preserve"><value>Mettre à jour</value></data>
+  <data name="HorizonUpdate_PreviousFmt" xml:space="preserve"><value>Précédente : {0}</value></data>
+  <data name="HorizonUpdate_BackButton" xml:space="preserve"><value>Revenir à la précédente</value></data>
+  <data name="HorizonUpdate_BackDesc" xml:space="preserve"><value>Le monde reste tel quel. Si la nouvelle version l’a abîmé, restaurez ensuite la copie « Avant une mise à jour » dans les sauvegardes.</value></data>
+  <data name="HorizonUpdate_DoneFmt" xml:space="preserve"><value>Le serveur utilise désormais {0}.</value></data>
+  <data name="Backup_TriggerBeforeUpdate" xml:space="preserve"><value>Avant une mise à jour</value></data>
+  <data name="Backup_TriggerBeforeRollback" xml:space="preserve"><value>Avant un retour en arrière</value></data>
+  <data name="Msg_HorizonGameMissingFmt" xml:space="preserve"><value>Le launcher officiel n’a pas Minecraft {0} : les fichiers nécessaires sont téléchargés chez Mojang ({1} Mo).</value></data>
+  <data name="Msg_HorizonGameProgressFmt" xml:space="preserve"><value>Téléchargement de Minecraft : {0} %</value></data>
+  <data name="Msg_HorizonBadGameList" xml:space="preserve"><value>La liste des fichiers de Minecraft est illisible : rien n’est téléchargé.</value></data>
 </root>

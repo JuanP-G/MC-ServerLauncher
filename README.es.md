@@ -205,15 +205,18 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   PC con Windows con la Nightly del 2026-12-06. La app descarga la última Nightly de la lista firmada del proyecto,
   crea el servidor, lo arranca y lo para, copia su mundo y mide sus TPS. Es un proyecto muy joven, así que faltarán
   partes del juego. En qué se distingue de los demás tipos:
-  - Necesitas **Minecraft 26.3 instalado con el launcher oficial**: Horizon prepara sus archivos del juego a partir
-    de tu copia, sin cambiarla. El primer servidor tarda un rato y ocupa cerca de 1 GB; los siguientes los reutilizan.
+  - Horizon prepara sus archivos del juego a partir de **la copia de Minecraft 26.3 de tu launcher oficial**, sin
+    cambiarla. Si el launcher no la tiene, la app descarga de Mojang lo que hace falta (unos 130 MB). El primer servidor tarda un rato y ocupa cerca de 1 GB; los siguientes los reutilizan.
   - Sus ajustes están en **`server.toml`**. Juego, Mundo, Red y el MOTD son las mismas páginas que en cualquier
     servidor, y Rendimiento tiene dos interruptores propios de Horizon; la app los guarda con el `config set` del
     propio Horizon, que comprueba cada valor. Con el servidor encendido, Horizon aplica algunos al momento y el resto al reiniciar. El resto del archivo (anticheat, filtro de
-    chat) se cambia a mano: Avanzado lo abre. No se muestran las páginas de Java y del cargador ni la tienda de mods.
-  - Uno nuevo arranca **sin lista blanca**, y se queda en la versión con la que se creó: todavía no se actualiza.
-  - Todavía no se puede añadir una carpeta que ya tenga un servidor Horizon, ni cambiar un servidor existente a
-    Horizon. Solo se ha probado en Windows.
+    chat) se cambia a mano: Avanzado lo abre. No se muestran la página de Java ni la tienda de mods.
+  - Uno nuevo arranca **sin lista blanca**. Se queda en la versión con la que se creó hasta que la actualices: en
+    Tipo y versión, **Actualizar** prepara la compilación más nueva, copia el mundo y pasa el servidor a ella, y se
+    puede volver a la anterior.
+  - Se puede añadir una carpeta que ya tenga un servidor Horizon: la app prepara su compilación más nueva y hace que
+    el `server.toml` de la carpeta la use, sin tocar el mundo ni los demás ajustes. No se puede cambiar un servidor
+    existente a Horizon. Solo se ha probado en Windows.
 - **Memoria automática** — la app decide cuánta memoria puede usar cada servidor y le da a Java las
   opciones para que devuelva la que no necesita: un servidor vacío medido en **1 GB en vez de 3,5-4,7 GB**,
   con el mismo tick. Entre todos los servidores usan como mucho la mitad del PC, o todo menos 2 GB si es

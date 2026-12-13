@@ -40,7 +40,8 @@ public sealed record ExistingServerForm(
 /// <strong>Nothing here writes to the folder</strong>, with one deliberate exception in
 /// <see cref="ApplyPort"/>: no download, no installer, no <c>eula.txt</c>, no <c>run.bat</c>. A
 /// server someone already has is theirs, and "add it to the app" must never turn into "reinstall it
-/// over itself".
+/// over itself". A Horizon folder is the other exception: the app runs it with its own build, so
+/// <c>engine.resources</c> in its <c>server.toml</c> is pointed at that build's game files.
 /// </para>
 /// </remarks>
 public static class ExistingServer
@@ -57,9 +58,10 @@ public static class ExistingServer
         var version = found.GameVersion ?? form.GameVersion;
         if (string.IsNullOrWhiteSpace(version)) return "Cs_ExistingNeedsVersion";
 
-        // Something to launch: an args file for the loaders that use one, a jar for the rest.
+        // Something to launch: an args file for the loaders that use one, a jar for the rest. Horizon's
+        // program is not in the folder: the app has its own.
         var jar = found.JarFile ?? form.JarFile;
-        if (string.IsNullOrEmpty(found.ForgeArgs)
+        if (found.Type != ServerType.Horizon && string.IsNullOrEmpty(found.ForgeArgs)
             && (string.IsNullOrWhiteSpace(jar) || !File.Exists(Path.Combine(form.Folder, jar))))
             return "Cs_ExistingNeedsJar";
 
