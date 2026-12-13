@@ -150,12 +150,7 @@ public partial class NewServerView : UserControl
         NewFolderPanel.IsVisible = !existing;
         SeedPanel.IsVisible = !existing;
 
-        // A native server can be made here but not taken over: nothing in its folder says which
-        // Minecraft it serves, and half of what is asked about an existing folder is about Java.
-        var picked = TypePicker.SelectedType;
-        TypePicker.Restrict(ServerTypeCatalog.All.Where(e => !existing || !e.Native).Select(e => e.Type));
-        TypePicker.SelectedType = picked;
-        UpdateTypeDependentOptions();
+        RestrictTypes(existing, existing ? _detected : null);
 
         if (existing)
         {
@@ -304,6 +299,7 @@ public partial class NewServerView : UserControl
             return;
         }
 
+        RestrictTypes(existing: true, found);
         if (found.Type is { } type)
         {
             TypePicker.SelectedType = type;
@@ -332,6 +328,21 @@ public partial class NewServerView : UserControl
         var missing = Missing(found, needsJar);
         DetectionMissing.IsVisible = missing is not null;
         DetectionMissing.Text = missing ?? string.Empty;
+    }
+
+    /// <summary>Offers the types the form can end up with, keeping the picked one where it still is.</summary>
+    /// <remarks>
+    /// A native server is made here but only Horizon's folder can be taken over, its server.toml saying
+    /// what it is; so it is offered for an existing folder only once one has been recognised.
+    /// </remarks>
+    private void RestrictTypes(bool existing, ServerDetection? found)
+    {
+        var picked = TypePicker.SelectedType;
+        TypePicker.Restrict(ServerTypeCatalog.All
+            .Where(e => !existing || !e.Native || e.Type == ServerType.Horizon && found?.Type == e.Type)
+            .Select(e => e.Type));
+        TypePicker.SelectedType = picked;
+        UpdateTypeDependentOptions();
     }
 
     /// <summary>"Fabric 1.21.1 · loader 0.16.2 · port 25565 · 4 GB · with a world".</summary>
@@ -752,8 +763,8 @@ public partial class NewServerView : UserControl
         var native = ServerTypeCatalog.IsNative(type);
         VersionPanel.IsVisible = !native;
         NativeVersionNote.IsVisible = native;
-        NativeVersionNote.Text = Localizer.Get(
-            type == ServerType.Horizon ? "Horizon_VersionNote" : "Pumpkin_VersionNote");
+        NativeVersionNote.Text = Localizer.Get(type != ServerType.Horizon ? "Pumpkin_VersionNote"
+            : IsExistingMode ? "Horizon_ExistingNote" : "Horizon_VersionNote");
         MemoryPanel.IsVisible = !native;
 
         ExperimentalBox.IsVisible = ServerTypeCatalog.IsExperimental(type);
