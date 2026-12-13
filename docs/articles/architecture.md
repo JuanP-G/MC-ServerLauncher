@@ -915,7 +915,8 @@ Each server has a `MemoryMode`. **Automatic** (the default) lets the app size th
   floor (1.5 GB, 2.5 GB with mods), and is never refused. Manual servers reserve their `MaxRamGb`.
 - **Migration.** `MemoryMode` is nullable: null is a server saved before the choice existed. It runs
   Automatic and shows a one-line band in its header (`ShowMemoryNotice`) with *Got it* and *Back to manual
-  (min–max GB)*; Automatic never writes `MinRamGb`/`MaxRamGb`, so the way back is just the mode.
+  (min–max GB)*; Automatic never writes `MinRamGb`/`MaxRamGb`, so the way back is just the mode. A native
+  server (Horizon, Pumpkin) has no Java heap and never shows it.
 - **The user's arguments outrank the mode.** `JvmArgs.SetsMemory` finds extra arguments that size the heap,
   pick a collector other than G1 or tune how memory is returned (`-Xmx`, `-XX:+UseZGC`, Aikar's
   `-XX:+AlwaysPreTouch`…); such a server runs Manual whatever it says, and the Performance page says why.
