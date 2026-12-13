@@ -205,8 +205,8 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   PC con Windows con la Nightly del 2026-12-06. La app descarga la última Nightly de la lista firmada del proyecto,
   crea el servidor, lo arranca y lo para, copia su mundo y mide sus TPS. Es un proyecto muy joven, así que faltarán
   partes del juego. En qué se distingue de los demás tipos:
-  - Necesitas **Minecraft 26.3 instalado con el launcher oficial**: Horizon prepara sus archivos del juego a partir
-    de tu copia, sin cambiarla. El primer servidor tarda un rato y ocupa cerca de 1 GB; los siguientes los reutilizan.
+  - Horizon prepara sus archivos del juego a partir de **la copia de Minecraft 26.3 de tu launcher oficial**, sin
+    cambiarla. Si el launcher no la tiene, la app descarga de Mojang lo que hace falta (unos 130 MB). El primer servidor tarda un rato y ocupa cerca de 1 GB; los siguientes los reutilizan.
   - Sus ajustes están en **`server.toml`**. Juego, Mundo, Red y el MOTD son las mismas páginas que en cualquier
     servidor, y Rendimiento tiene dos interruptores propios de Horizon; la app los guarda con el `config set` del
     propio Horizon, que comprueba cada valor. Con el servidor encendido, Horizon aplica algunos al momento y el resto al reiniciar. El resto del archivo (anticheat, filtro de

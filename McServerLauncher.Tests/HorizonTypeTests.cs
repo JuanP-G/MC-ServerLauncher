@@ -128,6 +128,24 @@ public sealed class HorizonTypeTests : IDisposable
     }
 
     [Fact]
+    public void WhatOnlyAPlayersClientNeedsMayBeMissing()
+    {
+        // What --check said, word for word, of files prepared from the downloaded game alone.
+        string[] downloaded =
+        [
+            "the built-in packs missing: horizon-prepare packs",
+            "the title panorama missing: horizon-prepare panorama",
+            "the Unifont glyphs missing: horizon-prepare fonts",
+            "the languages missing: horizon-prepare languages",
+            "the sounds missing: horizon-prepare sounds",
+        ];
+
+        Assert.True(HorizonSetup.IsPrepared(1, downloaded));
+        Assert.False(HorizonSetup.IsPrepared(1,
+            [.. downloaded, "the entity models missing: horizon-prepare entity-models"]));
+    }
+
+    [Fact]
     public void ProgressLinesAreRead()
     {
         Assert.Equal(0.5, HorizonSetup.ParseProgress("""{"fraction": 0.500}""").Fraction);
