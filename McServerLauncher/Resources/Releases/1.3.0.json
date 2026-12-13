@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "version": "1.3.0",
+  "date": "2026-07-04",
+  "notes": [
+    {
+      "id": "world-backups",
+      "kind": "feature",
+      "areas": [
+        "backups"
+      ],
+      "title": {
+        "es": "Copias de seguridad del mundo",
+        "en": "World backups",
+        "pt": "Backups do mundo",
+        "fr": "Sauvegardes du monde",
+        "de": "Weltsicherungen"
+      },
+      "summary": {
+        "es": "Copias de seguridad automáticas del mundo: se crea un zip antes de cada arranque y al detener el servidor, con retención configurable (por defecto, las últimas 5). Nueva pestaña \"Copias de seguridad\": haz una copia manual en cualquier momento y restaura cualquiera de las guardadas con un clic.",
+        "en": "A zip is created before every start and when you stop the server, with configurable retention (the last 5, by default). New \"Backups\" tab: make a manual backup anytime and restore any saved one with one click.",
+        "pt": "Cópias de segurança automáticas do mundo: é criado um zip antes de cada arranque e ao parar o servidor, com retenção configurável (as últimas 5, por predefinição). Novo separador \"Cópias de segurança\": faz uma cópia manual a qualquer momento e restaura qualquer uma guardada com um clique.",
+        "fr": "Une sauvegarde zip est créée avant chaque démarrage et à l'arrêt du serveur, avec une rétention configurable (les 5 dernières, par défaut). Nouvel onglet « Sauvegardes » : fais une sauvegarde manuelle à tout moment et restaure n'importe laquelle en un clic.",
+        "de": "Vor jedem Start und beim Stoppen des Servers wird eine Zip-Sicherung erstellt, mit konfigurierbarer Aufbewahrung (standardmäßig die letzten 5). Neuer Tab \"Sicherungen\": Erstelle jederzeit eine manuelle Sicherung und stelle jede gespeicherte mit einem Klick wieder her."
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "version": "1.22.0",
+  "date": "2026-11-05",
+  "headline": {
+    "es": "Estado de Playit claro y Avalonia 12",
+    "en": "Clear Playit status, and Avalonia 12",
+    "pt": "Status do Playit claro e Avalonia 12",
+    "fr": "État de Playit clair, et Avalonia 12",
+    "de": "Klarer Playit-Status, und Avalonia 12"
+  },
+  "notes": [
+    {
+      "id": "tunnels-says-how-your-account-is-connected",
+      "kind": "improvement",
+      "areas": [
+        "tunnels",
+        "playit"
+      ],
+      "title": {
+        "es": "Túneles dice cómo está conectada tu cuenta",
+        "en": "Tunnels says how your account is connected",
+        "pt": "Túneis diz como sua conta está conectada",
+        "fr": "Tunnels indique comment votre compte est connecté",
+        "de": "Tunnel zeigt, wie dein Konto verbunden ist"
+      },
+      "summary": {
+        "es": "La pantalla de Túneles dice con claridad si la cuenta de Playit está conectada y por qué vía. Arriba hay un titular (no conectada, comprobando, conectada y activa, conectada sin agente activo o rechazada) y debajo una fila por cada vía: el agente de la app (con código de configuración), el Playit que instalaste tú en el PC y, solo si existe, una clave guardada por una versión anterior. Un Playit instalado pero apagado se ve como conectado sin agente activo, con un botón para encenderlo.",
+        "en": "The Tunnels screen now says clearly whether the Playit account is connected and through which way. A headline (not connected, checking, connected and active, connected with no active agent, or rejected) sits above one row per way: the app's own agent (set up with a code), the Playit you installed on the PC and, only if it exists, a key saved by an older version. An installed Playit that is switched off reads as connected with no active agent, with a button to start it.",
+        "pt": "O ecrã Túneis diz agora com clareza se a conta do Playit está ligada e por que via. Em cima há um título (não ligada, a verificar, ligada e ativa, ligada sem agente ativo ou rejeitada) e, por baixo, uma linha por via: o agente da app (com código de configuração), o Playit que instalaste tu no PC e, só se existir, uma chave guardada por uma versão anterior. Um Playit instalado mas desligado aparece como ligado sem agente ativo, com um botão para o iniciar.",
+        "fr": "L'écran Tunnels indique maintenant clairement si le compte Playit est connecté et par quelle voie. Un titre en haut (non connecté, vérification, connecté et actif, connecté sans agent actif ou refusé) surmonte une ligne par voie : l'agent de l'application (avec un code de configuration), le Playit que tu as installé toi-même sur le PC et, seulement s'il existe, une clé enregistrée par une version précédente. Un Playit installé mais éteint apparaît comme connecté sans agent actif, avec un bouton pour le démarrer.",
+        "de": "Der Tunnel-Bildschirm zeigt jetzt klar, ob das Playit-Konto verbunden ist und auf welchem Weg. Oben steht eine Überschrift (nicht verbunden, wird geprüft, verbunden und aktiv, verbunden ohne aktiven Agenten oder abgelehnt), darunter eine Zeile pro Weg: der Agent der App (mit Einrichtungscode), das Playit, das du selbst auf dem PC installiert hast, und nur falls vorhanden ein Schlüssel, der von einer älteren Version gespeichert wurde. Ein installiertes, aber ausgeschaltetes Playit erscheint als verbunden ohne aktiven Agenten, mit einer Schaltfläche zum Starten."
+      }
+    },
+    {
+      "id": "the-interface-moves-to-avalonia-12",
+      "kind": "improvement",
+      "areas": [
+        "interface"
+      ],
+      "title": {
+        "es": "La interfaz pasa a Avalonia 12",
+        "en": "The interface moves to Avalonia 12",
+        "pt": "A interface passa para o Avalonia 12",
+        "fr": "L'interface passe à Avalonia 12",
+        "de": "Die Oberfläche wechselt zu Avalonia 12"
+      },
+      "summary": {
+        "es": "La interfaz pasa a Avalonia 12, con SkiaSharp 3 y los iconos de FluentIcons 2. Se ve y funciona como antes, y los iconos conservan su tamaño. Está probada en Windows; en Linux y macOS aún no se ha abierto la app en un escritorio real.",
+        "en": "The interface moves to Avalonia 12, with SkiaSharp 3 and FluentIcons 2. It looks and works as before, and the icons keep their size. It has been tested on Windows; the app has not yet been opened on a real Linux or macOS desktop.",
+        "pt": "A interface passa para o Avalonia 12, com SkiaSharp 3 e FluentIcons 2. Parece-se e funciona como antes, e os ícones mantêm o tamanho. Foi testada no Windows; a app ainda não foi aberta num ambiente de trabalho real de Linux ou macOS.",
+        "fr": "L'interface passe à Avalonia 12, avec SkiaSharp 3 et FluentIcons 2. Elle s'affiche et fonctionne comme avant, et les icônes gardent leur taille. Testée sous Windows ; l'application n'a pas encore été ouverte sur un vrai bureau Linux ou macOS.",
+        "de": "Die Oberfläche wechselt zu Avalonia 12, mit SkiaSharp 3 und FluentIcons 2. Sie sieht aus und funktioniert wie zuvor, die Symbole behalten ihre Größe. Getestet wurde unter Windows; die App wurde noch nicht auf einem echten Linux- oder macOS-Desktop geöffnet."
+      }
+    }
+  ]
+}

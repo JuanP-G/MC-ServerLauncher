@@ -475,7 +475,7 @@
                                                     Stroke="{StaticResource SemanticOk}" />
                             </StackPanel>
                         </Border>
-                        <Border Classes="card stat" ToolTip.Tip="{loc:Loc Mem_RamTip}">
+                        <Border Classes="card stat" ToolTip.Tip="{Binding RamTipText}">
                             <StackPanel>
                                 <TextBlock Text="RAM" Classes="statLabel" />
                                 <TextBlock Text="{Binding RamText}" Classes="statValue" />

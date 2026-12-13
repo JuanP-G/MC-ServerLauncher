@@ -13,6 +13,7 @@ public enum ServerSettingsPage
     Appearance,
     Game,
     World,
+    Protection,
     Loader,
     Performance,
     Network,
@@ -154,6 +155,9 @@ public sealed class ServerSettingsDraft
     }
 
     public string Get(string key) => _props.TryGetValue(key, out var v) ? v : string.Empty;
+
+    /// <summary>What <paramref name="key"/> held when the page was opened or last saved.</summary>
+    public string GetSaved(string key) => _propsBaseline.TryGetValue(key, out var v) ? v : string.Empty;
 
     public void Set(string key, string value)
     {

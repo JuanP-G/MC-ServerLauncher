@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "version": "1.21.6",
+  "date": "2026-11-04",
+  "headline": {
+    "es": "Bedrock despierta el servidor y .NET 10",
+    "en": "Bedrock wakes the server, and .NET 10",
+    "pt": "O Bedrock acorda o servidor e .NET 10",
+    "fr": "Bedrock réveille le serveur, et .NET 10",
+    "de": "Bedrock weckt den Server, und .NET 10"
+  },
+  "notes": [
+    {
+      "id": "bedrock-players-wake-the-server",
+      "kind": "feature",
+      "areas": [
+        "bedrock",
+        "network"
+      ],
+      "title": {
+        "es": "Los jugadores de Bedrock despiertan el servidor",
+        "en": "Bedrock players wake the server",
+        "pt": "Os jogadores do Bedrock acordam o servidor",
+        "fr": "Les joueurs Bedrock réveillent le serveur",
+        "de": "Bedrock-Spieler wecken den Server"
+      },
+      "summary": {
+        "es": "Los jugadores de Bedrock ya pueden despertar un servidor dormido. Con crossplay activado, la app escucha en el puerto de Bedrock y arranca el servidor cuando alguien intenta entrar. El primer intento falla: hay que volver a probar unos segundos después. Funciona con Geyser en modo NetherNet (transport: nethernet o both).",
+        "en": "Bedrock players can now wake a sleeping server. With crossplay on, the app listens on the Bedrock port and starts the server when someone tries to join. The first attempt fails: try again a few seconds later. It works with Geyser in NetherNet mode (transport: nethernet or both).",
+        "pt": "Os jogadores de Bedrock já podem acordar um servidor adormecido. Com o crossplay ativo, a aplicação escuta na porta do Bedrock e arranca o servidor quando alguém tenta entrar. A primeira tentativa falha: volte a tentar alguns segundos depois. Funciona com o Geyser em modo NetherNet (transport: nethernet ou both).",
+        "fr": "Les joueurs Bedrock peuvent désormais réveiller un serveur endormi. Avec le crossplay activé, l'application écoute sur le port Bedrock et démarre le serveur dès que quelqu'un tente de se connecter. La première tentative échoue : réessayez quelques secondes plus tard. Cela fonctionne avec Geyser en mode NetherNet (transport: nethernet ou both).",
+        "de": "Bedrock-Spieler können jetzt einen schlafenden Server aufwecken. Bei aktiviertem Crossplay lauscht die App auf dem Bedrock-Port und startet den Server, sobald jemand beitreten will. Der erste Versuch schlägt fehl: ein paar Sekunden später erneut versuchen. Das funktioniert mit Geyser im NetherNet-Modus (transport: nethernet oder both)."
+      }
+    },
+    {
+      "id": "the-app-moves-to-net-10",
+      "kind": "improvement",
+      "areas": [
+        "updates"
+      ],
+      "title": {
+        "es": "La app pasa a .NET 10",
+        "en": "The app moves to .NET 10",
+        "pt": "O app passa para o .NET 10",
+        "fr": "L'application passe à .NET 10",
+        "de": "Die App wechselt zu .NET 10"
+      },
+      "summary": {
+        "es": "La app pasa a .NET 10 (LTS). Viene incluido, no hay que instalar nada. En macOS hace falta la versión 15 o posterior.",
+        "en": "The app now runs on .NET 10 (LTS). It is bundled, so there is nothing to install. On macOS it needs version 15 or later.",
+        "pt": "A aplicação passa a usar o .NET 10 (LTS). Vem incluído, não é preciso instalar nada. No macOS é necessária a versão 15 ou posterior.",
+        "fr": "L'application utilise désormais .NET 10 (LTS). Il est inclus, il n'y a rien à installer. Sous macOS, la version 15 ou ultérieure est requise.",
+        "de": "Die App läuft jetzt auf .NET 10 (LTS). Es ist mitgeliefert, du musst nichts installieren. Unter macOS wird Version 15 oder neuer benötigt."
+      }
+    }
+  ]
+}

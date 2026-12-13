@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace McServerLauncher.Tests;
 
@@ -289,5 +290,31 @@ public class WebLandingTests
         var rule = Assert.Single(VercelRules("/(_i18n|_tools)/(.*)"));
 
         Assert.Equal("noindex, nofollow", HeadersOf(rule)["X-Robots-Tag"]);
+    }
+
+    /// <summary>
+    /// A notice links to a jump page so that a new destination never needs a new version of the app.
+    /// Each one goes to a single address written in it, and the link a person can press goes to the
+    /// same place as the automatic jump.
+    /// </summary>
+    [Fact]
+    public void EveryJumpPageGoesToOneFixedAddress()
+    {
+        var pages = Directory.GetFiles(Path.Combine(WebRoot(), "go"), "index.html", SearchOption.AllDirectories);
+        Assert.NotEmpty(pages);
+
+        foreach (var page in pages)
+        {
+            var html = File.ReadAllText(page);
+            var jump = Regex.Match(html, @"http-equiv=""refresh"" content=""0; url=(https://[^""]+)""");
+
+            Assert.True(jump.Success, page + " does not jump anywhere");
+            Assert.All(Regex.Matches(html, @"<a href=""([^""]+)""").Select(m => m.Groups[1].Value),
+                href => Assert.Equal(jump.Groups[1].Value, href));
+            Assert.DoesNotContain("<script", html);
+        }
+
+        // The invite the app itself opens, so that both change together.
+        Assert.Contains("url=" + Services.AppLinks.Discord + "\"", Web("go", "discord", "index.html"));
     }
 }

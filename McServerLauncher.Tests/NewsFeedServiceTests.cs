@@ -729,6 +729,10 @@ public class NewsFeedServiceTests : IDisposable
     // ---- the addresses ----
 
     [Fact]
+    public void TheInviteToTheProjectsDiscordIsALinkANoticeMayCarry() =>
+        Assert.True(AppHttp.IsAllowedUrl(AppLinks.Discord, NewsFeedParser.LinkHosts));
+
+    [Fact]
     public void TheTwoAddressesAreHttpsOnHostsTheProjectOwns()
     {
         Assert.Equal(2, NewsFeedService.DefaultUrls.Count);
