@@ -1354,6 +1354,7 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Mem_NoticeManualFmt" xml:space="preserve"><value>Revenir au manuel ({0}–{1} Go)</value></data>
   <data name="Mem_RamJavaFmt" xml:space="preserve"><value>Java : {0} sur {1}</value></data>
   <data name="Mem_RamTip" xml:space="preserve"><value>Mémoire que ce serveur occupe sur votre PC et que rien d'autre ne partage. Elle diffère du Gestionnaire des tâches, qui compte aussi la mémoire partagée. Dessous : ce que Java utilise après son dernier nettoyage et ce qu'il détient au total.</value></data>
+  <data name="Mem_RamTipNative" xml:space="preserve"><value>Mémoire que ce serveur occupe sur votre PC et que rien d'autre ne partage. Elle diffère du Gestionnaire des tâches, qui compte aussi la mémoire partagée.</value></data>
   <data name="Perf_Label" xml:space="preserve"><value>Performances</value></data>
   <data name="Perf_Measuring" xml:space="preserve"><value>Mesure…</value></data>
   <data name="Perf_Good" xml:space="preserve"><value>Bien</value></data>

@@ -1354,6 +1354,7 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Mem_NoticeManualFmt" xml:space="preserve"><value>Zurück zu manuell ({0}–{1} GB)</value></data>
   <data name="Mem_RamJavaFmt" xml:space="preserve"><value>Java: {0} von {1}</value></data>
   <data name="Mem_RamTip" xml:space="preserve"><value>Speicher, den dieser Server auf Ihrem PC belegt und den sonst nichts teilt. Er weicht vom Task-Manager ab, der auch gemeinsam genutzten Speicher zählt. Darunter: was Java nach der letzten Bereinigung nutzt und was es insgesamt belegt.</value></data>
+  <data name="Mem_RamTipNative" xml:space="preserve"><value>Speicher, den dieser Server auf Ihrem PC belegt und den sonst nichts teilt. Er weicht vom Task-Manager ab, der auch gemeinsam genutzten Speicher zählt.</value></data>
   <data name="Perf_Label" xml:space="preserve"><value>Leistung</value></data>
   <data name="Perf_Measuring" xml:space="preserve"><value>Messe…</value></data>
   <data name="Perf_Good" xml:space="preserve"><value>Gut</value></data>

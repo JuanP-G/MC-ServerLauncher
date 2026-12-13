@@ -1400,6 +1400,7 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Mem_NoticeManualFmt" xml:space="preserve"><value>Volver a manual ({0}–{1} GB)</value></data>
   <data name="Mem_RamJavaFmt" xml:space="preserve"><value>Java: {0} de {1}</value></data>
   <data name="Mem_RamTip" xml:space="preserve"><value>Memoria que este servidor ocupa en tu PC y no comparte con nada más. No coincide con el Administrador de tareas, que cuenta también la compartida. Debajo, lo que Java tiene en uso tras su última limpieza y lo que tiene reservado en total.</value></data>
+  <data name="Mem_RamTipNative" xml:space="preserve"><value>Memoria que este servidor ocupa en tu PC y no comparte con nada más. No coincide con el Administrador de tareas, que cuenta también la compartida.</value></data>
   <data name="Perf_Label" xml:space="preserve"><value>Rendimiento</value></data>
   <data name="Perf_Measuring" xml:space="preserve"><value>Midiendo…</value></data>
   <data name="Perf_Good" xml:space="preserve"><value>Bien</value></data>
