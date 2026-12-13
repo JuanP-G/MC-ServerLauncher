@@ -155,6 +155,56 @@ public sealed class HorizonConfigTests : IDisposable
     }
 
     [Fact]
+    public void TheProtectionSettingsNeverReachConfigSet()
+    {
+        var args = HorizonConfig.SetArguments(new Dictionary<string, string>
+        {
+            [HorizonConfig.TomlPrefix + "anticheat.enabled"] = "false",
+            [HorizonConfig.TomlPrefix + "anticheat.combat.kick"] = "0",
+            ["difficulty"] = "easy",
+        });
+
+        Assert.Equal(["world.difficulty=easy"], args);
+    }
+
+    [Theory]
+    // As Horizon writes it, only commented out: the table is added at the end.
+    [InlineData("# [anticheat]\n# enabled = true\n", "# [anticheat]\n# enabled = true\n\n[anticheat]\nenabled = false\n")]
+    [InlineData("[anticheat]\r\nenabled = true # mine\r\n[server]\r\n", "[anticheat]\r\nenabled = false # mine\r\n[server]\r\n")]
+    // A table without the line, and another table's "enabled" left alone.
+    [InlineData("[anticheat]\nalerts = true\n[discord]\nenabled = true\n", "[anticheat]\nenabled = false\nalerts = true\n[discord]\nenabled = true\n")]
+    [InlineData("[anticheat.timer]\nenabled = true\n", "[anticheat.timer]\nenabled = true\n\n[anticheat]\nenabled = false\n")]
+    public void ASwitchChangesItsOwnLineAndNothingElse(string before, string after) =>
+        Assert.Equal(after, HorizonConfig.SetKey(before, "anticheat", "enabled", "false"));
+
+    [Theory]
+    // A check's own table, its comment kept.
+    [InlineData("[anticheat.combat]\nkick = 20 # mine\n", "0", "[anticheat.combat]\nkick = 0 # mine\n")]
+    // No table yet.
+    [InlineData("[anticheat]\n", "0", "[anticheat]\n\n[anticheat.combat]\nkick = 0\n")]
+    // An empty value takes the line out, and adds nothing when there was none.
+    [InlineData("[anticheat.combat]\nkick = 40\nalert = 5\n", "", "[anticheat.combat]\nalert = 5\n")]
+    [InlineData("[anticheat]\n", "", "[anticheat]\n")]
+    public void ANumberChangesItsOwnLineAndNothingElse(string before, string value, string after) =>
+        Assert.Equal(after, HorizonConfig.SetKey(before, "anticheat.combat", "kick", value));
+
+    [Fact]
+    public void OnlySwitchesAndWholeNumbersAreWritten() =>
+        Assert.Throws<ArgumentException>(() =>
+            HorizonConfig.SetKey(string.Empty, "chat_filter", "mute_after", "1\n[server]"));
+
+    [Fact]
+    public void ASwitchInTheFileIsWhatThePageShows()
+    {
+        File.WriteAllText(Toml, HorizonConfig.SetKey("[engine]\nresources = \"x\"\n", "chat_filter", "enabled", "false"));
+
+        var read = HorizonConfig.ReadAsProperties(_folder);
+
+        Assert.Equal("false", read[HorizonConfig.TomlPrefix + "chat_filter.enabled"]);
+        Assert.False(read.ContainsKey(HorizonConfig.TomlPrefix + "anticheat.enabled"));
+    }
+
+    [Fact]
     public void WithoutAHorizonBuildNothingIsWritten()
     {
         File.WriteAllText(Toml, WrittenByHorizon);
@@ -180,6 +230,7 @@ public sealed class HorizonConfigTests : IDisposable
     [InlineData(ServerSettingsPage.World, true)]
     [InlineData(ServerSettingsPage.Performance, true)]
     [InlineData(ServerSettingsPage.Loader, true)]
+    [InlineData(ServerSettingsPage.Protection, true)]
     [InlineData(ServerSettingsPage.Crossplay, false)]
     public void HorizonGetsThePagesItsServerTomlCanSave(ServerSettingsPage page, bool offered) =>
         Assert.Equal(offered, ServerSettingsPages.IsOffered(page, ServerType.Horizon));
