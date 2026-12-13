@@ -44,8 +44,15 @@ public sealed class HorizonTypeTests : IDisposable
     {
         WriteToml();
 
-        Assert.Throws<UserFacingException>(() => new ServerPropertiesService()
-            .Update(Properties, new Dictionary<string, string> { ["server-port"] = "1" }));
+        // Its changes go to server.toml through Horizon, installed or not on this machine.
+        try
+        {
+            new ServerPropertiesService().Update(Properties, new Dictionary<string, string> { ["server-port"] = "1" });
+        }
+        catch (UserFacingException)
+        {
+            // No Horizon build here to save it with.
+        }
         Assert.False(File.Exists(Properties));
     }
 
@@ -118,6 +125,24 @@ public sealed class HorizonTypeTests : IDisposable
         Assert.False(HorizonSetup.IsPrepared(1, [sounds, "the block states missing: horizon-prepare"]));
         Assert.False(HorizonSetup.IsPrepared(1, []));
         Assert.False(HorizonSetup.IsPrepared(2, [sounds]));
+    }
+
+    [Fact]
+    public void WhatOnlyAPlayersClientNeedsMayBeMissing()
+    {
+        // What --check said, word for word, of files prepared from the downloaded game alone.
+        string[] downloaded =
+        [
+            "the built-in packs missing: horizon-prepare packs",
+            "the title panorama missing: horizon-prepare panorama",
+            "the Unifont glyphs missing: horizon-prepare fonts",
+            "the languages missing: horizon-prepare languages",
+            "the sounds missing: horizon-prepare sounds",
+        ];
+
+        Assert.True(HorizonSetup.IsPrepared(1, downloaded));
+        Assert.False(HorizonSetup.IsPrepared(1,
+            [.. downloaded, "the entity models missing: horizon-prepare entity-models"]));
     }
 
     [Fact]

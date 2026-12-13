@@ -1,8 +1,9 @@
 # Horizon as a server type: specification and plan
 
-Status: 2026-12-08. Phases 1 to 3, with the README and architecture part of phase 6, are in the app (#264, one
-pull request rather than one per phase). Phases 4 and 5 and the web are not done, and a missing 26.3 is not
-downloaded yet: the official launcher's copy is needed. Spanish version: [horizon.es.md](horizon.es.md) (keep both
+Status: 2026-12-11. Phases 1 to 3, with the README and architecture part of phase 6, are in the app (#264, one
+pull request rather than one per phase), and phase 4, the settings editor, follows: the usual settings pages save
+into `server.toml` through `config set`. Of phase 5, backups are the app's own and updating and going back are
+in Type and version. The web is not done, and a 26.3 the official launcher does not have is downloaded from Mojang. Spanish version: [horizon.es.md](horizon.es.md) (keep both
 in step).
 
 ## 1. What Horizon is and why it fits
@@ -103,7 +104,8 @@ Defaults the app writes in `server.toml`:
 - `panel.bind = ""`: the fixed port 8130 collides with a second server.
 - `backups.every = "0"` while the app schedules its own backups. Decide in phase 5 whether to use Horizon's
   `backup` and `restore` instead.
-- Anticheat and chat filter are on by default and are not vanilla: show them in the editor.
+- Anticheat and chat filter are on by default and are not vanilla: show them in the editor. Done as a Protection page of its own (switches, each check's mode and ban, mutes and the
+  records); `config set` does not take these keys, so the app writes their lines and checks the file with `config`.
 - Never edit `server.properties`; the server rewrites it from `server.toml`.
 - Do not call `horizon-server update` or `rollback`: the app owns the versions.
 - Stop with `stop` on stdin or `horizon-server stop`, never by killing only the supervisor. Count the memory of

@@ -1339,6 +1339,7 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Mem_NoticeManualFmt" xml:space="preserve"><value>Back to manual ({0}–{1} GB)</value></data>
   <data name="Mem_RamJavaFmt" xml:space="preserve"><value>Java: {0} of {1}</value></data>
   <data name="Mem_RamTip" xml:space="preserve"><value>Memory this server holds on your PC that nothing else shares. It differs from Task Manager, which also counts shared memory. Below: what Java has in use after its latest cleanup, and what it holds in total.</value></data>
+  <data name="Mem_RamTipNative" xml:space="preserve"><value>Memory this server holds on your PC that nothing else shares. It differs from Task Manager, which also counts shared memory.</value></data>
   <data name="Perf_Label" xml:space="preserve"><value>Performance</value></data>
   <data name="Perf_Measuring" xml:space="preserve"><value>Measuring…</value></data>
   <data name="Perf_Good" xml:space="preserve"><value>Good</value></data>
@@ -1591,10 +1592,9 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Msg_HorizonNoBuild" xml:space="preserve"><value>Horizon offers no build for this system.</value></data>
   <data name="Msg_HorizonBadArchive" xml:space="preserve"><value>The archive downloaded from Horizon does not hold what it should: nothing is installed.</value></data>
   <data name="TypeDesc_Horizon" xml:space="preserve"><value>Written in Rust. Uses very little memory.</value></data>
-  <data name="Horizon_VersionNote" xml:space="preserve"><value>The latest Horizon build is installed, for Minecraft 26.3. You need to have run Minecraft 26.3 at least once from the official launcher: the game files are prepared from it. The first time takes about 1 GB and a few minutes.</value></data>
+  <data name="Horizon_VersionNote" xml:space="preserve"><value>The latest Horizon build is installed, for Minecraft 26.3. The game files are prepared from your official launcher; if it does not have 26.3, they are downloaded from Mojang. The first time takes about 1 GB and a few minutes.</value></data>
   <data name="Horizon_OpenToml" xml:space="preserve"><value>Open server.toml</value></data>
-  <data name="Horizon_TomlDesc" xml:space="preserve"><value>Horizon is configured with this file: the port, the message, the player limit, the whitelist and the rules. server.properties is written again from it at every start. Change it with the server stopped.</value></data>
-  <data name="Msg_HorizonEditToml" xml:space="preserve"><value>A Horizon server is configured in server.toml. Open that file and change the setting there.</value></data>
+  <data name="Horizon_TomlDesc" xml:space="preserve"><value>The other settings pages are saved here. What they leave out, such as your own word list for the chat filter, is changed in this file. server.properties is written again from it at every start.</value></data>
   <data name="Msg_HorizonResolving" xml:space="preserve"><value>Looking up the latest Horizon build...</value></data>
   <data name="Msg_HorizonFoundFmt" xml:space="preserve"><value>Horizon {0}.</value></data>
   <data name="Msg_HorizonDownloadingFmt" xml:space="preserve"><value>Downloading Horizon: {0}%</value></data>
@@ -1605,4 +1605,64 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Msg_HorizonTomlKept" xml:space="preserve"><value>The folder already had a server.toml, which was left as it was.</value></data>
   <data name="Msg_HorizonEulaRequired" xml:space="preserve"><value>Creating a Horizon server needs the Minecraft EULA accepted.</value></data>
   <data name="Horizon_ExperimentalNote" xml:space="preserve"><value>Horizon is a very young project: it only publishes nightly builds, loads no Paper plugins or Java mods, is only for Minecraft 26.3, and comes with an anti-cheat and a chat filter switched on that the original server does not have. It may behave differently from vanilla. Use it to try it out, not with a world you cannot afford to lose without a backup.</value></data>
+  <data name="Msg_HorizonConfigRefusedFmt" xml:space="preserve"><value>Horizon did not save the settings: {0}</value></data>
+  <data name="Msg_HorizonConfigTimeout" xml:space="preserve"><value>it did not answer in time</value></data>
+  <data name="Horizon_ParallelTick" xml:space="preserve"><value>Share each tick among several threads</value></data>
+  <data name="Horizon_ParallelTickDesc" xml:space="preserve"><value>Horizon shares the work of each tick among helper threads. It can help with many players on a processor with several cores. Applied after a restart.</value></data>
+  <data name="Horizon_LowMemory" xml:space="preserve"><value>Save memory</value></data>
+  <data name="Horizon_LowMemoryDesc" xml:space="preserve"><value>No transparent huge pages: about 60 MB less while idle for about 1 % more time per tick. Applied after a restart.</value></data>
+  <data name="Horizon_Anticheat" xml:space="preserve"><value>Anticheat (against cheaters)</value></data>
+  <data name="Horizon_AnticheatDesc" xml:space="preserve"><value>Catches players who cheat. Normal Minecraft does not have it.</value></data>
+  <data name="Horizon_ChatFilter" xml:space="preserve"><value>Slur filter</value></data>
+  <data name="Horizon_ChatFilterDesc" xml:space="preserve"><value>If a message, sign or name carries a serious slur (racist or similar), nobody sees it. Ordinary swearing gets through.</value></data>
+  <data name="Horizon_ExistingNote" xml:space="preserve"><value>The newest Horizon build is prepared and the folder’s server.toml is pointed at its game files. The world and the other settings are not touched. If your official launcher does not have Minecraft 26.3, it is downloaded from Mojang.</value></data>
+  <data name="Cs_ExistingHorizonBuildFmt" xml:space="preserve"><value>The folder now uses Horizon {0}.</value></data>
+  <data name="HorizonUpdate_Title" xml:space="preserve"><value>Horizon version</value></data>
+  <data name="HorizonUpdate_InstalledFmt" xml:space="preserve"><value>Installed: {0}</value></data>
+  <data name="HorizonUpdate_AvailableFmt" xml:space="preserve"><value>Available: {0}</value></data>
+  <data name="HorizonUpdate_Checking" xml:space="preserve"><value>Looking for versions…</value></data>
+  <data name="HorizonUpdate_UpToDate" xml:space="preserve"><value>You already have the newest one.</value></data>
+  <data name="HorizonUpdate_Intro" xml:space="preserve"><value>The new one is downloaded and prepared first, then the world is copied and the server moves to it. These are Horizon test builds.</value></data>
+  <data name="HorizonUpdate_Button" xml:space="preserve"><value>Update</value></data>
+  <data name="HorizonUpdate_PreviousFmt" xml:space="preserve"><value>Previous: {0}</value></data>
+  <data name="HorizonUpdate_BackButton" xml:space="preserve"><value>Go back to it</value></data>
+  <data name="HorizonUpdate_BackDesc" xml:space="preserve"><value>The world stays as it is. If the new version damaged it, then restore the “Before an update” copy in Backups.</value></data>
+  <data name="HorizonUpdate_DoneFmt" xml:space="preserve"><value>The server now uses {0}.</value></data>
+  <data name="Backup_TriggerBeforeUpdate" xml:space="preserve"><value>Before an update</value></data>
+  <data name="Backup_TriggerBeforeRollback" xml:space="preserve"><value>Before going back</value></data>
+  <data name="Msg_HorizonGameMissingFmt" xml:space="preserve"><value>The official launcher does not have Minecraft {0}: the files needed are downloaded from Mojang ({1} MB).</value></data>
+  <data name="Msg_HorizonGameProgressFmt" xml:space="preserve"><value>Downloading Minecraft: {0}%</value></data>
+  <data name="Msg_HorizonBadGameList" xml:space="preserve"><value>The list of Minecraft’s files cannot be read: nothing is downloaded.</value></data>
+  <data name="Sset_Protection" xml:space="preserve"><value>Protection</value></data>
+  <data name="Sset_ProtectionHint" xml:space="preserve"><value>To stop cheaters and slurs. Changes apply when the server restarts.</value></data>
+  <data name="Prot_Combat" xml:space="preserve"><value>Cheating in fights</value></data>
+  <data name="Prot_CombatDesc" xml:space="preserve"><value>Programs that hit by themselves (kill aura) or hit several at once.</value></data>
+  <data name="Prot_Ground" xml:space="preserve"><value>Falling unhurt and walking on water</value></data>
+  <data name="Prot_GroundDesc" xml:space="preserve"><value>Cheats that make the server believe the player is standing on ground.</value></data>
+  <data name="Prot_Timer" xml:space="preserve"><value>Playing in fast forward</value></data>
+  <data name="Prot_TimerDesc" xml:space="preserve"><value>The cheater's game running faster than normal. Still being tested and it can be wrong, so by default it is only written down.</value></data>
+  <data name="Prot_Prediction" xml:space="preserve"><value>Moving in impossible ways</value></data>
+  <data name="Prot_PredictionDesc" xml:space="preserve"><value>Running too fast, flying or not being pushed when hit. Still being tested and it can be wrong, so by default it is only written down.</value></data>
+  <data name="Prot_Act" xml:space="preserve"><value>Block and kick</value></data>
+  <data name="Prot_LogOnly" xml:space="preserve"><value>Only write it down</value></data>
+  <data name="Prot_Off" xml:space="preserve"><value>Do not watch</value></data>
+  <data name="Prot_Ban" xml:space="preserve"><value>When to ban them?</value></data>
+  <data name="Prot_BanDefault" xml:space="preserve"><value>Factory setting</value></data>
+  <data name="Prot_BanNever" xml:space="preserve"><value>Never</value></data>
+  <data name="Prot_BanAtFmt" xml:space="preserve"><value>After {0} kicks</value></data>
+  <data name="Prot_Alerts" xml:space="preserve"><value>Warn in game when someone cheats</value></data>
+  <data name="Prot_AlertsDesc" xml:space="preserve"><value>Administrators (operators) see the warning in chat. The console always shows it.</value></data>
+  <data name="Prot_MuteAfter" xml:space="preserve"><value>Mute them after this many slurs</value></data>
+  <data name="Prot_MuteMinutes" xml:space="preserve"><value>Minutes they cannot chat</value></data>
+  <data name="Prot_TempbanAfter" xml:space="preserve"><value>Ban them after this many slurs</value></data>
+  <data name="Prot_TempbanHours" xml:space="preserve"><value>Hours they cannot join</value></data>
+  <data name="Prot_Window" xml:space="preserve"><value>Forget a slur after this many minutes</value></data>
+  <data name="Prot_NeverAtZero" xml:space="preserve"><value>Set 0 to never do it.</value></data>
+  <data name="Prot_Logs" xml:space="preserve"><value>What has happened</value></data>
+  <data name="Prot_LogsDesc" xml:space="preserve"><value>The latest catches. The chat one shows what was blocked, slurs included.</value></data>
+  <data name="Prot_Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Prot_LogEmpty" xml:space="preserve"><value>Nothing has happened yet.</value></data>
+  <data name="Prot_Punish" xml:space="preserve"><value>What happens to whoever uses slurs</value></data>
+  <data name="Prot_LogCheats" xml:space="preserve"><value>Cheats</value></data>
+  <data name="Prot_LogChat" xml:space="preserve"><value>Slurs</value></data>
 </root>

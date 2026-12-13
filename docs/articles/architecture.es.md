@@ -515,16 +515,31 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   - **`HorizonInstall`** descarga ese archivo, comprueba el tamaño y el SHA-256 que da la lista y lo descomprime en
     una carpeta por versión en los datos de la app, compartida entre servidores. Un fallo no deja carpeta.
   - **`HorizonSetup`** prepara los archivos del juego con el `horizon-prepare` de la propia versión (la copia del
-    juego del launcher oficial, el jar de servidor de Mojang y Java) y monta una carpeta nueva con su `init`. Cada
-    servidor se queda con la versión con la que se creó.
-  - **`HorizonConfig`** lee `server.toml`, la configuración de verdad: Horizon reescribe `server.properties` a partir
-    de él en cada arranque, así que la app no escribe ninguno de los dos.
+    juego del launcher oficial o, si no la tiene, lo que `HorizonGameFiles` baja de Mojang; el jar de servidor y Java) y monta una carpeta nueva con su `init`. Cada
+    servidor se queda con la versión con la que se creó hasta que se actualiza. Una carpeta que ya tiene un servidor Horizon se reconoce por
+    la clave `engine.resources` de su `server.toml`; `ServerProvisioningService` prepara la compilación más nueva y
+    escribe solo esa clave (y el puerto, si se cambió).
+  - **`HorizonUpdate`** pasa un servidor a otra compilación y de vuelta. El servidor apunta a la suya dos veces
+    (`ModLoaderVersion` arranca el programa y `engine.resources` de `server.toml` nombra sus archivos del juego) y
+    se mueven las dos o ninguna: el programa nuevo tiene que poder leer el archivo de ajustes, o el archivo se
+    restaura. La que se deja queda en `PreviousModLoaderVersion`; la que ningún servidor usa ni puede recuperar se
+    borra. La tarjeta de la página del cargador primero descarga y prepara, después copia el mundo
+    (`before-update`) y por último cambia.
+  - **`HorizonConfig`** es `server.toml`, la configuración de verdad, con los nombres de `server.properties`:
+    Horizon reescribe `server.properties` a partir de él en cada arranque, así que la app nunca escribe ese archivo.
+    Lee tres capas (el último `server.properties`, la tabla `[properties]` y las claves que `server.toml` nombra) y
+    guarda con el `config set` del propio Horizon, todos los valores en una llamada, que Horizon comprueba y escribe
+    todos o ninguno. `ServerPropertiesService` manda ahí el `Update` de un servidor Horizon, así que las páginas de
+    ajustes y el interruptor de la lista blanca funcionan sin cambios. `config set` no conoce ningún ajuste del anticheat ni
+    del filtro de chat (página Protección): la app cambia solo sus líneas, hace que Horizon vuelva a leer el
+    archivo con `config` y, si no lo acepta, restaura el anterior.
+    `HorizonLogs` lee el final de sus dos registros.
   - Dos procesos: `horizon-server` vigila y `horizon-client` juega. **`ChildProcess`** encuentra el segundo, para que
     las tarjetas de CPU y RAM cuenten los dos.
   - **`HorizonConsole`** es la lista cerrada de avisos que Horizon escribe por la salida de error; se muestran como
     salida normal y todo lo demás sigue siendo error.
   - Responde a `tick query` como vanilla, así que la tarjeta Rendimiento lo mide. `PerformanceAdvice` no le ofrece
-    cambios de ajustes, porque la app no escribe `server.toml`.
+    cambios de ajustes: sus consejos son sobre Java.
 - **`ServerJarInstaller`** — el único sitio que sabe cómo se obtiene cada tipo. Lo llaman el panel de nuevo servidor y
   la página Tipo y versión de la configuración; antes la cadena estaba escrita en los dos, y un tipo presente en uno y ausente en el otro
   producía un servidor Vanilla sin decir nada.
@@ -937,7 +952,8 @@ una función pura, y `ServerViewModel.PlanMemory` reúne lo que necesita antes d
 - **Migración.** `MemoryMode` admite null: null es un servidor guardado antes de que existiera la elección.
   Funciona en Automática y enseña una banda de una línea en su cabecera (`ShowMemoryNotice`) con
   *Entendido* y *Volver a manual (mín–máx GB)*; Automática nunca escribe `MinRamGb`/`MaxRamGb`, así que la
-  vuelta atrás es solo cambiar el modo.
+  vuelta atrás es solo cambiar el modo. Un servidor nativo (Horizon, Pumpkin) no tiene heap de Java y
+  nunca la enseña.
 - **Los argumentos del usuario mandan sobre el modo.** `JvmArgs.SetsMemory` encuentra argumentos extra que
   fijan el heap, eligen un recolector distinto de G1 o ajustan cómo se devuelve la memoria (`-Xmx`,
   `-XX:+UseZGC`, el `-XX:+AlwaysPreTouch` de Aikar…); ese servidor va en Manual diga lo que diga, y la

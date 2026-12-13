@@ -502,16 +502,28 @@ are no hard-coded machine paths.
   - **`HorizonInstall`** downloads that archive, checks the size and SHA-256 the list gives, and unpacks it into one
     folder per build in the app's data, shared by servers. A failure leaves no folder.
   - **`HorizonSetup`** prepares the game files with the build's own `horizon-prepare` (the official launcher's copy
-    of the game, Mojang's server jar and Java) and sets up a new folder with its `init`. A server keeps the build it
-    was created with.
-  - **`HorizonConfig`** reads `server.toml`, the real configuration: Horizon rewrites `server.properties` from it on
-    every start, so the app writes neither.
+    of the game or, where it has none, what `HorizonGameFiles` downloads from Mojang; the server jar and Java) and sets up a new folder with its `init`. A server keeps the build it
+    was created with until it is updated. A folder that already holds a Horizon server is recognised by the `engine.resources` key of its
+    `server.toml`; `ServerProvisioningService` prepares the newest build and writes only that key (and the port if it
+    was changed).
+  - **`HorizonUpdate`** moves a server to another build and back. A server points at its build twice
+    (`ModLoaderVersion` starts the program, `engine.resources` in `server.toml` names its game files) and both move
+    together or neither: the new program must read the settings file, or the file is put back. The build left is
+    kept in `PreviousModLoaderVersion`; one that no server uses or can go back to is deleted. The card on the
+    loader page downloads and prepares first, then copies the world (`before-update`), then switches.
+  - **`HorizonConfig`** is `server.toml`, the real configuration, under `server.properties` names: Horizon rewrites
+    `server.properties` from it on every start, so the app never writes that file. It reads three layers (the last
+    `server.properties`, the `[properties]` table, the keys `server.toml` names) and saves with Horizon's own
+    `config set`, all values in one call, which Horizon checks and writes all or none of. `ServerPropertiesService`
+    sends a Horizon server's `Update` there, so the settings pages and the whitelist switch work unchanged. `config set` knows none of the anticheat's or
+    the chat filter's settings (the Protection page): the app changes only their lines, has Horizon read the
+    file back with `config`, and puts the old file back if Horizon does not accept it. `HorizonLogs` reads the end of their two records.
   - Two processes: `horizon-server` supervises and `horizon-client` plays. **`ChildProcess`** finds the second, so
     the CPU and RAM cards count both.
   - **`HorizonConsole`** is the closed list of notices Horizon writes on standard error; they are shown as ordinary
     output and anything else stays an error.
   - It answers `tick query` as vanilla does, so the Performance card measures it. `PerformanceAdvice` offers no
-    settings change for it, since the app does not write `server.toml`.
+    settings change for it: its advice is about Java.
 - **`ServerJarInstaller`** — the one place that knows how each type is obtained. The new-server panel and the
   Type and version page of a server's settings both call it; the chain used to be written out inline in both, and a type present in one and
   missing from the other silently produced a Vanilla server.
@@ -903,7 +915,8 @@ Each server has a `MemoryMode`. **Automatic** (the default) lets the app size th
   floor (1.5 GB, 2.5 GB with mods), and is never refused. Manual servers reserve their `MaxRamGb`.
 - **Migration.** `MemoryMode` is nullable: null is a server saved before the choice existed. It runs
   Automatic and shows a one-line band in its header (`ShowMemoryNotice`) with *Got it* and *Back to manual
-  (min–max GB)*; Automatic never writes `MinRamGb`/`MaxRamGb`, so the way back is just the mode.
+  (min–max GB)*; Automatic never writes `MinRamGb`/`MaxRamGb`, so the way back is just the mode. A native
+  server (Horizon, Pumpkin) has no Java heap and never shows it.
 - **The user's arguments outrank the mode.** `JvmArgs.SetsMemory` finds extra arguments that size the heap,
   pick a collector other than G1 or tune how memory is returned (`-Xmx`, `-XX:+UseZGC`, Aikar's
   `-XX:+AlwaysPreTouch`…); such a server runs Manual whatever it says, and the Performance page says why.
