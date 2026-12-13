@@ -1,7 +1,37 @@
 {
   "schema": 1,
-  "seq": 7,
-  "issued": "2026-11-08T22:42:00Z",
-  "expires": "2027-02-01T20:41:44Z",
-  "items": []
+  "seq": 8,
+  "issued": "2026-12-13T22:25:00Z",
+  "expires": "2027-02-11T22:25:31Z",
+  "items": [
+    {
+      "id": "discord-2026-12",
+      "kind": "tip",
+      "style": "banner",
+      "brand": "discord",
+      "link": "https://mc-server-launcher.vercel.app/go/discord/",
+      "text": {
+        "es": {
+          "title": "Ya tenemos servidor de Discord",
+          "body": "Pregunta tus dudas, cuenta lo que te falla, propón ideas y entérate de las novedades del launcher."
+        },
+        "en": {
+          "title": "We now have a Discord server",
+          "body": "Ask your questions, tell us what goes wrong, suggest ideas and hear what is new in the launcher."
+        },
+        "de": {
+          "title": "Wir haben jetzt einen Discord-Server",
+          "body": "Stell deine Fragen, melde Probleme, schlag Ideen vor und erfahre, was es Neues beim Launcher gibt."
+        },
+        "fr": {
+          "title": "Nous avons maintenant un serveur Discord",
+          "body": "Pose tes questions, signale ce qui ne marche pas, propose des idées et suis les nouveautés du launcher."
+        },
+        "pt": {
+          "title": "Agora temos um servidor no Discord",
+          "body": "Tire suas dúvidas, conte o que não funciona, sugira ideias e acompanhe as novidades do launcher."
+        }
+      }
+    }
+  ]
 }
