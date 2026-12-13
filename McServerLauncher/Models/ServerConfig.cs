@@ -109,6 +109,10 @@ public partial class ServerConfig : ObservableObject
     [ObservableProperty]
     private string _modLoaderVersion = string.Empty;
 
+    /// <summary>The Horizon build this server used before the last update, to go back to; empty if none.</summary>
+    [ObservableProperty]
+    private string _previousModLoaderVersion = string.Empty;
+
     /// <summary>
     /// Modern Forge (1.17+) and every NeoForge build have no runnable jar; they are launched via an
     /// args file under <c>libraries/&lt;loader-root&gt;/&lt;id&gt;/{win,unix}_args.txt</c>. When this

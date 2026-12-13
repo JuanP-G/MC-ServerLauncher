@@ -90,11 +90,14 @@ internal static class ServerSettingsPages
 
     /// <summary>
     /// The ones of <see cref="JavaOnly"/> a Horizon server has after all: it takes the
-    /// <c>server.properties</c> keys through its <c>server.toml</c>, and Performance shows its engine
-    /// switches in place of the memory and Java.
+    /// <c>server.properties</c> keys through its <c>server.toml</c>, Performance shows its engine
+    /// switches in place of the memory and Java, and the loader page its build in place of the types.
     /// </summary>
     private static readonly ServerSettingsPage[] HorizonToo =
-        [ServerSettingsPage.Game, ServerSettingsPage.World, ServerSettingsPage.Performance];
+        [
+        ServerSettingsPage.Game, ServerSettingsPage.World, ServerSettingsPage.Loader,
+        ServerSettingsPage.Performance,
+    ];
 
     /// <summary>Whether <paramref name="page"/> has anything to say about a server of this type.</summary>
     /// <remarks>

@@ -1671,6 +1671,19 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Horizon_ParallelTickDesc" xml:space="preserve"><value>Horizon reparte el trabajo de cada tick entre hilos de ayuda. Puede ir mejor con muchos jugadores en un procesador de varios núcleos. Se aplica al reiniciar.</value></data>
   <data name="Horizon_LowMemory" xml:space="preserve"><value>Ahorrar memoria</value></data>
   <data name="Horizon_LowMemoryDesc" xml:space="preserve"><value>Sin páginas enormes transparentes: unos 60 MB menos en reposo a cambio de un 1 % más de tiempo por tick. Se aplica al reiniciar.</value></data>
+  <data name="HorizonUpdate_Title" xml:space="preserve"><value>Versión de Horizon</value></data>
+  <data name="HorizonUpdate_InstalledFmt" xml:space="preserve"><value>Instalada: {0}</value></data>
+  <data name="HorizonUpdate_AvailableFmt" xml:space="preserve"><value>Disponible: {0}</value></data>
+  <data name="HorizonUpdate_Checking" xml:space="preserve"><value>Buscando versiones…</value></data>
+  <data name="HorizonUpdate_UpToDate" xml:space="preserve"><value>Ya tienes la más reciente.</value></data>
+  <data name="HorizonUpdate_Intro" xml:space="preserve"><value>Primero se descarga y se prepara la nueva, después se copia el mundo y el servidor pasa a usarla. Son compilaciones de prueba de Horizon.</value></data>
+  <data name="HorizonUpdate_Button" xml:space="preserve"><value>Actualizar</value></data>
+  <data name="HorizonUpdate_PreviousFmt" xml:space="preserve"><value>Anterior: {0}</value></data>
+  <data name="HorizonUpdate_BackButton" xml:space="preserve"><value>Volver a la anterior</value></data>
+  <data name="HorizonUpdate_BackDesc" xml:space="preserve"><value>El mundo se queda como está. Si la versión nueva lo estropeó, restaura después la copia «Antes de actualizar» en Copias de seguridad.</value></data>
+  <data name="HorizonUpdate_DoneFmt" xml:space="preserve"><value>El servidor usa ahora {0}.</value></data>
+  <data name="Backup_TriggerBeforeUpdate" xml:space="preserve"><value>Antes de actualizar</value></data>
+  <data name="Backup_TriggerBeforeRollback" xml:space="preserve"><value>Antes de volver atrás</value></data>
   <data name="Msg_HorizonGameMissingFmt" xml:space="preserve"><value>El launcher oficial no tiene Minecraft {0}: se descargan de Mojang los archivos que hacen falta ({1} MB).</value></data>
   <data name="Msg_HorizonGameProgressFmt" xml:space="preserve"><value>Descargando Minecraft: {0} %</value></data>
   <data name="Msg_HorizonBadGameList" xml:space="preserve"><value>La lista de archivos de Minecraft no se entiende: no se descarga nada.</value></data>
