@@ -134,6 +134,7 @@ public partial class ServerSettingsView : UserControl
             ServerSettingsPage.Appearance => new AppearanceSection(_draft, () => Server.IsRunning),
             ServerSettingsPage.Game => new GameSection(_draft),
             ServerSettingsPage.World => new WorldSection(_draft),
+            ServerSettingsPage.Protection => new ProtectionSection(_draft),
             ServerSettingsPage.Loader => Loader(),
             ServerSettingsPage.Performance => new PerformanceSection(_draft),
             ServerSettingsPage.Network => new NetworkSection(_draft, Server.ConnectionTest),

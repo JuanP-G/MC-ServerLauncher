@@ -1608,7 +1608,7 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="TypeDesc_Horizon" xml:space="preserve"><value>Written in Rust. Uses very little memory.</value></data>
   <data name="Horizon_VersionNote" xml:space="preserve"><value>The latest Horizon build is installed, for Minecraft 26.3. The game files are prepared from your official launcher; if it does not have 26.3, they are downloaded from Mojang. The first time takes about 1 GB and a few minutes.</value></data>
   <data name="Horizon_OpenToml" xml:space="preserve"><value>Open server.toml</value></data>
-  <data name="Horizon_TomlDesc" xml:space="preserve"><value>The other settings pages are saved here. What they leave out, such as the fine settings of the anticheat or the chat filter, is changed in this file. server.properties is written again from it at every start.</value></data>
+  <data name="Horizon_TomlDesc" xml:space="preserve"><value>The other settings pages are saved here. What they leave out, such as your own word list for the chat filter, is changed in this file. server.properties is written again from it at every start.</value></data>
   <data name="Msg_HorizonResolving" xml:space="preserve"><value>Looking up the latest Horizon build...</value></data>
   <data name="Msg_HorizonFoundFmt" xml:space="preserve"><value>Horizon {0}.</value></data>
   <data name="Msg_HorizonDownloadingFmt" xml:space="preserve"><value>Downloading Horizon: {0}%</value></data>
@@ -1626,9 +1626,9 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Horizon_LowMemory" xml:space="preserve"><value>Save memory</value></data>
   <data name="Horizon_LowMemoryDesc" xml:space="preserve"><value>No transparent huge pages: about 60 MB less while idle for about 1 % more time per tick. Applied after a restart.</value></data>
   <data name="Horizon_Anticheat" xml:space="preserve"><value>Horizon's anticheat</value></data>
-  <data name="Horizon_AnticheatDesc" xml:space="preserve"><value>Vanilla has none. It drops attacks a normal client cannot make and false ground claims (no fall damage, walking on water): it kicks, and bans the second time. Logged in logs/anticheat.log. Applies at the next start.</value></data>
+  <data name="Horizon_AnticheatDesc" xml:space="preserve"><value>Vanilla has none. It watches for cheats a normal client cannot do. Logged in logs/anticheat.log. Applies at the next start.</value></data>
   <data name="Horizon_ChatFilter" xml:space="preserve"><value>Horizon's chat filter</value></data>
-  <data name="Horizon_ChatFilterDesc" xml:space="preserve"><value>Vanilla has none. A message, sign or name with a hate slur reaches nobody; the second time mutes and the third bans for a while. Logged in logs/chat-filter.log. Applies at the next start.</value></data>
+  <data name="Horizon_ChatFilterDesc" xml:space="preserve"><value>Vanilla has none. A message, sign or name with a hate slur reaches nobody. Logged in logs/chat-filter.log. Applies at the next start.</value></data>
   <data name="Horizon_ExistingNote" xml:space="preserve"><value>The newest Horizon build is prepared and the folder’s server.toml is pointed at its game files. The world and the other settings are not touched. If your official launcher does not have Minecraft 26.3, it is downloaded from Mojang.</value></data>
   <data name="Cs_ExistingHorizonBuildFmt" xml:space="preserve"><value>The folder now uses Horizon {0}.</value></data>
   <data name="HorizonUpdate_Title" xml:space="preserve"><value>Horizon version</value></data>
@@ -1647,4 +1647,33 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Msg_HorizonGameMissingFmt" xml:space="preserve"><value>The official launcher does not have Minecraft {0}: the files needed are downloaded from Mojang ({1} MB).</value></data>
   <data name="Msg_HorizonGameProgressFmt" xml:space="preserve"><value>Downloading Minecraft: {0}%</value></data>
   <data name="Msg_HorizonBadGameList" xml:space="preserve"><value>The list of Minecraft’s files cannot be read: nothing is downloaded.</value></data>
+  <data name="Sset_Protection" xml:space="preserve"><value>Protection</value></data>
+  <data name="Sset_ProtectionHint" xml:space="preserve"><value>Against cheats and slurs. Applies at the next start.</value></data>
+  <data name="Prot_Combat" xml:space="preserve"><value>Impossible hits</value></data>
+  <data name="Prot_CombatDesc" xml:space="preserve"><value>Kill aura and hitting several at once: attacks a normal client cannot make.</value></data>
+  <data name="Prot_Ground" xml:space="preserve"><value>False ground</value></data>
+  <data name="Prot_GroundDesc" xml:space="preserve"><value>Taking no fall damage or walking on water by claiming to stand on ground.</value></data>
+  <data name="Prot_Timer" xml:space="preserve"><value>Sped-up game</value></data>
+  <data name="Prot_TimerDesc" xml:space="preserve"><value>More client ticks than the clock allows. Horizon does not trust it yet: by default it only logs.</value></data>
+  <data name="Prot_Prediction" xml:space="preserve"><value>Impossible movement</value></data>
+  <data name="Prot_PredictionDesc" xml:space="preserve"><value>Speed, flight or ignored knockback, by replaying the movement. Horizon does not trust it yet: by default it only logs.</value></data>
+  <data name="Prot_Act" xml:space="preserve"><value>Acts</value></data>
+  <data name="Prot_LogOnly" xml:space="preserve"><value>Only logs</value></data>
+  <data name="Prot_Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Prot_Ban" xml:space="preserve"><value>Ban the player</value></data>
+  <data name="Prot_BanDefault" xml:space="preserve"><value>Horizon's own</value></data>
+  <data name="Prot_BanNever" xml:space="preserve"><value>Never</value></data>
+  <data name="Prot_BanAtFmt" xml:space="preserve"><value>At kick {0}</value></data>
+  <data name="Prot_Alerts" xml:space="preserve"><value>Tell operators</value></data>
+  <data name="Prot_AlertsDesc" xml:space="preserve"><value>Alerts show in the chat of operators who are online. The console always gets them.</value></data>
+  <data name="Prot_MuteAfter" xml:space="preserve"><value>Mute at offence number</value></data>
+  <data name="Prot_MuteMinutes" xml:space="preserve"><value>Minutes muted</value></data>
+  <data name="Prot_TempbanAfter" xml:space="preserve"><value>Ban for a while at offence number</value></data>
+  <data name="Prot_TempbanHours" xml:space="preserve"><value>Hours banned</value></data>
+  <data name="Prot_Window" xml:space="preserve"><value>Minutes an offence keeps counting</value></data>
+  <data name="Prot_NeverAtZero" xml:space="preserve"><value>0: never.</value></data>
+  <data name="Prot_Logs" xml:space="preserve"><value>Record</value></data>
+  <data name="Prot_LogsDesc" xml:space="preserve"><value>The latest lines. The chat filter's record includes the text it blocked.</value></data>
+  <data name="Prot_Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Prot_LogEmpty" xml:space="preserve"><value>Nothing recorded yet.</value></data>
 </root>
