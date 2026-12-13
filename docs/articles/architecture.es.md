@@ -516,7 +516,13 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
     una carpeta por versión en los datos de la app, compartida entre servidores. Un fallo no deja carpeta.
   - **`HorizonSetup`** prepara los archivos del juego con el `horizon-prepare` de la propia versión (la copia del
     juego del launcher oficial o, si no la tiene, lo que `HorizonGameFiles` baja de Mojang; el jar de servidor y Java) y monta una carpeta nueva con su `init`. Cada
-    servidor se queda con la versión con la que se creó.
+    servidor se queda con la versión con la que se creó hasta que se actualiza.
+  - **`HorizonUpdate`** pasa un servidor a otra compilación y de vuelta. El servidor apunta a la suya dos veces
+    (`ModLoaderVersion` arranca el programa y `engine.resources` de `server.toml` nombra sus archivos del juego) y
+    se mueven las dos o ninguna: el programa nuevo tiene que poder leer el archivo de ajustes, o el archivo se
+    restaura. La que se deja queda en `PreviousModLoaderVersion`; la que ningún servidor usa ni puede recuperar se
+    borra. La tarjeta de la página del cargador primero descarga y prepara, después copia el mundo
+    (`before-update`) y por último cambia.
   - **`HorizonConfig`** es `server.toml`, la configuración de verdad, con los nombres de `server.properties`:
     Horizon reescribe `server.properties` a partir de él en cada arranque, así que la app nunca escribe ese archivo.
     Lee tres capas (el último `server.properties`, la tabla `[properties]` y las claves que `server.toml` nombra) y
