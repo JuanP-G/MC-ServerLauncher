@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using McServerLauncher.Localization;
 
 namespace McServerLauncher.Services;
@@ -18,7 +19,8 @@ namespace McServerLauncher.Services;
 /// Reading uses the same plain <c>key = value</c> reader as <see cref="PumpkinConfig"/>. Writing is
 /// left to Horizon's own <c>config set</c>, which knows every key and its range, keeps the file's
 /// comments, and saves all the values of one call or none of them. The app never rewrites a file it
-/// only partly understands.
+/// only partly understands, with one narrow exception: <c>config set</c> does not take the
+/// <see cref="SwitchKeys"/>, so the app changes their single line and has Horizon read the file back.
 /// </para>
 /// </remarks>
 public static class HorizonConfig
@@ -35,6 +37,12 @@ public static class HorizonConfig
 
     /// <summary>The <c>server.toml</c> keys with no <c>server.properties</c> name that the app edits.</summary>
     public static readonly IReadOnlyList<string> EngineKeys = ["engine.parallel_tick", "engine.low_memory"];
+
+    /// <summary>
+    /// The switches of Horizon's own protections, on unless the file says otherwise. <c>config set</c>
+    /// does not know them ("is not a setting"), so the app writes their one line itself.
+    /// </summary>
+    public static readonly IReadOnlyList<string> SwitchKeys = ["anticheat.enabled", "chat_filter.enabled"];
 
     /// <summary>The <c>server.properties</c> keys that have a name of their own in <c>server.toml</c>.</summary>
     /// <remarks>
@@ -96,7 +104,7 @@ public static class HorizonConfig
     /// Three layers, the later ones winning: the <c>server.properties</c> Horizon wrote at the last
     /// start (vanilla's values for everything <c>server.toml</c> leaves out), the <c>[properties]</c>
     /// table, and the keys <c>server.toml</c> has names for. A value saved since the last start is
-    /// therefore already what is shown. The <see cref="EngineKeys"/> come along under
+    /// therefore already what is shown. The <see cref="EngineKeys"/> and <see cref="SwitchKeys"/> come along under
     /// <see cref="TomlPrefix"/>. The MOTD is given in <c>server.properties</c> form, escapes and all,
     /// as everything that reads one expects.
     /// </remarks>
@@ -119,7 +127,7 @@ public static class HorizonConfig
                 result[property] = property == "motd" ? MotdDocument.ToPropertiesText(value!) : value!;
         }
 
-        foreach (var key in EngineKeys)
+        foreach (var key in EngineKeys.Concat(SwitchKeys))
             if (toml.TryGetValue(key, out var value)) result[TomlPrefix + key] = value;
 
         return result;
@@ -127,13 +135,16 @@ public static class HorizonConfig
 
     /// <summary>
     /// The <c>KEY=VALUE</c> arguments of <c>config set</c> for <paramref name="changes"/>, given
-    /// under their <c>server.properties</c> names.
+    /// under their <c>server.properties</c> names. The <see cref="SwitchKeys"/> are left out: one of
+    /// them would have Horizon refuse the whole call.
     /// </summary>
     internal static List<string> SetArguments(IEnumerable<KeyValuePair<string, string>> changes)
     {
         var args = new List<string>();
         foreach (var (key, raw) in changes)
         {
+            if (SwitchOf(key) is not null) continue;
+
             string tomlKey;
             if (key.StartsWith(TomlPrefix, StringComparison.Ordinal)) tomlKey = key[TomlPrefix.Length..];
             else if (TomlKeys.TryGetValue(key, out var named)) tomlKey = named;
@@ -156,7 +167,9 @@ public static class HorizonConfig
     /// </summary>
     /// <remarks>
     /// One call for every value: Horizon checks them all first and writes none if one is wrong. A
-    /// running server takes some of them at once and the rest at its next start.
+    /// running server takes some of them at once and the rest at its next start. The
+    /// <see cref="SwitchKeys"/> are written by the app and then checked with <c>config</c>; if Horizon
+    /// does not accept the file, it goes back to what it held before the call.
     /// </remarks>
     /// <exception cref="UserFacingException">
     /// No Horizon build is installed to run, or Horizon refused a value: its own words are kept.
@@ -170,10 +183,94 @@ public static class HorizonConfig
         if (changes.Count == 0) return;
         if (program is null) throw new UserFacingException(Localizer.Get("Msg_HorizonBuildMissing"));
 
-        List<string> args = ["--dir", folder, "config", "set", .. SetArguments(changes)];
+        var switches = changes
+            .Where(c => SwitchOf(c.Key) is not null)
+            .Select(c => (Table: SwitchOf(c.Key)!.Split('.')[0], On: c.Value == "true"))
+            .ToList();
+        var before = switches.Count > 0 ? File.ReadAllText(PathIn(folder)) : null;
+
+        var values = SetArguments(changes);
+        List<string> set = ["--dir", folder, "config", "set", .. values];
+        if (before is null)
+        {
+            if (values.Count > 0) Ask(program, set);
+            return;
+        }
+
+        // The switches first: config set can then only run on a file Horizon has accepted, so a running
+        // server is never told a value the file does not end up holding.
+        try
+        {
+            var text = before;
+            foreach (var (table, on) in switches) text = SetSwitch(text, table, on);
+            File.WriteAllText(PathIn(folder), text);
+            Ask(program, ["--dir", folder, "config"]);
+            if (values.Count > 0) Ask(program, set);
+        }
+        catch (Exception ex) when (ex is UserFacingException or IOException or UnauthorizedAccessException)
+        {
+            File.WriteAllText(PathIn(folder), before);
+            throw;
+        }
+    }
+
+    /// <summary>Runs Horizon and throws its own words if it says no.</summary>
+    private static void Ask(string program, IReadOnlyList<string> args)
+    {
         var (code, message) = Run(program, args);
         if (code != 0)
             throw new UserFacingException(Localizer.Format("Msg_HorizonConfigRefusedFmt", message));
+    }
+
+    /// <summary>The <see cref="SwitchKeys"/> entry a page's key stands for, or <c>null</c>.</summary>
+    private static string? SwitchOf(string key) =>
+        key.StartsWith(TomlPrefix, StringComparison.Ordinal) && SwitchKeys.Contains(key[TomlPrefix.Length..])
+            ? key[TomlPrefix.Length..]
+            : null;
+
+    /// <summary>
+    /// <paramref name="toml"/> with <c>enabled</c> of <c>[<paramref name="table"/>]</c> set, and
+    /// nothing else touched. The table is added at the end if the file only has it commented out, as
+    /// Horizon writes it.
+    /// </summary>
+    internal static string SetSwitch(string toml, string table, bool on)
+    {
+        var newline = toml.Contains("\r\n") ? "\r\n" : "\n";
+        var lines = toml.Split(newline).ToList();
+        var value = on ? "true" : "false";
+
+        var header = -1;
+        var inString = false;
+        for (var i = 0; i < lines.Count; i++)
+        {
+            var line = lines[i].Trim();
+            var quotes = (line.Length - line.Replace("\"\"\"", string.Empty).Length) / 3;
+            if (!inString)
+            {
+                if (header < 0)
+                {
+                    if (line.Split('#')[0].TrimEnd() == $"[{table}]") header = i;
+                }
+                else if (line.StartsWith('['))
+                {
+                    break;
+                }
+                else if (Regex.Match(lines[i], @"^(\s*enabled\s*=\s*)(true|false)(.*)$") is { Success: true } found)
+                {
+                    lines[i] = found.Groups[1].Value + value + found.Groups[3].Value;
+                    return string.Join(newline, lines);
+                }
+            }
+            if (quotes % 2 == 1) inString = !inString;
+        }
+
+        if (header >= 0)
+        {
+            lines.Insert(header + 1, "enabled = " + value);
+            return string.Join(newline, lines);
+        }
+
+        return toml.TrimEnd('\r', '\n') + newline + newline + $"[{table}]" + newline + "enabled = " + value + newline;
     }
 
     /// <summary>
