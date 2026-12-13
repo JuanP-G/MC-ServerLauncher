@@ -1137,8 +1137,12 @@ está en pantalla.
   tres minutos, y cuando se pide; nunca en segundo plano.
 - **Novedades** (`NewsViewModel`/`NewsView`) lista la versión que espera a instalarse (con el mismo
   *Actualizar ahora* de la banda), los avisos del archivo firmado (ver *Anuncios* más abajo) y las notas
-  de cada versión que esta compilación conoce (`Changelog.All`). Cada versión se despliega sobre sus notas, que solo se buscan
-  mientras está abierta. `NewsBoard` decide, como función pura, qué se lista y qué está sin leer;
+  de cada versión que esta compilación conoce (`Changelog.All`). A la izquierda, la lista (primero los
+  avisos, tres hasta *Ver más*, y después una fila por versión); a la derecha, el artículo de la entrada
+  elegida. Las notas de una versión son un archivo estructurado, `Resources/Releases/X.Y.Z.json` (ver
+  [Notas de versión](release-notes.es.md)), que lee `ReleaseNotesParser` a través de
+  `ReleaseNotesCatalog`; `NewsEntries`, puro, convierte notas y avisos en las filas, los filtros y lo que
+  afecta a los servidores del usuario. `GifFrames` reproduce las imágenes de un artículo. `NewsBoard` decide, como función pura, qué se lista y qué está sin leer;
   `NewsState` recuerda lo leído en un archivo propio, `news-state.json`, y no en los ajustes. Mientras
   hay algo sin leer, el menú lateral lleva una marca (`Views/NewsBadge`: un número, un punto, un punto
   que late o nada, a elegir en Ajustes). Abrir la sección lo da por leído, pero las entradas conservan su
@@ -1368,8 +1372,10 @@ tiene el formato y la receta para publicar; esto es cómo está montado en la ap
   «no se pudo comprobar»).
 - **`NewsFeedParser`** es puro. Un aviso inválido se salta por su cuenta; el texto pasa por
   `UntrustedText.Clean` (una línea, sin caracteres de control, cortado a su límite), los enlaces tienen que
-  ser `https` de cuatro sitios, y una incidencia o un aviso de seguridad sin `until` se descarta, con el
-  resto limitado a 30 días desde `from`.
+  ser `https` de cinco sitios, y una incidencia o un aviso de seguridad sin `until` se descarta, con el
+  resto limitado a 30 días desde `from`. Un consejo sin `until` acaba 60 días después de `from`.
+  `style` y `brand` solo cambian cómo se ve un aviso: un valor que no conoce da el aspecto normal y
+  conserva el aviso, así una app posterior puede añadir uno sin que las anteriores lo descarten.
 - **`NewsBoard`** también es puro, y decide todo lo que muestra la pantalla a partir de los avisos, el
   equipo (`NewsContext`: sistema, versión, si usa túneles, idioma), el reloj y los ajustes del usuario:
   qué avisos se listan y en qué orden, qué está sin leer (por clave `id:estado`, así una incidencia que pasa

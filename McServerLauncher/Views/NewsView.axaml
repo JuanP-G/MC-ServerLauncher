@@ -2,84 +2,248 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:McServerLauncher.Localization"
              xmlns:ic="using:FluentIcons.Avalonia"
+             xmlns:ctl="using:McServerLauncher.Controls"
              x:Class="McServerLauncher.Views.NewsView"
              x:CompileBindings="False">
 
     <UserControl.Styles>
-        <!-- A version's title is the whole row: it folds open onto the notes. The chevron turns in
-             Styles/Motion.axaml (the same one as the colour chooser's "Customise"). -->
-        <Style Selector="ToggleButton.expander">
+        <!-- The coloured tag next to an entry: the kind of what it says, in the colour of that kind. -->
+        <Style Selector="Border.tag">
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="Padding" Value="7,1" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="{StaticResource SurfaceChip}" />
+        </Style>
+        <Style Selector="Border.tag.ok"><Setter Property="Background" Value="{StaticResource SemanticOkPanel}" /></Style>
+        <Style Selector="Border.tag.info"><Setter Property="Background" Value="{StaticResource SemanticInfoPanel}" /></Style>
+        <Style Selector="Border.tag.warn"><Setter Property="Background" Value="{StaticResource SemanticWarnPanel}" /></Style>
+        <Style Selector="Border.tag.danger"><Setter Property="Background" Value="{StaticResource SemanticDangerPanel}" /></Style>
+        <Style Selector="Border.tag.ok > TextBlock"><Setter Property="Foreground" Value="{StaticResource SemanticOk}" /></Style>
+        <Style Selector="Border.tag.info > TextBlock"><Setter Property="Foreground" Value="{StaticResource SemanticInfo}" /></Style>
+        <Style Selector="Border.tag.warn > TextBlock"><Setter Property="Foreground" Value="{StaticResource SemanticWarn}" /></Style>
+        <Style Selector="Border.tag.danger > TextBlock"><Setter Property="Foreground" Value="{StaticResource SemanticDanger}" /></Style>
+
+        <!-- A row of the list: the bar on its left slides in when it is the one being read. -->
+        <Style Selector="Button.entry">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding" Value="12,9" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="Margin" Value="0,0,0,3" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="CornerRadius" Value="8" />
         </Style>
-        <Style Selector="ToggleButton.expander:checked /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{StaticResource TextOnPopup}" />
-        </Style>
-        <Style Selector="ToggleButton.expander:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector="Button.entry:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{StaticResource SurfaceChip}" />
         </Style>
-        <Style Selector="ToggleButton.expander:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource SurfaceChip}" />
+        <!-- A row does not rise under the pointer like other buttons: the block of the selected row stays
+             where it is, and a row that moved would come out of it. It keeps its own edge, too. -->
+        <Style Selector="Button.entry:pointerover">
+            <Setter Property="RenderTransform" Value="none" />
+        </Style>
+        <Style Selector="Button.entry:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.entry:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.entry.notice:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.entry.notice:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource SemanticInfoPanel}" />
+            <Setter Property="BorderBrush" Value="{StaticResource SemanticInfoRing}" />
+        </Style>
+        <!-- A brand's button wears the brand. -->
+        <Style Selector="Button.brand.discord">
+            <Setter Property="Background" Value="{StaticResource BrandDiscord}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Button.brand.discord:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource BrandDiscordHover}" />
+            <Setter Property="Foreground" Value="White" />
         </Style>
 
-        <!-- The coloured dot at the start of a version: blue while it is new, green for the one running. -->
+        <!-- The block that marks the entry being read: it slides from row to row (Motion.axaml). -->
+        <Style Selector="Border.glide">
+            <Setter Property="Background" Value="{StaticResource AccentSelectedFill}" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentSelected}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+        </Style>
+
+        <!-- A chip of the filter row. -->
+        <Style Selector="Button.chip">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{StaticResource SurfaceEdgeStrong}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="999" />
+            <Setter Property="Padding" Value="12,4" />
+            <Setter Property="FontSize" Value="12.5" />
+        </Style>
+        <Style Selector="Button.chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource SurfaceChip}" />
+        </Style>
+        <Style Selector="Button.chip.on /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource AccentSelectedFill}" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentSelected}" />
+        </Style>
+
+        <Style Selector="Button.chip.menu">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="10,7" />
+        </Style>
+
+        <!-- The two tabs of an article. -->
+        <Style Selector="Button.tab">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Width" Value="160" />
+            <Setter Property="Height" Value="38" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="Opacity" Value="0.65" />
+        </Style>
+        <Style Selector="Button.tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.tab:pointerover">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="Button.tab.on">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <!-- The band behind the title of an article, tinted by what it is. -->
+        <Style Selector="Border.heroTint">
+            <Setter Property="Background" Value="{StaticResource SurfaceChip}" />
+        </Style>
+        <Style Selector="Border.heroTint.feat"><Setter Property="Background" Value="{StaticResource SemanticOkRing}" /></Style>
+        <Style Selector="Border.heroTint.fix"><Setter Property="Background" Value="{StaticResource SemanticInfoRing}" /></Style>
+        <Style Selector="Border.heroTint.sec"><Setter Property="Background" Value="{StaticResource SemanticDangerRing}" /></Style>
+        <Style Selector="Border.heroTint.warn"><Setter Property="Background" Value="{StaticResource SemanticWarnRing}" /></Style>
+
+        <Style Selector="TextBlock.h3">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,18,0,6" />
+        </Style>
+        <Style Selector="TextBlock.p">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="LineHeight" Value="20" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Opacity" Value="0.92" />
+        </Style>
         <Style Selector="Ellipse.dot">
             <Setter Property="Width" Value="8" />
             <Setter Property="Height" Value="8" />
-            <Setter Property="Fill" Value="{StaticResource SurfaceEdgeStrong}" />
+            <Setter Property="Fill" Value="{StaticResource AccentSelected}" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
-        <Style Selector="Ellipse.dot.new">
-            <Setter Property="Fill" Value="{StaticResource AccentSelected}" />
-        </Style>
-        <Style Selector="Ellipse.dot.installed">
+        <Style Selector="Ellipse.dot.mine">
             <Setter Property="Fill" Value="{StaticResource SemanticOk}" />
         </Style>
-
-        <!-- The word next to a version: "Installed" or "New", in the colour of its dot. -->
-        <Style Selector="Border.tag">
+        <!-- A notice in the list: a card tinted like the heading above it, so the notices read apart from the
+             versions under them at a glance. Translucent, so the block of the selected row shows through. -->
+        <Style Selector="Button.entry.notice">
+            <Setter Property="Background" Value="{StaticResource SemanticInfoCard}" />
+            <Setter Property="BorderBrush" Value="{StaticResource SemanticInfoCardEdge}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="999" />
-            <Setter Property="Padding" Value="8,1" />
+            <Setter Property="Padding" Value="10,10,14,10" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+
+        <!-- The square with a notice's picture, and the band of one that opens with it: coloured by its
+             kind, or by its brand. -->
+        <Style Selector="Border.badge, Border.banner">
+            <Setter Property="Background" Value="{StaticResource SemanticInfoPanel}" />
+            <Setter Property="TextElement.Foreground" Value="{StaticResource SemanticInfo}" />
+        </Style>
+        <Style Selector="Border.badge.warn, Border.banner.warn">
+            <Setter Property="Background" Value="{StaticResource SemanticWarnPanel}" />
+            <Setter Property="TextElement.Foreground" Value="{StaticResource SemanticWarn}" />
+        </Style>
+        <Style Selector="Border.badge.sec, Border.banner.sec">
+            <Setter Property="Background" Value="{StaticResource SemanticDangerPanel}" />
+            <Setter Property="TextElement.Foreground" Value="{StaticResource SemanticDanger}" />
+        </Style>
+        <Style Selector="Border.badge.discord, Border.banner.discord">
+            <Setter Property="Background" Value="{StaticResource BrandDiscord}" />
+            <Setter Property="TextElement.Foreground" Value="White" />
+        </Style>
+
+        <!-- The heading of each half of the list: an icon, the name and how many. -->
+        <Style Selector="StackPanel.listHead">
+            <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="Spacing" Value="8" />
+        </Style>
+        <Style Selector="StackPanel.listHead TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="Bold" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
-        <Style Selector="Border.tag.new">
-            <Setter Property="BorderBrush" Value="{StaticResource AccentSelected}" />
-        </Style>
-        <Style Selector="Border.tag.installed">
-            <Setter Property="BorderBrush" Value="{StaticResource SemanticOk}" />
+        <Style Selector="StackPanel.listHead TextBlock.count">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Normal" />
         </Style>
 
-        <!-- The kind of a notice, in the colour of its ring: amber, red or blue; green once resolved. -->
-        <Style Selector="Border.tag.warn">
-            <Setter Property="BorderBrush" Value="{StaticResource SemanticWarn}" />
-        </Style>
-        <Style Selector="Border.tag.danger">
-            <Setter Property="BorderBrush" Value="{StaticResource SemanticDanger}" />
-        </Style>
-        <Style Selector="Border.tag.tip">
-            <Setter Property="BorderBrush" Value="{StaticResource SemanticInfo}" />
+        <Style Selector="Button.link">
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Foreground" Value="{StaticResource AccentSelected}" />
         </Style>
     </UserControl.Styles>
 
-    <!-- DataContext: NewsViewModel. Top to bottom: what moved, the update on offer, the notices and
-         the notes of every version. -->
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="16" Spacing="10">
+    <!-- DataContext: NewsViewModel. Top to bottom: the title and its buttons, what needs saying once (the
+         section moved, an update on offer, the file could not be read), the filters, and then the list on
+         the left and the article on the right. -->
+    <Grid RowDefinitions="Auto,Auto,*" Margin="16">
 
-            <Grid ColumnDefinitions="*,Auto">
-                <StackPanel>
-                    <TextBlock Text="{loc:Loc Whatsnew_Title}" FontSize="18" FontWeight="SemiBold" />
-                    <TextBlock Text="{loc:Loc News_Subtitle}" Classes="desc" />
-                </StackPanel>
-                <Button Grid.Column="1" Content="{loc:Loc News_MarkAllRead}" Command="{Binding MarkAllReadCommand}"
-                        IsVisible="{Binding HasMarks}" VerticalAlignment="Center" />
-            </Grid>
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="{loc:Loc Whatsnew_Title}" FontSize="18" FontWeight="SemiBold" />
+                <TextBlock Text="{loc:Loc News_Subtitle}" Classes="desc" />
+            </StackPanel>
+            <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                <Button Classes="accent" Content="{Binding OfferText}" Command="{Binding UpdateNowCommand}"
+                        IsVisible="{Binding HasOffer}" Margin="8,0,0,0" />
+                <Button Content="{loc:Loc News_MarkAllRead}" Command="{Binding MarkAllReadCommand}"
+                        IsEnabled="{Binding HasMarks}" Margin="8,0,0,0" />
+                <Button x:Name="FilterButton" Classes.on="{Binding FiltersOpen}" Command="{Binding ToggleFiltersCommand}"
+                        Margin="8,0,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ic:FluentIcon Icon="Filter" FontSize="14" />
+                        <TextBlock Text="{loc:Loc News_FilterButton}" />
+                        <Border IsVisible="{Binding HasActiveFilters}" Background="{StaticResource AccentSelected}"
+                                CornerRadius="9" MinWidth="18" Height="18" Padding="5,0">
+                            <TextBlock Text="{Binding ActiveFilters}" FontSize="11" FontWeight="Bold" Foreground="Black"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </StackPanel>
+                </Button>
+                <!-- The filters hang from the button, so what the press did is next to it. -->
+                <Popup PlacementTarget="{Binding #FilterButton}" Placement="BottomEdgeAlignedRight"
+                       IsOpen="{Binding FiltersOpen, Mode=TwoWay}" IsLightDismissEnabled="True" VerticalOffset="6">
+                    <Border Classes="card" Margin="0" Padding="8" MinWidth="210" MaxHeight="360" Background="{StaticResource GroundPopup}">
+                        <ScrollViewer>
+                            <ItemsControl ItemsSource="{Binding Chips}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Classes="chip menu" Classes.on="{Binding IsOn}" Command="{Binding ChooseCommand}"
+                                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <Ellipse Classes="dot mine" Width="7" Height="7" IsVisible="{Binding IsForYou}" />
+                                                <TextBlock Text="{Binding Label}" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+                </Popup>
+            </WrapPanel>
+        </Grid>
 
+        <StackPanel Grid.Row="1" Spacing="8">
             <!-- Said once, to whoever updated from a version that showed the notes in a window. -->
             <Border Classes="card" Margin="0" IsVisible="{Binding ShowMoveNotice}">
                 <Grid ColumnDefinitions="Auto,*">
@@ -102,20 +266,15 @@
 
             <!-- A newer version than the one running, with the same button as the banner. -->
             <Border Classes="card" Classes.marked="{Binding OfferMarked}" Margin="0" IsVisible="{Binding HasOffer}">
-                <Grid ColumnDefinitions="Auto,*,Auto">
+                <Grid ColumnDefinitions="Auto,*">
                     <Border Classes="ring" Margin="0,0,12,0">
                         <ic:FluentIcon Icon="ArrowDownload" FontSize="16" Foreground="{StaticResource SemanticInfo}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <TextBlock Grid.Column="1" Text="{Binding OfferText}" VerticalAlignment="Center"
                                TextWrapping="Wrap" />
-                    <Button Grid.Column="2" Classes="accent" Content="{loc:Loc Update_Now}" Margin="12,0,0,0"
-                            Command="{Binding UpdateNowCommand}" VerticalAlignment="Center" />
                 </Grid>
             </Border>
-
-            <!-- ===================== NOTICES ===================== -->
-            <TextBlock Text="{loc:Loc News_NoticesTitle}" Classes="section" Margin="2,6,0,0" />
 
             <!-- The last look at the file failed: said here, because "no notices" and "could not look"
                  are not the same, and an incident could be going on unseen. -->
@@ -130,56 +289,6 @@
                 </Grid>
             </Border>
 
-            <Border Classes="card" Margin="0" IsVisible="{Binding NoNotices}">
-                <TextBlock Text="{loc:Loc News_NoNotices}" Classes="desc" Margin="0" />
-            </Border>
-
-            <!-- What the signed file says applies to this machine: what is going on first, then what
-                 ended (in green, for a week). The ring and the icon take the colour of the kind. -->
-            <ItemsControl ItemsSource="{Binding Notices}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Border Classes="card" Classes.marked="{Binding Marked}" Margin="0,0,0,6">
-                            <Grid ColumnDefinitions="Auto,*">
-                                <Border Classes="ring" Classes.warn="{Binding IsWarn}" Classes.danger="{Binding IsDanger}"
-                                        Classes.ok="{Binding IsResolved}" Margin="0,0,12,0" VerticalAlignment="Top">
-                                    <Panel>
-                                        <ic:FluentIcon Icon="Warning" FontSize="16" Foreground="{StaticResource SemanticWarn}"
-                                                       IsVisible="{Binding IsWarn}"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        <ic:FluentIcon Icon="ShieldError" FontSize="16" Foreground="{StaticResource SemanticDanger}"
-                                                       IsVisible="{Binding IsDanger}"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        <ic:FluentIcon Icon="CheckmarkCircle" FontSize="16" Foreground="{StaticResource SemanticOk}"
-                                                       IsVisible="{Binding IsResolved}"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        <ic:FluentIcon Icon="Lightbulb" FontSize="16" Foreground="{StaticResource SemanticInfo}"
-                                                       IsVisible="{Binding ShowTipIcon}"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    </Panel>
-                                </Border>
-                                <StackPanel Grid.Column="1" Spacing="6">
-                                    <StackPanel Orientation="Horizontal" Spacing="10">
-                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center"
-                                                   TextWrapping="Wrap" />
-                                        <Border Classes="tag" Classes.warn="{Binding IsWarn}" Classes.danger="{Binding IsDanger}"
-                                                Classes.tip="{Binding ShowTipIcon}" Classes.installed="{Binding IsResolved}">
-                                            <TextBlock Text="{Binding KindText}" FontSize="11" />
-                                        </Border>
-                                        <Border Classes="tag installed" IsVisible="{Binding IsResolved}">
-                                            <TextBlock Text="{Binding StatusText}" FontSize="11" />
-                                        </Border>
-                                    </StackPanel>
-                                    <TextBlock Text="{Binding Body}" IsVisible="{Binding HasBody}" TextWrapping="Wrap"
-                                               FontSize="13" LineHeight="20" Opacity="0.9" />
-                                    <Button Content="{loc:Loc News_MoreInfo}" Command="{Binding OpenLinkCommand}"
-                                            IsVisible="{Binding HasLink}" HorizontalAlignment="Left" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
             <Border Classes="card" Margin="0" IsVisible="{Binding NoticesDisabled}">
                 <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Text="{loc:Loc News_NoticesOff}" Classes="desc" Margin="0" VerticalAlignment="Center" />
@@ -187,38 +296,376 @@
                             Command="{Binding OpenSettingsCommand}" />
                 </Grid>
             </Border>
+        </StackPanel>
 
-            <!-- ===================== VERSIONS ===================== -->
-            <TextBlock Text="{loc:Loc News_VersionsTitle}" Classes="section" Margin="2,6,0,0" />
+        <Grid Grid.Row="2" ColumnDefinitions="340,16,*" Margin="0,12,0,0">
 
-            <ItemsControl ItemsSource="{Binding Versions}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Border Classes="card" Padding="0" Margin="0,0,0,6">
-                            <StackPanel>
-                                <ToggleButton Classes="expander" IsChecked="{Binding IsExpanded, Mode=TwoWay}">
+            <!-- ===================== THE LIST ===================== -->
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                <Grid x:Name="ListHost" Margin="0,0,6,0">
+                    <Border x:Name="Glide" Classes="glide" Height="0" Opacity="0" />
+                    <StackPanel>
+                    <StackPanel Classes="listHead" Margin="10,4,0,8" IsVisible="{Binding HasNoticeEntries}"
+                                TextElement.Foreground="{StaticResource SemanticInfo}">
+                        <Path Width="16" Height="16" Stretch="Uniform" Stroke="{StaticResource SemanticInfo}" StrokeThickness="2"
+                              StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" RenderTransform="translate(0px,3px)"
+                              Data="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1Z M16 9a3 3 0 0 1 0 6 M19 6a7 7 0 0 1 0 12" />
+                        <TextBlock Text="{loc:Loc News_NoticesTitle}" />
+                        <TextBlock Classes="count" Text="{Binding NoticeCount}" IsVisible="{Binding HasUnreadNotices}"
+                                   ToolTip.Tip="{loc:Loc News_UnreadCount}" />
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding NoticeEntries}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Classes="entry notice" Classes.on="{Binding IsSelected}"
+                                        Command="{Binding $parent[UserControl].DataContext.SelectCommand}"
+                                        CommandParameter="{Binding}">
                                     <Grid ColumnDefinitions="Auto,*,Auto">
-                                        <Ellipse Classes="dot" Classes.new="{Binding IsNew}"
-                                                 Classes.installed="{Binding IsInstalled}" Margin="0,0,12,0" />
-                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10"
-                                                    VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
-                                            <Border Classes="tag" Classes.new="{Binding IsNew}"
-                                                    Classes.installed="{Binding IsInstalled}" IsVisible="{Binding HasTag}">
-                                                <TextBlock Text="{Binding TagText}" FontSize="11" />
-                                            </Border>
+                                        <Border Classes="badge" Classes.warn="{Binding GlyphIncident}"
+                                                Classes.sec="{Binding GlyphSecurity}" Classes.discord="{Binding GlyphDiscord}"
+                                                Width="30" Height="30" CornerRadius="8" Margin="0,0,10,0" VerticalAlignment="Top">
+                                            <ctl:NoticeGlyph Width="17" Height="17" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Spacing="5">
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <!-- Three rows: the title above, the tags, then when and whether it is for you. -->
+                                            <ItemsControl ItemsSource="{Binding Tags}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate><WrapPanel ItemSpacing="5" LineSpacing="4" /></ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Classes="tag" Classes.ok="{Binding IsOk}" Classes.info="{Binding IsInfo}"
+                                                                Classes.warn="{Binding IsWarn}" Classes.danger="{Binding IsDanger}">
+                                                            <TextBlock Text="{Binding Text}" FontSize="11" />
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <WrapPanel ItemSpacing="10">
+                                                <TextBlock Text="{Binding Meta}" Classes="desc" VerticalAlignment="Center" />
+                                                <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding IsForYou}"
+                                                            VerticalAlignment="Center">
+                                                    <Ellipse Classes="dot mine" Width="7" Height="7" />
+                                                    <TextBlock Text="{loc:Loc News_FilterMine}" FontSize="11.5"
+                                                               Foreground="{StaticResource SemanticOk}" />
+                                                </StackPanel>
+                                            </WrapPanel>
                                         </StackPanel>
-                                        <ic:FluentIcon Grid.Column="2" Classes="chevron" Icon="ChevronDown" FontSize="14"
-                                                       VerticalAlignment="Center" Opacity="0.7" />
+                                        <Ellipse Grid.Column="2" Classes="dot" IsVisible="{Binding ShowDot}" Margin="8,6,0,0"
+                                                 VerticalAlignment="Top" />
                                     </Grid>
-                                </ToggleButton>
-                                <TextBlock Text="{Binding Notes}" IsVisible="{Binding IsExpanded}" TextWrapping="Wrap"
-                                           FontSize="13" LineHeight="20" Opacity="0.9" Margin="32,0,14,12" />
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Button Classes="link" Content="{Binding MoreNoticesText}" Command="{Binding ToggleNoticesCommand}"
+                            IsVisible="{Binding HasMoreNotices}" Margin="2,0,0,6" Background="Transparent" BorderThickness="0" />
+
+                    <StackPanel Classes="listHead" Margin="10,10,0,6" IsVisible="{Binding HasReleaseEntries}"
+                                TextElement.Foreground="{StaticResource AccentVersion}">
+                        <Path Width="14" Height="14" Stretch="Uniform" Stroke="{StaticResource AccentVersion}"
+                              StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" RenderTransform="translate(1px,1px)"
+                              Data="M20 12 12 20 4 12V4h8Z M8.5 7a1.5 1.5 0 1 0 0.01 0Z" />
+                        <TextBlock x:Name="VersionsHeading" Text="{loc:Loc News_VersionsTitle}" />
+                        <TextBlock Classes="count" Text="{Binding ReleaseCount}" IsVisible="{Binding HasUnreadReleases}"
+                                   ToolTip.Tip="{loc:Loc News_UnreadCount}" />
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding ReleaseEntries}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Classes="entry" Classes.on="{Binding IsSelected}"
+                                        Command="{Binding $parent[UserControl].DataContext.SelectCommand}"
+                                        CommandParameter="{Binding}">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Spacing="5">
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <!-- Three rows: the title above, the tags, then when and whether it is for you. -->
+                                            <ItemsControl ItemsSource="{Binding Tags}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate><WrapPanel ItemSpacing="5" LineSpacing="4" /></ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Classes="tag" Classes.ok="{Binding IsOk}" Classes.info="{Binding IsInfo}"
+                                                                Classes.warn="{Binding IsWarn}" Classes.danger="{Binding IsDanger}">
+                                                            <TextBlock Text="{Binding Text}" FontSize="11" />
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <WrapPanel ItemSpacing="10">
+                                                <TextBlock Classes="desc" VerticalAlignment="Center">
+                                                    <Run Text="{Binding VersionLabel}" Foreground="{StaticResource AccentVersion}"
+                                                         FontWeight="SemiBold" FontSize="13" />
+                                                    <Run Text="{Binding DateText}" />
+                                                </TextBlock>
+                                                <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding IsForYou}"
+                                                            VerticalAlignment="Center">
+                                                    <Ellipse Classes="dot mine" Width="7" Height="7" />
+                                                    <TextBlock Text="{loc:Loc News_FilterMine}" FontSize="11.5"
+                                                               Foreground="{StaticResource SemanticOk}" />
+                                                </StackPanel>
+                                            </WrapPanel>
+                                        </StackPanel>
+                                        <Ellipse Grid.Column="1" Classes="dot" IsVisible="{Binding ShowDot}" Margin="8,6,0,0"
+                                                 VerticalAlignment="Top" />
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Text="{loc:Loc News_NothingMatches}" Classes="desc" Margin="14,10"
+                               IsVisible="{Binding NothingMatches}" />
+                    <Border Classes="card" Margin="0,6,0,0" IsVisible="{Binding NoNotices}">
+                        <TextBlock Text="{loc:Loc News_NoNotices}" Classes="desc" Margin="0" />
+                    </Border>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+
+            <!-- ===================== THE ARTICLE ===================== -->
+            <Border x:Name="ArticleCard" Grid.Column="2" Classes="card" Margin="0" Padding="0" ClipToBounds="True"
+                    VerticalAlignment="Top"
+                    IsVisible="{Binding HasSelection}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="Article">
+
+                        <!-- A notice that asks for it opens with a band across the top: its picture large,
+                             on the colour of its brand or its kind. -->
+                        <Border Classes="banner" DataContext="{Binding Selected}" IsVisible="{Binding IsBanner}"
+                                Classes.warn="{Binding GlyphIncident}" Classes.sec="{Binding GlyphSecurity}"
+                                Classes.discord="{Binding GlyphDiscord}" Height="150">
+                            <StackPanel Orientation="Horizontal" Spacing="18" HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
+                                <ctl:NoticeGlyph Width="64" Height="64" />
+                                <TextBlock Text="MC Server Launcher" FontSize="28" FontWeight="Bold" VerticalAlignment="Center" />
                             </StackPanel>
                         </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </StackPanel>
-    </ScrollViewer>
+
+                        <!-- The band: kind, areas and date, the title, and who it is for. -->
+                        <Panel>
+                        <!-- The colour of the kind, fading out from the top left corner to nothing. -->
+                        <Border Classes="heroTint" Classes.feat="{Binding Selected.IsFeat}" Classes.fix="{Binding Selected.IsFix}"
+                                Classes.sec="{Binding Selected.IsSec}" Classes.warn="{Binding Selected.IsWarn}"
+                                IsHitTestVisible="False">
+                            <Border.OpacityMask>
+                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                    <GradientStop Color="#99000000" Offset="0" />
+                                    <GradientStop Color="#33000000" Offset="0.45" />
+                                    <GradientStop Color="Transparent" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.OpacityMask>
+                        </Border>
+                        <Border Padding="24,20,24,16">
+                            <Grid DataContext="{Binding Selected}" ColumnDefinitions="Auto,*">
+                            <!-- A notice without a band shows its picture in a square beside the title. -->
+                            <Border Classes="badge" IsVisible="{Binding ShowBadge}" Classes.warn="{Binding GlyphIncident}"
+                                    Classes.sec="{Binding GlyphSecurity}" Classes.discord="{Binding GlyphDiscord}"
+                                    Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" VerticalAlignment="Center">
+                                <ctl:NoticeGlyph Width="30" Height="30" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Spacing="10">
+                                <WrapPanel>
+                                    <ItemsControl ItemsSource="{Binding Tags}" Margin="0,0,6,4">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="5" /></ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Classes="tag" Classes.ok="{Binding IsOk}" Classes.info="{Binding IsInfo}"
+                                                                    Classes.warn="{Binding IsWarn}" Classes.danger="{Binding IsDanger}">
+                                                                <TextBlock Text="{Binding Text}" FontSize="11" />
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                    <TextBlock Text="{Binding Meta}" Classes="desc" Margin="4,0,0,4" VerticalAlignment="Center" />
+                                </WrapPanel>
+                                <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsForYou}">
+                                    <Ellipse Classes="dot mine" />
+                                    <TextBlock Text="{Binding AffectsText}" Foreground="{StaticResource SemanticOk}"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </StackPanel>
+                            </Grid>
+                        </Border>
+                        </Panel>
+
+                        <!-- Two tabs, only for an article that has a technical part. The bar under them slides. -->
+                        <Grid IsVisible="{Binding ShowTabs}" Margin="12,0,12,0" Height="38">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Classes="tab" Classes.on="{Binding IsSummaryTab}" Command="{Binding ShowSummaryCommand}"
+                                        Content="{loc:Loc News_TabSummary}" />
+                                <Button Classes="tab" Classes.on="{Binding IsTechnicalTab}" Command="{Binding ShowTechnicalCommand}"
+                                        Content="{loc:Loc News_TabTechnical}" />
+                            </StackPanel>
+                            <Canvas VerticalAlignment="Bottom" Height="3" HorizontalAlignment="Stretch">
+                                <Border Classes="slide" Width="160" Height="3" CornerRadius="2"
+                                        Background="{StaticResource AccentSelected}" Canvas.Left="{Binding TabIndicatorX}" />
+                            </Canvas>
+                        </Grid>
+
+                        <!-- SUMMARY: each thing the release brought, with its own tag, then the older kinds. -->
+                        <Panel IsVisible="{Binding IsSummaryTab}">
+                            <StackPanel DataContext="{Binding Selected}" Margin="24,8,24,24">
+                                <ItemsControl ItemsSource="{Binding Notes}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="0,10,0,12">
+                                                <WrapPanel IsVisible="{Binding ShowTitle}" Margin="0,6,0,6">
+                                                    <Border Classes="tag" Classes.ok="{Binding Tag.IsOk}" Classes.info="{Binding Tag.IsInfo}"
+                                                            Classes.danger="{Binding Tag.IsDanger}" Margin="0,0,8,0">
+                                                        <TextBlock Text="{Binding Tag.Text}" FontSize="11" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"
+                                                               VerticalAlignment="Center" />
+                                                    <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding IsForYou}"
+                                                                VerticalAlignment="Center" Margin="10,0,0,0">
+                                                        <Ellipse Classes="dot mine" Width="7" Height="7" />
+                                                        <TextBlock Text="{loc:Loc News_FilterMine}" FontSize="11.5"
+                                                                   Foreground="{StaticResource SemanticOk}" />
+                                                    </StackPanel>
+                                                </WrapPanel>
+                                                <!-- The parts of the app this change touches, next to the change itself. -->
+                                                <TextBlock Text="{Binding AreasText}" IsVisible="{Binding HasAreas}" Classes="desc"
+                                                           TextWrapping="Wrap" Margin="0,0,0,6" />
+                                                <TextBlock Text="{Binding Summary}" Classes="p" FontSize="14" />
+
+                                                <ItemsControl ItemsSource="{Binding Media}" IsVisible="{Binding HasMedia}" Margin="0,12,0,0">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <StackPanel Margin="0,0,0,10">
+                                                                <Border CornerRadius="8" BorderThickness="1" BorderBrush="{StaticResource SurfaceEdgeStrong}"
+                                                                        ClipToBounds="True" IsVisible="{Binding HasImage}">
+                                                                    <Panel>
+                                                                        <Image Source="{Binding First}" Stretch="Uniform" IsVisible="{Binding IsSingle}" />
+                                                                        <ctl:AnimatedPicture Frames="{Binding Frames}" Stretch="Uniform" IsVisible="{Binding IsGif}" />
+                                                                        <ctl:BeforeAfterView Before="{Binding First}" After="{Binding Second}"
+                                                                                             Position="{Binding Position, Mode=TwoWay}"
+                                                                                             IsVisible="{Binding IsCompare}" />
+                                                                    </Panel>
+                                                                </Border>
+                                                                <TextBlock Text="{Binding Caption}" Classes="desc" Margin="2,6,0,0" />
+                                                            </StackPanel>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+
+                                                <ItemsControl ItemsSource="{Binding Sections}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <StackPanel>
+                                                                <TextBlock Text="{Binding Heading}" Classes="h3" />
+                                                                <TextBlock Text="{Binding Body}" Classes="p" />
+                                                            </StackPanel>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+
+                                                <StackPanel IsVisible="{Binding HasSteps}">
+                                                    <TextBlock Text="{Binding StepsTitle}" Classes="h3" />
+                                                    <ItemsControl ItemsSource="{Binding Steps}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Grid ColumnDefinitions="26,*" Margin="0,2">
+                                                                    <TextBlock Text="{Binding Marker}" Foreground="{StaticResource AccentSelected}"
+                                                                               FontWeight="SemiBold" />
+                                                                    <TextBlock Grid.Column="1" Text="{Binding Text}" Classes="p" />
+                                                                </Grid>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+
+                                                <Border Classes="card" Margin="0,16,0,0" IsVisible="{Binding HasCallout}">
+                                                    <StackPanel Spacing="3">
+                                                        <TextBlock Text="{Binding CalloutLabel}" FontSize="11.5" FontWeight="Bold"
+                                                                   Foreground="{StaticResource AccentSelected}" />
+                                                        <TextBlock Text="{Binding CalloutText}" Classes="p" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <!-- A release written before the articles: its text as it was. -->
+                                <TextBlock Text="{Binding LegacyText}" IsVisible="{Binding IsLegacy}" Classes="p" Margin="0,10,0,0" />
+
+                                <!-- A notice of the signed file. -->
+                                <StackPanel IsVisible="{Binding IsNotice}" Spacing="10" Margin="0,10,0,0">
+                                    <TextBlock Text="{Binding NoticeBody}" IsVisible="{Binding HasNoticeBody}" Classes="p" FontSize="14" />
+                                    <Button Content="{Binding LinkText}" Command="{Binding OpenLinkCommand}"
+                                            Classes="brand" Classes.discord="{Binding IsDiscord}" FontWeight="SemiBold"
+                                            IsVisible="{Binding HasLink}" HorizontalAlignment="Left" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Panel>
+
+                        <!-- TECHNICAL: for each thing, where each change is, and for each file what, how and why. -->
+                        <Panel IsVisible="{Binding IsTechnicalTab}">
+                            <StackPanel DataContext="{Binding Selected}" Margin="24,8,24,24">
+                                <ItemsControl ItemsSource="{Binding TechnicalNotes}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="0,10,0,6" Spacing="10">
+                                                <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasPullRequests}">
+                                                    <TextBlock Text="{loc:Loc News_PullRequests}" Classes="desc" VerticalAlignment="Center" />
+                                                    <ItemsControl ItemsSource="{Binding PullRequests}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Button Classes="link" Content="{Binding Label}" Command="{Binding OpenCommand}" />
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                                <ItemsControl ItemsSource="{Binding Changes}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Classes="card" Margin="0,0,0,10">
+                                                                <StackPanel Spacing="8">
+                                                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                                                        <TextBlock Text="{Binding File}" FontFamily="{StaticResource MonoFont}" FontSize="12.5"
+                                                                                   Foreground="{StaticResource AccentSelected}" TextWrapping="Wrap" />
+                                                                        <Border Classes="tag plain" Classes.ok="{Binding IsNew}">
+                                                                            <TextBlock Text="{Binding StatusText}" FontSize="11" />
+                                                                        </Border>
+                                                                    </StackPanel>
+                                                                    <Grid ColumnDefinitions="64,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+                                                                        <TextBlock Text="{loc:Loc News_ChangeWhat}" Foreground="{StaticResource AccentSelected}" FontSize="12" FontWeight="SemiBold" />
+                                                                        <TextBlock Grid.Column="1" Text="{Binding What}" Classes="p" />
+                                                                        <TextBlock Grid.Row="1" Text="{loc:Loc News_ChangeHow}" Foreground="{StaticResource AccentSelected}" FontSize="12" FontWeight="SemiBold" />
+                                                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding How}" Classes="p" />
+                                                                        <TextBlock Grid.Row="2" Text="{loc:Loc News_ChangeWhy}" Foreground="{StaticResource AccentSelected}" FontSize="12" FontWeight="SemiBold" />
+                                                                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Why}" Classes="p" />
+                                                                    </Grid>
+                                                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                                                        <Button Classes="link" Content="{loc:Loc News_ViewFile}" Command="{Binding OpenFileCommand}" />
+                                                                        <Button Classes="link" Content="{Binding PrText}" Command="{Binding OpenChangeCommand}"
+                                                                                IsVisible="{Binding HasPr}" />
+                                                                    </StackPanel>
+                                                                </StackPanel>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Panel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
 </UserControl>

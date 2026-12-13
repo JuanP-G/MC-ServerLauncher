@@ -184,13 +184,56 @@ public class NewsFeedParserTests
     }
 
     [Fact]
-    public void ATipMayHaveNoEndDate()
+    public void ATipWithoutAnEndDateEndsSixtyDaysAfterItStarts()
+    {
+        // A tip may leave "until" out, but a forgotten one must not stay at the top of the list for good.
+        var item = Single("{\"id\":\"t\",\"kind\":\"tip\"," + Words + "}");
+
+        Assert.Equal(Issued, item.From);       // no "from": the file's own date
+        Assert.Equal(Issued + TimeSpan.FromDays(60), item.Until);
+        Assert.Equal(item.Until, item.EndsAt);
+        Assert.True(item.IsListedAt(Issued + TimeSpan.FromDays(59)));
+        Assert.False(item.IsListedAt(Issued + TimeSpan.FromDays(60)));
+    }
+
+    [Fact]
+    public void ANoticeThatSaysNothingOfItsLookGetsThePlainOne()
     {
         var item = Single("{\"id\":\"t\",\"kind\":\"tip\"," + Words + "}");
 
-        Assert.Null(item.Until);
-        Assert.Null(item.EndsAt);
-        Assert.Equal(Issued, item.From);       // no "from": the file's own date
+        Assert.Equal(NewsStyle.Icon, item.Style);
+        Assert.Equal(NewsBrand.None, item.Brand);
+    }
+
+    [Fact]
+    public void ABannerAndABrandAreRead()
+    {
+        var item = Single("{\"id\":\"t\",\"kind\":\"tip\",\"style\":\"banner\",\"brand\":\"discord\"," + Words + "}");
+
+        Assert.Equal(NewsStyle.Banner, item.Style);
+        Assert.Equal(NewsBrand.Discord, item.Brand);
+    }
+
+    [Theory]
+    [InlineData("\"style\":\"carousel\",\"brand\":\"twitch\"")]
+    [InlineData("\"style\":3,\"brand\":{}")]
+    [InlineData("\"style\":\"BANNER\",\"brand\":\"Discord\"")]
+    public void ALookThisVersionDoesNotKnowKeepsTheNoticeWithThePlainLook(string look)
+    {
+        // A later app may add a look: this one must still list the notice, only plainer.
+        var item = Single("{\"id\":\"t\",\"kind\":\"tip\"," + look + "," + Words + "}");
+
+        Assert.Equal(NewsStyle.Icon, item.Style);
+        Assert.Equal(NewsBrand.None, item.Brand);
+    }
+
+    [Fact]
+    public void ATipKeepsTheEndDateItGives()
+    {
+        // Only a missing end is filled in: a tip may still end sooner, or later, than sixty days.
+        var item = Single("{\"id\":\"t\",\"kind\":\"tip\",\"until\":\"2027-06-01T00:00:00Z\"," + Words + "}");
+
+        Assert.Equal(new DateTimeOffset(2027, 6, 1, 0, 0, 0, TimeSpan.Zero), item.Until);
     }
 
     [Fact]

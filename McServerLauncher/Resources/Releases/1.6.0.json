@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "version": "1.6.0",
+  "date": "2026-07-04",
+  "notes": [
+    {
+      "id": "the-x-keeps-the-app-in-the-background",
+      "kind": "improvement",
+      "areas": [
+        "interface"
+      ],
+      "title": {
+        "es": "La X deja la app en segundo plano",
+        "en": "The X keeps the app in the background",
+        "pt": "O X deixa o app em segundo plano",
+        "fr": "Le X laisse l'application en arrière-plan",
+        "de": "Das X lässt die App im Hintergrund"
+      },
+      "summary": {
+        "es": "Al minimizar, la ventana se queda en la barra de tareas como cualquier app normal. Al cerrar con la X, la app sigue en segundo plano (con los servidores en marcha) y desaparece de la barra de tareas: la tienes en la bandeja del sistema. Para cerrarla del todo, haz clic derecho en el icono de la bandeja y elige Salir.",
+        "en": "When you minimize, the window stays on the taskbar like any normal app. When you close it with the X, the app keeps running in the background (servers stay up) and leaves the taskbar — it lives in the system tray. To quit for good, right-click the tray icon and choose Exit.",
+        "pt": "Ao minimizar, a janela fica na barra de tarefas como qualquer app normal. Ao fechar no X, a app continua em segundo plano (com os servidores ativos) e sai da barra de tarefas — fica na bandeja do sistema. Para a fechar de vez, clica com o botão direito no ícone da bandeja e escolhe Sair.",
+        "fr": "Quand tu la réduis, la fenêtre reste dans la barre des tâches comme n'importe quelle app. Quand tu la fermes avec le X, l'app continue en arrière-plan (les serveurs restent actifs) et quitte la barre des tâches — elle reste dans la zone de notification. Pour la fermer complètement, fais un clic droit sur l'icône de la zone de notification et choisis Quitter.",
+        "de": "Beim Minimieren bleibt das Fenster wie bei jeder normalen App in der Taskleiste. Beim Schließen mit dem X läuft die App im Hintergrund weiter (die Server bleiben aktiv) und verschwindet aus der Taskleiste — sie lebt im Infobereich (Tray). Zum endgültigen Beenden mit der rechten Maustaste auf das Tray-Symbol klicken und Beenden wählen."
+      }
+    }
+  ]
+}

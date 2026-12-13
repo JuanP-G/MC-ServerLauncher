@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "version": "1.7.2",
+  "date": "2026-08-13",
+  "notes": [
+    {
+      "id": "minimising-sends-the-app-to-the-tray",
+      "kind": "improvement",
+      "areas": [
+        "interface"
+      ],
+      "title": {
+        "es": "Minimizar manda la app a la bandeja",
+        "en": "Minimising sends the app to the tray",
+        "pt": "Minimizar manda o app para a bandeja",
+        "fr": "Réduire envoie l'application dans la zone de notification",
+        "de": "Minimieren schickt die App in den Infobereich"
+      },
+      "summary": {
+        "es": "Al minimizar, la app ahora se va a la bandeja del sistema: desaparece de la barra de tareas y sigue funcionando como icono junto al reloj (los servidores siguen corriendo). El botón de cerrar (X) vuelve a cerrar la aplicación de verdad, como antes. Para recuperar la ventana, haz clic en el icono de la bandeja.",
+        "en": "Minimizing now sends the app to the system tray: it leaves the taskbar and lives on as the icon next to the clock (servers keep running). The close (X) button really quits the app again, like it used to. To bring the window back, click the tray icon.",
+        "pt": "Ao minimizar, a aplicação vai agora para a bandeja do sistema: sai da barra de tarefas e fica como ícone junto ao relógio (os servidores continuam a correr). O botão de fechar (X) volta a fechar a aplicação a sério, como antes. Para recuperar a janela, clica no ícone da bandeja.",
+        "fr": "En réduisant la fenêtre, l'application passe désormais dans la zone de notification : elle quitte la barre des tâches et reste sous forme d'icône près de l'horloge (les serveurs continuent de tourner). Le bouton fermer (X) quitte à nouveau vraiment l'application, comme avant. Pour récupérer la fenêtre, clique sur l'icône de la zone de notification.",
+        "de": "Beim Minimieren wandert die App jetzt in den Infobereich: Sie verschwindet aus der Taskleiste und lebt als Symbol neben der Uhr weiter (die Server laufen weiter). Die Schließen-Schaltfläche (X) beendet die App wieder wirklich, wie früher. Zum Zurückholen des Fensters auf das Symbol im Infobereich klicken."
+      }
+    }
+  ]
+}

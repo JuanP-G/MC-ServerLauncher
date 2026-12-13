@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "version": "1.21.0",
+  "date": "2026-10-24",
+  "headline": {
+    "es": "Rendimiento y memoria que aprende",
+    "en": "Performance and memory that learns",
+    "pt": "Desempenho e memória que aprende",
+    "fr": "Performances et mémoire qui apprend",
+    "de": "Leistung und lernender Speicher"
+  },
+  "notes": [
+    {
+      "id": "performance-card-with-fixes",
+      "kind": "feature",
+      "areas": [
+        "performance"
+      ],
+      "title": {
+        "es": "Tarjeta de rendimiento con soluciones",
+        "en": "Performance card with fixes",
+        "pt": "Cartão de desempenho com soluções",
+        "fr": "Carte de performances avec solutions",
+        "de": "Leistungskarte mit Lösungen"
+      },
+      "summary": {
+        "es": "Una tarjeta nueva dice cómo lo lleva el servidor (TPS, o Bien / Justo / Saturado) y una banda de una línea avisa solo cuando algo va mal durante un rato. «Ver soluciones» ofrece arreglos con un clic: bajar las distancias, darle más memoria si hace falta y mods que lo aceleran sin cambiar el juego.",
+        "en": "A new card says how the server is coping (TPS, or Good / Tight / Overloaded) and a one-line band warns only when something is wrong for a while. “See solutions” offers one-click fixes: lower the distances, give it more memory if needed, and mods that speed it up without changing the game.",
+        "pt": "Um novo cartão diz como o servidor está a aguentar (TPS, ou Bem / Justo / Saturado) e uma faixa de uma linha avisa só quando algo corre mal durante algum tempo. «Ver soluções» oferece arranjos com um clique: baixar as distâncias, dar-lhe mais memória se for preciso e mods que o aceleram sem mudar o jogo.",
+        "fr": "Une nouvelle carte indique comment le serveur tient le coup (TPS, ou Bien / Juste / Saturé) et un bandeau d’une ligne n’avertit que lorsque quelque chose va mal pendant un moment. « Voir les solutions » propose des correctifs en un clic : baisser les distances, lui donner plus de mémoire si besoin et des mods qui l’accélèrent sans changer le jeu.",
+        "de": "Eine neue Karte zeigt, wie der Server zurechtkommt (TPS, oder Gut / Knapp / Überlastet), und ein einzeiliges Band warnt nur, wenn etwas eine Weile schiefläuft. „Lösungen ansehen“ bietet Korrekturen mit einem Klick: Distanzen senken, bei Bedarf mehr Speicher und Mods, die ihn beschleunigen, ohne das Spiel zu ändern."
+      }
+    },
+    {
+      "id": "memory-learns-what-each-server-needs",
+      "kind": "improvement",
+      "areas": [
+        "performance",
+        "java"
+      ],
+      "title": {
+        "es": "La memoria aprende lo que necesita cada servidor",
+        "en": "Memory learns what each server needs",
+        "pt": "A memória aprende o que cada servidor precisa",
+        "fr": "La mémoire apprend ce dont chaque serveur a besoin",
+        "de": "Der Speicher lernt, was jeder Server braucht"
+      },
+      "summary": {
+        "es": "El techo de cada servidor baja despacio según lo que de verdad necesita y sube al momento cuando se queda corto. La banda dice cuánta memoria tendrá al reiniciar. La tarjeta de RAM ahora muestra la memoria que el servidor ocupa de verdad en tu PC, con lo que Java tiene en uso debajo. Si al PC le queda poca memoria libre, un agente diminuto dentro del servidor le hace devolver memoria antes, empezando por los servidores sin jugadores. Se apaga en Ajustes (“Ajustar la memoria en caliente”).",
+        "en": "Each server’s ceiling goes down slowly according to what it really needs and up at once when it falls short. The band says how much memory it will have after a restart. The RAM card now shows the memory the server really holds on your PC, with what Java has in use under it. If the PC runs short of free memory, a tiny agent inside the server makes it hand memory back sooner, starting with servers nobody is on. It can be turned off in Settings (“Adjust memory live”).",
+        "pt": "O teto de cada servidor baixa devagar conforme o que realmente precisa e sobe de imediato quando fica aquém. A faixa diz quanta memória terá ao reiniciar. O cartão de RAM mostra agora a memória que o servidor ocupa de verdade no seu PC, com o que o Java tem em uso por baixo. Se o PC ficar com pouca memória livre, um agente minúsculo dentro do servidor faz com que devolva memória mais depressa, começando pelos servidores sem jogadores. Desliga-se em Definições («Ajustar a memória em tempo real»).",
+        "fr": "Le plafond de chaque serveur baisse doucement selon ce dont il a vraiment besoin et monte aussitôt quand il en manque. Le bandeau indique la mémoire qu’il aura après un redémarrage. La carte RAM affiche désormais la mémoire que le serveur occupe vraiment sur votre PC, avec ce que Java utilise en dessous. Si le PC manque de mémoire libre, un agent minuscule dans le serveur lui fait rendre la mémoire plus vite, en commençant par les serveurs sans joueurs. On peut le désactiver dans les Réglages (« Ajuster la mémoire à chaud »).",
+        "de": "Die Obergrenze jedes Servers sinkt langsam nach dem, was er wirklich braucht, und steigt sofort, wenn er zu kurz kommt. Das Band zeigt, wie viel Speicher er nach einem Neustart hat. Die RAM-Karte zeigt jetzt den Speicher, den der Server auf Ihrem PC wirklich belegt, darunter, was Java davon nutzt. Wenn dem PC der freie Speicher ausgeht, lässt ein winziger Agent im Server ihn Speicher schneller zurückgeben, zuerst bei Servern ohne Spieler. In den Einstellungen abschaltbar („Speicher im Betrieb anpassen“)."
+      }
+    },
+    {
+      "id": "paper-players-show-when-they-join",
+      "kind": "fix",
+      "areas": [
+        "console"
+      ],
+      "title": {
+        "es": "Los jugadores de Paper se ven al entrar",
+        "en": "Paper players show when they join",
+        "pt": "Os jogadores do Paper aparecem ao entrar",
+        "fr": "Les joueurs Paper s'affichent à la connexion",
+        "de": "Paper-Spieler erscheinen beim Beitreten"
+      },
+      "summary": {
+        "es": "En Paper, los jugadores que entraban no se veían en la app por los colores de su consola.",
+        "en": "On Paper, players who joined were not shown in the app because of the colours in its console.",
+        "pt": "No Paper, os jogadores que entravam não apareciam na app por causa das cores da sua consola.",
+        "fr": "Sur Paper, les joueurs qui se connectaient n’apparaissaient pas dans l’app à cause des couleurs de sa console.",
+        "de": "Bei Paper wurden beigetretene Spieler in der App wegen der Farben seiner Konsole nicht angezeigt."
+      }
+    }
+  ]
+}

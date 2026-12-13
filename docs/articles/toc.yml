@@ -16,6 +16,8 @@
       href: signing.md
     - name: Announcements
       href: announcements.md
+    - name: Release notes
+      href: release-notes.md
 - name: Español
   items:
     - name: Arquitectura
@@ -34,3 +36,5 @@
       href: signing.es.md
     - name: Anuncios
       href: announcements.es.md
+    - name: Notas de versión
+      href: release-notes.es.md

@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "version": "1.23.4",
+  "date": "2026-12-04",
+  "notes": [
+    {
+      "id": "console-utf8",
+      "kind": "fix",
+      "areas": [
+        "console",
+        "java"
+      ],
+      "title": {
+        "es": "La consola ya muestra el ruso, el chino y otros alfabetos",
+        "en": "The console now shows Russian, Chinese and other alphabets",
+        "pt": "O console já mostra russo, chinês e outros alfabetos",
+        "fr": "La console affiche enfin le russe, le chinois et d'autres alphabets",
+        "de": "Die Konsole zeigt jetzt Russisch, Chinesisch und andere Schriften"
+      },
+      "summary": {
+        "es": "En Windows, el ruso, el chino y otros alfabetos no latinos ya no salen como cuadrados o signos de interrogación en la consola. También se envía bien lo que escribes con ellos.",
+        "en": "On Windows, Russian, Chinese and other non-Latin text no longer shows up as squares or question marks in the console. What you type in them is also sent correctly.",
+        "de": "Russisch, Chinesisch und andere nichtlateinische Schriften erscheinen in der Konsole unter Windows nicht mehr als Kästchen oder Fragezeichen. Auch deine Eingaben werden richtig gesendet.",
+        "fr": "Dans la console, le russe, le chinois et les autres écritures non latines ne s’affichent plus en carrés ou en points d’interrogation sous Windows. Ce que vous tapez est aussi envoyé correctement.",
+        "pt": "No console, russo, chinês e outros alfabetos não latinos já não aparecem como quadrados ou pontos de interrogação no Windows. O que você digita neles também é enviado corretamente."
+      },
+      "sections": [
+        {
+          "heading": {
+            "es": "Qué pasaba",
+            "en": "What was wrong",
+            "pt": "O que acontecia",
+            "fr": "Ce qui n'allait pas",
+            "de": "Was nicht stimmte"
+          },
+          "body": {
+            "es": "En Windows, Java escribe su consola con la página de códigos del sistema salvo que se le pida otra cosa, y la app la lee como UTF-8. Todo lo que quedaba fuera de esa página de códigos llegaba roto.",
+            "en": "On Windows, Java writes its console in the system code page unless it is told otherwise, and the app reads it as UTF-8. Anything outside that code page arrived broken.",
+            "pt": "No Windows, o Java escreve o console na página de código do sistema, a menos que seja instruído do contrário, e o app o lê como UTF-8. Tudo o que ficava fora dessa página de código chegava quebrado.",
+            "fr": "Sous Windows, Java écrit sa console dans la page de codes du système sauf indication contraire, et l'application la lit en UTF-8. Tout ce qui sortait de cette page de codes arrivait cassé.",
+            "de": "Unter Windows schreibt Java seine Konsole in der Codepage des Systems, sofern man nichts anderes angibt, und die App liest sie als UTF-8. Alles außerhalb dieser Codepage kam kaputt an."
+          }
+        },
+        {
+          "heading": {
+            "es": "Qué cambia",
+            "en": "What changes",
+            "pt": "O que muda",
+            "fr": "Ce qui change",
+            "de": "Was sich ändert"
+          },
+          "body": {
+            "es": "La app le pide a Java que escriba en UTF-8, tanto al arrancar el servidor como al ejecutar el instalador de Forge. Si ya habías puesto tu propia codificación en los argumentos extra de Java, se respeta. Lo que escribes en la consola se envía como UTF-8 sin BOM.",
+            "en": "The app asks Java to write in UTF-8, both when it starts the server and when it runs the Forge installer. If you had already set your own encoding in the extra Java arguments, it is left alone. What you type in the console is sent as UTF-8 without a BOM.",
+            "pt": "O app pede ao Java que escreva em UTF-8, tanto ao iniciar o servidor quanto ao executar o instalador do Forge. Se você já tinha definido sua própria codificação nos argumentos extras do Java, ela é respeitada. O que você digita no console é enviado como UTF-8 sem BOM.",
+            "fr": "L'application demande à Java d'écrire en UTF-8, au démarrage du serveur comme lors de l'installateur de Forge. Si vous aviez déjà défini votre propre encodage dans les arguments Java supplémentaires, il est respecté. Ce que vous tapez dans la console est envoyé en UTF-8 sans BOM.",
+            "de": "Die App bittet Java, in UTF-8 zu schreiben, sowohl beim Serverstart als auch beim Forge-Installer. Hast du schon eine eigene Kodierung in den zusätzlichen Java-Argumenten gesetzt, bleibt sie unangetastet. Was du in die Konsole tippst, wird als UTF-8 ohne BOM gesendet."
+          }
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/ServerProcessManager.cs",
+          "status": "modified",
+          "pr": 246,
+          "what": {
+            "es": "Pide a Java que escriba su consola en UTF-8 y envía lo que escribes como UTF-8 sin BOM.",
+            "en": "Asks Java to write its console in UTF-8 and sends what you type as UTF-8 without a BOM.",
+            "pt": "Pede ao Java que escreva o console em UTF-8 e envia o que você digita como UTF-8 sem BOM.",
+            "fr": "Demande à Java d'écrire sa console en UTF-8 et envoie ce que vous tapez en UTF-8 sans BOM.",
+            "de": "Bittet Java, die Konsole in UTF-8 zu schreiben, und sendet deine Eingaben als UTF-8 ohne BOM."
+          },
+          "how": {
+            "es": "ConsoleEncodingFlags añade -Dstdout.encoding, -Dstderr.encoding y sus versiones sun.* con el valor UTF-8. Java 19 cambió el nombre de la propiedad y una propiedad -D que la JVM no conoce se ignora, así que se añaden las cuatro sin mirar la versión. Si la persona ya puso una en los argumentos extra, esa no se toca. La entrada estándar del proceso usa UTF8Encoding sin identificador de BOM.",
+            "en": "ConsoleEncodingFlags adds -Dstdout.encoding, -Dstderr.encoding and their sun.* versions with the value UTF-8. Java 19 renamed the property and a -D property the JVM does not know is ignored, so all four are added without checking the version. If the person already set one in the extra arguments, that one is not touched. The process's standard input uses UTF8Encoding without a BOM.",
+            "pt": "ConsoleEncodingFlags adiciona -Dstdout.encoding, -Dstderr.encoding e as versões sun.* com o valor UTF-8. O Java 19 renomeou a propriedade e uma propriedade -D que a JVM não conhece é ignorada, por isso as quatro são adicionadas sem verificar a versão. Se a pessoa já tinha definido uma nos argumentos extras, ela não é tocada. A entrada padrão do processo usa UTF8Encoding sem BOM.",
+            "fr": "ConsoleEncodingFlags ajoute -Dstdout.encoding, -Dstderr.encoding et leurs versions sun.* avec la valeur UTF-8. Java 19 a renommé la propriété et une propriété -D inconnue de la JVM est ignorée, donc les quatre sont ajoutées sans vérifier la version. Si la personne en avait déjà défini une dans les arguments supplémentaires, elle n'est pas touchée. L'entrée standard du processus utilise UTF8Encoding sans BOM.",
+            "de": "ConsoleEncodingFlags fügt -Dstdout.encoding, -Dstderr.encoding und ihre sun.*-Varianten mit dem Wert UTF-8 hinzu. Java 19 hat die Eigenschaft umbenannt, und eine -D-Eigenschaft, die die JVM nicht kennt, wird ignoriert, daher kommen alle vier ohne Versionsprüfung hinzu. Hat jemand schon eine in den zusätzlichen Argumenten gesetzt, bleibt sie unberührt. Die Standardeingabe des Prozesses nutzt UTF8Encoding ohne BOM."
+          },
+          "why": {
+            "es": "La app leía UTF-8 pero Java escribía en la página de códigos de Windows, así que cada alfabeto fuera de ella llegaba como cuadrados o signos de interrogación. Un BOM se pegaría al principio del primer comando y el servidor no lo reconocería.",
+            "en": "The app read UTF-8 but Java wrote in the Windows code page, so every alphabet outside it arrived as squares or question marks. A BOM would stick to the start of the first command and the server would not recognise it.",
+            "pt": "O app lia UTF-8, mas o Java escrevia na página de código do Windows, então todo alfabeto fora dela chegava como quadrados ou pontos de interrogação. Um BOM grudaria no início do primeiro comando e o servidor não o reconheceria.",
+            "fr": "L'application lisait de l'UTF-8 mais Java écrivait dans la page de codes de Windows, donc tout alphabet en dehors arrivait en carrés ou en points d'interrogation. Un BOM se collerait au début de la première commande et le serveur ne la reconnaîtrait pas.",
+            "de": "Die App las UTF-8, Java schrieb aber in der Windows-Codepage, also kam jede Schrift außerhalb davon als Kästchen oder Fragezeichen an. Ein BOM würde am Anfang des ersten Befehls kleben und der Server würde ihn nicht erkennen."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/ModLoaderService.cs",
+          "status": "modified",
+          "pr": 246,
+          "what": {
+            "es": "El instalador de Forge también escribe en UTF-8.",
+            "en": "The Forge installer writes in UTF-8 too.",
+            "pt": "O instalador do Forge também escreve em UTF-8.",
+            "fr": "L'installateur de Forge écrit aussi en UTF-8.",
+            "de": "Auch der Forge-Installer schreibt in UTF-8."
+          },
+          "how": {
+            "es": "Al lanzar el instalador se añaden los mismos indicadores de codificación que al arrancar el servidor.",
+            "en": "When the installer is launched, the same encoding flags are added as when the server starts.",
+            "pt": "Ao iniciar o instalador, são adicionadas as mesmas opções de codificação que ao iniciar o servidor.",
+            "fr": "Au lancement de l'installateur, les mêmes options d'encodage qu'au démarrage du serveur sont ajoutées.",
+            "de": "Beim Start des Installers kommen dieselben Kodierungsoptionen hinzu wie beim Serverstart."
+          },
+          "why": {
+            "es": "Su salida se muestra en la misma consola, y sin el cambio los mensajes con caracteres fuera de la página de códigos salían rotos durante la instalación.",
+            "en": "Its output goes to the same console, and without the change messages with characters outside the code page came out broken during the install.",
+            "pt": "A saída dele vai para o mesmo console e, sem a mudança, mensagens com caracteres fora da página de código saíam quebradas durante a instalação.",
+            "fr": "Sa sortie va dans la même console et, sans le changement, les messages avec des caractères hors de la page de codes sortaient cassés pendant l'installation.",
+            "de": "Seine Ausgabe landet in derselben Konsole, und ohne die Änderung kamen Meldungen mit Zeichen außerhalb der Codepage während der Installation kaputt an."
+          }
+        },
+        {
+          "file": "McServerLauncher.Tests/ConsoleSelfFixTests.cs",
+          "status": "modified",
+          "pr": 246,
+          "what": {
+            "es": "Pruebas de los indicadores de codificación.",
+            "en": "Tests for the encoding flags.",
+            "pt": "Testes das opções de codificação.",
+            "fr": "Tests des options d'encodage.",
+            "de": "Tests für die Kodierungsoptionen."
+          },
+          "how": {
+            "es": "Comprueban qué indicadores se añaden y que no se pisa lo que la persona ya había puesto.",
+            "en": "They check which flags are added and that what the person had already set is not overwritten.",
+            "pt": "Verificam quais opções são adicionadas e que o que a pessoa já tinha definido não é sobrescrito.",
+            "fr": "Ils vérifient quelles options sont ajoutées et que ce que la personne avait déjà défini n'est pas écrasé.",
+            "de": "Sie prüfen, welche Optionen hinzukommen und dass nichts überschrieben wird, was die Person schon gesetzt hatte."
+          },
+          "why": {
+            "es": "Es una regla de una línea que, si se rompe, afecta a todos los servidores en Windows.",
+            "en": "It is a one-line rule that, if it breaks, affects every server on Windows.",
+            "pt": "É uma regra de uma linha que, se quebrar, afeta todos os servidores no Windows.",
+            "fr": "C'est une règle d'une ligne qui, si elle casse, touche tous les serveurs sous Windows.",
+            "de": "Es ist eine einzeilige Regel, die, wenn sie bricht, jeden Server unter Windows trifft."
+          }
+        }
+      ]
+    }
+  ]
+}

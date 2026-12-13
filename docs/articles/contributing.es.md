@@ -511,11 +511,12 @@ la rejilla de funciones de `README.md`.
    `publish.ps1` la lee y se la pasa a Inno Setup. Mantén alineado el fallback `MyAppVersion` del
    `.iss` solo para que una compilación manual/directa con Inno Setup no genere un nombre antiguo.
 2. Añade una entrada de **novedades** para que la sección Novedades tenga algo que mostrar tras actualizar:
-   - Una nueva tupla al principio de `Entries` en `Services/Changelog.cs` (la más nueva primero),
-     p. ej. `(new Version(1, 6, 0), "Whatsnew_1_6_0")`.
-   - La clave `Whatsnew_x_y_z` correspondiente en **los cinco** archivos `.resx` (el texto en español
-     en el neutral `Strings.resx`, las traducciones en el resto). Mira *Añadir un texto traducible*
-     más arriba.
+   - Las notas van en `Resources/Releases/X.Y.Z.json`, escritas como artículos (qué cambia, para quién
+     es y, de cada archivo, qué, cómo y por qué). El formato y la lista de pasos están en
+     [Notas de versión](release-notes.es.md).
+   - Una nueva tupla al principio de `Entries` en `Services/Changelog.cs` (la más nueva primero), con
+     `null` como clave: `(new Version(1, 24, 0), null)`. Todas las versiones, también las antiguas, tienen
+     su propio archivo.
 3. Ejecuta `publish.ps1`. Publica el build self-contained `win-x64`, genera el instalador de Inno
    Setup en `dist/`, escribe `dist/SHA256SUMS.txt` junto a él **y** firma el instalador
    (`dist/…Setup-X.Y.Z.exe.sig2` y `.sig`; pide la contraseña de la clave de firma). Sin la clave avisa y se
@@ -578,7 +579,7 @@ Un aviso para todas las apps instaladas (una caída de Playit, un asunto de segu
 1. Edita `web/news.json` y sube `seq`. Finales de línea **LF** y sin BOM (`.gitattributes` marca el
    archivo como `-text`, y el script se niega a firmar un archivo con CR: una firma hecha sobre una copia
    CRLF no verificaría sobre la LF que se publica). Una incidencia o un aviso de seguridad necesita `until`;
-   uno resuelto necesita `resolvedAt`. Escribe el texto en los cinco idiomas (`es`, `en`, `de`, `fr`, `pt`)
+   uno resuelto necesita `resolvedAt`. Un consejo sin `until` acaba 60 días después de `from`. Escribe el texto en los cinco idiomas (`es`, `en`, `de`, `fr`, `pt`)
    o al menos en `en`, que es el de respaldo.
 2. Ejecuta `.\tools\signing\sign-news.ps1`. Pide la contraseña de la clave de firma y escribe
    `web/news.json.sig`. También escribe `expires` (60 días desde ahora): pasada esa fecha el archivo deja
@@ -588,6 +589,9 @@ Un aviso para todas las apps instaladas (una caída de Playit, un asunto de segu
 3. Abre un pull request con los dos archivos. Cuando se fusione, comprueba que la web y GitHub Pages sirven
    los mismos bytes y que la firma verifica a mano (ver [Actualizaciones firmadas](signing.es.md)).
 4. Para terminar una incidencia, márcala `resolved` (no la borres) y firma otra vez.
+
+Un aviso que enlaza fuera de la lista de sitios de la app apunta a una página de salto,
+`web/go/<nombre>/`, publicada antes de firmarlo (ver *Enlazar a otro sitio* en [Anuncios](announcements.es.md)).
 
 ## Sitio de documentación (GitHub Pages)
 

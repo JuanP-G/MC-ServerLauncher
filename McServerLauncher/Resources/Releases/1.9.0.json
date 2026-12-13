@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "version": "1.9.0",
+  "date": "2026-08-20",
+  "headline": {
+    "es": "Actualización automática en Linux y macOS",
+    "en": "Automatic updates on Linux and macOS",
+    "pt": "Atualização automática no Linux e no macOS",
+    "fr": "Mise à jour automatique sous Linux et macOS",
+    "de": "Automatische Updates unter Linux und macOS"
+  },
+  "notes": [
+    {
+      "id": "linux-and-macos-update-themselves",
+      "kind": "feature",
+      "areas": [
+        "updates"
+      ],
+      "title": {
+        "es": "Linux y macOS se actualizan solos",
+        "en": "Linux and macOS update themselves",
+        "pt": "Linux e macOS se atualizam sozinhos",
+        "fr": "Linux et macOS se mettent à jour tout seuls",
+        "de": "Linux und macOS aktualisieren sich selbst"
+      },
+      "summary": {
+        "es": "Linux y macOS se actualizan solos, igual que Windows: el botón Actualizar descarga, verifica e instala la versión nueva y reabre la app, en vez de mandarte a la página a hacerlo a mano.",
+        "en": "Linux and macOS now update themselves, just like Windows: the Update button downloads, verifies and installs the new version and reopens the app, instead of sending you to the page to do it by hand.",
+        "pt": "O Linux e o macOS passam a atualizar-se sozinhos, tal como o Windows: o botão Atualizar transfere, verifica e instala a versão nova e reabre a aplicação, em vez de te mandar para a página fazê-lo à mão.",
+        "fr": "Linux et macOS se mettent à jour tout seuls, comme Windows : le bouton Mettre à jour télécharge, vérifie et installe la nouvelle version puis rouvre l'application, au lieu de t'envoyer sur la page le faire à la main.",
+        "de": "Linux und macOS aktualisieren sich jetzt selbst, genau wie Windows: Der Update-Knopf lädt die neue Version, prüft sie, installiert sie und startet die App neu, statt dich auf die Seite zu schicken."
+      }
+    },
+    {
+      "id": "desktop-shortcut",
+      "kind": "feature",
+      "areas": [
+        "interface"
+      ],
+      "title": {
+        "es": "Acceso directo en el escritorio",
+        "en": "Desktop shortcut",
+        "pt": "Atalho na área de trabalho",
+        "fr": "Raccourci sur le bureau",
+        "de": "Desktop-Verknüpfung"
+      },
+      "summary": {
+        "es": "Nuevo botón en Ajustes para añadir la app a tu escritorio, con el icono y todo.",
+        "en": "New button in Settings to add the app to your desktop, icon and all.",
+        "pt": "Novo botão nas Definições para adicionar a aplicação ao teu ambiente de trabalho, com ícone e tudo.",
+        "fr": "Nouveau bouton dans les Réglages pour ajouter l'application à ton bureau, avec son icône.",
+        "de": "Neuer Knopf in den Einstellungen, um die App auf dem Desktop abzulegen — mit Symbol."
+      }
+    },
+    {
+      "id": "the-store-and-resource-use-on-linux",
+      "kind": "fix",
+      "areas": [
+        "mods",
+        "performance"
+      ],
+      "title": {
+        "es": "La tienda y el consumo en Linux",
+        "en": "The store and resource use on Linux",
+        "pt": "A loja e o consumo no Linux",
+        "fr": "La boutique et la consommation sous Linux",
+        "de": "Der Store und der Verbrauch unter Linux"
+      },
+      "summary": {
+        "es": "La tienda de mods deja de quedarse con datos viejos tras un fallo de red puntual, y la app consume menos en Linux cuando no usas Playit.",
+        "en": "The mod store no longer gets stuck on old data after a one-off network failure, and the app uses less CPU on Linux when you don't use Playit.",
+        "pt": "A loja de mods deixa de ficar presa a dados antigos após uma falha de rede pontual, e a aplicação consome menos no Linux quando não usas o Playit.",
+        "fr": "La boutique de mods ne reste plus bloquée sur des données anciennes après une coupure réseau ponctuelle, et l'application consomme moins sous Linux si tu n'utilises pas Playit.",
+        "de": "Der Mod-Store bleibt nach einem einmaligen Netzwerkfehler nicht mehr auf alten Daten hängen, und unter Linux braucht die App weniger Leistung, wenn du Playit nicht nutzt."
+      }
+    }
+  ]
+}

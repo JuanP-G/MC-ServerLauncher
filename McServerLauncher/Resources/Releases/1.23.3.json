@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "version": "1.23.3",
+  "date": "2026-12-03",
+  "headline": {
+    "es": "Discord, Bedrock 26.60 y salud de los túneles",
+    "en": "Discord, Bedrock 26.60 and tunnel health",
+    "pt": "Discord, Bedrock 26.60 e saúde dos túneis",
+    "fr": "Discord, Bedrock 26.60 et santé des tunnels",
+    "de": "Discord, Bedrock 26.60 und Tunnel-Zustand"
+  },
+  "notes": [
+    {
+      "id": "discord-presence",
+      "kind": "feature",
+      "areas": [
+        "interface",
+        "servers"
+      ],
+      "title": {
+        "es": "Tu perfil de Discord muestra tus servidores encendidos",
+        "en": "Your Discord profile shows your running servers",
+        "pt": "Seu perfil do Discord mostra seus servidores ligados",
+        "fr": "Votre profil Discord affiche vos serveurs allumés",
+        "de": "Dein Discord-Profil zeigt deine laufenden Server"
+      },
+      "summary": {
+        "es": "Mientras tienes servidores encendidos, tu perfil de Discord lo muestra, con botones para descargar la app y ver el código. Viene activado y se apaga en Ajustes.",
+        "en": "While you have servers running, your Discord profile shows it, with buttons to get the app and view the code. It comes on and can be turned off in Settings.",
+        "pt": "Enquanto você tem servidores ligados, seu perfil do Discord mostra isso, com botões para baixar o app e ver o código. Vem ativado e se desliga em Configurações.",
+        "fr": "Tant que vous avez des serveurs allumés, votre profil Discord l'affiche, avec des boutons pour télécharger l'application et voir le code. C'est activé par défaut et se désactive dans les paramètres.",
+        "de": "Solange Server laufen, zeigt dein Discord-Profil das an, mit Schaltflächen zum Herunterladen der App und zum Ansehen des Codes. Es ist eingeschaltet und lässt sich in den Einstellungen abschalten."
+      },
+      "steps": {
+        "title": {
+          "es": "Si no lo quieres",
+          "en": "If you do not want it",
+          "pt": "Se você não quiser",
+          "fr": "Si vous n'en voulez pas",
+          "de": "Wenn du es nicht willst"
+        },
+        "items": [
+          {
+            "es": "Abre Ajustes y desactiva la presencia de Discord.",
+            "en": "Open Settings and turn off Discord presence.",
+            "pt": "Abra Configurações e desative a presença no Discord.",
+            "fr": "Ouvrez les paramètres et désactivez la présence Discord.",
+            "de": "Öffne die Einstellungen und schalte die Discord-Präsenz aus."
+          }
+        ]
+      },
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/DiscordIpc.cs",
+          "status": "new",
+          "pr": 202,
+          "what": {
+            "es": "Habla con Discord por su conexión local.",
+            "en": "Talks to Discord over its local connection.",
+            "pt": "Fala com o Discord pela conexão local.",
+            "fr": "Parle à Discord par sa connexion locale.",
+            "de": "Spricht über die lokale Verbindung mit Discord."
+          },
+          "how": {
+            "es": "Abre la tubería con nombre de Windows (o el socket de Unix), hace el saludo y envía la actividad, sin paquetes externos. Con #225 añade los dos botones.",
+            "en": "Opens Windows' named pipe (or the Unix socket), does the handshake and sends the activity, with no external package. #225 adds the two buttons.",
+            "pt": "Abre o pipe nomeado do Windows (ou o socket do Unix), faz o handshake e envia a atividade, sem pacotes externos. Com #225 adiciona os dois botões.",
+            "fr": "Ouvre le canal nommé de Windows (ou le socket Unix), fait la poignée de main et envoie l'activité, sans paquet externe. #225 ajoute les deux boutons.",
+            "de": "Öffnet die Named Pipe von Windows (oder den Unix-Socket), führt den Handshake aus und sendet die Aktivität, ohne externes Paket. #225 ergänzt die beiden Schaltflächen."
+          },
+          "why": {
+            "es": "Es un saludo y una orden: no hacía falta un paquete entero.",
+            "en": "It is one handshake and one command: a whole package was not needed.",
+            "pt": "É um handshake e um comando: não fazia falta um pacote inteiro.",
+            "fr": "C'est une poignée de main et une commande : un paquet entier n'était pas nécessaire.",
+            "de": "Es ist ein Handshake und ein Befehl: Ein ganzes Paket war unnötig."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/DiscordPresenceService.cs",
+          "status": "new",
+          "pr": 202,
+          "what": {
+            "es": "Decide qué se muestra y cuándo.",
+            "en": "Decides what is shown and when.",
+            "pt": "Decide o que é mostrado e quando.",
+            "fr": "Décide ce qui est affiché et quand.",
+            "de": "Entscheidet, was wann angezeigt wird."
+          },
+          "how": {
+            "es": "Con un servidor encendido muestra su nombre, tipo, versión, jugadores y tiempo; con varios, cuántos hay y el total de jugadores; con ninguno, nada. La dirección del túnel y los nombres de los jugadores no se envían nunca.",
+            "en": "With one server running it shows its name, type, version, players and time; with several, how many and the total players; with none, nothing. The tunnel address and player names are never sent.",
+            "pt": "Com um servidor ligado mostra o nome, tipo, versão, jogadores e tempo; com vários, quantos são e o total de jogadores; com nenhum, nada. O endereço do túnel e os nomes dos jogadores nunca são enviados.",
+            "fr": "Avec un serveur allumé, il affiche son nom, son type, sa version, les joueurs et la durée ; avec plusieurs, combien et le total des joueurs ; avec aucun, rien. L'adresse du tunnel et les noms des joueurs ne sont jamais envoyés.",
+            "de": "Mit einem laufenden Server zeigt es Name, Typ, Version, Spieler und Zeit; mit mehreren, wie viele und die Gesamtzahl der Spieler; mit keinem, nichts. Tunneladresse und Spielernamen werden nie gesendet."
+          },
+          "why": {
+            "es": "Que Discord enseñe lo que alojas sin exponer nada privado.",
+            "en": "So Discord shows what you host without exposing anything private.",
+            "pt": "Que o Discord mostre o que você hospeda sem expor nada privado.",
+            "fr": "Pour que Discord montre ce que vous hébergez sans rien exposer de privé.",
+            "de": "Damit Discord zeigt, was du hostest, ohne Privates preiszugeben."
+          }
+        },
+        {
+          "file": "McServerLauncher/ViewModels/MainViewModel.Discord.cs",
+          "status": "new",
+          "pr": 202,
+          "what": {
+            "es": "Une la presencia al estado de los servidores y al ajuste.",
+            "en": "Ties the presence to the servers' state and to the setting.",
+            "pt": "Liga a presença ao estado dos servidores e à configuração.",
+            "fr": "Relie la présence à l'état des serveurs et au réglage.",
+            "de": "Verbindet die Präsenz mit dem Serverzustand und der Einstellung."
+          },
+          "how": {
+            "es": "Se enciende sola al detectar Discord, lo avisa la primera vez y se apaga en Ajustes, General.",
+            "en": "It turns on by itself once Discord is detected, says so the first time, and is switched off in Settings, General.",
+            "pt": "Liga sozinha ao detectar o Discord, avisa na primeira vez e se desliga em Configurações, Geral.",
+            "fr": "Elle s'active toute seule dès que Discord est détecté, le signale la première fois et se désactive dans Paramètres, Général.",
+            "de": "Sie schaltet sich ein, sobald Discord erkannt wird, sagt das beim ersten Mal und wird unter Einstellungen, Allgemein, abgeschaltet."
+          },
+          "why": {
+            "es": "Que funcione sin configurar nada y se pueda quitar.",
+            "en": "So it works without setup and can be turned off.",
+            "pt": "Que funcione sem configurar nada e possa ser desligada.",
+            "fr": "Pour que ça marche sans configuration et qu'on puisse l'enlever.",
+            "de": "Damit es ohne Einrichtung funktioniert und abschaltbar ist."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bedrock-26-60",
+      "kind": "fix",
+      "areas": [
+        "bedrock",
+        "playit",
+        "network"
+      ],
+      "title": {
+        "es": "Bedrock 26.60 o superior vuelve a poder entrar",
+        "en": "Bedrock 26.60 and later can join again",
+        "pt": "Bedrock 26.60 ou superior volta a entrar",
+        "fr": "Bedrock 26.60 et plus peut à nouveau se connecter",
+        "de": "Bedrock 26.60 und neuer kann wieder beitreten"
+      },
+      "summary": {
+        "es": "Las versiones nuevas de Bedrock dejaron de entrar por el método de conexión anterior. La app usa ahora NetherNet, el que usan ellas, y en Crossplay hay un interruptor experimental para crear su túnel de Playit.",
+        "en": "Newer Bedrock versions stopped joining through the old connection method. The app now uses NetherNet, which they use, and Crossplay has an experimental switch to create its Playit tunnel.",
+        "pt": "As versões novas do Bedrock deixaram de entrar pelo método de conexão anterior. O app agora usa NetherNet, o que elas usam, e em Crossplay há um interruptor experimental para criar seu túnel do Playit.",
+        "fr": "Les nouvelles versions de Bedrock ne se connectaient plus par l'ancienne méthode. L'application utilise désormais NetherNet, celle qu'elles utilisent, et Crossplay propose un interrupteur expérimental pour créer son tunnel Playit.",
+        "de": "Neuere Bedrock-Versionen kamen über die alte Verbindungsmethode nicht mehr rein. Die App nutzt jetzt NetherNet, wie sie selbst, und unter Crossplay gibt es einen experimentellen Schalter, um den Playit-Tunnel dafür anzulegen."
+      },
+      "audience": [
+        {
+          "serverType": "bedrock"
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/GeyserConfigService.cs",
+          "status": "modified",
+          "pr": 235,
+          "what": {
+            "es": "Escribe el transporte de Geyser que entienden los clientes nuevos.",
+            "en": "Writes the Geyser transport that new clients speak.",
+            "pt": "Escreve o transporte do Geyser que os clientes novos entendem.",
+            "fr": "Écrit le transport Geyser que comprennent les nouveaux clients.",
+            "de": "Schreibt den Geyser-Transport, den neue Clients verstehen."
+          },
+          "how": {
+            "es": "Pone `nethernet` en vez de `both`, arregla el `both` roto de los servidores que ya existían y solo deja `both` cuando NetherNet tiene un puerto propio.",
+            "en": "Writes `nethernet` instead of `both`, fixes the broken `both` in existing servers and keeps `both` only when NetherNet has a port of its own.",
+            "pt": "Escreve `nethernet` em vez de `both`, corrige o `both` quebrado dos servidores existentes e só mantém `both` quando o NetherNet tem porta própria.",
+            "fr": "Écrit `nethernet` au lieu de `both`, corrige le `both` cassé des serveurs existants et ne garde `both` que lorsque NetherNet a son propre port.",
+            "de": "Schreibt `nethernet` statt `both`, repariert das kaputte `both` bestehender Server und behält `both` nur, wenn NetherNet einen eigenen Port hat."
+          },
+          "why": {
+            "es": "Con `both` y sin `webrtc-port`, Geyser no arrancaba NetherNet y solo hablaba RakNet, que Bedrock 26.60 ya no usa.",
+            "en": "With `both` and no `webrtc-port`, Geyser did not start NetherNet and only spoke RakNet, which Bedrock 26.60 no longer uses.",
+            "pt": "Com `both` e sem `webrtc-port`, o Geyser não iniciava o NetherNet e só falava RakNet, que o Bedrock 26.60 já não usa.",
+            "fr": "Avec `both` et sans `webrtc-port`, Geyser ne démarrait pas NetherNet et ne parlait que RakNet, que Bedrock 26.60 n'utilise plus.",
+            "de": "Mit `both` und ohne `webrtc-port` startete Geyser NetherNet nicht und sprach nur RakNet, das Bedrock 26.60 nicht mehr nutzt."
+          }
+        },
+        {
+          "file": "McServerLauncher/ViewModels/ConnectionTestViewModel.cs",
+          "status": "modified",
+          "pr": 235,
+          "what": {
+            "es": "La prueba de conexión comprueba NetherNet.",
+            "en": "The connection test checks NetherNet.",
+            "pt": "O teste de conexão verifica o NetherNet.",
+            "fr": "Le test de connexion vérifie NetherNet.",
+            "de": "Der Verbindungstest prüft NetherNet."
+          },
+          "how": {
+            "es": "Abre una conexión TCP a la señalización NetherNet de Geyser en este equipo y avisa cuando la única entrada desde fuera es el túnel RakNet de la app.",
+            "en": "Opens a TCP connection to Geyser's NetherNet signalling on this machine and warns when the only way in from outside is the app's RakNet tunnel.",
+            "pt": "Abre uma conexão TCP com a sinalização NetherNet do Geyser neste computador e avisa quando a única entrada de fora é o túnel RakNet do app.",
+            "fr": "Ouvre une connexion TCP vers la signalisation NetherNet de Geyser sur cette machine et prévient quand le seul accès depuis l'extérieur est le tunnel RakNet de l'application.",
+            "de": "Öffnet eine TCP-Verbindung zur NetherNet-Signalisierung von Geyser auf diesem Rechner und warnt, wenn der einzige Weg von außen der RakNet-Tunnel der App ist."
+          },
+          "why": {
+            "es": "Con un ping RakNet la prueba salía bien mientras los clientes actuales no podían entrar.",
+            "en": "With a RakNet ping the test passed while current clients could not join.",
+            "pt": "Com um ping RakNet o teste passava enquanto os clientes atuais não conseguiam entrar.",
+            "fr": "Avec un ping RakNet, le test réussissait alors que les clients actuels ne pouvaient pas se connecter.",
+            "de": "Mit einem RakNet-Ping bestand der Test, während aktuelle Clients nicht beitreten konnten."
+          }
+        },
+        {
+          "file": "McServerLauncher/ViewModels/ServerViewModel.Crossplay.cs",
+          "status": "modified",
+          "pr": 240,
+          "what": {
+            "es": "El interruptor experimental para el túnel NetherNet.",
+            "en": "The experimental switch for the NetherNet tunnel.",
+            "pt": "O interruptor experimental para o túnel NetherNet.",
+            "fr": "L'interrupteur expérimental pour le tunnel NetherNet.",
+            "de": "Der experimentelle Schalter für den NetherNet-Tunnel."
+          },
+          "how": {
+            "es": "Crea un túnel `nethernet` en Playit, lee su token, configura la señalización `nxs` de Geyser y enseña la dirección con el puerto 19132.",
+            "en": "Creates a `nethernet` tunnel in Playit, reads its token, sets up Geyser's `nxs` signalling and shows the address with port 19132.",
+            "pt": "Cria um túnel `nethernet` no Playit, lê seu token, configura a sinalização `nxs` do Geyser e mostra o endereço com a porta 19132.",
+            "fr": "Crée un tunnel `nethernet` dans Playit, lit son jeton, configure la signalisation `nxs` de Geyser et affiche l'adresse avec le port 19132.",
+            "de": "Legt in Playit einen `nethernet`-Tunnel an, liest sein Token, richtet die `nxs`-Signalisierung von Geyser ein und zeigt die Adresse mit Port 19132."
+          },
+          "why": {
+            "es": "El único túnel de Bedrock que creaba la app era el de RakNet.",
+            "en": "The only Bedrock tunnel the app created was the RakNet one.",
+            "pt": "O único túnel do Bedrock que o app criava era o do RakNet.",
+            "fr": "Le seul tunnel Bedrock que créait l'application était celui de RakNet.",
+            "de": "Der einzige Bedrock-Tunnel, den die App anlegte, war der für RakNet."
+          }
+        }
+      ]
+    },
+    {
+      "id": "tunnel-health",
+      "kind": "feature",
+      "areas": [
+        "tunnels",
+        "playit"
+      ],
+      "title": {
+        "es": "Los túneles de Playit se pueden activar, desactivar y vigilar",
+        "en": "Playit tunnels can be turned on, off and watched",
+        "pt": "Túneis do Playit que se ligam, desligam e vigiam",
+        "fr": "Des tunnels Playit qu'on active, désactive et surveille",
+        "de": "Playit-Tunnel lassen sich ein- und ausschalten und überwachen"
+      },
+      "summary": {
+        "es": "Activa y desactiva un túnel desde la app, lee los avisos y mensajes de tu cuenta de Playit, ve el límite de puertos y el estado de cada agente. El agente de Playit pasa a la 2.1.0.",
+        "en": "Turn a tunnel on and off from the app, read the notices and messages of your Playit account, and see the port limit and each agent's state. The Playit agent moves to 2.1.0.",
+        "pt": "Ligue e desligue um túnel pelo app, leia os avisos e mensagens da sua conta do Playit, e veja o limite de portas e o estado de cada agente. O agente do Playit passa para a 2.1.0.",
+        "fr": "Activez et désactivez un tunnel depuis l'application, lisez les avis et messages de votre compte Playit, et voyez la limite de ports et l'état de chaque agent. L'agent Playit passe en 2.1.0.",
+        "de": "Schalte einen Tunnel in der App ein und aus, lies die Hinweise und Nachrichten deines Playit-Kontos und sieh das Port-Limit und den Zustand jedes Agenten. Der Playit-Agent wechselt auf 2.1.0."
+      },
+      "audience": [
+        {
+          "tunnel": "playit"
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/PlayitApiService.cs",
+          "status": "modified",
+          "pr": 233,
+          "what": {
+            "es": "Lee de Playit todo lo que ahora se enseña.",
+            "en": "Reads from Playit everything that is now shown.",
+            "pt": "Lê do Playit tudo o que agora é mostrado.",
+            "fr": "Lit auprès de Playit tout ce qui est maintenant affiché.",
+            "de": "Liest von Playit alles, was jetzt angezeigt wird."
+          },
+          "how": {
+            "es": "Guarda el agente y el estado de cada túnel (#231), lee los pendientes, usa `/tunnels/list` para las direcciones, `/tunnels/enable` para activar y desactivar (#242), y lee el estado de la cuenta, los avisos de caducidad (#239) y los mensajes de Playit (#243).",
+            "en": "Keeps each tunnel's agent and state (#231), reads the pending ones, uses `/tunnels/list` for addresses, `/tunnels/enable` to switch them on and off (#242), and reads the account status, expiry notices (#239) and Playit's messages (#243).",
+            "pt": "Guarda o agente e o estado de cada túnel (#231), lê os pendentes, usa `/tunnels/list` para os endereços, `/tunnels/enable` para ligar e desligar (#242), e lê o status da conta, os avisos de expiração (#239) e as mensagens do Playit (#243).",
+            "fr": "Conserve l'agent et l'état de chaque tunnel (#231), lit ceux en attente, utilise `/tunnels/list` pour les adresses, `/tunnels/enable` pour les activer et désactiver (#242), et lit l'état du compte, les avis d'expiration (#239) et les messages de Playit (#243).",
+            "de": "Speichert Agent und Zustand jedes Tunnels (#231), liest die ausstehenden, nutzt `/tunnels/list` für Adressen, `/tunnels/enable` zum Ein- und Ausschalten (#242) und liest Kontostatus, Ablaufhinweise (#239) und Playits Nachrichten (#243)."
+          },
+          "why": {
+            "es": "Mucho de eso Playit ya lo enviaba y la app lo tiraba.",
+            "en": "Playit already sent much of it and the app threw it away.",
+            "pt": "Muito disso o Playit já enviava e o app jogava fora.",
+            "fr": "Playit envoyait déjà une bonne partie de tout ça et l'application le jetait.",
+            "de": "Vieles davon schickte Playit schon, und die App warf es weg."
+          }
+        },
+        {
+          "file": "McServerLauncher/ViewModels/TunnelsViewModel.cs",
+          "status": "modified",
+          "pr": 232,
+          "what": {
+            "es": "La tabla de túneles dice quién lleva cada uno y si funciona.",
+            "en": "The tunnels table says who carries each one and whether it works.",
+            "pt": "A tabela de túneis diz quem leva cada um e se funciona.",
+            "fr": "Le tableau des tunnels indique qui porte chacun et s'il fonctionne.",
+            "de": "Die Tunneltabelle sagt, wer jeden trägt und ob er funktioniert."
+          },
+          "how": {
+            "es": "Cada fila sabe qué agente la leyó. Un túnel desactivado lleva un punto rojo y uno con su agente parado un punto gris, con una línea que dice por qué. La tabla se relee cada 8 segundos mientras está en pantalla.",
+            "en": "Each row knows which agent read it. A disabled tunnel gets a red dot and one whose agent is stopped a grey one, with a line saying why. The table re-reads itself every 8 seconds while on screen.",
+            "pt": "Cada linha sabe qual agente a leu. Um túnel desativado leva um ponto vermelho e um com o agente parado um ponto cinza, com uma linha dizendo por quê. A tabela se relê a cada 8 segundos enquanto está na tela.",
+            "fr": "Chaque ligne sait quel agent l'a lue. Un tunnel désactivé a un point rouge et un tunnel dont l'agent est arrêté un point gris, avec une ligne qui dit pourquoi. Le tableau se relit toutes les 8 secondes tant qu'il est à l'écran.",
+            "de": "Jede Zeile weiß, welcher Agent sie gelesen hat. Ein deaktivierter Tunnel bekommt einen roten Punkt, einer mit gestopptem Agenten einen grauen, mit einer Zeile, die sagt, warum. Die Tabelle liest sich alle 8 Sekunden neu, solange sie sichtbar ist."
+          },
+          "why": {
+            "es": "Un túnel apagado o sin agente se veía como si funcionara.",
+            "en": "A disabled tunnel, or one without its agent, looked as if it worked.",
+            "pt": "Um túnel desligado ou sem agente parecia funcionar.",
+            "fr": "Un tunnel désactivé, ou sans agent, semblait fonctionner.",
+            "de": "Ein deaktivierter Tunnel oder einer ohne Agent sah aus, als würde er funktionieren."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/PlayitPremium.cs",
+          "status": "new",
+          "pr": 233,
+          "what": {
+            "es": "El límite de puertos de tu cuenta.",
+            "en": "Your account's port limit.",
+            "pt": "O limite de portas da sua conta.",
+            "fr": "La limite de ports de votre compte.",
+            "de": "Das Port-Limit deines Kontos."
+          },
+          "how": {
+            "es": "Cuenta los puertos usados frente a los permitidos y no crea un túnel que no cabría. Sin hueco, enlaza a Premium con el precio de la lista pública de Playit.",
+            "en": "Counts the ports used against those allowed and does not create a tunnel that would not fit. With none left, it links to Premium with the price from Playit's public list.",
+            "pt": "Conta as portas usadas frente às permitidas e não cria um túnel que não caberia. Sem espaço, leva ao Premium com o preço da lista pública do Playit.",
+            "fr": "Compte les ports utilisés par rapport à ceux autorisés et ne crée pas un tunnel qui ne tiendrait pas. Sans place, renvoie vers Premium avec le prix de la liste publique de Playit.",
+            "de": "Zählt die genutzten Ports gegen die erlaubten und legt keinen Tunnel an, der nicht passen würde. Ist keiner mehr frei, verlinkt es auf Premium mit dem Preis aus Playits öffentlicher Liste."
+          },
+          "why": {
+            "es": "Antes el túnel se quedaba sin dirección sin decir por qué.",
+            "en": "Before, the tunnel was left without an address and nothing said why.",
+            "pt": "Antes, o túnel ficava sem endereço sem dizer por quê.",
+            "fr": "Avant, le tunnel restait sans adresse sans dire pourquoi.",
+            "de": "Vorher blieb der Tunnel ohne Adresse, ohne zu sagen, warum."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/PlayitAgentRunner.cs",
+          "status": "modified",
+          "pr": 237,
+          "what": {
+            "es": "El agente pasa a la 2.1.0.",
+            "en": "The agent moves to 2.1.0.",
+            "pt": "O agente passa para a 2.1.0.",
+            "fr": "L'agent passe en 2.1.0.",
+            "de": "Der Agent wechselt auf 2.1.0."
+          },
+          "how": {
+            "es": "Cambia la versión fijada y los cuatro hashes SHA-256 de las descargas.",
+            "en": "Changes the pinned version and the four SHA-256 hashes of the downloads.",
+            "pt": "Muda a versão fixada e os quatro hashes SHA-256 dos downloads.",
+            "fr": "Change la version fixée et les quatre empreintes SHA-256 des téléchargements.",
+            "de": "Ändert die festgelegte Version und die vier SHA-256-Hashes der Downloads."
+          },
+          "why": {
+            "es": "Iba una versión por detrás, y la 2.1.0 maneja el tipo de túnel nuevo de NetherNet.",
+            "en": "It was one release behind, and 2.1.0 handles the new NetherNet tunnel type.",
+            "pt": "Estava uma versão atrás, e a 2.1.0 lida com o novo tipo de túnel NetherNet.",
+            "fr": "Il avait une version de retard, et la 2.1.0 gère le nouveau type de tunnel NetherNet.",
+            "de": "Er lag eine Version zurück, und 2.1.0 kann den neuen NetherNet-Tunneltyp."
+          }
+        }
+      ]
+    },
+    {
+      "id": "fixes-1-23-3",
+      "kind": "fix",
+      "areas": [
+        "backups",
+        "mods",
+        "servers",
+        "java"
+      ],
+      "title": {
+        "es": "Correcciones en copias, mods, arranque y archivos bloqueados",
+        "en": "Fixes in backups, mods, starting and locked files",
+        "pt": "Correções em backups, mods, inicialização e arquivos bloqueados",
+        "fr": "Corrections des sauvegardes, des mods, du démarrage et des fichiers verrouillés",
+        "de": "Korrekturen bei Sicherungen, Mods, Start und gesperrten Dateien"
+      },
+      "summary": {
+        "es": "Se corrigen fallos en las copias de seguridad, los mods y modpacks, el arranque y la parada de servidores, el despertar, la elección de Java y los archivos bloqueados.",
+        "en": "Fixes for problems in backups, mods and modpacks, starting and stopping servers, waking, Java selection and locked files.",
+        "pt": "Corrigem-se falhas nos backups, nos mods e modpacks, ao iniciar e parar servidores, no despertar, na escolha do Java e nos arquivos bloqueados.",
+        "fr": "Des problèmes sont corrigés dans les sauvegardes, les mods et modpacks, le démarrage et l'arrêt des serveurs, le réveil, le choix de Java et les fichiers verrouillés.",
+        "de": "Fehler werden behoben bei Sicherungen, Mods und Modpacks, beim Starten und Stoppen von Servern, beim Aufwecken, bei der Java-Auswahl und bei gesperrten Dateien."
+      },
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/AtomicJsonFile.cs",
+          "status": "modified",
+          "pr": 203,
+          "what": {
+            "es": "Un archivo bloqueado ya no se trata como roto.",
+            "en": "A locked file is no longer treated as broken.",
+            "pt": "Um arquivo bloqueado já não é tratado como quebrado.",
+            "fr": "Un fichier verrouillé n'est plus traité comme cassé.",
+            "de": "Eine gesperrte Datei gilt nicht mehr als kaputt."
+          },
+          "how": {
+            "es": "Reintenta medio segundo y, si sigue sin abrirse, lo marca como ilegible: no lo mueve ni lo sobrescribe en toda la sesión, y un aviso dice por qué.",
+            "en": "Retries for half a second and, if it still cannot be opened, marks it unreadable: it is not moved or written over for the rest of the session, and a notice says why.",
+            "pt": "Tenta de novo por meio segundo e, se ainda não abrir, marca como ilegível: não é movido nem sobrescrito durante a sessão, e um aviso diz por quê.",
+            "fr": "Réessaie pendant une demi-seconde et, s'il ne s'ouvre toujours pas, le marque illisible : il n'est ni déplacé ni écrasé pendant toute la session, et un avis dit pourquoi.",
+            "de": "Versucht es eine halbe Sekunde lang erneut und markiert sie, falls sie sich dann noch nicht öffnen lässt, als unlesbar: Sie wird für den Rest der Sitzung weder verschoben noch überschrieben, und ein Hinweis sagt, warum."
+          },
+          "why": {
+            "es": "Un antivirus que sujetaba servers.json un instante hacía que se restaurara una copia vieja y se perdieran cambios.",
+            "en": "An antivirus holding servers.json for an instant got an older copy restored and changes lost.",
+            "pt": "Um antivírus que segurava o servers.json por um instante fazia restaurar uma cópia antiga e perder mudanças.",
+            "fr": "Un antivirus qui bloquait servers.json un instant faisait restaurer une ancienne copie et perdre des changements.",
+            "de": "Ein Virenscanner, der servers.json kurz festhielt, führte dazu, dass eine alte Kopie wiederhergestellt wurde und Änderungen verloren gingen."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/ServerProcessManager.cs",
+          "status": "modified",
+          "pr": 204,
+          "what": {
+            "es": "Detener siempre termina.",
+            "en": "Stop always comes back.",
+            "pt": "Parar sempre termina.",
+            "fr": "Arrêter aboutit toujours.",
+            "de": "Stoppen kommt immer zurück."
+          },
+          "how": {
+            "es": "El plazo de la parada cubre también la escritura de `stop`, y solo la línea `Done (` del propio servidor lo marca como encendido.",
+            "en": "The stop's deadline also covers writing `stop`, and only the server's own `Done (` line marks it as running.",
+            "pt": "O prazo da parada cobre também a escrita de `stop`, e só a linha `Done (` do próprio servidor o marca como ligado.",
+            "fr": "Le délai de l'arrêt couvre aussi l'écriture de `stop`, et seule la ligne `Done (` du serveur lui-même le marque comme démarré.",
+            "de": "Die Frist fürs Stoppen deckt auch das Schreiben von `stop` ab, und nur die eigene `Done (`-Zeile des Servers markiert ihn als laufend."
+          },
+          "why": {
+            "es": "Un servidor que ya no leía su entrada dejaba Detener colgado.",
+            "en": "A server that no longer read its input left Stop hanging.",
+            "pt": "Um servidor que já não lia sua entrada deixava o Parar travado.",
+            "fr": "Un serveur qui ne lisait plus son entrée bloquait Arrêter.",
+            "de": "Ein Server, der seine Eingabe nicht mehr las, ließ Stoppen hängen."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/WorldBackupService.cs",
+          "status": "modified",
+          "pr": 208,
+          "what": {
+            "es": "Copias de seguridad que dicen qué pasa.",
+            "en": "Backups that say what happens.",
+            "pt": "Backups que dizem o que acontece.",
+            "fr": "Des sauvegardes qui disent ce qui se passe.",
+            "de": "Sicherungen, die sagen, was passiert."
+          },
+          "how": {
+            "es": "Dice por qué falló un borrado, numera dos copias hechas en el mismo segundo y nombra en la consola las carpetas enlazadas que copia.",
+            "en": "Says why a delete failed, numbers two backups made in the same second and names in the console the linked folders it copies.",
+            "pt": "Diz por que uma exclusão falhou, numera dois backups feitos no mesmo segundo e nomeia no console as pastas vinculadas que copia.",
+            "fr": "Dit pourquoi une suppression a échoué, numérote deux sauvegardes faites dans la même seconde et nomme dans la console les dossiers liés qu'il copie.",
+            "de": "Sagt, warum ein Löschen fehlschlug, nummeriert zwei Sicherungen aus derselben Sekunde und nennt in der Konsole die verknüpften Ordner, die kopiert werden."
+          },
+          "why": {
+            "es": "Fallaban en silencio o chocaban entre sí.",
+            "en": "They failed silently or clashed with each other.",
+            "pt": "Falhavam em silêncio ou se chocavam entre si.",
+            "fr": "Elles échouaient en silence ou se télescopaient.",
+            "de": "Sie schlugen stillschweigend fehl oder kamen sich in die Quere."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/JavaService.cs",
+          "status": "modified",
+          "pr": 215,
+          "what": {
+            "es": "Elige la Java más cercana.",
+            "en": "Picks the closest Java.",
+            "pt": "Escolhe o Java mais próximo.",
+            "fr": "Choisit le Java le plus proche.",
+            "de": "Wählt das nächstgelegene Java."
+          },
+          "how": {
+            "es": "Toma la versión exacta o, si no está, la más pequeña de las más nuevas, y busca un `java` a secas en el PATH.",
+            "en": "Takes the exact version or, without it, the smallest newer one, and looks a bare `java` up on the PATH.",
+            "pt": "Pega a versão exata ou, se não houver, a menor das mais novas, e procura um `java` sozinho no PATH.",
+            "fr": "Prend la version exacte ou, à défaut, la plus petite des plus récentes, et cherche un `java` seul dans le PATH.",
+            "de": "Nimmt die exakte Version oder sonst die kleinste neuere und sucht ein bloßes `java` im PATH."
+          },
+          "why": {
+            "es": "Cogía la primera compatible que encontraba, así que un servidor de Java 21 podía arrancar con la 25.",
+            "en": "It took the first compatible one it found, so a Java 21 server could start on 25.",
+            "pt": "Pegava o primeiro compatível que achava, então um servidor de Java 21 podia iniciar com o 25.",
+            "fr": "Il prenait le premier compatible trouvé, donc un serveur Java 21 pouvait démarrer avec Java 25.",
+            "de": "Es nahm das erste passende, das es fand, also konnte ein Java-21-Server mit 25 starten."
+          }
+        }
+      ]
+    },
+    {
+      "id": "christmas-icon",
+      "kind": "improvement",
+      "areas": [
+        "interface"
+      ],
+      "title": {
+        "es": "Icono navideño",
+        "en": "Christmas icon",
+        "pt": "Ícone de Natal",
+        "fr": "Icône de Noël",
+        "de": "Weihnachtssymbol"
+      },
+      "summary": {
+        "es": "La app estrena un icono de fiestas. Felices fiestas.",
+        "en": "The app wears a holiday icon. Happy holidays.",
+        "pt": "O app estreia um ícone de festas. Boas festas.",
+        "fr": "L'application arbore une icône de fêtes. Joyeuses fêtes.",
+        "de": "Die App trägt ein festliches Symbol. Frohe Feiertage."
+      }
+    }
+  ]
+}

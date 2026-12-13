@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "version": "1.12.0",
+  "date": "2026-08-31",
+  "headline": {
+    "es": "Avisos con color y dependencias antes de arrancar",
+    "en": "Coloured notifications and dependencies before starting",
+    "pt": "Avisos com cor e dependências antes de iniciar",
+    "fr": "Alertes en couleur et dépendances avant le démarrage",
+    "de": "Farbige Benachrichtigungen und Abhängigkeiten vor dem Start"
+  },
+  "notes": [
+    {
+      "id": "each-notification-with-its-colour-and-icon",
+      "kind": "feature",
+      "areas": [
+        "interface"
+      ],
+      "title": {
+        "es": "Cada aviso con su color y su icono",
+        "en": "Each notification with its colour and icon",
+        "pt": "Cada aviso com sua cor e seu ícone",
+        "fr": "Chaque alerte avec sa couleur et son icône",
+        "de": "Jede Benachrichtigung mit Farbe und Symbol"
+      },
+      "summary": {
+        "es": "Los avisos ya se distinguen sin leerlos: cada uno lleva su color según lo que ha pasado y su propio emoji. Verde cuando entra alguien, ámbar cuando el servidor se apaga solo por estar vacío, rojo cuando se cae. El emoji no es adorno: el color solo no le llega a quien no distingue el rojo del verde, y la forma sí. Los cuatro colores se cambian en Ajustes, y el botón de prueba ahora enseña los cuatro a la vez para poder compararlos.",
+        "en": "Notifications can now be told apart without reading them: each carries a colour for what happened and its own emoji. Green when somebody joins, amber when the server stops itself for being empty, red when it crashes. The emoji is not decoration: colour alone does not reach anybody who cannot separate red from green, and shape does. The four colours are editable in Settings, and the test button now shows all four at once so they can be compared.",
+        "pt": "Os avisos já se distinguem sem os ler: cada um leva a sua cor conforme o que aconteceu e o seu próprio emoji. Verde quando entra alguém, âmbar quando o servidor se desliga sozinho por estar vazio, vermelho quando cai. O emoji não é enfeite: a cor sozinha não chega a quem não distingue o vermelho do verde, e a forma chega. As quatro cores mudam-se em Definições, e o botão de teste mostra agora as quatro ao mesmo tempo para poder compará-las.",
+        "fr": "Les notifications se distinguent maintenant sans les lire : chacune porte une couleur selon ce qui s'est passé et son propre emoji. Vert quand quelqu'un arrive, ambre quand le serveur s'arrête tout seul faute de joueurs, rouge quand il plante. L'emoji n'est pas décoratif : la couleur seule n'atteint pas ceux qui ne distinguent pas le rouge du vert, la forme si. Les quatre couleurs se modifient dans les Réglages, et le bouton de test montre désormais les quatre à la fois pour pouvoir les comparer.",
+        "de": "Benachrichtigungen lassen sich jetzt unterscheiden, ohne sie zu lesen: jede trägt eine Farbe für das Geschehene und ihr eigenes Emoji. Grün, wenn jemand beitritt, Bernstein, wenn der Server sich mangels Spielern selbst beendet, Rot, wenn er abstürzt. Das Emoji ist keine Zierde: Farbe allein erreicht niemanden, der Rot nicht von Grün trennen kann — Form schon. Die vier Farben lassen sich in den Einstellungen ändern, und die Testschaltfläche zeigt jetzt alle vier auf einmal zum Vergleich."
+      }
+    },
+    {
+      "id": "checking-dependencies-before-starting",
+      "kind": "feature",
+      "areas": [
+        "mods",
+        "servers"
+      ],
+      "title": {
+        "es": "Comprobar dependencias antes de arrancar",
+        "en": "Checking dependencies before starting",
+        "pt": "Verificar dependências antes de iniciar",
+        "fr": "Vérifier les dépendances avant le démarrage",
+        "de": "Abhängigkeiten vor dem Start prüfen"
+      },
+      "summary": {
+        "es": "Antes de arrancar se comprueba que ningún mod ni plugin se haya quedado sin lo que necesita. Si falta algo, se dice al darle a Iniciar — no en una pestaña que nadie abre — con qué falta y quién lo necesita, y se puede instalar y arrancar, arrancar igualmente o cancelar. La comprobación lee los propios jars, así que funciona sin conexión y no depende de que la tienda tenga bien puestas las dependencias. Ahora entiende también los plugins de Paper y Purpur y los mods de Forge y NeoForge, que antes eran invisibles. Un reinicio automático o un encendido bajo demanda no se paran nunca a preguntar: no hay nadie delante para contestar.",
+        "en": "Before starting, every mod and plugin is checked for what it needs. If something is missing you are told when you press Start — not on a tab nobody opens — with what is missing and which mod needs it, and you can install and start, start anyway, or cancel. The check reads the jars themselves, so it works offline and does not depend on the store having its dependency list right. It now also understands Paper and Purpur plugins and Forge and NeoForge mods, which were previously invisible. An automatic restart or a wake-on-demand never stops to ask: there is nobody there to answer.",
+        "pt": "Antes de arrancar verifica-se que nenhum mod ou plugin ficou sem o que precisa. Se faltar algo, diz-se ao carregar em Iniciar — não num separador que ninguém abre — com o que falta e quem precisa, e pode-se instalar e arrancar, arrancar mesmo assim, ou cancelar. A verificação lê os próprios jars, por isso funciona sem ligação e não depende de a loja ter as dependências bem postas. Passa a entender também os plugins de Paper e Purpur e os mods de Forge e NeoForge, antes invisíveis. Um reinício automático ou um arranque a pedido nunca param para perguntar: não há ninguém para responder.",
+        "fr": "Avant de démarrer, on vérifie qu'aucun mod ni plugin ne manque de ce dont il a besoin. S'il manque quelque chose, on te le dit au moment où tu appuies sur Démarrer — pas dans un onglet que personne n'ouvre — avec ce qui manque et qui en a besoin, et tu peux installer et démarrer, démarrer quand même, ou annuler. La vérification lit les jars eux-mêmes : elle fonctionne hors ligne et ne dépend pas de la boutique. Elle comprend maintenant aussi les plugins Paper et Purpur et les mods Forge et NeoForge, jusqu'ici invisibles. Un redémarrage automatique ou un démarrage à la demande ne s'arrête jamais pour demander : il n'y a personne pour répondre.",
+        "de": "Vor dem Start wird geprüft, ob jedem Mod und Plugin fehlt, was es braucht. Fehlt etwas, wird es beim Druck auf Starten gesagt — nicht auf einem Tab, den niemand öffnet — mit dem, was fehlt, und wer es braucht; installieren und starten, trotzdem starten oder abbrechen. Die Prüfung liest die Jars selbst, funktioniert also offline und hängt nicht davon ab, dass der Store seine Abhängigkeiten richtig gepflegt hat. Sie versteht nun auch Paper- und Purpur-Plugins sowie Forge- und NeoForge-Mods, die vorher unsichtbar waren. Ein automatischer Neustart oder ein Start auf Anfrage hält nie zum Nachfragen an: es ist niemand da, der antworten könnte."
+      }
+    }
+  ]
+}

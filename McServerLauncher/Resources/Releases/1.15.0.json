@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "version": "1.15.0",
+  "date": "2026-09-21",
+  "headline": {
+    "es": "Copias mientras se juega",
+    "en": "Backups while playing",
+    "pt": "Backups durante o jogo",
+    "fr": "Sauvegardes en cours de partie",
+    "de": "Sicherungen während des Spielens"
+  },
+  "notes": [
+    {
+      "id": "hourly-backups-without-stopping",
+      "kind": "feature",
+      "areas": [
+        "backups"
+      ],
+      "title": {
+        "es": "Copias de seguridad cada hora sin parar",
+        "en": "Hourly backups without stopping",
+        "pt": "Backups a cada hora sem parar",
+        "fr": "Sauvegardes toutes les heures sans arrêt",
+        "de": "Stündliche Sicherungen ohne Anhalten"
+      },
+      "summary": {
+        "es": "Copias de seguridad mientras se juega: además de antes de arrancar y al parar, ahora se hace una copia del mundo cada hora sin cortar la partida. Antes de copiar se le pide al servidor que deje de escribir el mundo y lo vuelque a disco, así que la copia nunca queda a medias. Si nadie se ha conectado desde la anterior, esa se salta. Puedes cambiar el intervalo o apagarlo en cada servidor. Las copias que haces tú a mano se cuentan aparte de las automáticas, así que el reloj ya no te borra la que guardaste antes de probar algo. Restaurar sigue necesitando el servidor detenido.",
+        "en": "As well as before starting and on stopping, the world is now copied every hour without interrupting the game. Before copying, the server is asked to stop writing the world and flush it to disk, so a backup is never half-written. If nobody has joined since the last one, it is skipped. You can change the interval or turn it off per server. Backups you take by hand are counted separately from the automatic ones, so the clock no longer deletes the one you saved before trying something. Restoring still needs the server stopped.",
+        "pt": "Cópias de segurança enquanto se joga: além de antes de arrancar e ao parar, o mundo é agora copiado a cada hora sem interromper o jogo. Antes de copiar, pede-se ao servidor que pare de escrever o mundo e o despeje no disco, para que a cópia nunca fique a meio. Se ninguém entrou desde a anterior, essa é ignorada. Podes mudar o intervalo ou desligá-lo em cada servidor. As cópias que fazes à mão contam-se à parte das automáticas, por isso o relógio já não apaga a que guardaste antes de experimentar alguma coisa. Restaurar continua a exigir o servidor parado.",
+        "fr": "En plus d'avant le démarrage et à l'arrêt, le monde est maintenant copié toutes les heures sans interrompre la partie. Avant de copier, on demande au serveur d'arrêter d'écrire le monde et de le vider sur le disque, pour qu'une sauvegarde ne soit jamais à moitié écrite. Si personne ne s'est connecté depuis la précédente, elle est sautée. L'intervalle se change ou se désactive serveur par serveur. Les sauvegardes que tu fais à la main sont comptées à part des automatiques, donc l'horloge n'efface plus celle que tu avais gardée avant d'essayer quelque chose. La restauration exige toujours que le serveur soit arrêté.",
+        "de": "Zusätzlich zu vor dem Start und beim Stoppen wird die Welt jetzt stündlich kopiert, ohne das Spiel zu unterbrechen. Vor dem Kopieren wird der Server gebeten, die Welt nicht mehr zu schreiben und auf die Festplatte zu leeren, damit eine Sicherung nie halb geschrieben ist. Hat seit der letzten niemand gespielt, wird sie übersprungen. Das Intervall lässt sich pro Server ändern oder abschalten. Sicherungen, die du von Hand machst, zählen getrennt von den automatischen, also löscht die Uhr nicht mehr die, die du vor einem Versuch aufgehoben hast. Zum Wiederherstellen muss der Server weiterhin gestoppt sein."
+      }
+    },
+    {
+      "id": "detailed-stats-on-the-player-page",
+      "kind": "feature",
+      "areas": [
+        "servers"
+      ],
+      "title": {
+        "es": "Estadísticas detalladas en la ficha del jugador",
+        "en": "Detailed stats on the player page",
+        "pt": "Estatísticas detalhadas na ficha do jogador",
+        "fr": "Statistiques détaillées sur la fiche du joueur",
+        "de": "Ausführliche Statistiken auf der Spielerseite"
+      },
+      "summary": {
+        "es": "Los bloques que ha minado y los objetos que ha usado o colocado, cada uno con su porcentaje, más curiosidades como los saltos, el daño y lo que ha recorrido a pie, volando y con elytra. Minecraft no cuenta colocar bloques por separado de usar objetos, y la app lo dice.",
+        "en": "The blocks they have mined and the items they have used or placed, each with its share of the total, plus odds and ends like jumps, damage and how far they have gone on foot, flying and by elytra. Minecraft does not count placing blocks apart from using items, and the app says so.",
+        "pt": "Os blocos que partiu e os objetos que usou ou colocou, cada um com a sua percentagem, mais curiosidades como os saltos, o dano e o que percorreu a pé, a voar e de elytra. O Minecraft não conta colocar blocos à parte de usar objetos, e a aplicação di-lo.",
+        "fr": "Les blocs qu'il a minés et les objets qu'il a utilisés ou posés, chacun avec sa part du total, plus des curiosités comme les sauts, les dégâts et la distance parcourue à pied, en vol et en elytra. Minecraft ne compte pas la pose de blocs séparément de l'utilisation d'objets, et l'application le dit.",
+        "de": "Die Blöcke, die er abgebaut hat, und die Gegenstände, die er benutzt oder gesetzt hat, jeweils mit ihrem Anteil, dazu Kurioses wie Sprünge, Schaden und die Strecke zu Fuß, im Flug und mit Elytren. Minecraft zählt das Setzen von Blöcken nicht getrennt vom Benutzen von Gegenständen, und die App sagt das."
+      }
+    },
+    {
+      "id": "clearing-one-server-s-history-and-switching-fast",
+      "kind": "improvement",
+      "areas": [
+        "servers",
+        "performance"
+      ],
+      "title": {
+        "es": "Borrar el historial de un servidor y cambiar más rápido",
+        "en": "Clearing one server's history and switching faster",
+        "pt": "Apagar o histórico de um servidor e trocar mais rápido",
+        "fr": "Effacer l'historique d'un serveur et changer plus vite",
+        "de": "Verlauf eines Servers löschen und schneller wechseln"
+      },
+      "summary": {
+        "es": "El historial de cada servidor se borra ahora desde la configuración de ese servidor, y solo borra lo suyo. Antes estaba en Ajustes y se los llevaba todos por delante. Cambiar de servidor ya no tarda más por tenerlo arrancado: la consola, la pestaña de jugadores y las listas dejan de rehacerse enteras cada vez.",
+        "en": "Each server's history is now cleared from that server's own configuration, and only clears its own. It used to be in Settings and took every server with it. Switching servers no longer costs more for a server that is running: the console, the Players tab and the lists stop rebuilding themselves from scratch every time.",
+        "pt": "O histórico de cada servidor apaga-se agora a partir da configuração desse servidor, e só apaga o dele. Antes estava nas Definições e levava todos à frente. Mudar de servidor já não demora mais por estar a correr: a consola, o separador de jogadores e as listas deixam de se refazer por inteiro de cada vez.",
+        "fr": "L'historique de chaque serveur s'efface maintenant depuis la configuration de ce serveur, et n'efface que le sien. C'était dans les Paramètres et cela emportait tous les serveurs. Changer de serveur ne coûte plus davantage pour un serveur qui tourne : la console, l'onglet Joueurs et les listes cessent de se reconstruire entièrement à chaque fois.",
+        "de": "Der Verlauf eines Servers wird jetzt in dessen eigener Konfiguration gelöscht und löscht nur seinen eigenen. Vorher stand das in den Einstellungen und nahm alle Server mit. Das Wechseln zwischen Servern kostet bei einem laufenden Server nicht mehr extra: Konsole, Spieler-Tab und Listen bauen sich nicht mehr jedes Mal komplett neu auf."
+      }
+    }
+  ]
+}

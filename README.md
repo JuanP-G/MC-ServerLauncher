@@ -409,8 +409,8 @@ stays where it is, also when you come from an earlier version (installers up to 
   button to open the folder. Measured in the background, while it runs too.
 - **Settings, part of the window** — language, tray behaviour, **Add to desktop**, notifications, announcements,
   colours and the player history, each on its own page. Saved as you go.
-- **What's new, in the window too** — the notes of every version in one list, the one just installed already
-  open, and a mark on the rail while something is unread. Above them, **notices** the project can publish,
+- **What's new, in the window too** — every version as an article with pictures, filters and a mark on what
+  concerns your servers, the one just installed already open, and a mark on the rail while something is unread. Above them, **notices** the project can publish,
   signed with the same key as the updates: an outage of Playit, a security matter, a tip. An incident that is
   still going on also gets a strip under the title bar and a notification, and a notice can be limited to
   whoever uses tunnels. You choose how the mark looks, where the strip shows and what you want to hear about
