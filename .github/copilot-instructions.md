@@ -246,3 +246,7 @@ signature: the updater refuses to install without them. The Linux/macOS workflow
 replace a signed package: to rebuild one, delete its `.sig2` and `.sig` from the release first, then sign again.
 Title each release `MC Server Launcher X.Y.Z — Spanish / English` and add its German, French and Portuguese
 titles to `web/_i18n/releases.json` (then `python web/_i18n/build.py`): the website lists versions in its language.
+
+A notice's link must be on the hosts built into the app: for any other destination add a jump page
+`web/go/<name>/index.html` and link to it, never a new host and never a page that takes the address
+from its URL (`docs/articles/announcements.md`, *Linking somewhere else*).

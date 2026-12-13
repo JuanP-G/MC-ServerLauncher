@@ -97,7 +97,7 @@ archivo (ver *Para quién es un aviso*); nada de lo que hace el usuario sale del
 | `from` / `until` | El aviso se muestra desde `from` (por defecto, desde `issued`) hasta `until`. **`until` es obligatorio en una incidencia y en un aviso de seguridad**, y se limita a 30 días desde `from`, así un aviso olvidado no puede volverse permanente. Un consejo puede no tenerlo, y entonces acaba 60 días después de `from`. |
 | `resolvedAt` | Obligatorio cuando `status` es `resolved`. El aviso se retira siete días después, o en `until` si llega antes. |
 | `only` | Para quién es (abajo). Si falta, es para todos. |
-| `link` | Adónde va el botón del aviso: `https`, y solo `github.com`, `playit.gg`, `mc-server-launcher.vercel.app`, `juanp-g.github.io` o `discord.gg`. Cualquier otra cosa se descarta. Las apps anteriores a la 1.24.0 no conocen `discord.gg`: muestran ese aviso sin su botón. |
+| `link` | Adónde va el botón del aviso: `https`, y solo `github.com`, `playit.gg`, `mc-server-launcher.vercel.app`, `juanp-g.github.io` o `discord.gg`. Cualquier otra cosa se descarta. Las apps anteriores a la 1.24.0 no conocen `discord.gg`: muestran ese aviso sin su botón. Para cualquier otro destino, o para que les llegue también a ellas, usa una página de salto (*Enlazar a otro sitio*). |
 | `text` | `es`, `en`, `de`, `fr` y `pt`, cada uno con un `title` (80 caracteres como mucho) y un `body` (400 como mucho). |
 | `style` | Cómo se abre en Novedades. Si falta, su imagen va en un cuadrado junto al título. `banner` la pone en una franja a lo ancho arriba del artículo: resérvalo para los pocos avisos que más importan. |
 | `brand` | `discord` muestra el logo de Discord sobre su color en vez de la imagen de su tipo (un megáfono para un consejo, una advertencia para una incidencia, un escudo para seguridad). La app lo dibuja: el archivo nunca apunta a una imagen. |
@@ -106,6 +106,21 @@ Como mucho 64 KiB por archivo, y la app lee los primeros 50 avisos. Un aviso que
 su cuenta y se usa el resto del archivo; si dos avisos comparten `id`, cuenta el primero.
 
 El idioma es el de la app; si no está, inglés; si tampoco, el que tenga el aviso.
+
+### Enlazar a otro sitio
+
+La lista de sitios va dentro de cada app, así que un destino nuevo no se puede añadir a las versiones
+que la gente ya tiene. No lo añadas a la lista: enlaza a una **página de salto** en la web del proyecto.
+
+1. Añade `web/go/<nombre>/index.html`: una copia de [`web/go/discord/index.html`](https://github.com/JuanP-G/MC-ServerLauncher/blob/main/web/go/discord/index.html)
+   con la dirección nueva en su línea `refresh` y en sus enlaces.
+2. Ejecuta `python web/_i18n/build.py` y sube lo que escriba. Fusiona y comprueba que la página está en
+   las dos webs.
+3. Solo entonces firma un aviso cuyo `link` sea `https://mc-server-launcher.vercel.app/go/<nombre>/`.
+
+Todas las versiones que muestran avisos aceptan esa dirección, y el destino se puede cambiar después sin
+firmar nada. Una página por destino, escrita en el repositorio: nunca una que lea la dirección de su URL,
+que cualquiera podría usar para mandar a la gente a otro sitio con el nombre del proyecto.
 
 ### Para quién es un aviso
 
@@ -196,6 +211,6 @@ más que saber qué falla.
   anteriores.
 - **Una clave filtrada.** Firma por igual actualizaciones y avisos, así que quien la tenga podría mostrar
   avisos falsos hasta que una release la quite de las claves de confianza. Lo que puede hacer un aviso está
-  limitado: texto y un enlace a cuatro sitios. Nunca ejecuta ni descarga nada.
+  limitado: texto y un enlace a cinco sitios. Nunca ejecuta ni descarga nada.
 - **Dirigirse a personas.** `only` es grueso a propósito y se decide en el equipo del usuario; no hay forma
   de dirigirse a una sola persona.

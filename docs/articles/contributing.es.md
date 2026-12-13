@@ -590,6 +590,9 @@ Un aviso para todas las apps instaladas (una caída de Playit, un asunto de segu
    los mismos bytes y que la firma verifica a mano (ver [Actualizaciones firmadas](signing.es.md)).
 4. Para terminar una incidencia, márcala `resolved` (no la borres) y firma otra vez.
 
+Un aviso que enlaza fuera de la lista de sitios de la app apunta a una página de salto,
+`web/go/<nombre>/`, publicada antes de firmarlo (ver *Enlazar a otro sitio* en [Anuncios](announcements.es.md)).
+
 ## Sitio de documentación (GitHub Pages)
 
 La referencia de API + estos artículos se publican automáticamente en GitHub Pages mediante
