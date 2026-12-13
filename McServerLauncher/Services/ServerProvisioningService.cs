@@ -1,3 +1,4 @@
+using System.Globalization;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 
@@ -55,11 +56,16 @@ public sealed class ServerProvisioningService
     private readonly ServerJarInstaller _installer;
     private readonly ServerCreationService _creation;
     private readonly JavaService _java;
+    private readonly Func<IProgress<string>, Task<HorizonSetup.Ready>> _horizonBuild;
+    private readonly Action<string, IDictionary<string, string>, string> _horizonWrite;
 
     public ServerProvisioningService(MinecraftVersionService? versions = null,
         ServerJarInstaller? installer = null, ServerCreationService? creation = null,
-        JavaService? java = null)
+        JavaService? java = null, Func<IProgress<string>, Task<HorizonSetup.Ready>>? horizonBuild = null,
+        Action<string, IDictionary<string, string>, string>? horizonWrite = null)
     {
+        _horizonBuild = horizonBuild ?? (progress => new HorizonSetup().EnsureReadyAsync(progress));
+        _horizonWrite = horizonWrite ?? HorizonConfig.Write;
         _versions = versions ?? new MinecraftVersionService();
         _installer = installer ?? new ServerJarInstaller();
         _creation = creation ?? new ServerCreationService();
@@ -112,6 +118,9 @@ public sealed class ServerProvisioningService
     public async Task<ServerConfig> AdoptAsync(ExistingServerForm form, ServerDetection found, int port,
         MinecraftVersion? version, bool writeEula, Action<string> log)
     {
+        if (found.Type == ServerType.Horizon)
+            return await AdoptHorizonAsync(form, found, port, writeEula, log);
+
         // The Java this Minecraft needs, as when creating — when the version is one Mojang's list
         // knows. Otherwise the start does it: it checks the Java every time anyway.
         var javaPath = version is { Url.Length: > 0 } known
@@ -129,6 +138,37 @@ public sealed class ServerProvisioningService
         }
 
         return ExistingServer.ToConfig(form with { JavaPath = javaPath }, found);
+    }
+
+    /// <summary>
+    /// Takes over a Horizon folder: the newest build is made ready and the folder's <c>server.toml</c>
+    /// pointed at its game files, together with the port if it was changed. The world and the other
+    /// settings stay as they are.
+    /// </summary>
+    private async Task<ServerConfig> AdoptHorizonAsync(ExistingServerForm form, ServerDetection found, int port,
+        bool writeEula, Action<string> log)
+    {
+        var build = await _horizonBuild(new Progress<string>(log));
+
+        var changes = new Dictionary<string, string>
+        {
+            [HorizonConfig.TomlPrefix + "engine.resources"] = build.Resources.Replace('\\', '/'),
+        };
+        if (found.Port != port) changes["server-port"] = port.ToString(CultureInfo.InvariantCulture);
+        // One call, so a value Horizon refuses leaves the folder as it was.
+        _horizonWrite(form.Folder, changes, build.ServerProgram);
+        log(Localizer.Format("Cs_ExistingHorizonBuildFmt", build.Tag));
+
+        if (writeEula)
+        {
+            _creation.WriteEula(form.Folder);
+            log(Localizer.Get("Cs_ExistingEulaWritten"));
+        }
+
+        var config = ExistingServer.ToConfig(form with { JavaPath = string.Empty }, found);
+        config.ModLoaderVersion = build.Tag;
+        config.GameVersion = build.GameVersion;
+        return config;
     }
 
     private async Task<string> EnsureJavaForExistingAsync(MinecraftVersion version, Action<string> log)
