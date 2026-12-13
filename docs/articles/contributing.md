@@ -558,6 +558,9 @@ signed. The whole reference is [Announcements](announcements.md); the short vers
    the same bytes and that the signature verifies by hand (see [Signed updates](signing.md)).
 4. To end an incident, mark it `resolved` (do not delete it) and sign again.
 
+A notice that links outside the app's list of hosts points at a jump page, `web/go/<name>/`, published
+before the notice is signed (see *Linking somewhere else* in [Announcements](announcements.md)).
+
 ## Documentation site (GitHub Pages)
 
 The API Reference + these articles are published automatically to GitHub Pages by

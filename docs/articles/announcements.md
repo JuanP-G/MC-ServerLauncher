@@ -95,7 +95,7 @@ website and the Pages workflow publish the `web/` folder as it is.
 | `from` / `until` | The notice is shown from `from` (by default, from `issued`) until `until`. **`until` is mandatory for an incident and a security notice**, and it is capped at 30 days after `from`, so a forgotten notice cannot become permanent. A tip may leave it out, and then it ends 60 days after `from`. |
 | `resolvedAt` | Mandatory when `status` is `resolved`. The notice is retired seven days after it, or at `until` if that comes first. |
 | `only` | Who it is for (below). Left out, it is for everybody. |
-| `link` | Where the notice's button goes: `https`, and only `github.com`, `playit.gg`, `mc-server-launcher.vercel.app`, `juanp-g.github.io` or `discord.gg`. Anything else is dropped. Apps before 1.24.0 do not know `discord.gg`: they show such a notice without its button. |
+| `link` | Where the notice's button goes: `https`, and only `github.com`, `playit.gg`, `mc-server-launcher.vercel.app`, `juanp-g.github.io` or `discord.gg`. Anything else is dropped. Apps before 1.24.0 do not know `discord.gg`: they show such a notice without its button. For any other destination, or to reach those apps too, use a jump page (*Linking somewhere else*). |
 | `text` | `es`, `en`, `de`, `fr` and `pt`, each with a `title` (80 characters at most) and a `body` (400 at most). |
 | `style` | How it opens in Novedades. Left out, its picture sits in a square beside the title. `banner` puts it in a band across the top of the article: keep it for the few notices that matter most. |
 | `brand` | `discord` shows Discord's mark on its colour instead of the picture of the kind (a megaphone for a tip, a warning for an incident, a shield for security). The app draws it: the file never points at an image. |
@@ -104,6 +104,21 @@ At most 64 KiB per file, and the app reads the first 50 items. An item that is n
 own and the rest of the file is used; when two items share an `id`, the first one counts.
 
 The language is the one the app is shown in; failing that English, failing that whichever the notice has.
+
+### Linking somewhere else
+
+The list of hosts is built into each app, so a new destination cannot be added to the versions people
+already have. Do not add it to the list: link to a **jump page** on the project's own site instead.
+
+1. Add `web/go/<name>/index.html`: a copy of [`web/go/discord/index.html`](https://github.com/JuanP-G/MC-ServerLauncher/blob/main/web/go/discord/index.html)
+   with the new address in its `refresh` line and its links.
+2. Run `python web/_i18n/build.py` and commit what it writes. Merge, and check that the page is up on
+   both sites.
+3. Only then sign a notice whose `link` is `https://mc-server-launcher.vercel.app/go/<name>/`.
+
+Every version that shows notices accepts that address, and the destination can be changed later
+without signing anything. One page per destination, written in the repository: never a page that reads
+the address from its URL, which anybody could use to send people elsewhere under the project's name.
 
 ### Who a notice is for
 
@@ -190,7 +205,7 @@ knowing what is wrong.
   network can keep an app on the last file it saw, but only until that file expires, after which the app
   says so instead of passing it for current. Nothing stops it in the days before.
 - **A leaked key.** It signs updates and notices alike, so whoever has it could show false notices until a
-  release removes it from the trusted keys. What a notice can do is limited: text, and a link to four hosts.
+  release removes it from the trusted keys. What a notice can do is limited: text, and a link to five hosts.
   It never runs or downloads anything.
 - **Targeting people.** `only` is coarse on purpose and is decided on the user's machine; there is no way
   to address one person.
