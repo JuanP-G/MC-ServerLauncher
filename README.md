@@ -207,8 +207,9 @@ stays where it is, also when you come from an earlier version (installers up to 
     the launcher does not have it, the app downloads what is needed from Mojang (about 130 MB). The first server takes a while and about 1 GB of disk; later ones reuse those files.
   - Its settings are kept in **`server.toml`**. The Game, World, Network and MOTD settings are the same pages as
     on any server, and Performance has two of Horizon's own switches; the app saves them through Horizon's own
-    `config set`, which checks every value. With the server running, Horizon applies some at once and the rest after a restart. The rest of the file (anticheat, chat
-    filter) is changed by hand: Advanced opens it. The Java page and the mod store are not shown.
+    `config set`, which checks every value. With the server running, Horizon applies some at once and the rest after a restart. A **Protection** page holds Horizon's anticheat and chat filter: what each check does (act, only
+    log or off), bans, mutes and the latest lines of both records. The rest of the file
+    is changed by hand: Advanced opens it. The Java page and the mod store are not shown.
   - A new one starts **without a whitelist**. It stays on the build it was created with until you update it: in
     Type and version, **Update** prepares the newest build, copies the world and moves the server to it, and you can go
     back to the one before.
