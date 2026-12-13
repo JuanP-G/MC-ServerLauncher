@@ -93,20 +93,31 @@ public partial class ServerDetectionService
     {
         if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder)) return ServerDetection.Nothing;
 
+        // Horizon first: its server.toml says what the folder is, whatever jars are lying in it.
+        if (HorizonConfig.IsServerFolder(folder)) return WithSettings(Horizon, folder);
+
         var runtime = TryNeoForge(folder) ?? TryForge(folder) ?? TryFabric(folder)
                       ?? TryPurpur(folder) ?? TryPaper(folder) ?? TryVanilla(folder, preferredJar)
                       ?? ServerDetection.Nothing;
 
         var (min, max) = ReadMemory(folder);
-        return runtime with
-        {
-            Port = new ServerPropertiesService().GetServerPort(Path.Combine(folder, "server.properties")),
-            MinRamGb = min,
-            MaxRamGb = max,
-            HasWorld = ServerCreationService.WorldExists(folder),
-            Jars = RootJars(folder)
-        };
+        return WithSettings(runtime, folder) with { MinRamGb = min, MaxRamGb = max, Jars = RootJars(folder) };
     }
+
+    /// <summary>What a Horizon folder is: its program is the app's own, not a file of the folder.</summary>
+    private static readonly ServerDetection Horizon = new()
+    {
+        Type = ServerType.Horizon,
+        GameVersion = HorizonSetup.SupportedGameVersion,
+        JarFile = HorizonInstall.ServerExecutableName,
+    };
+
+    /// <summary>What the folder's settings add to what it was recognised as: the port and the world.</summary>
+    private static ServerDetection WithSettings(ServerDetection runtime, string folder) => runtime with
+    {
+        Port = new ServerPropertiesService().GetServerPort(Path.Combine(folder, "server.properties")),
+        HasWorld = ServerCreationService.WorldExists(folder),
+    };
 
     // --- What it is ---
 
