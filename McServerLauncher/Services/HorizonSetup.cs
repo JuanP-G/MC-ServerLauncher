@@ -31,6 +31,9 @@ public partial class HorizonSetup
     /// <summary>The process a running server spawns to play the game, which holds most of its memory.</summary>
     public const string EngineProcessName = "horizon-client";
 
+    /// <summary>The Minecraft every Horizon build serves.</summary>
+    public const string SupportedGameVersion = "26.3";
+
     private static readonly HttpClient Http = AppHttp.Create(TimeSpan.FromMinutes(10));
 
     /// <summary>One preparation at a time: two would write the same files.</summary>

@@ -503,7 +503,9 @@ are no hard-coded machine paths.
     folder per build in the app's data, shared by servers. A failure leaves no folder.
   - **`HorizonSetup`** prepares the game files with the build's own `horizon-prepare` (the official launcher's copy
     of the game or, where it has none, what `HorizonGameFiles` downloads from Mojang; the server jar and Java) and sets up a new folder with its `init`. A server keeps the build it
-    was created with until it is updated.
+    was created with until it is updated. A folder that already holds a Horizon server is recognised by the `engine.resources` key of its
+    `server.toml`; `ServerProvisioningService` prepares the newest build and writes only that key (and the port if it
+    was changed).
   - **`HorizonUpdate`** moves a server to another build and back. A server points at its build twice
     (`ModLoaderVersion` starts the program, `engine.resources` in `server.toml` names its game files) and both move
     together or neither: the new program must read the settings file, or the file is put back. The build left is
