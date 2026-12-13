@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using McServerLauncher.Localization;
 
 namespace McServerLauncher.Services;
@@ -18,7 +19,9 @@ namespace McServerLauncher.Services;
 /// Reading uses the same plain <c>key = value</c> reader as <see cref="PumpkinConfig"/>. Writing is
 /// left to Horizon's own <c>config set</c>, which knows every key and its range, keeps the file's
 /// comments, and saves all the values of one call or none of them. The app never rewrites a file it
-/// only partly understands.
+/// only partly understands, with one narrow exception: <c>config set</c> does not take the
+/// <see cref="ProtectionKeys"/>, so the app changes their single lines and has Horizon read the file
+/// back.
 /// </para>
 /// </remarks>
 public static class HorizonConfig
@@ -35,6 +38,25 @@ public static class HorizonConfig
 
     /// <summary>The <c>server.toml</c> keys with no <c>server.properties</c> name that the app edits.</summary>
     public static readonly IReadOnlyList<string> EngineKeys = ["engine.parallel_tick", "engine.low_memory"];
+
+    /// <summary>The anticheat's checks, each a table of its own: <c>[anticheat.combat]</c> and so on.</summary>
+    public static readonly IReadOnlyList<string> Checks = ["combat", "ground", "timer", "prediction"];
+
+    /// <summary>What the app edits of one check: whether it runs and at what level it acts.</summary>
+    public static readonly IReadOnlyList<string> CheckKeys = ["enabled", "setback", "alert", "kick", "ban_after"];
+
+    /// <summary>
+    /// The settings of Horizon's own protections, its anticheat and its chat filter. <c>config set</c>
+    /// does not know them ("is not a setting"), so the app writes their lines itself. An empty value
+    /// means "no line": the server's own default.
+    /// </summary>
+    public static readonly IReadOnlyList<string> ProtectionKeys =
+    [
+        "anticheat.enabled", "anticheat.alerts",
+        .. Checks.SelectMany(check => CheckKeys.Select(key => $"anticheat.{check}.{key}")),
+        "chat_filter.enabled", "chat_filter.mute_after", "chat_filter.mute_minutes",
+        "chat_filter.tempban_after", "chat_filter.tempban_hours", "chat_filter.window_minutes",
+    ];
 
     /// <summary>The <c>server.properties</c> keys that have a name of their own in <c>server.toml</c>.</summary>
     /// <remarks>
@@ -96,7 +118,7 @@ public static class HorizonConfig
     /// Three layers, the later ones winning: the <c>server.properties</c> Horizon wrote at the last
     /// start (vanilla's values for everything <c>server.toml</c> leaves out), the <c>[properties]</c>
     /// table, and the keys <c>server.toml</c> has names for. A value saved since the last start is
-    /// therefore already what is shown. The <see cref="EngineKeys"/> come along under
+    /// therefore already what is shown. The <see cref="EngineKeys"/> and <see cref="ProtectionKeys"/> come along under
     /// <see cref="TomlPrefix"/>. The MOTD is given in <c>server.properties</c> form, escapes and all,
     /// as everything that reads one expects.
     /// </remarks>
@@ -119,7 +141,7 @@ public static class HorizonConfig
                 result[property] = property == "motd" ? MotdDocument.ToPropertiesText(value!) : value!;
         }
 
-        foreach (var key in EngineKeys)
+        foreach (var key in EngineKeys.Concat(ProtectionKeys))
             if (toml.TryGetValue(key, out var value)) result[TomlPrefix + key] = value;
 
         return result;
@@ -127,13 +149,16 @@ public static class HorizonConfig
 
     /// <summary>
     /// The <c>KEY=VALUE</c> arguments of <c>config set</c> for <paramref name="changes"/>, given
-    /// under their <c>server.properties</c> names.
+    /// under their <c>server.properties</c> names. The <see cref="ProtectionKeys"/> are left out: one of
+    /// them would have Horizon refuse the whole call.
     /// </summary>
     internal static List<string> SetArguments(IEnumerable<KeyValuePair<string, string>> changes)
     {
         var args = new List<string>();
         foreach (var (key, raw) in changes)
         {
+            if (ProtectionOf(key) is not null) continue;
+
             string tomlKey;
             if (key.StartsWith(TomlPrefix, StringComparison.Ordinal)) tomlKey = key[TomlPrefix.Length..];
             else if (TomlKeys.TryGetValue(key, out var named)) tomlKey = named;
@@ -156,7 +181,9 @@ public static class HorizonConfig
     /// </summary>
     /// <remarks>
     /// One call for every value: Horizon checks them all first and writes none if one is wrong. A
-    /// running server takes some of them at once and the rest at its next start.
+    /// running server takes some of them at once and the rest at its next start. The
+    /// <see cref="ProtectionKeys"/> are written by the app and then checked with <c>config</c>; if Horizon
+    /// does not accept the file, it goes back to what it held before the call.
     /// </remarks>
     /// <exception cref="UserFacingException">
     /// No Horizon build is installed to run, or Horizon refused a value: its own words are kept.
@@ -170,10 +197,106 @@ public static class HorizonConfig
         if (changes.Count == 0) return;
         if (program is null) throw new UserFacingException(Localizer.Get("Msg_HorizonBuildMissing"));
 
-        List<string> args = ["--dir", folder, "config", "set", .. SetArguments(changes)];
+        var lines = changes
+            .Where(c => ProtectionOf(c.Key) is not null)
+            .Select(c => (Name: ProtectionOf(c.Key)!, c.Value))
+            .ToList();
+        var before = lines.Count > 0 ? File.ReadAllText(PathIn(folder)) : null;
+
+        var values = SetArguments(changes);
+        List<string> set = ["--dir", folder, "config", "set", .. values];
+        if (before is null)
+        {
+            if (values.Count > 0) Ask(program, set);
+            return;
+        }
+
+        // These lines first: config set can then only run on a file Horizon has accepted, so a running
+        // server is never told a value the file does not end up holding.
+        try
+        {
+            var text = before;
+            foreach (var (name, value) in lines)
+            {
+                var dot = name.LastIndexOf('.');
+                text = SetKey(text, name[..dot], name[(dot + 1)..], value);
+            }
+            File.WriteAllText(PathIn(folder), text);
+            Ask(program, ["--dir", folder, "config"]);
+            if (values.Count > 0) Ask(program, set);
+        }
+        catch (Exception ex) when (ex is UserFacingException or IOException or UnauthorizedAccessException)
+        {
+            File.WriteAllText(PathIn(folder), before);
+            throw;
+        }
+    }
+
+    /// <summary>Runs Horizon and throws its own words if it says no.</summary>
+    private static void Ask(string program, IReadOnlyList<string> args)
+    {
         var (code, message) = Run(program, args);
         if (code != 0)
             throw new UserFacingException(Localizer.Format("Msg_HorizonConfigRefusedFmt", message));
+    }
+
+    /// <summary>The <see cref="ProtectionKeys"/> entry a page's key stands for, or <c>null</c>.</summary>
+    private static string? ProtectionOf(string key) =>
+        key.StartsWith(TomlPrefix, StringComparison.Ordinal) && ProtectionKeys.Contains(key[TomlPrefix.Length..])
+            ? key[TomlPrefix.Length..]
+            : null;
+
+    /// <summary>
+    /// <paramref name="toml"/> with <paramref name="key"/> of <c>[<paramref name="table"/>]</c> set to
+    /// <paramref name="value"/>, or taken out when the value is empty, and nothing else touched. The
+    /// table is added at the end if the file only has it commented out, as Horizon writes it.
+    /// </summary>
+    /// <param name="value">A switch (<c>true</c>, <c>false</c>), a whole number, or empty.</param>
+    /// <exception cref="ArgumentException">Anything else: these keys hold nothing else.</exception>
+    internal static string SetKey(string toml, string table, string key, string value)
+    {
+        if (value.Length > 0 && value is not ("true" or "false") && !value.All(char.IsAsciiDigit))
+            throw new ArgumentException($"Not a switch or a whole number: {value}", nameof(value));
+
+        var newline = toml.Contains("\r\n") ? "\r\n" : "\n";
+        var lines = toml.Split(newline).ToList();
+        var assignment = new Regex($@"^(\s*{Regex.Escape(key)}\s*=\s*)([^#\s][^#]*?)(\s*(#.*)?)$");
+
+        var header = -1;
+        var inString = false;
+        for (var i = 0; i < lines.Count; i++)
+        {
+            var line = lines[i].Trim();
+            var quotes = (line.Length - line.Replace("\"\"\"", string.Empty).Length) / 3;
+            if (!inString)
+            {
+                if (header < 0)
+                {
+                    if (line.Split('#')[0].TrimEnd() == $"[{table}]") header = i;
+                }
+                else if (line.StartsWith('['))
+                {
+                    break;
+                }
+                else if (assignment.Match(lines[i]) is { Success: true } found)
+                {
+                    if (value.Length == 0) lines.RemoveAt(i);
+                    else lines[i] = found.Groups[1].Value + value + found.Groups[3].Value;
+                    return string.Join(newline, lines);
+                }
+            }
+            if (quotes % 2 == 1) inString = !inString;
+        }
+
+        if (value.Length == 0) return toml;
+
+        if (header >= 0)
+        {
+            lines.Insert(header + 1, $"{key} = {value}");
+            return string.Join(newline, lines);
+        }
+
+        return toml.TrimEnd('\r', '\n') + newline + newline + $"[{table}]" + newline + $"{key} = {value}" + newline;
     }
 
     /// <summary>
