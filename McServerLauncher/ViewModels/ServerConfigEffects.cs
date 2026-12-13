@@ -123,7 +123,9 @@ public static class ServerConfigEffects
             {
                 nameof(ServerViewModel.IsModded),
                 nameof(ServerViewModel.ServerTypeText),
-                nameof(ServerViewModel.ServerTypeBrush)
+                nameof(ServerViewModel.ServerTypeBrush),
+                // A native server has no memory to size, so it has no notice about it.
+                nameof(ServerViewModel.ShowMemoryNotice)
             },
             new[]
             {

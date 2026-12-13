@@ -100,10 +100,12 @@ public static class MemoryProfile
 
     /// <summary>
     /// True for a server moved to Automatic by the update without its owner having chosen: it shows
-    /// the one-line notice that offers its old numbers back.
+    /// the one-line notice that offers its old numbers back. Never a native server, which has no Java
+    /// heap for the app to size.
     /// </summary>
     public static bool ShowsMigrationNotice(ServerConfig config) =>
-        config.MemoryMode is null && Effective(config) == MemoryMode.Automatic;
+        !ServerTypeCatalog.IsNative(config.Type)
+        && config.MemoryMode is null && Effective(config) == MemoryMode.Automatic;
 
     /// <summary>Manual mode's flags: the owner's two numbers, exactly as the app always passed them.</summary>
     public static IReadOnlyList<string> ManualFlags(ServerConfig config) =>
