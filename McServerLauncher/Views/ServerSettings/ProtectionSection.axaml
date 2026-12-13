@@ -105,11 +105,12 @@
 
         <Border x:Name="ChatFilterDetails" Classes="card">
             <StackPanel Spacing="10">
+                <TextBlock Text="{loc:Loc Prot_Punish}" Classes="title" />
                 <DockPanel Classes="setting">
                     <NumericUpDown x:Name="MuteAfterBox" Classes="ctl" Width="140"
                                    Minimum="0" Maximum="100" Increment="1" FormatString="0" />
                     <StackPanel>
-                        <TextBlock Text="{loc:Loc Prot_MuteAfter}" Classes="title" />
+                        <TextBlock Text="{loc:Loc Prot_MuteAfter}" TextWrapping="Wrap" />
                         <TextBlock Classes="desc" Text="{loc:Loc Prot_NeverAtZero}" />
                     </StackPanel>
                 </DockPanel>
@@ -122,7 +123,7 @@
                     <NumericUpDown x:Name="TempbanAfterBox" Classes="ctl" Width="140"
                                    Minimum="0" Maximum="100" Increment="1" FormatString="0" />
                     <StackPanel>
-                        <TextBlock Text="{loc:Loc Prot_TempbanAfter}" Classes="title" />
+                        <TextBlock Text="{loc:Loc Prot_TempbanAfter}" TextWrapping="Wrap" />
                         <TextBlock Classes="desc" Text="{loc:Loc Prot_NeverAtZero}" />
                     </StackPanel>
                 </DockPanel>
@@ -144,9 +145,9 @@
                 <TextBlock Text="{loc:Loc Prot_Logs}" Classes="title" />
                 <TextBlock Classes="desc" Text="{loc:Loc Prot_LogsDesc}" />
                 <WrapPanel>
-                    <RadioButton x:Name="AnticheatLog" Content="{loc:Loc Horizon_Anticheat}" IsChecked="True"
+                    <RadioButton x:Name="AnticheatLog" Content="{loc:Loc Prot_LogCheats}" IsChecked="True"
                                  Margin="0,0,16,0" />
-                    <RadioButton x:Name="ChatLog" Content="{loc:Loc Horizon_ChatFilter}" Margin="0,0,16,0" />
+                    <RadioButton x:Name="ChatLog" Content="{loc:Loc Prot_LogChat}" Margin="0,0,16,0" />
                     <Button x:Name="RefreshLog" Content="{loc:Loc Prot_Refresh}" />
                 </WrapPanel>
                 <TextBox x:Name="LogText" IsReadOnly="True" Height="200" AcceptsReturn="True"

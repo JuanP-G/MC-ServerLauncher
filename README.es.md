@@ -210,7 +210,7 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   - Sus ajustes están en **`server.toml`**. Juego, Mundo, Red y el MOTD son las mismas páginas que en cualquier
     servidor, y Rendimiento tiene dos interruptores propios de Horizon; la app los guarda con el `config set` del
     propio Horizon, que comprueba cada valor. Con el servidor encendido, Horizon aplica algunos al momento y el resto al reiniciar. Una página **Protección** reúne el anticheat y el filtro de chat de Horizon: qué hace cada
-    comprobación (actúa, solo apunta o apagada), baneos, silencios y las últimas líneas de sus registros. El resto
+    comprobación (lo impide, solo lo anota o no lo vigila), baneos, silencios y las últimas líneas de sus registros. El resto
     del archivo se cambia a mano: Avanzado lo abre. No se muestran la página de Java ni la tienda de mods.
   - Uno nuevo arranca **sin lista blanca**. Se queda en la versión con la que se creó hasta que la actualices: en
     Tipo y versión, **Actualizar** prepara la compilación más nueva, copia el mundo y pasa el servidor a ella, y se

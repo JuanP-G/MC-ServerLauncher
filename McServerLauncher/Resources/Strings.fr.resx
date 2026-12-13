@@ -1625,10 +1625,10 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Horizon_ParallelTickDesc" xml:space="preserve"><value>Horizon répartit le travail de chaque tick sur des threads d'aide. Cela peut aider avec beaucoup de joueurs sur un processeur à plusieurs cœurs. Appliqué au redémarrage.</value></data>
   <data name="Horizon_LowMemory" xml:space="preserve"><value>Économiser la mémoire</value></data>
   <data name="Horizon_LowMemoryDesc" xml:space="preserve"><value>Sans pages énormes transparentes : environ 60 Mo de moins au repos pour environ 1 % de temps en plus par tick. Appliqué au redémarrage.</value></data>
-  <data name="Horizon_Anticheat" xml:space="preserve"><value>Anticheat d'Horizon</value></data>
-  <data name="Horizon_AnticheatDesc" xml:space="preserve"><value>Vanilla n'en a pas. Il surveille les triches qu'un client normal ne peut pas faire. Noté dans logs/anticheat.log. Pris en compte au prochain démarrage.</value></data>
-  <data name="Horizon_ChatFilter" xml:space="preserve"><value>Filtre de chat d'Horizon</value></data>
-  <data name="Horizon_ChatFilterDesc" xml:space="preserve"><value>Vanilla n'en a pas. Un message, un panneau ou un nom avec une insulte haineuse n'arrive à personne. Noté dans logs/chat-filter.log. Pris en compte au prochain démarrage.</value></data>
+  <data name="Horizon_Anticheat" xml:space="preserve"><value>Anticheat (contre les tricheurs)</value></data>
+  <data name="Horizon_AnticheatDesc" xml:space="preserve"><value>Repère les joueurs qui trichent. Le Minecraft normal ne l'a pas.</value></data>
+  <data name="Horizon_ChatFilter" xml:space="preserve"><value>Filtre d'insultes</value></data>
+  <data name="Horizon_ChatFilterDesc" xml:space="preserve"><value>Si un message, un panneau ou un nom contient une insulte grave (raciste ou du même genre), personne ne le voit. Les jurons ordinaires passent.</value></data>
   <data name="Horizon_ExistingNote" xml:space="preserve"><value>La dernière version d’Horizon est préparée et le server.toml du dossier est pointé vers ses fichiers de jeu. Le monde et les autres réglages ne sont pas touchés. Si votre launcher officiel n’a pas Minecraft 26.3, il est téléchargé chez Mojang.</value></data>
   <data name="Cs_ExistingHorizonBuildFmt" xml:space="preserve"><value>Le dossier utilise désormais Horizon {0}.</value></data>
   <data name="HorizonUpdate_Title" xml:space="preserve"><value>Version d’Horizon</value></data>
@@ -1648,32 +1648,35 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Msg_HorizonGameProgressFmt" xml:space="preserve"><value>Téléchargement de Minecraft : {0} %</value></data>
   <data name="Msg_HorizonBadGameList" xml:space="preserve"><value>La liste des fichiers de Minecraft est illisible : rien n’est téléchargé.</value></data>
   <data name="Sset_Protection" xml:space="preserve"><value>Protection</value></data>
-  <data name="Sset_ProtectionHint" xml:space="preserve"><value>Contre la triche et les insultes. Pris en compte au prochain démarrage.</value></data>
-  <data name="Prot_Combat" xml:space="preserve"><value>Coups impossibles</value></data>
-  <data name="Prot_CombatDesc" xml:space="preserve"><value>Kill aura et frapper plusieurs cibles à la fois : des attaques qu'un client normal ne peut pas faire.</value></data>
-  <data name="Prot_Ground" xml:space="preserve"><value>Faux sol</value></data>
-  <data name="Prot_GroundDesc" xml:space="preserve"><value>Ne pas subir de dégâts de chute ou marcher sur l'eau en prétendant toucher le sol.</value></data>
-  <data name="Prot_Timer" xml:space="preserve"><value>Jeu accéléré</value></data>
-  <data name="Prot_TimerDesc" xml:space="preserve"><value>Plus de ticks client que l'horloge n'en permet. Horizon ne s'y fie pas encore : par défaut elle note seulement.</value></data>
-  <data name="Prot_Prediction" xml:space="preserve"><value>Mouvement impossible</value></data>
-  <data name="Prot_PredictionDesc" xml:space="preserve"><value>Vitesse, vol ou recul ignoré, en rejouant le mouvement. Horizon ne s'y fie pas encore : par défaut elle note seulement.</value></data>
-  <data name="Prot_Act" xml:space="preserve"><value>Agit</value></data>
-  <data name="Prot_LogOnly" xml:space="preserve"><value>Note seulement</value></data>
-  <data name="Prot_Off" xml:space="preserve"><value>Désactivée</value></data>
-  <data name="Prot_Ban" xml:space="preserve"><value>Bannir le joueur</value></data>
-  <data name="Prot_BanDefault" xml:space="preserve"><value>Réglage d'Horizon</value></data>
+  <data name="Sset_ProtectionHint" xml:space="preserve"><value>Contre les tricheurs et les insultes. Les changements s'appliquent au redémarrage du serveur.</value></data>
+  <data name="Prot_Combat" xml:space="preserve"><value>Tricher au combat</value></data>
+  <data name="Prot_CombatDesc" xml:space="preserve"><value>Des programmes qui frappent tout seuls (kill aura) ou plusieurs cibles à la fois.</value></data>
+  <data name="Prot_Ground" xml:space="preserve"><value>Tomber sans dégâts et marcher sur l'eau</value></data>
+  <data name="Prot_GroundDesc" xml:space="preserve"><value>Des triches qui font croire au serveur que le joueur a les pieds au sol.</value></data>
+  <data name="Prot_Timer" xml:space="preserve"><value>Jouer en accéléré</value></data>
+  <data name="Prot_TimerDesc" xml:space="preserve"><value>Le jeu du tricheur va plus vite que la normale. Encore en test et peut se tromper : par défaut, c'est seulement noté.</value></data>
+  <data name="Prot_Prediction" xml:space="preserve"><value>Se déplacer de façon impossible</value></data>
+  <data name="Prot_PredictionDesc" xml:space="preserve"><value>Courir trop vite, voler ou ne pas reculer sous les coups. Encore en test et peut se tromper : par défaut, c'est seulement noté.</value></data>
+  <data name="Prot_Act" xml:space="preserve"><value>Bloquer et expulser</value></data>
+  <data name="Prot_LogOnly" xml:space="preserve"><value>Seulement noter</value></data>
+  <data name="Prot_Off" xml:space="preserve"><value>Ne pas surveiller</value></data>
+  <data name="Prot_Ban" xml:space="preserve"><value>Quand le bannir ?</value></data>
+  <data name="Prot_BanDefault" xml:space="preserve"><value>Réglage d'origine</value></data>
   <data name="Prot_BanNever" xml:space="preserve"><value>Jamais</value></data>
-  <data name="Prot_BanAtFmt" xml:space="preserve"><value>À l'expulsion {0}</value></data>
-  <data name="Prot_Alerts" xml:space="preserve"><value>Avertir les opérateurs</value></data>
-  <data name="Prot_AlertsDesc" xml:space="preserve"><value>Les alertes s'affichent dans le chat des opérateurs connectés. La console les reçoit toujours.</value></data>
-  <data name="Prot_MuteAfter" xml:space="preserve"><value>Rendre muet à la faute numéro</value></data>
-  <data name="Prot_MuteMinutes" xml:space="preserve"><value>Minutes de silence</value></data>
-  <data name="Prot_TempbanAfter" xml:space="preserve"><value>Bannir un moment à la faute numéro</value></data>
-  <data name="Prot_TempbanHours" xml:space="preserve"><value>Heures de bannissement</value></data>
-  <data name="Prot_Window" xml:space="preserve"><value>Minutes pendant lesquelles une faute compte</value></data>
-  <data name="Prot_NeverAtZero" xml:space="preserve"><value>0 : jamais.</value></data>
-  <data name="Prot_Logs" xml:space="preserve"><value>Journal</value></data>
-  <data name="Prot_LogsDesc" xml:space="preserve"><value>Les dernières lignes. Le journal du filtre de chat contient le texte bloqué.</value></data>
+  <data name="Prot_BanAtFmt" xml:space="preserve"><value>Après {0} expulsions</value></data>
+  <data name="Prot_Alerts" xml:space="preserve"><value>Prévenir en jeu quand quelqu'un triche</value></data>
+  <data name="Prot_AlertsDesc" xml:space="preserve"><value>Les administrateurs (opérateurs) voient l'alerte dans le chat. La console l'affiche toujours.</value></data>
+  <data name="Prot_MuteAfter" xml:space="preserve"><value>Le rendre muet après ce nombre d'insultes</value></data>
+  <data name="Prot_MuteMinutes" xml:space="preserve"><value>Minutes sans pouvoir écrire</value></data>
+  <data name="Prot_TempbanAfter" xml:space="preserve"><value>Le bannir après ce nombre d'insultes</value></data>
+  <data name="Prot_TempbanHours" xml:space="preserve"><value>Heures sans pouvoir entrer</value></data>
+  <data name="Prot_Window" xml:space="preserve"><value>Oublier une insulte après ce nombre de minutes</value></data>
+  <data name="Prot_NeverAtZero" xml:space="preserve"><value>Mettez 0 pour ne jamais le faire.</value></data>
+  <data name="Prot_Logs" xml:space="preserve"><value>Ce qui s'est passé</value></data>
+  <data name="Prot_LogsDesc" xml:space="preserve"><value>Les dernières détections. Celui du chat montre ce qui a été bloqué, insultes comprises.</value></data>
   <data name="Prot_Refresh" xml:space="preserve"><value>Actualiser</value></data>
-  <data name="Prot_LogEmpty" xml:space="preserve"><value>Rien de noté pour l'instant.</value></data>
+  <data name="Prot_LogEmpty" xml:space="preserve"><value>Il ne s'est encore rien passé.</value></data>
+  <data name="Prot_Punish" xml:space="preserve"><value>Ce qui arrive à celui qui insulte</value></data>
+  <data name="Prot_LogCheats" xml:space="preserve"><value>Triches</value></data>
+  <data name="Prot_LogChat" xml:space="preserve"><value>Insultes</value></data>
 </root>
