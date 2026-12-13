@@ -13,8 +13,8 @@ namespace McServerLauncher.Tests;
 /// </remarks>
 public class ChangelogTests
 {
-    private static (Version Version, string Key)[] Entries() =>
-        (((Version, string)[])typeof(Changelog)
+    private static (Version Version, string? Key)[] Entries() =>
+        (((Version, string?)[])typeof(Changelog)
             .GetField("Entries", BindingFlags.NonPublic | BindingFlags.Static)!
             .GetValue(null)!)
         .Select(e => (e.Item1, e.Item2)).ToArray();
@@ -32,6 +32,13 @@ public class ChangelogTests
 
                 foreach (var (version, key) in Entries())
                 {
+                    // A release written as articles has no resx key: its file is what has to exist.
+                    if (key is null)
+                    {
+                        Assert.True(ReleaseNotesCatalog.Has(version), $"{version} has no key and no notes file");
+                        continue;
+                    }
+
                     var notes = McServerLauncher.Localization.Localizer.Get(key);
                     Assert.False(string.IsNullOrWhiteSpace(notes) || notes == key,
                         $"faltan las notas de {version} en {lang} ({key})");

@@ -1,0 +1,272 @@
+{
+  "schema": 1,
+  "version": "1.23.2",
+  "date": "2026-11-15",
+  "headline": {
+    "es": "Red de Playit, agente 2.0.2 y copiar el resultado del ping",
+    "en": "Playit network, agent 2.0.2 and copying the ping result",
+    "pt": "Rede do Playit, agente 2.0.2 e copiar o resultado do ping",
+    "fr": "Réseau Playit, agent 2.0.2 et copie du résultat du ping",
+    "de": "Playit-Netz, Agent 2.0.2 und Ping-Ergebnis kopieren"
+  },
+  "notes": [
+    {
+      "id": "playit-network",
+      "kind": "feature",
+      "areas": [
+        "tunnels",
+        "playit",
+        "network"
+      ],
+      "title": {
+        "es": "Mira cómo va la red de Playit y por dónde sales",
+        "en": "See how Playit's network is doing and where you connect through",
+        "pt": "Veja como está a rede do Playit e por onde você sai",
+        "fr": "Voyez l'état du réseau Playit et par où vous passez",
+        "de": "Sieh, wie es Playits Netz geht und worüber du verbindest"
+      },
+      "summary": {
+        "es": "En Túneles, una línea dice si la red de Playit va bien y por dónde sales. «Ver red de Playit» enseña las 22 regiones con tu ping a cada una, cuáles van redirigidas o no responden, y marca la tuya.",
+        "en": "In Tunnels, a line says whether Playit's network is healthy and where you connect through. \"View Playit network\" shows all 22 regions with your ping to each, which ones are rerouted or not answering, and marks yours.",
+        "pt": "Em Túneis, uma linha diz se a rede do Playit está bem e por onde você sai. «Ver rede do Playit» mostra as 22 regiões com seu ping para cada uma, quais estão redirecionadas ou não respondem, e marca a sua.",
+        "fr": "Dans Tunnels, une ligne indique si le réseau Playit va bien et par où vous passez. « Voir le réseau Playit » montre les 22 régions avec votre ping vers chacune, celles qui sont redirigées ou ne répondent pas, et marque la vôtre.",
+        "de": "Unter Tunnel sagt eine Zeile, ob Playits Netz in Ordnung ist und worüber du verbindest. „Playit-Netz ansehen“ zeigt alle 22 Regionen mit deinem Ping zu jeder, welche umgeleitet sind oder nicht antworten, und markiert deine."
+      },
+      "media": [
+        {
+          "type": "gif",
+          "file": "network.gif",
+          "caption": {
+            "es": "La red de Playit en la pantalla de Túneles",
+            "en": "Playit's network on the Tunnels screen",
+            "pt": "A rede do Playit na tela de Túneis",
+            "fr": "Le réseau Playit sur l'écran Tunnels",
+            "de": "Playits Netz auf dem Tunnel-Bildschirm"
+          }
+        }
+      ],
+      "audience": [
+        {
+          "tunnel": "playit"
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/PlayitNetwork.cs",
+          "status": "new",
+          "pr": 195,
+          "what": {
+            "es": "Mide la red de Playit región por región.",
+            "en": "Measures Playit's network region by region.",
+            "pt": "Mede a rede do Playit região por região.",
+            "fr": "Mesure le réseau Playit région par région.",
+            "de": "Misst Playits Netz Region für Region."
+          },
+          "how": {
+            "es": "Hace lo mismo que la página de ping de Playit: pide la lista pública de regiones y mide desde este equipo el ping, la variación y qué centro de datos responde en cada una.",
+            "en": "Does what Playit's own ping page does: asks for the public list of regions and measures from this machine the ping, the jitter and which datacenter answers each one.",
+            "pt": "Faz o mesmo que a página de ping do Playit: pede a lista pública de regiões e mede deste computador o ping, a variação e qual centro de dados responde em cada uma.",
+            "fr": "Fait comme la page de ping de Playit : demande la liste publique des régions et mesure depuis cette machine le ping, la gigue et le centre de données qui répond pour chacune.",
+            "de": "Macht dasselbe wie Playits Ping-Seite: fragt die öffentliche Regionsliste ab und misst von diesem Rechner aus Ping, Jitter und welches Rechenzentrum für jede antwortet."
+          },
+          "why": {
+            "es": "Playit no tiene página de estado: cuando un jugador iba con lag, nada decía si era culpa de Playit.",
+            "en": "Playit has no status page: when a player lagged, nothing said whether Playit was to blame.",
+            "pt": "O Playit não tem página de status: quando um jogador tinha lag, nada dizia se a culpa era do Playit.",
+            "fr": "Playit n'a pas de page d'état : quand un joueur laguait, rien ne disait si Playit était en cause.",
+            "de": "Playit hat keine Statusseite: Wenn ein Spieler Lag hatte, sagte nichts, ob Playit schuld war."
+          }
+        },
+        {
+          "file": "McServerLauncher/Views/TunnelsView.axaml",
+          "status": "modified",
+          "pr": 195,
+          "what": {
+            "es": "La línea de estado encima de la tabla.",
+            "en": "The status line above the table.",
+            "pt": "A linha de status acima da tabela.",
+            "fr": "La ligne d'état au-dessus du tableau.",
+            "de": "Die Statuszeile über der Tabelle."
+          },
+          "how": {
+            "es": "Resume si la red va bien y por dónde sales, por ejemplo «Todo funciona salvo Polonia, que va por Suecia · entras por Madrid (16 ms)».",
+            "en": "Sums up whether the network is healthy and where you connect through, for example \"Everything works except Poland, which goes through Sweden · you connect through Madrid (16 ms)\".",
+            "pt": "Resume se a rede está bem e por onde você sai, por exemplo «Tudo funciona exceto a Polônia, que vai pela Suécia · você entra por Madri (16 ms)».",
+            "fr": "Résume si le réseau va bien et par où vous passez, par exemple « Tout fonctionne sauf la Pologne, qui passe par la Suède · vous passez par Madrid (16 ms) ».",
+            "de": "Fasst zusammen, ob das Netz in Ordnung ist und worüber du verbindest, zum Beispiel „Alles funktioniert außer Polen, das über Schweden läuft · du verbindest über Madrid (16 ms)“."
+          },
+          "why": {
+            "es": "Ver de un vistazo si el problema es Playit.",
+            "en": "To see at a glance whether the problem is Playit.",
+            "pt": "Ver de relance se o problema é o Playit.",
+            "fr": "Voir d'un coup d'œil si le problème vient de Playit.",
+            "de": "Auf einen Blick sehen, ob Playit das Problem ist."
+          }
+        },
+        {
+          "file": "McServerLauncher/ViewModels/PlayitNetworkViewModel.cs",
+          "status": "new",
+          "pr": 195,
+          "what": {
+            "es": "La página «Ver red de Playit».",
+            "en": "The \"View Playit network\" page.",
+            "pt": "A página «Ver rede do Playit».",
+            "fr": "La page « Voir le réseau Playit ».",
+            "de": "Die Seite „Playit-Netz ansehen“."
+          },
+          "how": {
+            "es": "Una página dentro de Túneles, con botón de volver y no una ventana, con las 22 regiones, su ping, las redirigidas y la tuya marcada.",
+            "en": "A page inside Tunnels, with a back button rather than a window, with the 22 regions, their ping, the re-routed ones and yours marked.",
+            "pt": "Uma página dentro de Túneis, com botão de voltar e não uma janela, com as 22 regiões, seu ping, as redirecionadas e a sua marcada.",
+            "fr": "Une page dans Tunnels, avec un bouton retour plutôt qu'une fenêtre, avec les 22 régions, leur ping, celles redirigées et la vôtre marquée.",
+            "de": "Eine Seite in Tunnel mit Zurück-Schaltfläche statt eines Fensters, mit den 22 Regionen, ihrem Ping, den umgeleiteten und deiner markiert."
+          },
+          "why": {
+            "es": "Todo dentro de la app, sin ventanas aparte.",
+            "en": "Everything inside the app, without separate windows.",
+            "pt": "Tudo dentro do app, sem janelas à parte.",
+            "fr": "Tout dans l'application, sans fenêtres séparées.",
+            "de": "Alles in der App, ohne eigene Fenster."
+          }
+        }
+      ]
+    },
+    {
+      "id": "copy-ping-test",
+      "kind": "improvement",
+      "areas": [
+        "tunnels",
+        "playit",
+        "network"
+      ],
+      "title": {
+        "es": "Pasa la prueba de ping a un amigo con lag",
+        "en": "Send a friend who lags your ping test",
+        "pt": "Mande seu teste de ping a um amigo com lag",
+        "fr": "Envoyez votre test de ping à un ami qui lague",
+        "de": "Schick einem Freund mit Lag deinen Ping-Test"
+      },
+      "summary": {
+        "es": "«Copiar prueba de ping» te da un enlace para pasárselo a un amigo con lag, para que vea por qué centro de datos de Playit entra.",
+        "en": "\"Copy ping test\" gives you a link to send a friend who lags, so they can see which Playit datacenter they come in through.",
+        "pt": "«Copiar teste de ping» dá um link para mandar a um amigo com lag, para ele ver por qual centro de dados do Playit entra.",
+        "fr": "« Copier le test de ping » vous donne un lien à envoyer à un ami qui lague, pour qu'il voie par quel centre de données Playit il entre.",
+        "de": "„Ping-Test kopieren“ gibt dir einen Link für einen Freund mit Lag, damit er sieht, über welches Playit-Rechenzentrum er reinkommt."
+      },
+      "audience": [
+        {
+          "tunnel": "playit"
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/ViewModels/PlayitNetworkViewModel.cs",
+          "status": "new",
+          "pr": 195,
+          "what": {
+            "es": "El botón «Copiar prueba de ping».",
+            "en": "The \"Copy ping test\" button.",
+            "pt": "O botão «Copiar teste de ping».",
+            "fr": "Le bouton « Copier le test de ping ».",
+            "de": "Die Schaltfläche „Ping-Test kopieren“."
+          },
+          "how": {
+            "es": "Copia un enlace que tu amigo abre para ver por qué centro de datos de Playit entra.",
+            "en": "Copies a link your friend opens to see which Playit datacenter they come in through.",
+            "pt": "Copia um link que seu amigo abre para ver por qual centro de dados do Playit ele entra.",
+            "fr": "Copie un lien que votre ami ouvre pour voir par quel centre de données Playit il entre.",
+            "de": "Kopiert einen Link, den dein Freund öffnet, um zu sehen, über welches Playit-Rechenzentrum er reinkommt."
+          },
+          "why": {
+            "es": "El lag de un amigo depende de su camino hasta Playit, no del tuyo.",
+            "en": "A friend's lag depends on their own path to Playit, not on yours.",
+            "pt": "O lag de um amigo depende do caminho dele até o Playit, não do seu.",
+            "fr": "Le lag d'un ami dépend de son propre chemin vers Playit, pas du vôtre.",
+            "de": "Der Lag eines Freundes hängt von seinem eigenen Weg zu Playit ab, nicht von deinem."
+          }
+        }
+      ]
+    },
+    {
+      "id": "playit-agent-2-0-2",
+      "kind": "improvement",
+      "areas": [
+        "playit",
+        "updates"
+      ],
+      "title": {
+        "es": "Playit.gg al día: el agente pasa a la 2.0.2",
+        "en": "Playit.gg up to date: the agent moves to 2.0.2",
+        "pt": "Playit.gg em dia: o agente passa para a 2.0.2",
+        "fr": "Playit.gg à jour : l'agent passe en 2.0.2",
+        "de": "Playit.gg aktuell: der Agent wechselt auf 2.0.2"
+      },
+      "summary": {
+        "es": "El agente que descarga la app venía de la 1.0.10 y pasa a la 2.0.2. Se cambia solo la primera vez que arranca, sin volver a conectar tu cuenta.",
+        "en": "The agent the app downloads was 1.0.10 and moves to 2.0.2. It is swapped by itself the first time it starts, without connecting your account again.",
+        "pt": "O agente que o app baixa estava na 1.0.10 e passa para a 2.0.2. Ele é trocado sozinho na primeira vez que inicia, sem conectar sua conta de novo.",
+        "fr": "L'agent que télécharge l'application était en 1.0.10 et passe en 2.0.2. Il est remplacé tout seul au premier démarrage, sans reconnecter votre compte.",
+        "de": "Der Agent, den die App herunterlädt, war 1.0.10 und wechselt auf 2.0.2. Er wird beim ersten Start von selbst ausgetauscht, ohne dein Konto neu zu verbinden."
+      },
+      "audience": [
+        {
+          "tunnel": "playit"
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/PlayitAgentRunner.cs",
+          "status": "modified",
+          "pr": 187,
+          "what": {
+            "es": "El agente de Playit pasa de la 1.0.10 a la 2.0.2.",
+            "en": "The Playit agent moves from 1.0.10 to 2.0.2.",
+            "pt": "O agente do Playit passa da 1.0.10 para a 2.0.2.",
+            "fr": "L'agent Playit passe de la 1.0.10 à la 2.0.2.",
+            "de": "Der Playit-Agent wechselt von 1.0.10 auf 2.0.2."
+          },
+          "how": {
+            "es": "Fija la versión nueva y, en Windows, descarga `playitd-windows-*-signed.exe`, porque en la 2.x el antiguo `playit-windows` es la línea de órdenes y no el servicio.",
+            "en": "Pins the new version and, on Windows, downloads `playitd-windows-*-signed.exe`, because in 2.x the old `playit-windows` asset is the CLI, not the daemon.",
+            "pt": "Fixa a nova versão e, no Windows, baixa `playitd-windows-*-signed.exe`, porque na 2.x o antigo `playit-windows` é a linha de comando e não o serviço.",
+            "fr": "Fixe la nouvelle version et, sous Windows, télécharge `playitd-windows-*-signed.exe`, car en 2.x l'ancien `playit-windows` est l'outil en ligne de commande, pas le service.",
+            "de": "Legt die neue Version fest und lädt unter Windows `playitd-windows-*-signed.exe`, weil das alte `playit-windows` in 2.x das Kommandozeilenwerkzeug ist und nicht der Dienst."
+          },
+          "why": {
+            "es": "Subir solo el número habría roto Windows.",
+            "en": "Bumping only the number would have broken Windows.",
+            "pt": "Subir só o número teria quebrado o Windows.",
+            "fr": "Changer seulement le numéro aurait cassé Windows.",
+            "de": "Nur die Nummer anzuheben hätte Windows kaputt gemacht."
+          }
+        },
+        {
+          "file": "tools/playit-agent/check-release.sh",
+          "status": "new",
+          "pr": 194,
+          "what": {
+            "es": "Avisa cuando Playit saca un agente nuevo.",
+            "en": "Warns when Playit ships a new agent.",
+            "pt": "Avisa quando o Playit lança um agente novo.",
+            "fr": "Prévient quand Playit publie un nouvel agent.",
+            "de": "Meldet, wenn Playit einen neuen Agenten veröffentlicht."
+          },
+          "how": {
+            "es": "Un flujo diario de GitHub abre un issue si hay una versión estable más nueva que la fijada.",
+            "en": "A daily GitHub workflow opens an issue when there is a stable version newer than the pinned one.",
+            "pt": "Um fluxo diário do GitHub abre uma issue se houver uma versão estável mais nova que a fixada.",
+            "fr": "Un workflow GitHub quotidien ouvre une issue s'il existe une version stable plus récente que celle fixée.",
+            "de": "Ein täglicher GitHub-Workflow öffnet ein Issue, wenn es eine neuere stabile Version als die festgelegte gibt."
+          },
+          "why": {
+            "es": "Que el agente no vuelva a quedarse meses atrás.",
+            "en": "So the agent does not fall months behind again.",
+            "pt": "Para o agente não ficar meses atrás de novo.",
+            "fr": "Pour que l'agent ne prenne plus des mois de retard.",
+            "de": "Damit der Agent nicht wieder Monate zurückfällt."
+          }
+        }
+      ]
+    }
+  ]
+}

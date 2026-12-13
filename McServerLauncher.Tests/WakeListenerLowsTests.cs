@@ -92,13 +92,12 @@ public class WakeListenerLowsTests
         var folder = Directory.CreateTempSubdirectory("mcsl-wakelows-").FullName;
         try
         {
-            var port = FreePort();
             var properties = Path.Combine(folder, "server.properties");
-            File.WriteAllText(properties, $"server-port={port}\nwhite-list=true\n");
 
             var started = 0;
+            var said = new List<string>();
             var host = new WakeHost(() => false, () => "motd", () => 8, () => true,
-                _ => { }, (_, _) => { }, () => started++, action => action());
+                said.Add, (_, _) => { }, () => started++, action => action());
             var config = new ServerConfig
             {
                 FolderPath = folder,
@@ -107,7 +106,19 @@ public class WakeListenerLowsTests
             };
             using var controller = new WakeOnDemandController(config, host,
                 new ServerPropertiesService(), new WhitelistService(), new PlayersService());
-            controller.Start();
+
+            // A port that was free a moment ago may have gone to another test by now. The controller
+            // only says so in the console, and Join would then be talking to a stranger.
+            var port = 0;
+            for (var attempt = 0; attempt < 5; attempt++)
+            {
+                port = FreePort();
+                File.WriteAllText(properties, $"server-port={port}\nwhite-list=true\n");
+                said.Clear();
+                controller.Start();
+                if (said.Count == 0) break;
+            }
+            Assert.Empty(said);   // the port is ours
 
             using (File.Open(properties, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
                 Join(port, "Scanner");

@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "version": "1.8.2",
+  "date": "2026-08-18",
+  "headline": {
+    "es": "Tu clave de Playit, protegida",
+    "en": "Your Playit key, protected",
+    "pt": "Sua chave do Playit, protegida",
+    "fr": "Votre clé Playit, protégée",
+    "de": "Dein Playit-Schlüssel, geschützt"
+  },
+  "notes": [
+    {
+      "id": "the-playit-key-is-no-longer-exposed",
+      "kind": "security",
+      "areas": [
+        "playit",
+        "security"
+      ],
+      "title": {
+        "es": "La clave de Playit ya no se expone",
+        "en": "The Playit key is no longer exposed",
+        "pt": "A chave do Playit já não fica exposta",
+        "fr": "La clé Playit n'est plus exposée",
+        "de": "Der Playit-Schlüssel liegt nicht mehr offen"
+      },
+      "summary": {
+        "es": "Tu clave de Playit deja de exponerse: antes viajaba en la línea de comandos del agente, donde cualquier proceso del equipo podía leerla. Ahora se le pasa en un fichero privado que se borra al parar el agente.",
+        "en": "Your Playit key is no longer exposed: it used to travel on the agent's command line, where any process on the machine could read it. It is now handed over in a private file that is deleted when the agent stops.",
+        "pt": "A tua chave do Playit deixa de ficar exposta: antes seguia na linha de comandos do agente, onde qualquer processo do computador a podia ler. Agora é entregue num ficheiro privado que é apagado ao parar o agente.",
+        "fr": "Ta clé Playit n'est plus exposée : elle passait par la ligne de commande de l'agent, où n'importe quel processus de la machine pouvait la lire. Elle est désormais transmise dans un fichier privé, supprimé à l'arrêt de l'agent.",
+        "de": "Dein Playit-Schlüssel wird nicht mehr offengelegt: Bisher stand er in der Befehlszeile des Agenten, wo ihn jeder Prozess auf dem Rechner lesen konnte. Jetzt wird er über eine private Datei übergeben, die beim Stoppen des Agenten gelöscht wird."
+      }
+    },
+    {
+      "id": "java-and-the-update-link-checked",
+      "kind": "security",
+      "areas": [
+        "java",
+        "updates",
+        "security"
+      ],
+      "title": {
+        "es": "Java y el enlace de actualización, comprobados",
+        "en": "Java and the update link, checked",
+        "pt": "Java e o link de atualização, verificados",
+        "fr": "Java et le lien de mise à jour, vérifiés",
+        "de": "Java und der Update-Link, geprüft"
+      },
+      "summary": {
+        "es": "El Java que descarga la app ya no se instala nunca sin comprobar: si Adoptium no da su checksum, se cancela en vez de ejecutar algo sin verificar. El enlace de «hay una actualización» pasa por la misma validación que el resto de enlaces de la app.",
+        "en": "The Java the app downloads is never installed unverified: if Adoptium doesn't provide its checksum, the install is cancelled instead of running something unchecked. The \"an update is available\" link now goes through the same validation as every other link in the app.",
+        "pt": "O Java que a aplicação transfere nunca é instalado sem verificação: se a Adoptium não fornecer a soma de verificação, cancela-se em vez de executar algo por verificar. A ligação de «há uma atualização» passa agora pela mesma validação que as restantes ligações da aplicação.",
+        "fr": "Le Java téléchargé par l'application n'est jamais installé sans vérification : si Adoptium ne fournit pas sa somme de contrôle, l'installation est annulée. Le lien « mise à jour disponible » passe désormais par la même validation que tous les autres liens de l'application.",
+        "de": "Das von der App geladene Java wird nie ungeprüft installiert: Liefert Adoptium keine Prüfsumme, wird abgebrochen, statt etwas Ungeprüftes auszuführen. Der Link „Update verfügbar“ durchläuft jetzt dieselbe Prüfung wie alle anderen Links der App."
+      }
+    }
+  ]
+}

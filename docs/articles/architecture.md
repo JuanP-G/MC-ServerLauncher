@@ -515,7 +515,9 @@ are no hard-coded machine paths.
     `server.properties` from it on every start, so the app never writes that file. It reads three layers (the last
     `server.properties`, the `[properties]` table, the keys `server.toml` names) and saves with Horizon's own
     `config set`, all values in one call, which Horizon checks and writes all or none of. `ServerPropertiesService`
-    sends a Horizon server's `Update` there, so the settings pages and the whitelist switch work unchanged.
+    sends a Horizon server's `Update` there, so the settings pages and the whitelist switch work unchanged. `config set` knows none of the anticheat's or
+    the chat filter's settings (the Protection page): the app changes only their lines, has Horizon read the
+    file back with `config`, and puts the old file back if Horizon does not accept it. `HorizonLogs` reads the end of their two records.
   - Two processes: `horizon-server` supervises and `horizon-client` plays. **`ChildProcess`** finds the second, so
     the CPU and RAM cards count both.
   - **`HorizonConsole`** is the closed list of notices Horizon writes on standard error; they are shown as ordinary
@@ -913,7 +915,8 @@ Each server has a `MemoryMode`. **Automatic** (the default) lets the app size th
   floor (1.5 GB, 2.5 GB with mods), and is never refused. Manual servers reserve their `MaxRamGb`.
 - **Migration.** `MemoryMode` is nullable: null is a server saved before the choice existed. It runs
   Automatic and shows a one-line band in its header (`ShowMemoryNotice`) with *Got it* and *Back to manual
-  (min–max GB)*; Automatic never writes `MinRamGb`/`MaxRamGb`, so the way back is just the mode.
+  (min–max GB)*; Automatic never writes `MinRamGb`/`MaxRamGb`, so the way back is just the mode. A native
+  server (Horizon, Pumpkin) has no Java heap and never shows it.
 - **The user's arguments outrank the mode.** `JvmArgs.SetsMemory` finds extra arguments that size the heap,
   pick a collector other than G1 or tune how memory is returned (`-Xmx`, `-XX:+UseZGC`, Aikar's
   `-XX:+AlwaysPreTouch`…); such a server runs Manual whatever it says, and the Performance page says why.
@@ -1090,7 +1093,11 @@ of `MainWindow` and switched by `IsVisible` (`MainViewModel.Section`), so a sect
 - **What's new** (`NewsViewModel`/`NewsView`) lists the version waiting to be installed (with the same
   *Update now* as the banner), the notices of the signed file (see *Announcements* below), and the notes
   of every version this build knows
-  (`Changelog.All`). Each version folds open onto its notes, which are only looked up while it is open.
+  (`Changelog.All`). On the left, the list (notices first, three until *See more*, then one row per
+  version); on the right, the article of the chosen entry. A version's notes are a structured file,
+  `Resources/Releases/X.Y.Z.json` (see [Release notes](release-notes.md)), read by
+  `ReleaseNotesParser` through `ReleaseNotesCatalog`; `NewsEntries`, pure, turns notes and notices into
+  the rows, the filters and what concerns the user's servers. `GifFrames` plays an article's pictures.
   `NewsBoard` decides, as a pure function, what is listed and what is unread; `NewsState` remembers what
   has been read in its own file, `news-state.json`, and not in the settings. While something is unread
   the rail wears a mark (`Views/NewsBadge`: a number, a dot, a dot that pulses, or nothing — chosen in
@@ -1307,9 +1314,11 @@ format and the publishing recipe; this is how the app is put together.
   *304* for an expired copy), and a failure is never turned into "no notices". An expired copy is kept and
   its notices stay listed, with its own card (`News_FeedExpired*`, not the "could not check" one).
 - **`NewsFeedParser`** is pure. An invalid item is skipped on its own; text goes through
-  `UntrustedText.Clean` (one line, no control characters, cut to its limit), links must be `https` on four
+  `UntrustedText.Clean` (one line, no control characters, cut to its limit), links must be `https` on five
   hosts, and an incident or a security notice without `until` is dropped, with the rest capped at 30 days
-  from `from`.
+  from `from`. A tip without `until` ends 60 days after `from`.
+  `style` and `brand` only change how a notice looks: a value it does not know gives the plain look and
+  keeps the notice, so a later app can add one without older ones dropping it.
 - **`NewsBoard`** is pure too, and decides everything the screen shows from the notices, the machine
   (`NewsContext`: system, version, whether it uses tunnels, language), the clock and the user's settings:
   which notices are listed and in what order, what is unread (by key `id:status`, so an incident that

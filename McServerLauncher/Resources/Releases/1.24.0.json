@@ -1,0 +1,1155 @@
+{
+  "schema": 1,
+  "version": "1.24.0",
+  "date": "2026-12-13",
+  "headline": {
+    "es": "Novedades renovada, Horizon y una consola que se queda quieta",
+    "en": "News redone, Horizon and a console that stays put",
+    "pt": "Novidades renovadas, Horizon e um console que fica parado",
+    "fr": "Nouveautés repensées, Horizon et une console qui ne bouge plus",
+    "de": "Neuerungen neu gemacht, Horizon und eine Konsole, die stillhält"
+  },
+  "notes": [
+    {
+      "id": "news-redesign",
+      "kind": "feature",
+      "areas": [
+        "interface"
+      ],
+      "title": {
+        "es": "Novedades se lee como una revista",
+        "en": "News reads like a magazine",
+        "pt": "As novidades se leem como uma revista",
+        "fr": "Les nouveautés se lisent comme un magazine",
+        "de": "Neuerungen lesen sich wie ein Magazin"
+      },
+      "summary": {
+        "es": "Las versiones van en una lista a la izquierda y cada una se abre como un artículo a la derecha, con etiquetas de novedad, mejora, corrección o seguridad. Lo que afecta a tus servidores se marca con «Me afecta».",
+        "en": "Versions are listed on the left and each one opens as an article on the right, tagged as new, improvement, fix or security. What affects your servers is marked \"Affects me\".",
+        "pt": "As versões ficam numa lista à esquerda e cada uma abre como um artigo à direita, com etiquetas de novidade, melhoria, correção ou segurança. O que afeta seus servidores é marcado com \"Me afeta\".",
+        "fr": "Les versions sont listées à gauche et chacune s'ouvre comme un article à droite, avec des étiquettes nouveauté, amélioration, correction ou sécurité. Ce qui touche vos serveurs est marqué « Me concerne ».",
+        "de": "Die Versionen stehen links in einer Liste, und jede öffnet sich rechts als Artikel, markiert als neu, Verbesserung, Korrektur oder Sicherheit. Was deine Server betrifft, ist mit „Betrifft mich“ markiert."
+      },
+      "sections": [
+        {
+          "heading": {
+            "es": "Qué cambia",
+            "en": "What changes",
+            "pt": "O que muda",
+            "fr": "Ce qui change",
+            "de": "Was sich ändert"
+          },
+          "body": {
+            "es": "Cada artículo cuenta qué cambió y por qué te importa, con capturas, grabaciones que se mueven y un antes y después con una barra que puedes arrastrar. La pestaña Técnico explica cada archivo que cambió y enlaza al código. El botón Filtrar deja ver solo novedades, correcciones, seguridad, avisos o lo que te afecta.",
+            "en": "Each article says what changed and why it matters to you, with screenshots, recordings that move and a before and after with a bar you can drag. The Technical tab explains every file that changed and links to the code. The Filter button shows only new things, fixes, security, notices or what affects you.",
+            "pt": "Cada artigo conta o que mudou e por que isso importa, com capturas, gravações que se mexem e um antes e depois com uma barra que você pode arrastar. A aba Técnico explica cada arquivo que mudou e leva ao código. O botão Filtrar mostra só novidades, correções, segurança, avisos ou o que afeta você.",
+            "fr": "Chaque article dit ce qui a changé et pourquoi cela vous concerne, avec des captures, des enregistrements animés et un avant-après avec une barre à faire glisser. L'onglet Technique explique chaque fichier modifié et renvoie au code. Le bouton Filtrer n'affiche que les nouveautés, les corrections, la sécurité, les avis ou ce qui vous concerne.",
+            "de": "Jeder Artikel sagt, was sich geändert hat und warum es dich betrifft, mit Screenshots, bewegten Aufnahmen und einem Vorher-Nachher mit einem Regler zum Ziehen. Der Tab Technik erklärt jede geänderte Datei und verlinkt den Code. Mit Filtern siehst du nur Neues, Korrekturen, Sicherheit, Hinweise oder was dich betrifft."
+          }
+        },
+        {
+          "heading": {
+            "es": "Las versiones anteriores",
+            "en": "Earlier versions",
+            "pt": "As versões anteriores",
+            "fr": "Les versions précédentes",
+            "de": "Frühere Versionen"
+          },
+          "body": {
+            "es": "Las notas de todas las versiones anteriores se han pasado al mismo formato y están en los cinco idiomas de la app.",
+            "en": "The notes of every earlier version have been moved to the same format and are in all five languages of the app.",
+            "pt": "As notas de todas as versões anteriores passaram para o mesmo formato e estão nos cinco idiomas do app.",
+            "fr": "Les notes de toutes les versions précédentes ont été passées au même format et sont dans les cinq langues de l'application.",
+            "de": "Die Notizen aller früheren Versionen haben jetzt dasselbe Format und gibt es in allen fünf Sprachen der App."
+          }
+        }
+      ],
+      "media": [
+        {
+          "type": "compare",
+          "file": "news-before.png",
+          "after": "news-after.png",
+          "caption": {
+            "es": "Novedades en la 1.23.4 y en la 1.24.0",
+            "en": "News in 1.23.4 and in 1.24.0",
+            "pt": "Novidades na 1.23.4 e na 1.24.0",
+            "fr": "Nouveautés dans la 1.23.4 et dans la 1.24.0",
+            "de": "Neuerungen in 1.23.4 und in 1.24.0"
+          }
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/ReleaseNotesParser.cs",
+          "status": "new",
+          "what": {
+            "es": "Lee el archivo de notas de cada versión y rechaza lo que no entiende.",
+            "en": "Reads each version's notes file and refuses what it does not understand.",
+            "pt": "Lê o arquivo de notas de cada versão e recusa o que não entende.",
+            "fr": "Lit le fichier de notes de chaque version et refuse ce qu'il ne comprend pas.",
+            "de": "Liest die Notizdatei jeder Version und lehnt ab, was sie nicht versteht."
+          },
+          "how": {
+            "es": "Cada versión tiene su JSON en Resources/Releases, incrustado en la app: notas con tipo, partes de la app, textos en cinco idiomas, imágenes y la parte técnica. Un error dice el campo exacto, y una prueba lee todos los archivos, así que un fallo se ve al pasar las pruebas y nunca en la pantalla de nadie.",
+            "en": "Each version has its JSON in Resources/Releases, embedded in the app: notes with a kind, parts of the app, texts in five languages, pictures and the technical part. An error names the exact field, and a test reads every file, so a mistake shows when the tests run and never on anyone's screen.",
+            "pt": "Cada versão tem seu JSON em Resources/Releases, embutido no app: notas com tipo, partes do app, textos em cinco idiomas, imagens e a parte técnica. Um erro indica o campo exato, e um teste lê todos os arquivos, então uma falha aparece ao rodar os testes e nunca na tela de ninguém.",
+            "fr": "Chaque version a son JSON dans Resources/Releases, intégré à l'application : notes avec un type, parties de l'application, textes en cinq langues, images et partie technique. Une erreur nomme le champ exact, et un test lit tous les fichiers, donc une faute se voit au passage des tests et jamais sur l'écran de quelqu'un.",
+            "de": "Jede Version hat ihr JSON in Resources/Releases, eingebettet in die App: Notizen mit Art, Bereichen der App, Texten in fünf Sprachen, Bildern und dem technischen Teil. Ein Fehler nennt das genaue Feld, und ein Test liest jede Datei, sodass ein Fehler beim Testlauf auffällt und nie auf jemandes Bildschirm."
+          },
+          "why": {
+            "es": "Antes cada versión era un bloque de texto en los recursos de traducción: no se podía etiquetar, filtrar ni saber a quién afectaba.",
+            "en": "Before, each version was a block of text in the translation resources: it could not be tagged, filtered or matched to who it affects.",
+            "pt": "Antes cada versão era um bloco de texto nos recursos de tradução: não dava para etiquetar, filtrar nem saber a quem afetava.",
+            "fr": "Avant, chaque version était un bloc de texte dans les ressources de traduction : impossible de l'étiqueter, de la filtrer ou de savoir qui elle touchait.",
+            "de": "Vorher war jede Version ein Textblock in den Übersetzungsressourcen: Man konnte sie weder markieren noch filtern noch zuordnen, wen sie betrifft."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/NewsEntries.cs",
+          "status": "new",
+          "what": {
+            "es": "Hace la lista: los avisos arriba y una entrada por versión debajo.",
+            "en": "Builds the list: notices on top and one entry per version below.",
+            "pt": "Monta a lista: os avisos em cima e uma entrada por versão embaixo.",
+            "fr": "Construit la liste : les avis en haut et une entrée par version en dessous.",
+            "de": "Baut die Liste: Hinweise oben und darunter ein Eintrag pro Version."
+          },
+          "how": {
+            "es": "Junta las notas de una versión en un artículo, reúne sus etiquetas sin repetir y compara a quién va dirigida cada nota con los servidores que tienes para decidir «Me afecta».",
+            "en": "It joins a version's notes into one article, gathers their tags without repeats and compares who each note is for with the servers you have to decide \"Affects me\".",
+            "pt": "Junta as notas de uma versão num artigo, reúne as etiquetas sem repetir e compara a quem cada nota se dirige com os servidores que você tem para decidir \"Me afeta\".",
+            "fr": "Elle rassemble les notes d'une version en un article, réunit leurs étiquettes sans doublon et compare à qui s'adresse chaque note avec vos serveurs pour décider « Me concerne ».",
+            "de": "Sie fasst die Notizen einer Version zu einem Artikel zusammen, sammelt die Markierungen ohne Wiederholung und vergleicht, für wen jede Notiz ist, mit deinen Servern, um „Betrifft mich“ zu entscheiden."
+          },
+          "why": {
+            "es": "Con un artículo por versión la lista se queda corta y se lee de un vistazo; una entrada por cambio la llenaba de líneas sueltas.",
+            "en": "With one article per version the list stays short and reads at a glance; one entry per change filled it with loose lines.",
+            "pt": "Com um artigo por versão a lista fica curta e se lê num relance; uma entrada por mudança a enchia de linhas soltas.",
+            "fr": "Avec un article par version, la liste reste courte et se lit d'un coup d'œil ; une entrée par changement la remplissait de lignes isolées.",
+            "de": "Mit einem Artikel pro Version bleibt die Liste kurz und ist auf einen Blick lesbar; ein Eintrag pro Änderung füllte sie mit losen Zeilen."
+          }
+        },
+        {
+          "file": "McServerLauncher/Views/NewsView.axaml",
+          "status": "modified",
+          "what": {
+            "es": "La pantalla nueva: lista, artículo, pestañas, filtro y antes y después.",
+            "en": "The new screen: list, article, tabs, filter and before and after.",
+            "pt": "A nova tela: lista, artigo, abas, filtro e antes e depois.",
+            "fr": "Le nouvel écran : liste, article, onglets, filtre et avant-après.",
+            "de": "Der neue Bildschirm: Liste, Artikel, Tabs, Filter und Vorher-Nachher."
+          },
+          "how": {
+            "es": "Un bloque se desliza de una fila a otra al elegir, la cabecera del artículo toma el color de lo que es y el filtro cuelga de su botón. Los colores salen de las fichas de App.axaml, como en el resto de la app.",
+            "en": "A block slides from row to row as you choose, the article's header takes the colour of what it is and the filter hangs from its button. The colours come from the tokens in App.axaml, like the rest of the app.",
+            "pt": "Um bloco desliza de uma linha para outra ao escolher, o cabeçalho do artigo pega a cor do que ele é e o filtro sai do seu botão. As cores vêm dos tokens de App.axaml, como no resto do app.",
+            "fr": "Un bloc glisse d'une ligne à l'autre au choix, l'en-tête de l'article prend la couleur de ce qu'il est et le filtre se déplie sous son bouton. Les couleurs viennent des jetons d'App.axaml, comme dans le reste de l'application.",
+            "de": "Ein Block gleitet beim Auswählen von Zeile zu Zeile, der Kopf des Artikels nimmt die Farbe seiner Art an und der Filter klappt unter seinem Knopf auf. Die Farben kommen aus den Tokens in App.axaml, wie im Rest der App."
+          },
+          "why": {
+            "es": "La sección anterior era una lista de desplegables con texto plano, sin forma de buscar nada ni de ver un cambio.",
+            "en": "The old section was a list of fold-outs with plain text, with no way to find anything or to see a change.",
+            "pt": "A seção anterior era uma lista de painéis com texto simples, sem como procurar nada nem ver uma mudança.",
+            "fr": "L'ancienne section était une liste de volets en texte brut, sans moyen de chercher quoi que ce soit ni de voir un changement.",
+            "de": "Der alte Bereich war eine Liste aufklappbarer Felder mit reinem Text, ohne Möglichkeit, etwas zu finden oder eine Änderung zu sehen."
+          }
+        }
+      ]
+    },
+    {
+      "id": "news-notices",
+      "kind": "improvement",
+      "areas": [
+        "interface"
+      ],
+      "title": {
+        "es": "Los avisos se distinguen de un vistazo",
+        "en": "Notices stand out at a glance",
+        "pt": "Os avisos se distinguem num relance",
+        "fr": "Les avis se repèrent d'un coup d'œil",
+        "de": "Hinweise erkennt man auf einen Blick"
+      },
+      "summary": {
+        "es": "Cada aviso lleva el dibujo de su tipo: un megáfono para un consejo, una advertencia para una incidencia y un escudo para seguridad. Se ven como mucho tres, con «Ver más» para el resto, así las versiones no desaparecen de la lista.",
+        "en": "Each notice carries the picture of its kind: a megaphone for a tip, a warning for an incident and a shield for security. At most three show, with \"Show more\" for the rest, so the versions never leave the list.",
+        "pt": "Cada aviso traz o desenho do seu tipo: um megafone para uma dica, um alerta para um incidente e um escudo para segurança. Aparecem no máximo três, com \"Ver mais\" para o resto, assim as versões não somem da lista.",
+        "fr": "Chaque avis porte le dessin de son type : un mégaphone pour un conseil, un avertissement pour un incident et un bouclier pour la sécurité. Trois au plus sont affichés, avec « Voir plus » pour le reste, ainsi les versions restent dans la liste.",
+        "de": "Jeder Hinweis trägt das Bild seiner Art: ein Megafon für einen Tipp, ein Warnzeichen für eine Störung und ein Schild für Sicherheit. Höchstens drei werden gezeigt, mit „Mehr anzeigen“ für den Rest, damit die Versionen nie aus der Liste verschwinden."
+      },
+      "sections": [
+        {
+          "heading": {
+            "es": "Qué cambia",
+            "en": "What changes",
+            "pt": "O que muda",
+            "fr": "Ce qui change",
+            "de": "Was sich ändert"
+          },
+          "body": {
+            "es": "Los avisos van en tarjetas azules y las versiones en dorado, cada parte con su título y su número. Un aviso importante puede abrirse con una franja a lo ancho, y el de Discord trae un botón para unirte al servidor de la comunidad.",
+            "en": "Notices sit on blue cards and versions in gold, each half with its heading and its count. An important notice can open with a band across the top, and the Discord one has a button to join the community server.",
+            "pt": "Os avisos ficam em cartões azuis e as versões em dourado, cada parte com seu título e sua contagem. Um aviso importante pode abrir com uma faixa no topo, e o do Discord traz um botão para entrar no servidor da comunidade.",
+            "fr": "Les avis sont sur des cartes bleues et les versions en doré, chaque partie avec son titre et son nombre. Un avis important peut s'ouvrir avec un bandeau en haut, et celui de Discord a un bouton pour rejoindre le serveur de la communauté.",
+            "de": "Hinweise stehen auf blauen Karten und Versionen in Gold, jede Hälfte mit Überschrift und Anzahl. Ein wichtiger Hinweis kann mit einem Band über die ganze Breite öffnen, und der von Discord hat einen Knopf, um dem Community-Server beizutreten."
+          }
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/NewsFeedParser.cs",
+          "status": "modified",
+          "what": {
+            "es": "Lee el aspecto de cada aviso y deja enlazar a la invitación de Discord.",
+            "en": "Reads how each notice looks and lets one link to the Discord invite.",
+            "pt": "Lê a aparência de cada aviso e permite apontar para o convite do Discord.",
+            "fr": "Lit l'apparence de chaque avis et permet de renvoyer à l'invitation Discord.",
+            "de": "Liest, wie jeder Hinweis aussieht, und erlaubt einen Link zur Discord-Einladung."
+          },
+          "how": {
+            "es": "Dos campos opcionales del archivo firmado de avisos: style (banner para la franja) y brand (discord para su logo y su color). Un valor que no conoce da el aspecto normal y conserva el aviso. discord.gg entra en la lista de sitios a los que puede llevar un aviso. Un consejo sin fecha de fin acaba a los 60 días de empezar.",
+            "en": "Two optional fields of the signed notices file: style (banner for the band) and brand (discord for its logo and colour). A value it does not know gives the plain look and keeps the notice. discord.gg joins the sites a notice may link to. A tip with no end date ends 60 days after it starts.",
+            "pt": "Dois campos opcionais do arquivo assinado de avisos: style (banner para a faixa) e brand (discord para o logo e a cor). Um valor que ele não conhece dá a aparência normal e mantém o aviso. discord.gg entra na lista de sites para onde um aviso pode levar. Uma dica sem data de fim termina 60 dias depois de começar.",
+            "fr": "Deux champs facultatifs du fichier signé des avis : style (banner pour le bandeau) et brand (discord pour son logo et sa couleur). Une valeur inconnue donne l'aspect normal et garde l'avis. discord.gg rejoint les sites vers lesquels un avis peut renvoyer. Un conseil sans date de fin se termine 60 jours après son début.",
+            "de": "Zwei optionale Felder der signierten Hinweisdatei: style (banner für das Band) und brand (discord für Logo und Farbe). Ein unbekannter Wert ergibt das normale Aussehen und behält den Hinweis. discord.gg kommt zu den Seiten, auf die ein Hinweis verlinken darf. Ein Tipp ohne Enddatum endet 60 Tage nach seinem Beginn."
+          },
+          "why": {
+            "es": "Las versiones que ya tiene la gente ignoran los campos nuevos y muestran el aviso como antes, así que no hace falta cambiar el formato del archivo. Un consejo olvidado en el archivo se quedaba arriba de la lista para siempre.",
+            "en": "The versions people already have ignore the new fields and show the notice as before, so the file's format does not have to change. A tip forgotten in the file stayed at the top of the list for good.",
+            "pt": "As versões que as pessoas já têm ignoram os campos novos e mostram o aviso como antes, então o formato do arquivo não precisa mudar. Uma dica esquecida no arquivo ficava no topo da lista para sempre.",
+            "fr": "Les versions déjà installées ignorent les nouveaux champs et affichent l'avis comme avant, donc le format du fichier n'a pas à changer. Un conseil oublié dans le fichier restait en haut de la liste pour toujours.",
+            "de": "Die Versionen, die schon installiert sind, ignorieren die neuen Felder und zeigen den Hinweis wie bisher, also muss sich das Dateiformat nicht ändern. Ein in der Datei vergessener Tipp blieb sonst für immer oben in der Liste."
+          }
+        },
+        {
+          "file": "McServerLauncher/Controls/NoticeGlyph.axaml",
+          "status": "new",
+          "what": {
+            "es": "Dibuja el icono de cada aviso.",
+            "en": "Draws each notice's icon.",
+            "pt": "Desenha o ícone de cada aviso.",
+            "fr": "Dessine l'icône de chaque avis.",
+            "de": "Zeichnet das Symbol jedes Hinweises."
+          },
+          "how": {
+            "es": "Cuatro trazos vectoriales (megáfono, advertencia, escudo y Discord) y se ve el que toca. El mismo control sirve para el cuadrado de la lista y para la franja del artículo.",
+            "en": "Four vector paths (megaphone, warning, shield and Discord), showing the one that applies. The same control serves the square in the list and the band of the article.",
+            "pt": "Quatro traços vetoriais (megafone, alerta, escudo e Discord), mostrando o que corresponde. O mesmo controle serve para o quadrado da lista e para a faixa do artigo.",
+            "fr": "Quatre tracés vectoriels (mégaphone, avertissement, bouclier et Discord), affichant celui qui convient. Le même contrôle sert au carré de la liste et au bandeau de l'article.",
+            "de": "Vier Vektorpfade (Megafon, Warnung, Schild und Discord), von denen der passende sichtbar ist. Dasselbe Steuerelement dient für das Quadrat in der Liste und das Band im Artikel."
+          },
+          "why": {
+            "es": "La app lo dibuja por sí misma: un aviso nunca descarga una imagen de internet.",
+            "en": "The app draws it itself: a notice never downloads a picture from the internet.",
+            "pt": "O app desenha sozinho: um aviso nunca baixa uma imagem da internet.",
+            "fr": "L'application le dessine elle-même : un avis ne télécharge jamais d'image depuis Internet.",
+            "de": "Die App zeichnet es selbst: Ein Hinweis lädt nie ein Bild aus dem Internet."
+          }
+        }
+      ]
+    },
+    {
+      "id": "horizon",
+      "kind": "feature",
+      "areas": [
+        "servers",
+        "performance"
+      ],
+      "prs": [
+        264,
+        266,
+        268,
+        269,
+        270,
+        273
+      ],
+      "title": {
+        "es": "Horizon, un servidor ligero para equipos modestos",
+        "en": "Horizon, a light server for modest computers",
+        "pt": "Horizon, um servidor leve para computadores modestos",
+        "fr": "Horizon, un serveur léger pour les ordinateurs modestes",
+        "de": "Horizon, ein leichter Server für bescheidene Rechner"
+      },
+      "summary": {
+        "es": "Horizon es un servidor de Minecraft 26.3 escrito en Rust y ya puedes crearlo desde la app como tipo experimental. En un PC con Windows usó unos 400 MB vacío y 580 MB con un jugador dentro.",
+        "en": "Horizon is a Minecraft 26.3 server written in Rust, and you can now create one from the app as an experimental type. On a Windows PC it used about 400 MB empty and 580 MB with a player in.",
+        "pt": "Horizon é um servidor de Minecraft 26.3 escrito em Rust, e agora você pode criá-lo pelo app como tipo experimental. Num PC com Windows ele usou cerca de 400 MB vazio e 580 MB com um jogador dentro.",
+        "fr": "Horizon est un serveur Minecraft 26.3 écrit en Rust, et vous pouvez désormais le créer depuis l'application comme type expérimental. Sur un PC Windows, il utilisait environ 400 Mo vide et 580 Mo avec un joueur connecté.",
+        "de": "Horizon ist ein in Rust geschriebener Minecraft-26.3-Server, den du jetzt als experimentelle Art in der App erstellen kannst. Auf einem Windows-PC brauchte er leer etwa 400 MB und mit einem Spieler 580 MB."
+      },
+      "sections": [
+        {
+          "heading": {
+            "es": "Para quién es",
+            "en": "Who it is for",
+            "pt": "Para quem é",
+            "fr": "Pour qui",
+            "de": "Für wen"
+          },
+          "body": {
+            "es": "Para quien quiere jugar con amigos en un ordenador con poca memoria. Cualquier otro tipo de servidor pide unos cientos de megas más de lo que un equipo modesto puede dar, o le falta demasiado del juego.",
+            "en": "For whoever wants to play with friends on a computer with little memory. Every other server type needs a few hundred megabytes more than a modest computer can spare, or is missing too much of the game.",
+            "pt": "Para quem quer jogar com amigos num computador com pouca memória. Qualquer outro tipo de servidor pede algumas centenas de megas a mais do que um computador modesto pode dar, ou falta muito do jogo.",
+            "fr": "Pour qui veut jouer entre amis sur un ordinateur avec peu de mémoire. Tous les autres types de serveur demandent quelques centaines de mégaoctets de plus qu'un ordinateur modeste ne peut offrir, ou il leur manque trop du jeu.",
+            "de": "Für alle, die auf einem Rechner mit wenig Speicher mit Freunden spielen wollen. Jede andere Serverart braucht ein paar hundert Megabyte mehr, als ein bescheidener Rechner hergeben kann, oder es fehlt zu viel vom Spiel."
+          }
+        },
+        {
+          "heading": {
+            "es": "Qué cambia",
+            "en": "What changes",
+            "pt": "O que muda",
+            "fr": "Ce qui change",
+            "de": "Was sich ändert"
+          },
+          "body": {
+            "es": "La app descarga la última versión de Horizon, comprueba que es la que firmó el proyecto, prepara los archivos del juego y crea el servidor cuando aceptas la EULA. Lo arranca y lo para, mide su CPU, su RAM y sus TPS, y hace copias de su mundo como con cualquier otro.",
+            "en": "The app downloads Horizon's latest build, checks it is the one the project signed, prepares the game files and creates the server once you accept the EULA. It starts and stops it, measures its CPU, RAM and TPS, and backs up its world like any other.",
+            "pt": "O app baixa a última versão do Horizon, verifica que é a que o projeto assinou, prepara os arquivos do jogo e cria o servidor quando você aceita a EULA. Ele o inicia e para, mede CPU, RAM e TPS, e faz backup do mundo como de qualquer outro.",
+            "fr": "L'application télécharge la dernière version de Horizon, vérifie que c'est celle signée par le projet, prépare les fichiers du jeu et crée le serveur une fois l'EULA acceptée. Elle le démarre et l'arrête, mesure son CPU, sa RAM et ses TPS, et sauvegarde son monde comme pour n'importe quel autre.",
+            "de": "Die App lädt die neueste Version von Horizon herunter, prüft, dass es die vom Projekt signierte ist, bereitet die Spieldateien vor und erstellt den Server, sobald du die EULA akzeptierst. Sie startet und stoppt ihn, misst CPU, RAM und TPS und sichert seine Welt wie bei jedem anderen."
+          }
+        },
+        {
+          "heading": {
+            "es": "Sus ajustes, desde la app",
+            "en": "Its settings, from the app",
+            "pt": "As configurações, pela app",
+            "fr": "Ses réglages, depuis l'application",
+            "de": "Seine Einstellungen in der App"
+          },
+          "body": {
+            "es": "Juego, Mundo, Red y el MOTD se cambian como en cualquier otro servidor, y Rendimiento tiene dos interruptores propios de Horizon. La página Protección reúne el anticheat, el filtro de chat, los baneos y los silencios. Algunos cambios valen al momento y otros al reiniciar.",
+            "en": "Game, World, Network and the MOTD are changed as on any other server, and Performance has two of Horizon's own switches. The Protection page holds the anticheat, the chat filter, bans and mutes. Some changes apply at once and others after a restart.",
+            "pt": "Jogo, Mundo, Rede e o MOTD são alterados como em qualquer outro servidor, e Desempenho tem dois interruptores próprios do Horizon. A página Proteção reúne o anticheat, o filtro de chat, os banimentos e os silenciamentos. Algumas mudanças valem na hora e outras ao reiniciar.",
+            "fr": "Jeu, Monde, Réseau et le MOTD se changent comme sur n'importe quel serveur, et Performances a deux interrupteurs propres à Horizon. La page Protection réunit l'anticheat, le filtre de chat, les bannissements et les mises en sourdine. Certains changements prennent effet aussitôt, d'autres au redémarrage.",
+            "de": "Spiel, Welt, Netzwerk und MOTD werden wie bei jedem anderen Server geändert, und Leistung hat zwei eigene Schalter von Horizon. Die Seite Schutz vereint Anticheat, Chatfilter, Sperren und Stummschaltungen. Manche Änderungen gelten sofort, andere erst nach einem Neustart."
+          }
+        },
+        {
+          "heading": {
+            "es": "Actualizar y añadir",
+            "en": "Updating and adding",
+            "pt": "Atualizar e adicionar",
+            "fr": "Mettre à jour et ajouter",
+            "de": "Aktualisieren und hinzufügen"
+          },
+          "body": {
+            "es": "Actualizar prepara la última versión de Horizon, copia el mundo y pasa el servidor a ella, y puedes volver a la anterior. También puedes añadir una carpeta que ya tenga un servidor Horizon. Si tu launcher no tiene Minecraft 26.3, la app descarga de Mojang lo que hace falta, unos 130 MB.",
+            "en": "Update prepares Horizon's newest build, copies the world and moves the server to it, and you can go back to the one before. You can also add a folder that already holds a Horizon server. If your launcher does not have Minecraft 26.3, the app downloads what is needed from Mojang, about 130 MB.",
+            "pt": "Atualizar prepara a versão mais nova do Horizon, copia o mundo e passa o servidor para ela, e você pode voltar à anterior. Também pode adicionar uma pasta que já tenha um servidor Horizon. Se o seu launcher não tiver o Minecraft 26.3, a app baixa da Mojang o que for preciso, cerca de 130 MB.",
+            "fr": "Mettre à jour prépare la dernière version d'Horizon, copie le monde et y fait passer le serveur, et vous pouvez revenir à la précédente. Vous pouvez aussi ajouter un dossier qui contient déjà un serveur Horizon. Si votre launcher n'a pas Minecraft 26.3, l'application télécharge chez Mojang ce qu'il faut, environ 130 Mo.",
+            "de": "Aktualisieren bereitet die neueste Version von Horizon vor, kopiert die Welt und stellt den Server darauf um, und du kannst zur vorherigen zurück. Du kannst auch einen Ordner hinzufügen, der schon einen Horizon-Server enthält. Fehlt deinem Launcher Minecraft 26.3, lädt die App das Nötige von Mojang herunter, etwa 130 MB."
+          }
+        }
+      ],
+      "callout": {
+        "kind": "important",
+        "text": {
+          "es": "Horizon es experimental, le faltan partes del juego y solo se ha probado en Windows. Un servidor nuevo arranca sin lista blanca, así que cualquiera que tenga la dirección puede entrar.",
+          "en": "Horizon is experimental, parts of the game are missing and it has only been tried on Windows. A new server starts without a whitelist, so anyone who has the address can join.",
+          "pt": "O Horizon é experimental, faltam partes do jogo e só foi testado no Windows. Um servidor novo começa sem lista branca, então qualquer pessoa que tenha o endereço pode entrar.",
+          "fr": "Horizon est expérimental, il lui manque des parties du jeu et il n'a été essayé que sur Windows. Un nouveau serveur démarre sans liste blanche : toute personne qui a l'adresse peut entrer.",
+          "de": "Horizon ist experimentell, Teile des Spiels fehlen und es wurde nur unter Windows ausprobiert. Ein neuer Server startet ohne Whitelist, also kann jeder mit der Adresse beitreten."
+        }
+      },
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/HorizonReleases.cs",
+          "status": "new",
+          "pr": 264,
+          "what": {
+            "es": "Lee la lista firmada de versiones de Horizon.",
+            "en": "Reads Horizon's signed list of builds.",
+            "pt": "Lê a lista assinada de versões do Horizon.",
+            "fr": "Lit la liste signée des versions de Horizon.",
+            "de": "Liest die signierte Versionsliste von Horizon."
+          },
+          "how": {
+            "es": "Comprueba la firma Ed25519 con la clave del proyecto, que va fija en la app, y nunca acepta una lista más antigua que una ya aceptada. .NET no verifica Ed25519, así que usa BouncyCastle.",
+            "en": "It checks the Ed25519 signature with the project's key, pinned in the app, and never accepts a list older than one already accepted. .NET does not verify Ed25519, so it uses BouncyCastle.",
+            "pt": "Verifica a assinatura Ed25519 com a chave do projeto, fixa no app, e nunca aceita uma lista mais antiga que uma já aceita. O .NET não verifica Ed25519, então usa BouncyCastle.",
+            "fr": "Elle vérifie la signature Ed25519 avec la clé du projet, fixée dans l'application, et n'accepte jamais une liste plus ancienne qu'une liste déjà acceptée. .NET ne vérifie pas Ed25519, d'où BouncyCastle.",
+            "de": "Sie prüft die Ed25519-Signatur mit dem fest in der App hinterlegten Schlüssel des Projekts und akzeptiert nie eine ältere Liste als eine bereits akzeptierte. .NET prüft kein Ed25519, daher BouncyCastle."
+          },
+          "why": {
+            "es": "Sin firma, quien controlara la descarga podría servir otro programa; sin el límite de antigüedad, podría devolver una versión vieja con fallos conocidos.",
+            "en": "Without a signature, whoever controlled the download could serve another program; without the age limit, it could hand back an old build with known bugs.",
+            "pt": "Sem assinatura, quem controlasse o download poderia servir outro programa; sem o limite de idade, poderia devolver uma versão velha com falhas conhecidas.",
+            "fr": "Sans signature, qui contrôlerait le téléchargement pourrait servir un autre programme ; sans la limite d'ancienneté, il pourrait renvoyer une vieille version aux failles connues.",
+            "de": "Ohne Signatur könnte, wer den Download kontrolliert, ein anderes Programm ausliefern; ohne die Altersgrenze eine alte Version mit bekannten Fehlern."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/HorizonInstall.cs",
+          "status": "new",
+          "pr": 264,
+          "what": {
+            "es": "Descarga la versión y comprueba su tamaño y su SHA-256.",
+            "en": "Downloads the build and checks its size and SHA-256.",
+            "pt": "Baixa a versão e verifica o tamanho e o SHA-256.",
+            "fr": "Télécharge la version et vérifie sa taille et son SHA-256.",
+            "de": "Lädt die Version herunter und prüft Größe und SHA-256."
+          },
+          "how": {
+            "es": "Solo descarga de dl.playhorizon.dev y guarda cada versión en su carpeta; un archivo que no coincide con la lista firmada se borra antes de usarlo.",
+            "en": "It downloads from dl.playhorizon.dev only and keeps each build in its own folder; a file that does not match the signed list is deleted before it is used.",
+            "pt": "Só baixa de dl.playhorizon.dev e guarda cada versão na sua pasta; um arquivo que não bate com a lista assinada é apagado antes de ser usado.",
+            "fr": "Elle ne télécharge que depuis dl.playhorizon.dev et range chaque version dans son dossier ; un fichier qui ne correspond pas à la liste signée est supprimé avant usage.",
+            "de": "Sie lädt nur von dl.playhorizon.dev und legt jede Version in einen eigenen Ordner; eine Datei, die nicht zur signierten Liste passt, wird vor der Nutzung gelöscht."
+          },
+          "why": {
+            "es": "La lista firmada solo sirve si se comprueba que lo descargado es lo que dice.",
+            "en": "The signed list is only worth something if what was downloaded is checked against it.",
+            "pt": "A lista assinada só vale se o que foi baixado for conferido com ela.",
+            "fr": "La liste signée ne vaut que si l'on vérifie que le téléchargement lui correspond.",
+            "de": "Die signierte Liste nützt nur, wenn das Heruntergeladene mit ihr verglichen wird."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/HorizonSetup.cs",
+          "status": "new",
+          "pr": 264,
+          "what": {
+            "es": "Prepara los archivos del juego y crea el servidor.",
+            "en": "Prepares the game files and creates the server.",
+            "pt": "Prepara os arquivos do jogo e cria o servidor.",
+            "fr": "Prépare les fichiers du jeu et crée le serveur.",
+            "de": "Bereitet die Spieldateien vor und erstellt den Server."
+          },
+          "how": {
+            "es": "Ejecuta horizon-prepare de la propia versión con el puerto elegido. La consola de Horizon escribe sus avisos normales de arranque en la salida de error, y HorizonConsole los deja fuera del rojo.",
+            "en": "It runs the build's own horizon-prepare with the chosen port. Horizon writes its ordinary start notices on standard error, and HorizonConsole keeps them out of the red.",
+            "pt": "Executa o horizon-prepare da própria versão com a porta escolhida. O Horizon escreve seus avisos normais de início na saída de erro, e o HorizonConsole os deixa fora do vermelho.",
+            "fr": "Elle lance le horizon-prepare de la version avec le port choisi. Horizon écrit ses messages de démarrage ordinaires sur la sortie d'erreur, et HorizonConsole les garde hors du rouge.",
+            "de": "Sie führt das horizon-prepare der Version mit dem gewählten Port aus. Horizon schreibt seine normalen Startmeldungen auf die Fehlerausgabe, und HorizonConsole hält sie aus dem Rot heraus."
+          },
+          "why": {
+            "es": "Cada versión de Horizon sabe preparar sus propios archivos; hacerlo desde la app se rompería con la siguiente.",
+            "en": "Each Horizon build knows how to prepare its own files; doing it from the app would break with the next one.",
+            "pt": "Cada versão do Horizon sabe preparar seus próprios arquivos; fazer isso pelo app quebraria na seguinte.",
+            "fr": "Chaque version de Horizon sait préparer ses propres fichiers ; le faire depuis l'application casserait à la suivante.",
+            "de": "Jede Horizon-Version weiß, wie sie ihre eigenen Dateien vorbereitet; das in der App zu tun, würde mit der nächsten brechen."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/ChildProcess.cs",
+          "status": "new",
+          "pr": 264,
+          "what": {
+            "es": "Cuenta los procesos que lanza un servidor.",
+            "en": "Counts the processes a server starts.",
+            "pt": "Conta os processos que um servidor inicia.",
+            "fr": "Compte les processus qu'un serveur lance.",
+            "de": "Zählt die Prozesse, die ein Server startet."
+          },
+          "how": {
+            "es": "Horizon corre en dos procesos, y las tarjetas de CPU y RAM suman los dos.",
+            "en": "Horizon runs in two processes, and the CPU and RAM cards add both up.",
+            "pt": "O Horizon roda em dois processos, e os cartões de CPU e RAM somam os dois.",
+            "fr": "Horizon tourne dans deux processus, et les cartes CPU et RAM additionnent les deux.",
+            "de": "Horizon läuft in zwei Prozessen, und die CPU- und RAM-Karten zählen beide zusammen."
+          },
+          "why": {
+            "es": "Con solo el primero, la RAM salía muy por debajo de lo que de verdad usaba.",
+            "en": "With only the first, the RAM showed far below what it really used.",
+            "pt": "Só com o primeiro, a RAM aparecia muito abaixo do que realmente usava.",
+            "fr": "Avec le seul premier, la RAM affichée était bien en dessous de l'usage réel.",
+            "de": "Mit nur dem ersten lag der angezeigte RAM weit unter dem tatsächlichen Verbrauch."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/HorizonConfig.cs",
+          "status": "new",
+          "pr": 266,
+          "what": {
+            "es": "Lee y guarda los ajustes de un servidor Horizon.",
+            "en": "Reads and saves a Horizon server's settings.",
+            "pt": "Lê e salva as configurações de um servidor Horizon.",
+            "fr": "Lit et enregistre les réglages d'un serveur Horizon.",
+            "de": "Liest und speichert die Einstellungen eines Horizon-Servers."
+          },
+          "how": {
+            "es": "Presenta server.toml con los nombres que ya usa el resto de la app y guarda cada cambio con el config set del propio Horizon.",
+            "en": "Shows server.toml under the names the rest of the app already uses and saves each change with Horizon's own config set.",
+            "pt": "Apresenta o server.toml com os nomes que o resto da app já usa e salva cada mudança com o config set do próprio Horizon.",
+            "fr": "Présente server.toml sous les noms que le reste de l'application utilise déjà et enregistre chaque changement avec le config set d'Horizon.",
+            "de": "Zeigt server.toml unter den Namen, die die App schon verwendet, und speichert jede Änderung mit dem config set von Horizon."
+          },
+          "why": {
+            "es": "Horizon comprueba cada valor, así la app no puede dejar un archivo que el servidor no sepa leer.",
+            "en": "Horizon checks every value, so the app cannot leave a file the server cannot read.",
+            "pt": "O Horizon confere cada valor, assim a app não deixa um arquivo que o servidor não saiba ler.",
+            "fr": "Horizon vérifie chaque valeur : l'application ne peut pas laisser un fichier illisible pour le serveur.",
+            "de": "Horizon prüft jeden Wert, so kann die App keine Datei hinterlassen, die der Server nicht lesen kann."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/HorizonUpdate.cs",
+          "status": "new",
+          "pr": 268,
+          "what": {
+            "es": "Cambia un servidor de una versión de Horizon a otra, y vuelta.",
+            "en": "Moves a server from one Horizon build to another, and back.",
+            "pt": "Passa um servidor de uma versão do Horizon para outra, e de volta.",
+            "fr": "Fait passer un serveur d'une version d'Horizon à une autre, et retour.",
+            "de": "Stellt einen Server von einer Horizon-Version auf eine andere um, und zurück."
+          },
+          "how": {
+            "es": "Prepara la nueva aparte, hace una copia del mundo y solo entonces cambia el servidor.",
+            "en": "Prepares the new one apart, backs up the world and only then switches the server.",
+            "pt": "Prepara a nova à parte, copia o mundo e só então muda o servidor.",
+            "fr": "Prépare la nouvelle à part, copie le monde et ne bascule le serveur qu'ensuite.",
+            "de": "Bereitet die neue getrennt vor, sichert die Welt und stellt den Server erst dann um."
+          },
+          "why": {
+            "es": "Es un proyecto muy joven: una versión nueva puede fallar y hay que poder volver.",
+            "en": "It is a very young project: a new build can fail and there has to be a way back.",
+            "pt": "É um projeto muito novo: uma versão nova pode falhar e é preciso poder voltar.",
+            "fr": "C'est un projet très jeune : une nouvelle version peut échouer et il faut pouvoir revenir.",
+            "de": "Das Projekt ist sehr jung: Eine neue Version kann scheitern, und es muss einen Weg zurück geben."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/ExistingServer.cs",
+          "status": "modified",
+          "pr": 269,
+          "what": {
+            "es": "Reconoce una carpeta con un servidor Horizon.",
+            "en": "Recognises a folder holding a Horizon server.",
+            "pt": "Reconhece uma pasta com um servidor Horizon.",
+            "fr": "Reconnaît un dossier contenant un serveur Horizon.",
+            "de": "Erkennt einen Ordner mit einem Horizon-Server."
+          },
+          "how": {
+            "es": "Al añadirla prepara la versión más nueva y la apunta en su server.toml, sin tocar el mundo ni los demás ajustes.",
+            "en": "When it is added, prepares the newest build and points its server.toml at it, leaving the world and the other settings alone.",
+            "pt": "Ao adicioná-la, prepara a versão mais nova e aponta o server.toml para ela, sem mexer no mundo nem nas outras configurações.",
+            "fr": "À l'ajout, prépare la dernière version et y fait pointer son server.toml, sans toucher au monde ni aux autres réglages.",
+            "de": "Beim Hinzufügen wird die neueste Version vorbereitet und in server.toml eingetragen; Welt und übrige Einstellungen bleiben unberührt."
+          },
+          "why": {
+            "es": "Quien ya usaba Horizon tenía que crear otro servidor.",
+            "en": "Whoever already used Horizon had to create another server.",
+            "pt": "Quem já usava o Horizon precisava criar outro servidor.",
+            "fr": "Qui utilisait déjà Horizon devait créer un autre serveur.",
+            "de": "Wer Horizon schon nutzte, musste einen neuen Server anlegen."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/HorizonGameFiles.cs",
+          "status": "new",
+          "pr": 270,
+          "what": {
+            "es": "Descarga las piezas de Minecraft 26.3 que faltan.",
+            "en": "Downloads the missing pieces of Minecraft 26.3.",
+            "pt": "Baixa as peças do Minecraft 26.3 que faltam.",
+            "fr": "Télécharge les pièces de Minecraft 26.3 qui manquent.",
+            "de": "Lädt die fehlenden Teile von Minecraft 26.3 herunter."
+          },
+          "how": {
+            "es": "Las pide a los servidores de Mojang y comprueba cada archivo antes de usarlo.",
+            "en": "Asks Mojang's servers for them and checks each file before using it.",
+            "pt": "Pede aos servidores da Mojang e confere cada arquivo antes de usá-lo.",
+            "fr": "Les demande aux serveurs de Mojang et vérifie chaque fichier avant de l'utiliser.",
+            "de": "Holt sie von den Servern von Mojang und prüft jede Datei, bevor sie benutzt wird."
+          },
+          "why": {
+            "es": "Sin esa versión en el launcher no se podía crear un servidor Horizon.",
+            "en": "Without that version in the launcher a Horizon server could not be created.",
+            "pt": "Sem essa versão no launcher não dava para criar um servidor Horizon.",
+            "fr": "Sans cette version dans le launcher, impossible de créer un serveur Horizon.",
+            "de": "Ohne diese Version im Launcher ließ sich kein Horizon-Server erstellen."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/HorizonLogs.cs",
+          "status": "new",
+          "pr": 273,
+          "what": {
+            "es": "Lee los registros del anticheat y del filtro de chat.",
+            "en": "Reads the anticheat and chat filter records.",
+            "pt": "Lê os registros do anticheat e do filtro de chat.",
+            "fr": "Lit les journaux de l'anticheat et du filtre de chat.",
+            "de": "Liest die Protokolle von Anticheat und Chatfilter."
+          },
+          "how": {
+            "es": "Muestra en la página Protección las últimas líneas de cada uno.",
+            "en": "Shows the latest lines of each on the Protection page.",
+            "pt": "Mostra na página Proteção as últimas linhas de cada um.",
+            "fr": "Affiche sur la page Protection les dernières lignes de chacun.",
+            "de": "Zeigt auf der Seite Schutz die letzten Zeilen von beiden."
+          },
+          "why": {
+            "es": "Para saber qué está haciendo cada comprobación había que abrir los archivos a mano.",
+            "en": "Seeing what each check is doing meant opening the files by hand.",
+            "pt": "Para saber o que cada verificação fazia era preciso abrir os arquivos à mão.",
+            "fr": "Pour savoir ce que faisait chaque vérification, il fallait ouvrir les fichiers à la main.",
+            "de": "Um zu sehen, was jede Prüfung tut, musste man die Dateien von Hand öffnen."
+          }
+        }
+      ]
+    },
+    {
+      "id": "tps-at-start",
+      "kind": "improvement",
+      "areas": [
+        "performance",
+        "servers"
+      ],
+      "prs": [
+        263
+      ],
+      "title": {
+        "es": "Los TPS se ven nada más arrancar",
+        "en": "TPS show as soon as the server starts",
+        "pt": "Os TPS aparecem logo ao iniciar",
+        "fr": "Les TPS s'affichent dès le démarrage",
+        "de": "Die TPS erscheinen gleich nach dem Start"
+      },
+      "summary": {
+        "es": "La tarjeta de Rendimiento decía «Midiendo…» durante los tres primeros minutos de cada arranque. Ahora los TPS salen a los pocos segundos, en gris mientras el servidor se asienta, y el veredicto llega a los dos minutos.",
+        "en": "The Performance card said \"Measuring…\" for the first three minutes of every start. Now the TPS show within seconds, in grey while the server settles, and the verdict comes after two minutes.",
+        "pt": "O cartão de Desempenho dizia \"Medindo…\" nos três primeiros minutos de cada início. Agora os TPS aparecem em poucos segundos, em cinza enquanto o servidor se acomoda, e o veredito chega aos dois minutos.",
+        "fr": "La carte Performances affichait « Mesure… » pendant les trois premières minutes de chaque démarrage. Désormais, les TPS s'affichent en quelques secondes, en gris pendant que le serveur se stabilise, et le verdict arrive au bout de deux minutes.",
+        "de": "Die Leistungskarte zeigte in den ersten drei Minuten jedes Starts „Wird gemessen…“. Jetzt erscheinen die TPS nach wenigen Sekunden, grau, solange sich der Server einpendelt, und das Urteil kommt nach zwei Minuten."
+      },
+      "sections": [
+        {
+          "heading": {
+            "es": "Qué cambia",
+            "en": "What changes",
+            "pt": "O que muda",
+            "fr": "Ce qui change",
+            "de": "Was sich ändert"
+          },
+          "body": {
+            "es": "Al servidor se le pregunta unos segundos después de terminar de cargar y luego cada 30 segundos. Mientras se asienta no se le juzga, porque un servidor recién arrancado va más cargado de lo normal y parecería lento. El texto bajo la cifra ya no se corta en una ventana estrecha.",
+            "en": "The server is asked a few seconds after it finishes loading and then every 30 seconds. It is not judged while it settles, because a server that has just started is busier than usual and would look slow. The line under the figure no longer gets cut in a narrow window.",
+            "pt": "O servidor é consultado alguns segundos depois de terminar de carregar e depois a cada 30 segundos. Enquanto se acomoda ele não é julgado, porque um servidor recém-iniciado fica mais ocupado que o normal e pareceria lento. O texto abaixo do número já não é cortado numa janela estreita.",
+            "fr": "Le serveur est interrogé quelques secondes après la fin du chargement, puis toutes les 30 secondes. Il n'est pas jugé pendant qu'il se stabilise, car un serveur qui vient de démarrer est plus chargé que d'habitude et paraîtrait lent. La ligne sous le chiffre n'est plus coupée dans une fenêtre étroite.",
+            "de": "Der Server wird ein paar Sekunden nach dem Laden gefragt und dann alle 30 Sekunden. Solange er sich einpendelt, wird er nicht beurteilt, weil ein frisch gestarteter Server stärker ausgelastet ist als sonst und langsam wirken würde. Die Zeile unter der Zahl wird in einem schmalen Fenster nicht mehr abgeschnitten."
+          }
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/PerformanceMonitor.cs",
+          "status": "modified",
+          "pr": 263,
+          "what": {
+            "es": "Separa mostrar los TPS de juzgarlos.",
+            "en": "Keeps showing the TPS apart from judging them.",
+            "pt": "Separa mostrar os TPS de julgá-los.",
+            "fr": "Sépare l'affichage des TPS de leur jugement.",
+            "de": "Trennt das Anzeigen der TPS vom Beurteilen."
+          },
+          "how": {
+            "es": "Pregunta poco después de Done y cada 30 s. Un silencio mientras se asienta no cuenta en contra de tick query ni de spark, y una cifra tomada en ese rato nunca se pinta como «Bien» al acabar la espera.",
+            "en": "It asks shortly after Done and every 30 s. A silence while settling does not count against tick query or spark, and a figure taken meanwhile is never painted \"Good\" when the wait ends.",
+            "pt": "Pergunta logo depois do Done e a cada 30 s. Um silêncio enquanto se acomoda não conta contra o tick query nem o spark, e um número tirado nesse tempo nunca é pintado como \"Bom\" quando a espera acaba.",
+            "fr": "Elle interroge peu après Done puis toutes les 30 s. Un silence pendant la stabilisation ne compte pas contre tick query ni spark, et un chiffre pris entre-temps n'est jamais peint « Bon » à la fin de l'attente.",
+            "de": "Er fragt kurz nach Done und dann alle 30 s. Schweigen während des Einpendelns zählt nicht gegen tick query oder spark, und ein in dieser Zeit gemessener Wert wird nach der Wartezeit nie als „Gut“ gefärbt."
+          },
+          "why": {
+            "es": "Juzgar desde el primer segundo se descartó: el servidor saldría lento justo al arrancar. Los tres minutos no estaban medidos; los dos tampoco, son un margen más corto.",
+            "en": "Judging from the first second was rejected: the server would show as slow right at the start. The three minutes were never measured; two are not either, just a shorter margin.",
+            "pt": "Julgar desde o primeiro segundo foi descartado: o servidor apareceria lento logo no início. Os três minutos não tinham medição; os dois também não, são só uma margem menor.",
+            "fr": "Juger dès la première seconde a été écarté : le serveur paraîtrait lent dès le départ. Les trois minutes n'étaient pas mesurées ; les deux non plus, c'est juste une marge plus courte.",
+            "de": "Ab der ersten Sekunde zu urteilen wurde verworfen: Der Server würde gleich beim Start als langsam erscheinen. Die drei Minuten waren nie gemessen; die zwei auch nicht, nur ein kürzerer Puffer."
+          }
+        }
+      ]
+    },
+    {
+      "id": "console-scroll",
+      "kind": "fix",
+      "areas": [
+        "console"
+      ],
+      "prs": [
+        253
+      ],
+      "title": {
+        "es": "La consola se queda donde la dejas",
+        "en": "The console stays where you scroll it",
+        "pt": "O console fica onde você o deixa",
+        "fr": "La console reste là où vous la laissez",
+        "de": "Die Konsole bleibt, wo du sie hinscrollst"
+      },
+      "summary": {
+        "es": "La consola bajaba hasta el final cada vez que llegaba una línea, así que no podías subir a leer un error ni seleccionar texto. Ahora solo sigue las líneas nuevas mientras estás abajo del todo.",
+        "en": "The console scrolled to the bottom every time a line arrived, so you could not scroll up to read an error or select text. Now it follows new lines only while you are at the very bottom.",
+        "pt": "O console descia até o fim toda vez que chegava uma linha, então não dava para subir e ler um erro nem selecionar texto. Agora ele só acompanha as linhas novas enquanto você está lá embaixo.",
+        "fr": "La console descendait tout en bas à chaque nouvelle ligne, si bien qu'on ne pouvait pas remonter lire une erreur ni sélectionner du texte. Désormais, elle ne suit les nouvelles lignes que si vous êtes tout en bas.",
+        "de": "Die Konsole sprang bei jeder neuen Zeile ans Ende, sodass du nicht hochscrollen konntest, um einen Fehler zu lesen oder Text zu markieren. Jetzt folgt sie neuen Zeilen nur, solange du ganz unten bist."
+      },
+      "sections": [
+        {
+          "heading": {
+            "es": "Qué cambia",
+            "en": "What changes",
+            "pt": "O que muda",
+            "fr": "Ce qui change",
+            "de": "Was sich ändert"
+          },
+          "body": {
+            "es": "Al subir deja de seguir y al volver abajo sigue otra vez. Cambiar de pestaña conserva dónde estabas leyendo. Cuando la consola llega a su límite y borra las líneas más viejas, lo que estás leyendo ya no se mueve.",
+            "en": "Scrolling up stops the following and going back down resumes it. Switching tabs keeps where you were reading. When the console reaches its limit and drops the oldest lines, what you are reading no longer moves.",
+            "pt": "Ao subir ele para de acompanhar e ao voltar para baixo acompanha de novo. Trocar de aba mantém onde você estava lendo. Quando o console chega ao limite e apaga as linhas mais antigas, o que você está lendo já não se mexe.",
+            "fr": "Remonter arrête le suivi, redescendre le reprend. Changer d'onglet garde l'endroit où vous lisiez. Quand la console atteint sa limite et retire les lignes les plus anciennes, ce que vous lisez ne bouge plus.",
+            "de": "Hochscrollen beendet das Folgen, wieder nach unten nimmt es auf. Ein Tabwechsel behält deine Leseposition. Wenn die Konsole ihre Grenze erreicht und die ältesten Zeilen entfernt, bewegt sich das Gelesene nicht mehr."
+          }
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Behaviors/AutoScrollBehavior.cs",
+          "status": "modified",
+          "pr": 253,
+          "what": {
+            "es": "Sigue el final solo si estás en él, y conserva la línea que lees al recortar.",
+            "en": "Follows the end only if you are at it, and keeps the line you read when trimming.",
+            "pt": "Acompanha o fim só se você estiver nele, e mantém a linha que você lê ao cortar.",
+            "fr": "Suit la fin seulement si vous y êtes, et garde la ligne lue lors du rognage.",
+            "de": "Folgt dem Ende nur, wenn du dort bist, und hält beim Kürzen die gelesene Zeile."
+          },
+          "how": {
+            "es": "Recuerda si estabas abajo antes de que lleguen líneas. Al borrar las más viejas en bloque, guarda la línea de arriba y la vuelve a poner en su sitio.",
+            "en": "It remembers whether you were at the bottom before lines arrive. When the oldest leave in a block, it keeps the top line and puts it back in place.",
+            "pt": "Lembra se você estava embaixo antes de chegarem linhas. Quando as mais antigas saem em bloco, guarda a linha de cima e a recoloca no lugar.",
+            "fr": "Elle retient si vous étiez en bas avant l'arrivée des lignes. Quand les plus anciennes partent en bloc, elle garde la ligne du haut et la remet en place.",
+            "de": "Es merkt sich, ob du unten warst, bevor Zeilen ankommen. Wenn die ältesten blockweise gehen, hält es die oberste Zeile fest und setzt sie wieder an ihre Stelle."
+          },
+          "why": {
+            "es": "Con un servidor que escribe sin parar, subir era imposible: en seis segundos te devolvía abajo. Y al recortar, lo que leías avanzaba tantas líneas como se borraban.",
+            "en": "With a server writing non-stop, scrolling up was impossible: within six seconds it pulled you back down. And on trimming, what you read moved by as many lines as were dropped.",
+            "pt": "Com um servidor escrevendo sem parar, subir era impossível: em seis segundos ele te levava de volta para baixo. E ao cortar, o que você lia avançava tantas linhas quantas eram apagadas.",
+            "fr": "Avec un serveur qui écrit sans arrêt, remonter était impossible : en six secondes, on était ramené en bas. Et au rognage, ce que vous lisiez avançait d'autant de lignes qu'on en retirait.",
+            "de": "Bei einem Server, der ununterbrochen schreibt, war Hochscrollen unmöglich: Nach sechs Sekunden war man wieder unten. Und beim Kürzen rückte das Gelesene um so viele Zeilen vor, wie entfernt wurden."
+          }
+        }
+      ]
+    },
+    {
+      "id": "close-and-update",
+      "kind": "fix",
+      "areas": [
+        "updates",
+        "servers"
+      ],
+      "prs": [
+        252
+      ],
+      "title": {
+        "es": "Cerrar la app ya no la deja a medio guardar",
+        "en": "Closing the app no longer leaves it half saved",
+        "pt": "Fechar o app já não o deixa salvo pela metade",
+        "fr": "Fermer l'application ne la laisse plus à moitié enregistrée",
+        "de": "Das Schließen lässt die App nicht mehr halb gespeichert zurück"
+      },
+      "summary": {
+        "es": "Pulsar la X otra vez mientras decía «Cerrando…» cerraba la app sin guardar la lista, la consola ni el historial de jugadores. Ahora espera, guarda y sale, y una actualización que falla deja tus servidores funcionando como antes.",
+        "en": "Pressing the X again while it said \"Closing…\" ended the app without saving the list, the console or the player history. Now it waits, saves and exits, and an update that fails leaves your servers working as before.",
+        "pt": "Clicar no X de novo enquanto dizia \"Fechando…\" encerrava o app sem salvar a lista, o console nem o histórico de jogadores. Agora ele espera, salva e sai, e uma atualização que falha deixa seus servidores funcionando como antes.",
+        "fr": "Recliquer sur la croix pendant « Fermeture… » quittait l'application sans enregistrer la liste, la console ni l'historique des joueurs. Désormais, elle attend, enregistre et quitte, et une mise à jour qui échoue laisse vos serveurs fonctionner comme avant.",
+        "de": "Ein erneuter Klick auf das X während „Wird geschlossen…“ beendete die App, ohne Liste, Konsole oder Spielerverlauf zu speichern. Jetzt wartet sie, speichert und beendet sich, und ein fehlgeschlagenes Update lässt deine Server wie zuvor laufen."
+      },
+      "sections": [
+        {
+          "heading": {
+            "es": "Qué pasaba",
+            "en": "What was wrong",
+            "pt": "O que acontecia",
+            "fr": "Ce qui n'allait pas",
+            "de": "Was nicht stimmte"
+          },
+          "body": {
+            "es": "Si un servidor fallaba al pararse, la app tampoco guardaba. Y tras una actualización que no se podía instalar, los servidores dejaban de seguir sus ajustes, Playit y el despertar al conectarse.",
+            "en": "If one server failed while stopping, the app did not save either. And after an update that could not be installed, the servers stopped following their settings, Playit and waking on connect.",
+            "pt": "Se um servidor falhava ao parar, o app também não salvava. E depois de uma atualização que não podia ser instalada, os servidores deixavam de seguir suas configurações, o Playit e o despertar ao conectar.",
+            "fr": "Si un serveur échouait à l'arrêt, l'application n'enregistrait pas non plus. Et après une mise à jour impossible à installer, les serveurs ne suivaient plus leurs réglages, Playit ni le réveil à la connexion.",
+            "de": "Wenn ein Server beim Stoppen scheiterte, speicherte auch die App nicht. Und nach einem Update, das sich nicht installieren ließ, folgten die Server nicht mehr ihren Einstellungen, Playit und dem Aufwecken beim Verbinden."
+          }
+        },
+        {
+          "heading": {
+            "es": "Qué cambia",
+            "en": "What changes",
+            "pt": "O que muda",
+            "fr": "Ce qui change",
+            "de": "Was sich ändert"
+          },
+          "body": {
+            "es": "Cada paso del cierre se intenta aunque falle otro, y lo que falla queda anotado. Si un servidor sigue abierto después de pararlo, la actualización no se instala y un mensaje te lo dice.",
+            "en": "Every step of closing is tried even if another fails, and what fails is logged. If a server is still running after being stopped, the update is not installed and a message tells you so.",
+            "pt": "Cada passo do fechamento é tentado mesmo que outro falhe, e o que falha fica registrado. Se um servidor continua aberto depois de parado, a atualização não é instalada e uma mensagem avisa.",
+            "fr": "Chaque étape de la fermeture est tentée même si une autre échoue, et ce qui échoue est consigné. Si un serveur tourne encore après l'arrêt, la mise à jour n'est pas installée et un message vous le dit.",
+            "de": "Jeder Schritt des Schließens wird versucht, auch wenn ein anderer scheitert, und Fehlschläge werden protokolliert. Läuft ein Server nach dem Stoppen noch, wird das Update nicht installiert und eine Meldung sagt es dir."
+          }
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Views/CloseDecision.cs",
+          "status": "new",
+          "pr": 252,
+          "what": {
+            "es": "Decide qué hacer con cada intento de cerrar la ventana.",
+            "en": "Decides what to do with each attempt to close the window.",
+            "pt": "Decide o que fazer a cada tentativa de fechar a janela.",
+            "fr": "Décide quoi faire de chaque tentative de fermer la fenêtre.",
+            "de": "Entscheidet, was mit jedem Versuch passiert, das Fenster zu schließen."
+          },
+          "how": {
+            "es": "Ordena las respuestas: un cierre durante el apagado se retiene hasta que termina, y los ajustes sin guardar retienen la primera X.",
+            "en": "It orders the answers: a close during shutdown is held until it ends, and unsaved settings hold the first X.",
+            "pt": "Ordena as respostas: um fechamento durante o desligamento fica retido até ele acabar, e configurações não salvas retêm o primeiro X.",
+            "fr": "Elle ordonne les réponses : une fermeture pendant l'arrêt est retenue jusqu'à la fin, et des réglages non enregistrés retiennent la première croix.",
+            "de": "Es ordnet die Antworten: Ein Schließen während des Herunterfahrens wird bis zum Ende zurückgehalten, und ungespeicherte Einstellungen halten das erste X auf."
+          },
+          "why": {
+            "es": "La segunda X caía en el cierre propio de la ventana y acababa la app antes de guardar.",
+            "en": "The second X fell through to the window's own close and ended the app before saving.",
+            "pt": "O segundo X caía no fechamento próprio da janela e encerrava o app antes de salvar.",
+            "fr": "La deuxième croix tombait dans la fermeture propre de la fenêtre et quittait l'application avant l'enregistrement.",
+            "de": "Das zweite X fiel auf das eigene Schließen des Fensters durch und beendete die App vor dem Speichern."
+          }
+        },
+        {
+          "file": "McServerLauncher/ViewModels/MainViewModel.cs",
+          "status": "modified",
+          "pr": 252,
+          "what": {
+            "es": "Apaga todo aunque un paso falle, y recupera los servidores tras una actualización fallida.",
+            "en": "Shuts everything down even if a step fails, and recovers the servers after a failed update.",
+            "pt": "Desliga tudo mesmo que um passo falhe, e recupera os servidores depois de uma atualização que falhou.",
+            "fr": "Arrête tout même si une étape échoue, et rétablit les serveurs après une mise à jour ratée.",
+            "de": "Fährt alles herunter, auch wenn ein Schritt scheitert, und stellt die Server nach einem gescheiterten Update wieder her."
+          },
+          "how": {
+            "es": "ShutdownAllAsync intenta cada paso y anota lo que falla. RecoverFromFailedUpdate vuelve a activar los servidores, que siguen parados.",
+            "en": "ShutdownAllAsync tries every step and logs what fails. RecoverFromFailedUpdate activates the servers again, which stay stopped.",
+            "pt": "ShutdownAllAsync tenta cada passo e registra o que falha. RecoverFromFailedUpdate reativa os servidores, que continuam parados.",
+            "fr": "ShutdownAllAsync tente chaque étape et consigne ce qui échoue. RecoverFromFailedUpdate réactive les serveurs, qui restent arrêtés.",
+            "de": "ShutdownAllAsync versucht jeden Schritt und protokolliert Fehlschläge. RecoverFromFailedUpdate aktiviert die Server wieder, die gestoppt bleiben."
+          },
+          "why": {
+            "es": "Una excepción en un servidor saltaba el guardado, y tras un fallo de actualización nadie volvía a enganchar los servidores a su configuración.",
+            "en": "An exception in one server skipped the save, and after a failed update nothing hooked the servers back to their config.",
+            "pt": "Uma exceção num servidor pulava o salvamento, e depois de uma falha de atualização ninguém religava os servidores à configuração.",
+            "fr": "Une exception dans un serveur sautait l'enregistrement, et après un échec de mise à jour rien ne reliait les serveurs à leur configuration.",
+            "de": "Eine Ausnahme in einem Server übersprang das Speichern, und nach einem gescheiterten Update verband nichts die Server wieder mit ihrer Konfiguration."
+          }
+        }
+      ]
+    },
+    {
+      "id": "non-latin-names",
+      "kind": "fix",
+      "areas": [
+        "servers",
+        "backups"
+      ],
+      "prs": [
+        250
+      ],
+      "title": {
+        "es": "Nombres en otros alfabetos en el mundo y al arrancar",
+        "en": "Names in other alphabets in the world and at start",
+        "pt": "Nomes em outros alfabetos no mundo e ao iniciar",
+        "fr": "Des noms dans d'autres alphabets dans le monde et au démarrage",
+        "de": "Namen in anderen Schriften in der Welt und beim Start"
+      },
+      "summary": {
+        "es": "Un mundo con nombre en ruso, chino u otro alfabeto no latino hacía que las copias, la semilla, las estadísticas y el espacio en disco buscaran una carpeta que no existe. Ahora se lee bien, y el servidor arranca aunque la ruta de Java tenga esos caracteres.",
+        "en": "A world named in Russian, Chinese or another non-Latin alphabet made backups, the seed, statistics and disk usage look for a folder that does not exist. Now it is read properly, and the server starts even if the Java path has those characters.",
+        "pt": "Um mundo com nome em russo, chinês ou outro alfabeto não latino fazia os backups, a semente, as estatísticas e o espaço em disco procurarem uma pasta que não existe. Agora ele é lido direito, e o servidor inicia mesmo que o caminho do Java tenha esses caracteres.",
+        "fr": "Un monde nommé en russe, en chinois ou dans un autre alphabet non latin faisait chercher aux sauvegardes, à la graine, aux statistiques et à l'espace disque un dossier inexistant. Désormais, il est bien lu, et le serveur démarre même si le chemin de Java contient ces caractères.",
+        "de": "Eine Welt mit einem Namen auf Russisch, Chinesisch oder in einer anderen nichtlateinischen Schrift ließ Backups, Seed, Statistiken und Speicherplatz nach einem Ordner suchen, den es nicht gibt. Jetzt wird er richtig gelesen, und der Server startet, auch wenn der Java-Pfad solche Zeichen enthält."
+      },
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/ServerPropertiesService.cs",
+          "status": "modified",
+          "pr": 250,
+          "what": {
+            "es": "Descodifica el nombre del mundo y escribe el MOTD escapado.",
+            "en": "Decodes the world's name and writes the MOTD escaped.",
+            "pt": "Decodifica o nome do mundo e escreve o MOTD escapado.",
+            "fr": "Décode le nom du monde et écrit le MOTD échappé.",
+            "de": "Dekodiert den Weltnamen und schreibt das MOTD maskiert."
+          },
+          "how": {
+            "es": "level-name puede guardarse como secuencias \\uXXXX; GetLevelName ahora las convierte en letras antes de buscar la carpeta.",
+            "en": "level-name can be saved as \\uXXXX sequences; GetLevelName now turns them into letters before looking for the folder.",
+            "pt": "level-name pode ser salvo como sequências \\uXXXX; GetLevelName agora as converte em letras antes de procurar a pasta.",
+            "fr": "level-name peut être enregistré en séquences \\uXXXX ; GetLevelName les convertit désormais en lettres avant de chercher le dossier.",
+            "de": "level-name kann als \\uXXXX-Folgen gespeichert sein; GetLevelName wandelt sie jetzt in Buchstaben um, bevor der Ordner gesucht wird."
+          },
+          "why": {
+            "es": "Se leía la secuencia tal cual y no había carpeta con ese nombre. Un MOTD sin escapar salía estropeado en una versión que lee el archivo como Latin-1.",
+            "en": "The sequence was read as it was, and no folder had that name. An unescaped MOTD came out garbled on a version that reads the file as Latin-1.",
+            "pt": "A sequência era lida do jeito que estava, e nenhuma pasta tinha esse nome. Um MOTD sem escapar saía embaralhado numa versão que lê o arquivo como Latin-1.",
+            "fr": "La séquence était lue telle quelle, et aucun dossier ne portait ce nom. Un MOTD non échappé sortait illisible sur une version qui lit le fichier en Latin-1.",
+            "de": "Die Folge wurde unverändert gelesen, und kein Ordner hatte diesen Namen. Ein unmaskiertes MOTD kam bei einer Version, die die Datei als Latin-1 liest, verstümmelt an."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/ServerCreationService.cs",
+          "status": "modified",
+          "pr": 250,
+          "what": {
+            "es": "run.bat cambia la consola a UTF-8 cuando la ruta lo necesita.",
+            "en": "run.bat switches the console to UTF-8 when the path needs it.",
+            "pt": "run.bat muda o console para UTF-8 quando o caminho precisa.",
+            "fr": "run.bat passe la console en UTF-8 quand le chemin l'exige.",
+            "de": "run.bat stellt die Konsole auf UTF-8 um, wenn der Pfad es braucht."
+          },
+          "how": {
+            "es": "Escribe chcp 65001 al principio solo si la ruta de Java o el nombre del jar tiene caracteres no latinos. Los run.bat que ya existen no se reescriben.",
+            "en": "It writes chcp 65001 at the top only if the Java path or the jar's name has non-Latin characters. Existing run.bat files are not rewritten.",
+            "pt": "Escreve chcp 65001 no início só se o caminho do Java ou o nome do jar tiver caracteres não latinos. Os run.bat que já existem não são reescritos.",
+            "fr": "Elle écrit chcp 65001 en tête seulement si le chemin de Java ou le nom du jar contient des caractères non latins. Les run.bat existants ne sont pas réécrits.",
+            "de": "Es schreibt chcp 65001 nur dann an den Anfang, wenn der Java-Pfad oder der Jar-Name nichtlateinische Zeichen hat. Vorhandene run.bat werden nicht neu geschrieben."
+          },
+          "why": {
+            "es": "Sin ese cambio, Windows no encontraba el archivo y el servidor no arrancaba.",
+            "en": "Without that switch, Windows could not find the file and the server did not start.",
+            "pt": "Sem essa mudança, o Windows não achava o arquivo e o servidor não iniciava.",
+            "fr": "Sans ce changement, Windows ne trouvait pas le fichier et le serveur ne démarrait pas.",
+            "de": "Ohne diese Umstellung fand Windows die Datei nicht und der Server startete nicht."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/WorldBackupService.cs",
+          "status": "modified",
+          "pr": 250,
+          "what": {
+            "es": "Avisa cuando una copia se salta porque falta la carpeta del mundo.",
+            "en": "Says when a backup is skipped because the world folder is missing.",
+            "pt": "Avisa quando um backup é pulado porque falta a pasta do mundo.",
+            "fr": "Signale quand une sauvegarde est sautée parce que le dossier du monde manque.",
+            "de": "Meldet, wenn ein Backup ausgelassen wird, weil der Weltordner fehlt."
+          },
+          "how": {
+            "es": "Si la carpeta que nombra server.properties no está pero hay otro mundo, la consola lo dice en vez de callarse.",
+            "en": "If the folder server.properties names is not there but another world is, the console says so instead of staying silent.",
+            "pt": "Se a pasta que o server.properties indica não está lá mas existe outro mundo, o console avisa em vez de ficar calado.",
+            "fr": "Si le dossier nommé dans server.properties est absent mais qu'un autre monde est là, la console le dit au lieu de se taire.",
+            "de": "Fehlt der Ordner, den server.properties nennt, aber eine andere Welt ist da, sagt die Konsole es, statt zu schweigen."
+          },
+          "why": {
+            "es": "La copia no se hacía y nadie se enteraba hasta necesitarla.",
+            "en": "The backup was not made and nobody found out until they needed it.",
+            "pt": "O backup não era feito e ninguém percebia até precisar dele.",
+            "fr": "La sauvegarde n'était pas faite et personne ne le savait avant d'en avoir besoin.",
+            "de": "Das Backup wurde nicht gemacht, und niemand merkte es, bis man es brauchte."
+          }
+        }
+      ]
+    },
+    {
+      "id": "mod-checks",
+      "kind": "security",
+      "areas": [
+        "mods",
+        "security"
+      ],
+      "prs": [
+        260
+      ],
+      "title": {
+        "es": "Las librerías de los mods se comprueban antes de instalarse",
+        "en": "Mod libraries are checked before they are installed",
+        "pt": "As bibliotecas dos mods são verificadas antes de instalar",
+        "fr": "Les bibliothèques des mods sont vérifiées avant l'installation",
+        "de": "Mod-Bibliotheken werden vor der Installation geprüft"
+      },
+      "summary": {
+        "es": "Cuando un mod pedía una librería por su nombre, la app instalaba la primera página de la tienda que se llamara igual, sin mirar dentro. Ahora la instala solo si de verdad es esa librería, y te dice cuál dejó fuera.",
+        "en": "When a mod asked for a library by its name, the app installed the first store page with that name without looking inside. Now it installs it only if it really is that library, and tells you which one it left out.",
+        "pt": "Quando um mod pedia uma biblioteca pelo nome, o app instalava a primeira página da loja com esse nome sem olhar dentro. Agora ele a instala só se for de fato essa biblioteca, e diz qual deixou de fora.",
+        "fr": "Quand un mod demandait une bibliothèque par son nom, l'application installait la première page de la boutique portant ce nom sans regarder dedans. Désormais, elle ne l'installe que si c'est vraiment cette bibliothèque, et vous dit laquelle elle a écartée.",
+        "de": "Wenn ein Mod eine Bibliothek per Namen anforderte, installierte die App die erste Store-Seite mit diesem Namen, ohne hineinzuschauen. Jetzt installiert sie sie nur, wenn es wirklich diese Bibliothek ist, und sagt dir, welche sie weggelassen hat."
+      },
+      "sections": [
+        {
+          "heading": {
+            "es": "Qué cambia",
+            "en": "What changes",
+            "pt": "O que muda",
+            "fr": "Ce qui change",
+            "de": "Was sich ändert"
+          },
+          "body": {
+            "es": "La comprobación pilla una página que solo comparte el nombre; un archivo que dice ser esa librería a propósito sigue pasando. Los scripts de instalación para jugadores ya no aceptan direcciones ni argumentos con caracteres raros, y la comprobación antes de arrancar y las imágenes de la tienda ya no congelan la ventana.",
+            "en": "The check catches a page that only shares the name; a file that claims to be that library on purpose still passes. The players' install scripts no longer accept addresses or arguments with odd characters, and the check before a start and the store pictures no longer freeze the window.",
+            "pt": "A verificação pega uma página que só compartilha o nome; um arquivo que finge ser essa biblioteca de propósito ainda passa. Os scripts de instalação para jogadores já não aceitam endereços nem argumentos com caracteres estranhos, e a verificação antes de iniciar e as imagens da loja já não travam a janela.",
+            "fr": "La vérification repère une page qui partage seulement le nom ; un fichier qui se fait passer exprès pour cette bibliothèque passe encore. Les scripts d'installation des joueurs n'acceptent plus d'adresses ni d'arguments aux caractères inhabituels, et la vérification avant le démarrage et les images de la boutique ne figent plus la fenêtre.",
+            "de": "Die Prüfung erkennt eine Seite, die nur den Namen teilt; eine Datei, die sich absichtlich als diese Bibliothek ausgibt, kommt weiter durch. Die Installationsskripte für Spieler nehmen keine Adressen oder Argumente mit ungewöhnlichen Zeichen mehr an, und die Prüfung vor dem Start und die Store-Bilder frieren das Fenster nicht mehr ein."
+          }
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/ModDependencyInstaller.cs",
+          "status": "modified",
+          "pr": 260,
+          "what": {
+            "es": "Instala una librería encontrada por nombre solo si aporta el id que se pidió.",
+            "en": "Installs a library found by name only if it provides the id that was asked for.",
+            "pt": "Instala uma biblioteca achada pelo nome só se ela fornecer o id pedido.",
+            "fr": "N'installe une bibliothèque trouvée par nom que si elle fournit l'id demandé.",
+            "de": "Installiert eine per Namen gefundene Bibliothek nur, wenn sie die angeforderte ID liefert."
+          },
+          "how": {
+            "es": "La descarga se escribe aparte, se abre su manifiesto y solo entonces se mueve a la carpeta de mods. Nada de lo que pide un archivo rechazado se descarga.",
+            "en": "The download is written aside, its manifest is opened and only then is it moved into the mods folder. Nothing a rejected file asks for is downloaded.",
+            "pt": "O download é gravado à parte, o manifesto é aberto e só então ele vai para a pasta de mods. Nada do que um arquivo recusado pede é baixado.",
+            "fr": "Le téléchargement est écrit à part, son manifeste est ouvert, et seulement alors il est déplacé dans le dossier des mods. Rien de ce que demande un fichier rejeté n'est téléchargé.",
+            "de": "Der Download wird beiseite geschrieben, sein Manifest geöffnet, und erst dann kommt er in den Mod-Ordner. Nichts, was eine abgelehnte Datei anfordert, wird heruntergeladen."
+          },
+          "why": {
+            "es": "Una página con el mismo nombre que otra librería acababa en el servidor como si fuera la buena.",
+            "en": "A page with the same name as another library ended up on the server as if it were the right one.",
+            "pt": "Uma página com o mesmo nome de outra biblioteca acabava no servidor como se fosse a certa.",
+            "fr": "Une page portant le même nom qu'une autre bibliothèque finissait sur le serveur comme si c'était la bonne.",
+            "de": "Eine Seite mit demselben Namen wie eine andere Bibliothek landete auf dem Server, als wäre sie die richtige."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/InstallScriptBuilder.cs",
+          "status": "modified",
+          "pr": 260,
+          "what": {
+            "es": "Valida lo que entra en los scripts de los jugadores y rellena las plantillas de una pasada.",
+            "en": "Validates what goes into the players' scripts and fills the templates in one pass.",
+            "pt": "Valida o que entra nos scripts dos jogadores e preenche os modelos de uma vez.",
+            "fr": "Valide ce qui entre dans les scripts des joueurs et remplit les modèles en une passe.",
+            "de": "Prüft, was in die Skripte der Spieler kommt, und füllt die Vorlagen in einem Durchgang."
+          },
+          "how": {
+            "es": "Un plan de cargador entra solo si su dirección, sus argumentos y su hash tienen caracteres normales; si no, el script solo avisa.",
+            "en": "A loader plan goes in only if its address, arguments and hash hold plain characters; otherwise the script only warns.",
+            "pt": "Um plano de carregador só entra se o endereço, os argumentos e o hash tiverem caracteres simples; senão o script só avisa.",
+            "fr": "Un plan de chargeur n'entre que si son adresse, ses arguments et son hash ont des caractères simples ; sinon le script avertit seulement.",
+            "de": "Ein Loader-Plan kommt nur hinein, wenn Adresse, Argumente und Hash einfache Zeichen haben; sonst warnt das Skript nur."
+          },
+          "why": {
+            "es": "Los mismos valores van entre comillas en un sitio y sin ellas en otro, en dos shells distintas, así que escaparlos no bastaba. Rellenar una plantilla tras otra dejaba que un nombre de servidor se leyera como marcador.",
+            "en": "The same values sit quoted in one place and bare in another, in two different shells, so escaping them was not enough. Filling one template after another let a server name be read as a placeholder.",
+            "pt": "Os mesmos valores ficam entre aspas num lugar e sem elas em outro, em dois shells diferentes, então escapá-los não bastava. Preencher um modelo depois do outro deixava um nome de servidor ser lido como marcador.",
+            "fr": "Les mêmes valeurs sont entre guillemets à un endroit et nues à un autre, dans deux shells différents, donc les échapper ne suffisait pas. Remplir un modèle après l'autre laissait un nom de serveur être lu comme un marqueur.",
+            "de": "Dieselben Werte stehen an einer Stelle in Anführungszeichen und an einer anderen ohne, in zwei verschiedenen Shells, also reichte Maskieren nicht. Eine Vorlage nach der anderen zu füllen ließ einen Servernamen als Platzhalter gelesen werden."
+          }
+        },
+        {
+          "file": "McServerLauncher/ViewModels/StartPreflight.cs",
+          "status": "modified",
+          "pr": 260,
+          "what": {
+            "es": "La comprobación de dependencias antes de arrancar se hace fuera del hilo de la interfaz.",
+            "en": "The dependency check before a start runs off the UI thread.",
+            "pt": "A verificação de dependências antes de iniciar roda fora da thread da interface.",
+            "fr": "La vérification des dépendances avant le démarrage tourne hors du fil de l'interface.",
+            "de": "Die Abhängigkeitsprüfung vor dem Start läuft außerhalb des UI-Threads."
+          },
+          "how": {
+            "es": "Abre los jar en segundo plano y vuelve a la interfaz solo con el resultado.",
+            "en": "It opens the jars in the background and returns to the UI with the result only.",
+            "pt": "Abre os jars em segundo plano e volta para a interface só com o resultado.",
+            "fr": "Elle ouvre les jars en arrière-plan et ne revient à l'interface qu'avec le résultat.",
+            "de": "Sie öffnet die Jars im Hintergrund und kehrt nur mit dem Ergebnis zur Oberfläche zurück."
+          },
+          "why": {
+            "es": "Con muchos mods, la ventana se quedaba quieta al pulsar Iniciar mientras abría cada archivo.",
+            "en": "With many mods, the window froze on Start while it opened every file.",
+            "pt": "Com muitos mods, a janela travava ao clicar em Iniciar enquanto abria cada arquivo.",
+            "fr": "Avec beaucoup de mods, la fenêtre se figeait au démarrage pendant l'ouverture de chaque fichier.",
+            "de": "Bei vielen Mods fror das Fenster beim Start ein, während jede Datei geöffnet wurde."
+          }
+        }
+      ]
+    },
+    {
+      "id": "installer-and-icon",
+      "kind": "fix",
+      "areas": [
+        "updates",
+        "interface"
+      ],
+      "prs": [
+        256,
+        254
+      ],
+      "title": {
+        "es": "El instalador respeta tu carpeta y un icono enorme no congela la ventana",
+        "en": "The installer respects your folder and a huge icon no longer freezes the window",
+        "pt": "O instalador respeita sua pasta e um ícone enorme não trava a janela",
+        "fr": "L'installateur respecte votre dossier et une icône énorme ne fige plus la fenêtre",
+        "de": "Der Installer respektiert deinen Ordner und ein riesiges Symbol friert das Fenster nicht mehr ein"
+      },
+      "summary": {
+        "es": "El instalador de Windows vaciaba la carpeta elegida antes de copiar, así que borraba para siempre lo que hubiera en ella. Ahora solo quita los archivos que él puso y ya no usa, y un server-icon.png gigante ya no puede bloquear la app.",
+        "en": "The Windows installer emptied the chosen folder before copying, so it erased for good whatever was in it. Now it only removes the files it put there and no longer ships, and a giant server-icon.png can no longer lock up the app.",
+        "pt": "O instalador do Windows esvaziava a pasta escolhida antes de copiar, então apagava para sempre o que houvesse nela. Agora ele só remove os arquivos que ele colocou e já não usa, e um server-icon.png gigante já não consegue travar o app.",
+        "fr": "L'installateur Windows vidait le dossier choisi avant de copier, effaçant pour de bon ce qui s'y trouvait. Désormais, il ne retire que les fichiers qu'il y a mis et qu'il ne fournit plus, et un server-icon.png géant ne peut plus bloquer l'application.",
+        "de": "Der Windows-Installer leerte den gewählten Ordner vor dem Kopieren und löschte so endgültig, was darin lag. Jetzt entfernt er nur die Dateien, die er selbst abgelegt hat und nicht mehr mitliefert, und ein riesiges server-icon.png kann die App nicht mehr blockieren."
+      },
+      "changes": [
+        {
+          "file": "installer/MC-ServerLauncher.iss",
+          "status": "modified",
+          "pr": 256,
+          "what": {
+            "es": "Apunta los archivos que instala y en la siguiente actualización quita solo los que ya no lleva.",
+            "en": "Records the files it installs and on the next update removes only the ones it no longer ships.",
+            "pt": "Registra os arquivos que instala e na próxima atualização remove só os que já não leva.",
+            "fr": "Note les fichiers qu'il installe et, à la mise à jour suivante, ne retire que ceux qu'il ne fournit plus.",
+            "de": "Merkt sich die installierten Dateien und entfernt beim nächsten Update nur die, die er nicht mehr mitliefert."
+          },
+          "how": {
+            "es": "La lista va en el registro, donde solo un administrador puede cambiarla, y se borra después de copiar lo nuevo, así que una instalación cancelada no quita nada. Solo acepta rutas dentro de la carpeta y nunca detrás de un enlace simbólico. Las instalaciones hasta la 1.23.4 no tienen lista, así que su primera actualización no quita nada.",
+            "en": "The list lives in the registry, where only an administrator can change it, and removal happens after the new files are in place, so a cancelled install removes nothing. It only accepts paths inside the folder and never behind a symbolic link. Installs up to 1.23.4 have no list, so their first update removes nothing.",
+            "pt": "A lista fica no registro, onde só um administrador pode mudá-la, e a remoção acontece depois de copiar o novo, então uma instalação cancelada não remove nada. Só aceita caminhos dentro da pasta e nunca atrás de um link simbólico. As instalações até a 1.23.4 não têm lista, então a primeira atualização delas não remove nada.",
+            "fr": "La liste est dans le registre, où seul un administrateur peut la modifier, et le retrait a lieu après la copie des nouveaux fichiers, donc une installation annulée ne retire rien. Seuls les chemins dans le dossier sont acceptés, jamais derrière un lien symbolique. Les installations jusqu'à la 1.23.4 n'ont pas de liste, donc leur première mise à jour ne retire rien.",
+            "de": "Die Liste liegt in der Registry, wo nur ein Administrator sie ändern kann, und entfernt wird erst nach dem Kopieren der neuen Dateien, sodass eine abgebrochene Installation nichts entfernt. Nur Pfade innerhalb des Ordners werden akzeptiert, nie hinter einem symbolischen Link. Installationen bis 1.23.4 haben keine Liste, also entfernt ihr erstes Update nichts."
+          },
+          "why": {
+            "es": "Borrar {app}\\* en cada instalación se llevaba por delante archivos tuyos o un servidor guardado dentro de la carpeta de la app.",
+            "en": "Deleting {app}\\* on every install took your own files with it, or a server kept inside the app's folder.",
+            "pt": "Apagar {app}\\* a cada instalação levava junto arquivos seus ou um servidor guardado dentro da pasta do app.",
+            "fr": "Supprimer {app}\\* à chaque installation emportait vos propres fichiers, ou un serveur rangé dans le dossier de l'application.",
+            "de": "{app}\\* bei jeder Installation zu löschen riss deine eigenen Dateien mit, oder einen Server im Ordner der App."
+          }
+        },
+        {
+          "file": "McServerLauncher/ViewModels/ServerIconImage.cs",
+          "status": "modified",
+          "pr": 254,
+          "what": {
+            "es": "Comprueba el tamaño del icono antes de abrirlo.",
+            "en": "Checks the icon's size before opening it.",
+            "pt": "Verifica o tamanho do ícone antes de abri-lo.",
+            "fr": "Vérifie la taille de l'icône avant de l'ouvrir.",
+            "de": "Prüft die Größe des Symbols, bevor es geöffnet wird."
+          },
+          "how": {
+            "es": "Mira el tamaño del archivo (4 MB) y las dimensiones que declara su cabecera (1024 px por lado). Si pasa de alguno, el servidor sale sin icono. El juego solo acepta 64 por 64.",
+            "en": "It looks at the file size (4 MB) and the dimensions its header declares (1024 px a side). Past either, the server shows no icon. The game only accepts 64 by 64.",
+            "pt": "Olha o tamanho do arquivo (4 MB) e as dimensões que o cabeçalho declara (1024 px por lado). Se passar de algum, o servidor aparece sem ícone. O jogo só aceita 64 por 64.",
+            "fr": "Elle regarde la taille du fichier (4 Mo) et les dimensions déclarées par son en-tête (1024 px de côté). Au-delà de l'une ou l'autre, le serveur s'affiche sans icône. Le jeu n'accepte que du 64 sur 64.",
+            "de": "Es prüft die Dateigröße (4 MB) und die im Header angegebenen Maße (1024 px pro Seite). Bei Überschreitung zeigt der Server kein Symbol. Das Spiel akzeptiert nur 64 mal 64."
+          },
+          "why": {
+            "es": "Se descodificaba entero en el hilo de la interfaz, y una carpeta de servidor puede venir de cualquier parte: una imagen que declara medidas enormes congelaba la ventana o la dejaba sin memoria.",
+            "en": "It was decoded whole on the UI thread, and a server folder can come from anywhere: a picture declaring huge dimensions froze the window or ran it out of memory.",
+            "pt": "Era decodificado inteiro na thread da interface, e uma pasta de servidor pode vir de qualquer lugar: uma imagem que declara medidas enormes travava a janela ou a deixava sem memória.",
+            "fr": "Elle était décodée entière dans le fil de l'interface, et un dossier de serveur peut venir de n'importe où : une image aux dimensions énormes figeait la fenêtre ou épuisait la mémoire.",
+            "de": "Es wurde komplett im UI-Thread dekodiert, und ein Serverordner kann von überall kommen: Ein Bild mit riesigen Maßen fror das Fenster ein oder brachte es um seinen Speicher."
+          }
+        }
+      ]
+    }
+  ]
+}

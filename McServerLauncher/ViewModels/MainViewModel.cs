@@ -293,7 +293,14 @@ public partial class MainViewModel : ObservableObject
             ApplyWindowBehavior);
         News = new NewsViewModel(_appSettings,
             new NewsState(Path.Combine(dataDir ?? AppPaths.DataDir, "news-state.json")),
-            UpdateNowCommand, () => _settings.Save(_appSettings), ShowNoticeSettings);
+            UpdateNowCommand, () => _settings.Save(_appSettings), ShowNoticeSettings)
+        {
+            // Which entries are "for you" is decided here, from the servers as they are when the list is built.
+            ServersNow = () => Servers
+                .Select(s => new ServerFact(s.Config.Name, s.Config.Type.ToString().ToLowerInvariant(),
+                    s.Config.CrossplayEnabled, s.Config.PlayitEnabled ? "playit" : null))
+                .ToList(),
+        };
 
         // Make the saved notification preferences the app-wide defaults for this session.
         NotificationPreferences.Global = _appSettings.Notifications;

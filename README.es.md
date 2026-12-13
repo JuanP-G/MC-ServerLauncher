@@ -209,8 +209,9 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
     cambiarla. Si el launcher no la tiene, la app descarga de Mojang lo que hace falta (unos 130 MB). El primer servidor tarda un rato y ocupa cerca de 1 GB; los siguientes los reutilizan.
   - Sus ajustes están en **`server.toml`**. Juego, Mundo, Red y el MOTD son las mismas páginas que en cualquier
     servidor, y Rendimiento tiene dos interruptores propios de Horizon; la app los guarda con el `config set` del
-    propio Horizon, que comprueba cada valor. Con el servidor encendido, Horizon aplica algunos al momento y el resto al reiniciar. El resto del archivo (anticheat, filtro de
-    chat) se cambia a mano: Avanzado lo abre. No se muestran la página de Java ni la tienda de mods.
+    propio Horizon, que comprueba cada valor. Con el servidor encendido, Horizon aplica algunos al momento y el resto al reiniciar. Una página **Protección** reúne el anticheat y el filtro de chat de Horizon: qué hace cada
+    comprobación (lo impide, solo lo anota o no lo vigila), baneos, silencios y las últimas líneas de sus registros. El resto
+    del archivo se cambia a mano: Avanzado lo abre. No se muestran la página de Java ni la tienda de mods.
   - Uno nuevo arranca **sin lista blanca**. Se queda en la versión con la que se creó hasta que la actualices: en
     Tipo y versión, **Actualizar** prepara la compilación más nueva, copia el mundo y pasa el servidor a ella, y se
     puede volver a la anterior.
@@ -414,7 +415,7 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   botón para abrir la carpeta. Se mide en segundo plano, también con el servidor encendido.
 - **Ajustes dentro de la ventana** — idioma, bandeja del sistema, **añadir al escritorio**, notificaciones,
   anuncios, colores e historial de jugadores, cada cosa en su página. Se guarda al momento.
-- **Novedades, también dentro de la ventana** — las notas de todas las versiones en una lista, con la recién
+- **Novedades, también dentro de la ventana** — cada versión como un artículo con imágenes, filtros y una marca en lo que afecta a tus servidores, con la recién
   instalada ya abierta, y una marca en el menú mientras haya algo sin leer. Encima, los **avisos** que el
   proyecto puede publicar, firmados con la misma clave que las actualizaciones: una caída de Playit, un asunto
   de seguridad, un consejo. Una incidencia que sigue en marcha tiene además una banda bajo la barra de título y

@@ -146,7 +146,6 @@ public class UpdatePreReleaseTests
         string[] keys =
         {
             "Msg_UpdateBetaAvailableFmt", "Notif_UpdateBetaFmt", "Notif_UpdateBetaWhileRunningFmt",
-            "Whatsnew_1_10_1",
         };
 
         var original = System.Globalization.CultureInfo.CurrentUICulture;
@@ -166,7 +165,7 @@ public class UpdatePreReleaseTests
                 // And the notes have to actually say it, not merely exist. French spells it BÊTA,
                 // which is correct there — the check accommodates the language rather than forcing
                 // every translation to use the English spelling.
-                var notes = McServerLauncher.Localization.Localizer.Get("Whatsnew_1_10_1");
+                var notes = ReleaseNotesCatalog.Find(new Version(1, 10, 1))!.Notes[0].Callout!.Text.Current;
                 Assert.True(
                     notes.Contains("BETA", StringComparison.OrdinalIgnoreCase) ||
                     notes.Contains("BÊTA", StringComparison.OrdinalIgnoreCase),

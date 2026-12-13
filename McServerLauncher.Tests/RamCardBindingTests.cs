@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Text.RegularExpressions;
+using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.ViewModels;
 
@@ -41,6 +42,18 @@ public class RamCardBindingTests(AvaloniaFixture ui)
             Assert.True(typeof(ServerViewModel).GetProperty(name) is not null,
                 $"ServerViewModel no tiene una propiedad '{name}', y la tarjeta de RAM la enlaza");
     }
+
+    [Theory]
+    [InlineData(ServerType.Horizon, "Mem_RamTipNative")]
+    [InlineData(ServerType.Pumpkin, "Mem_RamTipNative")]
+    [InlineData(ServerType.Paper, "Mem_RamTip")]
+    public void TheHoverTextSpeaksOfJavaOnlyOnAJavaServer(ServerType type, string key) =>
+        ui.Run(() =>
+        {
+            var vm = new ServerViewModel(new ServerConfig { Name = "t", FolderPath = Path.GetTempPath(), Type = type });
+
+            Assert.Equal(Localizer.Get(key), vm.RamTipText);
+        });
 
     [Fact]
     public void TheLineUnderTheFigureAppearsWithItsText() =>

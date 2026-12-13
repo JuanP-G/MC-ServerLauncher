@@ -10,7 +10,7 @@
     <AssemblyName>McServerLauncher</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Resources\app.ico</ApplicationIcon>
-    <Version>1.23.4</Version>
+    <Version>1.24.0</Version>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <!-- Generate the XML documentation file from /// comments (consumed by DocFX). -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
@@ -23,6 +23,7 @@
   <ItemGroup>
     <AvaloniaResource Include="Resources\app.ico" />
     <AvaloniaResource Include="Resources\TypeLogos\*.png" />
+    <AvaloniaResource Include="Resources\Releases\Media\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -36,6 +37,7 @@
     <!-- Store data read at runtime: the tag catalogue and the plain-language summaries. Both are
          data, not code, and both can be overridden by a file of the same name in the user's data
          folder (see StoreTagService / StoreSummaryService). -->
+    <EmbeddedResource Include="Resources\Releases\*.json" />
     <EmbeddedResource Include="Resources\store-tags.json" />
     <EmbeddedResource Include="Resources\store-summaries.json" />
     <EmbeddedResource Include="Resources\performance-picks.json" />

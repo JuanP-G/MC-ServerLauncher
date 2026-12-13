@@ -482,10 +482,11 @@ line icons in `docs/media/icons/` (24 px, `#2da44e`), the way the feature grid i
    truth**. `publish.ps1` reads it and passes it to Inno Setup. Keep the `.iss` fallback
    `MyAppVersion` aligned only so a direct/manual Inno Setup build doesn't produce a stale filename.
 2. Add a **what's-new** entry so the What's new section has something to show after the update:
-   - A new tuple at the top of `Entries` in `Services/Changelog.cs` (newest first), e.g.
-     `(new Version(1, 6, 0), "Whatsnew_1_6_0")`.
-   - The matching `Whatsnew_x_y_z` key in **all five** `.resx` files (Spanish text in the neutral
-     `Strings.resx`, translations in the rest). See *Add a translatable text* above.
+   - The notes go in `Resources/Releases/X.Y.Z.json`, written as articles (what changed, who it is
+     for, and for each file what, how and why). The format and the checklist are in
+     [Release notes](release-notes.md).
+   - A new tuple at the top of `Entries` in `Services/Changelog.cs` (newest first), with `null` as
+     the key: `(new Version(1, 24, 0), null)`. Every release, the old ones too, has its own file.
 3. Run `publish.ps1`. It publishes the self-contained `win-x64` build, builds the Inno Setup installer
    in `dist/`, writes `dist/SHA256SUMS.txt` next to it, **and** signs the installer
    (`dist/…Setup-X.Y.Z.exe.sig2` and `.sig`; it asks for the signing key's password). Without the key it warns
@@ -546,7 +547,7 @@ signed. The whole reference is [Announcements](announcements.md); the short vers
 1. Edit `web/news.json` and raise `seq`. **LF** line ends and no BOM (`.gitattributes` marks the file
    `-text`, and the script refuses a file with CR: a signature made over a CRLF copy would not verify over
    the LF that is published).
-   An incident or a security notice needs `until`; a resolved one needs `resolvedAt`. Write the text in the
+   An incident or a security notice needs `until`; a resolved one needs `resolvedAt`. A tip without `until` ends 60 days after `from`. Write the text in the
    five languages (`es`, `en`, `de`, `fr`, `pt`) or at least in `en`, which is the fallback.
 2. Run `.\tools\signing\sign-news.ps1`. It asks for the signing key's password and writes
    `web/news.json.sig`. It also writes `expires` (60 days from now): the file stops vouching that it is the
@@ -556,6 +557,9 @@ signed. The whole reference is [Announcements](announcements.md); the short vers
 3. Open a pull request with both files. When it is merged, check that the website and GitHub Pages serve
    the same bytes and that the signature verifies by hand (see [Signed updates](signing.md)).
 4. To end an incident, mark it `resolved` (do not delete it) and sign again.
+
+A notice that links outside the app's list of hosts points at a jump page, `web/go/<name>/`, published
+before the notice is signed (see *Linking somewhere else* in [Announcements](announcements.md)).
 
 ## Documentation site (GitHub Pages)
 
