@@ -106,8 +106,9 @@ def main():
         save(im, name)
 
     # ---------- iconos ----------
-    for path, name in (("item/enchanted_book", "enchanted_book"), ("item/ender_pearl", "ender_pearl"),
-                       ("item/totem_of_undying", "totem"), ("item/diamond_pickaxe", "diamond_pickaxe")):
+    for path, name in (("item/netherite_upgrade_smithing_template", "smithing_template"), ("item/feather", "feather"),
+                       ("item/totem_of_undying", "totem"), ("item/bell", "bell"), ("item/chest_minecart", "chest_minecart"),
+                       ("item/hopper", "hopper"), ("item/diamond_pickaxe", "diamond_pickaxe"), ("item/spyglass", "spyglass")):
         save(load(path), name)
 
     first = lambda im: im.crop((0, 0, im.width, im.width))
@@ -115,9 +116,14 @@ def main():
              load("block/crafting_table_side")), "iso_crafting")
     cb = lambda n: first(load("block/command_block_" + n))
     save(iso(cb("side"), cb("front"), cb("side")), "iso_command")
-    save(iso(load("block/barrel_top"), load("block/barrel_side"), load("block/barrel_side")), "iso_barrel")
     save(iso(tint(load("block/grass_block_top"), GRASS), side, side), "iso_grass")
-    save(chest(load("entity/chest/normal")), "iso_chest")
+    save(iso(load("block/bedrock"), load("block/bedrock"), load("block/bedrock")), "iso_bedrock")
+    save(iso(load("block/smithing_table_top"), load("block/smithing_table_front"),
+             load("block/smithing_table_side")), "iso_smithing")
+    save(chest(load("entity/chest/ender")), "iso_ender_chest")
+    save(head(load("entity/player/wide/steve")), "iso_head")
+    bed_part = lambda n: load("block/red_bed_" + n)
+    save(bed(bed_part("head_up"), bed_part("foot_up"), bed_part("head_east"), bed_part("foot_east")), "iso_bed")
 
     # ---------- letra ----------
     build_font(jar)
@@ -166,12 +172,37 @@ def fit(im, size=128):
     return out
 
 
-def iso(top, left, right):
-    im, dr, off = canvas_for(16, 16, 16)
-    face(dr, left, (0, 16, 16), (1, 0, 0), (0, -1, 0), 0.8, off)
-    face(dr, right, (16, 16, 16), (0, 0, -1), (0, -1, 0), 0.6, off)
-    face(dr, top, (0, 16, 0), (1, 0, 0), (0, 0, 1), 1.0, off)
+def box(w, h, d, top, left, right):
+    """Caja de w x h x d téxeles con sus tres caras visibles."""
+    im, dr, off = canvas_for(w, h, d)
+    face(dr, left, (0, h, d), (1, 0, 0), (0, -1, 0), 0.8, off)
+    face(dr, right, (w, h, d), (0, 0, -1), (0, -1, 0), 0.6, off)
+    face(dr, top, (0, h, 0), (1, 0, 0), (0, 0, 1), 1.0, off)
     return fit(im)
+
+
+def iso(top, left, right):
+    return box(16, 16, 16, top, left, right)
+
+
+def head(skin):
+    """La cabeza de un jugador: cubo de 8 téxeles recortado de su piel (arriba, cara y lado)."""
+    part = lambda x, y: skin.crop((x, y, x + 8, y + 8))
+    return box(8, 8, 8, part(8, 0), part(8, 8), part(0, 8))
+
+
+def bed(head_up, foot_up, head_side, foot_side):
+    """La cama ocupa dos bloques de fondo y no llega a uno de alto: se juntan cabecera y pies."""
+    top = Image.new("RGBA", (16, 32))
+    top.paste(head_up, (0, 0))
+    top.paste(foot_up, (0, 16))
+    trim = lambda im: im.crop((0, im.getbbox()[1], im.width, im.getbbox()[3]))
+    head_side, foot_side = trim(head_side), trim(foot_side)
+    h = max(head_side.height, foot_side.height)
+    long_side = Image.new("RGBA", (32, h))
+    long_side.paste(foot_side, (0, h - foot_side.height))
+    long_side.paste(head_side, (16, h - head_side.height))
+    return box(16, h, 32, top, long_side.crop((0, 0, 16, h)), long_side)
 
 
 def chest(tex):
