@@ -203,8 +203,8 @@ stays where it is, also when you come from an earlier version (installers up to 
   Windows PC with the Nightly of 2026-12-06. The app downloads the latest Nightly from the project's signed list,
   creates the server, starts and stops it, backs up its world and measures its TPS. It is a very young project, so
   expect missing parts of the game. What is different from the other types:
-  - You need **Minecraft 26.3 installed with the official launcher**: Horizon prepares its game files from your copy,
-    without changing it. The first server takes a while and about 1 GB of disk; later ones reuse those files.
+  - Horizon prepares its game files from **your official launcher's copy of Minecraft 26.3**, without changing it. If
+    the launcher does not have it, the app downloads what is needed from Mojang (about 130 MB). The first server takes a while and about 1 GB of disk; later ones reuse those files.
   - Its settings are kept in **`server.toml`**. The Game, World, Network and MOTD settings are the same pages as
     on any server, and Performance has two of Horizon's own switches; the app saves them through Horizon's own
     `config set`, which checks every value. With the server running, Horizon applies some at once and the rest after a restart. The rest of the file (anticheat, chat
