@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "version": "1.7.3",
+  "date": "2026-08-13",
+  "notes": [
+    {
+      "id": "you-choose-what-minimise-and-close-do",
+      "kind": "feature",
+      "areas": [
+        "interface"
+      ],
+      "title": {
+        "es": "Tú eliges qué hacen minimizar y cerrar",
+        "en": "You choose what minimise and close do",
+        "pt": "Você escolhe o que minimizar e fechar fazem",
+        "fr": "Vous choisissez ce que font réduire et fermer",
+        "de": "Du wählst, was Minimieren und Schließen tun"
+      },
+      "summary": {
+        "es": "Ahora eliges en Ajustes qué hacen los botones de la ventana: si minimizar la manda a la bandeja (y sale de la barra de tareas) y si la X cierra la app o la manda también a la bandeja. Puedes dejarlo como en la 1.7.2 o recuperar el comportamiento anterior, sin reiniciar la app.",
+        "en": "You now choose in Settings what the window buttons do: whether minimizing sends the app to the tray (leaving the taskbar), and whether the X quits the app or also sends it to the tray. Keep it like 1.7.2 or get the previous behavior back, without restarting the app.",
+        "pt": "Agora escolhes nas Definições o que fazem os botões da janela: se minimizar envia a aplicação para a bandeja (saindo da barra de tarefas) e se o X fecha a aplicação ou a envia também para a bandeja. Mantém como na 1.7.2 ou recupera o comportamento anterior, sem reiniciar a aplicação.",
+        "fr": "Tu choisis désormais dans les Réglages ce que font les boutons de la fenêtre : si réduire envoie l'application dans la zone de notification (en quittant la barre des tâches) et si le X quitte l'application ou l'y envoie aussi. Garde le comportement de la 1.7.2 ou retrouve le précédent, sans redémarrer l'application.",
+        "de": "In den Einstellungen legst du jetzt fest, was die Fenster-Schaltflächen tun: ob Minimieren die App in den Infobereich schickt (und die Taskleiste verlässt) und ob das X die App beendet oder sie ebenfalls in den Infobereich schickt. Lass es wie in 1.7.2 oder hol dir das frühere Verhalten zurück, ohne die App neu zu starten."
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "version": "1.1.0",
+  "date": "2026-06-30",
+  "headline": {
+    "es": "Llega Linux",
+    "en": "Linux arrives",
+    "pt": "Chega o Linux",
+    "fr": "Linux arrive",
+    "de": "Linux ist da"
+  },
+  "notes": [
+    {
+      "id": "the-app-runs-on-linux",
+      "kind": "feature",
+      "areas": [
+        "interface",
+        "updates"
+      ],
+      "title": {
+        "es": "La app funciona en Linux",
+        "en": "The app runs on Linux",
+        "pt": "O app funciona no Linux",
+        "fr": "L'application fonctionne sous Linux",
+        "de": "Die App läuft unter Linux"
+      },
+      "summary": {
+        "es": "Ahora MC Server Launcher también funciona en Linux (además de Windows), gracias a una nueva interfaz multiplataforma. En Linux se descarga como AppImage desde las releases; en Windows todo sigue igual (instalador y actualización automática). Se mantienen los 5 idiomas, la consola, los jugadores y la configuración visual.",
+        "en": "MC Server Launcher now runs on Linux too (not just Windows), thanks to a new cross-platform interface. On Linux, download it as an AppImage from the releases; on Windows everything stays the same (installer and auto-update). All 5 languages, the console, the players view and the visual configuration are kept.",
+        "pt": "O MC Server Launcher agora também funciona em Linux (além do Windows), graças a uma nova interface multiplataforma. No Linux descarrega-se como AppImage a partir das releases; no Windows tudo continua igual (instalador e atualização automática). Mantêm-se os 5 idiomas, a consola, os jogadores e a configuração visual.",
+        "fr": "MC Server Launcher fonctionne désormais aussi sur Linux (et pas seulement Windows), grâce à une nouvelle interface multiplateforme. Sur Linux, télécharge-le en AppImage depuis les releases ; sur Windows tout reste pareil (installateur et mise à jour automatique). Les 5 langues, la console, les joueurs et la configuration visuelle sont conservés.",
+        "de": "MC Server Launcher läuft jetzt auch unter Linux (nicht nur Windows), dank einer neuen plattformübergreifenden Oberfläche. Unter Linux lädst du es als AppImage aus den Releases; unter Windows bleibt alles gleich (Installer und automatische Updates). Alle 5 Sprachen, die Konsole, die Spieleransicht und die visuelle Konfiguration bleiben erhalten."
+      }
+    }
+  ]
+}

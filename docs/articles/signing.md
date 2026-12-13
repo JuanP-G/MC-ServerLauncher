@@ -119,7 +119,7 @@ one that is published. `.gitattributes` marks `web/news.json` and its `.sig` as 
 `sign-news.ps1` refuses a file with a carriage return or a byte-order mark.
 
 The app checks the signature **before** it parses anything, and checks the saved copy again every time it
-is read. What a notice can do is limited by design: it is text and a link to four hosts; it never runs or
+is read. What a notice can do is limited by design: it is text and a link to five hosts; it never runs or
 downloads anything. The full list of what is checked is in [Announcements](announcements.md#how-it-is-checked).
 
 There is no second key. When the key is [rotated](#rotating-it), sign the notices with the key that every
@@ -152,7 +152,7 @@ the keys it shipped with, so the order matters:
 Installed apps keep trusting it, so whoever has it can sign an update they would accept. The only fix is
 a release that removes it from `TrustedKeys`, signed with the last use of the leaked key, so ship it
 fast; publish a security advisory as well. This is why the key stays encrypted and off GitHub. Until then
-the same holder could also sign false notices; they are text and a link to four hosts, which is far less
+the same holder could also sign false notices; they are text and a link to five hosts, which is far less
 than an update, but they reach every installed app.
 
 ## What this does not cover

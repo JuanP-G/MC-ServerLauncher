@@ -239,7 +239,7 @@ a new annotated tag on the reviewed commit and a row in that page's log.
 
 ## Releases
 See `docs/articles/contributing.md` → "Release a new version" for the full checklist (bump the version
-in csproj + `.iss`, add the `Changelog` entry + `Whatsnew_x_y_z` keys, run `publish.ps1`, attach the
+in csproj + `.iss`, add the `Changelog` entry (`null` key) + `Resources/Releases/X.Y.Z.json` (see `docs/articles/release-notes.md`; every release has its file), run `publish.ps1`, attach the
 `.exe`, `SHA256SUMS.txt` **and** the `.sig2` and `.sig` that `publish.ps1` makes; after the Linux/macOS workflows
 finish, run `tools\signing\sign-release.ps1`; and renew `web/news.json` with `tools\signing\sign-news.ps1`, raising
 `seq`: the notices file expires after 60 days and the app says the list is out of date). Don't skip the changelog, the checksum file or the
@@ -247,3 +247,7 @@ signature: the updater refuses to install without them. The Linux/macOS workflow
 replace a signed package: to rebuild one, delete its `.sig2` and `.sig` from the release first, then sign again.
 Title each release `MC Server Launcher X.Y.Z — Spanish / English` and add its German, French and Portuguese
 titles to `web/_i18n/releases.json` (then `python web/_i18n/build.py`): the website lists versions in its language.
+
+A notice's link must be on the hosts built into the app: for any other destination add a jump page
+`web/go/<name>/index.html` and link to it, never a new host and never a page that takes the address
+from its URL (`docs/articles/announcements.md`, *Linking somewhere else*).

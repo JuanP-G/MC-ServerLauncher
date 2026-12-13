@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "version": "1.16.0",
+  "date": "2026-09-24",
+  "headline": {
+    "es": "Copias en marcha y servidores existentes",
+    "en": "Live backups and existing servers",
+    "pt": "Backups em execução e servidores existentes",
+    "fr": "Sauvegardes à chaud et serveurs existants",
+    "de": "Live-Sicherungen und vorhandene Server"
+  },
+  "notes": [
+    {
+      "id": "backups-with-the-server-running-work",
+      "kind": "fix",
+      "areas": [
+        "backups"
+      ],
+      "title": {
+        "es": "Las copias con el servidor encendido funcionan",
+        "en": "Backups with the server running work",
+        "pt": "Os backups com o servidor ligado funcionam",
+        "fr": "Les sauvegardes serveur allumé fonctionnent",
+        "de": "Sicherungen bei laufendem Server funktionieren"
+      },
+      "summary": {
+        "es": "Las copias de seguridad con el servidor encendido ya funcionan: antes fallaban siempre con «session.lock está siendo usado por otro proceso», porque el servidor tiene abiertos los archivos del mundo mientras corre. El guardado se reanudaba bien, pero la copia no llegaba a hacerse.",
+        "en": "Backups while the server is running now work: they used to always fail with \"session.lock is being used by another process\", because the server keeps the world's files open while it runs. Saving resumed correctly, but the backup never got made.",
+        "pt": "As cópias de segurança com o servidor ligado já funcionam: antes falhavam sempre com «session.lock está a ser usado por outro processo», porque o servidor mantém abertos os ficheiros do mundo enquanto corre. O guardado retomava bem, mas a cópia não chegava a ser feita.",
+        "fr": "Les sauvegardes avec le serveur allumé fonctionnent enfin : elles échouaient toujours avec « session.lock est utilisé par un autre processus », car le serveur garde ouverts les fichiers du monde pendant qu'il tourne. L'enregistrement reprenait bien, mais la sauvegarde n'était jamais faite.",
+        "de": "Sicherungen bei laufendem Server funktionieren jetzt: Sie schlugen immer mit „session.lock wird von einem anderen Prozess verwendet“ fehl, weil der Server die Dateien der Welt geöffnet hält, solange er läuft. Das Speichern wurde korrekt fortgesetzt, aber die Sicherung entstand nie."
+      }
+    },
+    {
+      "id": "searching-what-is-installed",
+      "kind": "feature",
+      "areas": [
+        "mods"
+      ],
+      "title": {
+        "es": "Buscar entre lo instalado",
+        "en": "Searching what is installed",
+        "pt": "Buscar no que está instalado",
+        "fr": "Rechercher dans le contenu installé",
+        "de": "Im Installierten suchen"
+      },
+      "summary": {
+        "es": "Buscador en los mods y plugins instalados: escribe parte del nombre y la lista se filtra al momento. Junto al título se ve cuántos hay («3 de 12» mientras filtras).",
+        "en": "Search in the installed mods and plugins: type part of a name and the list filters as you type. The title shows how many there are (\"3 of 12\" while filtering).",
+        "pt": "Pesquisa nos mods e plugins instalados: escreve parte do nome e a lista filtra-se na hora. Junto ao título vê-se quantos há («3 de 12» enquanto filtras).",
+        "fr": "Recherche dans les mods et plugins installés : tape une partie du nom et la liste se filtre aussitôt. Le titre indique combien il y en a (« 3 sur 12 » pendant le filtrage).",
+        "de": "Suche in den installierten Mods und Plugins: Tippe einen Teil des Namens und die Liste filtert sofort. Neben dem Titel steht, wie viele es sind („3 von 12“ beim Filtern)."
+      }
+    },
+    {
+      "id": "adding-a-server-you-already-have",
+      "kind": "feature",
+      "areas": [
+        "servers"
+      ],
+      "title": {
+        "es": "Añadir un servidor que ya tienes",
+        "en": "Adding a server you already have",
+        "pt": "Adicionar um servidor que você já tem",
+        "fr": "Ajouter un serveur que vous avez déjà",
+        "de": "Einen vorhandenen Server hinzufügen"
+      },
+      "summary": {
+        "es": "«Crear o añadir servidor» también sirve para un servidor que ya tienes: elige «Usar una carpeta que ya existe» y la app reconoce el tipo, la versión, el puerto y la memoria, y no cambia nada en la carpeta. Lo que no reconozca lo eliges tú. El botón «Añadir» desaparece. Los servidores Purpur ahora se reconocen al añadirlos.",
+        "en": "\"Create or add a server\" now also takes a server you already have: choose \"Use a folder that already exists\" and the app recognises the type, version, port and memory, and changes nothing in the folder. Whatever it can't recognise, you pick. The \"Add\" button is gone. Purpur servers are now recognised when added.",
+        "pt": "«Criar ou adicionar servidor» também serve para um servidor que já tens: escolhe «Usar uma pasta que já existe» e a app reconhece o tipo, a versão, a porta e a memória, sem mudar nada na pasta. O que não reconhecer, escolhes tu. O botão «Adicionar» desaparece. Os servidores Purpur passam a ser reconhecidos ao adicioná-los.",
+        "fr": "« Créer ou ajouter un serveur » accepte aussi un serveur que tu as déjà : choisis « Utiliser un dossier qui existe déjà » et l'app reconnaît le type, la version, le port et la mémoire, sans rien changer dans le dossier. Ce qu'elle ne reconnaît pas, tu le choisis. Le bouton « Ajouter » disparaît. Les serveurs Purpur sont désormais reconnus à l'ajout.",
+        "de": "„Server erstellen oder hinzufügen“ übernimmt jetzt auch einen Server, den du schon hast: Wähle „Einen vorhandenen Ordner verwenden“, und die App erkennt Typ, Version, Port und Speicher, ohne etwas im Ordner zu ändern. Was sie nicht erkennt, wählst du selbst. Die Schaltfläche „Hinzufügen“ entfällt. Purpur-Server werden beim Hinzufügen jetzt erkannt."
+      }
+    }
+  ]
+}

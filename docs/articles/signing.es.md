@@ -122,7 +122,7 @@ toque ninguno, y `sign-news.ps1` se niega a firmar un archivo con retorno de car
 bytes.
 
 La app comprueba la firma **antes** de leer nada, y vuelve a comprobar la copia guardada cada vez que la
-lee. Lo que puede hacer un aviso está limitado por diseño: es texto y un enlace a cuatro sitios; nunca
+lee. Lo que puede hacer un aviso está limitado por diseño: es texto y un enlace a cinco sitios; nunca
 ejecuta ni descarga nada. La lista completa de lo que se comprueba está en
 [Anuncios](announcements.es.md#cómo-se-comprueba).
 
@@ -157,7 +157,7 @@ Las apps instaladas siguen confiando en ella, así que quien la tenga puede firm
 aceptarían. La única solución es una release que la quite de `TrustedKeys`, firmada con la última vez que
 se use la clave filtrada, así que hay que sacarla rápido; publica además un aviso de seguridad. Por eso la
 clave va cifrada y fuera de GitHub. Hasta entonces, quien la tenga podría firmar también avisos falsos;
-son texto y un enlace a cuatro sitios, mucho menos que una actualización, pero llegan a todas las apps
+son texto y un enlace a cinco sitios, mucho menos que una actualización, pero llegan a todas las apps
 instaladas.
 
 ## Lo que esto no cubre

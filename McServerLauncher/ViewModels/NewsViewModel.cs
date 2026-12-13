@@ -166,6 +166,9 @@ public partial class NewsViewModel : ObservableObject
         _board = NewsBoard.Build(_releases, _seenBefore, null, false, _state.IsRead);
         foreach (var row in _board.Versions)
             Versions.Add(new NewsVersionRowViewModel(row));
+
+        Chips = MakeChips();
+        RebuildEntries();
     }
 
     /// <summary>The history, newest first. Built once: unfolding a row must survive everything else.</summary>
@@ -403,6 +406,7 @@ public partial class NewsViewModel : ObservableObject
         foreach (var row in _board.Notices)
             Notices.Add(new NewsNoticeViewModel(row, row.Unread || _visitMarks.Contains(row.Key), OpenLink));
 
+        RebuildEntries();
         NotifyAll();
     }
 
