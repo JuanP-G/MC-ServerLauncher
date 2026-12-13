@@ -1608,7 +1608,7 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="TypeDesc_Horizon" xml:space="preserve"><value>Écrit en Rust. Consomme très peu de mémoire.</value></data>
   <data name="Horizon_VersionNote" xml:space="preserve"><value>La dernière version compilée de Horizon est installée, pour Minecraft 26.3. Les fichiers du jeu sont tirés de votre launcher officiel ; s’il n’a pas la 26.3, ils sont téléchargés chez Mojang. La première fois, comptez environ 1 Go et quelques minutes.</value></data>
   <data name="Horizon_OpenToml" xml:space="preserve"><value>Ouvrir server.toml</value></data>
-  <data name="Horizon_TomlDesc" xml:space="preserve"><value>Les autres pages de réglages sont enregistrées ici. Ce qu'elles ne contiennent pas, comme l'anticheat ou le filtre du chat, se modifie dans ce fichier. server.properties est réécrit à partir de lui à chaque démarrage.</value></data>
+  <data name="Horizon_TomlDesc" xml:space="preserve"><value>Les autres pages de réglages sont enregistrées ici. Ce qu'elles ne contiennent pas, comme les réglages fins de l'anticheat ou du filtre du chat, se modifie dans ce fichier. server.properties est réécrit à partir de lui à chaque démarrage.</value></data>
   <data name="Msg_HorizonResolving" xml:space="preserve"><value>Recherche de la dernière version de Horizon...</value></data>
   <data name="Msg_HorizonFoundFmt" xml:space="preserve"><value>Horizon {0}.</value></data>
   <data name="Msg_HorizonDownloadingFmt" xml:space="preserve"><value>Téléchargement de Horizon : {0} %</value></data>
@@ -1625,6 +1625,10 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Horizon_ParallelTickDesc" xml:space="preserve"><value>Horizon répartit le travail de chaque tick sur des threads d'aide. Cela peut aider avec beaucoup de joueurs sur un processeur à plusieurs cœurs. Appliqué au redémarrage.</value></data>
   <data name="Horizon_LowMemory" xml:space="preserve"><value>Économiser la mémoire</value></data>
   <data name="Horizon_LowMemoryDesc" xml:space="preserve"><value>Sans pages énormes transparentes : environ 60 Mo de moins au repos pour environ 1 % de temps en plus par tick. Appliqué au redémarrage.</value></data>
+  <data name="Horizon_Anticheat" xml:space="preserve"><value>Anticheat d'Horizon</value></data>
+  <data name="Horizon_AnticheatDesc" xml:space="preserve"><value>Vanilla n'en a pas. Il ignore les attaques qu'un client normal ne peut pas faire et les faux contacts au sol (pas de dégâts de chute, marcher sur l'eau) : il expulse, puis bannit la deuxième fois. Noté dans logs/anticheat.log. Pris en compte au prochain démarrage.</value></data>
+  <data name="Horizon_ChatFilter" xml:space="preserve"><value>Filtre de chat d'Horizon</value></data>
+  <data name="Horizon_ChatFilterDesc" xml:space="preserve"><value>Vanilla n'en a pas. Un message, un panneau ou un nom avec une insulte haineuse n'arrive à personne ; la deuxième fois rend muet et la troisième bannit un moment. Noté dans logs/chat-filter.log. Pris en compte au prochain démarrage.</value></data>
   <data name="Horizon_ExistingNote" xml:space="preserve"><value>La dernière version d’Horizon est préparée et le server.toml du dossier est pointé vers ses fichiers de jeu. Le monde et les autres réglages ne sont pas touchés. Si votre launcher officiel n’a pas Minecraft 26.3, il est téléchargé chez Mojang.</value></data>
   <data name="Cs_ExistingHorizonBuildFmt" xml:space="preserve"><value>Le dossier utilise désormais Horizon {0}.</value></data>
   <data name="HorizonUpdate_Title" xml:space="preserve"><value>Version d’Horizon</value></data>

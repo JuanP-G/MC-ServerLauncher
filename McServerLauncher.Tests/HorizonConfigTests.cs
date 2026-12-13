@@ -155,6 +155,40 @@ public sealed class HorizonConfigTests : IDisposable
     }
 
     [Fact]
+    public void TheProtectionSwitchesNeverReachConfigSet()
+    {
+        var args = HorizonConfig.SetArguments(new Dictionary<string, string>
+        {
+            [HorizonConfig.TomlPrefix + "anticheat.enabled"] = "false",
+            [HorizonConfig.TomlPrefix + "chat_filter.enabled"] = "false",
+            ["difficulty"] = "easy",
+        });
+
+        Assert.Equal(["world.difficulty=easy"], args);
+    }
+
+    [Theory]
+    // As Horizon writes it, only commented out: the table is added at the end.
+    [InlineData("# [anticheat]\n# enabled = true\n", "# [anticheat]\n# enabled = true\n\n[anticheat]\nenabled = false\n")]
+    [InlineData("[anticheat]\r\nenabled = true # mine\r\n[server]\r\n", "[anticheat]\r\nenabled = false # mine\r\n[server]\r\n")]
+    // A table without the line, and another table's "enabled" left alone.
+    [InlineData("[anticheat]\nalerts = true\n[discord]\nenabled = true\n", "[anticheat]\nenabled = false\nalerts = true\n[discord]\nenabled = true\n")]
+    [InlineData("[anticheat.timer]\nenabled = true\n", "[anticheat.timer]\nenabled = true\n\n[anticheat]\nenabled = false\n")]
+    public void ASwitchChangesItsOwnLineAndNothingElse(string before, string after) =>
+        Assert.Equal(after, HorizonConfig.SetSwitch(before, "anticheat", false));
+
+    [Fact]
+    public void ASwitchInTheFileIsWhatThePageShows()
+    {
+        File.WriteAllText(Toml, HorizonConfig.SetSwitch("[engine]\nresources = \"x\"\n", "chat_filter", false));
+
+        var read = HorizonConfig.ReadAsProperties(_folder);
+
+        Assert.Equal("false", read[HorizonConfig.TomlPrefix + "chat_filter.enabled"]);
+        Assert.False(read.ContainsKey(HorizonConfig.TomlPrefix + "anticheat.enabled"));
+    }
+
+    [Fact]
     public void WithoutAHorizonBuildNothingIsWritten()
     {
         File.WriteAllText(Toml, WrittenByHorizon);

@@ -24,6 +24,12 @@ public partial class GameSection : UserControl, IServerSettingsSection
         _bindings.Toggle(AllowFlightToggle, "allow-flight", false);
         _bindings.Toggle(CommandBlockToggle, "enable-command-block", false);
         _bindings.Number(SpawnProtectionBox, "spawn-protection", 16);
+        if (draft.Live.Type == ServerType.Horizon)
+        {
+            AnticheatCard.IsVisible = ChatFilterCard.IsVisible = true;
+            _bindings.Toggle(AnticheatToggle, HorizonConfig.TomlPrefix + "anticheat.enabled", true);
+            _bindings.Toggle(ChatFilterToggle, HorizonConfig.TomlPrefix + "chat_filter.enabled", true);
+        }
         Reload();
     }
 

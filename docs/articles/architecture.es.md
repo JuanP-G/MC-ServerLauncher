@@ -530,7 +530,9 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
     Lee tres capas (el último `server.properties`, la tabla `[properties]` y las claves que `server.toml` nombra) y
     guarda con el `config set` del propio Horizon, todos los valores en una llamada, que Horizon comprueba y escribe
     todos o ninguno. `ServerPropertiesService` manda ahí el `Update` de un servidor Horizon, así que las páginas de
-    ajustes y el interruptor de la lista blanca funcionan sin cambios.
+    ajustes y el interruptor de la lista blanca funcionan sin cambios. `config set` no conoce `anticheat.enabled`
+    ni `chat_filter.enabled`: en esos dos la app cambia su única línea, hace que Horizon vuelva a leer el archivo
+    con `config` y, si no lo acepta, restaura el anterior.
   - Dos procesos: `horizon-server` vigila y `horizon-client` juega. **`ChildProcess`** encuentra el segundo, para que
     las tarjetas de CPU y RAM cuenten los dos.
   - **`HorizonConsole`** es la lista cerrada de avisos que Horizon escribe por la salida de error; se muestran como

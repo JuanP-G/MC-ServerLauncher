@@ -515,7 +515,9 @@ are no hard-coded machine paths.
     `server.properties` from it on every start, so the app never writes that file. It reads three layers (the last
     `server.properties`, the `[properties]` table, the keys `server.toml` names) and saves with Horizon's own
     `config set`, all values in one call, which Horizon checks and writes all or none of. `ServerPropertiesService`
-    sends a Horizon server's `Update` there, so the settings pages and the whitelist switch work unchanged.
+    sends a Horizon server's `Update` there, so the settings pages and the whitelist switch work unchanged. `config set` does not know `anticheat.enabled`
+    nor `chat_filter.enabled`: for those two the app changes their one line, has Horizon read the file back with
+    `config`, and puts the old file back if Horizon does not accept it.
   - Two processes: `horizon-server` supervises and `horizon-client` plays. **`ChildProcess`** finds the second, so
     the CPU and RAM cards count both.
   - **`HorizonConsole`** is the closed list of notices Horizon writes on standard error; they are shown as ordinary
