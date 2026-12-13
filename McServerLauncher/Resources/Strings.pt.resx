@@ -1625,7 +1625,7 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Horizon_ParallelTickDesc" xml:space="preserve"><value>O Horizon reparte o trabalho de cada tick por threads de ajuda. Pode ajudar com muitos jogadores num processador com vários núcleos. Aplica-se ao reiniciar.</value></data>
   <data name="Horizon_LowMemory" xml:space="preserve"><value>Poupar memória</value></data>
   <data name="Horizon_LowMemoryDesc" xml:space="preserve"><value>Sem páginas enormes transparentes: cerca de 60 MB a menos em repouso por cerca de 1 % mais de tempo por tick. Aplica-se ao reiniciar.</value></data>
-  <data name="Horizon_ExistingNote" xml:space="preserve"><value>A versão mais nova do Horizon é preparada e o server.toml da pasta passa a usar os arquivos do jogo dela. O mundo e as outras configurações não são alterados. É preciso ter aberto o Minecraft 26.3 uma vez com o launcher oficial.</value></data>
+  <data name="Horizon_ExistingNote" xml:space="preserve"><value>A versão mais nova do Horizon é preparada e o server.toml da pasta passa a usar os arquivos do jogo dela. O mundo e as outras configurações não são alterados. Se o seu launcher oficial não tiver o Minecraft 26.3, ele é baixado da Mojang.</value></data>
   <data name="Cs_ExistingHorizonBuildFmt" xml:space="preserve"><value>A pasta agora usa o Horizon {0}.</value></data>
   <data name="HorizonUpdate_Title" xml:space="preserve"><value>Versão do Horizon</value></data>
   <data name="HorizonUpdate_InstalledFmt" xml:space="preserve"><value>Instalada: {0}</value></data>
