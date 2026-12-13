@@ -402,7 +402,7 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   botón para abrir la carpeta. Se mide en segundo plano, también con el servidor encendido.
 - **Ajustes dentro de la ventana** — idioma, bandeja del sistema, **añadir al escritorio**, notificaciones,
   anuncios, colores e historial de jugadores, cada cosa en su página. Se guarda al momento.
-- **Novedades, también dentro de la ventana** — las notas de todas las versiones en una lista, con la recién
+- **Novedades, también dentro de la ventana** — cada versión como un artículo con imágenes, filtros y una marca en lo que afecta a tus servidores, con la recién
   instalada ya abierta, y una marca en el menú mientras haya algo sin leer. Encima, los **avisos** que el
   proyecto puede publicar, firmados con la misma clave que las actualizaciones: una caída de Playit, un asunto
   de seguridad, un consejo. Una incidencia que sigue en marcha tiene además una banda bajo la barra de título y
