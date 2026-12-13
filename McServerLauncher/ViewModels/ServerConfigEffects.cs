@@ -124,8 +124,10 @@ public static class ServerConfigEffects
                 nameof(ServerViewModel.IsModded),
                 nameof(ServerViewModel.ServerTypeText),
                 nameof(ServerViewModel.ServerTypeBrush),
-                // A native server has no memory to size, so it has no notice about it.
-                nameof(ServerViewModel.ShowMemoryNotice)
+                // A native server has no memory to size, so it has no notice about it, and its RAM
+                // card explains no Java line.
+                nameof(ServerViewModel.ShowMemoryNotice),
+                nameof(ServerViewModel.RamTipText)
             },
             new[]
             {
