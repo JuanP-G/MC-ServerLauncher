@@ -952,7 +952,8 @@ una función pura, y `ServerViewModel.PlanMemory` reúne lo que necesita antes d
 - **Migración.** `MemoryMode` admite null: null es un servidor guardado antes de que existiera la elección.
   Funciona en Automática y enseña una banda de una línea en su cabecera (`ShowMemoryNotice`) con
   *Entendido* y *Volver a manual (mín–máx GB)*; Automática nunca escribe `MinRamGb`/`MaxRamGb`, así que la
-  vuelta atrás es solo cambiar el modo.
+  vuelta atrás es solo cambiar el modo. Un servidor nativo (Horizon, Pumpkin) no tiene heap de Java y
+  nunca la enseña.
 - **Los argumentos del usuario mandan sobre el modo.** `JvmArgs.SetsMemory` encuentra argumentos extra que
   fijan el heap, eligen un recolector distinto de G1 o ajustan cómo se devuelve la memoria (`-Xmx`,
   `-XX:+UseZGC`, el `-XX:+AlwaysPreTouch` de Aikar…); ese servidor va en Manual diga lo que diga, y la
