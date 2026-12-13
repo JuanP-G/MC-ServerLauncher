@@ -1625,10 +1625,10 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Horizon_ParallelTickDesc" xml:space="preserve"><value>Horizon verteilt die Arbeit jedes Ticks auf Hilfsthreads. Das kann bei vielen Spielern auf einem Prozessor mit mehreren Kernen helfen. Gilt nach einem Neustart.</value></data>
   <data name="Horizon_LowMemory" xml:space="preserve"><value>Speicher sparen</value></data>
   <data name="Horizon_LowMemoryDesc" xml:space="preserve"><value>Keine Transparent Huge Pages: etwa 60 MB weniger im Leerlauf für etwa 1 % mehr Zeit pro Tick. Gilt nach einem Neustart.</value></data>
-  <data name="Horizon_Anticheat" xml:space="preserve"><value>Anticheat von Horizon</value></data>
-  <data name="Horizon_AnticheatDesc" xml:space="preserve"><value>Vanilla hat keinen. Er achtet auf Schummeleien, die ein normaler Client nicht kann. Protokoll in logs/anticheat.log. Gilt ab dem nächsten Start.</value></data>
-  <data name="Horizon_ChatFilter" xml:space="preserve"><value>Chatfilter von Horizon</value></data>
-  <data name="Horizon_ChatFilterDesc" xml:space="preserve"><value>Vanilla hat keinen. Eine Nachricht, ein Schild oder ein Name mit einer Hassbeleidigung erreicht niemanden. Protokoll in logs/chat-filter.log. Gilt ab dem nächsten Start.</value></data>
+  <data name="Horizon_Anticheat" xml:space="preserve"><value>Anticheat (gegen Schummler)</value></data>
+  <data name="Horizon_AnticheatDesc" xml:space="preserve"><value>Erwischt Spieler, die schummeln. Das normale Minecraft hat das nicht.</value></data>
+  <data name="Horizon_ChatFilter" xml:space="preserve"><value>Beleidigungsfilter</value></data>
+  <data name="Horizon_ChatFilterDesc" xml:space="preserve"><value>Enthält eine Nachricht, ein Schild oder ein Name eine schwere Beleidigung (rassistisch o. Ä.), sieht sie niemand. Normales Fluchen kommt durch.</value></data>
   <data name="Horizon_ExistingNote" xml:space="preserve"><value>Die neueste Horizon-Version wird vorbereitet und die server.toml des Ordners auf ihre Spieldateien gesetzt. Die Welt und die übrigen Einstellungen bleiben unberührt. Fehlt Minecraft 26.3 im offiziellen Launcher, wird es von Mojang heruntergeladen.</value></data>
   <data name="Cs_ExistingHorizonBuildFmt" xml:space="preserve"><value>Der Ordner verwendet jetzt Horizon {0}.</value></data>
   <data name="HorizonUpdate_Title" xml:space="preserve"><value>Horizon-Version</value></data>
@@ -1648,32 +1648,35 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Msg_HorizonGameProgressFmt" xml:space="preserve"><value>Minecraft wird heruntergeladen: {0} %</value></data>
   <data name="Msg_HorizonBadGameList" xml:space="preserve"><value>Die Liste der Minecraft-Dateien ist unlesbar: es wird nichts heruntergeladen.</value></data>
   <data name="Sset_Protection" xml:space="preserve"><value>Schutz</value></data>
-  <data name="Sset_ProtectionHint" xml:space="preserve"><value>Gegen Schummeln und Beleidigungen. Gilt ab dem nächsten Start.</value></data>
-  <data name="Prot_Combat" xml:space="preserve"><value>Unmögliche Angriffe</value></data>
-  <data name="Prot_CombatDesc" xml:space="preserve"><value>Kill-Aura und mehrere gleichzeitig treffen: Angriffe, die ein normaler Client nicht ausführen kann.</value></data>
-  <data name="Prot_Ground" xml:space="preserve"><value>Falscher Bodenkontakt</value></data>
-  <data name="Prot_GroundDesc" xml:space="preserve"><value>Kein Fallschaden oder Laufen auf Wasser durch vorgetäuschten Bodenkontakt.</value></data>
-  <data name="Prot_Timer" xml:space="preserve"><value>Beschleunigtes Spiel</value></data>
-  <data name="Prot_TimerDesc" xml:space="preserve"><value>Mehr Client-Ticks, als die Uhr erlaubt. Horizon traut ihr noch nicht: standardmäßig wird nur protokolliert.</value></data>
-  <data name="Prot_Prediction" xml:space="preserve"><value>Unmögliche Bewegung</value></data>
-  <data name="Prot_PredictionDesc" xml:space="preserve"><value>Tempo, Fliegen oder ignorierter Rückstoß, durch Nachrechnen der Bewegung. Horizon traut ihr noch nicht: standardmäßig wird nur protokolliert.</value></data>
-  <data name="Prot_Act" xml:space="preserve"><value>Greift ein</value></data>
-  <data name="Prot_LogOnly" xml:space="preserve"><value>Nur protokollieren</value></data>
-  <data name="Prot_Off" xml:space="preserve"><value>Aus</value></data>
-  <data name="Prot_Ban" xml:space="preserve"><value>Spieler bannen</value></data>
-  <data name="Prot_BanDefault" xml:space="preserve"><value>Wie Horizon vorgibt</value></data>
+  <data name="Sset_ProtectionHint" xml:space="preserve"><value>Gegen Schummler und Beleidigungen. Änderungen gelten nach einem Neustart des Servers.</value></data>
+  <data name="Prot_Combat" xml:space="preserve"><value>Schummeln im Kampf</value></data>
+  <data name="Prot_CombatDesc" xml:space="preserve"><value>Programme, die von selbst zuschlagen (Kill-Aura) oder mehrere gleichzeitig treffen.</value></data>
+  <data name="Prot_Ground" xml:space="preserve"><value>Ohne Fallschaden fallen und auf Wasser laufen</value></data>
+  <data name="Prot_GroundDesc" xml:space="preserve"><value>Cheats, die dem Server vormachen, der Spieler stehe auf festem Boden.</value></data>
+  <data name="Prot_Timer" xml:space="preserve"><value>Spielen im Zeitraffer</value></data>
+  <data name="Prot_TimerDesc" xml:space="preserve"><value>Das Spiel des Schummlers läuft schneller als normal. Noch in der Erprobung und kann sich irren, deshalb wird es standardmäßig nur notiert.</value></data>
+  <data name="Prot_Prediction" xml:space="preserve"><value>Unmögliche Bewegungen</value></data>
+  <data name="Prot_PredictionDesc" xml:space="preserve"><value>Zu schnell laufen, fliegen oder bei Treffern nicht zurückgestoßen werden. Noch in der Erprobung und kann sich irren, deshalb wird es standardmäßig nur notiert.</value></data>
+  <data name="Prot_Act" xml:space="preserve"><value>Abwehren und kicken</value></data>
+  <data name="Prot_LogOnly" xml:space="preserve"><value>Nur notieren</value></data>
+  <data name="Prot_Off" xml:space="preserve"><value>Nicht überwachen</value></data>
+  <data name="Prot_Ban" xml:space="preserve"><value>Wann bannen?</value></data>
+  <data name="Prot_BanDefault" xml:space="preserve"><value>Werkseinstellung</value></data>
   <data name="Prot_BanNever" xml:space="preserve"><value>Nie</value></data>
-  <data name="Prot_BanAtFmt" xml:space="preserve"><value>Beim {0}. Rauswurf</value></data>
-  <data name="Prot_Alerts" xml:space="preserve"><value>Operatoren benachrichtigen</value></data>
-  <data name="Prot_AlertsDesc" xml:space="preserve"><value>Meldungen erscheinen im Chat der verbundenen Operatoren. Die Konsole bekommt sie immer.</value></data>
-  <data name="Prot_MuteAfter" xml:space="preserve"><value>Stummschalten beim Verstoß Nummer</value></data>
-  <data name="Prot_MuteMinutes" xml:space="preserve"><value>Minuten stumm</value></data>
-  <data name="Prot_TempbanAfter" xml:space="preserve"><value>Zeitweise bannen beim Verstoß Nummer</value></data>
-  <data name="Prot_TempbanHours" xml:space="preserve"><value>Stunden gebannt</value></data>
-  <data name="Prot_Window" xml:space="preserve"><value>Minuten, in denen ein Verstoß zählt</value></data>
-  <data name="Prot_NeverAtZero" xml:space="preserve"><value>0: nie.</value></data>
-  <data name="Prot_Logs" xml:space="preserve"><value>Protokoll</value></data>
-  <data name="Prot_LogsDesc" xml:space="preserve"><value>Die letzten Zeilen. Das Protokoll des Chatfilters enthält den blockierten Text.</value></data>
+  <data name="Prot_BanAtFmt" xml:space="preserve"><value>Nach {0} Kicks</value></data>
+  <data name="Prot_Alerts" xml:space="preserve"><value>Im Spiel warnen, wenn jemand schummelt</value></data>
+  <data name="Prot_AlertsDesc" xml:space="preserve"><value>Administratoren (Operatoren) sehen die Warnung im Chat. In der Konsole erscheint sie immer.</value></data>
+  <data name="Prot_MuteAfter" xml:space="preserve"><value>Stummschalten nach so vielen Beleidigungen</value></data>
+  <data name="Prot_MuteMinutes" xml:space="preserve"><value>Minuten ohne Chat</value></data>
+  <data name="Prot_TempbanAfter" xml:space="preserve"><value>Bannen nach so vielen Beleidigungen</value></data>
+  <data name="Prot_TempbanHours" xml:space="preserve"><value>Stunden ohne Zutritt</value></data>
+  <data name="Prot_Window" xml:space="preserve"><value>Beleidigung nach so vielen Minuten vergessen</value></data>
+  <data name="Prot_NeverAtZero" xml:space="preserve"><value>0 bedeutet: nie.</value></data>
+  <data name="Prot_Logs" xml:space="preserve"><value>Was passiert ist</value></data>
+  <data name="Prot_LogsDesc" xml:space="preserve"><value>Die letzten Funde. Beim Chat steht, was blockiert wurde, samt Beleidigungen.</value></data>
   <data name="Prot_Refresh" xml:space="preserve"><value>Aktualisieren</value></data>
-  <data name="Prot_LogEmpty" xml:space="preserve"><value>Noch nichts protokolliert.</value></data>
+  <data name="Prot_LogEmpty" xml:space="preserve"><value>Noch ist nichts passiert.</value></data>
+  <data name="Prot_Punish" xml:space="preserve"><value>Was mit dem passiert, der beleidigt</value></data>
+  <data name="Prot_LogCheats" xml:space="preserve"><value>Schummeln</value></data>
+  <data name="Prot_LogChat" xml:space="preserve"><value>Beleidigungen</value></data>
 </root>
