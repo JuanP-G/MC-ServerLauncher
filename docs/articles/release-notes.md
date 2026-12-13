@@ -82,7 +82,7 @@ sections, the steps and the pictures; **Technical** is every change with its fil
 links to the file and to the pull request. The **Filter** button unfolds the chips (all, new, fixes,
 security, notices, "for me"). "For me" and the green mark come from `audience`: the app compares it with
 the user's own servers, so an article about Paper servers is marked only for whoever has one. Media files
-go in `Resources/Releases/Media/X.Y.Z/` and are embedded in the app. A recording that shows the app's text goes in the folder of its language (`es/`, `en/`; English is the fallback). A GIF plays while its article is on screen.
+go in `Resources/Releases/Media/X.Y.Z/` and are embedded in the app. A picture or recording that shows the app's text goes in the folder of its language (`es/`, `en/`, `pt/`, `fr/`, `de/`; English is the fallback, then the release's own folder). A GIF plays while its article is on screen.
 
 ## Checklist for a release
 
