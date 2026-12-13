@@ -1625,7 +1625,7 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Horizon_ParallelTickDesc" xml:space="preserve"><value>Horizon shares the work of each tick among helper threads. It can help with many players on a processor with several cores. Applied after a restart.</value></data>
   <data name="Horizon_LowMemory" xml:space="preserve"><value>Save memory</value></data>
   <data name="Horizon_LowMemoryDesc" xml:space="preserve"><value>No transparent huge pages: about 60 MB less while idle for about 1 % more time per tick. Applied after a restart.</value></data>
-  <data name="Horizon_ExistingNote" xml:space="preserve"><value>The newest Horizon build is prepared and the folder’s server.toml is pointed at its game files. The world and the other settings are not touched. You need to have opened Minecraft 26.3 once with the official launcher.</value></data>
+  <data name="Horizon_ExistingNote" xml:space="preserve"><value>The newest Horizon build is prepared and the folder’s server.toml is pointed at its game files. The world and the other settings are not touched. If your official launcher does not have Minecraft 26.3, it is downloaded from Mojang.</value></data>
   <data name="Cs_ExistingHorizonBuildFmt" xml:space="preserve"><value>The folder now uses Horizon {0}.</value></data>
   <data name="HorizonUpdate_Title" xml:space="preserve"><value>Horizon version</value></data>
   <data name="HorizonUpdate_InstalledFmt" xml:space="preserve"><value>Installed: {0}</value></data>
