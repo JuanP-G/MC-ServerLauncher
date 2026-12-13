@@ -99,26 +99,5 @@
                 </StackPanel>
             </DockPanel>
         </Border>
-
-        <!-- Only on Horizon: two protections of its own that vanilla does not have, on unless turned off
-             here. -->
-        <Border x:Name="AnticheatCard" Classes="card" IsVisible="False">
-            <DockPanel Classes="setting">
-                <ToggleSwitch x:Name="AnticheatToggle" Classes="ctl" />
-                <StackPanel>
-                    <TextBlock Text="{loc:Loc Horizon_Anticheat}" Classes="title" />
-                    <TextBlock Classes="desc" Text="{loc:Loc Horizon_AnticheatDesc}" />
-                </StackPanel>
-            </DockPanel>
-        </Border>
-        <Border x:Name="ChatFilterCard" Classes="card" IsVisible="False">
-            <DockPanel Classes="setting">
-                <ToggleSwitch x:Name="ChatFilterToggle" Classes="ctl" />
-                <StackPanel>
-                    <TextBlock Text="{loc:Loc Horizon_ChatFilter}" Classes="title" />
-                    <TextBlock Classes="desc" Text="{loc:Loc Horizon_ChatFilterDesc}" />
-                </StackPanel>
-            </DockPanel>
-        </Border>
     </StackPanel>
 </UserControl>

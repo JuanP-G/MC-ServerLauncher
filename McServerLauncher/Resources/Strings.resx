@@ -1654,7 +1654,7 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="TypeDesc_Horizon" xml:space="preserve"><value>Escrito en Rust. Gasta muy poca memoria.</value></data>
   <data name="Horizon_VersionNote" xml:space="preserve"><value>Se instala la última compilación de Horizon, para Minecraft 26.3. Los archivos del juego se preparan desde tu launcher oficial; si no tiene la 26.3, se descargan de Mojang. La primera vez ocupa cerca de 1 GB y tarda unos minutos.</value></data>
   <data name="Horizon_OpenToml" xml:space="preserve"><value>Abrir server.toml</value></data>
-  <data name="Horizon_TomlDesc" xml:space="preserve"><value>Las otras páginas de ajustes se guardan aquí. Lo que no está en ellas, como los detalles del anticheat o del filtro de chat, se cambia en este archivo. server.properties se vuelve a escribir a partir de él en cada arranque.</value></data>
+  <data name="Horizon_TomlDesc" xml:space="preserve"><value>Las otras páginas de ajustes se guardan aquí. Lo que no está en ellas, como tu propia lista de palabras para el filtro de chat, se cambia en este archivo. server.properties se vuelve a escribir a partir de él en cada arranque.</value></data>
   <data name="Msg_HorizonResolving" xml:space="preserve"><value>Buscando la última compilación de Horizon...</value></data>
   <data name="Msg_HorizonFoundFmt" xml:space="preserve"><value>Horizon {0}.</value></data>
   <data name="Msg_HorizonDownloadingFmt" xml:space="preserve"><value>Descargando Horizon: {0} %</value></data>
@@ -1672,9 +1672,9 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Horizon_LowMemory" xml:space="preserve"><value>Ahorrar memoria</value></data>
   <data name="Horizon_LowMemoryDesc" xml:space="preserve"><value>Sin páginas enormes transparentes: unos 60 MB menos en reposo a cambio de un 1 % más de tiempo por tick. Se aplica al reiniciar.</value></data>
   <data name="Horizon_Anticheat" xml:space="preserve"><value>Anticheat de Horizon</value></data>
-  <data name="Horizon_AnticheatDesc" xml:space="preserve"><value>Vanilla no lo tiene. Ignora los ataques que un cliente normal no puede hacer y las trampas para no caer o andar sobre el agua: expulsa y, a la segunda, banea. Lo apunta en logs/anticheat.log. Se aplica al reiniciar.</value></data>
+  <data name="Horizon_AnticheatDesc" xml:space="preserve"><value>Vanilla no lo tiene. Vigila trampas que un cliente normal no puede hacer. Lo apunta en logs/anticheat.log. Se aplica al reiniciar.</value></data>
   <data name="Horizon_ChatFilter" xml:space="preserve"><value>Filtro de chat de Horizon</value></data>
-  <data name="Horizon_ChatFilterDesc" xml:space="preserve"><value>Vanilla no lo tiene. Un mensaje, cartel o nombre con un insulto de odio no llega a nadie; a la segunda vez silencia y a la tercera banea por un tiempo. Lo apunta en logs/chat-filter.log. Se aplica al reiniciar.</value></data>
+  <data name="Horizon_ChatFilterDesc" xml:space="preserve"><value>Vanilla no lo tiene. Un mensaje, cartel o nombre con un insulto de odio no llega a nadie. Lo apunta en logs/chat-filter.log. Se aplica al reiniciar.</value></data>
   <data name="Horizon_ExistingNote" xml:space="preserve"><value>Se prepara la última compilación de Horizon y el server.toml de la carpeta pasa a usar sus archivos del juego. El mundo y los demás ajustes no se tocan. Si tu launcher oficial no tiene Minecraft 26.3, se descarga de Mojang.</value></data>
   <data name="Cs_ExistingHorizonBuildFmt" xml:space="preserve"><value>La carpeta usa ahora Horizon {0}.</value></data>
   <data name="HorizonUpdate_Title" xml:space="preserve"><value>Versión de Horizon</value></data>
@@ -1693,4 +1693,33 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Msg_HorizonGameMissingFmt" xml:space="preserve"><value>El launcher oficial no tiene Minecraft {0}: se descargan de Mojang los archivos que hacen falta ({1} MB).</value></data>
   <data name="Msg_HorizonGameProgressFmt" xml:space="preserve"><value>Descargando Minecraft: {0} %</value></data>
   <data name="Msg_HorizonBadGameList" xml:space="preserve"><value>La lista de archivos de Minecraft no se entiende: no se descarga nada.</value></data>
+  <data name="Sset_Protection" xml:space="preserve"><value>Protección</value></data>
+  <data name="Sset_ProtectionHint" xml:space="preserve"><value>Contra trampas e insultos. Se aplica al reiniciar.</value></data>
+  <data name="Prot_Combat" xml:space="preserve"><value>Golpes imposibles</value></data>
+  <data name="Prot_CombatDesc" xml:space="preserve"><value>Kill aura y pegar a varios a la vez: ataques que un cliente normal no puede hacer.</value></data>
+  <data name="Prot_Ground" xml:space="preserve"><value>Suelo falso</value></data>
+  <data name="Prot_GroundDesc" xml:space="preserve"><value>No recibir daño de caída o andar sobre el agua diciendo que se pisa suelo.</value></data>
+  <data name="Prot_Timer" xml:space="preserve"><value>Juego acelerado</value></data>
+  <data name="Prot_TimerDesc" xml:space="preserve"><value>Más ticks de cliente de los que permite el reloj. Horizon aún no se fía de ella: por defecto solo apunta.</value></data>
+  <data name="Prot_Prediction" xml:space="preserve"><value>Movimiento imposible</value></data>
+  <data name="Prot_PredictionDesc" xml:space="preserve"><value>Velocidad, vuelo o ignorar el empuje, recalculando el movimiento. Horizon aún no se fía de ella: por defecto solo apunta.</value></data>
+  <data name="Prot_Act" xml:space="preserve"><value>Actúa</value></data>
+  <data name="Prot_LogOnly" xml:space="preserve"><value>Solo apunta</value></data>
+  <data name="Prot_Off" xml:space="preserve"><value>Apagada</value></data>
+  <data name="Prot_Ban" xml:space="preserve"><value>Banear al jugador</value></data>
+  <data name="Prot_BanDefault" xml:space="preserve"><value>Lo que traiga Horizon</value></data>
+  <data name="Prot_BanNever" xml:space="preserve"><value>Nunca</value></data>
+  <data name="Prot_BanAtFmt" xml:space="preserve"><value>A la expulsión {0}</value></data>
+  <data name="Prot_Alerts" xml:space="preserve"><value>Avisar a los operadores</value></data>
+  <data name="Prot_AlertsDesc" xml:space="preserve"><value>Los avisos salen en el chat de los operadores conectados. La consola los recibe siempre.</value></data>
+  <data name="Prot_MuteAfter" xml:space="preserve"><value>Silenciar a la falta número</value></data>
+  <data name="Prot_MuteMinutes" xml:space="preserve"><value>Minutos en silencio</value></data>
+  <data name="Prot_TempbanAfter" xml:space="preserve"><value>Banear un tiempo a la falta número</value></data>
+  <data name="Prot_TempbanHours" xml:space="preserve"><value>Horas de baneo</value></data>
+  <data name="Prot_Window" xml:space="preserve"><value>Minutos durante los que cuenta una falta</value></data>
+  <data name="Prot_NeverAtZero" xml:space="preserve"><value>0: nunca.</value></data>
+  <data name="Prot_Logs" xml:space="preserve"><value>Registro</value></data>
+  <data name="Prot_LogsDesc" xml:space="preserve"><value>Las últimas líneas. El registro del filtro de chat incluye el texto que ha bloqueado.</value></data>
+  <data name="Prot_Refresh" xml:space="preserve"><value>Actualizar</value></data>
+  <data name="Prot_LogEmpty" xml:space="preserve"><value>Todavía no hay nada apuntado.</value></data>
 </root>

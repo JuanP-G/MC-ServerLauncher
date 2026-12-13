@@ -104,8 +104,8 @@ Defaults the app writes in `server.toml`:
 - `panel.bind = ""`: the fixed port 8130 collides with a second server.
 - `backups.every = "0"` while the app schedules its own backups. Decide in phase 5 whether to use Horizon's
   `backup` and `restore` instead.
-- Anticheat and chat filter are on by default and are not vanilla: show them in the editor. Done as two switches on the Gameplay page; `config set` does not take these keys, so the
-  app writes their line and checks the file with `config`.
+- Anticheat and chat filter are on by default and are not vanilla: show them in the editor. Done as a Protection page of its own (switches, each check's mode and ban, mutes and the
+  records); `config set` does not take these keys, so the app writes their lines and checks the file with `config`.
 - Never edit `server.properties`; the server rewrites it from `server.toml`.
 - Do not call `horizon-server update` or `rollback`: the app owns the versions.
 - Stop with `stop` on stdin or `horizon-server stop`, never by killing only the supervisor. Count the memory of

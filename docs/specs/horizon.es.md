@@ -109,8 +109,8 @@ Valores que la app escribe en `server.toml`:
 - `panel.bind = ""`: el puerto fijo 8130 choca con un segundo servidor.
 - `backups.every = "0"` mientras la app programe sus propias copias. En la fase 5 se decide si usar en su lugar
   `backup` y `restore` de Horizon.
-- El anticheat y el filtro de chat vienen activados y no son vanilla: se muestran en el editor. Hecho como dos interruptores en la página Partida; `config set` no admite esas claves,
-  así que la app escribe su línea y comprueba el archivo con `config`.
+- El anticheat y el filtro de chat vienen activados y no son vanilla: se muestran en el editor. Hecho como una página Protección propia (interruptores, modo y baneo de cada comprobación,
+  silencios y los registros); `config set` no admite esas claves, así que la app escribe sus líneas y comprueba el archivo con `config`.
 - No editar nunca `server.properties`; el servidor lo reescribe desde `server.toml`.
 - No llamar a `horizon-server update` ni `rollback`: las versiones las gestiona la app.
 - Parar con `stop` por la entrada estándar o con `horizon-server stop`, nunca matando solo el supervisor. Contar la
