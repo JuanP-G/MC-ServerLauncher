@@ -1665,4 +1665,13 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Prot_Punish" xml:space="preserve"><value>Was mit dem passiert, der beleidigt</value></data>
   <data name="Prot_LogCheats" xml:space="preserve"><value>Schummeln</value></data>
   <data name="Prot_LogChat" xml:space="preserve"><value>Beleidigungen</value></data>
+  <data name="Msg_PackUnreadable" xml:space="preserve"><value>Diese Datei ist kein gültiges Modrinth-Modpack (.mrpack).</value></data>
+  <data name="Msg_PackUnsupportedFmt" xml:space="preserve"><value>Dieses Modpack benötigt „{0}“, das die App noch nicht installieren kann.</value></data>
+  <data name="Msg_PackUnsafePathFmt" xml:space="preserve"><value>Das Modpack versucht, in einen nicht erlaubten Pfad zu schreiben: {0}</value></data>
+  <data name="Msg_PackBadDownloadFmt" xml:space="preserve"><value>Das Modpack nennt keine sichere Quelle zum Herunterladen von {0}.</value></data>
+  <data name="Msg_PackWrongFileFmt" xml:space="preserve"><value>Die Datei {0} ist nicht die, die das Modpack beschreibt. Meist liegt der Fehler im Modpack selbst: Sein Autor muss ihn beheben.</value></data>
+  <data name="Msg_PackTooBig" xml:space="preserve"><value>Das Modpack ist zu groß und wurde nicht installiert.</value></data>
+  <data name="Msg_PackDownloadingFmt" xml:space="preserve"><value>Download {0} von {1}: {2}</value></data>
+  <data name="Msg_PackSkippedClientFmt" xml:space="preserve"><value>{0} läuft nur im Spiel des Spielers und wird nicht auf dem Server installiert.</value></data>
+  <data name="Msg_PackSidesUnchecked" xml:space="preserve"><value>Modrinth konnte nicht gefragt werden, welche Mods nur für Spieler sind; falls der Server nicht startet, prüfe das.</value></data>
 </root>

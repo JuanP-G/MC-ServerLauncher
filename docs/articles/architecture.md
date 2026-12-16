@@ -527,6 +527,14 @@ are no hard-coded machine paths.
 - **`ServerJarInstaller`** — the one place that knows how each type is obtained. The new-server panel and the
   Type and version page of a server's settings both call it; the chain used to be written out inline in both, and a type present in one and
   missing from the other silently produced a Vanilla server.
+- **`Mrpack`** / **`MrpackInstaller`** — Modrinth's modpack format (`.mrpack`). `Mrpack` reads the index and
+  refuses the whole pack for a path that leaves the server folder, a download from a host outside
+  `TrustedHosts.ModpackFiles` or a loader the app cannot install (Quilt among them). `MrpackInstaller` downloads and
+  unpacks into a staging folder and checks every SHA-512 before anything is moved in, so a failed download changes
+  nothing; the move itself needs the server stopped. It never writes `eula.txt`, the operator, whitelist and ban
+  lists, the launch files or `libraries/`, takes only gameplay keys from a pack's `server.properties`, and leaves
+  out client-only mods, asking both the jar and Modrinth, since real packs mark many of them as needed on the server. `ServerJarInstaller.InstallAsync` takes the exact loader version a pack pins. Nothing in the
+  interface calls these yet.
 - **`ModLoaderService`** / **`PaperService`** / **`PurpurService`** — install a mod loader (Fabric/Forge/NeoForge) or a
   Paper/Purpur build. Purpur publishes only an MD5 for its builds, not a SHA-256; HTTPS authenticates the source and
   the hash is there to catch a corrupted download, which is documented in the service itself. Also

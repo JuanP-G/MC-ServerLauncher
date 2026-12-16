@@ -1665,4 +1665,13 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Prot_Punish" xml:space="preserve"><value>O que acontece a quem insulta</value></data>
   <data name="Prot_LogCheats" xml:space="preserve"><value>Batotas</value></data>
   <data name="Prot_LogChat" xml:space="preserve"><value>Insultos</value></data>
+  <data name="Msg_PackUnreadable" xml:space="preserve"><value>Este ficheiro não é um modpack válido do Modrinth (.mrpack).</value></data>
+  <data name="Msg_PackUnsupportedFmt" xml:space="preserve"><value>Este modpack precisa de “{0}”, que a aplicação ainda não consegue instalar.</value></data>
+  <data name="Msg_PackUnsafePathFmt" xml:space="preserve"><value>O modpack tenta escrever num caminho não permitido: {0}</value></data>
+  <data name="Msg_PackBadDownloadFmt" xml:space="preserve"><value>O modpack não indica um local seguro para descarregar {0}.</value></data>
+  <data name="Msg_PackWrongFileFmt" xml:space="preserve"><value>O ficheiro {0} não é o que o modpack descreve. Costuma ser um erro do próprio modpack: o autor tem de o corrigir.</value></data>
+  <data name="Msg_PackTooBig" xml:space="preserve"><value>O modpack é demasiado grande e não foi instalado.</value></data>
+  <data name="Msg_PackDownloadingFmt" xml:space="preserve"><value>A descarregar {0} de {1}: {2}</value></data>
+  <data name="Msg_PackSkippedClientFmt" xml:space="preserve"><value>{0} só funciona no jogo do jogador; não é instalado no servidor.</value></data>
+  <data name="Msg_PackSidesUnchecked" xml:space="preserve"><value>Não foi possível perguntar ao Modrinth que mods são só do jogador; se o servidor não arrancar, verifique isso.</value></data>
 </root>
