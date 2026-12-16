@@ -1670,6 +1670,8 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Msg_PackUnsafePathFmt" xml:space="preserve"><value>Le modpack tente d’écrire à un emplacement non autorisé : {0}</value></data>
   <data name="Msg_PackBadDownloadFmt" xml:space="preserve"><value>Le modpack n’indique aucune source sûre pour télécharger {0}.</value></data>
   <data name="Msg_PackWrongFileFmt" xml:space="preserve"><value>Le fichier {0} n’est pas celui que décrit le modpack. C’est en général une erreur du modpack lui-même : son auteur doit la corriger.</value></data>
+  <data name="Msg_PackIncompleteFmt" xml:space="preserve"><value>Le modpack n’est pas complet : il a besoin de {0} fichiers qu’il ne peut pas inclure. Téléchargez-les à la main et placez chacun dans le dossier indiqué avant de démarrer :</value></data>
+  <data name="Msg_ModWantedWindow" xml:space="preserve"><value>Un mod a voulu ouvrir une fenêtre, ce que le serveur ne permet pas. Cela arrive souvent quand il reste des mods à télécharger pour un modpack : consultez ses instructions.</value></data>
   <data name="Msg_PackTooBig" xml:space="preserve"><value>Le modpack est trop volumineux et n’a pas été installé.</value></data>
   <data name="Msg_PackDownloadingFmt" xml:space="preserve"><value>Téléchargement {0} sur {1} : {2}</value></data>
   <data name="Msg_PackSkippedClientFmt" xml:space="preserve"><value>{0} ne fonctionne que dans le jeu du joueur ; il n’est pas installé sur le serveur.</value></data>

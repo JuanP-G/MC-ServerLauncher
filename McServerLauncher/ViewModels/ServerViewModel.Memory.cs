@@ -166,6 +166,7 @@ public partial class ServerViewModel
     {
         var props = _properties.Read(Config.PropertiesPath);
         _sawOutOfMemory = false;
+        _saidNoWindows = false;
         _agentRun = plan.Flags.Contains(MemoryAgent.Flag);
         _sawAgentLoadError = false;
         _margins = HeapMargins.Relaxed;
@@ -279,6 +280,16 @@ public partial class ServerViewModel
     private void WatchForAgentError(string line)
     {
         if (_agentRun && MemoryAgent.IsLoadError(line)) _sawAgentLoadError = true;
+    }
+
+    private bool _saidNoWindows;
+
+    /// <summary>Says why, once a run, when a mod fails because it wanted to open a window.</summary>
+    private void WatchForWindow(string line)
+    {
+        if (_saidNoWindows || !line.Contains("java.awt.HeadlessException", StringComparison.Ordinal)) return;
+        _saidNoWindows = true;
+        RunOnUi(() => OnConsoleLine(Localizer.Get("Msg_ModWantedWindow")));
     }
 
     /// <summary>Notes a console line that says the server ran out of memory.</summary>

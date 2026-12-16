@@ -647,7 +647,9 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   versión. `--sun-misc-unsafe-memory-access` no se añade a propósito: sus valores aceptados cambian de una
   versión a otra. Además pasa siempre `ConsoleEncodingFlags` (`stdout.encoding` y compañía en UTF-8, también al
   instalador de Forge) y escribe la entrada del servidor en UTF-8: si no, Java en Windows usa la página de
-  códigos del sistema y el ruso o el chino llegaban rotos. Y cuando BlueMap avisa de que su descarga no está aceptada, la app **pregunta** —es aceptar
+  códigos del sistema y el ruso o el chino llegaban rotos. `NoWindowFlags` pasa `java.awt.headless=true`: un
+  mod que abría su propia ventana (un aviso de mods que faltan, por ejemplo) dejaba el servidor esperando una
+  respuesta que la app no veía; ahora falla y la consola dice por qué. Y cuando BlueMap avisa de que su descarga no está aceptada, la app **pregunta** —es aceptar
   bajar ficheros del cliente de Mojang— y si dices que sí cambia ese único valor en `core.conf` y manda
   `bluemap reload`. El resto de avisos de un arranque con mods (refmaps, mixins dirigidos a mods ausentes, un
   valor del registro de Windows, Distant Horizons recomendando ZGC para los FPS del cliente) no le toca
