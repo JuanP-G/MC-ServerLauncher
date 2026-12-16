@@ -39,6 +39,10 @@ public class VersionResult
     [JsonPropertyName("loaders")]
     public List<string> Loaders { get; set; } = new();
 
+    /// <summary>Which side of the game this version runs on, e.g. "client_only".</summary>
+    [JsonPropertyName("environment")]
+    public string? Environment { get; set; }
+
     [JsonPropertyName("files")]
     public List<VersionFile> Files { get; set; } = new();
 

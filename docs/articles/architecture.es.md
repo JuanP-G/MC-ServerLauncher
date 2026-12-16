@@ -543,6 +543,14 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
 - **`ServerJarInstaller`** — el único sitio que sabe cómo se obtiene cada tipo. Lo llaman el panel de nuevo servidor y
   la página Tipo y versión de la configuración; antes la cadena estaba escrita en los dos, y un tipo presente en uno y ausente en el otro
   producía un servidor Vanilla sin decir nada.
+- **`Mrpack`** / **`MrpackInstaller`** — el formato de modpack de Modrinth (`.mrpack`). `Mrpack` lee el índice y
+  rechaza el pack entero por una ruta que se salga de la carpeta del servidor, una descarga de un sitio fuera de
+  `TrustedHosts.ModpackFiles` o un loader que la app no sabe instalar (Quilt entre ellos). `MrpackInstaller` descarga
+  y descomprime en una carpeta intermedia y comprueba cada SHA-512 antes de mover nada, así que una descarga fallida
+  no cambia nada; el movimiento en sí necesita el servidor parado. Nunca escribe `eula.txt`, las listas de
+  operadores, permitidos y vetados, los archivos de arranque ni `libraries/`, solo toma las claves de juego del
+  `server.properties` del pack y deja fuera los mods solo de cliente, preguntando al propio jar y a Modrinth, porque los packs reales marcan muchos como necesarios en el servidor. `ServerJarInstaller.InstallAsync` admite la versión exacta del loader que fija un
+  pack. Todavía no los llama nada de la interfaz.
 - **`ModLoaderService`** / **`PaperService`** / **`PurpurService`** — instalan un mod loader (Fabric/Forge/NeoForge) o un
   build de Paper/Purpur. Purpur solo publica MD5 de sus builds, no SHA-256: HTTPS autentica el origen y el hash está
   para detectar una descarga corrupta, y así queda explicado en el propio servicio. También instalan

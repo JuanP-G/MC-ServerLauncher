@@ -168,7 +168,7 @@ public class ModrinthService
     /// Several projects in a single request. Used for dependencies and related mods, so opening a
     /// mod with five dependencies costs one request rather than five.
     /// </summary>
-    public async Task<List<ProjectDetail>?> GetProjectsAsync(IEnumerable<string> ids,
+    public virtual async Task<List<ProjectDetail>?> GetProjectsAsync(IEnumerable<string> ids,
         CancellationToken ct = default)
     {
         // Sorted + deduplicated so two callers asking for the same set share one cache entry.
