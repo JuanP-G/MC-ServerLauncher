@@ -64,7 +64,7 @@ public class ConsoleSelfFixTests : IDisposable
 
         Assert.Equal("-Xms4G -Xmx6G --enable-native-access=ALL-UNNAMED " +
             "-Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.stderr.encoding=UTF-8 " +
-            "-jar fabric-server.jar nogui", args);
+            "-Djava.awt.headless=true -jar fabric-server.jar nogui", args);
     }
 
     [Fact]

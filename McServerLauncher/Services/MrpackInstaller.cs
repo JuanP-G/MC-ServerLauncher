@@ -3,6 +3,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Net.Http;
 using System.Security.Cryptography;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using McServerLauncher.Localization;
@@ -47,8 +48,9 @@ public sealed class MrpackInstaller
         private readonly string _folder;
 
         internal Staged(string staging, string folder, IReadOnlyList<string> paths,
-            IReadOnlyDictionary<string, string> properties)
+            IReadOnlyDictionary<string, string> properties, IReadOnlyList<MissingFile> missing)
         {
+            Missing = missing;
             _staging = staging;
             _folder = folder;
             Paths = paths;
@@ -64,6 +66,12 @@ public sealed class MrpackInstaller
         /// user's.
         /// </summary>
         public IReadOnlyDictionary<string, string> Properties { get; }
+
+        /// <summary>
+        /// Files the pack itself says it needs and cannot ship: they have to be downloaded by hand,
+        /// and until then the pack refuses to start.
+        /// </summary>
+        public IReadOnlyList<MissingFile> Missing { get; }
 
         /// <summary>
         /// Whether the pack brings a world. On a new server it is meant to be there; on one that
@@ -131,7 +139,14 @@ public sealed class MrpackInstaller
                 return TakeProperties(staging, paths);
             }, ct);
             await DropClientOnlyAsync(staging, paths, log, ct);
-            return new Staged(staging, folder, paths.ToList(), properties);
+            var missing = FindMissing(staging, folder);
+            if (missing.Count > 0)
+            {
+                log?.Report(Localizer.Format("Msg_PackIncompleteFmt", missing.Count));
+                foreach (var mod in missing)
+                    log?.Report($"- {mod.Folder}/{mod.FileName}" + (mod.Url is null ? "" : $": {mod.Url}"));
+            }
+            return new Staged(staging, folder, paths.ToList(), properties, missing);
         }
         catch
         {
@@ -306,6 +321,54 @@ public sealed class MrpackInstaller
             File.Delete(Path.Combine(staging, path));
             log?.Report(Localizer.Format("Msg_PackSkippedClientFmt", Path.GetFileName(path)));
         }
+    }
+
+    /// <summary>A mod, or a resource pack, that the pack asks for and does not carry.</summary>
+    public sealed record MissingFile(string Folder, string FileName, string? Url);
+
+    /// <summary>
+    /// What the pack lists for the "Missing Mods Checker" mod, the way packs hand over mods they are
+    /// not allowed to redistribute, minus what is already there.
+    /// </summary>
+    private static IReadOnlyList<MissingFile> FindMissing(string staging, string folder)
+    {
+        const string list = "config/missing_mods_checker.json";
+        var path = Path.Combine(staging, list);
+        if (!File.Exists(path) || new FileInfo(path).Length > 1024 * 1024) return [];
+
+        var missing = new List<MissingFile>();
+        try
+        {
+            using var json = JsonDocument.Parse(File.ReadAllText(path));
+            if (json.RootElement.ValueKind != JsonValueKind.Array) return [];
+
+            foreach (var entry in json.RootElement.EnumerateArray().Take(200))
+            {
+                if (Text(entry, "pattern") is not { } name || !AtomicDownload.IsSafeFileName(name)) continue;
+                var where = Text(entry, "destination") is { } d && AtomicDownload.IsSafeFileName(d) ? d : "mods";
+                if (File.Exists(Path.Combine(staging, where, name)) ||
+                    File.Exists(Path.Combine(folder, where, name))) continue;
+
+                // Shown, never fetched, and only when it is a web page.
+                var url = Uri.TryCreate(Text(entry, "url"), UriKind.Absolute, out var u) &&
+                          u.Scheme == Uri.UriSchemeHttps
+                    ? u.AbsoluteUri
+                    : null;
+                missing.Add(new MissingFile(where, name, url));
+            }
+        }
+        catch (JsonException ex)
+        {
+            CrashLog.Write("modpack", ex);
+        }
+
+        return missing;
+
+        static string? Text(JsonElement entry, string property) =>
+            entry.ValueKind == JsonValueKind.Object && entry.TryGetProperty(property, out var value) &&
+            value.ValueKind == JsonValueKind.String
+                ? value.GetString()
+                : null;
     }
 
     /// <summary>The jars Modrinth knows and files as client-only.</summary>

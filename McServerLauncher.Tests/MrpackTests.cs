@@ -305,6 +305,38 @@ public class MrpackTests : IDisposable
         Assert.True(File.Exists(Path.Combine(_server, "mods", "both.jar")));
     }
 
+    [Fact]
+    public async Task Mods_the_pack_cannot_ship_are_listed_unless_they_are_there()
+    {
+        const string list = """
+            [
+              { "pattern": "have.jar", "url": "https://example.com/have", "destination": "mods" },
+              { "pattern": "lack.jar", "url": "https://example.com/lack", "destination": "mods" },
+              { "pattern": "odd.jar", "url": "file:///C:/x" },
+              { "pattern": "../out.jar" }
+            ]
+            """;
+        var pack = Pack(overrides:
+        [
+            ("overrides/config/missing_mods_checker.json", System.Text.Encoding.UTF8.GetBytes(list)),
+            ("overrides/mods/have.jar", FabricMod("have", "*")),
+        ]);
+
+        var index = Mrpack.Read(pack);
+        using var staged = await new MrpackInstaller(new HttpClient(new FakeHandler([])), new Store())
+            .StageAsync(pack, index, _server, null);
+
+        Assert.Equal(["lack.jar", "odd.jar"], staged.Missing.Select(m => m.FileName));
+        Assert.Null(staged.Missing[1].Url);
+    }
+
+    [Fact]
+    public void The_server_opens_no_windows_unless_the_user_asked_for_them()
+    {
+        Assert.Equal(["-Djava.awt.headless=true"], ServerProcessManager.NoWindowFlags(null));
+        Assert.Empty(ServerProcessManager.NoWindowFlags("-Djava.awt.headless=false"));
+    }
+
     // --- Helpers ---
 
     private static byte[] ForgeSidesJar(string id, string gameSide, string loaderSide)
