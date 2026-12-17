@@ -1121,7 +1121,9 @@ está en pantalla.
   salga llena la primera vez, y de nuevo cada vez que se abre. La tarjeta de la cuenta dice si está
   conectada y si algún agente reenvía tráfico de verdad, y muestra cada vía de entrada en su propia
   línea (el agente de la app, el Playit instalado, una clave guardada antigua) con su estado y sus
-  botones. `PlayitAccountStatus` toma esas decisiones como función pura; `TunnelLaneViewModel` solo las
+  botones. Un Playit abierto a mano, sin servicio (`playitd.exe` o un `playit-windows-…exe`), se detecta por
+  su proceso, distinguiéndolo del agente de la app por la ruta (`PlayitManager.IsHandStartedAgent`), y
+  figura como activo sin botones de parar. `PlayitAccountStatus` toma esas decisiones como función pura; `TunnelLaneViewModel` solo las
   viste para la vista. Hasta que Playit responde la primera vez, el titular dice que está comprobando.
   Encima de la tabla, una línea dice cómo va la **red de Playit**; su botón cambia la pantalla por la
   página de la red (`IsNetworkPage`, una página de la misma vista con su vuelta atrás, no una ventana).

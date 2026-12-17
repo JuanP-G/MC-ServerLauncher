@@ -110,6 +110,20 @@ public class PlayitAccountStatusTests
     }
 
     [Fact]
+    public void AnAgentTheUserStartedByHandIsActiveAndOffersNothingToSwitch()
+    {
+        // No service, but playitd.exe is up: the tunnels do forward traffic, and there is nothing
+        // of ours to stop.
+        var card = Build(new Input(HasInstalledKey: true, ServiceInstalled: true,
+            ServiceState: PlayitState.Running, RunningByHand: true));
+
+        Assert.Equal(Localizer.Get("Pa_Head_Active"), card.Headline);
+        Assert.Equal(AccountLevel.Ok, card.Level);
+        Assert.Equal(Localizer.Get("Pa_Inst_Manual"), Installed(card).Text);
+        Assert.Empty(Installed(card).Actions);
+    }
+
+    [Fact]
     public void ARunningServiceOffersStop()
     {
         var lane = Installed(Build(new Input(HasInstalledKey: true, ServiceInstalled: true,
