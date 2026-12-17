@@ -1286,6 +1286,11 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         if (Config.CrossplayEnabled && _crossplay.RepairConfig(Config) is { } repaired)
             OnConsoleLine(repaired);
 
+        // Before the dependency check, which should see the versions the server is about to run with.
+        // Never on a start nobody is watching (a crash, the app opening): see AutoUpdateLibraries.
+        if (LibraryUpdater.ShouldRunOnStart(Config, isAutoRestart))
+            await UpdateLibrariesBeforeStartAsync();
+
         // Everything the mods and plugins need is there — or the user has decided about it.
         if (!await _preflight.CheckContentDependenciesAsync(isAutoRestart))
             return false;
@@ -1293,6 +1298,27 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         // Make sure the configured Java is compatible with this server's version — when it runs on one.
         if (!IsNative) await _preflight.EnsureCompatibleJavaAsync();
         return true;
+    }
+
+    /// <summary>
+    /// Updates the library mods and says what it did in the console. Never refuses the start: an
+    /// update that could not be made leaves the versions that were already working.
+    /// </summary>
+    private async Task UpdateLibrariesBeforeStartAsync()
+    {
+        try
+        {
+            var line = LibraryUpdater.Describe(await Mods.UpdateLibrariesAsync());
+            if (line is not null) OnConsoleLine(line);
+        }
+        catch (OperationCanceledException)
+        {
+            // The app is closing; the start that follows is abandoned by its own check.
+        }
+        catch (Exception ex)
+        {
+            OnConsoleLine(Localizer.Format("Msg_LibrariesErrorFmt", ErrorMessages.Describe(ex)));
+        }
     }
 
     /// <summary>

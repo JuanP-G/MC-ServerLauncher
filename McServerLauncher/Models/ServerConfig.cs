@@ -265,6 +265,18 @@ public partial class ServerConfig : ObservableObject
     [ObservableProperty]
     private bool _startWithApp;
 
+    /// <summary>
+    /// Brings the library mods (Fabric API and the like) to their newest compatible version each time
+    /// the server is started by hand.
+    /// </summary>
+    /// <remarks>
+    /// Off by default, and libraries only: a new version of an ordinary mod can need other mods updated
+    /// with it, and an unattended update that leaves the server unable to start is worse than an old
+    /// version. A start nobody is watching (after a crash, with the app) never updates anything.
+    /// </remarks>
+    [ObservableProperty]
+    private bool _autoUpdateLibraries;
+
     // --- Crossplay (Java + Bedrock) ---
 
     /// <summary>

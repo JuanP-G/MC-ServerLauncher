@@ -1585,6 +1585,12 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Title_FileUnreadable" xml:space="preserve"><value>No se pudo leer un archivo</value></data>
   <data name="Msg_ListUnreadableFmt" xml:space="preserve"><value>No se pudo leer {0}, así que no se ha cambiado. Comprueba que ningún otro programa lo tenga abierto y que su contenido sea correcto.</value></data>
   <data name="Msg_BanListError" xml:space="preserve"><value>Error en la lista de baneados: {0}</value></data>
+  <data name="Libraries_AutoUpdateTitle" xml:space="preserve"><value>Actualizar las bibliotecas al encender</value></data>
+  <data name="Libraries_AutoUpdateHint" xml:space="preserve"><value>Al encender el servidor a mano, Fabric API y el resto de bibliotecas de mods pasan a su última versión compatible. Solo ellas: un mod normal puede necesitar que otros se actualicen a la vez, así que esos se siguen actualizando desde la pestaña Mods. No se actualiza nada cuando el servidor se reinicia solo tras una caída ni al abrir la app.</value></data>
+  <data name="Msg_LibrariesCheckFailed" xml:space="preserve"><value>No se pudo comprobar si hay versiones nuevas de las bibliotecas. Se arranca con las que hay.</value></data>
+  <data name="Msg_LibrariesUpdatedFmt" xml:space="preserve"><value>Bibliotecas actualizadas antes de encender: {0} ({1}).</value></data>
+  <data name="Msg_LibrariesPartialFmt" xml:space="preserve"><value>Bibliotecas actualizadas antes de encender: {0}. No se pudieron actualizar {1}: {2}. Se arranca con las versiones que había.</value></data>
+  <data name="Msg_LibrariesErrorFmt" xml:space="preserve"><value>No se pudieron actualizar las bibliotecas: {0}. Se arranca con las que hay.</value></data>
   <data name="Playit_TunnelDisabled" xml:space="preserve"><value>Túnel desactivado</value></data>
   <data name="Tunnel_StateDisabled" xml:space="preserve"><value>Este túnel está desactivado en Playit: actívalo en Túneles.</value></data>
   <data name="Tunnel_StateAppAgentOff" xml:space="preserve"><value>El túnel es del agente de la app, que está parado: nadie podrá entrar hasta que arranque (mira Túneles).</value></data>

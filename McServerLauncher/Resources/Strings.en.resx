@@ -1539,6 +1539,12 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Title_FileUnreadable" xml:space="preserve"><value>A file could not be read</value></data>
   <data name="Msg_ListUnreadableFmt" xml:space="preserve"><value>{0} could not be read, so it has not been changed. Check that no other program has it open and that its content is valid.</value></data>
   <data name="Msg_BanListError" xml:space="preserve"><value>Ban list error: {0}</value></data>
+  <data name="Libraries_AutoUpdateTitle" xml:space="preserve"><value>Update libraries when starting</value></data>
+  <data name="Libraries_AutoUpdateHint" xml:space="preserve"><value>When you start the server by hand, Fabric API and the other library mods are brought to their newest compatible version. Libraries only: an ordinary mod can need others updated with it, so those are still updated from the Mods tab. Nothing is updated when the server restarts by itself after a crash or when the app opens.</value></data>
+  <data name="Msg_LibrariesCheckFailed" xml:space="preserve"><value>Could not check for newer library versions. Starting with the ones installed.</value></data>
+  <data name="Msg_LibrariesUpdatedFmt" xml:space="preserve"><value>Libraries updated before starting: {0} ({1}).</value></data>
+  <data name="Msg_LibrariesPartialFmt" xml:space="preserve"><value>Libraries updated before starting: {0}. {1} could not be updated: {2}. Starting with the versions that were there.</value></data>
+  <data name="Msg_LibrariesErrorFmt" xml:space="preserve"><value>Could not update the libraries: {0}. Starting with the ones installed.</value></data>
   <data name="Playit_TunnelDisabled" xml:space="preserve"><value>Tunnel disabled</value></data>
   <data name="Tunnel_StateDisabled" xml:space="preserve"><value>This tunnel is disabled on Playit: enable it in Tunnels.</value></data>
   <data name="Tunnel_StateAppAgentOff" xml:space="preserve"><value>This tunnel belongs to the app's agent, which is not running: nobody can join until it starts (see Tunnels).</value></data>
