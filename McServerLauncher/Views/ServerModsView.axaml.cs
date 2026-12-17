@@ -54,6 +54,7 @@ public partial class ServerModsView : UserControl
         PacksKind.IsChecked = packs;
         StorePanel.IsVisible = !packs;
         PackInstall.IsVisible = packs;
+        if (!packs) PackInstall.Abandon();
         if (packs && DataContext is ServerModsViewModel vm)
             PackInstall.Begin(new Services.PackTarget(vm.ServerType, vm.GameVersion), vm.ServerFolder,
                 vm.IsServerRunning);
