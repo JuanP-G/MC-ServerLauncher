@@ -533,8 +533,21 @@ are no hard-coded machine paths.
   unpacks into a staging folder and checks every SHA-512 before anything is moved in, so a failed download changes
   nothing; the move itself needs the server stopped. It never writes `eula.txt`, the operator, whitelist and ban
   lists, the launch files or `libraries/`, takes only gameplay keys from a pack's `server.properties`, and leaves
-  out client-only mods, asking both the jar and Modrinth, since real packs mark many of them as needed on the server. `ServerJarInstaller.InstallAsync` takes the exact loader version a pack pins. Nothing in the
-  interface calls these yet.
+  out client-only mods, asking both the jar and Modrinth, since real packs mark many of them as needed on the server. `ServerJarInstaller.InstallAsync` takes the exact loader version a pack pins.
+  `MrpackInstaller.PreviewAsync` reads only the pack's zip, so the new-server panel can say what a pack lacks, whether
+  it brings a world and how many of its bundled mods Modrinth does not know, before anything is created. It also
+  leaves out the "Missing Mods Checker" mod, which would open a window and halt a server.
+- **`ModpackCatalog`** / **`ServerProvisioningService.CreateFromPackAsync`** — the *from a modpack* path of the
+  new-server panel. The catalogue searches Modrinth for modpacks with a server side, lists the versions that carry a
+  `.mrpack` and downloads one (checked against Modrinth's hash); what is installed is what the file declares, not
+  what Modrinth files it under. `CreateFromPackAsync` stages the pack first, so a mod that cannot be fetched stops
+  things before a loader is installed, then installs the pinned loader and commits.
+- **`MissingFilesAssistant`** / **`PendingFiles`** — the files a pack cannot ship (listed in its
+  `config/missing_mods_checker.json`, mods only: a server never loads its resource packs). The app opens one
+  CurseForge page at a time (https on `curseforge.com`, nothing else); the person downloads in their browser; the
+  assistant moves a file out of the Downloads folder only when its name is exactly one the pack asked for, it has
+  stopped growing and a jar or zip really is a zip. Nothing the pack supplies is ever run. What is left is kept in
+  `.pending-pack-files.json` in the server folder, and the Mods tab shows a band to resume it.
 - **`ModLoaderService`** / **`PaperService`** / **`PurpurService`** — install a mod loader (Fabric/Forge/NeoForge) or a
   Paper/Purpur build. Purpur publishes only an MD5 for its builds, not a SHA-256; HTTPS authenticates the source and
   the hash is there to catch a corrupted download, which is documented in the service itself. Also
