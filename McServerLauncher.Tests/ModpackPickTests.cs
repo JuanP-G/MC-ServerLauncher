@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
+using McServerLauncher.Models;
 using McServerLauncher.Models.Modrinth;
 using McServerLauncher.Services;
 
@@ -296,6 +297,112 @@ public class ModpackPickTests : IDisposable
         await Assert.ThrowsAsync<UserFacingException>(() => catalog.SearchAsync("a"));
     }
 
+    // --- A pack added to a server that exists ---
+
+    [Fact]
+    public async Task Only_a_pack_for_the_servers_loader_and_game_is_offered()
+    {
+        var catalog = new ModpackCatalog(new Listing(
+        [
+            Version("fabric", "1.0", "release", "2026-01-01", "fabric", "p.mrpack"),
+            Version("forge", "1.1", "release", "2026-02-01", "forge", "p.mrpack"),
+        ]));
+
+        var fits = await catalog.VersionsAsync("proj", new PackTarget(ServerType.Fabric, "1.20.1"));
+        var otherGame = await catalog.VersionsAsync("proj", new PackTarget(ServerType.Fabric, "1.21"));
+
+        Assert.Equal(["fabric"], fits.Select(v => v.VersionId));
+        Assert.Empty(otherGame);
+    }
+
+    [Fact]
+    public void A_file_fits_only_the_server_it_was_made_for()
+    {
+        var index = Mrpack.Read(Pack());
+
+        Assert.True(new PackTarget(ServerType.Fabric, "1.20.1").Fits(index));
+        Assert.False(new PackTarget(ServerType.Forge, "1.20.1").Fits(index));
+        Assert.False(new PackTarget(ServerType.Fabric, "1.19.4").Fits(index));
+    }
+
+    [Fact]
+    public async Task What_the_server_has_stays_and_what_the_pack_replaces_is_kept_aside()
+    {
+        var server = Directory.CreateDirectory(Path.Combine(_root, "srv")).FullName;
+        Directory.CreateDirectory(Path.Combine(server, "mods"));
+        File.WriteAllText(Path.Combine(server, "mods", "mine.jar"), "mine");
+        File.WriteAllText(Path.Combine(server, "mods", "same.jar"), "old");
+        var pack = Pack(("overrides/mods/same.jar", Encoding.UTF8.GetBytes("new")),
+            ("overrides/mods/other.jar", Encoding.UTF8.GetBytes("o")));
+        var into = new PackIntoServer(new MrpackInstaller(modrinth: new Knows()));
+
+        using var prepared = await into.PrepareAsync(server, ServerType.Fabric, pack, Mrpack.Read(pack), null);
+        Assert.Equal(["same.jar"], prepared.ReplacedMods);
+        Assert.Equal(1, prepared.KeptMods);
+        Assert.True(prepared.HasConflicts);
+        into.Apply(prepared);
+
+        Assert.Equal("mine", File.ReadAllText(Path.Combine(server, "mods", "mine.jar")));
+        Assert.Equal("new", File.ReadAllText(Path.Combine(server, "mods", "same.jar")));
+        var backup = Directory.GetFiles(Path.Combine(server, PackIntoServer.BackupFolder), "same.jar",
+            SearchOption.AllDirectories);
+        Assert.Equal("old", File.ReadAllText(Assert.Single(backup)));
+    }
+
+    [Fact]
+    public async Task Another_version_of_a_mod_the_server_has_counts_as_the_same_mod()
+    {
+        var server = Directory.CreateDirectory(Path.Combine(_root, "srv")).FullName;
+        Directory.CreateDirectory(Path.Combine(server, "mods"));
+        File.WriteAllBytes(Path.Combine(server, "mods", "lib-1.0.jar"), FabricJar("lib"));
+        var pack = Pack(("overrides/mods/lib-2.0.jar", FabricJar("lib")));
+        var into = new PackIntoServer(new MrpackInstaller(modrinth: new Knows()));
+
+        using var prepared = await into.PrepareAsync(server, ServerType.Fabric, pack, Mrpack.Read(pack), null);
+        into.Apply(prepared);
+
+        Assert.Equal(["lib-1.0.jar"], prepared.ReplacedMods);
+        Assert.Equal(["lib-2.0.jar"], Directory.GetFiles(Path.Combine(server, "mods")).Select(Path.GetFileName));
+    }
+
+    [Fact]
+    public async Task The_servers_own_world_is_never_written_over()
+    {
+        var server = Directory.CreateDirectory(Path.Combine(_root, "srv")).FullName;
+        Directory.CreateDirectory(Path.Combine(server, "world"));
+        File.WriteAllText(Path.Combine(server, "world", "level.dat"), "mine");
+        var pack = Pack(("overrides/world/level.dat", Encoding.UTF8.GetBytes("theirs")),
+            ("overrides/mods/a.jar", Encoding.UTF8.GetBytes("a")));
+        var into = new PackIntoServer(new MrpackInstaller(modrinth: new Knows()));
+
+        using var prepared = await into.PrepareAsync(server, ServerType.Fabric, pack, Mrpack.Read(pack), null);
+        into.Apply(prepared);
+
+        Assert.True(prepared.SkipsWorld);
+        Assert.Equal("mine", File.ReadAllText(Path.Combine(server, "world", "level.dat")));
+        Assert.True(File.Exists(Path.Combine(server, "mods", "a.jar")));
+    }
+
+    [Fact]
+    public async Task A_pack_that_changes_nothing_of_the_servers_has_no_conflicts()
+    {
+        var server = Directory.CreateDirectory(Path.Combine(_root, "srv")).FullName;
+        var pack = Pack(("overrides/mods/a.jar", Encoding.UTF8.GetBytes("a")));
+        var into = new PackIntoServer(new MrpackInstaller(modrinth: new Knows()));
+
+        using var prepared = await into.PrepareAsync(server, ServerType.Fabric, pack, Mrpack.Read(pack), null);
+
+        Assert.False(prepared.HasConflicts);
+    }
+
+    private static byte[] FabricJar(string id)
+    {
+        using var buffer = new MemoryStream();
+        using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
+            Add(zip, "fabric.mod.json", Encoding.UTF8.GetBytes($"{{\"schemaVersion\":1,\"id\":\"{id}\",\"version\":\"1\"}}"));
+        return buffer.ToArray();
+    }
+
     // --- helpers ---
 
     private static VersionResult Version(string id, string number, string type, string date, string loader,
@@ -348,7 +455,7 @@ public class ModpackPickTests : IDisposable
         public List<ProjectResult>? Hits { get; init; } = [];
 
         public override Task<SearchResponse?> SearchModpacksAsync(string query, int offset = 0, int limit = 20,
-            CancellationToken ct = default) =>
+            string? loader = null, string? gameVersion = null, CancellationToken ct = default) =>
             Task.FromResult(Hits is null ? null : new SearchResponse { Hits = Hits });
 
         public override Task<List<VersionResult>?> GetModpackVersionsAsync(string projectId,

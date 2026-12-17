@@ -150,11 +150,14 @@ public class ModrinthService
     /// <c>environment</c> ignores them, and the client-only ones are a large part of the catalogue.
     /// </remarks>
     public virtual async Task<SearchResponse?> SearchModpacksAsync(string query, int offset = 0, int limit = 20,
-        CancellationToken ct = default)
+        string? loader = null, string? gameVersion = null, CancellationToken ct = default)
     {
-        var facets = "[[\"project_type:modpack\"]," +
-                     "[\"categories:fabric\",\"categories:forge\",\"categories:neoforge\"]," +
-                     "[\"server_side:required\",\"server_side:optional\"]]";
+        var loaders = loader is null
+            ? "[\"categories:fabric\",\"categories:forge\",\"categories:neoforge\"]"
+            : $"[\"categories:{loader}\"]";
+        var facets = "[[\"project_type:modpack\"]," + loaders + "," +
+                     "[\"server_side:required\",\"server_side:optional\"]" +
+                     (gameVersion is not { Length: > 0 } || !gameVersion.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_') ? "" : $",[\"versions:{gameVersion}\"]") + "]";
         var url = $"{ApiBaseUrl}/search?query={Uri.EscapeDataString(query)}" +
                   $"&facets={Uri.EscapeDataString(facets)}&index=relevance&offset={offset}&limit={limit}";
 
