@@ -564,6 +564,13 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   mueve de Descargas un archivo cuyo nombre es exactamente uno de los que pidió el pack, que ha dejado de crecer y que,
   si es un jar o un zip, de verdad es un zip. Nunca se ejecuta nada que traiga el pack. Lo que falta queda en
   `.pending-pack-files.json` en la carpeta del servidor, y la pestaña Mods muestra una banda para retomarlo.
+- **`PackIntoServer`** / **`ModpackInstallView`** — añade un pack a un servidor que ya existe, desde el interruptor
+  «Modpacks» sobre la tienda de la pestaña Mods (solo Fabric, Forge y NeoForge). Solo se ofrecen packs del loader y de
+  la versión de juego del servidor (`PackTarget`), y un `.mrpack` de otra clase se rechaza. `PrepareAsync` prepara el
+  pack y cuenta qué cambiaría: un mod del servidor con el mismo nombre o el mismo id (dos versiones de un mod
+  impiden arrancar), archivos de configuración que sobrescribiría y un mundo que trae, que nunca se copia. Si algo
+  cambia, la persona confirma antes; `Apply` mueve lo sustituido a `.before-modpack/<fecha>/` en vez de borrarlo, y el
+  servidor tiene que estar apagado.
 - **`ModLoaderService`** / **`PaperService`** / **`PurpurService`** — instalan un mod loader (Fabric/Forge/NeoForge) o un
   build de Paper/Purpur. Purpur solo publica MD5 de sus builds, no SHA-256: HTTPS autentica el origen y el hash está
   para detectar una descarga corrupta, y así queda explicado en el propio servicio. También instalan

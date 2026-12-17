@@ -3,9 +3,23 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using McServerLauncher.Localization;
+using McServerLauncher.Models;
 using McServerLauncher.Models.Modrinth;
 
 namespace McServerLauncher.Services;
+
+/// <summary>The server a pack has to fit: only a pack for its loader and game version can be added.</summary>
+/// <param name="Type">The server's type.</param>
+/// <param name="GameVersion">The Minecraft version it runs.</param>
+public sealed record PackTarget(ServerType Type, string GameVersion)
+{
+    /// <summary>The name Modrinth files the loader under.</summary>
+    public string Loader => Type.ToString().ToLowerInvariant();
+
+    /// <summary>Whether <paramref name="pack"/> was made for this server.</summary>
+    public bool Fits(MrpackIndex pack) =>
+        pack.Type == Type && string.Equals(pack.GameVersion, GameVersion, StringComparison.OrdinalIgnoreCase);
+}
 
 /// <summary>One modpack in a search.</summary>
 public sealed record ModpackHit(string ProjectId, string Title, string Description, string? IconUrl,
@@ -41,10 +55,17 @@ public sealed class ModpackCatalog
         _installer = installer ?? new MrpackInstaller(modrinth: _modrinth);
     }
 
-    /// <summary>The first page of what matches. An empty query is the popular ones.</summary>
-    public async Task<IReadOnlyList<ModpackHit>> SearchAsync(string query, CancellationToken ct = default)
+    /// <summary>
+    /// The first page of what matches. An empty query is the popular ones.
+    /// </summary>
+    /// <param name="query">What the person typed.</param>
+    /// <param name="server">When given, only packs for this loader and game version are looked for.</param>
+    /// <param name="ct">Cancels the search.</param>
+    public async Task<IReadOnlyList<ModpackHit>> SearchAsync(string query, PackTarget? server = null,
+        CancellationToken ct = default)
     {
-        var page = await _modrinth.SearchModpacksAsync(query.Trim(), ct: ct);
+        var page = await _modrinth.SearchModpacksAsync(query.Trim(), loader: server?.Loader,
+            gameVersion: server?.GameVersion, ct: ct);
         return page?.Hits
                    .Select(h => new ModpackHit(h.ProjectId, h.Title, h.Description, h.IconUrl, h.Downloads,
                        h.Categories.Where(c => Supported.Contains(c)).ToList()))
@@ -56,13 +77,16 @@ public sealed class ModpackCatalog
     /// The versions that carry a <c>.mrpack</c> for a loader the app can install, newest first, with
     /// finished releases ahead of betas and alphas.
     /// </summary>
-    public async Task<IReadOnlyList<ModpackVersion>> VersionsAsync(string projectId, CancellationToken ct = default)
+    public async Task<IReadOnlyList<ModpackVersion>> VersionsAsync(string projectId, PackTarget? server = null,
+        CancellationToken ct = default)
     {
         var versions = await _modrinth.GetModpackVersionsAsync(projectId, ct)
                        ?? throw new UserFacingException(Localizer.Get("Msg_PackSearchFailed"));
 
         return versions
             .Where(v => v.Loaders.Any(Supported.Contains))
+            .Where(v => server is null ||
+                        (v.Loaders.Contains(server.Loader) && v.GameVersions.Contains(server.GameVersion)))
             .Select(v => (Version: v, File: v.Files.FirstOrDefault(f =>
                 f.Filename.EndsWith(".mrpack", StringComparison.OrdinalIgnoreCase))))
             .Where(x => x.File is not null)
