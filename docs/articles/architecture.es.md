@@ -543,6 +543,14 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
 - **`ServerJarInstaller`** — el único sitio que sabe cómo se obtiene cada tipo. Lo llaman el panel de nuevo servidor y
   la página Tipo y versión de la configuración; antes la cadena estaba escrita en los dos, y un tipo presente en uno y ausente en el otro
   producía un servidor Vanilla sin decir nada.
+- **`Mrpack`** / **`MrpackInstaller`** — el formato de modpack de Modrinth (`.mrpack`). `Mrpack` lee el índice y
+  rechaza el pack entero por una ruta que se salga de la carpeta del servidor, una descarga de un sitio fuera de
+  `TrustedHosts.ModpackFiles` o un loader que la app no sabe instalar (Quilt entre ellos). `MrpackInstaller` descarga
+  y descomprime en una carpeta intermedia y comprueba cada SHA-512 antes de mover nada, así que una descarga fallida
+  no cambia nada; el movimiento en sí necesita el servidor parado. Nunca escribe `eula.txt`, las listas de
+  operadores, permitidos y vetados, los archivos de arranque ni `libraries/`, solo toma las claves de juego del
+  `server.properties` del pack y deja fuera los mods solo de cliente, preguntando al propio jar y a Modrinth, porque los packs reales marcan muchos como necesarios en el servidor. `ServerJarInstaller.InstallAsync` admite la versión exacta del loader que fija un
+  pack. Todavía no los llama nada de la interfaz.
 - **`ModLoaderService`** / **`PaperService`** / **`PurpurService`** — instalan un mod loader (Fabric/Forge/NeoForge) o un
   build de Paper/Purpur. Purpur solo publica MD5 de sus builds, no SHA-256: HTTPS autentica el origen y el hash está
   para detectar una descarga corrupta, y así queda explicado en el propio servicio. También instalan
@@ -639,7 +647,9 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   versión. `--sun-misc-unsafe-memory-access` no se añade a propósito: sus valores aceptados cambian de una
   versión a otra. Además pasa siempre `ConsoleEncodingFlags` (`stdout.encoding` y compañía en UTF-8, también al
   instalador de Forge) y escribe la entrada del servidor en UTF-8: si no, Java en Windows usa la página de
-  códigos del sistema y el ruso o el chino llegaban rotos. Y cuando BlueMap avisa de que su descarga no está aceptada, la app **pregunta** —es aceptar
+  códigos del sistema y el ruso o el chino llegaban rotos. `NoWindowFlags` pasa `java.awt.headless=true`: un
+  mod que abría su propia ventana (un aviso de mods que faltan, por ejemplo) dejaba el servidor esperando una
+  respuesta que la app no veía; ahora falla y la consola dice por qué. Y cuando BlueMap avisa de que su descarga no está aceptada, la app **pregunta** —es aceptar
   bajar ficheros del cliente de Mojang— y si dices que sí cambia ese único valor en `core.conf` y manda
   `bluemap reload`. El resto de avisos de un arranque con mods (refmaps, mixins dirigidos a mods ausentes, un
   valor del registro de Windows, Distant Horizons recomendando ZGC para los FPS del cliente) no le toca

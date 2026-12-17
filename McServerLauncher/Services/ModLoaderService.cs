@@ -38,7 +38,7 @@ public class ModLoaderService
     private const long MaxLoaderBytes = 300L << 20;
 
 
-    public async Task<string> GetLatestFabricLoaderVersionAsync(CancellationToken ct = default)
+    public virtual async Task<string> GetLatestFabricLoaderVersionAsync(CancellationToken ct = default)
     {
         var json = await AppHttp.GetStringCappedAsync(Http, "https://meta.fabricmc.net/v2/versions/loader", AppHttp.MaxApiBytes, ct);
         using var doc = JsonDocument.Parse(json);
@@ -65,7 +65,7 @@ public class ModLoaderService
     /// versions that were requested — a corrupted or swapped file is deleted and rejected instead
     /// of being executed later.
     /// </summary>
-    public async Task DownloadFabricServerAsync(string gameVersion, string loaderVersion, string destPath,
+    public virtual async Task DownloadFabricServerAsync(string gameVersion, string loaderVersion, string destPath,
         IProgress<string>? log, CancellationToken ct = default)
     {
         var url = $"https://meta.fabricmc.net/v2/versions/loader/{gameVersion}/{loaderVersion}/1.0.0/server/jar";
@@ -128,7 +128,7 @@ public class ModLoaderService
     /// Recommended (or latest) Forge version for a Minecraft version, from Forge's promotions feed.
     /// Returns null if there is no Forge build for that version.
     /// </summary>
-    public async Task<string?> GetRecommendedForgeVersionAsync(string mcVersion,
+    public virtual async Task<string?> GetRecommendedForgeVersionAsync(string mcVersion,
         CancellationToken ct = default)
     {
         var json = await AppHttp.GetStringCappedAsync(Http, "https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json", AppHttp.MaxApiBytes, ct);
@@ -148,7 +148,7 @@ public class ModLoaderService
     /// Detects the launch method: modern Forge (1.17+) yields an args file (returns its id), older Forge
     /// yields a runnable <c>forge-*.jar</c> (returns its file name).
     /// </summary>
-    public async Task<ForgeInstallResult> InstallForgeServerAsync(string folder, string mcVersion,
+    public virtual async Task<ForgeInstallResult> InstallForgeServerAsync(string folder, string mcVersion,
         string forgeVersion, string javaPath, IProgress<string>? log, CancellationToken ct = default)
     {
         var fullId = $"{mcVersion}-{forgeVersion}";
@@ -223,7 +223,7 @@ public class ModLoaderService
     /// build, with the Minecraft version encoded inside the build number. The choosing is done by
     /// <see cref="NeoForgeVersions"/>, which is pure and tested; this only fetches the list.
     /// </remarks>
-    public async Task<NeoForgeVersions.Choice?> GetNeoForgeVersionAsync(
+    public virtual async Task<NeoForgeVersions.Choice?> GetNeoForgeVersionAsync(
         string mcVersion, CancellationToken ct = default)
     {
         var json = await AppHttp.GetStringCappedAsync(Http, "https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/neoforge", AppHttp.MaxApiBytes, ct);
@@ -251,7 +251,7 @@ public class ModLoaderService
     /// against a compromised maven — and, as there, a missing hash means no install at all,
     /// because what follows is <c>java -jar</c>.
     /// </remarks>
-    public async Task<ForgeInstallResult> InstallNeoForgeServerAsync(string folder, string neoForgeVersion,
+    public virtual async Task<ForgeInstallResult> InstallNeoForgeServerAsync(string folder, string neoForgeVersion,
         string javaPath, IProgress<string>? log, CancellationToken ct = default)
     {
         var installerUrl = $"{NeoForgeMaven}/{neoForgeVersion}/neoforge-{neoForgeVersion}-installer.jar";

@@ -527,6 +527,14 @@ are no hard-coded machine paths.
 - **`ServerJarInstaller`** — the one place that knows how each type is obtained. The new-server panel and the
   Type and version page of a server's settings both call it; the chain used to be written out inline in both, and a type present in one and
   missing from the other silently produced a Vanilla server.
+- **`Mrpack`** / **`MrpackInstaller`** — Modrinth's modpack format (`.mrpack`). `Mrpack` reads the index and
+  refuses the whole pack for a path that leaves the server folder, a download from a host outside
+  `TrustedHosts.ModpackFiles` or a loader the app cannot install (Quilt among them). `MrpackInstaller` downloads and
+  unpacks into a staging folder and checks every SHA-512 before anything is moved in, so a failed download changes
+  nothing; the move itself needs the server stopped. It never writes `eula.txt`, the operator, whitelist and ban
+  lists, the launch files or `libraries/`, takes only gameplay keys from a pack's `server.properties`, and leaves
+  out client-only mods, asking both the jar and Modrinth, since real packs mark many of them as needed on the server. `ServerJarInstaller.InstallAsync` takes the exact loader version a pack pins. Nothing in the
+  interface calls these yet.
 - **`ModLoaderService`** / **`PaperService`** / **`PurpurService`** — install a mod loader (Fabric/Forge/NeoForge) or a
   Paper/Purpur build. Purpur publishes only an MD5 for its builds, not a SHA-256; HTTPS authenticates the source and
   the hash is there to catch a corrupted download, which is documented in the service itself. Also
@@ -618,7 +626,9 @@ are no hard-coded machine paths.
   `--sun-misc-unsafe-memory-access` is deliberately not added — its accepted values are changing release by
   release. It also always passes `ConsoleEncodingFlags` (`stdout.encoding` and friends set to UTF-8, for the
   Forge installer too) and writes the server's input as UTF-8: on Windows Java would otherwise use the system
-  code page, and Russian or Chinese text arrived broken. And when BlueMap prints that its download has not been accepted, the app **asks** — it is consent
+  code page, and Russian or Chinese text arrived broken. `NoWindowFlags` passes `java.awt.headless=true`:
+  a mod that opens a window of its own (a "missing mods" notice, say) left the server waiting for an answer
+  the app could not see; now it fails, and the console says why. And when BlueMap prints that its download has not been accepted, the app **asks** — it is consent
   to fetch Mojang's client files — and on a yes flips that one value in `core.conf` and sends
   `bluemap reload`. The other warnings a modded start prints (refmaps, mixins aimed at absent mods, a Windows
   registry value, Distant Horizons recommending ZGC for client FPS) are not the app's to change.

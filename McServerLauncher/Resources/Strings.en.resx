@@ -1665,4 +1665,15 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Prot_Punish" xml:space="preserve"><value>What happens to whoever uses slurs</value></data>
   <data name="Prot_LogCheats" xml:space="preserve"><value>Cheats</value></data>
   <data name="Prot_LogChat" xml:space="preserve"><value>Slurs</value></data>
+  <data name="Msg_PackUnreadable" xml:space="preserve"><value>This file is not a valid Modrinth modpack (.mrpack).</value></data>
+  <data name="Msg_PackUnsupportedFmt" xml:space="preserve"><value>This modpack needs “{0}”, which the app cannot install yet.</value></data>
+  <data name="Msg_PackUnsafePathFmt" xml:space="preserve"><value>The modpack tries to write to a path that is not allowed: {0}</value></data>
+  <data name="Msg_PackBadDownloadFmt" xml:space="preserve"><value>The modpack gives no safe place to download {0} from.</value></data>
+  <data name="Msg_PackWrongFileFmt" xml:space="preserve"><value>The file {0} is not the one the modpack describes. This is usually a fault in the modpack itself: its author has to fix it.</value></data>
+  <data name="Msg_PackIncompleteFmt" xml:space="preserve"><value>The modpack is not complete: it needs {0} files it cannot include. Download them by hand and put each one in the folder shown before starting:</value></data>
+  <data name="Msg_ModWantedWindow" xml:space="preserve"><value>A mod tried to open a window, which the server does not allow. This usually happens when a modpack has mods still to be downloaded: check its instructions.</value></data>
+  <data name="Msg_PackTooBig" xml:space="preserve"><value>The modpack is too large and was not installed.</value></data>
+  <data name="Msg_PackDownloadingFmt" xml:space="preserve"><value>Downloading {0} of {1}: {2}</value></data>
+  <data name="Msg_PackSkippedClientFmt" xml:space="preserve"><value>{0} only runs in the player’s game; it is not installed on the server.</value></data>
+  <data name="Msg_PackSidesUnchecked" xml:space="preserve"><value>Modrinth could not be asked which mods are for players only; if the server does not start, check that.</value></data>
 </root>
