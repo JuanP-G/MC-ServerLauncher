@@ -534,6 +534,26 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
     /// </summary>
     internal string ProjectTypeName => IsPluginBased ? "plugin" : "mod";
 
+    /// <summary>The server's folder, for the files a modpack still lacks.</summary>
+    internal string ServerFolder => _config.FolderPath;
+
+    /// <summary>
+    /// Whether modpacks can be added here: only the loaders a pack can be made for. A plugin server
+    /// or a vanilla one has nothing for a pack to fill.
+    /// </summary>
+    internal bool CanAddModpacks => _config.Type is ServerType.Fabric or ServerType.Forge or ServerType.NeoForge;
+
+    /// <summary>Whether the server is on, which the owner of this view sets. A running server holds its files.</summary>
+    internal Func<bool> IsServerRunning { get; set; } = () => false;
+
+    /// <summary>Remembers which modpack was added, and shows what it brought.</summary>
+    internal void ModpackAdded(string name, string version)
+    {
+        _config.ModpackName = name;
+        _config.ModpackVersion = version;
+        ReloadInstalled();
+    }
+
     /// <summary>Folder where content is installed: "plugins" for Paper, "mods" otherwise.</summary>
     private string ContentFolder => ServerTypeCatalog.ContentFolder(_config.Type);
 

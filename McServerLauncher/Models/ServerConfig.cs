@@ -109,6 +109,14 @@ public partial class ServerConfig : ObservableObject
     [ObservableProperty]
     private string _modLoaderVersion = string.Empty;
 
+    /// <summary>The modpack this server was made from; empty for one that was not.</summary>
+    [ObservableProperty]
+    private string _modpackName = string.Empty;
+
+    /// <summary>The version of that modpack, as its file says.</summary>
+    [ObservableProperty]
+    private string _modpackVersion = string.Empty;
+
     /// <summary>The Horizon build this server used before the last update, to go back to; empty if none.</summary>
     [ObservableProperty]
     private string _previousModLoaderVersion = string.Empty;

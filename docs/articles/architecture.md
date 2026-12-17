@@ -527,6 +527,37 @@ are no hard-coded machine paths.
 - **`ServerJarInstaller`** — the one place that knows how each type is obtained. The new-server panel and the
   Type and version page of a server's settings both call it; the chain used to be written out inline in both, and a type present in one and
   missing from the other silently produced a Vanilla server.
+- **`Mrpack`** / **`MrpackInstaller`** — Modrinth's modpack format (`.mrpack`). `Mrpack` reads the index and
+  refuses the whole pack for a path that leaves the server folder, a download from a host outside
+  `TrustedHosts.ModpackFiles` or a loader the app cannot install (Quilt among them). `MrpackInstaller` downloads and
+  unpacks into a staging folder and checks every SHA-512 before anything is moved in, so a failed download changes
+  nothing; the move itself needs the server stopped. It never writes `eula.txt`, the operator, whitelist and ban
+  lists, the launch files or `libraries/`, takes only gameplay keys from a pack's `server.properties`, and leaves
+  out client-only mods, asking both the jar and Modrinth, since real packs mark many of them as needed on the server. `ServerJarInstaller.InstallAsync` takes the exact loader version a pack pins.
+  `MrpackInstaller.PreviewAsync` reads only the pack's zip, so the new-server panel can say what a pack lacks, whether
+  it brings a world and how many of its bundled mods Modrinth does not know, before anything is created. It also
+  leaves out the "Missing Mods Checker" mod, which would open a window and halt a server. `MrpackMissing` reads
+  that mod's list of files the pack cannot ship (mods only; the `where` field is normalised to `mods`).
+- **`ModpackCatalog`** / **`ModpackPickerView`** / **`ServerProvisioningService.CreateFromPackAsync`** — the *from a modpack* path of the
+  new-server panel. The catalogue searches Modrinth for modpacks with a server side, lists the versions that carry a
+  `.mrpack` and downloads one (checked against Modrinth's hash); `ModpackPickerView` is the search, the version list
+  and the "open a file" button, shared by the new-server panel and the Mods tab, which pass a `PackTarget` to
+  filter by loader and game version; what is installed is what the file declares, not
+  what Modrinth files it under. `CreateFromPackAsync` stages the pack first, so a mod that cannot be fetched stops
+  things before a loader is installed, then installs the pinned loader and commits.
+- **`MissingFilesAssistant`** / **`PendingFiles`** — the files a pack cannot ship (listed in its
+  `config/missing_mods_checker.json`, mods only: a server never loads its resource packs). The app opens one
+  CurseForge page at a time (https on `curseforge.com`, nothing else); the person downloads in their browser; the
+  assistant moves a file out of the Downloads folder only when its name is exactly one the pack asked for, it has
+  stopped growing and a jar or zip really is a zip. Nothing the pack supplies is ever run. What is left is kept in
+  `.pending-pack-files.json` in the server folder, and the Mods tab shows a band to resume it.
+- **`PackIntoServer`** / **`ModpackInstallView`** — adds a pack to a server that already exists, from the
+  "Modpacks" switch over the store in the Mods tab (Fabric, Forge and NeoForge only). Only packs for the server's
+  loader and game version are offered (`PackTarget`), and a `.mrpack` of another kind is refused. `PrepareAsync`
+  stages the pack and reports what it would change: a mod of the server's under the same name or the same mod id
+  (two versions of one mod stop a server), configuration files it would overwrite, and a world it carries, which is
+  never copied. If anything changes the person confirms first; `Apply` moves the replaced files to
+  `.before-modpack/<date>/` instead of deleting them, and the server must be off.
 - **`ModLoaderService`** / **`PaperService`** / **`PurpurService`** — install a mod loader (Fabric/Forge/NeoForge) or a
   Paper/Purpur build. Purpur publishes only an MD5 for its builds, not a SHA-256; HTTPS authenticates the source and
   the hash is there to catch a corrupted download, which is documented in the service itself. Also
@@ -618,7 +649,9 @@ are no hard-coded machine paths.
   `--sun-misc-unsafe-memory-access` is deliberately not added — its accepted values are changing release by
   release. It also always passes `ConsoleEncodingFlags` (`stdout.encoding` and friends set to UTF-8, for the
   Forge installer too) and writes the server's input as UTF-8: on Windows Java would otherwise use the system
-  code page, and Russian or Chinese text arrived broken. And when BlueMap prints that its download has not been accepted, the app **asks** — it is consent
+  code page, and Russian or Chinese text arrived broken. `NoWindowFlags` passes `java.awt.headless=true`:
+  a mod that opens a window of its own (a "missing mods" notice, say) left the server waiting for an answer
+  the app could not see; now it fails, and the console says why. And when BlueMap prints that its download has not been accepted, the app **asks** — it is consent
   to fetch Mojang's client files — and on a yes flips that one value in `core.conf` and sends
   `bluemap reload`. The other warnings a modded start prints (refmaps, mixins aimed at absent mods, a Windows
   registry value, Distant Horizons recommending ZGC for client FPS) are not the app's to change.
@@ -865,7 +898,9 @@ otherwise lets go of the wake-on-demand listener first (it holds the server's po
    in between. A backup that fails is said in the console and the server starts anyway. The command
    line is the memory flags, the flags the app adds itself (`ImpliedJvmFlags`), the server's
    `ExtraJvmArgs` and the jar (or a modern Forge/NeoForge args file); the extra arguments come after
-   the app's, so the user's own values win. A start still getting ready when the app begins closing
+   the app's, so the user's own values win. Every server also starts with `-Djava.awt.headless=true`
+   (`ServerProcessManager.NoWindowFlags`) unless the extra arguments already set it, so a mod that wants
+   a window fails with a message instead of waiting for an answer nobody can see. A start still getting ready when the app begins closing
    does not launch at all.
 
 All of it can take minutes with a big world to back up, and the state is still Stopped meanwhile, so

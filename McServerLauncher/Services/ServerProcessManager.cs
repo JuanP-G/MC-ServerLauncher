@@ -197,6 +197,7 @@ public sealed partial class ServerProcessManager : IDisposable
         args.AddRange(memoryFlags ?? MemoryProfile.ManualFlags(config));
         args.AddRange(ImpliedJvmFlags(javaMajor, config.ExtraJvmArgs));
         args.AddRange(ConsoleEncodingFlags(config.ExtraJvmArgs));
+        args.AddRange(NoWindowFlags(config.ExtraJvmArgs));
         args.AddRange(JavaCommandLine.Split(config.ExtraJvmArgs));
 
         // Modern Forge (1.17+) and every NeoForge build have no runnable server jar: they launch via
@@ -212,6 +213,16 @@ public sealed partial class ServerProcessManager : IDisposable
         args.Add("nogui");
         return args;
     }
+
+    /// <summary>
+    /// Keeps the server from opening windows of its own. Some mods show one when something is wrong
+    /// and wait for an answer: nothing in the app would say why the server never finishes starting.
+    /// Without windows the mod fails instead, and the console says so.
+    /// </summary>
+    internal static IReadOnlyList<string> NoWindowFlags(string? extraArgs) =>
+        extraArgs?.Contains("-Djava.awt.headless", StringComparison.Ordinal) == true
+            ? []
+            : ["-Djava.awt.headless=true"];
 
     /// <summary>
     /// Makes Java write its console in UTF-8, which is what the app reads. On Windows it otherwise uses

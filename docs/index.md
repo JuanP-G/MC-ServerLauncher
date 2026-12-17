@@ -18,6 +18,7 @@ This site has two parts:
 | Architecture | [English](articles/architecture.md) · [Español](articles/architecture.es.md) |
 | Contributing | [English](articles/contributing.md) · [Español](articles/contributing.es.md) |
 | Code audits | [English](articles/auditing.md) · [Español](articles/auditing.es.md) |
+| Installing modpacks | [English](articles/modpacks.md) · [Español](articles/modpacks.es.md) |
 | Shared access | [English](articles/shared-access.md) · [Español](articles/shared-access.es.md) |
 | Visibility and statistics | [English](articles/visibility.md) · [Español](articles/visibility.es.md) |
 | Signed updates | [English](articles/signing.md) · [Español](articles/signing.es.md) |

@@ -435,7 +435,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
         RefreshPort();
         RefreshInfo();
-        Mods = new ServerModsViewModel(config);
+        Mods = new ServerModsViewModel(config) { IsServerRunning = () => IsRunning };
 
         _preflight = CreatePreflight(config);
         Backups = new ServerBackupsViewModel(this);
@@ -925,6 +925,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         WatchForOutOfMemory(line);
         WatchForLag(line);
         WatchForAgentError(line);
+        WatchForWindow(line);
 
         // The server's own answer to "seed": remembered in case the world's files cannot be read.
         if (source == ConsoleSource.Stdout && WorldSeed.FromConsoleLine(line) is { } seed)
