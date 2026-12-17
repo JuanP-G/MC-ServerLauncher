@@ -354,7 +354,8 @@ are no hard-coded machine paths.
   per-user key (as `agent-key`, set app-wide via `SetAgentKey`) to list/create/delete tunnels —
   falling back to a legacy `playit.toml` secret
   or pasted write key otherwise. `PlayitManager` queries/starts/stops the background Windows/systemd
-  service. `PlayitConnection` is the shared connect/disconnect flow used by the tunnel buttons and
+  service and, when there is none, notices a Playit the user started by hand (it never starts or stops
+  that one). `PlayitConnection` is the shared connect/disconnect flow used by the tunnel buttons and
   the Tunnels section.
 - **`PortService`** — checks which TCP ports are in use, finds a free one, and (via P/Invoke) finds
   the PID listening on a port so a stuck server can be freed (on Windows in the IPv4 table and then the
