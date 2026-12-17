@@ -18,6 +18,12 @@ public partial class ModpackInstallView : UserControl
     private PackChoice? _choice;
     private PackIntoServer.Prepared? _prepared;
     private CancellationTokenSource? _work;
+
+    /// <summary>
+    /// Whether a pack is being downloaded or written. A second click, or starting over, would
+    /// clear the staging folder under the first.
+    /// </summary>
+    private bool _busy;
     private PackTarget? _target;
     private string _folder = string.Empty;
     private Func<bool> _isRunning = () => false;
@@ -46,6 +52,9 @@ public partial class ModpackInstallView : UserControl
     /// <param name="isRunning">Whether it is on now; a running server holds its files open.</param>
     public void Begin(PackTarget target, string folder, Func<bool> isRunning)
     {
+        // Coming back while a pack is still being added: it carries on where it was.
+        if (_busy) return;
+
         var changed = _target != target;
         _target = target;
         _folder = folder;
@@ -56,8 +65,13 @@ public partial class ModpackInstallView : UserControl
         else Picker.Start();
     }
 
+    /// <summary>Drops a pack that was being reviewed, so nothing is left in the server folder. Does nothing while one is being added.</summary>
+    public void Abandon() => Reset();
+
     private void Reset()
     {
+        if (_busy) return;
+
         _work?.Cancel();
         _prepared?.Dispose();
         _prepared = null;
@@ -102,7 +116,7 @@ public partial class ModpackInstallView : UserControl
 
     private async void Install_Click(object? sender, RoutedEventArgs e)
     {
-        if (_choice is null || _target is null) return;
+        if (_busy || _choice is null || _target is null) return;
         if (_isRunning())
         {
             RunningText.IsVisible = true;
@@ -116,6 +130,7 @@ public partial class ModpackInstallView : UserControl
 
         _work?.Cancel();
         var source = _work = new CancellationTokenSource();
+        _busy = true;
         try
         {
             var log = new Progress<string>(line => LogText.Text = line);
@@ -135,6 +150,10 @@ public partial class ModpackInstallView : UserControl
             ErrorText.Text = ErrorMessages.Describe(ex);
             ErrorText.IsVisible = true;
             Show(ReviewStep);
+        }
+        finally
+        {
+            _busy = false;
         }
     }
 
@@ -156,7 +175,7 @@ public partial class ModpackInstallView : UserControl
 
     private async void Anyway_Click(object? sender, RoutedEventArgs e)
     {
-        if (_prepared is null) return;
+        if (_busy || _prepared is null) return;
         if (_isRunning())
         {
             ConflictError.Text = Localizer.Get("PackAdd_Running");
@@ -164,6 +183,7 @@ public partial class ModpackInstallView : UserControl
             return;
         }
 
+        _busy = true;
         try
         {
             await ApplyAsync();
@@ -173,10 +193,16 @@ public partial class ModpackInstallView : UserControl
             ConflictError.Text = ErrorMessages.Describe(ex);
             ConflictError.IsVisible = true;
         }
+        finally
+        {
+            _busy = false;
+        }
     }
 
     private void CancelConflict_Click(object? sender, RoutedEventArgs e)
     {
+        if (_busy) return;
+
         _prepared?.Dispose();
         _prepared = null;
         Show(ReviewStep);
@@ -223,7 +249,13 @@ public partial class ModpackInstallView : UserControl
 
     protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
     {
-        _work?.Cancel();
+        if (!_busy)
+        {
+            _work?.Cancel();
+            _prepared?.Dispose();
+            _prepared = null;
+        }
+
         base.OnDetachedFromVisualTree(e);
     }
 }

@@ -8,6 +8,8 @@
       href: contributing.md
     - name: Code audits
       href: auditing.md
+    - name: Installing modpacks
+      href: modpacks.md
     - name: Shared access
       href: shared-access.md
     - name: Visibility and statistics
@@ -28,6 +30,8 @@
       href: contributing.es.md
     - name: Auditorías del código
       href: auditing.es.md
+    - name: Instalar modpacks
+      href: modpacks.es.md
     - name: Acceso compartido
       href: shared-access.es.md
     - name: Visibilidad y estadísticas
