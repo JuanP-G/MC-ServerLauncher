@@ -550,7 +550,20 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   no cambia nada; el movimiento en sí necesita el servidor parado. Nunca escribe `eula.txt`, las listas de
   operadores, permitidos y vetados, los archivos de arranque ni `libraries/`, solo toma las claves de juego del
   `server.properties` del pack y deja fuera los mods solo de cliente, preguntando al propio jar y a Modrinth, porque los packs reales marcan muchos como necesarios en el servidor. `ServerJarInstaller.InstallAsync` admite la versión exacta del loader que fija un
-  pack. Todavía no los llama nada de la interfaz.
+  pack. `MrpackInstaller.PreviewAsync` lee solo el zip del pack, de modo que el panel de nuevo servidor puede decir lo
+  que le falta, si trae un mundo y cuántos de sus mods incluidos no conoce Modrinth, antes de crear nada. También deja
+  fuera el mod «Missing Mods Checker», que abriría una ventana y pararía el servidor.
+- **`ModpackCatalog`** / **`ServerProvisioningService.CreateFromPackAsync`** — el camino *desde un modpack* del panel de
+  nuevo servidor. El catálogo busca en Modrinth modpacks con parte de servidor, lista las versiones que traen un
+  `.mrpack` y descarga una (comprobada con el hash de Modrinth); lo que se instala es lo que declara el archivo, no
+  donde lo clasifica Modrinth. `CreateFromPackAsync` prepara primero el pack, así que un mod que no se puede bajar
+  para antes de instalar un loader, y luego instala el loader fijado y mueve los archivos.
+- **`MissingFilesAssistant`** / **`PendingFiles`** — los archivos que un pack no puede traer (los lista su
+  `config/missing_mods_checker.json`, solo mods: un servidor nunca carga sus resource packs). La app abre una página de
+  CurseForge cada vez (https en `curseforge.com`, nada más); la persona descarga en su navegador; el asistente solo
+  mueve de Descargas un archivo cuyo nombre es exactamente uno de los que pidió el pack, que ha dejado de crecer y que,
+  si es un jar o un zip, de verdad es un zip. Nunca se ejecuta nada que traiga el pack. Lo que falta queda en
+  `.pending-pack-files.json` en la carpeta del servidor, y la pestaña Mods muestra una banda para retomarlo.
 - **`ModLoaderService`** / **`PaperService`** / **`PurpurService`** — instalan un mod loader (Fabric/Forge/NeoForge) o un
   build de Paper/Purpur. Purpur solo publica MD5 de sus builds, no SHA-256: HTTPS autentica el origen y el hash está
   para detectar una descarga corrupta, y así queda explicado en el propio servicio. También instalan

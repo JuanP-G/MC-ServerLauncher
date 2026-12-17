@@ -71,7 +71,19 @@
 
     <!-- A fixed right column, not Auto: the installed panel is a constant 300px, and giving the
          grid one star column plus one fixed one is the arrangement this view has always used. -->
-    <Grid ColumnDefinitions="*,300" Margin="0,8,0,0">
+    <DockPanel>
+    <!-- Files a modpack could not ship that are still to be brought in: said where mods live, with the way back to the assistant. -->
+    <Border x:Name="PendingBand" DockPanel.Dock="Top" IsVisible="False" Margin="0,8,0,0" Padding="12,10"
+            CornerRadius="8" BorderThickness="1" BorderBrush="{StaticResource SemanticWarn}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+            <ic:FluentIcon Icon="Warning" FontSize="18" Foreground="{StaticResource SemanticWarn}" Margin="0,0,10,0" />
+            <TextBlock x:Name="PendingText" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <Button Grid.Column="2" Content="{loc:Loc Files_BandButton}" Margin="12,0,0,0" Click="PendingFetch_Click" />
+        </Grid>
+    </Border>
+    <Panel>
+    <views:MissingFilesView x:Name="PendingFiles" IsVisible="False" Margin="0,8,0,0" />
+    <Grid x:Name="ModsGrid" ColumnDefinitions="*,300" Margin="0,8,0,0">
 
         <!-- Left: the browser, or the details page in its place -->
         <Border Grid.Column="0" Background="{StaticResource SurfaceCard}" BorderBrush="{StaticResource SurfaceEdge}" BorderThickness="1"
@@ -625,4 +637,6 @@
             </Grid>
         </Border>
     </Grid>
+    </Panel>
+    </DockPanel>
 </UserControl>

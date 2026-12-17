@@ -139,6 +139,7 @@ public sealed class MrpackInstaller
                 return TakeProperties(staging, paths);
             }, ct);
             await DropClientOnlyAsync(staging, paths, log, ct);
+            DropMissingModsChecker(staging, paths);
             var missing = FindMissing(staging, folder);
             if (missing.Count > 0)
             {
@@ -152,6 +153,24 @@ public sealed class MrpackInstaller
         {
             DeleteStaging(staging);
             throw;
+        }
+    }
+
+    /// <summary>
+    /// Leaves out the "Missing Mods Checker" mod. It is the pack's way of making a player fetch what it
+    /// cannot ship: it opens a window and halts a server that lacks the files. The app asks for those
+    /// files itself, and a server never needs the window.
+    /// </summary>
+    private static void DropMissingModsChecker(string staging, HashSet<string> paths)
+    {
+        foreach (var path in paths.ToList())
+        {
+            if (!path.StartsWith("mods/", StringComparison.OrdinalIgnoreCase)) continue;
+            var name = Path.GetFileName(path).Replace("-", string.Empty).Replace("_", string.Empty);
+            if (!name.Contains("missingmodschecker", StringComparison.OrdinalIgnoreCase)) continue;
+
+            paths.Remove(path);
+            File.Delete(Path.Combine(staging, path));
         }
     }
 
@@ -323,52 +342,79 @@ public sealed class MrpackInstaller
         }
     }
 
-    /// <summary>A mod, or a resource pack, that the pack asks for and does not carry.</summary>
-    public sealed record MissingFile(string Folder, string FileName, string? Url);
-
-    /// <summary>
-    /// What the pack lists for the "Missing Mods Checker" mod, the way packs hand over mods they are
-    /// not allowed to redistribute, minus what is already there.
-    /// </summary>
     private static IReadOnlyList<MissingFile> FindMissing(string staging, string folder)
     {
-        const string list = "config/missing_mods_checker.json";
-        var path = Path.Combine(staging, list);
-        if (!File.Exists(path) || new FileInfo(path).Length > 1024 * 1024) return [];
+        var path = Path.Combine(staging, MissingList.ConfigPath);
+        if (!File.Exists(path) || new FileInfo(path).Length > MissingList.MaxBytes) return [];
 
-        var missing = new List<MissingFile>();
-        try
+        return MissingList.Parse(File.ReadAllText(path), (where, name) =>
+            File.Exists(Path.Combine(staging, where, name)) || File.Exists(Path.Combine(folder, where, name)));
+    }
+
+    /// <summary>What can be known about a pack from its file alone, before a server exists.</summary>
+    /// <param name="Missing">Files it asks for and cannot carry.</param>
+    /// <param name="CarriesWorld">Whether it brings a world of its own.</param>
+    /// <param name="UnknownMods">
+    /// How many of the mods packed inside it Modrinth does not know, which cannot be traced to an
+    /// author's page. Also what a failed request reads as.
+    /// </param>
+    public sealed record PackPreview(IReadOnlyList<MissingFile> Missing, bool CarriesWorld, int UnknownMods);
+
+    /// <summary>Reads the pack's zip, downloading nothing from the pack's own file list.</summary>
+    public async Task<PackPreview> PreviewAsync(string packPath, MrpackIndex index, CancellationToken ct = default)
+    {
+        var listed = index.Files.Select(f => f.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var (missing, world, hashes) = await Task.Run(() =>
         {
-            using var json = JsonDocument.Parse(File.ReadAllText(path));
-            if (json.RootElement.ValueKind != JsonValueKind.Array) return [];
+            using var zip = ZipFile.OpenRead(packPath);
+            var names = zip.Entries.Select(e => e.FullName).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-            foreach (var entry in json.RootElement.EnumerateArray().Take(200))
+            // server-overrides lays over overrides, so it is read second and wins.
+            var text = default(string);
+            foreach (var prefix in new[] { "overrides/", "server-overrides/" })
+                if (zip.GetEntry(prefix + MissingList.ConfigPath) is { Length: > 0 and <= MissingList.MaxBytes } e)
+                {
+                    using var reader = new StreamReader(e.Open());
+                    text = reader.ReadToEnd();
+                }
+
+            var absent = text is null
+                ? []
+                : MissingList.Parse(text, (where, name) =>
+                    listed.Contains($"{where}/{name}") ||
+                    names.Contains($"overrides/{where}/{name}") || names.Contains($"server-overrides/{where}/{name}"));
+
+            var hasWorld = zip.Entries.Any(e =>
+                (e.FullName.StartsWith("overrides/", StringComparison.OrdinalIgnoreCase) ||
+                 e.FullName.StartsWith("server-overrides/", StringComparison.OrdinalIgnoreCase)) &&
+                (e.FullName.EndsWith("/level.dat", StringComparison.OrdinalIgnoreCase) ||
+                 e.FullName.Contains("/world/", StringComparison.OrdinalIgnoreCase)));
+
+            var jarHashes = new List<string>();
+            long total = 0;
+            foreach (var e in zip.Entries.Where(e =>
+                         e.FullName.EndsWith(".jar", StringComparison.OrdinalIgnoreCase) &&
+                         (e.FullName.StartsWith("overrides/mods/", StringComparison.OrdinalIgnoreCase) ||
+                          e.FullName.StartsWith("server-overrides/mods/", StringComparison.OrdinalIgnoreCase))))
             {
-                if (Text(entry, "pattern") is not { } name || !AtomicDownload.IsSafeFileName(name)) continue;
-                var where = Text(entry, "destination") is { } d && AtomicDownload.IsSafeFileName(d) ? d : "mods";
-                if (File.Exists(Path.Combine(staging, where, name)) ||
-                    File.Exists(Path.Combine(folder, where, name))) continue;
-
-                // Shown, never fetched, and only when it is a web page.
-                var url = Uri.TryCreate(Text(entry, "url"), UriKind.Absolute, out var u) &&
-                          u.Scheme == Uri.UriSchemeHttps
-                    ? u.AbsoluteUri
-                    : null;
-                missing.Add(new MissingFile(where, name, url));
+                total += e.Length;
+                if (total > MaxOverrideBytes) break;
+                using var s = e.Open();
+                jarHashes.Add(Convert.ToHexString(SHA1.HashData(s)).ToLowerInvariant());
             }
-        }
-        catch (JsonException ex)
+
+            return (absent, hasWorld, jarHashes);
+        }, ct);
+
+        var unknown = 0;
+        if (hashes.Count > 0)
         {
-            CrashLog.Write("modpack", ex);
+            // A failed request answers like "none known", so the count can only err toward warning.
+            var known = await _modrinth.GetVersionsByHashAsync(hashes, ct);
+            unknown = hashes.Count(h => !known.ContainsKey(h));
         }
 
-        return missing;
-
-        static string? Text(JsonElement entry, string property) =>
-            entry.ValueKind == JsonValueKind.Object && entry.TryGetProperty(property, out var value) &&
-            value.ValueKind == JsonValueKind.String
-                ? value.GetString()
-                : null;
+        return new PackPreview(missing, world, unknown);
     }
 
     /// <summary>The jars Modrinth knows and files as client-only.</summary>

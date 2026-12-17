@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:McServerLauncher.Localization"
+             xmlns:ic="using:FluentIcons.Avalonia"
+             x:Class="McServerLauncher.Views.MissingFilesView">
+
+    <!-- The files a modpack could not ship, brought in one at a time: the app opens the page, the
+         person downloads the file, and the app picks it up from the Downloads folder. -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Border Classes="card" Margin="0,0,14,0" MaxWidth="760" HorizontalAlignment="Left" VerticalAlignment="Top" Padding="20">
+            <StackPanel Spacing="12">
+                <TextBlock Text="{loc:Loc Files_Title}" FontSize="16" FontWeight="SemiBold" />
+                <TextBlock x:Name="Intro" TextWrapping="Wrap" Opacity="0.8" FontSize="12" />
+
+                <StackPanel Spacing="6">
+                    <TextBlock x:Name="Counter" FontWeight="SemiBold" />
+                    <ProgressBar x:Name="Bar" Minimum="0" Maximum="1" Height="6" />
+                </StackPanel>
+
+                <!-- The file being asked for -->
+                <Border x:Name="CurrentBox" Padding="14" CornerRadius="8" Background="{StaticResource SurfaceChip}">
+                    <StackPanel Spacing="4">
+                        <TextBlock x:Name="CurrentName" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Name="CurrentWhere" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                        <TextBlock x:Name="CurrentHow" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock x:Name="Status" FontSize="12" TextWrapping="Wrap" Foreground="{StaticResource SemanticOk}" />
+
+                <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4,0,0">
+                    <Button x:Name="OpenButton" Classes="bar accent" Click="Open_Click" />
+                    <Button x:Name="LaterButton" Classes="bar" Content="{loc:Loc Files_Later}" Click="Later_Click" />
+                    <Button x:Name="DoneButton" Classes="bar accent" Content="{loc:Loc Files_Finish}"
+                            IsVisible="False" Click="Done_Click" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+</UserControl>

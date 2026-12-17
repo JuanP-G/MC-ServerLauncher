@@ -56,14 +56,17 @@ public sealed class ServerProvisioningService
     private readonly ServerJarInstaller _installer;
     private readonly ServerCreationService _creation;
     private readonly JavaService _java;
+    private readonly MrpackInstaller _packs;
     private readonly Func<IProgress<string>, Task<HorizonSetup.Ready>> _horizonBuild;
     private readonly Action<string, IDictionary<string, string>, string> _horizonWrite;
 
     public ServerProvisioningService(MinecraftVersionService? versions = null,
         ServerJarInstaller? installer = null, ServerCreationService? creation = null,
         JavaService? java = null, Func<IProgress<string>, Task<HorizonSetup.Ready>>? horizonBuild = null,
-        Action<string, IDictionary<string, string>, string>? horizonWrite = null)
+        Action<string, IDictionary<string, string>, string>? horizonWrite = null,
+        MrpackInstaller? packs = null)
     {
+        _packs = packs ?? new MrpackInstaller();
         _horizonBuild = horizonBuild ?? (progress => new HorizonSetup().EnsureReadyAsync(progress));
         _horizonWrite = horizonWrite ?? HorizonConfig.Write;
         _versions = versions ?? new MinecraftVersionService();
@@ -103,6 +106,60 @@ public sealed class ServerProvisioningService
         WriteInitialFiles(plan, installed.JarFile, javaPath, log);
         log(Localizer.Get("Msg_ServerCreated"));
         return ToConfig(plan, installed, javaPath);
+    }
+
+    /// <summary>What making a server from a modpack leaves behind.</summary>
+    /// <param name="Config">The server, ready to register.</param>
+    /// <param name="Missing">What the pack still needs and the app could not bring: saved in the folder.</param>
+    public sealed record PackCreation(ServerConfig Config, IReadOnlyList<MissingFile> Missing);
+
+    /// <summary>
+    /// Creates a server out of a modpack: the loader and Minecraft version it pins, its mods and its
+    /// configuration. The type and version in <paramref name="plan"/> are ignored; the pack decides.
+    /// </summary>
+    /// <param name="plan">The form: name, folder, memory, port and the rest stay the user's.</param>
+    /// <param name="packPath">The <c>.mrpack</c> file.</param>
+    /// <param name="index">What <see cref="Mrpack.Read"/> found in it.</param>
+    /// <param name="log">Told what is happening, line by line.</param>
+    /// <param name="ct">Cancels the downloads.</param>
+    public async Task<PackCreation> CreateFromPackAsync(NewServerPlan plan, string packPath, MrpackIndex index,
+        Action<string> log, CancellationToken ct = default)
+    {
+        var progress = new Progress<string>(log);
+        Directory.CreateDirectory(plan.Folder);
+
+        log(Localizer.Format("Msg_Resolving", index.GameVersion));
+        var (_, all) = await _versions.GetVersionsAsync(ct);
+        var version = all.FirstOrDefault(v => v.Id == index.GameVersion)
+                      ?? throw new UserFacingException(Localizer.Format("Msg_PackVersionUnknownFmt", index.GameVersion));
+        var details = await _versions.GetVersionDetailsAsync(version, ct);
+
+        // The pack first: a mod that cannot be fetched should stop things before a loader is installed.
+        using var staged = await _packs.StageAsync(packPath, index, plan.Folder, progress, ct);
+
+        log(Localizer.Format("Msg_CheckingJava", version.Id, details.JavaMajor));
+        var javaPath = await EnsureJavaOrSystemAsync(details.JavaMajor, progress, log,
+            ex => Localizer.Format("Msg_JavaPrepareFail", details.JavaMajor, ErrorMessages.Describe(ex)));
+
+        var installed = await _installer.InstallAsync(
+            index.Type, plan.Folder, version.Id, details, javaPath, plan.MinRamGb, plan.MaxRamGb, progress,
+            loaderVersion: string.IsNullOrEmpty(index.LoaderVersion) ? null : index.LoaderVersion, ct: ct);
+
+        var typed = plan with { Type = index.Type, Version = version };
+        WriteInitialFiles(typed, installed.JarFile, javaPath, log);
+
+        staged.Commit();
+        if (staged.Properties.Count > 0)
+            new ServerPropertiesService().Update(Path.Combine(plan.Folder, "server.properties"),
+                staged.Properties.ToDictionary(p => p.Key, p => p.Value));
+
+        PendingFiles.Save(plan.Folder, staged.Missing);
+        log(Localizer.Get("Msg_ServerCreated"));
+
+        var config = ToConfig(typed, installed, javaPath);
+        config.ModpackName = index.Name;
+        config.ModpackVersion = index.VersionId;
+        return new PackCreation(config, staged.Missing);
     }
 
     /// <summary>
