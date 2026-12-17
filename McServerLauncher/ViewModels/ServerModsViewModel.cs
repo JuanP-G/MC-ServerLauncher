@@ -534,6 +534,9 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
     /// </summary>
     internal string ProjectTypeName => IsPluginBased ? "plugin" : "mod";
 
+    /// <summary>The server's folder, for the files a modpack still lacks.</summary>
+    internal string ServerFolder => _config.FolderPath;
+
     /// <summary>Folder where content is installed: "plugins" for Paper, "mods" otherwise.</summary>
     private string ContentFolder => ServerTypeCatalog.ContentFolder(_config.Type);
 

@@ -1676,4 +1676,44 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Msg_PackDownloadingFmt" xml:space="preserve"><value>Téléchargement {0} sur {1} : {2}</value></data>
   <data name="Msg_PackSkippedClientFmt" xml:space="preserve"><value>{0} ne fonctionne que dans le jeu du joueur ; il n’est pas installé sur le serveur.</value></data>
   <data name="Msg_PackSidesUnchecked" xml:space="preserve"><value>Impossible de demander à Modrinth quels mods sont réservés au joueur ; si le serveur ne démarre pas, vérifiez ce point.</value></data>
+  <data name="Msg_PackSearchFailed" xml:space="preserve"><value>Impossible de charger les modpacks. Vérifie ta connexion et réessaie.</value></data>
+  <data name="Msg_PackVersionUnknownFmt" xml:space="preserve"><value>Le modpack est prévu pour Minecraft {0}, une version que Mojang ne propose plus pour les serveurs.</value></data>
+  <data name="New_PackTitle" xml:space="preserve"><value>À partir d’un modpack</value></data>
+  <data name="New_PackDesc" xml:space="preserve"><value>Tu choisis le pack ; l’app met le type, la version et les mods.</value></data>
+  <data name="Pack_Title" xml:space="preserve"><value>Choisis un modpack</value></data>
+  <data name="Pack_SearchPlaceholder" xml:space="preserve"><value>Rechercher des modpacks sur Modrinth</value></data>
+  <data name="Pack_OpenFile" xml:space="preserve"><value>Ouvrir un .mrpack</value></data>
+  <data name="Pack_Choose" xml:space="preserve"><value>Choisir</value></data>
+  <data name="Pack_Searching" xml:space="preserve"><value>Recherche en cours…</value></data>
+  <data name="Pack_NoResults" xml:space="preserve"><value>Aucun modpack de ce nom n’est utilisable sur un serveur.</value></data>
+  <data name="Pack_DownloadsFmt" xml:space="preserve"><value>{0} téléchargements</value></data>
+  <data name="Pack_PreparingFmt" xml:space="preserve"><value>Téléchargement de {0}…</value></data>
+  <data name="Pack_Reading" xml:space="preserve"><value>Lecture du modpack…</value></data>
+  <data name="Pack_NoVersions" xml:space="preserve"><value>Ce modpack n’a aucune version installable sur un serveur.</value></data>
+  <data name="Pack_Change" xml:space="preserve"><value>Changer</value></data>
+  <data name="Pack_VersionLabel" xml:space="preserve"><value>Version du modpack</value></data>
+  <data name="Pack_Recommended" xml:space="preserve"><value>recommandée</value></data>
+  <data name="Pack_LoadingVersion" xml:space="preserve"><value>Téléchargement de cette version…</value></data>
+  <data name="Pack_FactsFmt" xml:space="preserve"><value>Minecraft {0} · {1}</value></data>
+  <data name="Pack_UnknownModsFmt" xml:space="preserve"><value>{0} mods de ce pack ne sont pas sur Modrinth : impossible de savoir qui les a faits. Ils sont installés tels que le pack les fournit : n’utilise que des packs de personnes de confiance.</value></data>
+  <data name="Pack_WorldNote" xml:space="preserve"><value>Ce modpack apporte son propre monde, que le serveur utilisera.</value></data>
+  <data name="Pack_IncompleteTitle" xml:space="preserve"><value>Ce modpack n’est pas complet</value></data>
+  <data name="Pack_IncompleteBodyFmt" xml:space="preserve"><value>Il manque {0} fichiers que l’app ne peut pas télécharger seule : leurs auteurs n’autorisent pas leur redistribution. Ils se téléchargent un par un sur CurseForge, et l’app te guide et les place. Sans eux, le serveur ne démarrera pas.</value></data>
+  <data name="Pack_ShowList" xml:space="preserve"><value>Voir la liste avec les liens</value></data>
+  <data name="Pack_CreateAnyway" xml:space="preserve"><value>Créer quand même</value></data>
+  <data name="Pack_ChooseOther" xml:space="preserve"><value>Choisir un autre modpack</value></data>
+  <data name="Files_Title" xml:space="preserve"><value>Fichiers manquants</value></data>
+  <data name="Files_IntroFmt" xml:space="preserve"><value>L’app ouvre la page de chaque fichier. Tu le télécharges dans ton navigateur ; l’app le récupère dans {0} et le place au bon endroit (elle le déplace, elle ne le copie pas). Elle ne prend que les fichiers au nom exact demandé par le modpack.</value></data>
+  <data name="Files_CounterFmt" xml:space="preserve"><value>Fichier {0} sur {1}</value></data>
+  <data name="Files_AllDone" xml:space="preserve"><value>Tous les fichiers sont en place</value></data>
+  <data name="Files_WhereFmt" xml:space="preserve"><value>Va dans le dossier {0} du serveur</value></data>
+  <data name="Files_How" xml:space="preserve"><value>Appuie sur Ouvrir la page, puis sur le bouton de téléchargement. L’app remarquera le fichier dès la fin du téléchargement.</value></data>
+  <data name="Files_HowNoLink" xml:space="preserve"><value>Le modpack ne donne pas de page sûre pour ce fichier. Cherche-le par son nom, télécharge-le dans ton dossier Téléchargements et l’app le récupérera.</value></data>
+  <data name="Files_Open" xml:space="preserve"><value>Ouvrir la page</value></data>
+  <data name="Files_Later" xml:space="preserve"><value>Laisser pour plus tard</value></data>
+  <data name="Files_Finish" xml:space="preserve"><value>Terminer</value></data>
+  <data name="Files_PlacedFmt" xml:space="preserve"><value>{0} placé dans {1}.</value></data>
+  <data name="Files_PlacedManyFmt" xml:space="preserve"><value>{0} fichiers placés.</value></data>
+  <data name="Files_BandFmt" xml:space="preserve"><value>Il manque {0} fichiers du modpack à ce serveur. Il ne démarrera pas tant qu’ils ne seront pas en place.</value></data>
+  <data name="Files_BandButton" xml:space="preserve"><value>Les récupérer maintenant</value></data>
 </root>
