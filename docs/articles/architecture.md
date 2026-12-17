@@ -206,7 +206,8 @@ The project (`McServerLauncher/`) is organized by responsibility:
 > - **Mods.** `ServerModsViewModel` keeps what the tab binds to and hands each job to a class of
 > its own: `InstalledContentIndex` (what every installed file is, one answer per SHA-1 shared by
 > all of them), `ModDependencyInstaller` (find and install what a mod needs), `ModInstaller`
-> (install one mod and take the old copies out), `ModUpdater` (check and update), `StoreBrowser`
+> (install one mod and take the old copies out), `ModUpdater` (check and update), `LibraryUpdater`
+> (update the library mods when a start asks for it), `StoreBrowser`
 > (the query behind the store page, and which answer is the current one), `CleanupScanner`
 > (the facts behind the clean-up panel), `ModpackExporter` (the pack for the players) and
 > `PendingUpdateStore` (the newer versions the last check found). They take a token on every

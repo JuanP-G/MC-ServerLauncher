@@ -212,8 +212,8 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 > clase propia: `InstalledContentIndex` (qué es cada archivo instalado, una respuesta por SHA-1
 > compartida por todas), `ModDependencyInstaller` (buscar e instalar lo que un mod necesita),
 > `ModInstaller` (instalar un mod y quitar las copias viejas), `ModUpdater` (comprobar y
-> actualizar), `StoreBrowser` (la consulta de la página de la tienda y cuál respuesta es la
-> vigente), `CleanupScanner` (los datos del panel de limpieza), `ModpackExporter` (el paquete para
+> actualizar), `LibraryUpdater` (actualizar las librerías cuando un arranque lo pide), `StoreBrowser`
+> (la consulta de la página de la tienda y cuál respuesta es la vigente), `CleanupScanner` (los datos del panel de limpieza), `ModpackExporter` (el paquete para
 > los jugadores) y `PendingUpdateStore` (las versiones nuevas de la última comprobación). Reciben
 > un token en cada llamada y nunca lo guardan, porque `Shutdown()` cambia el del view model. La
 > tienda es `ModrinthService`, con los métodos `virtual` para que los tests pongan uno falso en su
