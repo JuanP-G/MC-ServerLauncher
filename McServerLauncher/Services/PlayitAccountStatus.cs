@@ -63,6 +63,7 @@ public static class PlayitAccountStatus
     /// <param name="HasSavedKey">A key saved by an older version is in use.</param>
     /// <param name="SavedRefused">Playit rejected that key.</param>
     /// <param name="Checking">There is a way in, and Playit has not answered yet.</param>
+    /// <param name="RunningByHand">The agent that is up was started by the user, not by a service.</param>
     public sealed record Input(
         bool HasAppCode = false, AgentRunState Agent = AgentRunState.Stopped, string? AgentError = null,
         bool AppRefused = false,
@@ -70,7 +71,7 @@ public static class PlayitAccountStatus
         PlayitState ServiceState = PlayitState.Stopped, bool InstalledRefused = false,
         bool InstalledReadOnly = false,
         bool HasSavedKey = false, bool SavedRefused = false,
-        bool Checking = false)
+        bool Checking = false, bool RunningByHand = false)
     {
         /// <summary>
         /// The account status each way in was answered with; <c>NameKey</c> is the resource key of
@@ -175,6 +176,8 @@ public static class PlayitAccountStatus
 
         var (level, text) =
             i.InstalledRefused ? (AccountLevel.Bad, Localizer.Get("Pa_Inst_Refused"))
+            : i.ServiceState == PlayitState.Running && i.RunningByHand
+                ? (AccountLevel.Ok, Localizer.Get("Pa_Inst_Manual"))
             : i.ServiceState == PlayitState.Running ? (AccountLevel.Ok, Localizer.Get("Pa_Inst_On"))
             : i.ServiceState == PlayitState.Starting ? (AccountLevel.Warn, Localizer.Get("Pa_Inst_Starting"))
             : i.ServiceInstalled ? (AccountLevel.Warn, Localizer.Get("Pa_Inst_Off"))
@@ -184,7 +187,8 @@ public static class PlayitAccountStatus
             text += " " + Localizer.Get("Pa_Inst_ReadOnly");
 
         // Switching the service on and off is only offered where there is one to switch.
-        List<LaneAction> actions = !i.ServiceInstalled ? []
+        // One the user started by hand is theirs to stop: there is no service to ask.
+        List<LaneAction> actions = !i.ServiceInstalled || i.RunningByHand ? []
             : i.ServiceState == PlayitState.Running ? [LaneAction.StopService]
             : [LaneAction.StartService];
         return new AccountLane(name, how, level, Absent: false, text, actions);
