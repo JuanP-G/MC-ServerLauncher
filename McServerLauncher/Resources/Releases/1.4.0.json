@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "version": "1.4.0",
+  "date": "2026-07-04",
+  "headline": {
+    "es": "Bandeja, avisos y gráficas",
+    "en": "Tray, notifications and graphs",
+    "pt": "Bandeja, avisos e gráficos",
+    "fr": "Zone de notification, alertes et graphiques",
+    "de": "Infobereich, Benachrichtigungen und Diagramme"
+  },
+  "notes": [
+    {
+      "id": "the-app-lives-in-the-tray-and-notifies-you",
+      "kind": "feature",
+      "areas": [
+        "interface"
+      ],
+      "title": {
+        "es": "La app vive en la bandeja y avisa",
+        "en": "The app lives in the tray and notifies you",
+        "pt": "O app fica na bandeja e avisa",
+        "fr": "L'application vit dans la zone de notification et prévient",
+        "de": "Die App lebt im Infobereich und benachrichtigt"
+      },
+      "summary": {
+        "es": "La app ahora se minimiza a la bandeja del sistema y te avisa con notificaciones cuando un jugador entra, el servidor se cae o el reinicio automático se agota.",
+        "en": "The app now minimizes to the system tray and notifies you when a player joins, the server crashes or the automatic restart gives up.",
+        "pt": "A aplicação agora minimiza para a bandeja do sistema e avisa-te quando um jogador entra, o servidor cai ou o reinício automático desiste.",
+        "fr": "L'application se réduit désormais dans la zone de notification (tray) et t'avertit quand un joueur rejoint, quand le serveur plante ou quand le redémarrage automatique abandonne.",
+        "de": "Die App minimiert sich jetzt in den Infobereich (Tray) und benachrichtigt dich, wenn ein Spieler beitritt, der Server abstürzt oder der automatische Neustart aufgibt."
+      }
+    },
+    {
+      "id": "console-filter-and-cpu-and-ram-graphs",
+      "kind": "feature",
+      "areas": [
+        "console",
+        "performance"
+      ],
+      "title": {
+        "es": "Filtro en la consola y gráficas de CPU y RAM",
+        "en": "Console filter and CPU and RAM graphs",
+        "pt": "Filtro no console e gráficos de CPU e RAM",
+        "fr": "Filtre de console et graphiques CPU et RAM",
+        "de": "Konsolenfilter und CPU- und RAM-Diagramme"
+      },
+      "summary": {
+        "es": "Nuevo filtro de búsqueda en la consola y mini-gráficas de CPU y RAM en las tarjetas de estado.",
+        "en": "New search filter in the console and mini CPU/RAM charts in the status cards.",
+        "pt": "Novo filtro de pesquisa na consola e mini-gráficos de CPU e RAM nos cartões de estado.",
+        "fr": "Nouveau filtre de recherche dans la console et mini-graphiques CPU/RAM dans les cartes d'état.",
+        "de": "Neuer Suchfilter in der Konsole und Mini-Diagramme für CPU und RAM in den Statuskarten."
+      }
+    }
+  ]
+}

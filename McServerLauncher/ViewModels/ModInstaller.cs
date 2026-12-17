@@ -149,7 +149,7 @@ internal sealed class ModInstaller
         IReadOnlyDictionary<string, string> projectByPath, bool replacesAFile)
     {
         var others = ContentReplacement.OthersOf(folder, destPath, projectId, projectByPath,
-            _index.Manifests.Read);
+            jar => _index.Manifests.Read(jar, _config.Type));
         var (result, _) = ContentReplacement.RemoveAllOrNothing(others, replacesAFile ? null : destPath);
 
         return result == ContentReplacement.RemoveResult.Locked

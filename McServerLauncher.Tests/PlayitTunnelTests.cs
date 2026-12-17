@@ -28,7 +28,7 @@ public class PlayitTunnelTests
     {
         var (type, port) = PlayitApiService.Wire(PlayitApiService.TunnelEdition.Bedrock);
 
-        Assert.Equal("minecraft-bedrock", type);
+        Assert.Equal("nethernet", type);
         Assert.Equal("udp", port);
     }
 

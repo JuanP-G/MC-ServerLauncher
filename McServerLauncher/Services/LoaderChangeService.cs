@@ -83,9 +83,22 @@ public sealed class LoaderChangeService
         if (archived is not null)
             log(Localizer.Format("Msg_ContentArchivedFmt", archived));
 
-        var installed = await _installer.InstallAsync(
-            change.To, change.Folder, change.Version.Id, details, javaPath,
-            change.MinRamGb, change.MaxRamGb, progress, writeLoaderJvmArgs: !change.KeepRunBat);
+        ServerJarInstaller.InstallResult installed;
+        try
+        {
+            installed = await _installer.InstallAsync(
+                change.To, change.Folder, change.Version.Id, details, javaPath,
+                change.MinRamGb, change.MaxRamGb, progress, writeLoaderJvmArgs: !change.KeepRunBat);
+        }
+        catch
+        {
+            // The mods went aside before this ran, and the config still names the old type: put
+            // them back, or the server starts as before but with an empty mods folder.
+            if (archived is not null
+                && ContentMigrationService.RestoreArchived(change.Folder, change.From, archived))
+                log(Localizer.Format("Msg_ContentRestoredFmt", archived));
+            throw;
+        }
 
         if (keptRunBat is not null)
             await File.WriteAllTextAsync(runBatPath, keptRunBat);

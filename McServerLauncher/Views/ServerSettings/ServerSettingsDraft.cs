@@ -13,6 +13,7 @@ public enum ServerSettingsPage
     Appearance,
     Game,
     World,
+    Protection,
     Loader,
     Performance,
     Network,
@@ -29,12 +30,13 @@ public enum ServerSettingsPage
 /// <param name="JavaPortChanged">The server's own port moved, so the tunnels list may be out of date.</param>
 /// <param name="BedrockPortChanged">Geyser's port moved, so its tunnel has to be looked up again.</param>
 /// <param name="CrossplayTurnedOn">Crossplay was switched on and has to be installed.</param>
+/// <param name="NetherNetChanged">The NetherNet switch moved on a server that already had crossplay.</param>
 /// <param name="MultiVersionTurnedOn">Version bridging was switched on and has to be installed.</param>
 /// <param name="ModContentTurnedOn">Hydraulic was switched on and has to be installed.</param>
 /// <param name="PropertyChanges">The <c>server.properties</c> values written, by key.</param>
 public sealed record ServerSettingsSaved(
     string OldName, bool JavaPortChanged, bool BedrockPortChanged,
-    bool CrossplayTurnedOn, bool MultiVersionTurnedOn, bool ModContentTurnedOn,
+    bool CrossplayTurnedOn, bool NetherNetChanged, bool MultiVersionTurnedOn, bool ModContentTurnedOn,
     IReadOnlyDictionary<string, string> PropertyChanges);
 
 /// <summary>Something that keeps a page from being saved, and where.</summary>
@@ -153,6 +155,9 @@ public sealed class ServerSettingsDraft
     }
 
     public string Get(string key) => _props.TryGetValue(key, out var v) ? v : string.Empty;
+
+    /// <summary>What <paramref name="key"/> held when the page was opened or last saved.</summary>
+    public string GetSaved(string key) => _propsBaseline.TryGetValue(key, out var v) ? v : string.Empty;
 
     public void Set(string key, string value)
     {
@@ -274,6 +279,8 @@ public sealed class ServerSettingsDraft
             JavaPortChanged: changes.ContainsKey("server-port"),
             BedrockPortChanged: !Same(Config, _baseline, nameof(ServerConfig.BedrockPort)),
             CrossplayTurnedOn: !_baseline.CrossplayEnabled && Config.CrossplayEnabled,
+            NetherNetChanged: _baseline.CrossplayEnabled && Config.CrossplayEnabled
+                && _baseline.BedrockNetherNet != Config.BedrockNetherNet,
             MultiVersionTurnedOn: !_baseline.MultiVersionEnabled && Config.MultiVersionEnabled,
             ModContentTurnedOn: !_baseline.BedrockModContentEnabled && Config.BedrockModContentEnabled,
             PropertyChanges: changes);

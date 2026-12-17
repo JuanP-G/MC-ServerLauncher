@@ -33,6 +33,17 @@ public class MemoryProfileTests
         Assert.True(MemoryProfile.ShowsMigrationNotice(config));
     }
 
+    [Theory]
+    [InlineData(ServerType.Horizon, false)]
+    [InlineData(ServerType.Pumpkin, false)]
+    [InlineData(ServerType.Paper, true)]
+    public void OnlyAJavaServerShowsTheNotice(ServerType type, bool shown)
+    {
+        var config = new ServerConfig { Type = type };
+
+        Assert.Equal(shown, MemoryProfile.ShowsMigrationNotice(config));
+    }
+
     [Fact]
     public void ChoosingEitherModeEndsTheNotice()
     {
@@ -137,7 +148,8 @@ public class MemoryProfileTests
 
         Assert.Equal("-Xms128M -Xmx4096M -XX:G1PeriodicGCInterval=15000 -XX:MinHeapFreeRatio=10 " +
                      "-XX:MaxHeapFreeRatio=30 -XX:+UseCompactObjectHeaders --enable-native-access=ALL-UNNAMED " +
-                     "-jar fabric-server.jar nogui", args);
+                     "-Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.stderr.encoding=UTF-8 " +
+                     "-Djava.awt.headless=true -jar fabric-server.jar nogui", args);
     }
 
     [Fact]

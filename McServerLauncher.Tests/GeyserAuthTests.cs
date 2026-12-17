@@ -174,6 +174,35 @@ public class GeyserAuthTests
     }
 
     [Fact]
+    public void RepairingTheBothTheLauncherUsedToWriteMovesItToNetherNet()
+    {
+        // What every existing crossplay server has: "both" with no webrtc-port, where Geyser
+        // starts RakNet alone and no current client can join.
+        var folder = Path.Combine(Path.GetTempPath(), "mcsl-transport-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var config = new McServerLauncher.Models.ServerConfig
+            {
+                FolderPath = folder,
+                Type = McServerLauncher.Models.ServerType.Paper,
+            };
+            var path = GeyserConfigService.ConfigPath(folder, config.Type)!;
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, "bedrock:\n  port: 19132\n  transport: both\njava:\n  auth-type: online\n");
+
+            var message = new CrossplayService().RepairConfig(config);
+
+            Assert.Contains("nethernet", message);
+            Assert.Contains("transport: nethernet", File.ReadAllText(path));
+            Assert.Null(new CrossplayService().RepairConfig(config));
+        }
+        finally
+        {
+            if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
     public void TheRepairMessageExistsInEveryLanguage()
     {
         var original = System.Globalization.CultureInfo.CurrentUICulture;

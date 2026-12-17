@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "version": "1.8.0",
+  "date": "2026-08-16",
+  "headline": {
+    "es": "La tienda de mods, completa",
+    "en": "The mod store, in full",
+    "pt": "A loja de mods, completa",
+    "fr": "La boutique de mods, au complet",
+    "de": "Der Mod-Store, vollständig"
+  },
+  "notes": [
+    {
+      "id": "a-full-page-for-each-mod",
+      "kind": "feature",
+      "areas": [
+        "mods"
+      ],
+      "title": {
+        "es": "Ficha completa de cada mod",
+        "en": "A full page for each mod",
+        "pt": "Ficha completa de cada mod",
+        "fr": "Une fiche complète pour chaque mod",
+        "de": "Eine vollständige Seite für jeden Mod"
+      },
+      "summary": {
+        "es": "La tienda de mods ahora tiene ficha completa: descripción en tu idioma, galería, versiones, dependencias, enlaces y mods relacionados, sin salir de la app. Cada mod trae un resumen en lenguaje claro de para qué sirve, y avisa cuando además hay que instalarlo en el cliente.",
+        "en": "The mod store now has a full details page: description in your language, gallery, versions, dependencies, links and related mods, without leaving the app. Every mod comes with a plain-language summary of what it does, and warns you when it also has to be installed on the client.",
+        "pt": "A loja de mods tem agora uma ficha completa: descrição na tua língua, galeria, versões, dependências, ligações e mods relacionados, sem sair da aplicação. Cada mod traz um resumo em linguagem simples do que faz, e avisa quando também é preciso instalá-lo no cliente.",
+        "fr": "La boutique de mods a désormais une fiche complète : description dans ta langue, galerie, versions, dépendances, liens et mods similaires, sans quitter l'application. Chaque mod est accompagné d'un résumé en langage clair de ce qu'il fait, et signale quand il doit aussi être installé côté client.",
+        "de": "Der Mod-Store hat jetzt eine vollständige Detailseite: Beschreibung in deiner Sprache, Galerie, Versionen, Abhängigkeiten, Links und ähnliche Mods, ohne die App zu verlassen. Jeder Mod bringt eine verständliche Zusammenfassung mit, was er tut, und weist darauf hin, wenn er zusätzlich im Client installiert werden muss."
+      }
+    },
+    {
+      "id": "filters-panel",
+      "kind": "feature",
+      "areas": [
+        "mods",
+        "interface"
+      ],
+      "title": {
+        "es": "Panel de filtros",
+        "en": "Filters panel",
+        "pt": "Painel de filtros",
+        "fr": "Panneau de filtres",
+        "de": "Filter-Panel"
+      },
+      "summary": {
+        "es": "Elige varias categorías a la vez, ve cuáles tienes puestas y quítalas de una en una. Al cambiar un filtro, la lista vuelve al principio.",
+        "en": "Pick several categories at once, see which ones are applied and remove them one by one. Changing a filter takes the list back to the top.",
+        "pt": "Escolhe várias categorias ao mesmo tempo, vê quais estão aplicadas e remove-as uma a uma. Ao mudar um filtro, a lista volta ao início.",
+        "fr": "Choisis plusieurs catégories à la fois, vois celles qui sont appliquées et retire-les une par une. En changeant un filtre, la liste revient au début.",
+        "de": "Wähle mehrere Kategorien gleichzeitig, sieh welche aktiv sind und entferne sie einzeln. Beim Ändern eines Filters springt die Liste wieder nach oben."
+      }
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:McServerLauncher.Localization"
+             x:Class="McServerLauncher.Views.ServerSettings.ProtectionSection"
+             x:CompileBindings="False">
+
+    <!-- Horizon's own anticheat and chat filter, and what they wrote down. All of it lives in
+         server.toml and takes effect at the next start. -->
+    <StackPanel>
+        <Border x:Name="AnticheatCard" Classes="card">
+            <DockPanel Classes="setting">
+                <ToggleSwitch x:Name="AnticheatToggle" Classes="ctl" />
+                <StackPanel>
+                    <TextBlock Text="{loc:Loc Horizon_Anticheat}" Classes="title" />
+                    <TextBlock Classes="desc" Text="{loc:Loc Horizon_AnticheatDesc}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <StackPanel x:Name="AnticheatDetails">
+            <Border Classes="card">
+                <StackPanel Spacing="8">
+                    <DockPanel Classes="setting">
+                        <ComboBox x:Name="CombatMode" Classes="ctl" Width="180" />
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc Prot_Combat}" Classes="title" />
+                            <TextBlock Classes="desc" Text="{loc:Loc Prot_CombatDesc}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel x:Name="CombatBanRow" Classes="setting">
+                        <ComboBox x:Name="CombatBan" Classes="ctl" Width="180" />
+                        <TextBlock Text="{loc:Loc Prot_Ban}" VerticalAlignment="Center" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="8">
+                    <DockPanel Classes="setting">
+                        <ComboBox x:Name="GroundMode" Classes="ctl" Width="180" />
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc Prot_Ground}" Classes="title" />
+                            <TextBlock Classes="desc" Text="{loc:Loc Prot_GroundDesc}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel x:Name="GroundBanRow" Classes="setting">
+                        <ComboBox x:Name="GroundBan" Classes="ctl" Width="180" />
+                        <TextBlock Text="{loc:Loc Prot_Ban}" VerticalAlignment="Center" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="8">
+                    <DockPanel Classes="setting">
+                        <ComboBox x:Name="TimerMode" Classes="ctl" Width="180" />
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc Prot_Timer}" Classes="title" />
+                            <TextBlock Classes="desc" Text="{loc:Loc Prot_TimerDesc}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel x:Name="TimerBanRow" Classes="setting">
+                        <ComboBox x:Name="TimerBan" Classes="ctl" Width="180" />
+                        <TextBlock Text="{loc:Loc Prot_Ban}" VerticalAlignment="Center" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="8">
+                    <DockPanel Classes="setting">
+                        <ComboBox x:Name="PredictionMode" Classes="ctl" Width="180" />
+                        <StackPanel>
+                            <TextBlock Text="{loc:Loc Prot_Prediction}" Classes="title" />
+                            <TextBlock Classes="desc" Text="{loc:Loc Prot_PredictionDesc}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel x:Name="PredictionBanRow" Classes="setting">
+                        <ComboBox x:Name="PredictionBan" Classes="ctl" Width="180" />
+                        <TextBlock Text="{loc:Loc Prot_Ban}" VerticalAlignment="Center" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <DockPanel Classes="setting">
+                    <ToggleSwitch x:Name="AlertsToggle" Classes="ctl" />
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Prot_Alerts}" Classes="title" />
+                        <TextBlock Classes="desc" Text="{loc:Loc Prot_AlertsDesc}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </StackPanel>
+
+        <Border Classes="card">
+            <DockPanel Classes="setting">
+                <ToggleSwitch x:Name="ChatFilterToggle" Classes="ctl" />
+                <StackPanel>
+                    <TextBlock Text="{loc:Loc Horizon_ChatFilter}" Classes="title" />
+                    <TextBlock Classes="desc" Text="{loc:Loc Horizon_ChatFilterDesc}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border x:Name="ChatFilterDetails" Classes="card">
+            <StackPanel Spacing="10">
+                <TextBlock Text="{loc:Loc Prot_Punish}" Classes="title" />
+                <DockPanel Classes="setting">
+                    <NumericUpDown x:Name="MuteAfterBox" Classes="ctl" Width="140"
+                                   Minimum="0" Maximum="100" Increment="1" FormatString="0" />
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Prot_MuteAfter}" TextWrapping="Wrap" />
+                        <TextBlock Classes="desc" Text="{loc:Loc Prot_NeverAtZero}" />
+                    </StackPanel>
+                </DockPanel>
+                <DockPanel Classes="setting">
+                    <NumericUpDown x:Name="MuteMinutesBox" Classes="ctl" Width="140"
+                                   Minimum="1" Maximum="100000" Increment="1" FormatString="0" />
+                    <TextBlock Text="{loc:Loc Prot_MuteMinutes}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </DockPanel>
+                <DockPanel Classes="setting">
+                    <NumericUpDown x:Name="TempbanAfterBox" Classes="ctl" Width="140"
+                                   Minimum="0" Maximum="100" Increment="1" FormatString="0" />
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Prot_TempbanAfter}" TextWrapping="Wrap" />
+                        <TextBlock Classes="desc" Text="{loc:Loc Prot_NeverAtZero}" />
+                    </StackPanel>
+                </DockPanel>
+                <DockPanel Classes="setting">
+                    <NumericUpDown x:Name="TempbanHoursBox" Classes="ctl" Width="140"
+                                   Minimum="1" Maximum="100000" Increment="1" FormatString="0" />
+                    <TextBlock Text="{loc:Loc Prot_TempbanHours}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </DockPanel>
+                <DockPanel Classes="setting">
+                    <NumericUpDown x:Name="WindowBox" Classes="ctl" Width="140"
+                                   Minimum="1" Maximum="100000" Increment="1" FormatString="0" />
+                    <TextBlock Text="{loc:Loc Prot_Window}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </DockPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+            <StackPanel Spacing="8">
+                <TextBlock Text="{loc:Loc Prot_Logs}" Classes="title" />
+                <TextBlock Classes="desc" Text="{loc:Loc Prot_LogsDesc}" />
+                <WrapPanel>
+                    <RadioButton x:Name="AnticheatLog" Content="{loc:Loc Prot_LogCheats}" IsChecked="True"
+                                 Margin="0,0,16,0" />
+                    <RadioButton x:Name="ChatLog" Content="{loc:Loc Prot_LogChat}" Margin="0,0,16,0" />
+                    <Button x:Name="RefreshLog" Content="{loc:Loc Prot_Refresh}" />
+                </WrapPanel>
+                <TextBox x:Name="LogText" IsReadOnly="True" Height="200" AcceptsReturn="True"
+                         FontFamily="{StaticResource MonoFont}" FontSize="12" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

@@ -12,6 +12,7 @@ namespace McServerLauncher.Tests;
 /// not called ready too early, an agent that can be retried, and an app that does not offer to kill
 /// itself.
 /// </summary>
+[Collection("avalonia")]   // it swaps Dialogs.Current, as BackupLowsTests does
 public class ProcessLifecycleTests : IDisposable
 {
     /// <summary>Says no to everything, and counts what it was asked.</summary>
@@ -108,6 +109,24 @@ public class ProcessLifecycleTests : IDisposable
 
         Assert.False(runner.AlreadyRunningWith("key"));
         Assert.True(deleted);
+    }
+
+    [Theory]
+    [InlineData(false)]   // [::], which also takes IPv4 when dual-stack
+    [InlineData(true)]    // [::1] only
+    public void AnIPv6ListenerIsTracedToItsProcess(bool loopbackOnly)
+    {
+        if (!OperatingSystem.IsWindows() || !Socket.OSSupportsIPv6) return;   // the table that changed
+
+        var holder = new TcpListener(loopbackOnly ? IPAddress.IPv6Loopback : IPAddress.IPv6Any, 0);
+        holder.Start();
+        try
+        {
+            var port = ((IPEndPoint)holder.LocalEndpoint).Port;
+
+            Assert.Equal(Environment.ProcessId, new PortService().GetListeningPid(port));
+        }
+        finally { holder.Stop(); }
     }
 
     [Fact]

@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "version": "1.10.3.4",
+  "date": "2026-08-30",
+  "headline": {
+    "es": "Beta: arreglos del crossplay",
+    "en": "Beta: crossplay fixes",
+    "pt": "Beta: correções do crossplay",
+    "fr": "Bêta : corrections du crossplay",
+    "de": "Beta: Crossplay-Korrekturen"
+  },
+  "notes": [
+    {
+      "id": "geyser-is-set-up-correctly",
+      "kind": "fix",
+      "areas": [
+        "bedrock"
+      ],
+      "title": {
+        "es": "Geyser se configura bien",
+        "en": "Geyser is set up correctly",
+        "pt": "O Geyser é configurado corretamente",
+        "fr": "Geyser est bien configuré",
+        "de": "Geyser wird richtig eingerichtet"
+      },
+      "summary": {
+        "es": "Arreglado un fallo mío que rompía el crossplay: la app dejaba la autenticación de Geyser en «online» en vez de «floodgate», y por eso salía «¡Alguien intentó conectarse como un jugador de Java!». Ahora se escribe, y se corrige también en los servidores que ya existían, al arrancar. También se escribía una sección «remote:» que Geyser 2.11 ya no lee — la renombró a «java:» —, y se apunta la clave de Floodgate a donde de verdad está.",
+        "en": "Fixed a bug of mine that broke crossplay: the app left Geyser's authentication on “online” instead of “floodgate”, which is why “Someone tried to connect as a Java player!” appeared. It is written now, and corrected on servers that already existed, at start-up. It was also writing a “remote:” section that Geyser 2.11 no longer reads — it renamed it to “java:” — and Floodgate's key is now pointed at where it actually is.",
+        "pt": "Corrigido um erro meu que partia o crossplay: a app deixava a autenticação do Geyser em “online” em vez de “floodgate”, e daí vinha o “Alguém tentou ligar-se como jogador de Java!”. Agora escreve-se, e corrige-se também nos servidores que já existiam, ao arrancar. Também se escrevia uma secção “remote:” que o Geyser 2.11 já não lê — mudou para “java:” — e a chave do Floodgate passa a apontar para onde está mesmo.",
+        "fr": "Corrigé une erreur de ma part qui cassait le crossplay : l’application laissait l’authentification de Geyser sur « online » au lieu de « floodgate », d’où le « Quelqu’un a essayé de se connecter comme joueur Java ! ». C’est écrit désormais, et corrigé aussi sur les serveurs déjà existants, au démarrage. Une section « remote: » était aussi écrite alors que Geyser 2.11 ne la lit plus — elle s’appelle « java: » — et la clé de Floodgate pointe maintenant là où elle se trouve vraiment.",
+        "de": "Ein Fehler von mir behoben, der das Crossplay kaputt machte: Die App ließ Geysers Authentifizierung auf „online“ statt „floodgate“, daher kam „Jemand hat versucht, als Java-Spieler beizutreten!“. Sie wird jetzt geschrieben — und beim Start auch auf bereits bestehenden Servern korrigiert. Zudem wurde ein Abschnitt „remote:“ geschrieben, den Geyser 2.11 nicht mehr liest — er heißt jetzt „java:“ — und der Floodgate-Schlüssel zeigt nun dorthin, wo er wirklich liegt."
+      },
+      "callout": {
+        "kind": "important",
+        "text": {
+          "es": "Sigue siendo una BETA.",
+          "en": "This is still a BETA.",
+          "pt": "Continua a ser uma BETA.",
+          "fr": "C’est toujours une BÊTA.",
+          "de": "Dies ist weiterhin eine BETA."
+        }
+      }
+    },
+    {
+      "id": "folder-names-properly-checked",
+      "kind": "fix",
+      "areas": [
+        "servers"
+      ],
+      "title": {
+        "es": "Nombres de carpeta comprobados de verdad",
+        "en": "Folder names properly checked",
+        "pt": "Nomes de pasta verificados de verdade",
+        "fr": "Noms de dossier vraiment vérifiés",
+        "de": "Ordnernamen werden wirklich geprüft"
+      },
+      "summary": {
+        "es": "Los nombres de carpeta se comprueban de verdad: caracteres que Windows prohíbe (antes se borraban en silencio y te salía otra carpeta), nombres reservados como CON o COM1, y puntos o espacios al final. También se mira la carpeta padre. Los caracteres que bloquean Paper siguen siendo solo «+» y «!»: lo comprobé arrancando un Paper real en veintiuna carpetas distintas. Ni #, ni &, ni %, ni acentos, ni paréntesis dan problema, así que no se prohíben.",
+        "en": "Characters Windows forbids (silently removed before, leaving you with a different folder), reserved names like CON or COM1, and trailing dots or spaces. The parent folder is checked too. The characters that stop Paper are still just “+” and “!”: I checked by starting a real Paper server in twenty-one differently named folders. Not #, not &, not %, not accents, not parentheses — so none of those are banned.",
+        "pt": "Os nomes de pasta são mesmo verificados: caracteres que o Windows proíbe (antes apagavam-se em silêncio e ficavas com outra pasta), nomes reservados como CON ou COM1, e pontos ou espaços no fim. A pasta acima também se verifica. Os caracteres que travam o Paper continuam a ser só “+” e “!”: confirmei-o arrancando um Paper real em vinte e uma pastas diferentes. Nem #, nem &, nem %, nem acentos, nem parênteses — por isso nenhum deles se proíbe.",
+        "fr": "Les noms de dossier sont vraiment vérifiés : caractères interdits par Windows (supprimés en silence auparavant, te laissant un autre dossier), noms réservés comme CON ou COM1, points ou espaces finaux. Le dossier parent est vérifié aussi. Les caractères qui bloquent Paper restent seulement « + » et « ! » : vérifié en démarrant un vrai Paper dans vingt-et-un dossiers aux noms différents. Ni #, ni &, ni %, ni accents, ni parenthèses — aucun n’est donc interdit.",
+        "de": "Von Windows verbotene Zeichen (vorher stillschweigend entfernt, sodass ein anderer Ordner entstand), reservierte Namen wie CON oder COM1, sowie Punkte und Leerzeichen am Ende. Auch der übergeordnete Ordner wird geprüft. Die Zeichen, die Paper stoppen, sind weiterhin nur „+“ und „!“: geprüft, indem ein echter Paper-Server in einundzwanzig unterschiedlich benannten Ordnern gestartet wurde. Weder #, noch &, noch %, noch Akzente oder Klammern — also wird keines davon verboten."
+      }
+    }
+  ]
+}

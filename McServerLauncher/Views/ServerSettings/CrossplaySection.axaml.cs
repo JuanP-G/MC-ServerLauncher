@@ -54,6 +54,8 @@ public partial class CrossplaySection : UserControl, IServerSettingsSection
         HydraulicHint.IsVisible = modContent;
         HydraulicWhyNot.IsVisible = !modContent;
 
+        NetherNetCard.IsVisible = supported && _draft.Live.PlayitEnabled;
+
         _ = RefreshFirewallAsync();
     }
 

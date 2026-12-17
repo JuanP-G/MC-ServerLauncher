@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -69,6 +70,9 @@ public partial class NewServerView : UserControl
 
     private bool _onDetails;
 
+    /// <summary>Whether the modpack list is what is on screen (the step between origin and details).</summary>
+    private bool _onPick;
+
     /// <summary>Raised once the server is ready to register.</summary>
     public event Action<NewServerResult>? Completed;
 
@@ -118,6 +122,9 @@ public partial class NewServerView : UserControl
         };
         // Typed or pasted rather than browsed to: read it once the box is left.
         ExistingFolderBox.LostFocus += (_, _) => _ = DetectFolderAsync(ExistingFolderBox.Text);
+        PackPicker.Chosen += OnPackChosen;
+        PackVersionCombo.SelectionChanged += (_, _) => PackVersion_Changed();
+        FilesStep.Finished += OnFilesFinished;
         UpdateTypeDependentOptions();
         ShowStep();
     }
@@ -129,11 +136,36 @@ public partial class NewServerView : UserControl
     /// <summary>Whether the panel is taking over a folder rather than making a server.</summary>
     private bool IsExistingMode { get; set; }
 
+    /// <summary>The modpack the server is being made from; null when it is made the usual way.</summary>
+    private PackChoice? _pack;
+
+    /// <summary>The form as it was when the pack turned out to be incomplete, waiting for "Create anyway".</summary>
+    private NewServerPlan? _planWaiting;
+
+    /// <summary>What to report once the missing files have been dealt with.</summary>
+    private NewServerResult? _resultWaiting;
+
+    private bool _onIncomplete;
+    private bool _onFiles;
+    private bool _fillingPack;
+
+    /// <summary>The name filled in from the pack, so a different one the person typed is not overwritten.</summary>
+    private string _suggestedName = string.Empty;
+
     // One click on a card is the choice and the step forward together. There used to be a selected
     // state and a Next button, and the selected card's mark disappeared under the pointer that had
     // just clicked it, so nobody could tell whether the click had taken.
     private void CreateCard_Click(object? sender, RoutedEventArgs e) => ChooseCreate();
     private void AddCard_Click(object? sender, RoutedEventArgs e) => ChooseAdd();
+    private void PackCard_Click(object? sender, RoutedEventArgs e) => ChoosePack();
+
+    /// <summary>On to choosing a modpack.</summary>
+    internal void ChoosePack()
+    {
+        _onPick = true;
+        PackPicker.Start();
+        ShowStep();
+    }
 
     /// <summary>On to making a server.</summary>
     internal void ChooseCreate() => GoToDetails(existing: false);
@@ -143,6 +175,8 @@ public partial class NewServerView : UserControl
 
     private void GoToDetails(bool existing)
     {
+        _onPick = false;
+        DropPack();
         IsExistingMode = existing;
         _onDetails = true;
 
@@ -150,12 +184,7 @@ public partial class NewServerView : UserControl
         NewFolderPanel.IsVisible = !existing;
         SeedPanel.IsVisible = !existing;
 
-        // A native server can be made here but not taken over: nothing in its folder says which
-        // Minecraft it serves, and half of what is asked about an existing folder is about Java.
-        var picked = TypePicker.SelectedType;
-        TypePicker.Restrict(ServerTypeCatalog.All.Where(e => !existing || !e.Native).Select(e => e.Type));
-        TypePicker.SelectedType = picked;
-        UpdateTypeDependentOptions();
+        RestrictTypes(existing, existing ? _detected : null);
 
         if (existing)
         {
@@ -167,6 +196,8 @@ public partial class NewServerView : UserControl
             TypePicker.IsEnabled = VersionCombo.IsEnabled = SnapshotsCheck.IsEnabled = true;
             PopulateVersions();
         }
+        ApplyPackMode();
+        UpdateTypeDependentOptions();
         UpdatePathWarning();
         ShowStep();
         _ = LoadVersionsAsync();
@@ -175,22 +206,260 @@ public partial class NewServerView : UserControl
     private void Back_Click(object? sender, RoutedEventArgs e)
     {
         if (_busy) return;
+        // From the details of a pack, back to the list of packs; from the list, back to the origin.
+        _onPick = _onDetails && _pack is not null;
         _onDetails = false;
         ShowStep();
     }
 
     private void ShowStep()
     {
-        OriginStep.IsVisible = !_onDetails;
-        DetailsStep.IsVisible = _onDetails;
+        var inForm = _onDetails && !_onIncomplete && !_onFiles;
+        OriginStep.IsVisible = !_onDetails && !_onPick;
+        PackPicker.IsVisible = _onPick && !_onDetails;
+        DetailsStep.IsVisible = inForm;
+        IncompleteStep.IsVisible = _onIncomplete;
+        FilesStep.IsVisible = _onFiles;
 
         StepOrigin.Classes.Set("on", !_onDetails);
         StepDetails.Classes.Set("on", _onDetails);
 
-        BackButton.IsVisible = _onDetails;
-        CreateButton.IsVisible = _onDetails && !IsExistingMode;
-        AddButton.IsVisible = _onDetails && IsExistingMode;
+        BackButton.IsVisible = inForm || _onPick;
+        CancelButton.IsVisible = !_onFiles && !_onIncomplete;
+        CreateButton.IsVisible = inForm && !IsExistingMode;
+        AddButton.IsVisible = inForm && IsExistingMode;
         UpdateEula();
+    }
+
+    // ---------------------------------------------------------------- a server from a modpack
+
+    /// <summary>A modpack was picked and read: on to its details.</summary>
+    private void OnPackChosen(PackChoice choice)
+    {
+        DropPack();
+        _pack = choice;
+        _onPick = false;
+        IsExistingMode = false;
+        _onDetails = true;
+
+        ExistingPanel.IsVisible = false;
+        NewFolderPanel.IsVisible = true;
+        SeedPanel.IsVisible = !choice.Pack.Preview.CarriesWorld;
+        TypePicker.IsEnabled = VersionCombo.IsEnabled = SnapshotsCheck.IsEnabled = true;
+
+        FillPack(resetVersions: true);
+        ApplyPackMode();
+        UpdateTypeDependentOptions();
+        UpdateFinalPath();
+        UpdatePathWarning();
+        ShowStep();
+    }
+
+    /// <summary>Shows or hides what only a pack (or only the usual way) asks for.</summary>
+    private void ApplyPackMode()
+    {
+        var pack = _pack is not null;
+        PackPanel.IsVisible = pack;
+        TypePanel.IsVisible = !pack;
+        if (!pack)
+        {
+            SeedPanel.IsVisible = !IsExistingMode;
+            return;
+        }
+
+        SeedPanel.IsVisible = !_pack!.Pack.Preview.CarriesWorld;
+    }
+
+    /// <summary>Forgets the pack, and the file it was read from when the app was the one that downloaded it.</summary>
+    private void DropPack()
+    {
+        if (_pack is { } old && old.Version is not null) TryDeleteDownloaded(old.Pack.Path);
+        _pack = null;
+        _planWaiting = null;
+        _onIncomplete = false;
+    }
+
+    private static void TryDeleteDownloaded(string path)
+    {
+        try
+        {
+            if (Path.GetFullPath(path).StartsWith(Path.GetFullPath(ModpackPickerView.TempFolder), StringComparison.OrdinalIgnoreCase))
+                File.Delete(path);
+        }
+        catch (IOException)
+        {
+            // A leftover in the temp folder is harmless.
+        }
+    }
+
+    /// <summary>Puts what is known about the chosen pack on the screen.</summary>
+    private void FillPack(bool resetVersions)
+    {
+        if (_pack is not { } choice) return;
+        var index = choice.Pack.Index;
+
+        PackName.Text = choice.Hit?.Title ?? index.Name;
+        var loader = char.ToUpperInvariant(index.Type.ToString()[0]) + index.Type.ToString()[1..].ToLowerInvariant();
+        PackFacts.Text = Localizer.Format("Pack_FactsFmt", index.GameVersion,
+            string.IsNullOrEmpty(index.LoaderVersion) ? loader : $"{loader} {index.LoaderVersion}");
+
+        PackIcon.Child = null;
+        if (choice.Hit?.IconUrl is { } url)
+            _ = FillPackIconAsync(url);
+
+        PackUnknownBox.IsVisible = choice.Pack.Preview.UnknownMods > 0;
+        PackUnknownText.Text = Localizer.Format("Pack_UnknownModsFmt", choice.Pack.Preview.UnknownMods);
+        PackWorldNote.IsVisible = choice.Pack.Preview.CarriesWorld;
+
+        if (resetVersions)
+        {
+            PackVersionPanel.IsVisible = choice.Versions.Count > 0;
+            _fillingPack = true;
+            PackVersionCombo.ItemsSource = choice.Versions.Select((v, i) =>
+                $"{v.Number} · {v.Summary}" + (i == 0 && v.VersionType == "release" ? " · " + Localizer.Get("Pack_Recommended") : "")).ToList();
+            PackVersionCombo.SelectedIndex = choice.Version is null ? -1 : choice.Versions.ToList().IndexOf(choice.Version);
+            _fillingPack = false;
+        }
+
+        // The name comes from the pack unless the person has already typed their own.
+        var suggestion = SuggestName(choice.Hit?.Title ?? index.Name);
+        if (string.IsNullOrWhiteSpace(NameBox.Text) || NameBox.Text == _suggestedName)
+            NameBox.Text = suggestion;
+        _suggestedName = suggestion;
+    }
+
+    private async Task FillPackIconAsync(string url)
+    {
+        var bitmap = await ImageCache.GetAsync(url);
+        if (bitmap is not null && _pack?.Hit?.IconUrl == url)
+            PackIcon.Child = new Avalonia.Controls.Image { Source = bitmap, Stretch = Avalonia.Media.Stretch.UniformToFill };
+    }
+
+    /// <summary>
+    /// A name for the server out of the pack's: Modrinth titles often carry a bracketed tag
+    /// ("Better MC [FABRIC] - BMC2") that says nothing in a list of servers.
+    /// </summary>
+    internal static string SuggestName(string title)
+    {
+        var plain = Regex.Replace(title, @"\s*[\[\(][^\]\)]*[\]\)]", string.Empty);
+        plain = Regex.Replace(plain, @"\s{2,}", " ").Trim(' ', '-', '–', '—');
+        return plain.Length > 0 ? plain : title.Trim();
+    }
+
+    private void PackChange_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        _onDetails = false;
+        _onPick = true;
+        ShowStep();
+    }
+
+    /// <summary>Another version of the same modpack was picked: it is downloaded and read again.</summary>
+    private async void PackVersion_Changed()
+    {
+        if (_fillingPack || _pack is not { } choice || PackVersionCombo.SelectedIndex < 0) return;
+        var version = choice.Versions[PackVersionCombo.SelectedIndex];
+        if (version == choice.Version) return;
+
+        FormPanel.IsEnabled = false;
+        CreateButton.IsEnabled = false;
+        PackStatus.IsVisible = true;
+        PackStatus.Text = Localizer.Get("Pack_LoadingVersion");
+        try
+        {
+            var loaded = await PackPicker.Catalog.LoadAsync(version, ModpackPickerView.TempFolder);
+            if (choice.Version is not null) TryDeleteDownloaded(choice.Pack.Path);
+            _pack = choice with { Version = version, Pack = loaded };
+            PackStatus.IsVisible = false;
+            FillPack(resetVersions: false);
+            ApplyPackMode();
+            UpdateTypeDependentOptions();
+        }
+        catch (Exception ex)
+        {
+            PackStatus.Text = ErrorMessages.Describe(ex);
+            _fillingPack = true;
+            PackVersionCombo.SelectedIndex = choice.Versions.ToList().IndexOf(choice.Version!);
+            _fillingPack = false;
+        }
+        finally
+        {
+            FormPanel.IsEnabled = !_busy;
+            UpdateEula();
+        }
+    }
+
+    /// <summary>Tells the person what the pack lacks, before creating anything.</summary>
+    private void ShowIncomplete(NewServerPlan plan)
+    {
+        _planWaiting = plan;
+        var missing = _pack!.Pack.Preview.Missing;
+        IncompleteBody.Text = Localizer.Format("Pack_IncompleteBodyFmt", missing.Count);
+        IncompleteList.Text = string.Join(Environment.NewLine,
+            missing.Select(m => $"{m.Folder}/{m.FileName}" + (m.Url is null ? string.Empty : "  " + m.Url)));
+        _onIncomplete = true;
+        ShowStep();
+    }
+
+    private async void CreateAnyway_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_planWaiting is not { } plan) return;
+        _onIncomplete = false;
+        ShowStep();
+        await CreateFromPackAsync(plan);
+    }
+
+    private void ChooseOther_Click(object? sender, RoutedEventArgs e)
+    {
+        _onIncomplete = false;
+        _planWaiting = null;
+        _onDetails = false;
+        _onPick = true;
+        ShowStep();
+    }
+
+    private async Task CreateFromPackAsync(NewServerPlan plan)
+    {
+        var choice = _pack!;
+        SetBusy(true);
+        try
+        {
+            var made = await _provisioning.CreateFromPackAsync(plan, choice.Pack.Path, choice.Pack.Index, AppendLog);
+            _log.Stop();
+            if (choice.Version is not null) TryDeleteDownloaded(choice.Pack.Path);
+
+            var result = new NewServerResult(
+                made.Config, IsNew: true,
+                // A server that lacks files fails to start, so it is not started for them.
+                AutoStart: AutoStartCheck.IsChecked == true && made.Missing.Count == 0,
+                CreateTunnel: made.Config.PlayitEnabled && CreateTunnelCheck.IsChecked == true);
+
+            if (made.Missing.Count == 0)
+            {
+                Completed?.Invoke(result);
+                return;
+            }
+
+            _resultWaiting = result;
+            _onFiles = true;
+            SetBusy(false);
+            ShowStep();
+            FilesStep.Begin(plan.Folder, made.Missing);
+        }
+        catch (Exception ex)
+        {
+            AppendLog(Localizer.Format("Msg_ErrorFmt", ErrorMessages.Describe(ex)));
+            await Warn(Localizer.Format("Msg_CreateServerError", ErrorMessages.Describe(ex)));
+            SetBusy(false);
+        }
+    }
+
+    private void OnFilesFinished(bool complete)
+    {
+        if (_resultWaiting is not { } result) return;
+        _resultWaiting = null;
+        FilesStep.Stop();
+        Completed?.Invoke(complete ? result : result with { AutoStart = false });
     }
 
     // ---------------------------------------------------------------- the EULA
@@ -200,7 +469,7 @@ public partial class NewServerView : UserControl
     /// Always for a new server. For one taken over, only when its folder has not accepted it already:
     /// asking again someone whose server has run for months would be noise.
     /// </remarks>
-    private bool EulaNeeded => _onDetails &&
+    private bool EulaNeeded => _onDetails && !_onIncomplete && !_onFiles &&
         (!IsExistingMode || !ServerCreationService.EulaAccepted(ExistingFolderBox.Text?.Trim()
             ?? string.Empty));
 
@@ -304,6 +573,7 @@ public partial class NewServerView : UserControl
             return;
         }
 
+        RestrictTypes(existing: true, found);
         if (found.Type is { } type)
         {
             TypePicker.SelectedType = type;
@@ -332,6 +602,21 @@ public partial class NewServerView : UserControl
         var missing = Missing(found, needsJar);
         DetectionMissing.IsVisible = missing is not null;
         DetectionMissing.Text = missing ?? string.Empty;
+    }
+
+    /// <summary>Offers the types the form can end up with, keeping the picked one where it still is.</summary>
+    /// <remarks>
+    /// A native server is made here but only Horizon's folder can be taken over, its server.toml saying
+    /// what it is; so it is offered for an existing folder only once one has been recognised.
+    /// </remarks>
+    private void RestrictTypes(bool existing, ServerDetection? found)
+    {
+        var picked = TypePicker.SelectedType;
+        TypePicker.Restrict(ServerTypeCatalog.All
+            .Where(e => !existing || !e.Native || e.Type == ServerType.Horizon && found?.Type == e.Type)
+            .Select(e => e.Type));
+        TypePicker.SelectedType = picked;
+        UpdateTypeDependentOptions();
     }
 
     /// <summary>"Fabric 1.21.1 · loader 0.16.2 · port 25565 · 4 GB · with a world".</summary>
@@ -523,6 +808,19 @@ public partial class NewServerView : UserControl
 
         if (await ReadNewServerPlanAsync() is not { } plan) return;
 
+        if (_pack is not null)
+        {
+            // Said before anything is created: some of its files are not the app's to download.
+            if (_pack.Pack.Preview.Missing.Count > 0)
+            {
+                ShowIncomplete(plan);
+                return;
+            }
+
+            await CreateFromPackAsync(plan);
+            return;
+        }
+
         SetBusy(true);
         try
         {
@@ -556,7 +854,9 @@ public partial class NewServerView : UserControl
 
         var serverType = SelectedServerType();
         // A native server brings its Minecraft version with its release; there is none to pick.
-        var version = ServerTypeCatalog.IsNative(serverType)
+        // A pack brings its own Minecraft version; the plan only carries it along.
+        var version = _pack is not null ? new MinecraftVersion { Id = _pack.Pack.Index.GameVersion, Type = "release" }
+            : ServerTypeCatalog.IsNative(serverType)
             ? new MinecraftVersion { Id = string.Empty, Type = "release" }
             : VersionCombo.SelectedItem as MinecraftVersion;
         if (version is null) { await Warn(Localizer.Get("Msg_SelectVersion")); return null; }
@@ -603,6 +903,7 @@ public partial class NewServerView : UserControl
             MultiVersion: MultiVersionCheck.IsChecked == true,
             Hydraulic: HydraulicCheck.IsChecked == true,
             Playit: PlayitCheck.IsChecked == true,
+            AcceptEula: EulaCheck.IsChecked == true,
             Crossplay: CrossplayCheck.IsChecked == true,
             OtherBedrockPorts: _usedBedrockPorts);
     }
@@ -749,12 +1050,14 @@ public partial class NewServerView : UserControl
 
         // What only a Java server is asked: which Minecraft, and how much memory.
         var native = ServerTypeCatalog.IsNative(type);
-        VersionPanel.IsVisible = !native;
+        VersionPanel.IsVisible = !native && _pack is null;
         NativeVersionNote.IsVisible = native;
+        NativeVersionNote.Text = Localizer.Get(type != ServerType.Horizon ? "Pumpkin_VersionNote"
+            : IsExistingMode ? "Horizon_ExistingNote" : "Horizon_VersionNote");
         MemoryPanel.IsVisible = !native;
 
         ExperimentalBox.IsVisible = ServerTypeCatalog.IsExperimental(type);
-        ExperimentalText.Text = Localizer.Get("Experimental_Note");
+        ExperimentalText.Text = Localizer.Get(ServerTypeCatalog.ExperimentalNoteKey(type));
 
         var multiVersion = MultiVersionService.CanEnable(type);
         MultiVersionCheck.IsEnabled = multiVersion;
@@ -775,7 +1078,7 @@ public partial class NewServerView : UserControl
     /// Tag, where a typo produced no error at all: the parse failed, the fallback took over, and
     /// you got a Vanilla server having asked for something else.
     /// </remarks>
-    private ServerType SelectedServerType() => TypePicker.SelectedType;
+    private ServerType SelectedServerType() => _pack?.Pack.Index.Type ?? TypePicker.SelectedType;
 
     private void SetBusy(bool busy)
     {

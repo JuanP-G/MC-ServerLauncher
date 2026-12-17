@@ -153,7 +153,7 @@ public sealed class ModpackExporter
     }
 
     /// <summary>Which jars the players need: what each declares, corrected by what the store says.</summary>
-    private static ExportSelection.Plan Decide(
+    private ExportSelection.Plan Decide(
         IReadOnlyList<string> jars,
         IReadOnlyDictionary<string, (ExportSelection.StoreSide Client, ExportSelection.StoreSide Server)> sides,
         bool everything)
@@ -161,7 +161,7 @@ public sealed class ModpackExporter
         var candidates = jars
             .Select(path =>
             {
-                var manifest = ContentManifest.Read(path);
+                var manifest = ContentManifest.Read(path, _config.Type);
                 return sides.TryGetValue(manifest.FileName, out var side)
                     ? new ExportSelection.Candidate(manifest, side.Client, side.Server)
                     : new ExportSelection.Candidate(manifest);

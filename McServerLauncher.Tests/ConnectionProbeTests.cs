@@ -10,7 +10,7 @@ namespace McServerLauncher.Tests;
 /// The measurements behind the connection test, against servers that live inside the test.
 /// </summary>
 /// <remarks>
-/// Nothing here reaches the internet: the Java and Bedrock servers are a few lines each on the
+/// Nothing here reaches the internet: the Java servers are a few lines each on the
 /// loopback, answering the same packets the real ones do. The speed test and the DNS lookup are
 /// not exercised — only what they read back is (<see cref="ConnectionProbe.ParseSrv"/>).
 /// </remarks>
@@ -125,36 +125,6 @@ public class ConnectionProbeTests
         listener.Stop();
 
         Assert.Null(await ConnectionProbe.PingJavaAsync("127.0.0.1", port, TimeSpan.FromSeconds(2)));
-    }
-
-    [Fact]
-    public async Task ABedrockServerAnswersTheUnconnectedPing()
-    {
-        using var server = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
-        var port = ((IPEndPoint)server.Client.LocalEndPoint!).Port;
-        var serving = Task.Run(async () =>
-        {
-            var request = await server.ReceiveAsync();
-            Assert.Equal(0x01, request.Buffer[0]);
-            var pong = new byte[35];
-            pong[0] = 0x1c;
-            await server.SendAsync(pong, request.RemoteEndPoint);
-        });
-
-        var ms = await ConnectionProbe.PingBedrockAsync(new IPEndPoint(IPAddress.Loopback, port),
-            TimeSpan.FromSeconds(5));
-        await serving;
-
-        Assert.NotNull(ms);
-    }
-
-    [Fact]
-    public async Task ANameIsResolvedAndAnAddressIsTakenAsItIs()
-    {
-        Assert.Equal(IPAddress.Parse("203.0.113.7"), await ConnectionProbe.ResolveAsync("203.0.113.7"));
-        Assert.True(IPAddress.IsLoopback((await ConnectionProbe.ResolveAsync("localhost"))!));
-        // .invalid is reserved never to resolve (RFC 2606).
-        Assert.Null(await ConnectionProbe.ResolveAsync("no-such-tunnel.invalid"));
     }
 
     /// <summary>Answers one status ping the way a Minecraft server does.</summary>

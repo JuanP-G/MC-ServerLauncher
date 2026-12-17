@@ -123,7 +123,11 @@ public static class ServerConfigEffects
             {
                 nameof(ServerViewModel.IsModded),
                 nameof(ServerViewModel.ServerTypeText),
-                nameof(ServerViewModel.ServerTypeBrush)
+                nameof(ServerViewModel.ServerTypeBrush),
+                // A native server has no memory to size, so it has no notice about it, and its RAM
+                // card explains no Java line.
+                nameof(ServerViewModel.ShowMemoryNotice),
+                nameof(ServerViewModel.RamTipText)
             },
             new[]
             {
@@ -157,6 +161,12 @@ public static class ServerConfigEffects
 
         Unshown(nameof(ServerConfig.ModLoaderVersion),
             "Recorded for the installer; the badge shows the type and the Minecraft version."),
+        Unshown(nameof(ServerConfig.PreviousModLoaderVersion),
+            "Read by the Horizon version card when it is shown."),
+        Unshown(nameof(ServerConfig.ModpackName),
+            "A record of where the server came from; nothing on screen reads it yet."),
+        Unshown(nameof(ServerConfig.ModpackVersion),
+            "A record of where the server came from; nothing on screen reads it yet."),
         Unshown(nameof(ServerConfig.ForgeArgs),
             "The launch method for Forge and NeoForge, read when starting."),
         Unshown(nameof(ServerConfig.JavaPath),
@@ -203,6 +213,8 @@ public static class ServerConfigEffects
             new[] { nameof(ServerViewModel.IsCrossplayOn), nameof(ServerViewModel.ShowFirewallNotice) }, None,
             ConfigEffect.RestartWakeListener | ConfigEffect.RecheckFirewall),
 
+        Unshown(nameof(ServerConfig.BedrockNetherNet),
+            "only the settings page shows it; saving applies it"),
         Unshown(nameof(ServerConfig.BedrockModContentEnabled),
             "A record of an install that already happened; the Mods tab shows the jars themselves."),
         Unshown(nameof(ServerConfig.MultiVersionEnabled),

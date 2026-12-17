@@ -10,11 +10,22 @@ stops answering when they are gone instead of charging.
 | What | Model | About what one project costs | Projects a day, free |
 |---|---|---|---|
 | Topic | `clef-flash` (decision, 9B) | 1–3 neurons | thousands |
-| Summary + 4 translations | `@cf/meta/llama-3.1-8b-instruct-fp8-fast` (text) | ≈ 10 neurons | ≈ 600 |
+| English sentence, then 4 translations | `@cf/google/gemma-4-26b-a4b-it` (text) | ≈ 12 neurons | ≈ 500 |
 | Check of the summaries | `clef-flash` | 1–2 neurons | thousands |
 
-So a first fill of two thousand projects takes a few days, after which only new or changed projects
-are asked about. `build --no-summaries` does topics only, about a sixth of the cost.
+So filling or redoing a few thousand projects takes a week or two, after which only new or changed
+projects are asked about. `build --no-summaries` does topics only, about a sixth of the cost.
+
+## How a summary is written
+
+The text model first writes one short English sentence from what the author wrote. A second request
+translates that sentence, and carries Minecraft's own names (`glossary.json`) for the things it
+mentions: given those names together with the first request, the models wrote Spanish words into the
+English sentence. The decision model then checks the English against the text and each translation
+against the English, and what it does not trust is left out.
+
+The glossary is not part of the pipeline id: bump `PIPELINE_REVISION` (`catalog_lib.py`) if the
+entries already made should be written again after changing it.
 
 ## Setting it up
 
@@ -34,6 +45,29 @@ python tools/store-catalog/build_catalog.py build --out catalog-data --limit 50
 after any change to the questions, because the shape of an answer is the one thing a unit test cannot
 check against the real service.
 
+## When something fails
+
+A project that fails is skipped and counted, keeps the entry it had and is asked about again on the next
+run; a reply that cannot be read is such a failure. After ten in a row the run stops. If Modrinth stops
+answering, the run stops there. Either way what was already made is saved and the run ends well, so the workflow
+publishes it; a run that broke before making anything ends with an error.
+
+## Comparing ways of writing the summaries
+
+Nothing measures how good a summary reads, so a change of model or of instructions is looked at first:
+`compare.py` takes a sample of the published catalogue and writes the same sentences again with Llama
+(the text model used before) and with Gemma, both the way `build` writes them. It reports them beside
+the published ones and never writes the catalogue. Run it from the **Store catalogue comparison** workflow
+(by hand; the report is its artifact, and `results.json` has the ids to repeat it with), or locally with the two Cloudflare variables:
+
+```bash
+git show origin/catalog:store-catalog.json > published.json
+python tools/store-catalog/compare.py --catalog published.json --out comparison
+```
+
+Adopting what wins is a separate change: the instructions are not part of the pipeline id, so
+`PIPELINE_REVISION` has to be bumped with them.
+
 ## Choosing the thresholds
 
 `evaluate.py` ends with a table: for each confidence, what share of the labelled projects would get a
@@ -47,7 +81,8 @@ The topics are the `kind: topic` tags of `McServerLauncher/Resources/store-tags.
 catalogue always speak about the same ones. A tag added there needs a line in `TOPIC_HINTS`
 (`catalog_lib.py`); `test_catalog_lib.py` fails until it has one. Changing a hint, a prompt or a model
 changes the pipeline id, which makes `build` measure it against `golden_set.json` before it replaces
-anything, and re-ask the projects gradually afterwards.
+anything, and re-ask the projects gradually afterwards. That measurement scores the topics only: how the
+summaries read is judged with `compare.py`.
 
 ## Using something else
 
@@ -73,3 +108,6 @@ store shows first.
 ```bash
 python -m unittest discover -s tools/store-catalog
 ```
+
+They also cover `tools/generate-store-summaries.py`, the hand-written summaries shipped with the app, which
+writes nothing when Modrinth cannot be asked.

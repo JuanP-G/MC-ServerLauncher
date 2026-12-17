@@ -1,3 +1,6 @@
+using System.Net;
+using System.Net.Sockets;
+
 namespace McServerLauncher.Services;
 
 /// <summary>Why Bedrock players may be turned away by Windows Firewall.</summary>
@@ -35,7 +38,11 @@ public sealed record FirewallOwner(string Program, bool NeedsUdp);
 /// <summary>A network the computer is connected to, and the firewall profile Windows gave it.</summary>
 /// <param name="Name">The name Windows shows for it ("Red", "Radmin VPN", "Tailscale").</param>
 /// <param name="Profile">The profile as a flag: 1 domain, 2 private, 4 public.</param>
-internal sealed record FirewallNetwork(string Name, int Profile);
+/// <param name="Reachable">
+/// False when every address of its adapters is one Windows made up for itself (169.254.x.x): a VPN
+/// that is installed but not signed in, which no player can come through.
+/// </param>
+internal sealed record FirewallNetwork(string Name, int Profile, bool Reachable = true);
 
 /// <summary>Whether a profile's firewall is on, and whether it drops incoming traffic nobody allowed.</summary>
 internal sealed record FirewallProfile(int Profile, bool Enabled, bool BlocksInbound);
@@ -64,9 +71,17 @@ internal sealed record FirewallInputs(
 /// </remarks>
 internal static class FirewallDiagnosis
 {
-    private const int Tcp = 6, Udp = 17, AnyProtocol = 256;
+    private const int Tcp = 6, Udp = 17, AnyProtocol = 256, PublicProfile = 4;
 
-    internal static FirewallFinding Diagnose(int port, IReadOnlyList<FirewallOwner> owners, FirewallInputs inputs)
+    /// <param name="port">The server's Bedrock port.</param>
+    /// <param name="owners">The programs that listen on it.</param>
+    /// <param name="inputs">What was read from Windows.</param>
+    /// <param name="publicOnly">
+    /// For a server players already reach through a tunnel: a private or domain network is then a
+    /// way in nobody is known to use, and only public ones (where a VPN usually lands) are reported.
+    /// </param>
+    internal static FirewallFinding Diagnose(
+        int port, IReadOnlyList<FirewallOwner> owners, FirewallInputs inputs, bool publicOnly = false)
     {
         var networks = new List<string>();
         var blocking = new List<string>();
@@ -74,6 +89,8 @@ internal static class FirewallDiagnosis
 
         foreach (var network in inputs.Networks)
         {
+            if (!network.Reachable || (publicOnly && network.Profile != PublicProfile)) continue;
+
             var profile = inputs.Profiles.FirstOrDefault(p => p.Profile == network.Profile);
             // A profile with the firewall off, or one that lets everything in, turns nobody away.
             if (profile is { Enabled: false } or { BlocksInbound: false }) continue;
@@ -148,6 +165,17 @@ internal static class FirewallDiagnosis
     {
         try { return Path.GetFullPath(path); }
         catch (Exception) { return path; }
+    }
+
+    /// <summary>
+    /// Whether somebody could reach this computer at one of these addresses. Only says no when there
+    /// are IPv4 addresses and every one is link-local: with nothing to go by, the answer is yes.
+    /// </summary>
+    internal static bool HasUsableAddress(IEnumerable<IPAddress> addresses)
+    {
+        var v4 = addresses.Where(a => a.AddressFamily == AddressFamily.InterNetwork)
+            .Select(a => a.GetAddressBytes()).ToList();
+        return v4.Count == 0 || v4.Any(b => b[0] != 169 || b[1] != 254);
     }
 
     /// <summary>The profile flag for the category the Network List Manager reports (0 public, 1 private, 2 domain).</summary>

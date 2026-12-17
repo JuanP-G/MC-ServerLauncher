@@ -1,3 +1,4 @@
+using System.Globalization;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 
@@ -21,11 +22,15 @@ namespace McServerLauncher.Services;
 /// The Bedrock ports the app's other servers hold. Only a native server reads it, to choose the one
 /// it binds; null is "none that I know of".
 /// </param>
+/// <param name="AcceptEula">
+/// The user ticked the EULA box. Only Horizon reads it: its own set-up is what records the acceptance.
+/// </param>
 public sealed record NewServerPlan(
     string Name, string Folder, ServerType Type, MinecraftVersion Version,
     MemoryMode Memory, int MinRamGb, int MaxRamGb, int Port, string? Seed,
     bool MultiVersion, bool Hydraulic, bool Playit, bool Crossplay,
-    IReadOnlyCollection<int>? OtherBedrockPorts = null);
+    IReadOnlyCollection<int>? OtherBedrockPorts = null,
+    bool AcceptEula = false);
 
 /// <summary>
 /// Makes a server on disk, or takes over a folder that already holds one: everything the new-server
@@ -51,11 +56,19 @@ public sealed class ServerProvisioningService
     private readonly ServerJarInstaller _installer;
     private readonly ServerCreationService _creation;
     private readonly JavaService _java;
+    private readonly MrpackInstaller _packs;
+    private readonly Func<IProgress<string>, Task<HorizonSetup.Ready>> _horizonBuild;
+    private readonly Action<string, IDictionary<string, string>, string> _horizonWrite;
 
     public ServerProvisioningService(MinecraftVersionService? versions = null,
         ServerJarInstaller? installer = null, ServerCreationService? creation = null,
-        JavaService? java = null)
+        JavaService? java = null, Func<IProgress<string>, Task<HorizonSetup.Ready>>? horizonBuild = null,
+        Action<string, IDictionary<string, string>, string>? horizonWrite = null,
+        MrpackInstaller? packs = null)
     {
+        _packs = packs ?? new MrpackInstaller();
+        _horizonBuild = horizonBuild ?? (progress => new HorizonSetup().EnsureReadyAsync(progress));
+        _horizonWrite = horizonWrite ?? HorizonConfig.Write;
         _versions = versions ?? new MinecraftVersionService();
         _installer = installer ?? new ServerJarInstaller();
         _creation = creation ?? new ServerCreationService();
@@ -72,6 +85,9 @@ public sealed class ServerProvisioningService
     {
         var progress = new Progress<string>(log);
         Directory.CreateDirectory(plan.Folder);
+
+        if (plan.Type == ServerType.Horizon)
+            return await CreateHorizonAsync(plan, progress, log);
 
         if (ServerTypeCatalog.IsNative(plan.Type))
             return await CreateNativeAsync(plan, progress, log);
@@ -92,6 +108,60 @@ public sealed class ServerProvisioningService
         return ToConfig(plan, installed, javaPath);
     }
 
+    /// <summary>What making a server from a modpack leaves behind.</summary>
+    /// <param name="Config">The server, ready to register.</param>
+    /// <param name="Missing">What the pack still needs and the app could not bring: saved in the folder.</param>
+    public sealed record PackCreation(ServerConfig Config, IReadOnlyList<MissingFile> Missing);
+
+    /// <summary>
+    /// Creates a server out of a modpack: the loader and Minecraft version it pins, its mods and its
+    /// configuration. The type and version in <paramref name="plan"/> are ignored; the pack decides.
+    /// </summary>
+    /// <param name="plan">The form: name, folder, memory, port and the rest stay the user's.</param>
+    /// <param name="packPath">The <c>.mrpack</c> file.</param>
+    /// <param name="index">What <see cref="Mrpack.Read"/> found in it.</param>
+    /// <param name="log">Told what is happening, line by line.</param>
+    /// <param name="ct">Cancels the downloads.</param>
+    public async Task<PackCreation> CreateFromPackAsync(NewServerPlan plan, string packPath, MrpackIndex index,
+        Action<string> log, CancellationToken ct = default)
+    {
+        var progress = new Progress<string>(log);
+        Directory.CreateDirectory(plan.Folder);
+
+        log(Localizer.Format("Msg_Resolving", index.GameVersion));
+        var (_, all) = await _versions.GetVersionsAsync(ct);
+        var version = all.FirstOrDefault(v => v.Id == index.GameVersion)
+                      ?? throw new UserFacingException(Localizer.Format("Msg_PackVersionUnknownFmt", index.GameVersion));
+        var details = await _versions.GetVersionDetailsAsync(version, ct);
+
+        // The pack first: a mod that cannot be fetched should stop things before a loader is installed.
+        using var staged = await _packs.StageAsync(packPath, index, plan.Folder, progress, ct);
+
+        log(Localizer.Format("Msg_CheckingJava", version.Id, details.JavaMajor));
+        var javaPath = await EnsureJavaOrSystemAsync(details.JavaMajor, progress, log,
+            ex => Localizer.Format("Msg_JavaPrepareFail", details.JavaMajor, ErrorMessages.Describe(ex)));
+
+        var installed = await _installer.InstallAsync(
+            index.Type, plan.Folder, version.Id, details, javaPath, plan.MinRamGb, plan.MaxRamGb, progress,
+            loaderVersion: string.IsNullOrEmpty(index.LoaderVersion) ? null : index.LoaderVersion, ct: ct);
+
+        var typed = plan with { Type = index.Type, Version = version };
+        WriteInitialFiles(typed, installed.JarFile, javaPath, log);
+
+        staged.Commit();
+        if (staged.Properties.Count > 0)
+            new ServerPropertiesService().Update(Path.Combine(plan.Folder, "server.properties"),
+                staged.Properties.ToDictionary(p => p.Key, p => p.Value));
+
+        PendingFiles.Save(plan.Folder, staged.Missing);
+        log(Localizer.Get("Msg_ServerCreated"));
+
+        var config = ToConfig(typed, installed, javaPath);
+        config.ModpackName = index.Name;
+        config.ModpackVersion = index.VersionId;
+        return new PackCreation(config, staged.Missing);
+    }
+
     /// <summary>
     /// Takes over a folder that already holds a server: nothing downloaded, nothing installed, nothing
     /// written but the port if it was changed and the EULA if the user accepted it here.
@@ -105,6 +175,9 @@ public sealed class ServerProvisioningService
     public async Task<ServerConfig> AdoptAsync(ExistingServerForm form, ServerDetection found, int port,
         MinecraftVersion? version, bool writeEula, Action<string> log)
     {
+        if (found.Type == ServerType.Horizon)
+            return await AdoptHorizonAsync(form, found, port, writeEula, log);
+
         // The Java this Minecraft needs, as when creating — when the version is one Mojang's list
         // knows. Otherwise the start does it: it checks the Java every time anyway.
         var javaPath = version is { Url.Length: > 0 } known
@@ -122,6 +195,37 @@ public sealed class ServerProvisioningService
         }
 
         return ExistingServer.ToConfig(form with { JavaPath = javaPath }, found);
+    }
+
+    /// <summary>
+    /// Takes over a Horizon folder: the newest build is made ready and the folder's <c>server.toml</c>
+    /// pointed at its game files, together with the port if it was changed. The world and the other
+    /// settings stay as they are.
+    /// </summary>
+    private async Task<ServerConfig> AdoptHorizonAsync(ExistingServerForm form, ServerDetection found, int port,
+        bool writeEula, Action<string> log)
+    {
+        var build = await _horizonBuild(new Progress<string>(log));
+
+        var changes = new Dictionary<string, string>
+        {
+            [HorizonConfig.TomlPrefix + "engine.resources"] = build.Resources.Replace('\\', '/'),
+        };
+        if (found.Port != port) changes["server-port"] = port.ToString(CultureInfo.InvariantCulture);
+        // One call, so a value Horizon refuses leaves the folder as it was.
+        _horizonWrite(form.Folder, changes, build.ServerProgram);
+        log(Localizer.Format("Cs_ExistingHorizonBuildFmt", build.Tag));
+
+        if (writeEula)
+        {
+            _creation.WriteEula(form.Folder);
+            log(Localizer.Get("Cs_ExistingEulaWritten"));
+        }
+
+        var config = ExistingServer.ToConfig(form with { JavaPath = string.Empty }, found);
+        config.ModLoaderVersion = build.Tag;
+        config.GameVersion = build.GameVersion;
+        return config;
     }
 
     private async Task<string> EnsureJavaForExistingAsync(MinecraftVersion version, Action<string> log)
@@ -182,6 +286,28 @@ public sealed class ServerProvisioningService
         return ToConfig(plan, installed, javaPath: string.Empty);
     }
 
+    /// <summary>
+    /// Creates a Horizon server: the shared build and its game files first, then Horizon's own
+    /// set-up writes the folder.
+    /// </summary>
+    private static async Task<ServerConfig> CreateHorizonAsync(NewServerPlan plan, IProgress<string> progress,
+        Action<string> log)
+    {
+        // Never on the user's behalf: without the box ticked there is no server.
+        if (!plan.AcceptEula)
+            throw new UserFacingException(Localizer.Get("Msg_HorizonEulaRequired"));
+
+        var horizon = new HorizonSetup();
+        var build = await horizon.EnsureReadyAsync(progress);
+        if (!await horizon.InitServerAsync(build, plan.Folder, plan.Port, $"{plan.Name} - MC Server Launcher",
+                plan.Seed))
+            log(Localizer.Get("Msg_HorizonTomlKept"));
+
+        log(Localizer.Get("Msg_ServerCreated"));
+        return ToConfig(plan, new ServerJarInstaller.InstallResult(HorizonInstall.ServerExecutableName,
+            build.Tag, string.Empty, build.GameVersion), javaPath: string.Empty);
+    }
+
     /// <summary>The files every new Java server starts with.</summary>
     private void WriteInitialFiles(NewServerPlan plan, string jarName, string javaPath, Action<string> log)
     {
@@ -200,23 +326,23 @@ public sealed class ServerProvisioningService
 
     private static ServerConfig ToConfig(NewServerPlan plan, ServerJarInstaller.InstallResult installed,
         string javaPath) => new()
-    {
-        Name = plan.Name,
-        FolderPath = plan.Folder,
-        JarFile = string.IsNullOrEmpty(installed.JarFile) ? "server.jar" : installed.JarFile,
-        Type = plan.Type,
-        MultiVersionEnabled = plan.MultiVersion,
-        BedrockModContentEnabled = plan.Hydraulic,
-        GameVersion = installed.GameVersion ?? plan.Version.Id,
-        ModLoaderVersion = installed.LoaderVersion,
-        ForgeArgs = installed.ForgeArgs,
-        // "java" for a native server too: nothing runs it, and an empty path would only be one more
-        // shape for whatever reads the field to get wrong.
-        JavaPath = string.IsNullOrEmpty(javaPath) ? "java" : javaPath,
-        MemoryMode = plan.Memory,
-        MinRamGb = plan.MinRamGb,
-        MaxRamGb = plan.MaxRamGb,
-        PlayitEnabled = plan.Playit,
-        CrossplayEnabled = plan.Crossplay && CrossplayService.CanEnable(plan.Type)
-    };
+        {
+            Name = plan.Name,
+            FolderPath = plan.Folder,
+            JarFile = string.IsNullOrEmpty(installed.JarFile) ? "server.jar" : installed.JarFile,
+            Type = plan.Type,
+            MultiVersionEnabled = plan.MultiVersion,
+            BedrockModContentEnabled = plan.Hydraulic,
+            GameVersion = installed.GameVersion ?? plan.Version.Id,
+            ModLoaderVersion = installed.LoaderVersion,
+            ForgeArgs = installed.ForgeArgs,
+            // "java" for a native server too: nothing runs it, and an empty path would only be one more
+            // shape for whatever reads the field to get wrong.
+            JavaPath = string.IsNullOrEmpty(javaPath) ? "java" : javaPath,
+            MemoryMode = plan.Memory,
+            MinRamGb = plan.MinRamGb,
+            MaxRamGb = plan.MaxRamGb,
+            PlayitEnabled = plan.Playit,
+            CrossplayEnabled = plan.Crossplay && CrossplayService.CanEnable(plan.Type)
+        };
 }

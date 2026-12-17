@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "version": "1.10.3.1",
+  "date": "2026-08-30",
+  "notes": [
+    {
+      "id": "the-checkboxes-follow-the-new-type",
+      "kind": "fix",
+      "areas": [
+        "servers",
+        "bedrock"
+      ],
+      "title": {
+        "es": "Las casillas siguen al tipo nuevo",
+        "en": "The checkboxes follow the new type",
+        "pt": "As caixas seguem o novo tipo",
+        "fr": "Les cases suivent le nouveau type",
+        "de": "Die Kästchen folgen dem neuen Typ"
+      },
+      "summary": {
+        "es": "Al cambiar el tipo de un servidor desde la ventana de edición, las casillas de Bedrock y de otras versiones se quedaban con la respuesta del tipo anterior. Convertías un Vanilla a Paper y seguían diciendo que Vanilla no admite plugins, como si el cambio no hubiera ocurrido.",
+        "en": "Changing a server's type from the edit window left the Bedrock and other-versions checkboxes holding the previous type's answer. You converted a Vanilla server to Paper and they still said Vanilla takes no plugins, as if the change had not happened.",
+        "pt": "Ao mudar o tipo de um servidor pela janela de edição, as caixas do Bedrock e de outras versões ficavam com a resposta do tipo anterior. Convertias um Vanilla para Paper e continuavam a dizer que o Vanilla não aceita plugins, como se a mudança não tivesse acontecido.",
+        "fr": "Changer le type d’un serveur depuis la fenêtre de modification laissait les cases Bedrock et autres versions sur la réponse du type précédent. Tu convertissais un Vanilla en Paper et elles disaient encore que Vanilla ne prend pas de plugins, comme si le changement n’avait pas eu lieu.",
+        "de": "Beim Ändern der Serverart im Bearbeiten-Fenster behielten die Kästchen für Bedrock und andere Versionen die Antwort der vorherigen Art. Man wandelte einen Vanilla-Server in Paper um, und sie sagten weiterhin, Vanilla nehme keine Plugins — als wäre nichts geschehen."
+      },
+      "callout": {
+        "kind": "important",
+        "text": {
+          "es": "Sigue siendo una BETA. Desde ahora las betas llevan un cuarto número (1.10.3.1) para distinguirlas de las estables.",
+          "en": "This is still a BETA. From now on betas carry a fourth number (1.10.3.1) to tell them apart from stable releases.",
+          "pt": "Continua a ser uma BETA. A partir de agora as betas levam um quarto número (1.10.3.1) para as distinguir das estáveis.",
+          "fr": "C’est toujours une BÊTA. Désormais les bêtas portent un quatrième numéro (1.10.3.1) pour les distinguer des versions stables.",
+          "de": "Dies ist weiterhin eine BETA. Ab jetzt tragen Betas eine vierte Zahl (1.10.3.1), um sie von stabilen Versionen zu unterscheiden."
+        }
+      }
+    },
+    {
+      "id": "installed-content-is-set-aside-when-switching-be",
+      "kind": "improvement",
+      "areas": [
+        "mods"
+      ],
+      "title": {
+        "es": "Lo instalado se aparta al cambiar de mods a plugins",
+        "en": "Installed content is set aside when switching between mods and plugins",
+        "pt": "O que estava instalado é separado ao trocar entre mods e plugins",
+        "fr": "Le contenu installé est mis de côté en passant des mods aux plugins",
+        "de": "Installierte Inhalte werden beim Wechsel zwischen Mods und Plugins beiseitegelegt"
+      },
+      "summary": {
+        "es": "Al cambiar entre un servidor de mods y uno de plugins, lo que había instalado se mueve a una carpeta aparte con la fecha. El nuevo tipo no lo lee, y antes se quedaba ahí apareciendo en la lista como si siguiera funcionando. No se borra: si vuelves atrás, sigue estando.",
+        "en": "When switching between a mod server and a plugin server, whatever was installed is moved to a dated folder of its own. The new type does not read it, and it used to sit there showing up in the list as though it still worked. Nothing is deleted: convert back and it is still there.",
+        "pt": "Ao trocar entre um servidor de mods e um de plugins, o que estava instalado passa para uma pasta à parte com a data. O novo tipo não a lê, e antes ficava ali a aparecer na lista como se ainda funcionasse. Nada é apagado: se voltares atrás, continua lá.",
+        "fr": "En passant d’un serveur à mods à un serveur à plugins, ce qui était installé est déplacé dans un dossier daté. Le nouveau type ne le lit pas, et il restait auparavant à s’afficher dans la liste comme s’il fonctionnait encore. Rien n’est supprimé : reviens en arrière et tout y est.",
+        "de": "Beim Wechsel zwischen Mod- und Plugin-Server wandert das Installierte in einen eigenen, datierten Ordner. Die neue Art liest ihn nicht, und vorher blieb er liegen und erschien in der Liste, als funktionierte er noch. Gelöscht wird nichts: Beim Zurückwechseln ist alles noch da."
+      }
+    }
+  ]
+}

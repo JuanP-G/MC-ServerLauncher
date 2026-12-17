@@ -218,9 +218,9 @@ public static class PumpkinConfig
         }
 
         var table = string.Empty;
-        foreach (var raw in lines)
+        for (var n = 0; n < lines.Length; n++)
         {
-            var line = raw.Trim();
+            var line = lines[n].Trim();
             if (line.Length == 0 || line[0] == '#') continue;
 
             if (line[0] == '[')
@@ -236,12 +236,74 @@ public static class PumpkinConfig
             if (eq <= 0) continue;
 
             var key = line[..eq].Trim().Trim('"');
-            var value = Unquote(line[(eq + 1)..].Trim());
+            var rest = line[(eq + 1)..].Trim();
+            // A multi-line string runs on to its closing quotes: the lines it spans are its text,
+            // never keys or tables, whatever they look like.
+            var value = rest.StartsWith("\"\"\"", StringComparison.Ordinal) || rest.StartsWith("'''", StringComparison.Ordinal)
+                ? MultiLine(lines, ref n, rest)
+                : Unquote(rest);
             if (value is null) continue;
 
             result[table.Length == 0 ? key : $"{table}.{key}"] = value;
         }
         return result;
+    }
+
+    /// <summary>
+    /// A <c>"""</c> or <c>'''</c> string that starts in <paramref name="first"/>, the text after the
+    /// <c>=</c> of line <paramref name="n"/>. Leaves <paramref name="n"/> on the line it closes on.
+    /// Null when it never closes.
+    /// </summary>
+    private static string? MultiLine(string[] lines, ref int n, string first)
+    {
+        var quote = first[..3];
+        var literal = quote[0] == '\'';
+        var text = new StringBuilder();
+        var part = first[3..];
+        var line = n;
+
+        // TOML drops a line break that comes straight after the opening quotes.
+        var started = part.Length > 0;
+        while (true)
+        {
+            var close = part.IndexOf(quote, StringComparison.Ordinal);
+            if (close >= 0)
+            {
+                // Up to two quotes may stand just inside the closing ones: "x"""" is x".
+                for (var extra = 0; extra < 2 && close + 3 < part.Length && part[close + 3] == quote[0]; extra++)
+                    close++;
+                text.Append(part[..close]);
+                n = line;
+                return literal ? text.ToString() : Unescape(text.ToString());
+            }
+
+            text.Append(part);
+            if (++line >= lines.Length) return null;
+            if (started) text.Append('\n');
+            started = true;
+            part = lines[line];
+        }
+    }
+
+    /// <summary>The escapes of a basic string, as <see cref="Unquote"/> reads them.</summary>
+    private static string Unescape(string value)
+    {
+        var text = new StringBuilder();
+        for (var i = 0; i < value.Length; i++)
+        {
+            var c = value[i];
+            if (c != '\\' || i + 1 >= value.Length) { text.Append(c); continue; }
+
+            var next = value[++i];
+            text.Append(next switch
+            {
+                'n' => '\n',
+                't' => '\t',
+                'r' => '\r',
+                _ => next
+            });
+        }
+        return text.ToString();
     }
 
     /// <summary>A string, number or boolean as text; null for anything else (arrays, inline tables).</summary>

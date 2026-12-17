@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Net.Http;
 using System.Text;
@@ -41,6 +42,15 @@ public class PlayitApiException : Exception
     /// </remarks>
     public bool IsReadOnlyRefusal => Message.Contains("NotAllowedWithReadOnly",
         StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Playit looked for the tunnel and did not find it, which for a probe with an id nobody has
+    /// means the key was allowed to try. Any other failure (a busy server, a rate limit) says nothing
+    /// about the key and must not be remembered as a yes.
+    /// </summary>
+    public bool IsTunnelNotFound => !IsAuthError
+        && ((ErrorType?.Contains("NotFound", StringComparison.OrdinalIgnoreCase) ?? false)
+            || Message.Contains("TunnelNotFound", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>True when the text names a rejected or missing key.</summary>
     internal static bool LooksLikeKeyProblem(string? text) =>
@@ -103,12 +113,295 @@ public class PlayitApiService
     /// </remarks>
     public record PlayitTunnel(
         string Id, string Name, int LocalPort, string? AssignedDomain, string? CustomDomain,
-        string Proto = "tcp", int PublicPort = 0)
+        string Proto = "tcp", int PublicPort = 0, string AgentId = "", bool Disabled = false,
+        TunnelOwner Owner = TunnelOwner.Unknown, string? Blocked = null, string AgentName = "",
+        string Type = "")
     {
+        /// <summary>What Playit announced it will do to this tunnel, or null.</summary>
+        public ExpireNotice? Expiry { get; init; }
+
+        /// <summary>A tunnel for Bedrock 26.60 and later. Its token is never kept on this record.</summary>
+        public bool IsNetherNet => Type is NetherNetType or "nethernet-with-signaling";
+
+        /// <summary>
+        /// The old RakNet Bedrock tunnel. Current clients cannot join through it, so it is never taken
+        /// for a server's Bedrock tunnel, although it shares its port and protocol with the new one.
+        /// </summary>
+        public bool IsLegacyBedrock => Type == "minecraft-bedrock";
+
+        /// <summary>True when Playit refuses to serve it. One still waiting for its address is not.</summary>
+        public bool IsRefused => Blocked is not null && Blocked != PendingReason;
+
         public string? Address => string.IsNullOrEmpty(CustomDomain) ? AssignedDomain : CustomDomain;
 
         /// <summary>True for the Bedrock half of a crossplay server.</summary>
         public bool IsUdp => string.Equals(Proto, "udp", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>The tunnel type the app creates for Bedrock.</summary>
+    public const string NetherNetType = "nethernet";
+
+    /// <summary>The port Bedrock players type with a NetherNet tunnel, whatever port the tunnel shows.</summary>
+    public const int NetherNetPlayerPort = 19132;
+
+    /// <summary>
+    /// The token Geyser needs for a NetherNet tunnel, or null. A secret: it goes into Geyser's config and
+    /// nowhere else.
+    /// </summary>
+    public async Task<string?> TryGetNetherNetTokenAsync(string tunnelId, CancellationToken ct = default)
+    {
+        foreach (var key in KnownKeys())
+        {
+            try
+            {
+                var data = await PostWithAuthFallbackAsync("/tunnels/list", key, "{}", ct);
+                if (ParseNetherNetToken(data, tunnelId) is { } token) return token;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+            {
+                // The other key may still answer.
+            }
+        }
+        return null;
+    }
+
+    /// <summary>One tunnel's token in a <c>/tunnels/list</c> reply. Internal so a test can pin it.</summary>
+    internal static string? ParseNetherNetToken(JsonElement data, string tunnelId)
+    {
+        if (!data.TryGetProperty("tunnels", out var tunnels) || tunnels.ValueKind != JsonValueKind.Array)
+            return null;
+
+        foreach (var t in tunnels.EnumerateArray())
+            if (t.TryGetProperty("id", out var id) && id.GetString() == tunnelId
+                && t.TryGetProperty("nethernet_token", out var token) && token.ValueKind == JsonValueKind.String)
+                return token.GetString() is { Length: > 0 } value ? value : null;
+
+        return null;
+    }
+
+    /// <summary>Which of the two agents on this machine a tunnel belongs to.</summary>
+    public enum TunnelOwner
+    {
+        Unknown,
+        /// <summary>The agent the app runs itself (setup code).</summary>
+        App,
+        /// <summary>The Playit the user installed.</summary>
+        Installed
+    }
+
+    /// <summary>A tunnel Playit has accepted but not allocated yet. It has no local port to match on.</summary>
+    public record PendingTunnel(string Id, string Name, string Proto, bool Disabled);
+
+    /// <summary>What one agent reports: its id, its tunnels and the ones still being allocated.</summary>
+    public record AgentRunData(string AgentId, List<PlayitTunnel> Tunnels, List<PendingTunnel> Pending)
+    {
+        /// <summary>Playit's word for the state of the account as this agent sees it; "" when unsaid.</summary>
+        public string AccountStatus { get; init; } = "";
+    }
+
+    /// <summary>Playit's announcement that it will switch a tunnel off and later remove it.</summary>
+    public record ExpireNotice(DateTimeOffset DisableAt, DateTimeOffset RemoveAt, string Reason);
+
+    /// <summary>How many public ports of one protocol the account has, uses and is asking for.</summary>
+    public record PortUsage(int Allowed, int Claimed, int Desired)
+    {
+        /// <summary>The ports in use or asked for: what playit.gg shows against the limit.</summary>
+        public int Wanted => Math.Max(Claimed, Desired);
+
+        /// <summary>Whether one more port would not fit. An unknown limit (0) never counts as full.</summary>
+        public bool IsFull => Allowed > 0 && Wanted >= Allowed;
+    }
+
+    /// <summary>
+    /// What <c>/tunnels/list</c> adds to the run data: the account's port limits, and the tunnels of
+    /// this agent that Playit is not serving, with its reason.
+    /// </summary>
+    public record AccountPorts(PortUsage Tcp, PortUsage Udp, List<PlayitTunnel> Blocked)
+    {
+        /// <summary>The name of the agent behind each tunnel the list showed, by tunnel id.</summary>
+        public Dictionary<string, string> AgentNames { get; init; } = new();
+
+        /// <summary>
+        /// Whether each tunnel of the list is switched on, by id. A tunnel switched off by hand stays
+        /// allocated, with no reason, so this is what says it; the run data lags behind.
+        /// </summary>
+        public Dictionary<string, bool> Active { get; init; } = new();
+
+        /// <summary>The expiry notices the list carried, by tunnel id.</summary>
+        public Dictionary<string, ExpireNotice> Expiries { get; init; } = new();
+
+        /// <summary>
+        /// Every tunnel of the list, or null when the reply had none to read. It follows creations,
+        /// deletions and new addresses sooner than the run data does.
+        /// </summary>
+        public List<PlayitTunnel>? Listed { get; init; }
+    }
+
+    /// <summary>The reason given to a tunnel Playit has not allocated and has said nothing about.</summary>
+    public const string PendingReason = "pending";
+
+    /// <summary>Reads the <c>data</c> of a <c>/tunnels/list</c> reply. Internal so a test can pin it.</summary>
+    internal static AccountPorts ParsePorts(JsonElement data)
+    {
+        static PortUsage Usage(JsonElement data, string name) =>
+            data.TryGetProperty(name, out var u) && u.ValueKind == JsonValueKind.Object
+                ? new PortUsage(Number(u, "allowed"), Number(u, "claimed"), Number(u, "desired"))
+                : new PortUsage(0, 0, 0);
+        static int Number(JsonElement o, string name) =>
+            o.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var n)
+                ? n : 0;
+        static string? Text(JsonElement o, string name) =>
+            o.ValueKind == JsonValueKind.Object && o.TryGetProperty(name, out var v)
+                && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+        static JsonElement Child(JsonElement o, string name) =>
+            o.ValueKind == JsonValueKind.Object && o.TryGetProperty(name, out var v) ? v : default;
+
+        var tcp = Usage(data, "tcp_alloc");
+        var udp = Usage(data, "udp_alloc");
+        var blocked = new List<PlayitTunnel>();
+        var names = new Dictionary<string, string>();
+        var expiries = new Dictionary<string, ExpireNotice>();
+        var active = new Dictionary<string, bool>();
+        List<PlayitTunnel>? listed = null;
+        if (data.TryGetProperty("tunnels", out var tunnels) && tunnels.ValueKind == JsonValueKind.Array)
+        {
+            listed = new List<PlayitTunnel>();
+            foreach (var t in tunnels.EnumerateArray())
+            {
+                var agentName = Text(Child(Child(t, "origin"), "data"), "agent_name") ?? "";
+                if (Text(t, "id") is { Length: > 0 } id && agentName.Length > 0) names[id] = agentName;
+
+                if (Text(t, "id") is { Length: > 0 } switchedId
+                    && Child(t, "active").ValueKind is JsonValueKind.True or JsonValueKind.False)
+                    active[switchedId] = Child(t, "active").GetBoolean();
+
+                var notice = Child(t, "expire_notice");
+                if (Text(t, "id") is { Length: > 0 } expiringId
+                    && DateTimeOffset.TryParse(Text(notice, "disable_at"), CultureInfo.InvariantCulture,
+                        DateTimeStyles.AssumeUniversal, out var disableAt)
+                    && DateTimeOffset.TryParse(Text(notice, "remove_at"), CultureInfo.InvariantCulture,
+                        DateTimeStyles.AssumeUniversal, out var removeAt))
+                    expiries[expiringId] = new ExpireNotice(disableAt, removeAt, Text(notice, "reason") ?? "");
+
+                var alloc = Child(t, "alloc");
+                var status = Text(alloc, "status");
+
+                var from = Child(Child(t, "origin"), "data");
+                if (Text(t, "id") is { Length: > 0 } listedId && from.ValueKind == JsonValueKind.Object)
+                {
+                    var given = Child(alloc, "data");
+                    var served = status == "allocated" && given.ValueKind == JsonValueKind.Object;
+                    listed.Add(new PlayitTunnel(
+                        listedId, Text(t, "name") ?? "", Number(from, "local_port"),
+                        served ? Text(given, "assigned_domain") : null, null, Text(t, "port_type") ?? "tcp",
+                        served ? Number(given, "port_start") : 0, Text(from, "agent_id") ?? "",
+                        AgentName: agentName, Type: Text(t, "tunnel_type") ?? ""));
+                }
+                var reason = Text(Child(alloc, "data"), "reason") ?? Text(t, "disabled_reason");
+                if (reason is null && status is "pending" or "disabled") reason = PendingReason;
+                if (reason is null && Child(t, "agent_over_limit").ValueKind == JsonValueKind.True)
+                    reason = "over-port-limit";
+                if (reason is null) continue;
+
+                var origin = Child(Child(t, "origin"), "data");
+                if (origin.ValueKind != JsonValueKind.Object) continue;
+                // Waiting while the account asks for more than it has is not going to end by itself.
+                var asking = string.Equals(Text(t, "port_type"), "udp", StringComparison.OrdinalIgnoreCase)
+                    ? udp : tcp;
+                if (reason == PendingReason && asking.Allowed > 0 && asking.Desired > asking.Allowed)
+                    reason = "over-port-limit";
+
+                blocked.Add(new PlayitTunnel(
+                    Text(t, "id") ?? "", Text(t, "name") ?? "", Number(origin, "local_port"), null, null,
+                    Text(t, "port_type") ?? "tcp", AgentId: Text(origin, "agent_id") ?? "", Blocked: reason, AgentName: agentName,
+                    Type: Text(t, "tunnel_type") ?? ""));
+            }
+        }
+        return new AccountPorts(tcp, udp, blocked)
+        {
+            Active = active,
+            AgentNames = names,
+            Expiries = expiries,
+            Listed = listed,
+        };
+    }
+
+    /// <summary>
+    /// The run data's tunnels with what the list knows: why one is not being served, and the ones the
+    /// run data leaves out altogether.
+    /// </summary>
+    internal static List<PlayitTunnel> WithBlocked(IReadOnlyList<PlayitTunnel> tunnels, AccountPorts? ports,
+        string agentId = "")
+    {
+        var merged = tunnels.Select(t => ports is not null && ports.AgentNames.TryGetValue(t.Id, out var name)
+            ? t with { AgentName = name } : t).ToList();
+        if (ports?.Listed is { } listed)
+            merged = Current(merged, listed, agentId);
+        foreach (var blocked in ports?.Blocked ?? [])
+        {
+            var at = merged.FindIndex(t => t.Id == blocked.Id);
+            if (at >= 0) merged[at] = merged[at] with { Blocked = blocked.Blocked };
+            else merged.Add(blocked);
+        }
+        if (ports is not null)
+            merged = merged.Select(t => t with
+            {
+                // The list is newer than the run data, so it decides both ways.
+                Disabled = ports.Active.TryGetValue(t.Id, out var on) ? !on : t.Disabled,
+                Expiry = ports.Expiries.GetValueOrDefault(t.Id),
+            }).ToList();
+        return merged;
+    }
+
+    /// <summary>
+    /// The list decides which tunnels exist, their name and their address; the run data keeps what
+    /// only it says (switched off, own domain). A tunnel deleted a moment ago is still in the run
+    /// data, and one just created is not there yet.
+    /// </summary>
+    private static List<PlayitTunnel> Current(List<PlayitTunnel> running, List<PlayitTunnel> listed,
+        string agentId)
+    {
+        var current = new List<PlayitTunnel>();
+        foreach (var tunnel in running)
+        {
+            if (listed.FirstOrDefault(l => l.Id == tunnel.Id) is not { } now) continue;
+            current.Add(tunnel with
+            {
+                Name = now.Name.Length > 0 ? now.Name : tunnel.Name,
+                LocalPort = now.LocalPort > 0 ? now.LocalPort : tunnel.LocalPort,
+                AssignedDomain = now.AssignedDomain ?? tunnel.AssignedDomain,
+                PublicPort = now.PublicPort > 0 ? now.PublicPort : tunnel.PublicPort,
+                Type = now.Type.Length > 0 ? now.Type : tunnel.Type,
+            });
+        }
+
+        // Only this agent's: another one's tunnel would be put down to the wrong key.
+        current.AddRange(listed.Where(l => running.All(t => t.Id != l.Id)
+            && l.LocalPort > 0 && (agentId.Length == 0 || l.AgentId == agentId)));
+        return current;
+    }
+
+    /// <summary>
+    /// The account's port limits as this key sees them, or null when Playit will not say. Never a
+    /// reason to fail: everything else works without it.
+    /// </summary>
+    public async Task<AccountPorts?> TryGetPortsAsync(string key, CancellationToken ct = default)
+    {
+        try { return ParsePorts(await PostWithAuthFallbackAsync("/tunnels/list", key, "{}", ct)); }
+        catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>One agent's tunnels, including those Playit is not serving, and the port limits.</summary>
+    public async Task<(List<PlayitTunnel> Tunnels, AccountPorts? Ports, string AccountStatus)>
+        GetAgentTunnelsAsync(string key, CancellationToken ct = default)
+    {
+        var list = TryGetPortsAsync(key, ct);
+        var data = await ReadRunDataAsync(key, ct);
+        var ports = await list;
+        return (WithBlocked(data.Tunnels, ports, data.AgentId), ports, data.AccountStatus);
     }
 
     // --- secret_key cache (EFI-1) ---
@@ -242,7 +535,19 @@ public class PlayitApiService
     public async Task<(string AgentId, List<PlayitTunnel> Tunnels)> GetRunDataAsync(string key,
         CancellationToken ct = default)
     {
-        var data = await PostWithAuthFallbackAsync("/agents/rundata", key, "", ct);
+        var data = await ReadRunDataAsync(key, ct);
+        return (data.AgentId, data.Tunnels);
+    }
+
+    private async Task<AgentRunData> ReadRunDataAsync(string key, CancellationToken ct) =>
+        ParseRunData(await PostWithAuthFallbackAsync("/agents/rundata", key, "", ct));
+
+    /// <summary>
+    /// Reads the <c>data</c> of an <c>/agents/rundata</c> reply, following the structures in Playit's
+    /// agent source (<c>AgentRunData</c>). Internal so it can be pinned by a test.
+    /// </summary>
+    internal static AgentRunData ParseRunData(JsonElement data)
+    {
         var agentId = data.TryGetProperty("agent_id", out var a) ? a.GetString() ?? "" : "";
 
         var list = new List<PlayitTunnel>();
@@ -264,11 +569,42 @@ public class PlayitApiService
                     range.TryGetProperty("from", out var from) && from.TryGetInt32(out var fp))
                     publicPort = fp;
 
-                list.Add(new PlayitTunnel(id, name, localPort, assigned, custom, proto, publicPort));
+                // "disabled" is absent or null for a working tunnel, and says who switched it off otherwise.
+                var disabled = t.TryGetProperty("disabled", out var off)
+                    && off.ValueKind is not (JsonValueKind.Null or JsonValueKind.False);
+
+                var type = t.TryGetProperty("tunnel_type", out var tt) && tt.ValueKind == JsonValueKind.String
+                    ? tt.GetString() ?? "" : "";
+
+                list.Add(new PlayitTunnel(id, name, localPort, assigned, custom, proto, publicPort,
+                    agentId, disabled, Type: type));
             }
         }
-        return (agentId, list);
+
+        var pending = new List<PendingTunnel>();
+        if (data.TryGetProperty("pending", out var waiting) && waiting.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var p in waiting.EnumerateArray())
+            {
+                pending.Add(new PendingTunnel(
+                    p.TryGetProperty("id", out var i) ? i.GetString() ?? "" : "",
+                    p.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "",
+                    p.TryGetProperty("proto", out var pr) ? pr.GetString() ?? "tcp" : "tcp",
+                    p.TryGetProperty("is_disabled", out var off) && off.ValueKind == JsonValueKind.True));
+            }
+        }
+        var status = data.TryGetProperty("account_status", out var st) && st.ValueKind == JsonValueKind.String
+            ? st.GetString() ?? "" : "";
+        return new AgentRunData(agentId, list, pending) { AccountStatus = status };
     }
+
+    /// <summary>
+    /// Whether a tunnel with this name and protocol is still being allocated. A pending tunnel has no
+    /// local port yet, so the name the app would give it is all there is to recognise it by.
+    /// </summary>
+    internal static bool IsPending(IEnumerable<PendingTunnel> pending, string name, string portType) =>
+        pending.Any(p => string.Equals(p.Name, name, StringComparison.Ordinal)
+            && string.Equals(p.Proto, portType, StringComparison.OrdinalIgnoreCase));
 
     // --- Shared tunnel-list cache (EFI-1) ---
     // Every ServerViewModel refreshes its tunnel address every ~30 s; with N servers that used to
@@ -372,15 +708,28 @@ public class PlayitApiService
     /// delete did not, so deleting could pick a tunnel that merely shared the port number. Both go
     /// through this now, and it is small enough to test on its own.
     /// </remarks>
-    internal static PlayitTunnel? Match(IEnumerable<PlayitTunnel> tunnels, int localPort, bool udp) =>
-        tunnels.FirstOrDefault(t => t.LocalPort == localPort && t.IsUdp == udp);
+    /// <remarks>
+    /// An old RakNet tunnel never matches, and a NetherNet one wins over any other UDP tunnel: Playit
+    /// lets both sit on the same local port.
+    /// </remarks>
+    internal static PlayitTunnel? Match(IEnumerable<PlayitTunnel> tunnels, int localPort, bool udp,
+        bool legacy = false) =>
+        tunnels.Where(t => t.LocalPort == localPort && t.IsUdp == udp && t.IsLegacyBedrock == legacy)
+            .OrderByDescending(t => t.IsNetherNet)
+            .FirstOrDefault();
 
     private Task<List<PlayitTunnel>> StartTunnelFetch() => Task.Run(() =>
-        FetchFromEveryKeyAsync(KnownKeys(), async key =>
+    {
+        string? app;
+        lock (SecretLock) { app = AgentKey; }
+        return FetchFromEveryKeyAsync(KnownKeys(), async key =>
         {
-            var (_, tunnels) = await GetRunDataAsync(key, CancellationToken.None);
-            return tunnels;
-        }));
+            // Each key answers for one agent only, so the key says whose tunnels these are.
+            var owner = key == app ? TunnelOwner.App : TunnelOwner.Installed;
+            var (tunnels, _, _) = await GetAgentTunnelsAsync(key, CancellationToken.None);
+            return tunnels.Select(t => t with { Owner = owner }).ToList();
+        });
+    });
 
     /// <summary>
     /// Every key this machine can read the account with: the app's own agent and the one the user
@@ -480,7 +829,7 @@ public class PlayitApiService
         if (others.Count == 0) return new List<PlayitTunnel>();
         try
         {
-            return await FetchFromEveryKeyAsync(others, async k => (await GetRunDataAsync(k)).Tunnels);
+            return await FetchFromEveryKeyAsync(others, async k => (await GetAgentTunnelsAsync(k)).Tunnels);
         }
         catch
         {
@@ -500,7 +849,7 @@ public class PlayitApiService
 
     /// <summary>Which edition a tunnel carries: they are different protocols, not a preference.</summary>
     /// <remarks>
-    /// Java is TCP and Bedrock is UDP, so a crossplay server genuinely needs two tunnels — a TCP
+    /// Java is TCP and Bedrock is UDP (NetherNet), so a crossplay server genuinely needs two tunnels — a TCP
     /// tunnel carries no Bedrock traffic at all. The identifiers below are playit's own, taken from
     /// their agent's source rather than guessed; a wrong one creates a tunnel that looks fine in
     /// their dashboard and silently carries nothing.
@@ -516,7 +865,7 @@ public class PlayitApiService
     /// </summary>
     internal static (string Type, string Port) Wire(TunnelEdition edition) => edition switch
     {
-        TunnelEdition.Bedrock => ("minecraft-bedrock", "udp"),
+        TunnelEdition.Bedrock => (NetherNetType, "udp"),
         _ => ("minecraft-java", "tcp")
     };
 
@@ -533,14 +882,20 @@ public class PlayitApiService
 
         var (tunnelType, portType) = Wire(edition);
 
-        var (agentId, tunnels) = await GetRunDataAsync(key, ct);
+        var (agentId, tunnels, pending) = await ReadRunDataAsync(key, ct);
 
         // Matched on protocol too: a crossplay server has two tunnels, and on a machine where the
         // Java and Bedrock local ports happened to coincide, matching on the port alone would see
         // the Java one and decide the Bedrock one already existed. Through Match like every other
         // lookup, so there is one answer to "is this the same tunnel" and not four of them.
         var udp = string.Equals(portType, "udp", StringComparison.OrdinalIgnoreCase);
-        if (Match(tunnels, localPort, udp) is not null)
+        var ports = await TryGetPortsAsync(key, ct);
+        if (Match(WithBlocked(tunnels, ports, agentId), localPort, udp) is not null)
+            return false;
+
+        // One that Playit has not allocated yet (the account is over its port limit, say) is not in
+        // the list above; creating another one every time the server starts only adds to the queue.
+        if (IsPending(pending, name, portType))
             return false;
 
         // The other agent's tunnels count too: one made there is the server's tunnel as much as one
@@ -549,6 +904,10 @@ public class PlayitApiService
         // is still better than leaving the server without one.
         if (Match(await TunnelsOnOtherAgentsAsync(key), localPort, udp) is not null)
             return false;
+
+        // Over the limit Playit still accepts the tunnel and never gives it an address.
+        if ((udp ? ports?.Udp : ports?.Tcp) is { IsFull: true } full)
+            throw new UserFacingException(PortLimitMessage(portType, full));
 
         var body = new JsonObject
         {
@@ -574,6 +933,11 @@ public class PlayitApiService
         return true;
     }
 
+    /// <summary>What to say when the account has no room for one more port of this protocol.</summary>
+    internal static string PortLimitMessage(string portType, PortUsage usage) =>
+        Localizer.Format("Msg_PlayitPortLimitFmt", portType.ToUpperInvariant(),
+            usage.Wanted, usage.Allowed);
+
     /// <summary>
     /// Deletes the tunnel with this local port <em>and</em> this protocol. True if one was deleted.
     /// <paramref name="key"/> is the per-user agent secret key (preferred) or a legacy write key.
@@ -591,14 +955,27 @@ public class PlayitApiService
         if (string.IsNullOrWhiteSpace(key))
             throw new UserFacingException(Localizer.Get("Msg_MissingWriteKey"));
 
-        var (_, tunnels) = await GetRunDataAsync(key, ct);
-        var match = Match(tunnels, localPort, udp);
-        if (match is null || string.IsNullOrEmpty(match.Id)) return false;
+        var (tunnels, _, _) = await GetAgentTunnelsAsync(key, ct);
+        var matches = TunnelsToDelete(tunnels, localPort, udp);
+        if (matches.Count == 0) return false;
 
-        var body = new JsonObject { ["tunnel_id"] = match.Id }.ToJsonString();
-        await PostWithAuthFallbackAsync("/tunnels/delete", key, body, ct);
+        foreach (var match in matches)
+        {
+            var body = new JsonObject { ["tunnel_id"] = match.Id }.ToJsonString();
+            await PostWithAuthFallbackAsync("/tunnels/delete", key, body, ct);
+        }
         InvalidateTunnelCache(); // so the next address refresh stops showing the deleted tunnel
         return true;
+    }
+
+    /// <summary>A server's tunnel on this port, and for Bedrock its old RakNet one as well.</summary>
+    internal static List<PlayitTunnel> TunnelsToDelete(IReadOnlyList<PlayitTunnel> tunnels, int localPort,
+        bool udp)
+    {
+        var found = new List<PlayitTunnel>();
+        if (Match(tunnels, localPort, udp) is { } current) found.Add(current);
+        if (udp && Match(tunnels, localPort, udp, legacy: true) is { } old) found.Add(old);
+        return found.Where(t => !string.IsNullOrEmpty(t.Id)).ToList();
     }
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> Writable = new();
@@ -626,7 +1003,7 @@ public class PlayitApiService
         {
             Writable[key] = false;
         }
-        catch (PlayitApiException ex) when (!ex.IsAuthError)
+        catch (PlayitApiException ex) when (ex.IsTunnelNotFound)
         {
             Writable[key] = true;                      // "TunnelNotFound": allowed, and nothing touched
         }
@@ -679,4 +1056,70 @@ public class PlayitApiService
         await PostWithAuthFallbackAsync("/tunnels/delete", key, DeleteBody(tunnelId), ct);
         InvalidateTunnelCache();
     }
+
+    /// <summary>Switches a tunnel on or off. It keeps its address either way.</summary>
+    public async Task SetTunnelEnabledAsync(string key, string tunnelId, bool enabled,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(key))
+            throw new UserFacingException(Localizer.Get("Msg_MissingWriteKey"));
+        if (string.IsNullOrWhiteSpace(tunnelId))
+            throw new ArgumentException("A tunnel id is needed.");
+
+        await PostWithAuthFallbackAsync("/tunnels/enable", key, EnableBody(tunnelId, enabled), ct);
+        InvalidateTunnelCache();
+    }
+
+    /// <summary>A message Playit has for the account, with the page that settles it when it gave one.</summary>
+    public record PlayitNotice(string Message, string? Link);
+
+    /// <summary>
+    /// Playit's messages as this key is told them, or null when it will not say. Only the newer run
+    /// data carries them. Never a reason to fail: everything else works without them.
+    /// </summary>
+    public async Task<List<PlayitNotice>?> TryGetNoticesAsync(string key, CancellationToken ct = default)
+    {
+        try { return ParseNotices(await PostWithAuthFallbackAsync("/v1/agents/rundata", key, "{}", ct)); }
+        catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Reads the notices of a <c>/v1/agents/rundata</c> reply. Internal so a test can pin it.</summary>
+    internal static List<PlayitNotice> ParseNotices(JsonElement data)
+    {
+        const int longest = 500;
+        var notices = new List<PlayitNotice>();
+        if (!data.TryGetProperty("notices", out var list) || list.ValueKind != JsonValueKind.Array)
+            return notices;
+
+        foreach (var n in list.EnumerateArray())
+        {
+            if (n.ValueKind != JsonValueKind.Object
+                || !n.TryGetProperty("message", out var m) || m.ValueKind != JsonValueKind.String)
+                continue;
+            var message = m.GetString()!.Trim();
+            if (message.Length == 0) continue;
+            if (message.Length > longest) message = message[..longest] + "…";
+            var link = n.TryGetProperty("resolve_link", out var l) && l.ValueKind == JsonValueKind.String
+                ? PlayitLink(l.GetString()) : null;
+            notices.Add(new PlayitNotice(message, link));
+        }
+        return notices;
+    }
+
+    /// <summary>
+    /// The link when it is a page of Playit's, else null: it comes from a server and ends up opening a
+    /// browser, so nothing else is followed.
+    /// </summary>
+    internal static string? PlayitLink(string? link) =>
+        Uri.TryCreate(link, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps
+            && uri.UserInfo.Length == 0
+            && (uri.Host == "playit.gg" || uri.Host.EndsWith(".playit.gg", StringComparison.Ordinal))
+            ? uri.AbsoluteUri : null;
+
+    /// <summary>The body of <c>/tunnels/enable</c>. Internal so a test can pin it.</summary>
+    internal static string EnableBody(string tunnelId, bool enabled) =>
+        new JsonObject { ["tunnel_id"] = tunnelId, ["enabled"] = enabled }.ToJsonString();
 }

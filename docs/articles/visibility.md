@@ -63,6 +63,48 @@ exist), repository views and where they come from. The CSV files (`downloads.csv
 - **Listings with their own traffic**: Softpedia, MajorGeeks, SourceForge, Flathub (for the AppImage).
 - **Communities**: r/admincraft, r/Minecraft (mind each one's self-promotion rules), Modrinth.
 
+## AI assistants
+
+Since late October 2026 people also arrive from ChatGPT (`chatgpt.com` among GoatCounter's referrers, and
+among the repository's). The assistants that search the web do not have an index of their own for
+everything: ChatGPT and Copilot lean largely on Bing, Gemini and Google's AI Overviews on Google, and
+Claude on Brave Search. So being well indexed in each search engine is most of the work; the rest is
+being talked about on sites they read (Reddit, forums, AlternativeTo, lists on GitHub, YouTube).
+
+- **Bing Webmaster Tools → AI Performance** (beta) counts how often Copilot and its partners cite the site,
+  per page and per question. Measured on 2026-12-10: 901 citations in three months.
+- **Google indexing** is the weak spot: on 2026-12-10 Google had 10 of the 30 pages indexed and most guides
+  marked "Crawled/Discovered — currently not indexed". Links from other sites are what usually moves it;
+  the READMEs link the guides for that reason.
+- **`web/llms.txt`** is a plain-text summary for assistants ([llmstxt.org](https://llmstxt.org)): what the
+  app is, the guides in every language, the features and the FAQ. `guides.py` writes it from the English
+  landing page and the guides, so it is never edited by hand. Few assistants are known to read it yet; it
+  costs nothing to keep.
+- `robots.txt` lets every crawler in, assistant crawlers included. Blocking them would also remove the site
+  from their answers.
+
+## The brand name in search engines
+
+Measured on 2026-12-02. Searching for "mc server launcher" puts the site near the top (average position
+2.4 in Search Console over three months). Written as one word, "mcserverlauncher", Google suggests the
+spaced spelling and, if you insist on the joined one, the site is not on the first page: that exact name
+belongs to another project ([MCServerLauncher](https://github.com/MCSLTeam/MCServerLauncher-Future), by
+MCSLTeam). Bing does rank the site first. What the site now does: `alternateName` with the spelling "MC Server Launcher"
+in the structured data, a "What is MC Server Launcher?" question (which says it is unrelated to MCSL and to the apps
+called MC Server Manager), and links to the YouTube channel and the
+AlternativeTo listing (`sameAs`). Since 2026-12-10 there is also an `Organization` block with the logo
+(`web/assets/brand-logo.png`): ChatGPT once showed the image of "MC Server Manager by Natchland" when talking
+about this app. That file is the regular logo and does not change with the seasonal icons (like the Christmas one),
+so search engines always see the same image. None of this guarantees winning the joined name; links and mentions from
+other sites, and an own domain carrying the brand, weigh more.
+
+## Stars on GitHub
+
+They are asked for with a plain link: under the downloads and at the end of the landing page
+(`descargas-estrella` and `final-estrella` events in GoatCounter) and in the README. Stars are never given
+automatically: it would need write access to each person's account, it goes against GitHub's rules on
+inauthentic activity, and it would break the trust that having no telemetry is meant to protect.
+
 ## Guides for specific searches
 
 The landing competes for "Minecraft server", a very crowded search. The guides target long, specific
@@ -151,6 +193,8 @@ the five languages), add its Spanish card to the `#guias` section of `web/index.
 `ping-indexnow.py` picks it up by itself. The available blocks are `h2`, `p`, `ul`, `tip`, `steps` and `table`
 (four columns at most; it stacks on mobile). With `"howto": false` the guide generates no `HowTo`; otherwise it
 uses its last `steps` block. Change `modified` only when you really edit it: the sitemap shows it.
+The five landing entries sit outside the generated block, so when the landing's content changes, set
+their `<lastmod>` in `web/sitemap.xml` by hand.
 
 **After publishing.** In Search Console, *URL Inspection → Request indexing* with the five Spanish
 addresses (it finds the rest through the sitemap and `hreflang`), and `python web/_i18n/ping-indexnow.py` for

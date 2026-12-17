@@ -48,7 +48,10 @@ public class ServerCreationService
     public void WriteRunBat(string folder, int minGb, int maxGb, string jarFile, string javaPath = "java")
     {
         var java = javaPath.Contains(' ') ? $"\"{javaPath}\"" : javaPath;
-        var content = $"@echo off\r\n{java} -Xms{minGb}G -Xmx{maxGb}G -jar \"{jarFile}\" nogui\r\npause\r\n";
+        // cmd reads a batch file in the OEM code page; switch it to UTF-8, which is how the file is
+        // written, or a path with non-Latin letters is not found.
+        var utf8 = (java + jarFile).Any(c => c > 127) ? "chcp 65001 >nul\r\n" : "";
+        var content = $"@echo off\r\n{utf8}{java} -Xms{minGb}G -Xmx{maxGb}G -jar \"{jarFile}\" nogui\r\npause\r\n";
         File.WriteAllText(Path.Combine(folder, "run.bat"), content);
     }
 
@@ -98,7 +101,8 @@ public class ServerCreationService
 
         // The MOTD derives from the user-typed server name: sanitize it so a pasted value with
         // line breaks can't inject extra keys into the file (see ServerPropertiesService).
-        var safeMotd = ServerPropertiesService.SanitizeValue(motd);
+        // Escaped past ASCII, so versions that read the file as Latin-1 show the same name.
+        var safeMotd = WorldSeed.EscapeForProperties(motd);
         var content = $"#Minecraft server properties\r\nserver-port={port}\r\nmotd={safeMotd}\r\nwhite-list=false\r\n";
         if (hasSeed) content += $"level-seed={WorldSeed.EscapeForProperties(seed!)}\r\n";
         File.WriteAllText(path, content);

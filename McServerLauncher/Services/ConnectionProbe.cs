@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Net.Http;
@@ -54,7 +55,7 @@ public sealed record Throughput(double Mbps, double PeakBytesPerSecond, long Byt
 }
 
 /// <summary>
-/// The measurements behind the connection test: a Minecraft status ping, a Bedrock (RakNet) ping, a
+/// The measurements behind the connection test: a Minecraft status ping, a
 /// bare TCP round trip, and a download and an upload to time the line.
 /// </summary>
 /// <remarks>
@@ -258,13 +259,19 @@ public static class ConnectionProbe
         CancellationToken ct = default)
     {
         var text = address.Trim();
-        var colon = text.LastIndexOf(':');
-        if (colon > 0 && int.TryParse(text[(colon + 1)..], out var written)) return (text[..colon], written);
+
+        // Not an address at all: it is tried as it is, and fails like any host that does not exist,
+        // rather than testing a port nobody wrote.
+        if (!TrySplitAddress(text, out var host, out var written)) return (text, 25565);
+        if (written is { } port) return (host, port);
+
+        // An address with no name has no SRV record either.
+        if (IPAddress.TryParse(host, out _)) return (host, 25565);
 
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Get,
-                $"https://cloudflare-dns.com/dns-query?name=_minecraft._tcp.{Uri.EscapeDataString(text)}&type=SRV");
+                $"https://cloudflare-dns.com/dns-query?name=_minecraft._tcp.{Uri.EscapeDataString(host)}&type=SRV");
             request.Headers.Accept.ParseAdd("application/dns-json");
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(TimeSpan.FromSeconds(5));
@@ -276,7 +283,45 @@ public static class ConnectionProbe
         {
             // No answer is no SRV record: fall through to the default port.
         }
-        return (text, 25565);
+        return (host, 25565);
+    }
+
+    /// <summary>
+    /// Splits <c>host</c>, <c>host:port</c>, <c>[v6]</c>, <c>[v6]:port</c> or a bare IPv6 address (which
+    /// has no port: its colons are part of it). False when what follows a colon is not a port.
+    /// </summary>
+    internal static bool TrySplitAddress(string text, out string host, out int? port)
+    {
+        host = text;
+        port = null;
+        if (text.Length == 0) return false;
+
+        if (text[0] == '[')
+        {
+            var close = text.IndexOf(']');
+            if (close < 0) return false;
+            host = text[1..close];
+            var rest = text[(close + 1)..];
+            if (rest.Length == 0) return host.Length > 0;
+            return rest[0] == ':' && TryPort(rest[1..], out port) && host.Length > 0;
+        }
+
+        var colons = text.Count(ch => ch == ':');
+        if (colons == 0) return true;
+        if (colons > 1) return IPAddress.TryParse(text, out _);   // a bare IPv6 address
+
+        var at = text.IndexOf(':');
+        host = text[..at];
+        return host.Length > 0 && TryPort(text[(at + 1)..], out port);
+    }
+
+    private static bool TryPort(string text, out int? port)
+    {
+        port = null;
+        if (!int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var value)
+            || value is < 1 or > 65535) return false;
+        port = value;
+        return true;
     }
 
     /// <summary>The target of the first SRV answer in a DNS-over-HTTPS JSON reply.</summary>
@@ -292,77 +337,12 @@ public static class ConnectionProbe
                 // "priority weight port target."
                 var parts = answer.GetProperty("data")
                     .GetString()?.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                if (parts is { Length: 4 } && int.TryParse(parts[2], out var port))
-                    return (parts[3].TrimEnd('.'), port);
+                if (parts is { Length: 4 } && TryPort(parts[2], out var port))
+                    return (parts[3].TrimEnd('.'), port!.Value);
             }
         }
         catch (Exception) { /* not the reply expected */ }
         return null;
-    }
-
-    // ---------------------------------------------------------------- Bedrock
-
-    private static readonly byte[] RakNetMagic =
-        [0x00, 0xff, 0xff, 0x00, 0xfe, 0xfe, 0xfe, 0xfe, 0xfd, 0xfd, 0xfd, 0xfd, 0x12, 0x34, 0x56, 0x78];
-
-    /// <summary>
-    /// What <paramref name="host"/> points to, or null when it does not resolve: asked once and
-    /// without holding the thread, to be pinged as often as needed.
-    /// </summary>
-    /// <remarks>
-    /// <see cref="UdpClient.Connect(string, int)"/> resolves the name itself, synchronously, and the
-    /// test pings eight times from the UI thread: eight lookups that froze the window while each
-    /// waited on a slow DNS. TCP does not need this — its <c>ConnectAsync</c> resolves asynchronously,
-    /// and the Java ping must keep the name, which Playit's edge routes by.
-    /// </remarks>
-    public static async Task<IPAddress?> ResolveAsync(string host, CancellationToken ct = default)
-    {
-        if (IPAddress.TryParse(host, out var literal)) return literal;
-        try
-        {
-            var all = await Dns.GetHostAddressesAsync(host, ct);
-            return all.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork)
-                   ?? all.FirstOrDefault();
-        }
-        catch (Exception) when (!ct.IsCancellationRequested)
-        {
-            return null;
-        }
-    }
-
-    /// <summary>
-    /// A RakNet unconnected ping, which is what the Bedrock client sends to fill its server list.
-    /// Milliseconds, or null when nothing answered in time. The address comes already resolved: see
-    /// <see cref="ResolveAsync"/>.
-    /// </summary>
-    public static async Task<double?> PingBedrockAsync(IPEndPoint server, TimeSpan timeout,
-        CancellationToken ct = default)
-    {
-        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        cts.CancelAfter(timeout);
-        try
-        {
-            using var udp = new UdpClient(server.AddressFamily);
-            udp.Connect(server);
-            var packet = new byte[33];
-            packet[0] = 0x01;
-            BinaryPrimitives.WriteInt64BigEndian(packet.AsSpan(1), Environment.TickCount64);
-            RakNetMagic.CopyTo(packet, 9);
-            BinaryPrimitives.WriteInt64BigEndian(packet.AsSpan(25), Random.Shared.NextInt64());
-
-            var watch = Stopwatch.StartNew();
-            await udp.SendAsync(packet, cts.Token);
-            while (true)
-            {
-                var reply = await udp.ReceiveAsync(cts.Token);
-                if (reply.Buffer.Length > 0
-                    && reply.Buffer[0] == 0x1c) return watch.Elapsed.TotalMilliseconds;
-            }
-        }
-        catch (Exception) when (!ct.IsCancellationRequested)
-        {
-            return null;
-        }
     }
 
     // ---------------------------------------------------------------- the line
@@ -559,9 +539,16 @@ public static class ConnectionProbe
         stream.Write(bytes);
     }
 
-    private static string ReadString(Stream stream)
+    /// <summary>A string from a packet already read whole: its length cannot be more than is left.</summary>
+    /// <remarks>
+    /// The packet is capped at 2 MiB, but the length inside it is the server's word, and a hostile one
+    /// could declare two gigabytes and have them allocated before the first byte was missed.
+    /// </remarks>
+    internal static string ReadString(Stream stream)
     {
         var length = ReadVarInt(stream);
+        if (length < 0 || length > stream.Length - stream.Position)
+            throw new InvalidDataException("string length");
         var buffer = new byte[length];
         stream.ReadExactly(buffer);
         return Encoding.UTF8.GetString(buffer);

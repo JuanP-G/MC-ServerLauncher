@@ -43,6 +43,14 @@ public sealed class LogBatcher
         _target.CaretIndex = _target.Text.Length;
     }
 
+    /// <summary>Empties the log, for the next run of the same page.</summary>
+    public void Clear()
+    {
+        _lines.Clear();
+        _dirty = false;
+        _target.Text = string.Empty;
+    }
+
     public void Start() => _timer.Start();
 
     public void Stop() => _timer.Stop();

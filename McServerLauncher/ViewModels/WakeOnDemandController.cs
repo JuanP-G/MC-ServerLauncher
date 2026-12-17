@@ -233,6 +233,8 @@ public sealed class WakeOnDemandController : IDisposable
             // the file is opened here first.
             if (PumpkinConfig.StandsInFor(_config.PropertiesPath))
                 File.OpenRead(PumpkinConfig.PathIn(_config.FolderPath)).Dispose();
+            else if (HorizonConfig.StandsInFor(_config.PropertiesPath))
+                File.OpenRead(HorizonConfig.PathIn(_config.FolderPath)).Dispose();
 
             var props = _properties.Read(_config.PropertiesPath);
             var whitelistOn = ServerPropertiesService.GetBool(props, "white-list", fallback: false);

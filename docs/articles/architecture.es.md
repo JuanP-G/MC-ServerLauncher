@@ -60,6 +60,10 @@ El primer mapa partió del que [GitDiagram](https://gitdiagram.com/juanp-g/mc-se
 cuenta; se completaron las conexiones que dejó fuera y se comprobó cada flecha contra el código. Lo que
 pasa al arrancar un servidor tiene su propio mapa en [Arrancar un servidor](#arrancar-un-servidor).
 
+**El stack**: con qué está hecha cada capa y cómo se hablan. La [versión interactiva](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.es.html) deja tocar cada pieza para ver sus archivos y tests, y trae los diagramas de secuencia de las funciones principales.
+
+[![El stack](../diagrams/img/stack.es.svg)](../diagrams/img/stack.es.svg)
+
 ## Capas
 
 El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
@@ -71,7 +75,7 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 | `ViewModels/` | El estado y los comandos a los que se enlaza la interfaz (`MainViewModel`, `ServerViewModel`, uno por panel: `ServerModsViewModel`, `ServerBackupsViewModel`, `ModDetailsViewModel`, y uno por sección de la ventana: `TunnelsViewModel`, `SettingsViewModel`). Estado enlazable y `RelayCommand`s, no controles de Avalonia. |
 | `Views/` | Las ventanas, los diálogos y las secciones de la ventana principal en `.axaml` (XAML de Avalonia), y su code-behind ligero. |
 | `Localization/` | El sistema de traducción (`Localizer` + la extensión de marcado `{loc:Loc}`). |
-| `Behaviors/` | Comportamientos adjuntos: `AutoScrollBehavior` (la consola sigue la última línea), `ResetScrollBehavior` (una lista vuelve arriba cuando su contenido se *sustituye*, no cuando se añade), el color del MOTD en `MinecraftMotd` y el Markdown en `MarkdownBody`. |
+| `Behaviors/` | Comportamientos adjuntos: `AutoScrollBehavior` (la consola sigue la última línea mientras se esté abajo del todo), `ResetScrollBehavior` (una lista vuelve arriba cuando su contenido se *sustituye*, no cuando se añade), el color del MOTD en `MinecraftMotd` y el Markdown en `MarkdownBody`. |
 | `Controls/` | Controles propios: `Sparkline` para las mini-gráficas de CPU/RAM, `MarqueeText` para los nombres que se deslizan cuando no caben, y las marcas que viajan por los menús (`SlidingIndicator`, `TabUnderline`, `SelectionMarker`). |
 | `Styles/` | `Shared.axaml`: los estilos que necesita más de una vista (`Border.card`, `Border.tile`, el texto de las estadísticas, los botones secundarios…), y `Motion.axaml`: todo el movimiento de la app. Los dos se incluyen desde `App.axaml`. |
 | `Resources/` | `Strings*.resx` (traducciones), `app.ico` y los dos archivos de datos de la tienda (`store-tags.json`, `store-summaries.json`). |
@@ -91,7 +95,7 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 > (un tramo de la prueba de conexión y una fila de su tabla técnica), `ConsoleKindFilter` (un tipo de
 > línea de consola como interruptor con contador), `InstalledModFilter` (lo que coincide con el
 > buscador de la lista de instalados), `ServerIconImage` (el único sitio donde `server-icon.png` se
-> vuelve a leer como imagen), `BulkObservableCollection` (las listas de la consola, que lanzan un solo
+> vuelve a leer como imagen, y solo hasta 1024 px de lado), `BulkObservableCollection` (las listas de la consola, que lanzan un solo
 > `Reset` en vez de un evento por línea), `AddressRetry` (cuánto esperar entre las primeras
 > búsquedas de la dirección del túnel) y `AppSection` (lo que llena la ventana junto al menú lateral).
 >
@@ -223,7 +227,7 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 > textos que enlaza la pantalla.
 > - **Servicios que usa más de una pantalla.** `ServerProvisioningService` (crear un servidor o
 >   adoptar una carpeta: el panel de nuevo servidor solo lee su formulario), `LoaderChangeService`
->   (convertir un servidor a otro cargador) y `AppUpdateCoordinator` (descargar, verificar y dejar
+>   (convertir un servidor a otro cargador; si la instalación falla, devuelve los mods que apartó) y `AppUpdateCoordinator` (descargar, verificar y dejar
 >   lista una actualización detrás de `IUpdateSource`, de modo que la ventana solo cuenta las
 >   fases). `PlayitStatus` y `ReachabilitySignal` son las respuestas puras a «cómo se ve el túnel» y
 >   «¿pueden entrar?».
@@ -268,7 +272,8 @@ Los datos se guardan **por usuario** en `%APPDATA%\McServerLauncher\`
 - `instance.lock` — el bloqueo exclusivo de archivo que mantiene la app en una sola copia por usuario
   (`SingleInstance`).
 - `.secret.key` — la clave AES-GCM que cifra los secretos en Linux/macOS (Windows usa DPAPI, así que
-  ahí no hay archivo de clave).
+  ahí no hay archivo de clave). A su lado queda `.secret.key.lock`: lo tiene abierto quien crea la
+  clave, para que dos procesos no acaben con claves distintas.
 - *(opcional)* `store-tags.json` / `store-summaries.json` — si existe cualquiera de los dos,
   sustituye a la copia embebida en la app, así que las etiquetas y los resúmenes en lenguaje llano se
   pueden cambiar sin compilar nada.
@@ -283,7 +288,8 @@ mundo. No hay rutas fijas del equipo en el código.
   limpia enviando `stop` (con kill de respaldo). El kill espera `ServerViewModel.StopTimeout` (60 s),
   el mismo valor para el botón Parar, Reiniciar y cerrar o actualizar la app; al cerrar se daban
   quince segundos, menos de lo que un modpack grande necesita para guardar. Lo que se escribe al servidor
-  pasa por `SendCommand`, que solo encola la línea: un único lector la escribe en la entrada del proceso, en
+  pasa por `SendCommand`, que convierte en espacio cualquier salto de línea del comando (el servidor lee su
+entrada línea a línea, así que un salto era un segundo comando) y solo encola la línea: un único lector la escribe en la entrada del proceso, en
   orden y con un flush por línea, y `StopAsync` encola su `stop` detrás y espera esa escritura. Una JVM
   congelada que no lee congelaba con ella la ventana, porque la escritura ocurría en el hilo de quien llamaba.
   El plazo de la parada cubre también esa escritura, así que un servidor que ya no lee se mata igualmente. Un
@@ -292,13 +298,23 @@ mundo. No hay rutas fijas del equipo en el código.
 - **Quién libera qué.** Cerrar no es el final: tras una actualización fallida la app vuelve con los mismos
   view models, así que `ShutdownAsync` / `Shutdown()` paran el trabajo pero no sueltan nada. La liberación
   ocurre en el único camino terminal, `MainViewModel.ForgetServerAsync` → `ServerViewModel.Dispose()`, que
-  libera el gestor de proceso, el coordinador de copias, las páginas de Mods y de soluciones de rendimiento, la
+  suelta la suscripción a su configuración y libera el gestor de proceso, el coordinador de copias, las páginas de Mods y de soluciones de rendimiento, la
   prueba de conexión y el temporizador de inactividad. `PlayitManager` y `PlayitAgentRunner` son compartidos por
   todos los servidores y viven lo que la app, así que ningún servidor los libera. Los fallos que la app sobrevive
   a propósito (una entrada de caché corrupta, una consulta de puertos que no se pudo hacer) van al registro con
-  `Safe.Note(area, qué, error)` en vez de un `catch` vacío.
+  `Safe.Note(area, qué, error)` en vez de un `catch` vacío. El ejecutor del agente comprueba tras la
+  descarga que el usuario no se haya desconectado entretanto, y `CanManageTunnelsAsync` recuerda un sí solo
+  para el «tunnel not found» de Playit, no para cualquier fallo que no sea de autenticación.
+- **Cerrar la ventana.** `CloseDecision` ordena las respuestas: esconder en la bandeja, retener una vez por
+  ajustes sin guardar, apagar o —mientras ya hay un apagado en marcha— quedarse, porque el apagado termina él
+  mismo el proceso. `MainViewModel.ShutdownAllAsync` nunca lanza: intenta cada paso y anota su fallo, así que
+  un servidor no deja la lista sin guardar, y responde falso si queda algún proceso en marcha, lo que impide
+  instalar una actualización. Tras una actualización que no se pudo aplicar, `ResumeServers` vuelve a activar
+  todos los servidores; siguen detenidos.
 - **`JavaService`** — detecta los Java instalados y, si ninguno es compatible, descarga el JRE
-  Temurin (Adoptium) adecuado para la arquitectura. Se usa al crear y al iniciar un servidor. Cada
+  Temurin (Adoptium) adecuado para la arquitectura. Elige el Java instalado más cercano al requerido (el
+  exacto, o el menor que sea más nuevo), no el primero que encuentra, y un `java` a secas se busca en el
+  PATH para recordar su versión como la de cualquier otro. Se usa al crear y al iniciar un servidor. Cada
   servidor pide su propio `JavaService`, así que la descarga de una Java (por versión mayor) pasa por una
   puerta común a todo el proceso: dos servidores que arrancaban a la vez compartían el archivo y la
   carpeta `.partial`, y cada uno borraba lo que escribía el otro. `java -version` y `which` se lanzan con
@@ -314,6 +330,24 @@ mundo. No hay rutas fijas del equipo en el código.
   *Rendimiento: la tarjeta, la banda y las soluciones*).
 - **`MinecraftVersionService`** — lee el manifiesto de versiones de Mojang, resuelve la URL del
   `server.jar` y la versión de Java necesaria, y descarga archivos.
+- **Estado de cada túnel**: `PlayitApiService` guarda el agente que informó de él y si está apagado; los
+  pendientes se leen aparte y no se crea un segundo túnel mientras haya uno pendiente con el mismo nombre y
+  protocolo. La tabla de túneles marca cada
+  túnel con el agente cuya clave lo leyó, y `RecentRenames` mantiene un nombre aceptado mientras la respuesta se retrasa.
+- **De quién es el túnel**: el panel del servidor sigue al agente dueño de su túnel Java (el de la app o el
+  instalado) y avisa si ese está parado o el túnel desactivado (`PlayitStatus`).
+- **Activar y desactivar un túnel**: `/tunnels/enable` (la clave de la app puede). Un túnel apagado sigue
+  asignado y sin motivo; la señal que se usa es el `active: false` de la lista, porque los datos del agente van con retraso.
+- **Mensajes de Playit**: solo `/v1/agents/rundata` trae `notices`; Túneles lo lee cada cinco minutos y solo
+  sigue un `resolve_link` si es una página https de `playit.gg`.
+- **Avisos de Playit**: el `account_status` de los datos del agente son las líneas ámbar de la tarjeta de
+  la cuenta (`PlayitAccountStatus`; un valor desconocido no dice nada), y el `expire_notice` de la lista, el
+  aviso en la fila del túnel (`PlayitStatus.ExpiryText`).
+- **Lo que añade la lista de la cuenta**: `/tunnels/list` (las dos claves de agente pueden leerla) da los
+  límites de puertos, el nombre de cada agente y por qué un túnel no se sirve. Decide además qué túneles
+  existen y su dirección, porque la otra respuesta va con retraso; si no se puede leer, se usa solo esa.
+  `PlayitPremium` lee el `/shop/prices` público (sin clave). La tabla abierta se relee cada pocos segundos.
+  Las direcciones públicas no se pueden cambiar: Playit rechaza las claves de agente en `/domains/assign`.
 - **`PlayitApiService`** / **`PlayitPartnerService`** / **`PlayitManager`** — hablan con Playit.gg.
   `PlayitPartnerService` ejecuta el flujo de **código de configuración** de terceros (`create_agent`)
   para obtener una **clave secreta de agente autogestionado por usuario** a partir de un código que
@@ -333,7 +367,8 @@ mundo. No hay rutas fijas del equipo en el código.
   consulta/arranca/detiene el servicio de fondo (Windows/systemd). `PlayitConnection` es el flujo
   compartido de conectar/desconectar que usan los botones de túnel y la sección Túneles.
 - **`PortService`** — comprueba qué puertos TCP están en uso, encuentra uno libre y (vía P/Invoke)
-  localiza el PID que escucha en un puerto para liberar un servidor colgado.
+  localiza el PID que escucha en un puerto para liberar un servidor colgado (en Windows en la tabla IPv4 y
+  luego en la IPv6, porque un servidor en `[::]` solo está en la segunda).
 - **`ServerPropertiesService`**, **`PlayersService`**, **`WhitelistService`** — leen/escriben los
   archivos del servidor (`server.properties`, `ops.json`, `banned-players.json`, `whitelist.json`). El
   `server.properties` de un servidor nuevo se escribe con `white-list=false`: Minecraft 26.3 cambió su valor por
@@ -379,7 +414,7 @@ mundo. No hay rutas fijas del equipo en el código.
   la que lleva la IP, así que el historial no puede guardarla — `AnIpAddressNeverReachesTheDisk` lo comprueba
   en los bytes del disco. Un servidor guarda como mucho 2.000 jugadores (`PlayerHistoryStore.DefaultMaxPlayers`,
   se recorta al pasarse en una décima): se van primero los que no están dentro y menos han jugado, así que un
-  enjambre de bots no lo hace crecer sin fin ni echa a los habituales. El nombre de un jugador de Bedrock lleva el prefijo de Floodgate del servidor, que es
+  enjambre de bots no lo hace crecer sin fin ni echa a los habituales. El importador lee cada log línea a línea en vez de cargarlo entero, se salta un archivo cuyo nombre solo parece el de un log (antes paraba la importación y la daba por hecha) y corta un archivo dañado donde se rompe, conservando lo anterior. El nombre de un jugador de Bedrock lleva el prefijo de Floodgate del servidor, que es
   un punto salvo que el dueño cambie `username-prefix`: **`FloodgateConfig`** lo lee del config del propio
   Floodgate (`plugins/floodgate/` para el plugin, `config/floodgate/` para el mod) una vez por arranque, y el
   view model se lo pasa a cada detector, así que un servidor con `*` ve a `*Steve` entrar, hablar y morir como
@@ -472,9 +507,63 @@ mundo. No hay rutas fijas del equipo en el código.
   - Las líneas de `PumpkinConsoleTests` se capturaron de un Pumpkin real. `PumpkinRealServerTests` arranca y
     para uno con `ServerProcessManager` cuando `MCSL_PUMPKIN_EXE` apunta a un ejecutable, y crea uno desde la
     red con `MCSL_PUMPKIN_DOWNLOAD=1`: ejecútalos cuando salga una versión nueva de Pumpkin.
+- **Horizon (experimental)** — un servidor de Minecraft escrito en Rust. Es `Native` en el catálogo, pero a
+  diferencia de Pumpkin escribe la consola con el formato de vanilla, así que no se normaliza nada.
+  - **`HorizonReleases`** lee la lista de versiones del proyecto, firmada con Ed25519 (comprobada con BouncyCastle):
+    rechaza una lista no firmada con la clave fijada, o más antigua que otra que este equipo ya aceptó, y elige la
+    Nightly más reciente con archivo para este sistema. Solo se descarga de `TrustedHosts.Horizon`.
+  - **`HorizonInstall`** descarga ese archivo, comprueba el tamaño y el SHA-256 que da la lista y lo descomprime en
+    una carpeta por versión en los datos de la app, compartida entre servidores. Un fallo no deja carpeta.
+  - **`HorizonSetup`** prepara los archivos del juego con el `horizon-prepare` de la propia versión (la copia del
+    juego del launcher oficial o, si no la tiene, lo que `HorizonGameFiles` baja de Mojang; el jar de servidor y Java) y monta una carpeta nueva con su `init`. Cada
+    servidor se queda con la versión con la que se creó hasta que se actualiza. Una carpeta que ya tiene un servidor Horizon se reconoce por
+    la clave `engine.resources` de su `server.toml`; `ServerProvisioningService` prepara la compilación más nueva y
+    escribe solo esa clave (y el puerto, si se cambió).
+  - **`HorizonUpdate`** pasa un servidor a otra compilación y de vuelta. El servidor apunta a la suya dos veces
+    (`ModLoaderVersion` arranca el programa y `engine.resources` de `server.toml` nombra sus archivos del juego) y
+    se mueven las dos o ninguna: el programa nuevo tiene que poder leer el archivo de ajustes, o el archivo se
+    restaura. La que se deja queda en `PreviousModLoaderVersion`; la que ningún servidor usa ni puede recuperar se
+    borra. La tarjeta de la página del cargador primero descarga y prepara, después copia el mundo
+    (`before-update`) y por último cambia.
+  - **`HorizonConfig`** es `server.toml`, la configuración de verdad, con los nombres de `server.properties`:
+    Horizon reescribe `server.properties` a partir de él en cada arranque, así que la app nunca escribe ese archivo.
+    Lee tres capas (el último `server.properties`, la tabla `[properties]` y las claves que `server.toml` nombra) y
+    guarda con el `config set` del propio Horizon, todos los valores en una llamada, que Horizon comprueba y escribe
+    todos o ninguno. `ServerPropertiesService` manda ahí el `Update` de un servidor Horizon, así que las páginas de
+    ajustes y el interruptor de la lista blanca funcionan sin cambios. `config set` no conoce ningún ajuste del anticheat ni
+    del filtro de chat (página Protección): la app cambia solo sus líneas, hace que Horizon vuelva a leer el
+    archivo con `config` y, si no lo acepta, restaura el anterior.
+    `HorizonLogs` lee el final de sus dos registros.
+  - Dos procesos: `horizon-server` vigila y `horizon-client` juega. **`ChildProcess`** encuentra el segundo, para que
+    las tarjetas de CPU y RAM cuenten los dos.
+  - **`HorizonConsole`** es la lista cerrada de avisos que Horizon escribe por la salida de error; se muestran como
+    salida normal y todo lo demás sigue siendo error.
+  - Responde a `tick query` como vanilla, así que la tarjeta Rendimiento lo mide. `PerformanceAdvice` no le ofrece
+    cambios de ajustes: sus consejos son sobre Java.
 - **`ServerJarInstaller`** — el único sitio que sabe cómo se obtiene cada tipo. Lo llaman el panel de nuevo servidor y
   la página Tipo y versión de la configuración; antes la cadena estaba escrita en los dos, y un tipo presente en uno y ausente en el otro
   producía un servidor Vanilla sin decir nada.
+- **`Mrpack`** / **`MrpackInstaller`** — el formato de modpack de Modrinth (`.mrpack`). `Mrpack` lee el índice y
+  rechaza el pack entero por una ruta que se salga de la carpeta del servidor, una descarga de un sitio fuera de
+  `TrustedHosts.ModpackFiles` o un loader que la app no sabe instalar (Quilt entre ellos). `MrpackInstaller` descarga
+  y descomprime en una carpeta intermedia y comprueba cada SHA-512 antes de mover nada, así que una descarga fallida
+  no cambia nada; el movimiento en sí necesita el servidor parado. Nunca escribe `eula.txt`, las listas de
+  operadores, permitidos y vetados, los archivos de arranque ni `libraries/`, solo toma las claves de juego del
+  `server.properties` del pack y deja fuera los mods solo de cliente, preguntando al propio jar y a Modrinth, porque los packs reales marcan muchos como necesarios en el servidor. `ServerJarInstaller.InstallAsync` admite la versión exacta del loader que fija un
+  pack. `MrpackInstaller.PreviewAsync` lee solo el zip del pack, de modo que el panel de nuevo servidor puede decir lo
+  que le falta, si trae un mundo y cuántos de sus mods incluidos no conoce Modrinth, antes de crear nada. También deja
+  fuera el mod «Missing Mods Checker», que abriría una ventana y pararía el servidor.
+- **`ModpackCatalog`** / **`ServerProvisioningService.CreateFromPackAsync`** — el camino *desde un modpack* del panel de
+  nuevo servidor. El catálogo busca en Modrinth modpacks con parte de servidor, lista las versiones que traen un
+  `.mrpack` y descarga una (comprobada con el hash de Modrinth); lo que se instala es lo que declara el archivo, no
+  donde lo clasifica Modrinth. `CreateFromPackAsync` prepara primero el pack, así que un mod que no se puede bajar
+  para antes de instalar un loader, y luego instala el loader fijado y mueve los archivos.
+- **`MissingFilesAssistant`** / **`PendingFiles`** — los archivos que un pack no puede traer (los lista su
+  `config/missing_mods_checker.json`, solo mods: un servidor nunca carga sus resource packs). La app abre una página de
+  CurseForge cada vez (https en `curseforge.com`, nada más); la persona descarga en su navegador; el asistente solo
+  mueve de Descargas un archivo cuyo nombre es exactamente uno de los que pidió el pack, que ha dejado de crecer y que,
+  si es un jar o un zip, de verdad es un zip. Nunca se ejecuta nada que traiga el pack. Lo que falta queda en
+  `.pending-pack-files.json` en la carpeta del servidor, y la pestaña Mods muestra una banda para retomarlo.
 - **`ModLoaderService`** / **`PaperService`** / **`PurpurService`** — instalan un mod loader (Fabric/Forge/NeoForge) o un
   build de Paper/Purpur. Purpur solo publica MD5 de sus builds, no SHA-256: HTTPS autentica el origen y el hash está
   para detectar una descarga corrupta, y así queda explicado en el propio servicio. También instalan
@@ -505,7 +594,10 @@ mundo. No hay rutas fijas del equipo en el código.
 - **`ContentManifest` / `ContentDependencyCheck`** — leen lo que cada jar declara de sí mismo (lo que ofrece y
   lo que necesita) y dicen qué falta. Tres formatos: `fabric.mod.json`, `plugin.yml` de Bukkit y el `mods.toml`
   de Forge/NeoForge, sin librería de YAML ni de TOML — solo hacen falta unas listas de nombres, y lo que no se
-  entienda cuenta como «no declara nada». **Los jars dentro de jars cuentan**: los dos cargadores dejan que
+  entienda cuenta como «no declara nada». **Un jar universal se lee en el formato
+  de su servidor**: ViaVersion lleva `plugin.yml` y `fabric.mod.json`, así que Paper y Purpur leen el primero,
+  Fabric el segundo y Forge/NeoForge el `mods.toml`, y si falta el suyo se lee lo que haya.
+  **Los jars dentro de jars cuentan**: los dos cargadores dejan que
   un mod lleve otros dentro (`META-INF/jars/`, `META-INF/jarjar/`), y `fabric-api` son unos cuarenta módulos
   así, de modo que lo que ofrece un jar anidado se suma al de fuera —siguiendo unos cuantos niveles— y lo que
   necesita no, porque un hueco dentro de un paquete es cosa del cargador. El lector de dependencias de la
@@ -514,6 +606,10 @@ mundo. No hay rutas fijas del equipo en el código.
   Iniciar, y las llamadas de Modrinth que responderían a lo mismo se tragan los errores y devuelven vacío, así
   que sin conexión dirían que no falta nada justo donde equivocarse impide arrancar. Una prueba prohíbe que
   esos dos ficheros mencionen `HttpClient` o `ModrinthService`.
+  **Una librería encontrada por su nombre se abre antes de instalarla.** Un jar pide un id de mod y a la
+  tienda se le pide la página de ese nombre, que puede ocupar cualquiera: `ModDependencyInstaller` deja el
+  fichero aparte y solo lo instala si ofrece ese id, y no descarga nada de lo que pida uno rechazado. Esto
+  detecta una página que solo comparte el nombre, no un fichero que declare el id a propósito.
 - **`NotificationCatalog` / `NotificationPalette`** — qué nivel y qué icono le toca a cada tipo de aviso, y
   cuáles son los colores por defecto. Misma separación que `ServerTypeCatalog` y `ServerTypeBrushes`: los datos
   sin nada de UI aquí, las brochas de Avalonia en `NotificationBrushes`. Los colores que el usuario cambia
@@ -562,7 +658,11 @@ mundo. No hay rutas fijas del equipo en el código.
   línea de comandos que construye: los mods que usan JNA provocan un aviso que dice que un Java futuro
   *bloqueará* la llamada, y una opción desconocida impediría arrancar a una JVM antigua, de ahí el corte por
   versión. `--sun-misc-unsafe-memory-access` no se añade a propósito: sus valores aceptados cambian de una
-  versión a otra. Y cuando BlueMap avisa de que su descarga no está aceptada, la app **pregunta** —es aceptar
+  versión a otra. Además pasa siempre `ConsoleEncodingFlags` (`stdout.encoding` y compañía en UTF-8, también al
+  instalador de Forge) y escribe la entrada del servidor en UTF-8: si no, Java en Windows usa la página de
+  códigos del sistema y el ruso o el chino llegaban rotos. `NoWindowFlags` pasa `java.awt.headless=true`: un
+  mod que abría su propia ventana (un aviso de mods que faltan, por ejemplo) dejaba el servidor esperando una
+  respuesta que la app no veía; ahora falla y la consola dice por qué. Y cuando BlueMap avisa de que su descarga no está aceptada, la app **pregunta** —es aceptar
   bajar ficheros del cliente de Mojang— y si dices que sí cambia ese único valor en `core.conf` y manda
   `bluemap reload`. El resto de avisos de un arranque con mods (refmaps, mixins dirigidos a mods ausentes, un
   valor del registro de Windows, Distant Horizons recomendando ZGC para los FPS del cliente) no le toca
@@ -597,7 +697,9 @@ mundo. No hay rutas fijas del equipo en el código.
 - **`ConsoleLogService`** — copia cada línea de consola a `%APPDATA%\McServerLauncher\logs\` para que
   el historial sobreviva a los reinicios (retención de 14 días, comprobada cada vez que cambia el día y no
   solo al arrancar, porque la app puede vivir semanas en la bandeja; y un tope de 50 MB al día, pasado el
-  cual una línea lo dice y no se escribe nada más hasta el siguiente — `ConsoleLogLimitsTests`).
+  cual una línea lo dice y no se escribe nada más hasta el siguiente — `ConsoleLogLimitsTests`). Una carpeta
+  que no se puede abrir se reintenta una vez por minuto, no en cada línea, y una línea que llega tras
+  `Dispose` no reabre el archivo.
 - **`ProcessStatsService`** — muestrea CPU/RAM del proceso `java` en marcha para las estadísticas en
   vivo y las mini-gráficas `Sparkline`.
 - **`ToastService`** — muestra notificaciones emergentes propias — ventanas de Avalonia siempre
@@ -686,8 +788,8 @@ mundo. No hay rutas fijas del equipo en el código.
 
 ### Servicios de apoyo
 
-- **`ConnectionProbe`** — las mediciones de la prueba de conexión: un ping de estado de Minecraft, un
-  ping RakNet, una ida y vuelta TCP, una bajada y una subida cronometradas y la consulta SRV por DNS
+- **`ConnectionProbe`** — las mediciones de la prueba de conexión: un ping de estado de Minecraft, una
+  ida y vuelta TCP, una bajada y una subida cronometradas y la consulta SRV por DNS
   sobre HTTPS. Ver *Prueba de conexión* más abajo.
 - **`AppSettingsService`** / **`ServerStorageService`** — los dos dueños del JSON de la app:
   `settings.json` y `servers.json`. Ambos pasan por `AtomicJsonFile` y ambos informan de qué pasó al
@@ -710,6 +812,8 @@ mundo. No hay rutas fijas del equipo en el código.
   le pasa un `DiscordActivity` cada 5 segundos, lo que respeta el límite de Discord y encuentra un Discord
   abierto después. `DiscordActivity.For` es el único sitio que decide qué sale del equipo: no tiene parámetro
   para la dirección ni para los nombres de jugadores. Que no haya Discord es normal, nunca un error.
+  Los dos botones de la tarjeta (web y repositorio, de `AppLinks`) van en el idioma de la app, como el
+  resto: Discord no puede enseñar a cada persona el suyo.
 - **`LoginStartupService`** — abre la app al iniciar sesión: la clave `Run` del usuario en Windows, una
   entrada de autostart XDG en Linux y un LaunchAgent en macOS, que lanzan esta copia con `--login`. Si está
   activado se lee del sistema cada vez, nunca se guarda, porque el usuario puede quitarlo desde fuera (el
@@ -804,7 +908,7 @@ primero suelta el listener del encendido bajo demanda (tiene el puerto del servi
 3. **Geyser** — con el crossplay activado, `CrossplayService.RepairConfig` corrige una configuración de
    Geyser que escribió una versión anterior de la app.
 4. **Dependencias** — `CheckContentDependenciesAsync`: los mods o plugins a los que les falta algo se
-   avisan antes de arrancar, no como un crash después.
+   avisan antes de arrancar, no como un crash después. Los jars se leen en el grupo de hilos.
 5. **Java** — `EnsureCompatibleJavaAsync` (usa `JavaService` para leer el Java requerido del jar e
    instalarlo si hace falta).
 6. **Memoria, copia y lanzamiento** — fuera del hilo de la interfaz, `PlanMemory` le pregunta a la
@@ -830,6 +934,12 @@ los hilos del proceso se encolan y una sola tarea del dispatcher se lleva todas 
 ejecutarse, con un único `AddRange` (un modpack cargando imprime miles, y una tarea por línea hacía que la
 ventana fuera a tirones). Las líneas de la propia app se escriben en el hilo de la interfaz y aparecen al
 instante (`ConsoleBatchingTests`).
+
+El mapa de arriba muestra las decisiones; el diagrama de secuencia de abajo, qué envía cada capa a la siguiente.
+
+**Diagrama de secuencia: arrancar un servidor.** Qué envía y recibe cada capa, paso a paso. [Versión interactiva](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.es.html#flow-start-server), con la línea de código de cada paso.
+
+[![Arrancar un servidor](../diagrams/img/start-server.es.svg)](../diagrams/img/start-server.es.svg)
 
 ### Memoria: automática o manual
 Cada servidor tiene un `MemoryMode`. **Automática** (la de serie) deja que la app dimensione el heap;
@@ -865,7 +975,8 @@ una función pura, y `ServerViewModel.PlanMemory` reúne lo que necesita antes d
 - **Migración.** `MemoryMode` admite null: null es un servidor guardado antes de que existiera la elección.
   Funciona en Automática y enseña una banda de una línea en su cabecera (`ShowMemoryNotice`) con
   *Entendido* y *Volver a manual (mín–máx GB)*; Automática nunca escribe `MinRamGb`/`MaxRamGb`, así que la
-  vuelta atrás es solo cambiar el modo.
+  vuelta atrás es solo cambiar el modo. Un servidor nativo (Horizon, Pumpkin) no tiene heap de Java y
+  nunca la enseña.
 - **Los argumentos del usuario mandan sobre el modo.** `JvmArgs.SetsMemory` encuentra argumentos extra que
   fijan el heap, eligen un recolector distinto de G1 o ajustan cómo se devuelve la memoria (`-Xmx`,
   `-XX:+UseZGC`, el `-XX:+AlwaysPreTouch` de Aikar…); ese servidor va en Manual diga lo que diga, y la
@@ -971,7 +1082,9 @@ pestañas.
   pidió. Las respuestas van al emisor de la consola, así que los operadores dentro del juego no las ven
   (comprobado con un operador conectado a Paper).
 - **Juzgar.** `PerformanceMonitor` es puro y recibe la hora como argumento. Solo avisa de problemas que
-  duran: nada en los 3 minutos posteriores a `Done`, ni mientras se hace una copia
+  duran: no se juzga nada en los 2 minutos posteriores a `Done` (al servidor se le pregunta desde los
+  primeros segundos y la tarjeta muestra la cifra en gris, y los silencios de ese rato no cuentan contra el
+  comando), ni mientras se hace una copia
   (`BackupCoordinator.CopyingChanged`) ni 30 s después. TPS por debajo de 18 o MSPT por encima de 50 es
   Saturado, por debajo de 19,5 o por encima de 40 es Justo, tras dos lecturas malas de spark y tres de los
   demás; tres `Can't keep up!` en 5 minutos es Saturado, uno o dos Justo, y un retraso de más de un minuto es
@@ -1047,8 +1160,12 @@ está en pantalla.
   tres minutos, y cuando se pide; nunca en segundo plano.
 - **Novedades** (`NewsViewModel`/`NewsView`) lista la versión que espera a instalarse (con el mismo
   *Actualizar ahora* de la banda), los avisos del archivo firmado (ver *Anuncios* más abajo) y las notas
-  de cada versión que esta compilación conoce (`Changelog.All`). Cada versión se despliega sobre sus notas, que solo se buscan
-  mientras está abierta. `NewsBoard` decide, como función pura, qué se lista y qué está sin leer;
+  de cada versión que esta compilación conoce (`Changelog.All`). A la izquierda, la lista (primero los
+  avisos, tres hasta *Ver más*, y después una fila por versión); a la derecha, el artículo de la entrada
+  elegida. Las notas de una versión son un archivo estructurado, `Resources/Releases/X.Y.Z.json` (ver
+  [Notas de versión](release-notes.es.md)), que lee `ReleaseNotesParser` a través de
+  `ReleaseNotesCatalog`; `NewsEntries`, puro, convierte notas y avisos en las filas, los filtros y lo que
+  afecta a los servidores del usuario. `GifFrames` reproduce las imágenes de un artículo. `NewsBoard` decide, como función pura, qué se lista y qué está sin leer;
   `NewsState` recuerda lo leído en un archivo propio, `news-state.json`, y no en los ajustes. Mientras
   hay algo sin leer, el menú lateral lleva una marca (`Views/NewsBadge`: un número, un punto, un punto
   que late o nada, a elegir en Ajustes). Abrir la sección lo da por leído, pero las entradas conservan su
@@ -1085,6 +1202,14 @@ arrancan una animación de estilo corta, y el halo de la marca que late en Noved
 > sistema: en un Windows en español `Cue="96.4%"` y `KeySpline="0.45,0,0.25,1"` no se entienden y la
 > animación se queda en su primer fotograma sin avisar. Solo porcentajes enteros y sin `KeySpline`
 > (la curva se dibuja con más fotogramas); `MotionTests` lo comprueba.
+
+### Crear un servidor
+
+`ServerProvisioningService` resuelve la versión, consigue el Java, instala el servidor y escribe sus primeros archivos.
+
+**Diagrama de secuencia: crear un servidor.** Qué envía y recibe cada capa, paso a paso. [Versión interactiva](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.es.html#flow-create-server), con la línea de código de cada paso.
+
+[![Crear un servidor](../diagrams/img/create-server.es.svg)](../diagrams/img/create-server.es.svg)
 
 ### Java automático
 Al **crear**, `NewServerView` pide a `MinecraftVersionService` el Java necesario y llama a
@@ -1148,6 +1273,14 @@ los hashes de los assets que usa la app y los pasos para actualizar
 la app, que es como la 2.0 convirtió el asset de Windows en el CLI. La actualización sigue siendo a
 mano.
 
+**Diagrama de secuencia: conectar Playit.** Qué envía y recibe cada capa, paso a paso. [Versión interactiva](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.es.html#flow-connect-playit), con la línea de código de cada paso.
+
+[![Conectar Playit](../diagrams/img/connect-playit.es.svg)](../diagrams/img/connect-playit.es.svg)
+
+**Diagrama de secuencia: crear el túnel.** Qué envía y recibe cada capa, paso a paso. [Versión interactiva](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.es.html#flow-create-tunnel), con la línea de código de cada paso.
+
+[![Crear el túnel](../diagrams/img/create-tunnel.es.svg)](../diagrams/img/create-tunnel.es.svg)
+
 ### Prueba de conexión
 La página de red de la configuración (y **Probar conexión** en la tarjeta de Playit del detalle, que
 la abre y la lanza) mide por separado cada tramo que cruzan los paquetes de un jugador, con
@@ -1158,10 +1291,14 @@ veredicto:
 - **el internet de este equipo** — una ida y vuelta TCP a Cloudflare, y luego una bajada y una
   subida cronometradas contra `speed.cloudflare.com` (sin cuenta; lo que sube son bytes al azar);
 - **el túnel de Java** — SLP a la dirección pública, con el puerto del registro SRV
-  `_minecraft._tcp` preguntado al DNS sobre HTTPS de Cloudflare, porque .NET no resuelve SRV;
-- **el túnel de Bedrock** — un ping RakNet sin conexión, si hay crossplay. El nombre se resuelve una
-  vez y en asíncrono (`ConnectionProbe.ResolveAsync`): `UdpClient.Connect` con un nombre lo busca de
-  forma síncrona en el hilo de la interfaz, una vez por ping.
+  `_minecraft._tcp` preguntado al DNS sobre HTTPS de Cloudflare, porque .NET no resuelve SRV. La dirección
+  se parte como `host`, `host:puerto`, `[v6]:puerto` o una IPv6 sola, un puerto fuera de 1–65535 no es un
+  puerto, una dirección sin nombre se salta la consulta, y una cadena de la respuesta no puede ser más
+  larga que el paquete que la trae (`ConnectionProbe.ReadString`);
+- **Bedrock** — con crossplay, una conexión TCP a la señalización NetherNet de Geyser en este equipo. No
+  por el túnel: con túnel pero señalización integrada, Geyser no está preparado para él, así que el paso
+  avisa en vez de aprobar. Con `signaling.mode: nxs` no escucha nada en local y el paso
+  se salta; con `hybrid` se omite el aviso.
 
 Solo se cronometra el eco del ping, como hace el juego: el JSON de estado lleva el icono y a través de
 un túnel mide transferencia, no latencia. **Todo saludo lleva un número de protocolo real, nunca el
@@ -1174,6 +1311,11 @@ cuando su estado todavía dice Parado), y un arranque que ya está en marcha se 
 Una prueba de velocidad que no midió nada lo dice en vez de culpar al retraso. La prueba se para
 cuando la página de red desaparece y cuando el servidor se apaga del todo, y cada paso vuelve a su
 nombre. El informe que copia va en el idioma de la app.
+
+La prueba solo se ejecuta cuando se pide, y la parte de velocidad mueve datos de verdad: hasta 25 MB de
+bajada y 10 MB de subida (cada sentido se corta además a los 6 segundos), sin comprobar si la conexión es de
+datos medidos. El registro SRV solo se consulta para la dirección del túnel del servidor, y se sigue como
+lo seguiría el propio juego.
 
 ### Actualización in-app + novedades
 Al arrancar, `MainViewModel.CheckForUpdatesAsync` pide a `UpdateService` la release más nueva y el
@@ -1214,6 +1356,13 @@ luego se ejecutaría con los derechos que pide el instalador. Por eso `AppUpdate
 - **macOS** — no se repite: el script corre como el usuario y reemplaza una app que el usuario ya puede
   reemplazar, así que un archivo cambiado no gana ningún privilegio.
 
+**Qué hace el instalador de Windows con la carpeta.** La elige el usuario y puede contener cosas que no son de la app,
+así que nunca la vacía (`installer/MC-ServerLauncher.iss`, sin `[InstallDelete]`). Cada instalación apunta en
+`HKLM\SOFTWARE\MC Server Launcher\Installer` los archivos que escribió; la siguiente, **después de copiar**, borra solo
+los apuntados que ya no incluye, y las carpetas que así queden vacías. No borra nada fuera de la carpeta ni detrás de
+un enlace, ignora un registro hecho para otra carpeta y una instalación cancelada o fallida no borra nada. Las
+instalaciones hasta la 1.23.4 no tienen registro: su primera actualización no borra nada. La desinstalación lo quita.
+
 Tras actualizar, `MainWindow.Loaded` llama a `MainViewModel.OpenNewsIfUpdated`, que compara la versión
 en ejecución con `AppSettings.LastVersionSeen` y, si el usuario ha actualizado, abre la sección
 **Novedades** con cada versión que aún no había visto desplegada y con la etiqueta *Nueva*
@@ -1221,6 +1370,10 @@ en ejecución con `AppSettings.LastVersionSeen` y, si el usuario ha actualizado,
 versión anterior con la que comparar, ni con los anuncios apagados. Las notas eran antes una ventana
 (`WhatsNewDialog`); una tarjeta de la sección avisa a quien actualizó desde entonces de que se han
 movido y apunta a Ajustes (`AppSettings.NewsMoveNoticeSeen` recuerda la respuesta).
+
+**Diagrama de secuencia: actualizar la app.** Qué envía y recibe cada capa, paso a paso. [Versión interactiva](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.es.html#flow-update-app), con la línea de código de cada paso.
+
+[![Actualizar la app](../diagrams/img/update-app.es.svg)](../diagrams/img/update-app.es.svg)
 
 ### Anuncios: el archivo de avisos firmado
 El proyecto puede decirle a todas las apps instaladas que algo está pasando (una caída de Playit, un asunto
@@ -1242,8 +1395,10 @@ tiene el formato y la receta para publicar; esto es cómo está montado en la ap
   «no se pudo comprobar»).
 - **`NewsFeedParser`** es puro. Un aviso inválido se salta por su cuenta; el texto pasa por
   `UntrustedText.Clean` (una línea, sin caracteres de control, cortado a su límite), los enlaces tienen que
-  ser `https` de cuatro sitios, y una incidencia o un aviso de seguridad sin `until` se descarta, con el
-  resto limitado a 30 días desde `from`.
+  ser `https` de cinco sitios, y una incidencia o un aviso de seguridad sin `until` se descarta, con el
+  resto limitado a 30 días desde `from`. Un consejo sin `until` acaba 60 días después de `from`.
+  `style` y `brand` solo cambian cómo se ve un aviso: un valor que no conoce da el aspecto normal y
+  conserva el aviso, así una app posterior puede añadir uno sin que las anteriores lo descarten.
 - **`NewsBoard`** también es puro, y decide todo lo que muestra la pantalla a partir de los avisos, el
   equipo (`NewsContext`: sistema, versión, si usa túneles, idioma), el reloj y los ajustes del usuario:
   qué avisos se listan y en qué orden, qué está sin leer (por clave `id:estado`, así una incidencia que pasa
@@ -1281,12 +1436,24 @@ desde Paper las sigue teniendo) y entran en el zip bajo una carpeta reservada,
 anterior se restaura igual que antes y no toca las dimensiones que haya en disco
 (`BukkitDimensionBackupTests`).
 
+**Las carpetas enlazadas** (junctions, enlaces simbólicos) se siguen: quien haya llevado `region` o una
+dimensión a otro disco la tiene igualmente en la copia, y la consola las nombra cada vez
+(`Msg_BackupLinkedFoldersFmt`). Al restaurar quedan carpetas normales en su lugar, dentro del mundo; lo que
+apuntaban los enlaces se queda como estaba. Uno que vuelve a una carpeta que se está leyendo se salta:
+antes daba vueltas hasta que la ruta era demasiado larga y fallaba la copia entera
+(`BackupLinkedFoldersTests`).
+
 Un zip se escribe como `<nombre>.zip.tmp` y solo pasa a `.zip` cuando está completo: una copia cortada
 (la app que se cierra, un fallo que el reintento no cubre) se quedaba en la lista como una copia más.
 Cualquier fallo borra el temporal, y la siguiente copia barre los que dejó una ejecución caída. Las
 fechas de archivo que el formato zip no admite (fuera de 1980–2107) se recortan, como hacía
 `ZipFile.CreateFromDirectory`: un solo archivo de 1970 hacía fallar todas las copias, y con ellas todos
 los arranques.
+
+Los nombres no latinos sobreviven a los ficheros que rodean al servidor: `GetLevelName` decodifica los
+escapes `\uXXXX` que el servidor puede guardar, el MOTD de un servidor nuevo se escribe escapado y
+`run.bat` cambia a UTF-8 (`chcp 65001`) cuando la ruta de Java o el nombre del jar lo necesitan. Una copia
+que se salta porque falta la carpeta de `level-name` habiendo otro mundo lo dice en la consola.
 
 Qué carpeta es esa lo dice `level-name`, un valor de un archivo que la app no escribió, así que
 `WorldBackupService.WorldFolderFor` solo acepta una que quede **estrictamente dentro de la carpeta del
@@ -1378,6 +1545,10 @@ solo con el servidor en marcha, que es cuando empieza el reloj), las ordena por 
 app con un filtro y marca la más antigua de un montón lleno como la que su próxima copia
 borrará. Los campos de retención y del reloj le llegan por `ConfigEffect.ReloadBackups`.
 
+**Diagrama de secuencia: copiar el mundo con el servidor encendido.** Qué envía y recibe cada capa, paso a paso. [Versión interactiva](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.es.html#flow-live-backup), con la línea de código de cada paso.
+
+[![Copiar el mundo con el servidor encendido](../diagrams/img/live-backup.es.svg)](../diagrams/img/live-backup.es.svg)
+
 ### Auto-reinicio tras un crash
 Cuando un servidor se cierra inesperadamente, `ServerProcessManager` emite su evento `UnexpectedExit`
 y `ServerViewModel` lo reinicia con un presupuesto (unos pocos intentos dentro de una ventana de
@@ -1411,8 +1582,9 @@ Bedrock, y **Floodgate** para que esos jugadores no tengan que tener cada uno Mi
 Floodgate se parte según el origen: Modrinth lleva las builds de Fabric y NeoForge, y solo la web de
 descargas de GeyserMC (`GeyserDownloadsApi`) lleva la de Spigot que necesitan Paper y Purpur.
 
-Después, el **segundo túnel**: Java es TCP y Bedrock es UDP, y uno no puede llevar al otro, así que
-`MainViewModel` crea un túnel UDP junto al de Java. `CrossplayService.PickBedrockPort` elige el
+Después, en un servidor que lo haya pedido (`BedrockNetherNet`), el **segundo túnel**: Java es TCP
+y Bedrock es UDP, y uno no puede llevar al otro, así que `MainViewModel` crea un túnel `nethernet` junto al
+de Java. `CrossplayService.PickBedrockPort` elige el
 puerto local (19132 es solo un punto de partida — se ocupa en cuanto hay dos servidores), evitando
 tanto los puertos de otros servidores registrados como los que ya tiene la cuenta de Playit del
 usuario. Un servidor con crossplay que se queda en el puerto 0 usa de verdad el 19132, y
@@ -1425,11 +1597,23 @@ Por último, `GeyserConfigService` escribe lo que Geyser no puede deducir solo: 
 servidor con Floodgate que se queda en `online` rechaza a todos los jugadores de Bedrock), el puerto
 UDP local y **`broadcast-port`** — detrás de un túnel, el puerto al que se conecta la gente es el
 público del túnel, y el launcher es el único componente que conoce los dos números porque es quien
-creó el túnel. También pone **`transport`** en `both`: Bedrock 26.60 y posteriores se conecta por
-NetherNet, cuya señalización es un listener TCP en el puerto de Bedrock, y un Geyser que se queda
-solo en RakNet no acepta a esos clientes (el autor del issue 108 tuvo que cambiarlo a mano). Un valor
-que el usuario ya eligió (`nethernet` o `both`) se respeta; solo se sustituye uno que falte, esté
-comentado o sea `raknet`. `RepairConfig` vuelve a aplicarlo todo cuando una reinstalación resetea el
+creó el túnel. También pone **`transport`** en `nethernet`: Bedrock 26.60 y posteriores no se conectan de otra forma.
+El launcher escribía `both` sin `webrtc-port`; RakNet y NetherNet necesitan cada uno su puerto UDP, así que
+Geyser escribía «NetherNet will not start!» y arrancaba solo RakNet. Ese `both` se sustituye, igual que un
+valor que falte, esté comentado o sea `raknet`; `nethernet`, y `both` con un `webrtc-port` distinto, se
+respetan.
+
+Detrás de un **túnel NetherNet** no hay `broadcast-port`. `GeyserConfigService.SetPlayitSignaling` escribe
+`signaling.mode: nxs`, la dirección de Playit, el token del túnel, `stun-discovery: false` y
+`advanced.nxs.assisted-joins: true` (sin él nadie de fuera de la red conecta). El token se lee de
+`/tunnels/list` y solo se escribe en la configuración de Geyser: nunca está en `PlayitTunnel`, en
+`servers.json` ni en la consola. Al apagar la opción vuelve a `builtin`; `RepairConfig` no toca la
+señalización. El túnel antiguo `minecraft-bedrock` puede compartir puerto local y protocolo con el nuevo, así
+que `PlayitApiService.Match` lo ignora, la pantalla de Túneles ofrece borrarlo y al quitar el servidor se
+borran los dos. Los jugadores escriben el puerto 19132 muestre lo que muestre el túnel. Solo probado a mano
+desde el PC que aloja el servidor.
+
+`RepairConfig` vuelve a aplicarlo todo cuando una reinstalación resetea el
 archivo, y dice en la consola cuál de las dos cosas cambió.
 
 Ningún archivo de configuración puede abrir el Firewall de Windows, y es lo otro con lo que tropiezan
@@ -1456,6 +1640,12 @@ un `int` comprobado entre 1 y 65535; `cmd` se arranca desde `System32` con esa c
 de trabajo para que `netsh` no se encuentre en otro sitio, y el resultado se juzga volviendo a leer
 las reglas, no por el código de salida de una cadena de comandos.
 
+La amplitud de la regla es una decisión, no un descuido: todos los perfiles, porque Windows suele clasificar
+una VPN como Radmin o Hamachi como red pública y esos son los jugadores para los que existe el botón; sin
+programa, porque un servidor puede cambiar de Java; y sin filtro de direcciones, porque las de los
+jugadores no se saben de antemano. Solo se crea cuando el usuario pulsa el botón, para un puerto, y el
+mismo botón la quita.
+
 La tarjeta solo ofrece el botón; el launcher también avisa cuando importa. Una **franja** de una línea en
 la página del servidor (`ServerViewModel.Firewall.cs`) aparece solo cuando el firewall de verdad dejaría
 fuera a los jugadores de Bedrock. El launcher no puede ver un paquete descartado, así que
@@ -1473,8 +1663,15 @@ arranque cuando Geyser ha tenido tiempo de escuchar (un servidor que corre sin e
 nunca se achaca al firewall) y cuando cambian crossplay o el puerto. Nombra las redes, puede arreglar el
 caso de regla que falta con la misma confirmación de administrador que la tarjeta, y se descarta con «No me
 hace falta»: el descarte se guarda como firma del problema (`ServerConfig.FirewallNoticeDismissed`), así
-que el aviso vuelve ante un problema distinto y solo se calla para ese. Un servidor al que se llega solo por
-túnel no depende del firewall y el launcher no puede saberlo; para eso está el descarte.
+que el aviso vuelve ante un problema distinto y solo se calla para ese.
+
+Dos tipos de red se dejan fuera para que el aviso no moleste a quien no tiene ningún problema. Una cuyos
+adaptadores solo tienen direcciones autoasignadas (169.254.x.x, una VPN sin sesión iniciada) no se nombra
+nunca. Y cuando la configuración de Geyser manda a los jugadores por un túnel NetherNet de Playit
+(`signaling.mode` `nxs` o `hybrid` con un `endpoint` de `playit.gg` o `ply.gg`), solo se avisa de las redes públicas,
+que es donde suele caer una VPN. Un túnel RakNet antiguo no cuenta, porque los clientes actuales no
+pueden entrar por él. Para un servidor al que se llega solo de otra forma que el launcher no puede ver está
+el descarte.
 
 Lo bien que funcione todo esto es una propiedad del tipo de servidor, no una promesa:
 `ServerTypeCatalog` lleva un `CrossplayLevel` de tres valores, y el panel de nuevo servidor y la
@@ -1553,6 +1750,8 @@ decisiones que conviene conocer: el GET solo no despierta nada, por lo mismo que
 tampoco; y no se consulta `WakePolicy`, porque el nombre del jugador va dentro de esa identidad firmada
 y aquí no se lee, así que un intento de Bedrock despierta el servidor aunque este solo se encienda para
 su lista blanca. Los escáneres de Bedrock que existen mandan un ping RakNet, no este intercambio.
+Un jugador que entra por un túnel NetherNet de Playit llega por la señalización de Playit y no por ese
+puerto TCP, así que no se espera que lo despierte (sin probar).
 
 **El cliente de Bedrock que habla RakNet** —uno antiguo, y las plataformas que aún lo usen— es cosa de
 `RakNetWakeListener`, en el lado UDP del mismo número de puerto. Hasta que existió, ese cliente veía
@@ -1583,6 +1782,10 @@ entrar.
 
 Dormirse y despertarse sin que nadie entre **no deja copias**: la parada ve que nadie ha jugado y el
 arranque encuentra el mundo igual que en la última copia (ver *Copias del mundo*).
+
+**Diagrama de secuencia: despertar un servidor dormido.** Qué envía y recibe cada capa, paso a paso. [Versión interactiva](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.es.html#flow-wake-server), con la línea de código de cada paso.
+
+[![Despertar un servidor dormido](../diagrams/img/wake-server.es.svg)](../diagrams/img/wake-server.es.svg)
 
 ### La tienda: búsqueda, etiquetas y lenguaje llano
 `ServerModsViewModel` (con `StoreBrowser`, que arma la consulta y sabe cuál respuesta es la vigente) pide a `ModrinthService` resultados ya filtrados por el cargador y la versión
@@ -1628,16 +1831,19 @@ armaduras, así que además hay un **catálogo hecho fuera de la app**. `tools/s
 lista los proyectos más descargados de Modrinth para las últimas versiones de Minecraft y, por cada uno
 nuevo o cambiado, le hace a un *modelo de decisión* (Clef de Cloudflare, o cualquiera que hable el mismo
 protocolo, Jev incluido) una pregunta cerrada — ¿de cuál de los temas de la app trata? — y a un modelo de
-texto una frase en cinco idiomas, que el modelo de decisión comprueba contra el texto (¿dice algo que no
-está?, ¿cada traducción es la misma frase?). Nunca se llama desde la app: un flujo diario con la cuota
+texto una frase corta en inglés y después, en una segunda petición que lleva los nombres del propio
+Minecraft (`tools/store-catalog/glossary.json`), sus traducciones a los otros cuatro idiomas. El modelo
+de decisión las comprueba (¿dice algo que no está en el texto?, ¿cada traducción es la misma frase?), y
+una respuesta que no se puede leer deja la entrada anterior como estaba. Nunca se llama desde la app: un flujo diario con la cuota
 gratuita de Workers AI publica `store-catalog.json.gz` en la rama `catalog`, y `StoreCatalogService` lo
 descarga como mucho una vez al día, con su ETag, a `cache\store-catalog.json.gz`. Es el mismo tipo de
 petición que la comprobación de actualizaciones — anónima, de solo lectura, sin nada del usuario ni del
 servidor — y la tienda funciona sin conexión con la última copia. Lo que dice nunca pasa por encima de
 una persona (`store-summaries.json` va primero) ni de la idea que la app tiene de una etiqueta (un tema
 desconocido o de otro tipo se salta), y un archivo demasiado grande, de un formato más nuevo o a medio
-romper se ignora entero. Un cambio de modelo o de preguntas se mide antes contra 190 proyectos
-etiquetados a mano (`tools/store-catalog/golden_set.json`) y no publica nada por debajo del 80 %.
+romper se ignora entero. Tras un cambio de modelo o de preguntas, los temas se miden antes contra 190
+proyectos etiquetados a mano (`tools/store-catalog/golden_set.json`) y no se publica nada por debajo del
+80 %; los resúmenes no se puntúan.
 
 Los dos archivos se pueden sustituir por una copia en la carpeta de datos del usuario, así que las
 etiquetas y los resúmenes se cambian sin compilar. Abrir un resultado muestra `ModDetailsViewModel` —
@@ -1648,7 +1854,11 @@ atrás y abrir algo otra vez no cueste nada, y lo que hace que un proyecto ya vi
 conexión. `ImageCache` decodifica cada imagen al tamaño al que se dibuja —iconos y miniaturas a 256 px en
 su lado más largo como mucho, capturas a 1600— leyendo antes las dimensiones de la cabecera, así que una imagen que
 dice tener decenas de miles de píxeles de lado se rechaza en vez de decodificarse, y su caché en memoria
-tiene un presupuesto de 96 MB además del tope de entradas (`ImageCacheBudgetTests`).
+tiene un presupuesto de 96 MB además del tope de entradas (`ImageCacheBudgetTests`). Leer, decodificar y escribir se hace en el grupo de hilos.
+
+**Diagrama de secuencia: instalar un mod.** Qué envía y recibe cada capa, paso a paso. [Versión interactiva](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.es.html#flow-install-mod), con la línea de código de cada paso.
+
+[![Instalar un mod](../diagrams/img/install-mod.es.svg)](../diagrams/img/install-mod.es.svg)
 
 ### Cambiar el tipo de un servidor
 La página **Tipo y versión** de la configuración (`LoaderSection`) convierte el servidor en el sitio, **conservando el mundo**: de
@@ -1684,7 +1894,9 @@ significaría que la app nunca ejerce el mecanismo que lo sustituyó.
 `ServerModsViewModel.ExportModpack` es el selector de archivos y nada más; `ModpackExporter.BuildAsync`
 (al que reenvía `BuildModpackAsync`) recibe una ruta, así que la parte que merece pruebas corre sin ventana. `ModpackWriter` monta el zip entrada
 a entrada, leyendo cada jar de donde ya está —antes montaba una copia del paquete entero bajo
-`%TEMP%`— y escribiendo cada archivo de texto con sus propios finales de línea. El paquete lleva los
+`%TEMP%`— y escribiendo cada archivo de texto con sus propios finales de línea. Lo monta en `<destino>.part` y lo
+mueve sobre el archivo final solo cuando está entero, así que una exportación fallida deja intacto el
+paquete anterior. El paquete lleva los
 jars y un archivo de instrucciones traducido que nombra el servidor, su tipo y su versión de
 Minecraft, y los pasos para ese tipo. Es la respuesta a "¿qué les mando a mis amigos para que puedan
 entrar?", que si no significa explicar la instalación de un cargador por chat.
@@ -1748,7 +1960,10 @@ de la carpeta `runtime` del propio Minecraft, que es donde el lanzador oficial g
 mayoría de jugadores no sabe que tiene. **La descarga se verifica contra ese hash antes de pasársela
 a Java**, y se borra si no coincide — lo único que estos scripts pueden borrar, y hay una prueba que
 enuncia la regla con esa precisión. Si el instalador no se puede resolver al montar el paquete,
-sencillamente no va, y el script vuelve a limitarse a avisar: un paquete peor, no uno roto. `InstallScriptSmokeTests` ejecuta el script de verdad sobre un
+sencillamente no va, y el script vuelve a limitarse a avisar: un paquete peor, no uno roto. Lo mismo
+ocurre si la dirección, las versiones o el hash llevan algo más que letras, números y unos pocos
+separadores (`CanGoInAScript`): se escriben en un script que se ejecuta en el ordenador de un
+jugador. Las plantillas se rellenan de una sola pasada, así que ningún valor se lee como marcador. `InstallScriptSmokeTests` ejecuta el script de verdad sobre un
 `old.jar` plantado y comprueba que sigue existiendo después. El bit de ejecución se pone, pero nada
 depende de él: la invocación documentada es `bash install-mods-unix.sh`, que no lo necesita y además
 esquiva la cuarentena de macOS.
@@ -1792,7 +2007,11 @@ otros cuatro hasta la siguiente comprobación. Se guardan por la ruta del jar ac
 un mod conserva su actualización) y con el tamaño y la fecha que vio la comprobación (así un jar
 cambiado a mano no recibe la actualización encontrada para el archivo que era), y se descartan si
 cambian el cargador o la versión de Minecraft del servidor, porque todas las respuestas eran para otra
-cosa. **Actualizar todas** las recorre una detrás de otra por el mismo código que el botón de cada
+cosa. Una comprobación que la tienda no pudo responder los deja como estaban (antes los borraba
+primero, y quedaba un botón de **Actualizar todas** sin nada detrás), y un jar que desaparece mientras
+se pregunta a la tienda se salta en vez de lanzar una excepción. Windows no deja renombrar un jar que el
+servidor en marcha tiene abierto, así que activarlo lo dice en vez de devolver el interruptor sin
+explicación. **Actualizar todas** las recorre una detrás de otra por el mismo código que el botón de cada
 fila, con la lista desactivada mientras tanto; un jar en uso para la tanda, porque significa que el
 servidor está en marcha y todos los demás fallarían igual.
 

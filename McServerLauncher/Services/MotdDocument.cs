@@ -257,6 +257,12 @@ public sealed class MotdDocument
     /// </remarks>
     public string ToProperties() => Escape(ToCodes());
 
+    /// <summary>
+    /// Real <c>§</c> codes and line breaks, as a file other than <c>server.properties</c> holds them,
+    /// written the way <c>server.properties</c> would.
+    /// </summary>
+    public static string ToPropertiesText(string codes) => Escape(codes);
+
     /// <summary>Both lines as real <c>§</c> codes joined by a real newline: what the game draws.</summary>
     public string ToCodes()
     {

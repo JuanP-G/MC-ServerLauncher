@@ -230,7 +230,7 @@ public class GeyserConfigTests
         var yaml = GeyserConfigService.MinimalConfig(19140, 51234, floodgate: true);
 
         Assert.Equal(GeyserConfigService.WantedTransport, ValueOf(yaml, "transport"));
-        Assert.Contains(ValueOf(yaml, "transport"), new[] { "nethernet", "both" });
+        Assert.Equal("nethernet", ValueOf(yaml, "transport"));
     }
 
     [Fact]
@@ -285,16 +285,46 @@ public class GeyserConfigTests
 
     [Theory]
     [InlineData("nethernet")]
-    [InlineData("both")]
     [InlineData("\"nethernet\"")]
-    [InlineData("both # RakNet too")]
+    [InlineData("nethernet # by hand")]
     public void LeavesAGoodTransportAlone(string chosen)
     {
-        // What the user picked is theirs: "nethernet" must not be widened to "both", nor the
-        // other way round, and the file must not even be rewritten.
+        // A working choice is theirs, and the file must not even be rewritten.
         var yaml = RealConfig.Replace("  port: 19132", "  port: 19132\n  transport: " + chosen);
 
         Assert.Equal(yaml, GeyserConfigService.SetTransport(yaml));
+    }
+
+    [Theory]
+    [InlineData("  transport: both")]
+    [InlineData("  transport: both # RakNet too\n  webrtc-port: 0")]
+    [InlineData("  transport: both\n  webrtc-port: 19132")]
+    [InlineData("  transport: both\n  # webrtc-port: 19133")]
+    public void ReplacesBothWhenNetherNetCannotStart(string settings)
+    {
+        // RakNet holds the Bedrock port, so NetherNet needs another one or Geyser skips it.
+        var yaml = RealConfig.Replace("  port: 19132", "  port: 19132\n" + settings);
+
+        Assert.Equal("nethernet", ValueOf(GeyserConfigService.SetTransport(yaml), "transport"));
+    }
+
+    [Fact]
+    public void KeepsBothWhenNetherNetHasItsOwnPort()
+    {
+        var yaml = RealConfig.Replace("  port: 19132",
+            "  port: 19132\n  transport: both\n  webrtc-port: 19133");
+
+        Assert.Equal(yaml, GeyserConfigService.SetTransport(yaml));
+    }
+
+    [Theory]
+    [InlineData("bedrock:\n  port: 19132\n", "builtin")]
+    [InlineData("bedrock:\n  signaling:\n    mode: nxs\n", "nxs")]
+    [InlineData("bedrock:\n  signaling:\n    mode: \"hybrid\" # both\n", "hybrid")]
+    [InlineData("java:\n  auth-type: online\n", "builtin")]
+    public void ReadsTheSignalingMode(string yaml, string expected)
+    {
+        Assert.Equal(expected, GeyserConfigService.SignalingMode(yaml));
     }
 
     [Fact]

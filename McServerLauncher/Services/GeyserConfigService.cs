@@ -21,7 +21,7 @@ namespace McServerLauncher.Services;
 /// the default 19132 is taken by another server. The second is <c>broadcast-port</c>, and that one
 /// matters more than it looks: behind a Playit tunnel the port players connect to is the tunnel's
 /// public port, never the local one, and Geyser's own comment says not to touch this setting unless
-/// exactly that is true. Left alone, the Bedrock server list advertises a port that does not work.
+/// exactly that is true. (A NetherNet tunnel needs the signaling settings instead.) Left alone, the Bedrock server list advertises a port that does not work.
 /// The launcher is the one component that knows both numbers, because it creates the tunnel.
 /// </para>
 /// </remarks>
@@ -75,8 +75,8 @@ public static class GeyserConfigService
             "# Written by MC Server Launcher. Geyser fills in everything else on first start.",
             "bedrock:",
             $"  port: {bedrockPort}",
-            "  # NetherNet is how Bedrock 26.60 and later connects, and what the launcher's wake-on-demand",
-            "  # answers on. \"both\" keeps the old RakNet connection for clients that still use it.",
+            "  # NetherNet is how Bedrock 26.60 and later connects. \"both\" also keeps the old RakNet",
+            "  # connection, but only with a \"webrtc-port\" different from the port above.",
             $"  transport: {WantedTransport}",
         };
 
@@ -162,8 +162,8 @@ public static class GeyserConfigService
         return string.Join(newline, lines);
     }
 
-    /// <summary>The transport the launcher writes: NetherNet for new clients, RakNet for old ones.</summary>
-    public const string WantedTransport = "both";
+    /// <summary>The transport the launcher writes: the only one Bedrock 26.60 and later speak.</summary>
+    public const string WantedTransport = "nethernet";
 
     /// <summary>
     /// Makes sure Geyser accepts NetherNet connections, which Bedrock 26.60 and later require.
@@ -171,15 +171,16 @@ public static class GeyserConfigService
     /// <param name="yaml">The current contents of config.yml.</param>
     /// <remarks>
     /// <para>
-    /// Geyser does not turn this on by itself: a server whose config did not say <c>nethernet</c>
-    /// or <c>both</c> turned every current Bedrock client away, and the launcher's wake-on-demand
-    /// has nothing to answer on, because NetherNet's signalling is a TCP listener Geyser only opens
-    /// in that mode. Nothing in the app or in Geyser's log said so; a user found it by hand.
+    /// The launcher used to write <c>both</c> without a <c>webrtc-port</c>. RakNet and NetherNet
+    /// each need their own UDP port, and an unset <c>webrtc-port</c> means "the Bedrock port", so
+    /// Geyser logged "NetherNet will not start!", carried on with RakNet alone and turned every
+    /// current client away.
     /// </para>
     /// <para>
-    /// Only a missing, commented-out or <c>raknet</c> value is replaced. <c>nethernet</c> and
-    /// <c>both</c> are somebody's choice and stay, so this never fights a config fixed by hand.
-    /// Same line surgery as <see cref="SetBedrockPorts"/>, so Geyser's comments survive.
+    /// So a missing, commented-out or <c>raknet</c> value is replaced, and so is a <c>both</c> that
+    /// cannot work. <c>nethernet</c>, and <c>both</c> with a UDP port of its own, are somebody's
+    /// choice and stay. Same line surgery as <see cref="SetBedrockPorts"/>, so Geyser's comments
+    /// survive.
     /// </para>
     /// </remarks>
     public static string SetTransport(string yaml)
@@ -191,16 +192,67 @@ public static class GeyserConfigService
         if (section is null) return yaml;   // SetBedrockPorts adds a whole section, transport included
 
         var (start, end) = section.Value;
-        var live = IndexOfKey(lines, start, end, "transport", commented: false);
-        if (live >= 0)
-        {
-            var current = lines[live].TrimStart()["transport:".Length..].Split('#')[0]
-                .Trim().Trim('"', '\'').ToLowerInvariant();
-            if (current is "nethernet" or "both") return yaml;
-        }
+        var current = ValueIn(lines, start, end, "transport");
+        if (current == "nethernet") return yaml;
+        if (current == "both" && HasOwnWebRtcPort(lines, start, end)) return yaml;
 
         SetKey(lines, start, end, "transport", WantedTransport);
         return string.Join(newline, lines);
+    }
+
+    /// <summary>
+    /// How Geyser is told to take NetherNet connections: <c>builtin</c> (its own listener on the
+    /// Bedrock port, over TCP), <c>nxs</c> (an external service) or <c>hybrid</c> (both).
+    /// </summary>
+    public static string SignalingMode(string yaml)
+    {
+        var lines = yaml.Replace("\r\n", "\n").Split('\n').ToList();
+        if (FindSection(lines, "bedrock:") is not { } section) return "builtin";
+
+        // "mode" only appears under "signaling:" inside this section.
+        return ValueIn(lines, section.Start, section.End, "mode") ?? "builtin";
+    }
+
+    private static readonly string[] PlayitDomains = ["playit.gg", "ply.gg"];
+
+    /// <summary>
+    /// Whether players come in through a Playit NetherNet tunnel: external signalling (<c>nxs</c> or
+    /// <c>hybrid</c>) pointed at Playit. Other signalling services only introduce the two ends, and
+    /// the players still connect to this computer.
+    /// </summary>
+    public static bool UsesPlayitSignaling(string yaml)
+    {
+        if (SignalingMode(yaml) is not ("nxs" or "hybrid")) return false;
+
+        var lines = yaml.Replace("\r\n", "\n").Split('\n').ToList();
+        return FindSection(lines, "bedrock:") is { } section
+               && Uri.TryCreate(ValueIn(lines, section.Start, section.End, "endpoint"), UriKind.Absolute, out var endpoint)
+               && PlayitDomains.Any(d => endpoint.Host == d || endpoint.Host.EndsWith("." + d, StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Whether RakNet and NetherNet were given different UDP ports, which <c>both</c> needs. An
+    /// absent or zero <c>webrtc-port</c> means the Bedrock port, which RakNet already holds.
+    /// </summary>
+    private static bool HasOwnWebRtcPort(List<string> lines, int start, int end)
+    {
+        if (!int.TryParse(ValueIn(lines, start, end, "webrtc-port"), out var webRtc) || webRtc <= 0)
+            return false;
+
+        if (!int.TryParse(ValueIn(lines, start, end, "port"), out var port))
+            port = CrossplayService.DefaultBedrockPort;
+
+        return webRtc != port;
+    }
+
+    /// <summary>A live key's value, lower case, without quotes or a trailing comment; null if absent.</summary>
+    private static string? ValueIn(List<string> lines, int start, int end, string key)
+    {
+        var index = IndexOfKey(lines, start, end, key, commented: false);
+        return index < 0
+            ? null
+            : lines[index].TrimStart()[(key.Length + 1)..].Split('#')[0].Trim().Trim('"', '\'')
+                .ToLowerInvariant();
     }
 
     /// <summary>The java section as written into a config that has none.</summary>
@@ -252,6 +304,83 @@ public static class GeyserConfigService
             RemoveKey(lines, start, end, "broadcast-port");
 
         return string.Join(newline, lines);
+    }
+
+    // --- Playit NetherNet signalling ---
+
+    /// <summary>The signalling service of a Playit NetherNet tunnel.</summary>
+    public const string PlayitSignalingEndpoint = "https://nethernet.playit.gg";
+
+    /// <summary>
+    /// Points Geyser at a Playit NetherNet tunnel: external signalling with the tunnel's token, and
+    /// assisted joins, without which nobody outside the network connects.
+    /// </summary>
+    public static string SetPlayitSignaling(string yaml, string token)
+    {
+        yaml = SetPath(yaml, "nethernet", "bedrock", "transport");
+        yaml = SetPath(yaml, "nxs", "bedrock", "signaling", "mode");
+        yaml = SetPath(yaml, "false", "bedrock", "signaling", "stun-discovery");
+        yaml = SetPath(yaml, "'" + token.Replace("'", "''") + "'", "bedrock", "signaling", "nxs", "token");
+        yaml = SetPath(yaml, PlayitSignalingEndpoint, "bedrock", "signaling", "nxs", "endpoint");
+        return SetPath(yaml, "true", "advanced", "nxs", "assisted-joins");
+    }
+
+    /// <summary>Back to Geyser's own signalling, and the tunnel's token out of the file.</summary>
+    public static string ClearPlayitSignaling(string yaml)
+    {
+        yaml = SetPath(yaml, "builtin", "bedrock", "signaling", "mode");
+        yaml = SetPath(yaml, "true", "bedrock", "signaling", "stun-discovery");
+        return SetPath(yaml, "''", "bedrock", "signaling", "nxs", "token");
+    }
+
+    /// <summary>
+    /// Sets a nested key, creating the blocks that are missing and leaving every other line as it was.
+    /// </summary>
+    internal static string SetPath(string yaml, string value, params string[] path)
+    {
+        var newline = yaml.Contains("\r\n") ? "\r\n" : "\n";
+        var lines = yaml.Replace("\r\n", "\n").TrimEnd('\n').Split('\n').ToList();
+
+        static bool Blank(string line) => line.Trim().Length == 0 || line.TrimStart().StartsWith('#');
+        static int Depth(string line) => line.Length - line.TrimStart().Length;
+
+        // [start, end) is the block the next key has to be a direct child of.
+        int start = 0, end = lines.Count, parent = -1;
+        for (var level = 0; level < path.Length; level++)
+        {
+            var children = Enumerable.Range(start, end - start).Where(i => !Blank(lines[i])).ToList();
+            var indent = children.Count > 0 ? children.Min(i => Depth(lines[i])) : parent + 3;
+            var last = level == path.Length - 1;
+            var key = path[level] + ":";
+            var at = children.FindIndex(i => Depth(lines[i]) == indent
+                && (lines[i].TrimStart() == key || lines[i].TrimStart().StartsWith(key + " ")));
+
+            if (at < 0)
+            {
+                // After the block's last real line, so a following section's comments stay with it.
+                var insert = children.Count > 0 ? children[^1] + 1 : start;
+                for (; level < path.Length; level++, indent += 2)
+                    lines.Insert(insert++, new string(' ', indent) + path[level] + ":"
+                        + (level == path.Length - 1 ? " " + value : ""));
+                break;
+            }
+
+            var line = children[at];
+            if (last)
+            {
+                lines[line] = new string(' ', indent) + key + " " + value;
+                break;
+            }
+
+            // A "key: {}" or similar cannot take children as it is.
+            lines[line] = new string(' ', indent) + key;
+            parent = indent;
+            start = line + 1;
+            end = start;
+            while (end < lines.Count && (Blank(lines[end]) || Depth(lines[end]) > indent)) end++;
+        }
+
+        return string.Join(newline, lines) + newline;
     }
 
     // --- the line surgery ---

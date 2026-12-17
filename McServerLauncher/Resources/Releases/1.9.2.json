@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "version": "1.9.2",
+  "date": "2026-08-21",
+  "headline": {
+    "es": "Cuenta atrás, avisos y una sola ventana",
+    "en": "Countdown, notifications and a single window",
+    "pt": "Contagem regressiva, avisos e uma só janela",
+    "fr": "Compte à rebours, alertes et une seule fenêtre",
+    "de": "Countdown, Benachrichtigungen und ein einziges Fenster"
+  },
+  "notes": [
+    {
+      "id": "shutdown-countdown-and-new-notifications",
+      "kind": "feature",
+      "areas": [
+        "servers",
+        "interface"
+      ],
+      "title": {
+        "es": "Cuenta atrás del apagado y avisos nuevos",
+        "en": "Shutdown countdown and new notifications",
+        "pt": "Contagem do desligamento e novos avisos",
+        "fr": "Compte à rebours de l'arrêt et nouvelles alertes",
+        "de": "Countdown zum Abschalten und neue Benachrichtigungen"
+      },
+      "summary": {
+        "es": "La cuenta atras hasta el apagado automatico ya se ve en la ventana: sabes cuanto le queda a un servidor vacio sin tener que echar cuentas. Avisos nuevos, opcionales: cuando un servidor vacio se apaga solo y cuando se enciende porque alguien ha intentado entrar.",
+        "en": "The countdown to the automatic shutdown is now shown in the window: you can see how long an empty server has left without doing the maths. Two new optional alerts: when an empty server stops itself, and when one starts itself because somebody tried to join.",
+        "pt": "A contagem decrescente ate ao encerramento automatico ja aparece na janela: ves quanto falta a um servidor vazio sem fazer contas. Dois avisos novos, opcionais: quando um servidor vazio se desliga sozinho e quando se liga porque alguem tentou entrar.",
+        "fr": "Le compte a rebours avant l'arret automatique s'affiche dans la fenetre : tu vois ce qu'il reste a un serveur vide sans calculer. Deux nouvelles alertes optionnelles : quand un serveur vide s'arrete tout seul, et quand il demarre parce que quelqu'un a essaye de se connecter.",
+        "de": "Der Countdown bis zum automatischen Stopp wird jetzt im Fenster angezeigt: du siehst, wie lange ein leerer Server noch hat. Zwei neue optionale Hinweise: wenn ein leerer Server sich selbst stoppt und wenn einer startet, weil jemand beitreten wollte."
+      }
+    },
+    {
+      "id": "the-app-no-longer-opens-twice",
+      "kind": "fix",
+      "areas": [
+        "interface"
+      ],
+      "title": {
+        "es": "La app ya no se abre dos veces",
+        "en": "The app no longer opens twice",
+        "pt": "O app já não abre duas vezes",
+        "fr": "L'application ne s'ouvre plus deux fois",
+        "de": "Die App öffnet sich nicht mehr doppelt"
+      },
+      "summary": {
+        "es": "La app ya no se abre dos veces. Si vuelves a lanzarla, recupera la ventana que ya tenias en vez de abrir una segunda copia que no veia lo que hacia la primera.",
+        "en": "The app no longer opens twice. Launching it again brings back the window you already had, instead of a second copy that could not see what the first one was doing.",
+        "pt": "A app ja nao abre duas vezes. Se a lancares outra vez, recupera a janela que ja tinhas em vez de abrir uma segunda copia.",
+        "fr": "L'application ne s'ouvre plus deux fois. La relancer ramene la fenetre que tu avais deja au lieu d'ouvrir une seconde copie.",
+        "de": "Die App offnet sich nicht mehr zweimal. Ein erneuter Start holt das vorhandene Fenster zuruck, statt eine zweite Kopie zu offnen."
+      }
+    },
+    {
+      "id": "linux-tray-notice-colour-and-shortcuts",
+      "kind": "fix",
+      "areas": [
+        "interface",
+        "updates"
+      ],
+      "title": {
+        "es": "Bandeja en Linux, color del aviso y accesos directos",
+        "en": "Linux tray, notice colour and shortcuts",
+        "pt": "Bandeja no Linux, cor do aviso e atalhos",
+        "fr": "Zone de notification sous Linux, couleur de l'avis et raccourcis",
+        "de": "Infobereich unter Linux, Hinweisfarbe und Verknüpfungen"
+      },
+      "summary": {
+        "es": "Arreglado en Linux: minimizar a la bandeja dejaba la app en la barra de tareas y la devolvia como una ventana vacia sin contenido. El aviso de servidor apagado tiene ahora su propio color en la lista de servidores, en vez de heredar el del final de tu MOTD. Actualizar ya no te descoloca los iconos del escritorio: el instalador deja en su sitio el acceso directo que ya tenias.",
+        "en": "Fixed on Linux: minimizing to the tray left the app in the taskbar and brought it back as an empty window with no content. The \"server is off\" notice now has its own colour in the server list, instead of inheriting whatever colour your MOTD ended on. Updating no longer rearranges your desktop icons: the installer leaves the shortcut you already had where it was.",
+        "pt": "Corrigido no Linux: minimizar para a bandeja deixava a app na barra de tarefas e devolvia-a como uma janela vazia. O aviso de servidor desligado tem agora a sua propria cor na lista de servidores, em vez de herdar a do fim do teu MOTD. Atualizar ja nao desarruma os icones do ambiente de trabalho: o instalador deixa no sitio o atalho que ja tinhas.",
+        "fr": "Corrige sous Linux : reduire dans la zone de notification laissait l'application dans la barre des taches et la rouvrait vide, sans contenu. L'avis de serveur eteint a maintenant sa propre couleur dans la liste des serveurs, au lieu d'heriter de celle de la fin de ton MOTD. Mettre a jour ne deplace plus tes icones de bureau : l'installateur laisse en place le raccourci que tu avais deja.",
+        "de": "Unter Linux behoben: Minimieren in die Taskleiste liess die App in der Taskleiste und brachte sie als leeres Fenster ohne Inhalt zuruck. Der Hinweis \"Server ist aus\" hat jetzt eine eigene Farbe in der Serverliste, statt die vom Ende deiner MOTD zu erben. Ein Update verschiebt deine Desktop-Symbole nicht mehr: das Installationsprogramm lasst die vorhandene Verknupfung an ihrem Platz."
+      }
+    }
+  ]
+}
