@@ -197,6 +197,7 @@ public partial class TunnelsViewModel : ObservableObject
             HasInstalledKey: installed is not null,
             ServiceInstalled: PlayitManager.Shared.IsInstalled,
             ServiceState: PlayitManager.Shared.State,
+            RunningByHand: PlayitManager.Shared.RunningByHand,
             InstalledRefused: _refused.Contains(PlayitConnection.SourceKind.InstalledAgent),
             InstalledReadOnly: installed is not null && IsReadOnly(installed),
             HasSavedKey: Has(PlayitConnection.SourceKind.SavedKey),
