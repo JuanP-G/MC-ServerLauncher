@@ -1110,7 +1110,9 @@ of `MainWindow` and switched by `IsVisible` (`MainViewModel.Section`), so a sect
   (`PrefetchAsync`, one second after start) so the screen is filled the first time it opens, and again
   each time it is opened. The account card says whether the account is connected and whether an agent
   is actually carrying traffic, and shows each way in on its own line (the app's agent, the installed
-  Playit, an old saved key) with its state and its buttons. `PlayitAccountStatus` makes those
+  Playit, an old saved key) with its state and its buttons. A Playit opened by hand, with no service (`playitd.exe` or a
+  `playit-windows-…exe`), is found through its process, told apart from the app's own agent by its path
+  (`PlayitManager.IsHandStartedAgent`), and shown as active with no stop button. `PlayitAccountStatus` makes those
   decisions as a pure function; `TunnelLaneViewModel` only dresses them for the view. Until Playit has
   answered once, the headline says it is checking.
   Above the table, one line says how **Playit's network** is doing; its button swaps the screen for the
