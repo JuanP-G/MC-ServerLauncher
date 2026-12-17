@@ -67,6 +67,15 @@ public sealed class PlayitManager : IDisposable
     public bool IsRunning => State == PlayitState.Running;
 
     /// <summary>
+    /// True when the agent that is up was started by the user — <c>playitd.exe</c> or an older
+    /// <c>playit-windows-…exe</c> opened by hand — and not by a system service.
+    /// </summary>
+    /// <remarks>
+    /// It is the user's, not ours: the card says it is active but offers no start or stop for it.
+    /// </remarks>
+    public bool RunningByHand { get; private set; }
+
+    /// <summary>
     /// Queries the current agent status and updates <see cref="State"/>. Calls are throttled
     /// (several view models poll the shared instance); pass <paramref name="force"/> to bypass
     /// the throttle, e.g. right after starting/stopping the service.
@@ -125,6 +134,7 @@ public sealed class PlayitManager : IDisposable
         else
         {
             IsInstalled = false;
+            RunningByHand = false;
             State = PlayitState.Stopped;
         }
     }
@@ -132,23 +142,73 @@ public sealed class PlayitManager : IDisposable
     [SupportedOSPlatform("windows")]
     private void RefreshWindows()
     {
+        var installed = false;
+        var state = PlayitState.Stopped;
         try
         {
             using var sc = new ServiceController(WindowsServiceName);
             var status = sc.Status; // throws if the service does not exist
-            IsInstalled = true;
-            State = status switch
+            installed = true;
+            state = status switch
             {
                 ServiceControllerStatus.Running => PlayitState.Running,
                 ServiceControllerStatus.StartPending => PlayitState.Starting,
                 _ => PlayitState.Stopped
             };
         }
-        catch
+        catch { /* no service: the user may still have started Playit by hand */ }
+
+        // The service only tells about the service. Someone who opens playitd.exe themselves has an
+        // agent forwarding traffic and no service at all, and used to be told it was not there.
+        var byHand = state == PlayitState.Stopped && HandStartedAgentRunning();
+        RunningByHand = byHand;
+        IsInstalled = installed || byHand;
+        State = byHand ? PlayitState.Running : state;
+    }
+
+    /// <summary>True if a Playit agent that is not the app's own is running as a process.</summary>
+    private static bool HandStartedAgentRunning()
+    {
+        var own = PlayitAgentRunner.ManagedBinaryPath;
+        foreach (var p in Process.GetProcesses())
         {
-            IsInstalled = false;
-            State = PlayitState.Stopped;
+            using (p)
+            {
+                // The name first: reading the path of every process on the machine, every few seconds,
+                // is work for nothing.
+                if (!LooksLikePlayit(p.ProcessName)) continue;
+                string? path = null;
+                try { path = p.MainModule?.FileName; }
+                catch { /* another user's or protected process: the name is all there is */ }
+                if (IsHandStartedAgent(p.ProcessName, path, own)) return true;
+            }
         }
+        return false;
+    }
+
+    private static bool LooksLikePlayit(string processName)
+    {
+        var name = Path.GetFileNameWithoutExtension(processName);
+        if (!name.StartsWith("playit", StringComparison.OrdinalIgnoreCase)) return false;
+
+        // Helpers of the installed service, which are not agents: the service host, the tray icon,
+        // the installer.
+        return !(name.Contains("service", StringComparison.OrdinalIgnoreCase)
+                 || name.Contains("tray", StringComparison.OrdinalIgnoreCase)
+                 || name.Contains("setup", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// Whether a process is a Playit agent somebody started, as opposed to the app's own agent or a
+    /// helper of the installed service.
+    /// </summary>
+    /// <param name="processName">Image name, with or without <c>.exe</c>.</param>
+    /// <param name="path">Full path of the image, when it could be read.</param>
+    /// <param name="ownAgentPath">Where the app keeps its own agent, which is called <c>playitd.exe</c> too.</param>
+    internal static bool IsHandStartedAgent(string processName, string? path, string? ownAgentPath)
+    {
+        if (!LooksLikePlayit(processName)) return false;
+        return path is null || !string.Equals(path, ownAgentPath, StringComparison.OrdinalIgnoreCase);
     }
 
     private void RefreshLinux()
@@ -166,6 +226,7 @@ public sealed class PlayitManager : IDisposable
         if (_linuxUnit is not null)
         {
             IsInstalled = true;
+            RunningByHand = false;
             var active = Run("systemctl", $"is-active {_linuxUnit}").Output.Trim();
             State = active switch
             {
@@ -180,6 +241,7 @@ public sealed class PlayitManager : IDisposable
         // alive, and that reads the process table without starting anything.
         var running = Process.GetProcessesByName("playit").Length > 0;
         IsInstalled = running || _linuxBinaryOnPath;
+        RunningByHand = running;
         State = running ? PlayitState.Running : PlayitState.Stopped;
     }
 
