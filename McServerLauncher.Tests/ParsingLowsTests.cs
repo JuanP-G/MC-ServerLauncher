@@ -45,6 +45,9 @@ public class ParsingLowsTests : IDisposable
     private PlayerHistoryStore Store() =>
         new(Path.Combine(_root, "history"), () => new PlayerHistorySettings(), () => DateTime.UtcNow);
 
+    // A log from ten days ago: the history keeps 90 days, so a fixed date would one day fall outside it.
+    private static string RecentLog => $"{DateTime.UtcNow.AddDays(-10):yyyy-MM-dd}-1.log.gz";
+
     private const string AliceJoins = "[10:05:00] [Server thread/INFO]: Alice joined the game";
 
     [Theory]
@@ -53,7 +56,7 @@ public class ParsingLowsTests : IDisposable
     [InlineData("2026-02-30-1.log.gz")]
     public void ALogWhoseNameOnlyLooksLikeOneIsSkippedAndTheRestIsStillRead(string odd)
     {
-        var server = ServerWithLogs(("2026-09-18-1.log.gz", AliceJoins), (odd, AliceJoins));
+        var server = ServerWithLogs((RecentLog, AliceJoins), (odd, AliceJoins));
         using var store = Store();
 
         PlayerLogImporter.ImportOnce(server, store, serverRunning: true);
@@ -68,8 +71,8 @@ public class ParsingLowsTests : IDisposable
         // Enough lines that cutting the file in two leaves a good first half.
         var lines = string.Join("\n", Enumerable.Range(0, 3000)
             .Select(i => $"[10:05:00] [Server thread/INFO]: P{i:D4}x joined the game"));
-        var server = ServerWithLogs(("2026-09-18-1.log.gz", lines));
-        var path = Path.Combine(server, "logs", "2026-09-18-1.log.gz");
+        var server = ServerWithLogs((RecentLog, lines));
+        var path = Path.Combine(server, "logs", RecentLog);
         var bytes = File.ReadAllBytes(path);
         // Garbage over the middle of the archive: it reads as far as it can, then breaks.
         Array.Fill(bytes, (byte)0xFF, bytes.Length / 2, 64);
