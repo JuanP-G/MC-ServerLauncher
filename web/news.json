@@ -1,7 +1,38 @@
 {
   "schema": 1,
-  "seq": 6,
+  "seq": 7,
   "issued": "2026-11-08T22:42:00Z",
   "expires": "2027-01-14T14:58:33Z",
-  "items": []
+  "items": [
+    {
+      "id": "playit-probe-2026-12",
+      "kind": "incident",
+      "status": "active",
+      "from": "2026-12-17T00:00:00Z",
+      "until": "2027-01-07T00:00:00Z",
+      "only": { "usesTunnels": true },
+      "text": {
+        "es": {
+          "title": "Playit: un jugador «PlayitProbe» entra en tu servidor",
+          "body": "Es de Playit y no tienes que hacer nada. Un usuario llamado PlayitProbe entra cada ~6 horas en los servidores de Minecraft con túnel para ver qué paquetes de recursos ofrecen y buscar malware. Puede aparecer en la lista de jugadores."
+        },
+        "en": {
+          "title": "Playit: a player called \"PlayitProbe\" joins your server",
+          "body": "It is Playit's and you do not need to do anything. A user named PlayitProbe joins Minecraft servers behind a tunnel about every 6 hours to see which resource packs they offer and scan them for malware. It may show in the player list."
+        },
+        "de": {
+          "title": "Playit: Ein Spieler namens „PlayitProbe“ betritt deinen Server",
+          "body": "Er gehört zu Playit, du musst nichts tun. Ein Nutzer namens PlayitProbe betritt etwa alle 6 Stunden Minecraft-Server hinter einem Tunnel, um zu sehen, welche Ressourcenpakete sie anbieten, und sie auf Schadsoftware zu prüfen. Er kann in der Spielerliste erscheinen."
+        },
+        "fr": {
+          "title": "Playit : un joueur « PlayitProbe » rejoint votre serveur",
+          "body": "Il vient de Playit, vous n'avez rien à faire. Un utilisateur nommé PlayitProbe rejoint environ toutes les 6 heures les serveurs Minecraft derrière un tunnel pour voir quels packs de ressources ils proposent et y chercher des logiciels malveillants. Il peut apparaître dans la liste des joueurs."
+        },
+        "pt": {
+          "title": "Playit: um jogador «PlayitProbe» entra no seu servidor",
+          "body": "É da Playit e não precisa de fazer nada. Um utilizador chamado PlayitProbe entra cerca de 6 em 6 horas nos servidores de Minecraft com túnel para ver que pacotes de recursos oferecem e procurar malware. Pode aparecer na lista de jogadores."
+        }
+      }
+    }
+  ]
 }
