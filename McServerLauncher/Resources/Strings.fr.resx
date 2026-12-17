@@ -1411,6 +1411,7 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Pa_Inst_How" xml:space="preserve"><value>le Playit que vous avez installé</value></data>
   <data name="Pa_Inst_None" xml:space="preserve"><value>Aucun Playit installé n'a été trouvé sur ce PC.</value></data>
   <data name="Pa_Inst_On" xml:space="preserve"><value>Actif : vos tunnels transmettent le trafic.</value></data>
+  <data name="Pa_Inst_Manual" xml:space="preserve"><value>Actif, lancé par vous : vos tunnels transmettent le trafic.</value></data>
   <data name="Pa_Inst_Starting" xml:space="preserve"><value>Démarrage du service…</value></data>
   <data name="Pa_Inst_Off" xml:space="preserve"><value>Installé mais éteint : vos tunnels ne transmettent pas le trafic.</value></data>
   <data name="Pa_Inst_NoService" xml:space="preserve"><value>Détecté, mais aucun service Playit n'est en cours d'exécution.</value></data>
