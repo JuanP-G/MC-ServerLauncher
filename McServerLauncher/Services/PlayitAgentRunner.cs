@@ -122,6 +122,9 @@ public sealed class PlayitAgentRunner : IDisposable
     /// <summary>True if the embedded agent can run on this platform.</summary>
     public bool PlatformSupported => AssetName is not null;
 
+    /// <summary>Where the app's own agent lives, so it is never mistaken for one the user started.</summary>
+    internal static string ManagedBinaryPath => BinaryPath;
+
     /// <summary>Local path of the downloaded agent binary.</summary>
     private static string BinaryPath => Path.Combine(AgentDir, OperatingSystem.IsWindows() ? "playitd.exe"
         : "playitd");

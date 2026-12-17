@@ -1411,6 +1411,7 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Pa_Inst_How" xml:space="preserve"><value>o Playit que instalaste tu</value></data>
   <data name="Pa_Inst_None" xml:space="preserve"><value>Não foi encontrado nenhum Playit instalado neste PC.</value></data>
   <data name="Pa_Inst_On" xml:space="preserve"><value>Ativo: os teus túneis estão a encaminhar tráfego.</value></data>
+  <data name="Pa_Inst_Manual" xml:space="preserve"><value>Ativo, iniciado por ti: os teus túneis estão a encaminhar tráfego.</value></data>
   <data name="Pa_Inst_Starting" xml:space="preserve"><value>A iniciar o serviço…</value></data>
   <data name="Pa_Inst_Off" xml:space="preserve"><value>Instalado mas desligado: os teus túneis não estão a encaminhar tráfego.</value></data>
   <data name="Pa_Inst_NoService" xml:space="preserve"><value>Detetado, mas nenhum serviço do Playit está em execução.</value></data>
