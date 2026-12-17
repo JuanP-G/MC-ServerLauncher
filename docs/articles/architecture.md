@@ -1933,6 +1933,17 @@ running server has open, so toggling it says so rather than flipping the switch 
 row's button uses, with the list disabled meanwhile; a jar in use stops the batch, because it means
 the server is running and every other one would fail the same way.
 
+**Libraries can update themselves at start** (`ServerConfig.AutoUpdateLibraries`, off by default).
+`ServerViewModel.PassPreflightAsync` calls `LibraryUpdater` before the dependency check, only on a start
+somebody asked for (never an auto-restart or the app opening) and only for a server with a content
+folder, a Minecraft version and a JVM. It picks the enabled jars whose id is in
+`CleanupAdvisor.KnownLibraryIds` and sends them through `ModUpdater`, so the download, the checksum and
+the swap are the same code as the button's. It owns its `PendingUpdateStore`: a check replaces the whole
+set it is given, and sharing the Mods tab's would wipe the updates shown for every other mod. Ordinary
+mods are left out on purpose, since a new version can need others updated with it. A store that does not
+answer, or a download that fails, leaves the jars that were working and says so in the console; the start
+is never refused.
+
 **Updating or reinstalling leaves one copy of the mod: the new one.** `ContentReplacement` decides which other
 jars are the same mod: those Modrinth puts in the same project, those that give themselves the same id
 (`ContentManifest.Manifest.Id`: Fabric's `id`, the first `modId` in `mods.toml`, a plugin's `name`; not

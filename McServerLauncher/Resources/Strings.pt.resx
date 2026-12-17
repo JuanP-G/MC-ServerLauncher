@@ -1539,6 +1539,12 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Title_FileUnreadable" xml:space="preserve"><value>Não foi possível ler um ficheiro</value></data>
   <data name="Msg_ListUnreadableFmt" xml:space="preserve"><value>Não foi possível ler {0}, por isso não foi alterado. Verifica que nenhum outro programa o tem aberto e que o seu conteúdo é válido.</value></data>
   <data name="Msg_BanListError" xml:space="preserve"><value>Erro na lista de banidos: {0}</value></data>
+  <data name="Libraries_AutoUpdateTitle" xml:space="preserve"><value>Atualizar as bibliotecas ao ligar</value></data>
+  <data name="Libraries_AutoUpdateHint" xml:space="preserve"><value>Ao ligar o servidor à mão, o Fabric API e as restantes bibliotecas de mods passam para a versão compatível mais recente. Só elas: um mod normal pode precisar que outros sejam atualizados ao mesmo tempo, por isso esses continuam a ser atualizados no separador Mods. Nada é atualizado quando o servidor reinicia sozinho após uma falha nem quando a app abre.</value></data>
+  <data name="Msg_LibrariesCheckFailed" xml:space="preserve"><value>Não foi possível verificar se há versões novas das bibliotecas. A arrancar com as que existem.</value></data>
+  <data name="Msg_LibrariesUpdatedFmt" xml:space="preserve"><value>Bibliotecas atualizadas antes de ligar: {0} ({1}).</value></data>
+  <data name="Msg_LibrariesPartialFmt" xml:space="preserve"><value>Bibliotecas atualizadas antes de ligar: {0}. Não foi possível atualizar {1}: {2}. A arrancar com as versões que existiam.</value></data>
+  <data name="Msg_LibrariesErrorFmt" xml:space="preserve"><value>Não foi possível atualizar as bibliotecas: {0}. A arrancar com as que existem.</value></data>
   <data name="Playit_TunnelDisabled" xml:space="preserve"><value>Túnel desativado</value></data>
   <data name="Tunnel_StateDisabled" xml:space="preserve"><value>Este túnel está desativado no Playit: ative-o em Túneis.</value></data>
   <data name="Tunnel_StateAppAgentOff" xml:space="preserve"><value>Este túnel pertence ao agente da aplicação, que está parado: ninguém consegue entrar até ele arrancar (ver Túneis).</value></data>

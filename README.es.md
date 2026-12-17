@@ -313,7 +313,10 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   instalan con él, también las de sus dependencias. Solo las *obligatorias*, y nunca una segunda copia.
 - **Actualizaciones** — **buscar actualizaciones** dice qué hay nuevo y qué librerías faltan; se actualiza de
   uno en uno o con **Actualizar todas**. **No queda basura**: la versión vieja y cualquier otra copia del mismo
-  mod (un duplicado con otro nombre, una copia desactivada) se borran, también sin conexión.
+  mod (un duplicado con otro nombre, una copia desactivada) se borran, también sin conexión. Opcionalmente
+  (**desactivado** por defecto, por servidor, en Encendido) las **librerías** (Fabric API y similares) se
+  actualizan cada vez que enciendes el servidor a mano; los mods normales nunca se tocan sin ti, y un
+  arranque tras una caída o al abrir la app no actualiza nada.
 - **Limpieza sugerida** — la app avisa de lo que ya sobra: **librerías que ningún mod usa** (con el motivo,
   p. ej. «solo la usaba Litematica, que ya no está») y **mods apagados hace más de un mes**. Solo lo propone:
   marcas, pulsas y se quita; «Ahora no» lo esconde 30 días.

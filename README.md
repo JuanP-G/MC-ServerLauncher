@@ -309,7 +309,10 @@ stays where it is, also when you come from an earlier version (installers up to 
   installed with it, transitively. Only *required* ones, and never a second copy.
 - **Updates** — **check for updates** says what's new and which libraries are missing; update them one by one
   or with **Update all**. **No junk left behind**: the old version and any other copy of the same mod (a
-  duplicate under another name, a disabled copy) are removed, offline too.
+  duplicate under another name, a disabled copy) are removed, offline too. Optionally (**off** by default,
+  per server, under Power) the **libraries** (Fabric API and the like) are brought up to date every time you
+  start the server by hand; ordinary mods are never touched without you, and a start after a crash or with
+  the app never updates anything.
 - **Suggested clean-up** — the app points out what is no longer needed: **libraries no mod uses** (with the
   reason, e.g. "only Litematica used it, and it's gone") and **mods switched off for over a month**. It only
   suggests: you tick, press, and they go; "Not now" hides it for 30 days.

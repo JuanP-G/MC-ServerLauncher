@@ -203,6 +203,8 @@ public static class ServerConfigEffects
         new(nameof(ServerConfig.WakeOnDemand), None, None, ConfigEffect.RestartWakeListener),
         Unshown(nameof(ServerConfig.WakeOnlyForWhitelist),
             "Read on every attempt to join the sleeping server, so the listener needs no restart."),
+        Unshown(nameof(ServerConfig.AutoUpdateLibraries),
+            "Read when a start begins; nothing on screen shows it outside its own switch."),
         Unshown(nameof(ServerConfig.StartWithApp),
             "Read once, as the app opens; nothing on screen shows it outside its own switch."),
 
