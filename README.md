@@ -79,6 +79,31 @@ nothing in it.
 </details>
 
 <details>
+<summary><img src="docs/media/icons/puzzle.svg" width="20" height="20" alt="" align="absmiddle"> <b>Install a modpack</b></summary>
+
+<br>
+
+Two ways, for Modrinth modpacks (`.mrpack`) on **Fabric, Forge and NeoForge**:
+
+- **A new server from a modpack** — **"+ New"** → **From a modpack** → search or open a `.mrpack` → **Choose**.
+  The type, the Minecraft version and the loader come from the pack; you set the name, port and memory.
+- **Into a server you already have** — on its **Mods** tab, switch **Mods | Modpacks**. Only packs that fit your
+  loader and version are listed. Turn the server off, press **Add to the server**, and your own mods and world
+  stay: if the pack would replace a mod or a setting of yours, you are told first, and what it replaces is kept in
+  `.before-modpack/`, never deleted.
+
+<img src="docs/media/en/modpack-tab.png" width="900" alt="The Modpacks switch on a server's Mods tab, listing modpacks that fit the server">
+
+- **If the pack cannot ship a mod** (CurseForge-only mods), the app opens that file's page, you press download, and
+  it picks the file up from your Downloads folder and puts it in `mods`. You can leave it for later.
+- **Nothing the pack carries is ever run** — every download is checked against the pack's SHA-512, every path is
+  checked, and the app only opens `curseforge.com` pages.
+
+The full guide, with the limits and troubleshooting: [Installing modpacks](docs/articles/modpacks.md).
+
+</details>
+
+<details>
 <summary><img src="docs/media/icons/puzzle.svg" width="20" height="20" alt="" align="absmiddle"> <b>Install mods or plugins</b></summary>
 
 <br>
@@ -288,6 +313,10 @@ stays where it is, also when you come from an earlier version (installers up to 
 - **Suggested clean-up** — the app points out what is no longer needed: **libraries no mod uses** (with the
   reason, e.g. "only Litematica used it, and it's gone") and **mods switched off for over a month**. It only
   suggests: you tick, press, and they go; "Not now" hides it for 30 days.
+- **Install a modpack** — a new server made from a Modrinth modpack, or a modpack added to a server you already
+  have, listing only the ones that fit your loader and version. Your mods and world stay, what is replaced is kept
+  aside, and files a pack cannot ship are fetched one by one with the app watching your Downloads folder. See
+  [Installing modpacks](docs/articles/modpacks.md).
 - **Send your friends a ready-made modpack** — one button zips the mods with instructions in their language.
   Mods that only do anything on the server (Geyser, Floodgate, a backup mod) are **left out automatically**, and
   the app tells you which. The pack carries a **script for Windows, Linux and macOS** that finds the mods

@@ -41,6 +41,12 @@ public partial class ModpackPickerView : UserControl
     /// <summary>Where the packs come from. A test puts its own here.</summary>
     internal ModpackCatalog Catalog { get; set; } = new();
 
+    /// <summary>
+    /// The server the pack is for, when one exists already: only packs for its loader and game version
+    /// are offered, and a file of another kind is refused.
+    /// </summary>
+    internal PackTarget? Target { get; set; }
+
     /// <summary>Where a downloaded pack is kept until a server has been made from it.</summary>
     internal static string TempFolder => Path.Combine(Path.GetTempPath(), "McServerLauncher-packs");
 
@@ -53,6 +59,14 @@ public partial class ModpackPickerView : UserControl
         if (_started) return;
         _started = true;
         _ = SearchAsync(string.Empty);
+    }
+
+    /// <summary>Forgets the list and looks again, for when what is wanted has changed.</summary>
+    public void Restart()
+    {
+        _started = false;
+        Rows.Children.Clear();
+        Start();
     }
 
     // ---------------------------------------------------------------- searching
@@ -77,7 +91,7 @@ public partial class ModpackPickerView : UserControl
         Say(Localizer.Get("Pack_Searching"), busy: true);
         try
         {
-            var hits = await Catalog.SearchAsync(query, ct);
+            var hits = await Catalog.SearchAsync(query, Target, ct);
             ct.ThrowIfCancellationRequested();
             Rows.Children.Clear();
             foreach (var hit in hits) Rows.Children.Add(Row(hit));
@@ -182,7 +196,7 @@ public partial class ModpackPickerView : UserControl
         Say(Localizer.Format("Pack_PreparingFmt", hit.Title), busy: true);
         try
         {
-            var versions = await Catalog.VersionsAsync(hit.ProjectId, source.Token);
+            var versions = await Catalog.VersionsAsync(hit.ProjectId, Target, source.Token);
             if (versions.Count == 0) throw new UserFacingException(Localizer.Get("Pack_NoVersions"));
 
             var version = versions[0];
@@ -225,6 +239,9 @@ public partial class ModpackPickerView : UserControl
         try
         {
             var pack = await Catalog.OpenAsync(path);
+            if (Target is { } server && !server.Fits(pack.Index))
+                throw new UserFacingException(Localizer.Format("Msg_PackDoesNotFitFmt", pack.Index.Name,
+                    pack.Index.GameVersion, pack.Index.Type, server.GameVersion, server.Type));
             Say(null, busy: false);
             Chosen?.Invoke(new PackChoice(null, [], null, pack));
         }
