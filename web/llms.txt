@@ -31,8 +31,7 @@ Desktop app for Windows, Linux and macOS, in English, Spanish, Portuguese, Frenc
 ## Features
 
 - Create servers in 2 minutes: Pick a version, accept the EULA and you're done: it downloads the official JAR and generates the world for you. Vanilla, Paper, Purpur, Forge, NeoForge and Fabric. Pumpkin and Horizon too, experimental: their servers do not run on Java.
-- Mods and plugins from Modrinth: Search and install mods without leaving the app, filtered by your version and server type. Every download is verified.
-- Install whole modpacks: Create a server from a Modrinth modpack, or add one to a server you already have. The app checks that it fits your loader and version, warns you about conflicts and keeps whatever it replaces in a folder instead of deleting it.
+- Mods and plugins from Modrinth: Search and install mods without leaving the app, filtered by your version and server type, or install a whole Modrinth modpack on a new or existing server. Every download is verified.
 - Automatic backups: Saves your world before every start, on stop and every hour while people are playing, without interrupting the game. Keeping as many copies as you want, with one-click restore.
 - Play with friends over the Internet: Built-in Playit.gg tunnel: share an address and they join from anywhere. No router port forwarding. And if something feels slow, the app shows how the Playit network is doing and your ping to each region.
 - Bedrock players too: Tick one box and your friends join the same Java server from their phone or Windows: the app installs and configures Geyser and Floodgate. On Paper, Purpur and Fabric.
