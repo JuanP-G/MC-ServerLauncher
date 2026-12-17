@@ -107,7 +107,7 @@
         <Panel Grid.Row="1">
 
             <!-- ===================== STEP 1: WHERE IT COMES FROM ===================== -->
-            <Grid x:Name="OriginStep" Classes="fadein" ColumnDefinitions="*,16,*" VerticalAlignment="Top">
+            <Grid x:Name="OriginStep" Classes="fadein" ColumnDefinitions="*,16,*,16,*" VerticalAlignment="Top">
                 <Button x:Name="CreateCard" Grid.Column="0" Classes="origin" Click="CreateCard_Click">
                     <Grid RowDefinitions="Auto,*,Auto">
                         <Border Classes="well">
@@ -138,7 +138,52 @@
                                        HorizontalAlignment="Right" Margin="0,8,0,0" />
                     </Grid>
                 </Button>
+                <Button x:Name="PackCard" Grid.Column="4" Classes="origin" Click="PackCard_Click">
+                    <Grid RowDefinitions="Auto,*,Auto">
+                        <Border Classes="well">
+                            <ic:FluentIcon Icon="Box" FontSize="22" Foreground="{StaticResource AccentSelected}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Row="1" Spacing="4" Margin="0,14,0,0">
+                            <TextBlock Text="{loc:Loc New_PackTitle}" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Text="{loc:Loc New_PackDesc}" Classes="desc" />
+                        </StackPanel>
+                        <ic:FluentIcon Grid.Row="2" Classes="go" Icon="ArrowRight" FontSize="20"
+                                       Foreground="{StaticResource AccentSelected}"
+                                       HorizontalAlignment="Right" Margin="0,8,0,0" />
+                    </Grid>
+                </Button>
             </Grid>
+
+            <!-- ===================== STEP 1b: CHOOSING A MODPACK ===================== -->
+            <views:ModpackPickerView x:Name="PackPicker" Classes="fadein" IsVisible="False" />
+
+            <!-- ===================== A MODPACK THAT IS NOT COMPLETE =====================
+                 Said before anything is created: some of its files are not the app's to download. -->
+            <ScrollViewer x:Name="IncompleteStep" Classes="fadein" IsVisible="False" VerticalScrollBarVisibility="Auto">
+                <Border Classes="card" Margin="0,0,14,0" MaxWidth="760" HorizontalAlignment="Left" VerticalAlignment="Top" Padding="20">
+                    <StackPanel Spacing="12">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <ic:FluentIcon Icon="Warning" FontSize="22" Foreground="{StaticResource SemanticWarn}" />
+                            <TextBlock Text="{loc:Loc Pack_IncompleteTitle}" FontSize="16" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock x:Name="IncompleteBody" TextWrapping="Wrap" />
+                        <Expander Header="{loc:Loc Pack_ShowList}">
+                            <TextBox x:Name="IncompleteList" IsReadOnly="True" MaxHeight="220" TextWrapping="NoWrap"
+                                     AcceptsReturn="True" FontSize="12" />
+                        </Expander>
+                        <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
+                            <Button x:Name="CreateAnywayButton" Classes="bar accent" Content="{loc:Loc Pack_CreateAnyway}"
+                                    Click="CreateAnyway_Click" />
+                            <Button Classes="bar" Content="{loc:Loc Pack_ChooseOther}" Click="ChooseOther_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
+
+            <!-- ===================== THE FILES THE APP COULD NOT BRING ===================== -->
+            <views:MissingFilesView x:Name="FilesStep" Classes="fadein" IsVisible="False" />
 
             <!-- ===================== STEP 2: DETAILS =====================
                  One form for both origins. Taking over a folder shows the folder and what was read
@@ -166,6 +211,37 @@
                             </StackPanel>
                         </StackPanel>
 
+                        <!-- Only when the server is made from a modpack: which one, which version of it, and
+                             what the pack file says about itself. The pack decides the type and the Minecraft
+                             version, so those two pickers are hidden. -->
+                        <StackPanel x:Name="PackPanel" IsVisible="False" Margin="0,0,0,14" Spacing="8">
+                            <Border Classes="card" Margin="0" Padding="12">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <Border x:Name="PackIcon" Width="48" Height="48" CornerRadius="8" ClipToBounds="True"
+                                            Background="{StaticResource SurfaceChip}" Margin="0,0,12,0" />
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                        <TextBlock x:Name="PackName" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock x:Name="PackFacts" FontSize="12" Opacity="0.75" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Content="{loc:Loc Pack_Change}" VerticalAlignment="Center"
+                                            Click="PackChange_Click" />
+                                </Grid>
+                            </Border>
+                            <StackPanel x:Name="PackVersionPanel">
+                                <TextBlock Classes="field" Text="{loc:Loc Pack_VersionLabel}" />
+                                <ComboBox x:Name="PackVersionCombo" HorizontalAlignment="Stretch" />
+                            </StackPanel>
+                            <TextBlock x:Name="PackStatus" FontSize="12" TextWrapping="Wrap" IsVisible="False" Opacity="0.75" />
+                            <StackPanel x:Name="PackUnknownBox" Orientation="Horizontal" Spacing="8" IsVisible="False">
+                                <ic:FluentIcon Icon="ShieldError" FontSize="16" VerticalAlignment="Top"
+                                               Foreground="{StaticResource SemanticWarn}" />
+                                <TextBlock x:Name="PackUnknownText" FontSize="12" TextWrapping="Wrap" MaxWidth="560"
+                                           Foreground="{StaticResource SemanticWarn}" />
+                            </StackPanel>
+                            <TextBlock x:Name="PackWorldNote" FontSize="12" TextWrapping="Wrap" Opacity="0.75"
+                                       IsVisible="False" Text="{loc:Loc Pack_WorldNote}" />
+                        </StackPanel>
+
                         <TextBlock Classes="field" Text="{loc:Loc Cs_Name}" />
                         <TextBox x:Name="NameBox" PlaceholderText="{loc:Loc Cs_NamePlaceholder}" />
 
@@ -180,6 +256,7 @@
                         <TextBlock x:Name="PathWarning" Margin="2,4,0,0" FontSize="12" TextWrapping="Wrap"
                                    IsVisible="False" Foreground="{StaticResource SemanticWarn}" />
 
+                        <StackPanel x:Name="TypePanel">
                         <TextBlock Classes="field" Text="{loc:Loc Cs_Software}" Margin="0,14,0,6" />
                         <views:ServerTypePicker x:Name="TypePicker" />
 
@@ -192,6 +269,8 @@
                                 <TextBlock x:Name="ExperimentalText" FontSize="12" TextWrapping="Wrap" MaxWidth="520" />
                             </StackPanel>
                         </Border>
+
+                        </StackPanel>
 
                         <!-- Not for a native server: its release decides the Minecraft version. -->
                         <StackPanel x:Name="VersionPanel">

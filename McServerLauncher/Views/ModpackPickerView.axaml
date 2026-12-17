@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:McServerLauncher.Localization"
+             xmlns:ic="using:FluentIcons.Avalonia"
+             x:Class="McServerLauncher.Views.ModpackPickerView">
+
+    <!-- Where a modpack is chosen: searched on Modrinth, or a .mrpack the person already has. The
+         rows are built by the code, since there are as many as the search found. -->
+    <Grid RowDefinitions="Auto,Auto,*">
+
+        <TextBlock Grid.Row="0" Text="{loc:Loc Pack_Title}" FontSize="16" FontWeight="SemiBold" />
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,10,0,12">
+            <TextBox x:Name="SearchBox" Grid.Column="0" PlaceholderText="{loc:Loc Pack_SearchPlaceholder}" />
+            <Button x:Name="OpenFileButton" Grid.Column="1" Margin="8,0,0,0" Click="OpenFile_Click">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ic:FluentIcon Icon="FolderOpen" FontSize="16" />
+                    <TextBlock Text="{loc:Loc Pack_OpenFile}" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,14,0" Spacing="8">
+                <ProgressBar x:Name="Busy" IsIndeterminate="False" IsVisible="False" Height="4" />
+                <TextBlock x:Name="StatusText" FontSize="12" TextWrapping="Wrap" Opacity="0.75" IsVisible="False" />
+                <TextBlock x:Name="ErrorText" FontSize="12" TextWrapping="Wrap" IsVisible="False"
+                           Foreground="{StaticResource SemanticWarn}" />
+                <StackPanel x:Name="Rows" Spacing="8" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

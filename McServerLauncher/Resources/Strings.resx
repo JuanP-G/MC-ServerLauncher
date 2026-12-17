@@ -1712,4 +1712,73 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Prot_Punish" xml:space="preserve"><value>Qué le pasa a quien insulta</value></data>
   <data name="Prot_LogCheats" xml:space="preserve"><value>Trampas</value></data>
   <data name="Prot_LogChat" xml:space="preserve"><value>Insultos</value></data>
+  <data name="Msg_PackUnreadable" xml:space="preserve"><value>Este archivo no es un modpack de Modrinth válido (.mrpack).</value></data>
+  <data name="Msg_PackUnsupportedFmt" xml:space="preserve"><value>Este modpack necesita «{0}», que la app todavía no puede instalar.</value></data>
+  <data name="Msg_PackUnsafePathFmt" xml:space="preserve"><value>El modpack intenta escribir en una ruta no permitida: {0}</value></data>
+  <data name="Msg_PackBadDownloadFmt" xml:space="preserve"><value>El modpack no dice de dónde descargar {0} de forma segura.</value></data>
+  <data name="Msg_PackWrongFileFmt" xml:space="preserve"><value>El archivo {0} no es el que describe el modpack. Suele ser un fallo del propio modpack: su autor tiene que corregirlo.</value></data>
+  <data name="Msg_PackIncompleteFmt" xml:space="preserve"><value>El modpack no está completo: necesita {0} archivos que no puede incluir. Descárgalos a mano y pon cada uno en la carpeta que se indica antes de arrancar:</value></data>
+  <data name="Msg_ModWantedWindow" xml:space="preserve"><value>Un mod ha intentado abrir una ventana, y el servidor no las permite. Suele pasar cuando a un modpack le faltan mods por descargar: revisa sus instrucciones.</value></data>
+  <data name="Msg_PackTooBig" xml:space="preserve"><value>El modpack es demasiado grande y no se ha instalado.</value></data>
+  <data name="Msg_PackDownloadingFmt" xml:space="preserve"><value>Descargando {0} de {1}: {2}</value></data>
+  <data name="Msg_PackSkippedClientFmt" xml:space="preserve"><value>{0} solo funciona en el juego del jugador; no se instala en el servidor.</value></data>
+  <data name="Msg_PackSidesUnchecked" xml:space="preserve"><value>No se ha podido consultar a Modrinth qué mods son solo del jugador; si el servidor no arranca, revísalo.</value></data>
+  <data name="Msg_PackSearchFailed" xml:space="preserve"><value>No se han podido cargar los modpacks. Comprueba tu conexión e inténtalo de nuevo.</value></data>
+  <data name="Msg_PackVersionUnknownFmt" xml:space="preserve"><value>El modpack es para Minecraft {0}, una versión que Mojang ya no ofrece para servidores.</value></data>
+  <data name="New_PackTitle" xml:space="preserve"><value>Desde un modpack</value></data>
+  <data name="New_PackDesc" xml:space="preserve"><value>Eliges el pack; la app pone el tipo, la versión y los mods.</value></data>
+  <data name="Pack_Title" xml:space="preserve"><value>Elige un modpack</value></data>
+  <data name="Pack_SearchPlaceholder" xml:space="preserve"><value>Buscar modpacks en Modrinth</value></data>
+  <data name="Pack_OpenFile" xml:space="preserve"><value>Abrir un .mrpack</value></data>
+  <data name="Pack_Choose" xml:space="preserve"><value>Elegir</value></data>
+  <data name="Pack_Searching" xml:space="preserve"><value>Buscando…</value></data>
+  <data name="Pack_NoResults" xml:space="preserve"><value>No hay modpacks con ese nombre que se puedan usar en un servidor.</value></data>
+  <data name="Pack_DownloadsFmt" xml:space="preserve"><value>{0} descargas</value></data>
+  <data name="Pack_PreparingFmt" xml:space="preserve"><value>Descargando {0}…</value></data>
+  <data name="Pack_Reading" xml:space="preserve"><value>Leyendo el modpack…</value></data>
+  <data name="Pack_NoVersions" xml:space="preserve"><value>Este modpack no tiene ninguna versión que se pueda instalar en un servidor.</value></data>
+  <data name="Pack_Change" xml:space="preserve"><value>Cambiar</value></data>
+  <data name="Pack_VersionLabel" xml:space="preserve"><value>Versión del modpack</value></data>
+  <data name="Pack_Recommended" xml:space="preserve"><value>recomendada</value></data>
+  <data name="Pack_LoadingVersion" xml:space="preserve"><value>Descargando esta versión…</value></data>
+  <data name="Pack_FactsFmt" xml:space="preserve"><value>Minecraft {0} · {1}</value></data>
+  <data name="Pack_UnknownModsFmt" xml:space="preserve"><value>{0} mods de este pack no están en Modrinth, así que no se puede saber de quién son. Se instalan tal como vienen en el pack: usa solo packs de gente de confianza.</value></data>
+  <data name="Pack_WorldNote" xml:space="preserve"><value>Este modpack trae su propio mundo, y es el que tendrá el servidor.</value></data>
+  <data name="Pack_IncompleteTitle" xml:space="preserve"><value>Este modpack no viene completo</value></data>
+  <data name="Pack_IncompleteBodyFmt" xml:space="preserve"><value>Le faltan {0} archivos que la app no puede descargar por sí sola: sus autores no permiten repartirlos. Se bajan de CurseForge de uno en uno, y la app te guía y los coloca. Sin ellos, el servidor no arrancará.</value></data>
+  <data name="Pack_ShowList" xml:space="preserve"><value>Ver la lista con los enlaces</value></data>
+  <data name="Pack_CreateAnyway" xml:space="preserve"><value>Crear igualmente</value></data>
+  <data name="Pack_ChooseOther" xml:space="preserve"><value>Elegir otro modpack</value></data>
+  <data name="Files_Title" xml:space="preserve"><value>Archivos que faltan</value></data>
+  <data name="Files_IntroFmt" xml:space="preserve"><value>La app abre la página de cada archivo. Tú lo descargas en tu navegador; la app lo recoge de {0} y lo coloca donde va (lo mueve, no lo copia). Solo recoge archivos con el nombre exacto que pide el modpack.</value></data>
+  <data name="Files_CounterFmt" xml:space="preserve"><value>Archivo {0} de {1}</value></data>
+  <data name="Files_AllDone" xml:space="preserve"><value>Todos los archivos están en su sitio</value></data>
+  <data name="Files_WhereFmt" xml:space="preserve"><value>Va en la carpeta {0} del servidor</value></data>
+  <data name="Files_How" xml:space="preserve"><value>Pulsa Abrir la página, y en ella el botón de descarga. La app notará el archivo en cuanto termine de bajar.</value></data>
+  <data name="Files_HowNoLink" xml:space="preserve"><value>El modpack no da una página segura para este archivo. Búscalo por su nombre, descárgalo en tu carpeta de Descargas y la app lo recogerá.</value></data>
+  <data name="Files_Open" xml:space="preserve"><value>Abrir la página</value></data>
+  <data name="Files_Later" xml:space="preserve"><value>Dejarlo para luego</value></data>
+  <data name="Files_Finish" xml:space="preserve"><value>Terminar</value></data>
+  <data name="Files_PlacedFmt" xml:space="preserve"><value>{0} colocado en {1}.</value></data>
+  <data name="Files_PlacedManyFmt" xml:space="preserve"><value>{0} archivos colocados.</value></data>
+  <data name="Files_BandFmt" xml:space="preserve"><value>A este servidor le faltan {0} archivos de su modpack. Hasta que estén, no arrancará.</value></data>
+  <data name="Files_BandButton" xml:space="preserve"><value>Traerlos ahora</value></data>
+  <data name="Kind_Modpacks" xml:space="preserve"><value>Modpacks</value></data>
+  <data name="PackAdd_IntroFmt" xml:space="preserve"><value>Se añadirá «{0}» a este servidor. Tus mods y tu mundo se quedan donde están.</value></data>
+  <data name="PackAdd_MissingFmt" xml:space="preserve"><value>A este modpack le faltan {0} archivos que no puede traer. Después te los iré pidiendo uno a uno; hasta que estén, el servidor no arrancará.</value></data>
+  <data name="PackAdd_Running" xml:space="preserve"><value>El servidor está encendido. Apágalo antes de añadir el modpack.</value></data>
+  <data name="PackAdd_Install" xml:space="preserve"><value>Añadir al servidor</value></data>
+  <data name="PackAdd_Working" xml:space="preserve"><value>Descargando el modpack…</value></data>
+  <data name="PackAdd_ConflictsTitle" xml:space="preserve"><value>Esto cambiará algo de tu servidor</value></data>
+  <data name="PackAdd_ReplacedModsFmt" xml:space="preserve"><value>Mods tuyos que se sustituirán por los del modpack: {0}. Dos versiones del mismo mod no pueden convivir.</value></data>
+  <data name="PackAdd_ReplacedFilesFmt" xml:space="preserve"><value>Archivos de configuración que se sobrescribirán con los del modpack: {0}.</value></data>
+  <data name="PackAdd_WorldNote" xml:space="preserve"><value>El modpack trae un mundo. No se copia: tu servidor sigue con el suyo.</value></data>
+  <data name="PackAdd_Backup" xml:space="preserve"><value>Lo que se cambie se guarda antes en la carpeta .before-modpack del servidor.</value></data>
+  <data name="PackAdd_Anyway" xml:space="preserve"><value>Continuar</value></data>
+  <data name="PackAdd_Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="PackAdd_DoneFmt" xml:space="preserve"><value>«{0}» está añadido. Mods tuyos que siguen en el servidor: {1}.</value></data>
+  <data name="PackAdd_Close" xml:space="preserve"><value>Listo</value></data>
+  <data name="Msg_PackDoesNotFitFmt" xml:space="preserve"><value>«{0}» es para Minecraft {1} con {2}, y este servidor usa Minecraft {3} con {4}.</value></data>
+  <data name="Msg_PackInUse" xml:space="preserve"><value>No se pudo escribir un archivo del modpack. Si el servidor está encendido, apágalo y vuelve a intentarlo.</value></data>
+  <data name="PackAdd_ShowList" xml:space="preserve"><value>Ver cuáles son</value></data>
 </root>

@@ -543,6 +543,37 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
 - **`ServerJarInstaller`** — el único sitio que sabe cómo se obtiene cada tipo. Lo llaman el panel de nuevo servidor y
   la página Tipo y versión de la configuración; antes la cadena estaba escrita en los dos, y un tipo presente en uno y ausente en el otro
   producía un servidor Vanilla sin decir nada.
+- **`Mrpack`** / **`MrpackInstaller`** — el formato de modpack de Modrinth (`.mrpack`). `Mrpack` lee el índice y
+  rechaza el pack entero por una ruta que se salga de la carpeta del servidor, una descarga de un sitio fuera de
+  `TrustedHosts.ModpackFiles` o un loader que la app no sabe instalar (Quilt entre ellos). `MrpackInstaller` descarga
+  y descomprime en una carpeta intermedia y comprueba cada SHA-512 antes de mover nada, así que una descarga fallida
+  no cambia nada; el movimiento en sí necesita el servidor parado. Nunca escribe `eula.txt`, las listas de
+  operadores, permitidos y vetados, los archivos de arranque ni `libraries/`, solo toma las claves de juego del
+  `server.properties` del pack y deja fuera los mods solo de cliente, preguntando al propio jar y a Modrinth, porque los packs reales marcan muchos como necesarios en el servidor. `ServerJarInstaller.InstallAsync` admite la versión exacta del loader que fija un
+  pack. `MrpackInstaller.PreviewAsync` lee solo el zip del pack, de modo que el panel de nuevo servidor puede decir lo
+  que le falta, si trae un mundo y cuántos de sus mods incluidos no conoce Modrinth, antes de crear nada. También deja
+  fuera el mod «Missing Mods Checker», que abriría una ventana y pararía el servidor. `MrpackMissing` lee la lista de
+  archivos que el pack no puede traer (solo mods; el campo `where` se normaliza a `mods`).
+- **`ModpackCatalog`** / **`ModpackPickerView`** / **`ServerProvisioningService.CreateFromPackAsync`** — el camino *desde un modpack* del panel de
+  nuevo servidor. El catálogo busca en Modrinth modpacks con parte de servidor, lista las versiones que traen un
+  `.mrpack` y descarga una (comprobada con el hash de Modrinth); `ModpackPickerView` es la búsqueda, la lista de
+  versiones y el botón «abrir un archivo», compartida por el panel de nuevo servidor y la pestaña Mods, que le pasan
+  un `PackTarget` para filtrar por loader y versión del juego; lo que se instala es lo que declara el archivo, no
+  donde lo clasifica Modrinth. `CreateFromPackAsync` prepara primero el pack, así que un mod que no se puede bajar
+  para antes de instalar un loader, y luego instala el loader fijado y mueve los archivos.
+- **`MissingFilesAssistant`** / **`PendingFiles`** — los archivos que un pack no puede traer (los lista su
+  `config/missing_mods_checker.json`, solo mods: un servidor nunca carga sus resource packs). La app abre una página de
+  CurseForge cada vez (https en `curseforge.com`, nada más); la persona descarga en su navegador; el asistente solo
+  mueve de Descargas un archivo cuyo nombre es exactamente uno de los que pidió el pack, que ha dejado de crecer y que,
+  si es un jar o un zip, de verdad es un zip. Nunca se ejecuta nada que traiga el pack. Lo que falta queda en
+  `.pending-pack-files.json` en la carpeta del servidor, y la pestaña Mods muestra una banda para retomarlo.
+- **`PackIntoServer`** / **`ModpackInstallView`** — añade un pack a un servidor que ya existe, desde el interruptor
+  «Modpacks» sobre la tienda de la pestaña Mods (solo Fabric, Forge y NeoForge). Solo se ofrecen packs del loader y de
+  la versión de juego del servidor (`PackTarget`), y un `.mrpack` de otra clase se rechaza. `PrepareAsync` prepara el
+  pack y cuenta qué cambiaría: un mod del servidor con el mismo nombre o el mismo id (dos versiones de un mod
+  impiden arrancar), archivos de configuración que sobrescribiría y un mundo que trae, que nunca se copia. Si algo
+  cambia, la persona confirma antes; `Apply` mueve lo sustituido a `.before-modpack/<fecha>/` en vez de borrarlo, y el
+  servidor tiene que estar apagado.
 - **`ModLoaderService`** / **`PaperService`** / **`PurpurService`** — instalan un mod loader (Fabric/Forge/NeoForge) o un
   build de Paper/Purpur. Purpur solo publica MD5 de sus builds, no SHA-256: HTTPS autentica el origen y el hash está
   para detectar una descarga corrupta, y así queda explicado en el propio servicio. También instalan
@@ -639,7 +670,9 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   versión. `--sun-misc-unsafe-memory-access` no se añade a propósito: sus valores aceptados cambian de una
   versión a otra. Además pasa siempre `ConsoleEncodingFlags` (`stdout.encoding` y compañía en UTF-8, también al
   instalador de Forge) y escribe la entrada del servidor en UTF-8: si no, Java en Windows usa la página de
-  códigos del sistema y el ruso o el chino llegaban rotos. Y cuando BlueMap avisa de que su descarga no está aceptada, la app **pregunta** —es aceptar
+  códigos del sistema y el ruso o el chino llegaban rotos. `NoWindowFlags` pasa `java.awt.headless=true`: un
+  mod que abría su propia ventana (un aviso de mods que faltan, por ejemplo) dejaba el servidor esperando una
+  respuesta que la app no veía; ahora falla y la consola dice por qué. Y cuando BlueMap avisa de que su descarga no está aceptada, la app **pregunta** —es aceptar
   bajar ficheros del cliente de Mojang— y si dices que sí cambia ese único valor en `core.conf` y manda
   `bluemap reload`. El resto de avisos de un arranque con mods (refmaps, mixins dirigidos a mods ausentes, un
   valor del registro de Windows, Distant Horizons recomendando ZGC para los FPS del cliente) no le toca
@@ -897,7 +930,9 @@ primero suelta el listener del encendido bajo demanda (tiene el puerto del servi
    igualmente. La línea de comandos es los flags de memoria, los flags que añade la propia app
    (`ImpliedJvmFlags`), los `ExtraJvmArgs` del servidor y el jar (o el fichero de argumentos de
    Forge/NeoForge modernos); los argumentos extra van detrás de los de la app, así que los valores del
-   usuario ganan. Un arranque que aún se preparaba cuando la app empieza a cerrarse ya no lanza nada.
+   usuario ganan. Todos los servidores arrancan además con `-Djava.awt.headless=true`
+   (`ServerProcessManager.NoWindowFlags`) salvo que los argumentos extra ya lo fijen, de modo que un mod
+   que quiere abrir una ventana falla con un mensaje en vez de esperar una respuesta que nadie ve. Un arranque que aún se preparaba cuando la app empieza a cerrarse ya no lanza nada.
 
 Todo ello puede durar minutos con un mundo grande que copiar, y el estado sigue siendo Detenido mientras
 tanto, así que `IsPreparing` está activo del primer paso al último: la lista y la cabecera dicen

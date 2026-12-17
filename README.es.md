@@ -80,6 +80,32 @@ nada en ella.
 </details>
 
 <details>
+<summary><img src="docs/media/icons/puzzle.svg" width="20" height="20" alt="" align="absmiddle"> <b>Instalar un modpack</b></summary>
+
+<br>
+
+Dos formas, para modpacks de Modrinth (`.mrpack`) de **Fabric, Forge y NeoForge**:
+
+- **Un servidor nuevo desde un modpack** — **«+ Nuevo»** → **Desde un modpack** → busca o abre un `.mrpack` →
+  **Elegir**. El tipo, la versión de Minecraft y el loader los pone el pack; tú pones el nombre, el puerto y la
+  memoria.
+- **En un servidor que ya tienes** — en su pestaña **Mods**, cambia **Mods | Modpacks**. Solo salen los packs que
+  encajan con tu loader y tu versión. Apaga el servidor, pulsa **Añadir al servidor**, y tus mods y tu mundo se
+  quedan: si el pack sustituyera un mod o un ajuste tuyo, te lo dice antes, y lo que sustituye se guarda en
+  `.before-modpack/`, nunca se borra.
+
+<img src="docs/media/es/modpack-tab.png" width="900" alt="El interruptor Modpacks en la pestaña Mods de un servidor, con los modpacks que encajan">
+
+- **Si el pack no puede llevar un mod** (los que solo están en CurseForge), la app abre la página de ese archivo,
+  tú pulsas descargar, y ella lo recoge de Descargas y lo pone en `mods`. Puedes dejarlo para luego.
+- **Nada de lo que trae el pack se ejecuta nunca** — cada descarga se comprueba con el SHA-512 del pack, cada ruta
+  se comprueba, y la app solo abre páginas de `curseforge.com`.
+
+La guía completa, con los límites y qué hacer si algo falla: [Instalar modpacks](docs/articles/modpacks.es.md).
+
+</details>
+
+<details>
 <summary><img src="docs/media/icons/puzzle.svg" width="20" height="20" alt="" align="absmiddle"> <b>Instalar mods o plugins</b></summary>
 
 <br>
@@ -291,6 +317,10 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
 - **Limpieza sugerida** — la app avisa de lo que ya sobra: **librerías que ningún mod usa** (con el motivo,
   p. ej. «solo la usaba Litematica, que ya no está») y **mods apagados hace más de un mes**. Solo lo propone:
   marcas, pulsas y se quita; «Ahora no» lo esconde 30 días.
+- **Instalar un modpack** — un servidor nuevo hecho desde un modpack de Modrinth, o un modpack añadido a un
+  servidor que ya tienes, con solo los que encajan con tu loader y tu versión. Tus mods y tu mundo se quedan, lo que
+  se sustituye se aparta, y los archivos que un pack no puede llevar se piden uno a uno mientras la app vigila tu
+  carpeta de Descargas. Mira [Instalar modpacks](docs/articles/modpacks.es.md).
 - **Manda a tus amigos un modpack listo** — un botón comprime los mods con instrucciones en su idioma. Los
   que solo hacen algo en el servidor (Geyser, Floodgate, un mod de copias) **se dejan fuera solos**, y la app
   te dice cuáles. El paquete lleva un **script para Windows, Linux y macOS** que encuentra las carpetas de

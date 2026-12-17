@@ -94,26 +94,30 @@ public class ServerJarInstaller
     /// <paramref name="details"/> is null for a native server, which has no Mojang jar behind it;
     /// <paramref name="mcVersion"/> and the Java arguments are ignored for it too.
     /// </para>
+    /// <para>
+    /// <paramref name="loaderVersion"/> pins Fabric, Forge or NeoForge to one build, which is what a
+    /// modpack asks for; null takes the current one. The other types ignore it.
+    /// </para>
     /// </remarks>
     public Task<InstallResult> InstallAsync(
         ServerType type, string folder, string mcVersion, MinecraftVersionService.VersionDetails? details,
         string javaPath, int minRamGb, int maxRamGb, IProgress<string>? log,
-        bool writeLoaderJvmArgs = true, CancellationToken ct = default)
+        bool writeLoaderJvmArgs = true, string? loaderVersion = null, CancellationToken ct = default)
     {
         switch (type)
         {
             case ServerType.Fabric:
-                return InstallFabricAsync(folder, mcVersion, log, ct);
+                return InstallFabricAsync(folder, mcVersion, loaderVersion, log, ct);
             case ServerType.Paper:
                 return InstallPaperAsync(folder, mcVersion, log, ct);
             case ServerType.Purpur:
                 return InstallPurpurAsync(folder, mcVersion, log, ct);
             case ServerType.Forge:
-                return InstallForgeAsync(folder, mcVersion, javaPath, minRamGb, maxRamGb, writeLoaderJvmArgs,
-                    log, ct);
+                return InstallForgeAsync(folder, mcVersion, loaderVersion, javaPath, minRamGb, maxRamGb,
+                    writeLoaderJvmArgs, log, ct);
             case ServerType.NeoForge:
-                return InstallNeoForgeAsync(folder, mcVersion, javaPath, minRamGb, maxRamGb, writeLoaderJvmArgs,
-                    log, ct);
+                return InstallNeoForgeAsync(folder, mcVersion, loaderVersion, javaPath, minRamGb, maxRamGb,
+                    writeLoaderJvmArgs, log, ct);
             case ServerType.Pumpkin:
                 return InstallPumpkinAsync(folder, log, ct);
             case ServerType.Horizon:
@@ -129,11 +133,11 @@ public class ServerJarInstaller
         }
     }
 
-    private async Task<InstallResult> InstallFabricAsync(string folder, string mcVersion,
+    private async Task<InstallResult> InstallFabricAsync(string folder, string mcVersion, string? pinned,
         IProgress<string>? log, CancellationToken ct)
     {
         log?.Report(Localizer.Get("Msg_FabricResolving"));
-        var loaderVersion = await _mods.GetLatestFabricLoaderVersionAsync(ct);
+        var loaderVersion = pinned ?? await _mods.GetLatestFabricLoaderVersionAsync(ct);
         // Named apart from the vanilla jar on purpose: ServerDetectionService recognises a
         // Fabric server by finding exactly this file, so renaming it makes older servers
         // come back as Vanilla.
@@ -166,11 +170,11 @@ public class ServerJarInstaller
         return new InstallResult(jarName, build.Build, string.Empty);
     }
 
-    private async Task<InstallResult> InstallForgeAsync(string folder, string mcVersion, string javaPath,
-        int minRamGb, int maxRamGb, bool writeLoaderJvmArgs, IProgress<string>? log, CancellationToken ct)
+    private async Task<InstallResult> InstallForgeAsync(string folder, string mcVersion, string? pinned,
+        string javaPath, int minRamGb, int maxRamGb, bool writeLoaderJvmArgs, IProgress<string>? log, CancellationToken ct)
     {
         log?.Report(Localizer.Get("Msg_ForgeResolving"));
-        var forgeVersion = await _mods.GetRecommendedForgeVersionAsync(mcVersion, ct);
+        var forgeVersion = pinned ?? await _mods.GetRecommendedForgeVersionAsync(mcVersion, ct);
         if (string.IsNullOrEmpty(forgeVersion))
             throw new UserFacingException(Localizer.Format("Msg_ForgeNoVersion", mcVersion));
 
@@ -189,11 +193,13 @@ public class ServerJarInstaller
         throw new UserFacingException(Localizer.Get("Msg_ForgeInstallNoOutput"));
     }
 
-    private async Task<InstallResult> InstallNeoForgeAsync(string folder, string mcVersion, string javaPath,
-        int minRamGb, int maxRamGb, bool writeLoaderJvmArgs, IProgress<string>? log, CancellationToken ct)
+    private async Task<InstallResult> InstallNeoForgeAsync(string folder, string mcVersion, string? pinned,
+        string javaPath, int minRamGb, int maxRamGb, bool writeLoaderJvmArgs, IProgress<string>? log, CancellationToken ct)
     {
         log?.Report(Localizer.Get("Msg_NeoForgeResolving"));
-        var choice = await _mods.GetNeoForgeVersionAsync(mcVersion, ct)
+        var choice = (pinned is null
+                ? await _mods.GetNeoForgeVersionAsync(mcVersion, ct)
+                : new NeoForgeVersions.Choice(pinned, pinned.Contains('-')))
             ?? throw new UserFacingException(Localizer.Format("Msg_NeoForgeNoVersion", mcVersion));
 
         // Said before installing, not after: for six Minecraft versions a pre-release was

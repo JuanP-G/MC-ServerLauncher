@@ -528,6 +528,9 @@ public static class ContentManifest
         private string? _dependencyId;
         private bool _dependencyRequired = true;   // both formats default a dependency to mandatory
         private bool _dependencyRefused;           // NeoForge's "incompatible" and "discouraged"
+        private bool _dependencyClientOnly;        // needed by the player's game, not by a server
+        private bool _platformForClient;           // the game or the loader is asked for on the client
+        private bool _platformForOthers;           // ... or anywhere else
 
         /// <summary>Reads one line: a table header moves the state, a key inside a table is taken.</summary>
         public void Feed(string line)
@@ -544,10 +547,21 @@ public static class ContentManifest
 
             if (_inMods) ReadModKey(line);
             if (_inDependency) ReadDependencyKey(line);
+            if (!_inMods && !_inDependency && TomlBool(line, "clientSideOnly") == true)
+                Side = ContentSide.Client;
         }
 
         /// <summary>Closes the dependency still open when the file ends.</summary>
-        public void Finish() => FlushDependency();
+        /// <remarks>
+        /// Many client mods say what they are only here: the game and the loader they depend on are
+        /// asked for on the client side and nowhere else.
+        /// </remarks>
+        public void Finish()
+        {
+            FlushDependency();
+            if (Side == ContentSide.Unspecified && _platformForClient && !_platformForOthers)
+                Side = ContentSide.Client;
+        }
 
         private void ReadModKey(string line)
         {
@@ -579,6 +593,8 @@ public static class ContentManifest
         private void ReadDependencyKey(string line)
         {
             if (TomlKey(line, "modId") is { } needed) _dependencyId = needed;
+            if (TomlKey(line, "side") is { } side)
+                _dependencyClientOnly = side.Equals("CLIENT", StringComparison.OrdinalIgnoreCase);
 
             // NeoForge writes type = "required"; older Forge writes mandatory = true. Both appear
             // in the wild, and a jar built for either has to be read correctly by the same code.
@@ -594,11 +610,18 @@ public static class ContentManifest
 
         private void FlushDependency()
         {
-            if (_dependencyId is { Length: > 0 } && _dependencyRequired) Requires.Add(_dependencyId);
+            if (_dependencyId is { Length: > 0 } && _dependencyRequired && !_dependencyClientOnly)
+                Requires.Add(_dependencyId);
             if (_dependencyId is { Length: > 0 } && !_dependencyRefused) References.Add(_dependencyId);
+            if (_dependencyId?.ToLowerInvariant() is "minecraft" or "forge" or "neoforge")
+            {
+                if (_dependencyClientOnly) _platformForClient = true;
+                else _platformForOthers = true;
+            }
             _dependencyId = null;
             _dependencyRequired = true;
             _dependencyRefused = false;
+            _dependencyClientOnly = false;
         }
     }
 
