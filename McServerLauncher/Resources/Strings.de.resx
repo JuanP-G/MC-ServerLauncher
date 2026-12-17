@@ -1540,6 +1540,12 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Title_FileUnreadable" xml:space="preserve"><value>Eine Datei konnte nicht gelesen werden</value></data>
   <data name="Msg_ListUnreadableFmt" xml:space="preserve"><value>{0} konnte nicht gelesen werden und wurde deshalb nicht geändert. Prüfe, dass kein anderes Programm die Datei geöffnet hat und ihr Inhalt gültig ist.</value></data>
   <data name="Msg_BanListError" xml:space="preserve"><value>Fehler in der Sperrliste: {0}</value></data>
+  <data name="Libraries_AutoUpdateTitle" xml:space="preserve"><value>Bibliotheken beim Start aktualisieren</value></data>
+  <data name="Libraries_AutoUpdateHint" xml:space="preserve"><value>Wenn du den Server von Hand startest, werden Fabric API und die anderen Bibliotheks-Mods auf die neueste kompatible Version gebracht. Nur diese: Eine normale Mod kann verlangen, dass andere gleichzeitig aktualisiert werden, deshalb werden jene weiterhin im Tab „Mods“ aktualisiert. Es wird nichts aktualisiert, wenn der Server nach einem Absturz von selbst neu startet oder wenn die App geöffnet wird.</value></data>
+  <data name="Msg_LibrariesCheckFailed" xml:space="preserve"><value>Neue Bibliotheksversionen konnten nicht geprüft werden. Start mit den installierten.</value></data>
+  <data name="Msg_LibrariesUpdatedFmt" xml:space="preserve"><value>Bibliotheken vor dem Start aktualisiert: {0} ({1}).</value></data>
+  <data name="Msg_LibrariesPartialFmt" xml:space="preserve"><value>Bibliotheken vor dem Start aktualisiert: {0}. {1} konnten nicht aktualisiert werden: {2}. Start mit den bisherigen Versionen.</value></data>
+  <data name="Msg_LibrariesErrorFmt" xml:space="preserve"><value>Die Bibliotheken konnten nicht aktualisiert werden: {0}. Start mit den installierten.</value></data>
   <data name="Playit_TunnelDisabled" xml:space="preserve"><value>Tunnel deaktiviert</value></data>
   <data name="Tunnel_StateDisabled" xml:space="preserve"><value>Dieser Tunnel ist bei Playit deaktiviert: Aktiviere ihn unter Tunnel.</value></data>
   <data name="Tunnel_StateAppAgentOff" xml:space="preserve"><value>Dieser Tunnel gehört zum Agenten der App, der nicht läuft: Bis er startet, kann niemand beitreten (siehe Tunnel).</value></data>

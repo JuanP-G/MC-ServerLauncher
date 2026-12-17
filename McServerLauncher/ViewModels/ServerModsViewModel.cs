@@ -971,6 +971,20 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
 
     private bool CanUpdateAll => HasPendingUpdates && !IsUpdatingAll && !IsCheckingUpdates;
 
+    /// <summary>
+    /// Updates the server's library mods; see <see cref="LibraryUpdater"/>. Run by a start, so the
+    /// jars are not in use.
+    /// </summary>
+    internal async Task<LibraryUpdater.Result> UpdateLibrariesAsync()
+    {
+        var result = await new LibraryUpdater(_config, _modrinthService, _index, CarryDisabledDate)
+            .RunAsync(_lifetime.Token);
+
+        // The rows on screen are the old files' until they are read again.
+        if (result.Updated.Count > 0 || result.Failed.Count > 0) RefreshInstalledMods();
+        return result;
+    }
+
     /// <summary>The line "update all" leaves behind; see <see cref="ModUpdater.AllSummary"/>.</summary>
     internal static string UpdateAllSummary(int updated, IReadOnlyList<string> failed, bool stoppedByServer) =>
         ModUpdater.AllSummary(new ModUpdater.AllResult(updated, failed, stoppedByServer));

@@ -1540,6 +1540,12 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Title_FileUnreadable" xml:space="preserve"><value>Impossible de lire un fichier</value></data>
   <data name="Msg_ListUnreadableFmt" xml:space="preserve"><value>Impossible de lire {0} : il n'a donc pas été modifié. Vérifie qu'aucun autre programme ne le garde ouvert et que son contenu est valide.</value></data>
   <data name="Msg_BanListError" xml:space="preserve"><value>Erreur dans la liste des bannis : {0}</value></data>
+  <data name="Libraries_AutoUpdateTitle" xml:space="preserve"><value>Mettre à jour les bibliothèques au démarrage</value></data>
+  <data name="Libraries_AutoUpdateHint" xml:space="preserve"><value>Quand vous démarrez le serveur à la main, Fabric API et les autres mods bibliothèques passent à leur dernière version compatible. Elles seules : un mod ordinaire peut exiger que d'autres soient mis à jour en même temps, ceux-là restent donc à mettre à jour depuis l'onglet Mods. Rien n'est mis à jour quand le serveur redémarre seul après un plantage ni à l'ouverture de l'application.</value></data>
+  <data name="Msg_LibrariesCheckFailed" xml:space="preserve"><value>Impossible de vérifier les nouvelles versions des bibliothèques. Démarrage avec celles qui sont installées.</value></data>
+  <data name="Msg_LibrariesUpdatedFmt" xml:space="preserve"><value>Bibliothèques mises à jour avant le démarrage : {0} ({1}).</value></data>
+  <data name="Msg_LibrariesPartialFmt" xml:space="preserve"><value>Bibliothèques mises à jour avant le démarrage : {0}. {1} n'ont pas pu l'être : {2}. Démarrage avec les versions qui étaient là.</value></data>
+  <data name="Msg_LibrariesErrorFmt" xml:space="preserve"><value>Impossible de mettre à jour les bibliothèques : {0}. Démarrage avec celles qui sont installées.</value></data>
   <data name="Playit_TunnelDisabled" xml:space="preserve"><value>Tunnel désactivé</value></data>
   <data name="Tunnel_StateDisabled" xml:space="preserve"><value>Ce tunnel est désactivé sur Playit : activez-le dans Tunnels.</value></data>
   <data name="Tunnel_StateAppAgentOff" xml:space="preserve"><value>Ce tunnel appartient à l'agent de l'application, qui est arrêté : personne ne pourra entrer tant qu'il n'a pas démarré (voir Tunnels).</value></data>

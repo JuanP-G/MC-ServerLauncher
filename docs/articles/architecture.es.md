@@ -2029,6 +2029,17 @@ explicación. **Actualizar todas** las recorre una detrás de otra por el mismo 
 fila, con la lista desactivada mientras tanto; un jar en uso para la tanda, porque significa que el
 servidor está en marcha y todos los demás fallarían igual.
 
+**Las librerías pueden actualizarse solas al encender** (`ServerConfig.AutoUpdateLibraries`, desactivado
+por defecto). `ServerViewModel.PassPreflightAsync` llama a `LibraryUpdater` antes de la comprobación de
+dependencias, solo en un arranque que alguien pidió (nunca un reinicio automático ni la apertura de la
+app) y solo en un servidor con carpeta de contenido, versión de Minecraft y JVM. Elige los jars activados
+cuyo id está en `CleanupAdvisor.KnownLibraryIds` y los pasa por `ModUpdater`, así que la descarga, el
+checksum y el cambio de archivo son el mismo código que el del botón. Tiene su propio `PendingUpdateStore`:
+una comprobación sustituye todo el conjunto que recibe, y compartir el de la pestaña Mods borraría las
+actualizaciones mostradas de todos los demás mods. Los mods normales se dejan fuera a propósito, porque una
+versión nueva puede necesitar que se actualicen otros a la vez. Si la tienda no responde o una descarga
+falla, quedan los jars que funcionaban y se dice en la consola; el arranque nunca se rechaza.
+
 **Actualizar o reinstalar deja una sola copia del mod: la nueva.** `ContentReplacement` decide qué otros
 jars son el mismo mod: los que Modrinth pone en el mismo proyecto, los que se dan a sí mismos el mismo id
 (`ContentManifest.Manifest.Id`: el `id` de Fabric, el primer `modId` de `mods.toml`, el `name` de un plugin; no

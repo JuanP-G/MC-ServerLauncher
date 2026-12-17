@@ -42,6 +42,16 @@
 
         <Border Classes="card">
             <DockPanel Classes="setting">
+                <ToggleSwitch Classes="ctl" IsChecked="{Binding AutoUpdateLibraries, Mode=TwoWay}" />
+                <StackPanel>
+                    <TextBlock Text="{loc:Loc Libraries_AutoUpdateTitle}" Classes="title" TextWrapping="Wrap" />
+                    <TextBlock Text="{loc:Loc Libraries_AutoUpdateHint}" Classes="desc" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Classes="card">
+            <DockPanel Classes="setting">
                 <NumericUpDown Classes="ctl" Width="140" Value="{Binding IdleShutdownMinutes, Converter={x:Static vm:WholeNumberConverter.Instance}}"
                                Minimum="0" Maximum="1440" Increment="5" FormatString="0" />
                 <StackPanel>
