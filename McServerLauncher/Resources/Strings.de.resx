@@ -1716,4 +1716,22 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Files_PlacedManyFmt" xml:space="preserve"><value>{0} Dateien abgelegt.</value></data>
   <data name="Files_BandFmt" xml:space="preserve"><value>Diesem Server fehlen {0} Dateien seines Modpacks. Er startet erst, wenn sie vorhanden sind.</value></data>
   <data name="Files_BandButton" xml:space="preserve"><value>Jetzt holen</value></data>
+  <data name="Kind_Modpacks" xml:space="preserve"><value>Modpacks</value></data>
+  <data name="PackAdd_IntroFmt" xml:space="preserve"><value>„{0}“ wird zu diesem Server hinzugefügt. Deine Mods und deine Welt bleiben, wo sie sind.</value></data>
+  <data name="PackAdd_MissingFmt" xml:space="preserve"><value>Diesem Modpack fehlen {0} Dateien, die es nicht mitbringen kann. Danach wirst du einzeln danach gefragt; bis sie da sind, startet der Server nicht.</value></data>
+  <data name="PackAdd_Running" xml:space="preserve"><value>Der Server läuft. Schalte ihn aus, bevor du das Modpack hinzufügst.</value></data>
+  <data name="PackAdd_Install" xml:space="preserve"><value>Zum Server hinzufügen</value></data>
+  <data name="PackAdd_Working" xml:space="preserve"><value>Modpack wird heruntergeladen …</value></data>
+  <data name="PackAdd_ConflictsTitle" xml:space="preserve"><value>Das ändert etwas an deinem Server</value></data>
+  <data name="PackAdd_ReplacedModsFmt" xml:space="preserve"><value>Deine Mods, die durch die des Modpacks ersetzt werden: {0}. Zwei Versionen desselben Mods können nicht zusammen laufen.</value></data>
+  <data name="PackAdd_ReplacedFilesFmt" xml:space="preserve"><value>Konfigurationsdateien, die mit denen des Modpacks überschrieben werden: {0}.</value></data>
+  <data name="PackAdd_WorldNote" xml:space="preserve"><value>Das Modpack bringt eine Welt mit. Sie wird nicht kopiert: Dein Server behält seine eigene.</value></data>
+  <data name="PackAdd_Backup" xml:space="preserve"><value>Was sich ändert, wird vorher im Ordner .before-modpack des Servers gesichert.</value></data>
+  <data name="PackAdd_Anyway" xml:space="preserve"><value>Fortfahren</value></data>
+  <data name="PackAdd_Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="PackAdd_DoneFmt" xml:space="preserve"><value>„{0}“ wurde hinzugefügt. Deine Mods, die weiterhin auf dem Server sind: {1}.</value></data>
+  <data name="PackAdd_Close" xml:space="preserve"><value>Fertig</value></data>
+  <data name="Msg_PackDoesNotFitFmt" xml:space="preserve"><value>„{0}“ ist für Minecraft {1} mit {2}, und dieser Server nutzt Minecraft {3} mit {4}.</value></data>
+  <data name="Msg_PackInUse" xml:space="preserve"><value>Eine Datei des Modpacks konnte nicht geschrieben werden. Läuft der Server, schalte ihn aus und versuche es erneut.</value></data>
+  <data name="PackAdd_ShowList" xml:space="preserve"><value>Anzeigen, welche</value></data>
 </root>

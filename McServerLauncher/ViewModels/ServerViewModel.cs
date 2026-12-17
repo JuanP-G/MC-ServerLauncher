@@ -435,7 +435,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
         RefreshPort();
         RefreshInfo();
-        Mods = new ServerModsViewModel(config);
+        Mods = new ServerModsViewModel(config) { IsServerRunning = () => IsRunning };
 
         _preflight = CreatePreflight(config);
         Backups = new ServerBackupsViewModel(this);

@@ -88,7 +88,18 @@
         <!-- Left: the browser, or the details page in its place -->
         <Border Grid.Column="0" Background="{StaticResource SurfaceCard}" BorderBrush="{StaticResource SurfaceEdge}" BorderThickness="1"
                 CornerRadius="8" Padding="12" Margin="0,0,8,0">
-            <Panel>
+            <Grid RowDefinitions="Auto,*">
+            <!-- Mods (or plugins) and modpacks are two ways to fill the same folder, so one switch
+                 over the store picks which is shown. Only loaders that have modpacks get it. -->
+            <StackPanel x:Name="KindSwitch" Grid.Row="0" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8"
+                        IsVisible="False">
+                <ToggleButton x:Name="ModsKind" IsChecked="True" Padding="14,5" Content="{Binding ContentTabTitle}"
+                              Click="ModsKind_Click" />
+                <ToggleButton x:Name="PacksKind" Padding="14,5" Content="{loc:Loc Kind_Modpacks}"
+                              Click="PacksKind_Click" />
+            </StackPanel>
+            <views:ModpackInstallView x:Name="PackInstall" Grid.Row="1" IsVisible="False" />
+            <Panel x:Name="StorePanel" Grid.Row="1">
                 <!-- The details page replaces the list in place; the list is kept alive underneath
                      so going back is instant and keeps its results and scroll position. -->
                 <ContentControl Content="{Binding Details}" IsVisible="{Binding !IsBrowsing}">
@@ -414,6 +425,7 @@
                     </Grid>
                 </Border>
             </Panel>
+            </Grid>
         </Border>
 
         <!-- Right: installed -->
