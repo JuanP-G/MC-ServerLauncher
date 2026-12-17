@@ -1711,4 +1711,15 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Prot_Punish" xml:space="preserve"><value>Qué le pasa a quien insulta</value></data>
   <data name="Prot_LogCheats" xml:space="preserve"><value>Trampas</value></data>
   <data name="Prot_LogChat" xml:space="preserve"><value>Insultos</value></data>
+  <data name="Msg_PackUnreadable" xml:space="preserve"><value>Este archivo no es un modpack de Modrinth válido (.mrpack).</value></data>
+  <data name="Msg_PackUnsupportedFmt" xml:space="preserve"><value>Este modpack necesita «{0}», que la app todavía no puede instalar.</value></data>
+  <data name="Msg_PackUnsafePathFmt" xml:space="preserve"><value>El modpack intenta escribir en una ruta no permitida: {0}</value></data>
+  <data name="Msg_PackBadDownloadFmt" xml:space="preserve"><value>El modpack no dice de dónde descargar {0} de forma segura.</value></data>
+  <data name="Msg_PackWrongFileFmt" xml:space="preserve"><value>El archivo {0} no es el que describe el modpack. Suele ser un fallo del propio modpack: su autor tiene que corregirlo.</value></data>
+  <data name="Msg_PackIncompleteFmt" xml:space="preserve"><value>El modpack no está completo: necesita {0} archivos que no puede incluir. Descárgalos a mano y pon cada uno en la carpeta que se indica antes de arrancar:</value></data>
+  <data name="Msg_ModWantedWindow" xml:space="preserve"><value>Un mod ha intentado abrir una ventana, y el servidor no las permite. Suele pasar cuando a un modpack le faltan mods por descargar: revisa sus instrucciones.</value></data>
+  <data name="Msg_PackTooBig" xml:space="preserve"><value>El modpack es demasiado grande y no se ha instalado.</value></data>
+  <data name="Msg_PackDownloadingFmt" xml:space="preserve"><value>Descargando {0} de {1}: {2}</value></data>
+  <data name="Msg_PackSkippedClientFmt" xml:space="preserve"><value>{0} solo funciona en el juego del jugador; no se instala en el servidor.</value></data>
+  <data name="Msg_PackSidesUnchecked" xml:space="preserve"><value>No se ha podido consultar a Modrinth qué mods son solo del jugador; si el servidor no arranca, revísalo.</value></data>
 </root>
