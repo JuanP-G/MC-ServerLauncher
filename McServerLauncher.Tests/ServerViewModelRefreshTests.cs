@@ -232,10 +232,11 @@ public class ServerViewModelRefreshTests : IDisposable
     }
 
     [Fact]
-    public void AShutDownServerStopsFollowingItsConfig()
+    public void ADisposedServerStopsFollowingItsConfig()
     {
-        // The subscription is let go in ShutdownAsync. Without that, a view model the app has
-        // finished with keeps reacting to a config somebody else may still be editing.
+        // The subscription is let go in Dispose. Without that, a view model the app has finished
+        // with keeps reacting to a config somebody else may still be editing. Not in
+        // ShutdownAsync: a failed update brings shut-down servers back (see CloseAndShutdownTests).
         var config = new ServerConfig
         {
             Name = "suelto",
@@ -247,6 +248,7 @@ public class ServerViewModelRefreshTests : IDisposable
         {
             var server = new ServerViewModel(config);
             server.ShutdownAsync().GetAwaiter().GetResult();
+            server.Dispose();
 
             var seen = Watch(server);
             config.Type = ServerType.Fabric;

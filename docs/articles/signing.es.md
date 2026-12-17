@@ -64,6 +64,10 @@ ofrecer bajo una etiqueta más nueva (la etiqueta la elige quien tiene permiso d
 nombre del archivo dentro, la firma del `.dmg` no vale como la del `.exe`. La primera línea nombra el
 formato, para que un formato posterior no se confunda con este.
 
+`sign-package.ps1` solo firma lo que puede ser un paquete: antes de pedir la contraseña rechaza un
+archivo de menos de 1 MB o que empiece por `mcsl-`, como los mensajes que verifica la app. Con varios
+archivos, si rechaza uno no firma ninguno.
+
 ### Dos formatos mientras quede alguien en la 1.21.1
 
 Las apps en la 1.21.1 leen `<paquete>.sig`, una firma de los bytes del paquete solos, y no saben nada de
@@ -84,6 +88,11 @@ si lo hicieran, quitar un asset rebajaría la comprobación a la más débil. Cu
 
 Entre el paso 2 y el 3 (unos cinco minutos) quien pulse Actualizar en Linux o macOS irá a la página de
 la release en vez de actualizarse: el fallo seguro.
+
+Los dos workflows construyen desde la etiqueta de la release, también al lanzarlos a mano (*Run
+workflow*, con la etiqueta). **No sustituyen un paquete firmado**: una build nueva no coincidiría con su
+firma. Para reconstruirlo a propósito, borra sus `.sig2` y `.sig` de la release, lanza el workflow y
+vuelve a firmar.
 
 Los hashes que imprime el paso 3 están también en los logs de los workflows. Este flujo firma **lo que
 GitHub Actions construyó**, así que si dudas alguna vez de la build, compáralos antes de escribir la
@@ -113,7 +122,7 @@ toque ninguno, y `sign-news.ps1` se niega a firmar un archivo con retorno de car
 bytes.
 
 La app comprueba la firma **antes** de leer nada, y vuelve a comprobar la copia guardada cada vez que la
-lee. Lo que puede hacer un aviso está limitado por diseño: es texto y un enlace a cuatro sitios; nunca
+lee. Lo que puede hacer un aviso está limitado por diseño: es texto y un enlace a cinco sitios; nunca
 ejecuta ni descarga nada. La lista completa de lo que se comprueba está en
 [Anuncios](announcements.es.md#cómo-se-comprueba).
 
@@ -148,7 +157,7 @@ Las apps instaladas siguen confiando en ella, así que quien la tenga puede firm
 aceptarían. La única solución es una release que la quite de `TrustedKeys`, firmada con la última vez que
 se use la clave filtrada, así que hay que sacarla rápido; publica además un aviso de seguridad. Por eso la
 clave va cifrada y fuera de GitHub. Hasta entonces, quien la tenga podría firmar también avisos falsos;
-son texto y un enlace a cuatro sitios, mucho menos que una actualización, pero llegan a todas las apps
+son texto y un enlace a cinco sitios, mucho menos que una actualización, pero llegan a todas las apps
 instaladas.
 
 ## Lo que esto no cubre

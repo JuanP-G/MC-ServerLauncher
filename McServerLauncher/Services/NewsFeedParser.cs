@@ -44,9 +44,19 @@ public static class NewsFeedParser
     /// </summary>
     internal static readonly TimeSpan MaxUrgentSpan = TimeSpan.FromDays(30);
 
-    /// <summary>The hosts a notice's "more information" link may point to: the project, its site and Playit.</summary>
+    /// <summary>
+    /// How long a tip written without <c>until</c> is listed, from its start. A tip may leave the end
+    /// out, but one left in the file and forgotten would otherwise stay at the top of the list for
+    /// good.
+    /// </summary>
+    internal static readonly TimeSpan TipDefaultSpan = TimeSpan.FromDays(60);
+
+    /// <summary>
+    /// The hosts a notice's link may point to: the project, its site, Playit and the invite to the
+    /// project's Discord.
+    /// </summary>
     internal static readonly string[] LinkHosts =
-        ["github.com", "playit.gg", "mc-server-launcher.vercel.app", "juanp-g.github.io"];
+        ["github.com", "playit.gg", "mc-server-launcher.vercel.app", "juanp-g.github.io", "discord.gg"];
 
     private static readonly Regex IdPattern = new(@"^[A-Za-z0-9][A-Za-z0-9._-]*$", RegexOptions.Compiled);
 
@@ -128,6 +138,7 @@ public static class NewsFeedParser
             until = parsedUntil;
         }
         if (urgent && until is null) return null;
+        until ??= from + TipDefaultSpan;
         if (until is { } end && end <= from) return null;
         if (urgent && until is { } limit && limit > from + MaxUrgentSpan) until = from + MaxUrgentSpan;
 
@@ -147,7 +158,12 @@ public static class NewsFeedParser
         var text = ReadText(element);
         if (text.Count == 0) return null;
 
-        return new NewsItem(id, kind, status, from, until, resolvedAt, audience, link, text);
+        // How it looks never costs the notice: a value this version does not know means the plain look,
+        // so a later app can add one without older ones dropping the notice.
+        var style = Str(element, "style", out var rawStyle) && rawStyle == "banner" ? NewsStyle.Banner : NewsStyle.Icon;
+        var brand = Str(element, "brand", out var rawBrand) && rawBrand == "discord" ? NewsBrand.Discord : NewsBrand.None;
+
+        return new NewsItem(id, kind, status, from, until, resolvedAt, audience, link, text, style, brand);
     }
 
     private static bool ReadAudience(JsonElement element, out NewsAudience audience)

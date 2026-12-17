@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "version": "1.9.1",
+  "date": "2026-08-20",
+  "headline": {
+    "es": "El servidor se apaga y se despierta solo",
+    "en": "The server sleeps and wakes by itself",
+    "pt": "O servidor desliga e acorda sozinho",
+    "fr": "Le serveur s'éteint et se réveille tout seul",
+    "de": "Der Server schläft und wacht von selbst auf"
+  },
+  "notes": [
+    {
+      "id": "idle-shutdown-and-start-on-join",
+      "kind": "feature",
+      "areas": [
+        "servers",
+        "network"
+      ],
+      "title": {
+        "es": "Apagado por inactividad y encendido al entrar",
+        "en": "Idle shutdown and start on join",
+        "pt": "Desligar por inatividade e ligar ao entrar",
+        "fr": "Arrêt en cas d'inactivité et démarrage à la connexion",
+        "de": "Abschalten bei Leerlauf und Start beim Beitreten"
+      },
+      "summary": {
+        "es": "Se apaga cuando lleva un rato sin nadie y vuelve a encenderse en cuanto alguien intenta entrar. Se activa en la configuración de cada servidor. A quien intente entrar mientras está apagado le sale un aviso, tanto en la lista de servidores como al pulsar Entrar, en vez del típico error de conexión.",
+        "en": "Your server can look after itself: it stops once nobody has been on for a while, and starts again as soon as someone tries to join. Turn it on in each server's settings. Anyone trying to join while it is off gets a proper message, both in the server list and when pressing Join, instead of the usual connection error.",
+        "pt": "O teu servidor pode cuidar-se sozinho: desliga-se quando já não há ninguém há algum tempo e volta a ligar assim que alguém tenta entrar. Ativa-se nas definições de cada servidor. Quem tentar entrar enquanto está desligado recebe um aviso a sério, tanto na lista de servidores como ao carregar em Entrar, em vez do erro de ligação do costume.",
+        "fr": "Ton serveur peut se débrouiller seul : il s'arrête quand plus personne n'est là depuis un moment et redémarre dès que quelqu'un essaie de se connecter. À activer dans les réglages de chaque serveur. Qui essaie de se connecter pendant qu'il est éteint reçoit un vrai message, dans la liste des serveurs et en appuyant sur Rejoindre, au lieu de l'erreur de connexion habituelle.",
+        "de": "Dein Server kann sich selbst versorgen: Er stoppt, wenn eine Weile niemand da war, und startet wieder, sobald jemand beitreten will. In den Einstellungen des jeweiligen Servers aktivierbar. Wer beitreten will, während er aus ist, bekommt eine richtige Nachricht — in der Serverliste und beim Klick auf Beitreten — statt des üblichen Verbindungsfehlers."
+      }
+    },
+    {
+      "id": "sharp-icon-on-linux-and-macos",
+      "kind": "fix",
+      "areas": [
+        "interface"
+      ],
+      "title": {
+        "es": "Icono nítido en Linux y macOS",
+        "en": "Sharp icon on Linux and macOS",
+        "pt": "Ícone nítido no Linux e no macOS",
+        "fr": "Icône nette sous Linux et macOS",
+        "de": "Scharfes Symbol unter Linux und macOS"
+      },
+      "summary": {
+        "es": "El icono de la app ya no se ve borroso en Linux ni en macOS: se empaquetaba el tamaño más pequeño ampliado.",
+        "en": "The app icon is no longer blurry on Linux and macOS: the smallest size was being packaged, scaled up.",
+        "pt": "O ícone da aplicação já não se vê desfocado no Linux nem no macOS: estava a empacotar-se o tamanho mais pequeno ampliado.",
+        "fr": "L'icône de l'application n'est plus floue sous Linux ni macOS : c'était la plus petite taille qui était empaquetée, agrandie.",
+        "de": "Das App-Symbol ist unter Linux und macOS nicht mehr unscharf: bisher wurde die kleinste Größe hochskaliert mitgeliefert."
+      }
+    }
+  ]
+}

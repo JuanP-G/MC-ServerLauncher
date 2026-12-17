@@ -14,8 +14,9 @@ public class TunnelInventoryTests
     private static PlayitTunnel Udp(string id, string name, int port) =>
         new(id, name, port, id + ".ply.gg", null, "udp", 40000 + port % 1000);
 
-    private static ServerPorts Server(string name, int? java, int? bedrock = null, bool playit = true) =>
-        new(name.ToLowerInvariant(), name, java, bedrock, playit);
+    private static ServerPorts Server(string name, int? java, int? bedrock = null, bool playit = true,
+        bool netherNet = true) =>
+        new(name.ToLowerInvariant(), name, java, bedrock, playit, netherNet);
 
     private static TunnelReport Report(IReadOnlyList<PlayitTunnel> tunnels, params ServerPorts[] servers) =>
         TunnelInventory.Build(tunnels, servers);

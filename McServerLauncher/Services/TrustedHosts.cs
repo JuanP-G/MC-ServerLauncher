@@ -30,6 +30,11 @@ public static class TrustedHosts
     /// </summary>
     public static readonly string[] Mojang = ["mojang.com"];
 
+    /// <summary>
+    /// What a version JSON lists for the game itself: Mojang's hosts and its library repository.
+    /// </summary>
+    public static readonly string[] MojangGame = ["mojang.com", "libraries.minecraft.net"];
+
     /// <summary>PaperMC's API and the host its build files are served from.</summary>
     public static readonly string[] Paper = ["papermc.io"];
 
@@ -45,6 +50,16 @@ public static class TrustedHosts
     /// is fetched.
     /// </summary>
     public static readonly string[] Images = ["modrinth.com", "mc-heads.net"];
+
+    /// <summary>
+    /// Where the files a modpack lists may come from: the four hosts Modrinth's format allows
+    /// (Modrinth, GitHub and GitLab), plus GitHub's own download host, which it redirects to.
+    /// </summary>
+    public static readonly string[] ModpackFiles =
+        ["cdn.modrinth.com", "github.com", "githubusercontent.com", "gitlab.com"];
+
+    /// <summary>Horizon's own download host, which serves its signed release list and its builds.</summary>
+    public static readonly string[] Horizon = ["dl.playhorizon.dev"];
 
     /// <summary>
     /// Where a GitHub release's file is served from. The asset link is on <c>github.com</c> (checked

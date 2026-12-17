@@ -71,6 +71,9 @@ public static class PerformanceAdvice
         var advice = new List<Advice>();
         if (status.Level < PerformanceLevel.Tight) return advice;
 
+        // The advice is about Java's heap and flags, which Horizon has neither of.
+        if (input.Type == ServerType.Horizon) return advice;
+
         var saturated = status.Level == PerformanceLevel.Saturated;
         var memoryCause = status.Cause is PerformanceCause.Memory or PerformanceCause.OutOfMemory;
 

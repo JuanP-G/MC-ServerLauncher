@@ -191,8 +191,17 @@ public partial class ServerViewModel
             ConfigChanged?.Invoke();
 
             int? publicPort = null;
-            if (Config.PlayitEnabled && !string.IsNullOrEmpty(playitKey))
-                publicPort = await EnsureBedrockTunnelAsync(playitKey!, portWasAlreadyOurs);
+            if (!Config.BedrockNetherNet && Config.PlayitEnabled)
+                OnConsoleLine(Localizer.Get("Msg_NetherNetOff"));
+            else if (Config.PlayitEnabled && !string.IsNullOrEmpty(playitKey))
+            {
+                // A tunnel that cannot be made (no free port) must not leave Geyser half set up.
+                try { publicPort = await EnsureBedrockTunnelAsync(playitKey!, portWasAlreadyOurs); }
+                catch (UserFacingException ex)
+                {
+                    OnConsoleLine(Localizer.Format("Msg_TunnelCreateError", ErrorMessages.Describe(ex)));
+                }
+            }
             else
                 OnConsoleLine(Localizer.Get("Msg_CrossplayNoTunnel"));
 
@@ -384,7 +393,16 @@ public partial class ServerViewModel
                 BedrockState = found.State;
             });
 
-            if (found.State == BedrockAddressState.Ready)
+            if (found.State != BedrockAddressState.Ready) return;
+
+            // NetherNet: nothing to broadcast, and the token is what Geyser needs. Somebody's own
+            // nxs setup is left alone unless this server asked the app for it.
+            var tunnel = PlayitApiService.Match(tunnels!, Config.BedrockPort, udp: true);
+            if (tunnel is { IsNetherNet: true })
+            {
+                if (Config.BedrockNetherNet) await ConfigureNetherNetAsync(tunnel.Id);
+            }
+            else
                 _crossplay.WriteConfig(Config, int.Parse(found.PublicPort));
         }
         catch
@@ -392,6 +410,80 @@ public partial class ServerViewModel
             // Best-effort, like the Java address: a failed lookup keeps whatever was shown — but it
             // no longer keeps it silently. An empty panel that never explains itself is the bug.
             RunOnUi(() => BedrockState = BedrockAddressState.Failed);
+        }
+    }
+
+    /// <summary>The tunnel whose token is already in Geyser's config, so it is asked for once.</summary>
+    private string? _netherNetTunnelId;
+
+    private bool _netherNetTokenMissingSaid;
+
+    /// <summary>Writes the tunnel's token into Geyser's config. The token is never shown or logged.</summary>
+    private async Task ConfigureNetherNetAsync(string tunnelId)
+    {
+        if (_netherNetTunnelId == tunnelId)
+        {
+            _crossplay.WriteConfig(Config, null);
+            return;
+        }
+
+        if (await _playitApi.TryGetNetherNetTokenAsync(tunnelId) is not { } token)
+        {
+            if (!_netherNetTokenMissingSaid) OnConsoleLine(Localizer.Get("Msg_NetherNetNoToken"));
+            _netherNetTokenMissingSaid = true;
+            return;
+        }
+
+        // Switched off while Playit was answering.
+        if (!Config.BedrockNetherNet) return;
+
+        _crossplay.WriteConfig(Config, null, token);
+        _netherNetTunnelId = tunnelId;
+        _netherNetTokenMissingSaid = false;
+        OnConsoleLine(Localizer.Get("Msg_NetherNetReady"));
+        if (IsRunning) OnConsoleLine(Localizer.Get("Msg_BedrockRestartToApply"));
+    }
+
+    /// <summary>
+    /// Applies the NetherNet switch of a server that already has crossplay: creates the tunnel and
+    /// configures Geyser, or puts Geyser back on its own signalling.
+    /// </summary>
+    public async Task ApplyNetherNetAsync(string? playitKey)
+    {
+        try
+        {
+            _netherNetTunnelId = null;
+            _netherNetTokenMissingSaid = false;
+            if (!Config.BedrockNetherNet)
+            {
+                _crossplay.ClearNetherNet(Config);
+                if (IsRunning) OnConsoleLine(Localizer.Get("Msg_BedrockRestartToApply"));
+            }
+            else if (!string.IsNullOrEmpty(playitKey))
+            {
+                await CreateBedrockTunnelAsync(playitKey);
+                _ = PollForNetherNetAsync();
+                return;
+            }
+            else
+                OnConsoleLine(Localizer.Get("Msg_CrossplayNoTunnel"));
+
+            await RefreshBedrockAddressAsync(fresh: true);
+        }
+        catch (Exception ex)
+        {
+            OnConsoleLine(Localizer.Format("Msg_ErrorFmt", ErrorMessages.Describe(ex)));
+        }
+    }
+
+    /// <summary>Waits for Playit to publish a tunnel just made; the panel may already say Ready.</summary>
+    private async Task PollForNetherNetAsync()
+    {
+        foreach (var seconds in AddressRetry.DelaysSeconds)
+        {
+            if (_netherNetTunnelId is not null || !Config.BedrockNetherNet) return;
+            await Task.Delay(TimeSpan.FromSeconds(seconds));
+            await RefreshBedrockAddressAsync(fresh: true);
         }
     }
 
@@ -413,7 +505,7 @@ public partial class ServerViewModel
     /// </remarks>
     public async Task CreateBedrockTunnelAsync(string playitKey)
     {
-        if (!Config.CrossplayEnabled || Config.BedrockPort <= 0) return;
+        if (!Config.CrossplayEnabled || !Config.BedrockNetherNet || Config.BedrockPort <= 0) return;
 
         try
         {
@@ -462,12 +554,12 @@ public partial class ServerViewModel
             _crossplay.WriteConfig(Config, null);
             OnConsoleLine(Localizer.Format("Msg_BedrockMovedFmt", old, next));
 
-            if (Config.PlayitEnabled && !string.IsNullOrEmpty(playitKey))
+            if (Config.BedrockNetherNet && Config.PlayitEnabled && !string.IsNullOrEmpty(playitKey))
             {
                 var publicPort = await EnsureBedrockTunnelAsync(playitKey, portWasAlreadyOurs: false);
                 _crossplay.WriteConfig(Config, publicPort);
             }
-            else if (Config.PlayitEnabled)
+            else if (Config.BedrockNetherNet && Config.PlayitEnabled)
             {
                 OnConsoleLine(Localizer.Format("Msg_BedrockNeedTunnelFmt", next));
             }

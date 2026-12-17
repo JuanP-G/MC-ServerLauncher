@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "version": "1.10.3.2",
+  "date": "2026-08-30",
+  "notes": [
+    {
+      "id": "the-type-picker-is-no-longer-one-step-behind",
+      "kind": "fix",
+      "areas": [
+        "servers",
+        "interface"
+      ],
+      "title": {
+        "es": "El selector de tipo ya no va un paso por detrás",
+        "en": "The type picker is no longer one step behind",
+        "pt": "O seletor de tipo já não fica um passo atrás",
+        "fr": "Le sélecteur de type n'a plus un temps de retard",
+        "de": "Die Typauswahl hinkt nicht mehr hinterher"
+      },
+      "summary": {
+        "es": "Arreglado de verdad lo del tipo de servidor: el selector iba una selección por detrás. Al pulsar una tarjeta, todo lo que reacciona al cambio leía todavía el tipo anterior, y por eso el primer cambio parecía no hacer nada y el segundo sí.",
+        "en": "The server type is properly fixed now: the picker was one selection behind. On clicking a card, everything reacting to the change still read the previous type — which is why the first change appeared to do nothing and the second one worked.",
+        "pt": "O tipo de servidor está mesmo corrigido: o seletor ia uma seleção atrasado. Ao carregar num cartão, tudo o que reage à mudança ainda lia o tipo anterior — daí a primeira mudança parecer não fazer nada e a segunda funcionar.",
+        "fr": "Le type de serveur est vraiment corrigé : le sélecteur avait une sélection de retard. En cliquant sur une carte, tout ce qui réagit au changement lisait encore le type précédent — d’où le premier changement sans effet et le second qui marchait.",
+        "de": "Die Serverart ist nun wirklich behoben: Die Auswahl hinkte eine Wahl hinterher. Beim Klick auf eine Karte las alles, was auf die Änderung reagiert, noch die vorherige Art — deshalb schien die erste Änderung nichts zu tun und die zweite funktionierte."
+      },
+      "callout": {
+        "kind": "important",
+        "text": {
+          "es": "Sigue siendo una BETA.",
+          "en": "This is still a BETA.",
+          "pt": "Continua a ser uma BETA.",
+          "fr": "C’est toujours une BÊTA.",
+          "de": "Dies ist weiterhin eine BETA."
+        }
+      }
+    },
+    {
+      "id": "paper-and-purpur-with-or-in-the-path",
+      "kind": "fix",
+      "areas": [
+        "servers"
+      ],
+      "title": {
+        "es": "Paper y Purpur con «+» o «!» en la ruta",
+        "en": "Paper and Purpur with \"+\" or \"!\" in the path",
+        "pt": "Paper e Purpur com «+» ou «!» no caminho",
+        "fr": "Paper et Purpur avec « + » ou « ! » dans le chemin",
+        "de": "Paper und Purpur mit „+“ oder „!“ im Pfad"
+      },
+      "summary": {
+        "es": "Paper y Purpur no arrancan si la ruta de la carpeta lleva un «+» o un «!». Ahora se avisa mientras escribes el nombre, se impide crear o convertir ahí, y si aún así ocurre la app lo explica en vez de reintentar tres veces en silencio. Los servidores de mods no tienen esa limitación: por eso una carpeta que llevaba meses funcionando dejaba de hacerlo justo al pasarla a Paper.",
+        "en": "Paper and Purpur will not start when the folder path contains a “+” or a “!”. You are now warned while typing the name, stopped from creating or converting there, and if it happens anyway the app explains it instead of silently retrying three times. Mod-loader servers have no such limitation — which is why a folder that had worked for months stopped working the moment it became Paper.",
+        "pt": "O Paper e o Purpur não arrancam se o caminho da pasta tiver um “+” ou um “!”. Agora avisa-se enquanto escreves o nome, impede-se criar ou converter aí, e se mesmo assim acontecer a app explica em vez de tentar três vezes em silêncio. Os servidores de mods não têm essa limitação — por isso uma pasta que funcionava há meses deixou de funcionar ao passar para Paper.",
+        "fr": "Paper et Purpur ne démarrent pas si le chemin du dossier contient un « + » ou un « ! ». On te prévient dès la saisie du nom, on empêche d’y créer ou d’y convertir, et si cela arrive quand même l’application l’explique au lieu de réessayer trois fois en silence. Les serveurs à mods n’ont pas cette limite — c’est pourquoi un dossier qui marchait depuis des mois a cessé de marcher au passage à Paper.",
+        "de": "Paper und Purpur starten nicht, wenn der Ordnerpfad ein „+“ oder ein „!“ enthält. Jetzt wird schon beim Tippen des Namens gewarnt, das Anlegen oder Umwandeln dort verhindert, und falls es doch passiert, erklärt es die App, statt dreimal stumm neu zu starten. Mod-Loader-Server haben diese Einschränkung nicht — darum hörte ein Ordner, der monatelang lief, genau beim Wechsel zu Paper auf zu funktionieren."
+      }
+    }
+  ]
+}

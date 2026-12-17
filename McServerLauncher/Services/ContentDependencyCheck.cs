@@ -53,7 +53,7 @@ public static class ContentDependencyCheck
 
     /// <summary>What a server's content folder is missing.</summary>
     public static IReadOnlyList<Missing> CheckServer(ServerConfig config) =>
-        Check(ContentManifest.ReadFolder(ContentManifest.FolderOf(config)));
+        Check(ContentManifest.ReadFolder(ContentManifest.FolderOf(config), config.Type));
 
     /// <summary>
     /// Whether to stop and ask the user about what is missing.

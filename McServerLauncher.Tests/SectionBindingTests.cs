@@ -54,13 +54,21 @@ public class SectionBindingTests
         Assert.True(regionStart > 0, "ya no está la rejilla de regiones de Playit");
         var regionEnd = xaml.IndexOf("</ItemsControl>", regionStart, StringComparison.Ordinal);
 
+        var noticeStart = xaml.IndexOf("<ItemsControl ItemsSource=\"{Binding Notices}\">", StringComparison.Ordinal);
+        Assert.True(noticeStart > 0, "ya no está la lista de mensajes de Playit");
+        var noticeEnd = xaml.IndexOf("</ItemsControl>", noticeStart, StringComparison.Ordinal);
+
         var rows = xaml[rowStart..rowEnd];
+        var notices = xaml[noticeStart..noticeEnd];
         var suggestions = xaml[sugStart..sugEnd];
         var lanes = xaml[laneStart..laneEnd];
         var regions = xaml[regionStart..regionEnd];
-        var screen = xaml.Replace(rows, "").Replace(suggestions, "").Replace(lanes, "").Replace(regions, "");
+        var screen = xaml.Replace(rows, "").Replace(suggestions, "").Replace(lanes, "").Replace(regions, "")
+            .Replace(notices, "");
 
         AssertAllExist(typeof(TunnelsViewModel), Bound(screen));
+        AssertAllExist(typeof(TunnelNoticeViewModel),
+            Bound(notices).Where(n => n != "Notices"));
         // The network line and page bind through the screen's Network property.
         AssertAllExist(typeof(PlayitNetworkViewModel),
             Regex.Matches(screen, @"\{Binding Network\.(\w+)[,}]").Select(m => m.Groups[1].Value).Distinct());
@@ -96,27 +104,26 @@ public class SectionBindingTests
     }
 
     [Fact]
-    public void NewsViewBindsToTheNewsViewModelOrItsRows()
+    public void NewsViewBindsToNamesThatExistOnTheScreenOrOnOneOfItsRows()
     {
         var xaml = View("NewsView.axaml");
 
-        // The version rows and the notice rows each bind to their own row; the rest of the screen to the
-        // screen itself.
-        string List(string source)
-        {
-            var start = xaml.IndexOf($"<ItemsControl ItemsSource=\"{{Binding {source}}}\">", StringComparison.Ordinal);
-            var end = xaml.IndexOf("</ItemsControl>", start, StringComparison.Ordinal);
-            Assert.True(start > 0 && end > start, $"ya no está la lista {source} de la pantalla de novedades");
-            return xaml[start..end];
-        }
+        // The article is read through nested templates (sections, steps, changes, media), each with its own
+        // row type, so a name is accepted when some type of the screen has it: enough to catch a typo.
+        // The harness that renders the real view catches the finer cases at run time.
+        Type[] types =
+        [
+            typeof(NewsViewModel), typeof(NewsEntryViewModel), typeof(NewsFilterChipViewModel),
+            typeof(NewsSectionViewModel), typeof(NewsStepViewModel), typeof(NewsMediaViewModel),
+            typeof(NewsChangeViewModel), typeof(NewsPullRequestViewModel), typeof(NewsNoteViewModel), typeof(NewsTagViewModel),
+        ];
 
-        var versions = List("Versions");
-        var notices = List("Notices");
-        var screen = xaml.Replace(versions, "").Replace(notices, "");
+        var names = Regex.Matches(xaml, @"\{Binding (?:Selected\.)?(\w+)[,}]").Select(m => m.Groups[1].Value).Distinct().ToList();
+        Assert.NotEmpty(names);
 
-        AssertAllExist(typeof(NewsViewModel), Bound(screen));
-        AssertAllExist(typeof(NewsVersionRowViewModel), Bound(versions.Replace("{Binding Versions}", "")));
-        AssertAllExist(typeof(NewsNoticeViewModel), Bound(notices.Replace("{Binding Notices}", "")));
+        // Bindings to the row itself ({Binding}) and to the item are not names; "Mode" is a setting.
+        var missing = names.Where(n => !types.Any(t => t.GetProperty(n) is not null)).ToList();
+        Assert.True(missing.Count == 0, "la vista de novedades enlaza nombres que ningún modelo tiene: " + string.Join(", ", missing));
     }
 
     [Fact]

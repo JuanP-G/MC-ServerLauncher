@@ -51,7 +51,11 @@ internal sealed class PendingUpdateStore
     /// <summary>Remembers a newer version for a jar, as the check saw it.</summary>
     public void Remember(string filePath, ModUpdateInfo info)
     {
+        // The jar can be toggled, updated or deleted while the store is being asked: then there is
+        // nothing left to remember an update for.
         var file = new FileInfo(filePath);
+        if (!file.Exists) return;
+
         _byPath[KeyFor(filePath)] = new Pending(info, file.Length, file.LastWriteTimeUtc);
     }
 

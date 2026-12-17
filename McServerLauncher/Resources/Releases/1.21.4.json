@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "version": "1.21.4",
+  "date": "2026-11-01",
+  "notes": [
+    {
+      "id": "the-finder-knows-what-you-already-have",
+      "kind": "improvement",
+      "areas": [
+        "mods"
+      ],
+      "title": {
+        "es": "El buscador sabe lo que ya tienes",
+        "en": "The finder knows what you already have",
+        "pt": "O buscador sabe o que você já tem",
+        "fr": "La recherche sait ce que vous avez déjà",
+        "de": "Die Suche weiß, was du schon hast"
+      },
+      "summary": {
+        "es": "En el buscador de mods y plugins, cada resultado ya sabe si lo tienes: «Instalar» se queda solo para lo que no está en el servidor. Lo que ya está instalado y al día muestra «Instalado» en verde, con un tick, y no se puede pulsar. Si hay una versión más nueva, el botón pasa a «Actualizar», en ámbar, y la instala en su sitio. Si el mod está desactivado, el botón lo dice y al pulsarlo se activa sin salir del buscador. También reconoce los mods que copiaste a mano en la carpeta, siempre que Modrinth los conozca, y vale igual para plugins, para los mods solo cliente (paquete de jugadores) y para el botón de la página de detalles.",
+        "en": "In the mod and plugin browser, every result now knows whether you have it: \"Install\" is left for what is not on the server. What is already installed and up to date shows a green \"Installed\" with a tick and can't be clicked. If there is a newer version, the button becomes an amber \"Update\" and installs it in place. If the mod is switched off, the button says so and clicking it switches it on without leaving the browser. It also recognises mods you copied into the folder by hand, as long as Modrinth knows them, and it works the same for plugins, for client-only mods (the players' pack) and for the button on the details page.",
+        "pt": "No navegador de mods e plugins, cada resultado agora sabe se você já o tem: \"Instalar\" fica só para o que não está no servidor. O que já está instalado e atualizado mostra \"Instalado\" em verde, com um visto, e não pode ser clicado. Se houver uma versão mais nova, o botão passa a \"Atualizar\", em âmbar, e instala no mesmo lugar. Se o mod estiver desativado, o botão diz isso e, ao clicar, ele é ativado sem sair do navegador. Também reconhece mods copiados à mão para a pasta, desde que o Modrinth os conheça, e vale igual para plugins, para mods só de cliente (pacote de jogadores) e para o botão da página de detalhes.",
+        "fr": "Dans le navigateur de mods et de plugins, chaque résultat sait désormais si vous l'avez déjà : « Installer » ne reste que pour ce qui n'est pas sur le serveur. Ce qui est déjà installé et à jour affiche « Installé » en vert, avec une coche, et ne se clique pas. S'il existe une version plus récente, le bouton devient un « Mettre à jour » ambre et l'installe sur place. Si le mod est désactivé, le bouton le dit et un clic l'active sans quitter le navigateur. Il reconnaît aussi les mods copiés à la main dans le dossier, pourvu que Modrinth les connaisse, et cela vaut de même pour les plugins, pour les mods côté client uniquement (le pack des joueurs) et pour le bouton de la page de détails.",
+        "de": "Im Mod- und Plugin-Browser weiß jedes Ergebnis jetzt, ob du es schon hast: „Installieren“ bleibt nur für das, was nicht auf dem Server ist. Was bereits installiert und aktuell ist, zeigt ein grünes „Installiert“ mit Häkchen und lässt sich nicht anklicken. Gibt es eine neuere Version, wird der Knopf zu einem gelben „Aktualisieren“ und installiert sie an Ort und Stelle. Ist der Mod ausgeschaltet, sagt der Knopf das, und ein Klick schaltet ihn ein, ohne den Browser zu verlassen. Auch von Hand in den Ordner kopierte Mods werden erkannt, sofern Modrinth sie kennt, und es gilt ebenso für Plugins, für reine Client-Mods (Spielerpaket) und für den Knopf auf der Detailseite."
+      }
+    }
+  ]
+}

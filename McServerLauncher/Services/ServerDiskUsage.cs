@@ -91,8 +91,9 @@ public static class ServerDiskUsageService
         string levelName;
         try
         {
-            // A native server (Pumpkin) has no server.properties: its level name is in its own file.
-            var props = ServerTypeCatalog.IsNative(type)
+            // Pumpkin has no server.properties: its level name is in its own file. Horizon's comes
+            // from server.toml, which ServerPropertiesService already answers with.
+            var props = type == ServerType.Pumpkin
                 ? PumpkinConfig.ReadAsProperties(root)
                 : new ServerPropertiesService().Read(Path.Combine(root, "server.properties"));
             levelName = ServerPropertiesService.GetLevelName(props);

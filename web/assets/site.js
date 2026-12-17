@@ -438,6 +438,20 @@
   // versiones de este repositorio, en GitHub y por https. Si no, se queda en la página de versiones.
   var DOWNLOAD_PREFIX = 'https://github.com/' + REPO + '/releases/download/';
 
+  // El título de cada versión en el idioma de la página. En GitHub van como «español / inglés»;
+  // en alemán, francés y portugués los pone build.py en data-titles (web/_i18n/releases.json) y,
+  // si una versión aún no está ahí, se enseña el inglés.
+  var lang = document.documentElement.lang.split('-')[0], titles = {};
+  try { titles = JSON.parse(cfg.titles || '{}'); } catch (e) { /* sin traducciones */ }
+  function releaseTitle(rel){
+    if (Object.prototype.hasOwnProperty.call(titles, rel.tag_name)) return titles[rel.tag_name];
+    // Muchos títulos repiten el número de versión al principio; nos quedamos con la parte útil.
+    var full = (rel.name || rel.tag_name).replace(/^MC Server Launcher\s*[\d.]*\s*[—-]\s*/, '');
+    var cut = full.indexOf(' / ');
+    if (cut < 0) return full;
+    return lang === 'es' ? full.slice(0, cut) : full.slice(cut + 3);
+  }
+
   // El listado se guarda diez minutos en la pestaña: cambiar de idioma o volver a la portada no
   // vuelve a bajarlo (son unos 35 KB y la API sin autenticar da 60 peticiones/hora por IP). Solo
   // se guardan los campos que se usan. Si el almacenamiento no está disponible, se pide siempre.
@@ -503,8 +517,7 @@
         // La dirección viene de la respuesta de la API: solo se sigue si es de GitHub y por https.
         name.href = /^https:\/\/github\.com\//.test(rel.html_url)
           ? rel.html_url : 'https://github.com/' + REPO + '/releases';
-        // Muchos títulos repiten el número de versión al principio; nos quedamos con la parte útil.
-        name.textContent = (rel.name || rel.tag_name).replace(/^MC Server Launcher\s*[\d.]*\s*[—-]\s*/, '');
+        name.textContent = releaseTitle(rel);
         var date = document.createElement('span');
         date.className = 'rel-date';
         date.textContent = new Date(rel.published_at).toLocaleDateString(cfg.locale,

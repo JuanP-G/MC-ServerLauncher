@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.IO;
+using McServerLauncher.Models;
 
 namespace McServerLauncher.Services;
 
@@ -21,22 +22,23 @@ namespace McServerLauncher.Services;
 /// </remarks>
 public sealed class ContentManifestCache
 {
-    private readonly ConcurrentDictionary<string, (long Length, DateTime Written,
+    private readonly ConcurrentDictionary<(string Path, ServerType Type), (long Length, DateTime Written,
         ContentManifest.Manifest Manifest)> _known = new();
 
     /// <summary>The jar's manifest, reading it only if this exact file has not been read already.</summary>
-    public ContentManifest.Manifest Read(string path)
+    /// <remarks>Remembered per server type: a converted server reads the same jar differently.</remarks>
+    public ContentManifest.Manifest Read(string path, ServerType type)
     {
         var info = new FileInfo(path);
-        if (!info.Exists) return ContentManifest.Read(path);
+        if (!info.Exists) return ContentManifest.Read(path, type);
 
         var stamp = (info.Length, info.LastWriteTimeUtc);
-        if (_known.TryGetValue(path, out var cached) &&
+        if (_known.TryGetValue((path, type), out var cached) &&
             cached.Length == stamp.Length && cached.Written == stamp.LastWriteTimeUtc)
             return cached.Manifest;
 
-        var manifest = ContentManifest.Read(path);
-        _known[path] = (stamp.Length, stamp.LastWriteTimeUtc, manifest);
+        var manifest = ContentManifest.Read(path, type);
+        _known[(path, type)] = (stamp.Length, stamp.LastWriteTimeUtc, manifest);
         return manifest;
     }
 
@@ -51,7 +53,7 @@ public sealed class ContentManifestCache
     public void ForgetAllBut(IEnumerable<string> present)
     {
         var keep = present.ToHashSet(StringComparer.OrdinalIgnoreCase);
-        foreach (var path in _known.Keys)
-            if (!keep.Contains(path)) _known.TryRemove(path, out _);
+        foreach (var key in _known.Keys)
+            if (!keep.Contains(key.Path)) _known.TryRemove(key, out _);
     }
 }

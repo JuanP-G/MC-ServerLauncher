@@ -141,6 +141,38 @@ public class ModrinthService
         return await GetJsonAsync<SearchResponse>(url, ct);
     }
 
+    /// <summary>
+    /// Searches Modrinth for modpacks that have a server side. Only the loaders the app can install
+    /// are asked for.
+    /// </summary>
+    /// <remarks>
+    /// The <c>server_side</c> facet is deprecated, but it is the one that works for modpacks:
+    /// <c>environment</c> ignores them, and the client-only ones are a large part of the catalogue.
+    /// </remarks>
+    public virtual async Task<SearchResponse?> SearchModpacksAsync(string query, int offset = 0, int limit = 20,
+        CancellationToken ct = default)
+    {
+        var facets = "[[\"project_type:modpack\"]," +
+                     "[\"categories:fabric\",\"categories:forge\",\"categories:neoforge\"]," +
+                     "[\"server_side:required\",\"server_side:optional\"]]";
+        var url = $"{ApiBaseUrl}/search?query={Uri.EscapeDataString(query)}" +
+                  $"&facets={Uri.EscapeDataString(facets)}&index=relevance&offset={offset}&limit={limit}";
+
+        if (string.IsNullOrWhiteSpace(query))
+            return await StoreCache.Shared.GetOrFetchAsync($"search:{url}", SearchTtl,
+                token => GetJsonAsync<SearchResponse>(url, token), ct);
+
+        return await GetJsonAsync<SearchResponse>(url, ct);
+    }
+
+    /// <summary>Every published version of a modpack, newest first, whatever its loader.</summary>
+    public virtual Task<List<VersionResult>?> GetModpackVersionsAsync(string projectId, CancellationToken ct = default)
+    {
+        var url = $"{ApiBaseUrl}/project/{Uri.EscapeDataString(projectId)}/version";
+        return StoreCache.Shared.GetOrFetchAsync($"versions:{url}", VersionsTtl,
+            token => GetJsonAsync<List<VersionResult>>(url, token), ct);
+    }
+
     /// <summary>Full project: long description, gallery, links and licence.</summary>
     public Task<ProjectDetail?> GetProjectAsync(string idOrSlug, CancellationToken ct = default) =>
         StoreCache.Shared.GetOrFetchAsync($"project:{idOrSlug}", ProjectTtl,
@@ -168,7 +200,7 @@ public class ModrinthService
     /// Several projects in a single request. Used for dependencies and related mods, so opening a
     /// mod with five dependencies costs one request rather than five.
     /// </summary>
-    public async Task<List<ProjectDetail>?> GetProjectsAsync(IEnumerable<string> ids,
+    public virtual async Task<List<ProjectDetail>?> GetProjectsAsync(IEnumerable<string> ids,
         CancellationToken ct = default)
     {
         // Sorted + deduplicated so two callers asking for the same set share one cache entry.

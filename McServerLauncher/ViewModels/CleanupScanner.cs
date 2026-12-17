@@ -53,7 +53,8 @@ internal sealed class CleanupScanner
     public async Task<IReadOnlyList<CleanupSuggestionViewModel>> ScanAsync(string folder, DateTime now,
         CancellationToken ct)
     {
-        var entries = await Task.Run(() => ContentManifest.ReadAll(folder, _index.Manifests.Read), ct);
+        var entries = await Task.Run(() => ContentManifest.ReadAll(folder,
+            jar => _index.Manifests.Read(jar, _config.Type)), ct);
 
         var ledger = _ledger();
         Reconcile(ledger, entries, now);

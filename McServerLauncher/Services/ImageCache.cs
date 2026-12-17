@@ -20,7 +20,7 @@ namespace McServerLauncher.Services;
 /// either. Anything odd yields null and the caller keeps its placeholder.
 /// </para>
 /// <para>
-/// Decoding happens on the calling (background) thread, never on the UI thread. Bitmaps are cached
+/// Reading, decoding and writing happen on the thread pool, never on the UI thread. Bitmaps are cached
 /// and handed to several views at once, so they are deliberately never disposed here — a disposed
 /// bitmap still bound to an <c>Image</c> would throw when it is drawn.
 /// </para>
@@ -102,7 +102,9 @@ public static class ImageCache
 
         if (ReferenceEquals(task, tcs.Task))
         {
-            try { tcs.TrySetResult(await LoadAsync(url, key, maxBytes, maxWidth)); }
+            // On the pool: the callers are on the UI thread, and a cached image is read and
+            // decoded without ever waiting for anything.
+            try { tcs.TrySetResult(await Task.Run(() => LoadAsync(url, key, maxBytes, maxWidth))); }
             catch { tcs.TrySetResult(null); }
             finally { InFlight.TryRemove(key, out _); }
         }
@@ -240,7 +242,8 @@ public static class ImageCache
         {
             PruneOnce();
             Directory.CreateDirectory(CacheDir);
-            var tmp = path + ".tmp";
+            // Its own name: an icon and a gallery picture of one address can be written at once.
+            var tmp = path + "." + Path.GetRandomFileName() + ".tmp";
             File.WriteAllBytes(tmp, bytes);
             File.Move(tmp, path, overwrite: true);
         }

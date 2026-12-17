@@ -67,6 +67,9 @@ public partial class ServerSettingsView : UserControl
     /// <summary>Raised once a loader install has changed the live config and the disk.</summary>
     public event Action? LoaderInstalled;
 
+    /// <summary>Raised with a Horizon build this server no longer uses.</summary>
+    public event Action<string>? HorizonBuildDropped;
+
     /// <summary>Raised once this server's player history has been forgotten.</summary>
     public event Action? HistoryCleared;
 
@@ -131,6 +134,7 @@ public partial class ServerSettingsView : UserControl
             ServerSettingsPage.Appearance => new AppearanceSection(_draft, () => Server.IsRunning),
             ServerSettingsPage.Game => new GameSection(_draft),
             ServerSettingsPage.World => new WorldSection(_draft),
+            ServerSettingsPage.Protection => new ProtectionSection(_draft),
             ServerSettingsPage.Loader => Loader(),
             ServerSettingsPage.Performance => new PerformanceSection(_draft),
             ServerSettingsPage.Network => new NetworkSection(_draft, Server.ConnectionTest),
@@ -157,6 +161,7 @@ public partial class ServerSettingsView : UserControl
             ReloadSections();
             LoaderInstalled?.Invoke();
         };
+        loader.BuildDropped += tag => HorizonBuildDropped?.Invoke(tag);
         return loader;
     }
 

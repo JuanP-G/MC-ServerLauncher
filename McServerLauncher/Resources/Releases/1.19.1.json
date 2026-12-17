@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "version": "1.19.1",
+  "date": "2026-10-14",
+  "headline": {
+    "es": "Menos copias repetidas y la lista blanca",
+    "en": "Fewer repeated backups and the whitelist",
+    "pt": "Menos backups repetidos e a lista branca",
+    "fr": "Moins de sauvegardes en double et la liste blanche",
+    "de": "Weniger doppelte Sicherungen und die Whitelist"
+  },
+  "notes": [
+    {
+      "id": "unchanged-backups-are-skipped",
+      "kind": "improvement",
+      "areas": [
+        "backups"
+      ],
+      "title": {
+        "es": "Se saltan las copias sin cambios",
+        "en": "Unchanged backups are skipped",
+        "pt": "Backups sem mudanças são pulados",
+        "fr": "Les sauvegardes sans changement sont ignorées",
+        "de": "Unveränderte Sicherungen werden übersprungen"
+      },
+      "summary": {
+        "es": "Las copias de arranque y de parada se saltan si nadie ha jugado ni tocado el mundo desde la última: un servidor que se duerme y se despierta sin que entre nadie ya no llena la carpeta de copias iguales. La consola dice cuándo se salta una.",
+        "en": "The start and stop backups are skipped when nobody has played or touched the world since the last one: a server that sleeps and wakes with nobody coming in no longer fills the folder with identical copies. The console says when one is skipped.",
+        "pt": "As cópias de arranque e de paragem são ignoradas se ninguém jogou nem mexeu no mundo desde a última: um servidor que adormece e acorda sem ninguém entrar já não enche a pasta de cópias iguais. A consola diz quando uma é ignorada.",
+        "fr": "Les sauvegardes du démarrage et de l'arrêt sont ignorées si personne n'a joué ni touché au monde depuis la dernière : un serveur qui s'endort et se réveille sans que personne n'entre ne remplit plus le dossier de copies identiques. La console indique quand une est ignorée.",
+        "de": "Die Sicherungen beim Start und beim Stoppen werden übersprungen, wenn seit der letzten niemand gespielt oder die Welt verändert hat: Ein Server, der ohne Spieler einschläft und aufwacht, füllt den Ordner nicht mehr mit gleichen Kopien. Die Konsole sagt, wann eine übersprungen wird."
+      }
+    },
+    {
+      "id": "whitelist-switch",
+      "kind": "feature",
+      "areas": [
+        "servers"
+      ],
+      "title": {
+        "es": "Interruptor de la lista blanca",
+        "en": "Whitelist switch",
+        "pt": "Interruptor da lista branca",
+        "fr": "Interrupteur de la liste blanche",
+        "de": "Whitelist-Schalter"
+      },
+      "summary": {
+        "es": "La lista blanca tiene su propio interruptor en la pestaña Jugadores: apagada deja entrar a cualquiera sin borrar los nombres, y añadir a alguien la enciende. Los servidores nuevos empiezan con ella apagada; Minecraft 26.3 la trae encendida y nadie podía entrar.",
+        "en": "The whitelist has its own switch in the Players tab: off lets anyone in and keeps the names, and adding someone turns it on. New servers start with it off; Minecraft 26.3 turns it on by default and nobody could get in.",
+        "pt": "A lista branca tem o seu próprio interruptor no separador Jogadores: desativada deixa entrar qualquer pessoa sem apagar os nomes, e adicionar alguém ativa-a. Os servidores novos começam com ela desativada; o Minecraft 26.3 tra-la ativada e ninguém conseguia entrar.",
+        "fr": "La liste blanche a son propre interrupteur dans l'onglet Joueurs : désactivée, elle laisse entrer tout le monde sans effacer les noms, et ajouter quelqu'un l'active. Les nouveaux serveurs démarrent sans elle ; Minecraft 26.3 l'active par défaut et personne ne pouvait entrer.",
+        "de": "Die Whitelist hat einen eigenen Schalter im Tab Spieler: Aus lässt jeden herein und behält die Namen, und wer jemanden hinzufügt, schaltet sie ein. Neue Server starten ohne sie; Minecraft 26.3 schaltet sie standardmäßig ein, und niemand kam hinein."
+      }
+    },
+    {
+      "id": "notices-and-number-boxes",
+      "kind": "fix",
+      "areas": [
+        "mods",
+        "interface"
+      ],
+      "title": {
+        "es": "Avisos y casillas de números",
+        "en": "Notices and number boxes",
+        "pt": "Avisos e caixas de números",
+        "fr": "Avis et champs numériques",
+        "de": "Hinweise und Zahlenfelder"
+      },
+      "summary": {
+        "es": "Al actualizar un mod o plugin el aviso solo dice que se ha actualizado. Borrar el número de una casilla ya no muestra un error: si la dejas vacía, vuelve el número que tenía.",
+        "en": "Updating a mod or plugin now just says it was updated. Clearing a number box no longer shows an error: leave it empty and its number comes back.",
+        "pt": "Ao atualizar um mod ou plugin, o aviso diz apenas que foi atualizado. Apagar o número de uma caixa já não mostra um erro: se a deixares vazia, volta o número que tinha.",
+        "fr": "Mettre à jour un mod ou un plugin indique simplement qu'il a été mis à jour. Effacer le nombre d'une case n'affiche plus d'erreur : si tu la laisses vide, son nombre revient.",
+        "de": "Beim Aktualisieren eines Mods oder Plugins steht nur noch, dass es aktualisiert wurde. Eine geleerte Zahlenbox zeigt keinen Fehler mehr: Bleibt sie leer, kommt ihre Zahl zurück."
+      }
+    }
+  ]
+}

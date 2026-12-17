@@ -88,6 +88,19 @@ public class DiscordPresenceTests
     }
 
     [Fact]
+    public void TheCard_OffersTheWebsiteAndTheRepository()
+    {
+        using var json = JsonDocument.Parse(DiscordIpc.SetActivityJson(1, DiscordActivity.For([Server()])));
+        var buttons = json.RootElement.GetProperty("args").GetProperty("activity").GetProperty("buttons")
+            .EnumerateArray()
+            .Select(b => (b.GetProperty("label").GetString(), b.GetProperty("url").GetString()));
+
+        Assert.Equal(
+            [(Localizer.Get("Discord_GetApp"), AppLinks.Website),
+             (Localizer.Get("Discord_ViewGitHub"), AppLinks.Repository)], buttons);
+    }
+
+    [Fact]
     public void SocketPaths_FollowDiscordsOrder_AndLookInsideTheSandboxes()
     {
         var env = new Dictionary<string, string> { ["TMPDIR"] = "/var/t/", ["TMP"] = "/other" };

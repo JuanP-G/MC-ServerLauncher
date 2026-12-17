@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "version": "1.6.2",
+  "date": "2026-07-05",
+  "headline": {
+    "es": "Más seguridad",
+    "en": "More security",
+    "pt": "Mais segurança",
+    "fr": "Plus de sécurité",
+    "de": "Mehr Sicherheit"
+  },
+  "notes": [
+    {
+      "id": "forge-and-the-playit-key-better-protected",
+      "kind": "security",
+      "areas": [
+        "security",
+        "playit",
+        "java"
+      ],
+      "title": {
+        "es": "Forge y la clave de Playit, más protegidos",
+        "en": "Forge and the Playit key, better protected",
+        "pt": "Forge e a chave do Playit, mais protegidos",
+        "fr": "Forge et la clé Playit, mieux protégés",
+        "de": "Forge und der Playit-Schlüssel, besser geschützt"
+      },
+      "summary": {
+        "es": "El instalador de Forge exige ahora su checksum y se valida su estructura antes de ejecutarse; el jar de Fabric ya se validaba desde la 1.6.1. La clave de Playit nunca se guarda sin cifrar: si el cifrado fallara, no se guarda y se te avisa.",
+        "en": "The Forge installer now requires its checksum and its structure is validated before it runs; the Fabric jar was already validated since 1.6.1. The Playit key is never saved unencrypted: if encryption ever fails, it isn't saved and you're warned.",
+        "pt": "O instalador do Forge agora exige o seu checksum e a sua estrutura é validada antes de ser executado; o jar de Fabric já era validado desde a 1.6.1. A chave do Playit nunca é guardada sem cifrar: se a cifra falhar, não é guardada e és avisado.",
+        "fr": "L'installateur Forge exige désormais son checksum et sa structure est validée avant exécution ; le jar Fabric était déjà validé depuis la 1.6.1. La clé Playit n'est jamais enregistrée sans chiffrement : si le chiffrement échoue, elle n'est pas enregistrée et tu es prévenu.",
+        "de": "Der Forge-Installer verlangt jetzt seine Checksumme und seine Struktur wird vor der Ausführung validiert; das Fabric-Jar wurde bereits seit 1.6.1 validiert. Der Playit-Schlüssel wird nie unverschlüsselt gespeichert: Schlägt die Verschlüsselung fehl, wird er nicht gespeichert und du wirst gewarnt."
+      }
+    },
+    {
+      "id": "nothing-slips-into-the-settings-or-the-commands",
+      "kind": "security",
+      "areas": [
+        "security",
+        "servers"
+      ],
+      "title": {
+        "es": "Nada se cuela en la configuración ni en los comandos",
+        "en": "Nothing slips into the settings or the commands",
+        "pt": "Nada entra de contrabando na configuração nem nos comandos",
+        "fr": "Rien ne se glisse dans la configuration ni dans les commandes",
+        "de": "Nichts schleicht sich in Einstellungen oder Befehle"
+      },
+      "summary": {
+        "es": "El editor de configuración y el MOTD ya no permiten colar líneas extra en server.properties. Los nombres de jugador se validan contra el patrón real de Minecraft antes de enviar comandos. Al liberar un puerto ocupado se comprueba que el proceso siga siendo el mismo antes de cerrarlo, y los iconos de mods tienen límite de tamaño y tipo.",
+        "en": "The settings editor and the MOTD can no longer sneak extra lines into server.properties. Player names are validated against Minecraft's real pattern before sending commands. Freeing a busy port re-checks the process is still the same one before closing it, and mod icons have size and type limits.",
+        "pt": "O editor de configuração e o MOTD já não conseguem meter linhas extra no server.properties. Os nomes de jogador são validados contra o padrão real do Minecraft antes de enviar comandos. Libertar uma porta ocupada volta a comprovar que o processo é o mesmo antes de o fechar, e os ícones de mods têm limite de tamanho e tipo.",
+        "fr": "L'éditeur de configuration et le MOTD ne peuvent plus glisser des lignes supplémentaires dans server.properties. Les noms de joueurs sont validés contre le vrai motif de Minecraft avant d'envoyer des commandes. Libérer un port occupé revérifie que le processus est bien le même avant de le fermer, et les icônes de mods ont des limites de taille et de type.",
+        "de": "Der Konfigurationseditor und das MOTD können keine zusätzlichen Zeilen mehr in server.properties einschleusen. Spielernamen werden vor dem Senden von Befehlen gegen das echte Minecraft-Muster validiert. Beim Freigeben eines belegten Ports wird erneut geprüft, dass es noch derselbe Prozess ist, und Mod-Icons haben Größen- und Typlimits."
+      }
+    }
+  ]
+}

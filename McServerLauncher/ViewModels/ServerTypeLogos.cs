@@ -32,6 +32,7 @@ public static class ServerTypeLogos
         [ServerType.NeoForge] = ("neoforge", true),
         [ServerType.Forge] = ("forge", false),
         [ServerType.Pumpkin] = ("pumpkin", false),
+        [ServerType.Horizon] = ("horizon", false),
     };
 
     private static readonly Dictionary<ServerType, Bitmap?> Cache = new();

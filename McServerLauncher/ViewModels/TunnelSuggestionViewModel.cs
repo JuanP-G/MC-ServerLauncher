@@ -33,6 +33,8 @@ public sealed partial class TunnelSuggestionViewModel
             Localizer.Format("Tun_Fix_DuplicateFmt", _suggestion.Subject, _suggestion.Other),
         TunnelSuggestionKind.SharedPort =>
             Localizer.Format("Tun_Fix_SharedFmt", _suggestion.Other, _suggestion.Subject),
+        TunnelSuggestionKind.DeleteLegacyBedrock =>
+            Localizer.Format("Tun_Fix_LegacyBedrockFmt", _suggestion.Subject, _suggestion.Other),
         TunnelSuggestionKind.CreateJava =>
             Localizer.Format("Tun_Fix_CreateJavaFmt", _suggestion.Subject, _suggestion.Port),
         _ => Localizer.Format("Tun_Fix_CreateBedrockFmt", _suggestion.Subject, _suggestion.Port),
@@ -41,6 +43,7 @@ public sealed partial class TunnelSuggestionViewModel
     public string ButtonText => !CanFixHere ? Localizer.Get("Tun_Fix_OnWeb") : _suggestion.Kind switch
     {
         TunnelSuggestionKind.DeleteOrphan or TunnelSuggestionKind.DeleteDuplicate
+            or TunnelSuggestionKind.DeleteLegacyBedrock
             => Localizer.Get("Tun_Fix_Delete"),
         // A shared Bedrock port is not in the server's properties, so "change the port" has nothing to
         // open: the app moves it to a free one itself.

@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "version": "1.21.5",
+  "date": "2026-11-01",
+  "notes": [
+    {
+      "id": "the-client-only-mod-button-is-no-longer-cut-off",
+      "kind": "fix",
+      "areas": [
+        "mods",
+        "interface"
+      ],
+      "title": {
+        "es": "El botón de los mods solo cliente ya no se corta",
+        "en": "The client-only mod button is no longer cut off",
+        "pt": "O botão dos mods só de cliente já não fica cortado",
+        "fr": "Le bouton des mods client n'est plus coupé",
+        "de": "Die Schaltfläche für Client-Mods wird nicht mehr abgeschnitten"
+      },
+      "summary": {
+        "es": "El botón de los mods solo cliente se veía cortado («Añadir al paquete»). Ahora dice «Al paquete», lleva un icono de paquete y la frase completa sale al pasar el ratón por encima. Los botones Instalar, Actualizar, Instalado y Al paquete siguen midiendo lo mismo, en todos los idiomas.",
+        "en": "The button for client-only mods was cut off (\"Add to pack\" in some languages). It now says \"To pack\", has a pack icon, and the full sentence shows when you hover over it. The Install, Update, Installed and To pack buttons are still the same size in every language.",
+        "pt": "O botão dos mods só de cliente aparecia cortado («Adicionar ao pacote»). Agora diz «Ao pacote», tem um ícone de pacote e a frase completa aparece ao passar o rato por cima. Os botões Instalar, Atualizar, Instalado e Ao pacote continuam com o mesmo tamanho em todos os idiomas.",
+        "fr": "Le bouton des mods uniquement client était coupé («Ajouter au pack»). Il dit maintenant «Au pack», porte une icône de pack, et la phrase complète apparaît au survol. Les boutons Installer, Mettre à jour, Installé et Au pack gardent la même taille dans toutes les langues.",
+        "de": "Der Knopf für reine Client-Mods war in einigen Sprachen abgeschnitten. Er trägt jetzt ein Paket-Symbol, und der volle Satz erscheint beim Darüberfahren mit der Maus. Die Knöpfe Installieren, Aktualisieren, Installiert und Zum Paket sind weiterhin in allen Sprachen gleich groß."
+      }
+    }
+  ]
+}
