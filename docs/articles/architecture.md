@@ -548,6 +548,13 @@ are no hard-coded machine paths.
   assistant moves a file out of the Downloads folder only when its name is exactly one the pack asked for, it has
   stopped growing and a jar or zip really is a zip. Nothing the pack supplies is ever run. What is left is kept in
   `.pending-pack-files.json` in the server folder, and the Mods tab shows a band to resume it.
+- **`PackIntoServer`** / **`ModpackInstallView`** — adds a pack to a server that already exists, from the
+  "Modpacks" switch over the store in the Mods tab (Fabric, Forge and NeoForge only). Only packs for the server's
+  loader and game version are offered (`PackTarget`), and a `.mrpack` of another kind is refused. `PrepareAsync`
+  stages the pack and reports what it would change: a mod of the server's under the same name or the same mod id
+  (two versions of one mod stop a server), configuration files it would overwrite, and a world it carries, which is
+  never copied. If anything changes the person confirms first; `Apply` moves the replaced files to
+  `.before-modpack/<date>/` instead of deleting them, and the server must be off.
 - **`ModLoaderService`** / **`PaperService`** / **`PurpurService`** — install a mod loader (Fabric/Forge/NeoForge) or a
   Paper/Purpur build. Purpur publishes only an MD5 for its builds, not a SHA-256; HTTPS authenticates the source and
   the hash is there to catch a corrupted download, which is documented in the service itself. Also
