@@ -40,6 +40,8 @@ internal static class MissingList
                 // Only mods: a server never loads a resource pack on its own, and a pack that asks for
                 // them is asking for what its players' game needs. Starting without them was tried.
                 if (!where.Equals("mods", StringComparison.OrdinalIgnoreCase)) continue;
+                // However the pack spelled it: on a system that tells cases apart, "Mods" is not the folder.
+                where = "mods";
                 if (exists(where, name)) continue;
 
                 missing.Add(new MissingFile(where, name, WebPage(Text(entry, "url"))));

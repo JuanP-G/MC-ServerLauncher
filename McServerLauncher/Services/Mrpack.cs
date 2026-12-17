@@ -69,8 +69,12 @@ public static class Mrpack
             using var doc = JsonDocument.Parse(buffer.ToArray());
             return Parse(doc.RootElement);
         }
-        catch (Exception ex) when (ex is InvalidDataException or JsonException or InvalidOperationException
-                                       and not UserFacingException or KeyNotFoundException)
+        // Whatever a file somebody else made can do to a parser: a number too big, a value of the wrong
+        // kind, a missing key, a broken zip. None of it is for the person to read as an internal error.
+        catch (Exception ex) when (ex is not UserFacingException &&
+                                   ex is InvalidDataException or JsonException or InvalidOperationException
+                                       or KeyNotFoundException or FormatException or OverflowException
+                                       or ArgumentException or NotSupportedException)
         {
             throw new UserFacingException(Localizer.Get("Msg_PackUnreadable"), ex);
         }

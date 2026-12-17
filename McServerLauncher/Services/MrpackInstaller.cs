@@ -17,7 +17,7 @@ namespace McServerLauncher.Services;
 /// <para>
 /// In two steps. <see cref="StageAsync"/> downloads and unpacks everything into a folder of its own,
 /// so a download that fails halfway leaves the server exactly as it was, and what is about to be
-/// written can be looked at first. <see cref="Staged.Commit"/> then moves it into place.
+/// written can be looked at first. <see cref="Staged.Commit()"/> then moves it into place.
 /// </para>
 /// <para>
 /// The overrides are applied as the format says: <c>overrides/</c> over the downloads, then
@@ -57,7 +57,7 @@ public sealed class MrpackInstaller
             Properties = properties;
         }
 
-        /// <summary>What <see cref="Commit"/> would write, relative to the server folder.</summary>
+        /// <summary>What <see cref="Commit()"/> would write, relative to the server folder.</summary>
         public IReadOnlyList<string> Paths { get; }
 
         /// <summary>
@@ -85,9 +85,15 @@ public sealed class MrpackInstaller
         /// Moves every file into the server folder, replacing what has the same name. The server has
         /// to be stopped: a file it holds open stops this halfway.
         /// </summary>
-        public void Commit()
+        public void Commit() => Commit(Paths);
+
+        /// <summary>Where a staged file waits until it is committed.</summary>
+        internal string Resolve(string path) => Path.Combine(_staging, path);
+
+        /// <summary>Moves only these files, which have to be some of <see cref="Paths"/>.</summary>
+        internal void Commit(IEnumerable<string> only)
         {
-            foreach (var path in Paths)
+            foreach (var path in only)
             {
                 var destination = Path.Combine(_folder, path);
                 Directory.CreateDirectory(Path.GetDirectoryName(destination)!);

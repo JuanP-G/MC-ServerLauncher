@@ -1,0 +1,89 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:McServerLauncher.Localization"
+             xmlns:ic="using:FluentIcons.Avalonia"
+             xmlns:views="using:McServerLauncher.Views"
+             x:Class="McServerLauncher.Views.ModpackInstallView">
+
+    <!-- Adding a modpack to a server that exists: pick one that fits, read what it says, and if it
+         would change something of the server's, say so before doing it. One step shows at a time. -->
+    <Panel>
+
+        <views:ModpackPickerView x:Name="Picker" />
+
+        <!-- The chosen pack, before anything is written -->
+        <ScrollViewer x:Name="ReviewStep" IsVisible="False" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="12" Margin="0,0,14,0">
+                <Border Padding="14" CornerRadius="10" BorderThickness="1"
+                        Background="{StaticResource SurfaceCard}" BorderBrush="{StaticResource SurfaceEdge}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Name="PackName" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock x:Name="PackFacts" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="{loc:Loc Pack_Change}" VerticalAlignment="Top"
+                                Click="Change_Click" />
+                    </Grid>
+                </Border>
+
+                <TextBlock x:Name="Intro" TextWrapping="Wrap" />
+                <TextBlock x:Name="UnknownText" TextWrapping="Wrap" Foreground="{StaticResource SemanticWarn}" IsVisible="False" />
+                <TextBlock x:Name="MissingText" TextWrapping="Wrap" Foreground="{StaticResource SemanticWarn}" IsVisible="False" />
+                <TextBlock x:Name="RunningText" TextWrapping="Wrap" Foreground="{StaticResource SemanticWarn}" IsVisible="False"
+                           Text="{loc:Loc PackAdd_Running}" />
+                <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{StaticResource SemanticDanger}" IsVisible="False" />
+
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="InstallButton" Classes="accent" Padding="16,8" Content="{loc:Loc PackAdd_Install}"
+                            Click="Install_Click" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Downloading -->
+        <StackPanel x:Name="WorkingStep" IsVisible="False" Spacing="10" VerticalAlignment="Center">
+            <TextBlock Text="{loc:Loc PackAdd_Working}" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <ProgressBar IsIndeterminate="True" Height="4" />
+            <TextBlock x:Name="LogText" FontSize="12" Opacity="0.7" TextWrapping="Wrap" HorizontalAlignment="Center"
+                       TextAlignment="Center" />
+        </StackPanel>
+
+        <!-- It would change something of the server's: said before doing it -->
+        <ScrollViewer x:Name="ConflictStep" IsVisible="False" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="12" Margin="0,0,14,0">
+                <Border Padding="14" CornerRadius="10" BorderThickness="1" BorderBrush="{StaticResource SemanticWarn}"
+                        Background="{StaticResource SurfaceCard}">
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <ic:FluentIcon Icon="Warning" FontSize="20" Foreground="{StaticResource SemanticWarn}" />
+                            <TextBlock Text="{loc:Loc PackAdd_ConflictsTitle}" FontSize="16" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock x:Name="ConflictMods" TextWrapping="Wrap" IsVisible="False" />
+                        <TextBlock x:Name="ConflictFiles" TextWrapping="Wrap" IsVisible="False" />
+                        <TextBlock x:Name="ConflictWorld" TextWrapping="Wrap" IsVisible="False"
+                                   Text="{loc:Loc PackAdd_WorldNote}" />
+                        <Expander x:Name="ConflictList" Header="{loc:Loc PackAdd_ShowList}" IsVisible="False">
+                            <TextBlock x:Name="ConflictListText" FontSize="12" Opacity="0.8" TextWrapping="Wrap" />
+                        </Expander>
+                        <TextBlock Text="{loc:Loc PackAdd_Backup}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+                <TextBlock x:Name="ConflictError" TextWrapping="Wrap" Foreground="{StaticResource SemanticDanger}" IsVisible="False" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Classes="accent" Padding="16,8" Content="{loc:Loc PackAdd_Anyway}" Click="Anyway_Click" />
+                    <Button Padding="16,8" Content="{loc:Loc PackAdd_Cancel}" Click="CancelConflict_Click" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Done -->
+        <StackPanel x:Name="DoneStep" IsVisible="False" Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <ic:FluentIcon Icon="CheckmarkCircle" FontSize="40" Foreground="{StaticResource SemanticOk}"
+                           HorizontalAlignment="Center" />
+            <TextBlock x:Name="DoneText" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="420" />
+            <Button Classes="accent" Padding="16,8" HorizontalAlignment="Center" Content="{loc:Loc PackAdd_Close}"
+                    Click="Close_Click" />
+        </StackPanel>
+    </Panel>
+</UserControl>
