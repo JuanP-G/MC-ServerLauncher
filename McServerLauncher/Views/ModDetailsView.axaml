@@ -255,7 +255,8 @@
                                                 </Panel>
                                             </Border>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold"
+                                                           TextTrimming="CharacterEllipsis" />
                                                 <TextBlock Text="{Binding Badge}" FontSize="10" Opacity="0.8"
                                                            FontWeight="SemiBold" IsVisible="{Binding HasBadge}" />
                                                 <TextBlock Text="{Binding Summary}" FontSize="11" Opacity="0.75"
@@ -331,7 +332,8 @@
                                                 </Panel>
                                             </Border>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold"
+                                                           TextTrimming="CharacterEllipsis" />
                                                 <TextBlock Text="{Binding Summary}" FontSize="11" Opacity="0.75"
                                                            TextWrapping="Wrap" MaxLines="2"
                                                            TextTrimming="CharacterEllipsis" />
