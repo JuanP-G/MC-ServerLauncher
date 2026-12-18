@@ -290,6 +290,10 @@ public class ModrinthService
                 foreach (var kv in map)
                     result[kv.Key] = kv.Value;
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
         catch
         {
             // Offline or API error: an empty map means "nothing known", which every caller handles.
@@ -330,6 +334,10 @@ public class ModrinthService
             using var response = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
             response.EnsureSuccessStatusCode();
             return await AppHttp.ReadJsonCappedAsync<T>(response.Content, AppHttp.MaxApiBytes, ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
         }
         catch
         {

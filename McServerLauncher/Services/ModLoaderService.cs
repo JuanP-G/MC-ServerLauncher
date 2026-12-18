@@ -391,6 +391,13 @@ public class ModLoaderService
     }
 
     /// <summary>
+    /// The hash in a checksum file: the whole text, or its first word in the "hash  file" form that
+    /// <c>sha1sum</c> writes.
+    /// </summary>
+    internal static string? HashIn(string text) =>
+        text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries) is [var first, ..] ? first : null;
+
+    /// <summary>
     /// Fetches a plain-text checksum file (e.g. Maven's "*.sha1"). Returns null if it's missing or
     /// the request fails — the Forge install path treats that as a refusal (the installer is about
     /// to be executed, so its checksum is mandatory).
@@ -400,7 +407,11 @@ public class ModLoaderService
         try
         {
             var text = await AppHttp.GetStringCappedAsync(Http, url, AppHttp.MaxSmallTextBytes, ct);
-            return text.Trim();
+            return HashIn(text);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
         }
         catch
         {
