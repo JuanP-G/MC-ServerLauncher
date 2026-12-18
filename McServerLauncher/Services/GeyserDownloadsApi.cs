@@ -56,7 +56,7 @@ public static class GeyserDownloadsApi
         var versionsJson = await AppHttp.GetStringCappedAsync(Http, $"{Base}/{project}", AppHttp.MaxApiBytes, ct);
         using var versions = JsonDocument.Parse(versionsJson);
         var version = versions.RootElement.GetProperty("versions").EnumerateArray().Last().GetString();
-        if (version is null) return null;
+        RemoteVersion.Require(version);
 
         var buildsJson = await AppHttp.GetStringCappedAsync(Http, $"{Base}/{project}/versions/{version}", AppHttp.MaxApiBytes, ct);
         using var buildsDoc = JsonDocument.Parse(buildsJson);
@@ -79,7 +79,7 @@ public static class GeyserDownloadsApi
             var sha256 = download.TryGetProperty("sha256", out var h) ? h.GetString() : null;
             if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(sha256)) continue;
 
-            return new Artifact(version, build, name!,
+            return new Artifact(version!, build, name!,
                 $"{Base}/{project}/versions/{version}/builds/{build}/downloads/{platform}", sha256!);
         }
 

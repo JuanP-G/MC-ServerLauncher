@@ -74,6 +74,9 @@ public class ModrinthService
         return ($"[\"categories:{one}\"]", "mod", $"[\"{one}\"]");
     }
 
+    /// <summary>One facet group of one value, written as JSON so no value can end it early.</summary>
+    private static string Facet(string value) => "[" + JsonSerializer.Serialize(value) + "]";
+
     /// <summary>
     /// The facet groups that pick which side of the game a project runs on, using Modrinth's
     /// <c>environment</c> facet.
@@ -92,7 +95,7 @@ public class ModrinthService
         var groups = new List<string>
         {
             categoriesGroup,
-            $"[\"versions:{mcVersion}\"]",
+            Facet("versions:" + mcVersion),
             $"[\"project_type:{projectType}\"]"
         };
         // A plugin has no client to put it on, so a client-only result could only be a mistake.
@@ -157,7 +160,7 @@ public class ModrinthService
             : $"[\"categories:{loader}\"]";
         var facets = "[[\"project_type:modpack\"]," + loaders + "," +
                      "[\"server_side:required\",\"server_side:optional\"]" +
-                     (gameVersion is not { Length: > 0 } || !gameVersion.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_') ? "" : $",[\"versions:{gameVersion}\"]") + "]";
+                     (RemoteVersion.IsSafe(gameVersion) ? "," + Facet("versions:" + gameVersion) : "") + "]";
         var url = $"{ApiBaseUrl}/search?query={Uri.EscapeDataString(query)}" +
                   $"&facets={Uri.EscapeDataString(facets)}&index=relevance&offset={offset}&limit={limit}";
 
@@ -193,7 +196,7 @@ public class ModrinthService
         var (_, _, loaders) = TargetFor(loader);
         var url = $"{ApiBaseUrl}/project/{Uri.EscapeDataString(projectId)}/version?loaders={Uri.EscapeDataString(loaders)}";
         if (!string.IsNullOrEmpty(mcVersion))
-            url += $"&game_versions={Uri.EscapeDataString($"[\"{mcVersion}\"]")}";
+            url += $"&game_versions={Uri.EscapeDataString("[" + JsonSerializer.Serialize(mcVersion) + "]")}";
 
         return StoreCache.Shared.GetOrFetchAsync($"versions:{url}", VersionsTtl,
             token => GetJsonAsync<List<VersionResult>>(url, token), ct);

@@ -49,7 +49,7 @@ public class ModLoaderService
                 element.TryGetProperty("stable", out var stableProp) &&
                 stableProp.GetBoolean())
             {
-                return versionProp.GetString() ?? string.Empty;
+                return RemoteVersion.Require(versionProp.GetString());
             }
         }
 
@@ -68,6 +68,8 @@ public class ModLoaderService
     public virtual async Task DownloadFabricServerAsync(string gameVersion, string loaderVersion, string destPath,
         IProgress<string>? log, CancellationToken ct = default)
     {
+        RemoteVersion.Require(gameVersion);
+        RemoteVersion.Require(loaderVersion);
         var url = $"https://meta.fabricmc.net/v2/versions/loader/{gameVersion}/{loaderVersion}/1.0.0/server/jar";
 
         log?.Report(Localizer.Get("Msg_DownloadingJar"));
@@ -137,9 +139,9 @@ public class ModLoaderService
             return null;
 
         if (promos.TryGetProperty($"{mcVersion}-recommended", out var rec))
-            return rec.GetString();
+            return RemoteVersion.Require(rec.GetString());
         if (promos.TryGetProperty($"{mcVersion}-latest", out var latest))
-            return latest.GetString();
+            return RemoteVersion.Require(latest.GetString());
         return null;
     }
 
@@ -151,7 +153,7 @@ public class ModLoaderService
     public virtual async Task<ForgeInstallResult> InstallForgeServerAsync(string folder, string mcVersion,
         string forgeVersion, string javaPath, IProgress<string>? log, CancellationToken ct = default)
     {
-        var fullId = $"{mcVersion}-{forgeVersion}";
+        var fullId = $"{RemoteVersion.Require(mcVersion)}-{RemoteVersion.Require(forgeVersion)}";
         var installerUrl =
             $"https://maven.minecraftforge.net/net/minecraftforge/forge/{fullId}/forge-{fullId}-installer.jar";
         var installerPath = Path.Combine(folder, $"forge-{fullId}-installer.jar");
@@ -237,7 +239,9 @@ public class ModLoaderService
             .Select(v => v!)
             .ToList();
 
-        return NeoForgeVersions.Pick(all, mcVersion);
+        var choice = NeoForgeVersions.Pick(all, mcVersion);
+        if (choice is not null) RemoteVersion.Require(choice.Version);
+        return choice;
     }
 
     /// <summary>
@@ -254,6 +258,7 @@ public class ModLoaderService
     public virtual async Task<ForgeInstallResult> InstallNeoForgeServerAsync(string folder, string neoForgeVersion,
         string javaPath, IProgress<string>? log, CancellationToken ct = default)
     {
+        RemoteVersion.Require(neoForgeVersion);
         var installerUrl = $"{NeoForgeMaven}/{neoForgeVersion}/neoforge-{neoForgeVersion}-installer.jar";
         var installerPath = Path.Combine(folder, $"neoforge-{neoForgeVersion}-installer.jar");
 
