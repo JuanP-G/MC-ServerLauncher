@@ -1,0 +1,280 @@
+{
+  "schema": 1,
+  "version": "1.24.1",
+  "date": "2026-12-19",
+  "notes": [
+    {
+      "id": "modpacks",
+      "kind": "feature",
+      "areas": [
+        "mods",
+        "servers"
+      ],
+      "title": {
+        "es": "Ya puedes instalar modpacks",
+        "en": "You can now install modpacks",
+        "pt": "Agora você pode instalar modpacks",
+        "fr": "Vous pouvez maintenant installer des modpacks",
+        "de": "Du kannst jetzt Modpacks installieren"
+      },
+      "summary": {
+        "es": "Crea un servidor nuevo a partir de un modpack de Modrinth, o añádelo a un servidor Fabric, Forge o NeoForge que ya tengas. La app descarga los mods, deja fuera los que solo sirven en el juego del jugador y te avisa de lo que falta.",
+        "en": "Create a new server from a Modrinth modpack, or add one to a Fabric, Forge or NeoForge server you already have. The app downloads the mods, leaves out the ones that only work in a player's game and tells you what is missing.",
+        "pt": "Crie um servidor novo a partir de um modpack do Modrinth, ou adicione um a um servidor Fabric, Forge ou NeoForge que você já tem. O app baixa os mods, deixa de fora os que só funcionam no jogo do jogador e avisa o que falta.",
+        "fr": "Créez un serveur à partir d'un modpack Modrinth, ou ajoutez-en un à un serveur Fabric, Forge ou NeoForge existant. L'application télécharge les mods, écarte ceux qui ne servent que côté joueur et signale ce qui manque.",
+        "de": "Erstelle einen neuen Server aus einem Modrinth-Modpack oder füge eines zu einem vorhandenen Fabric-, Forge- oder NeoForge-Server hinzu. Die App lädt die Mods, lässt reine Client-Mods weg und sagt dir, was fehlt."
+      },
+      "sections": [
+        {
+          "heading": {
+            "es": "Qué cambia",
+            "en": "What changes",
+            "pt": "O que muda",
+            "fr": "Ce qui change",
+            "de": "Was sich ändert"
+          },
+          "body": {
+            "es": "En Nuevo servidor hay una tarjeta «Desde un modpack», y la pestaña Mods de un servidor tiene un selector Mods | Modpacks. Antes de tocar un servidor existente se enseñan los conflictos, y lo que se reemplaza se guarda aparte en vez de borrarse. Solo se admiten modpacks de Modrinth (.mrpack), no de CurseForge. Además, todos los servidores arrancan ahora sin ventanas propias de Java, para que un mod no se quede esperando una respuesta que nadie ve.",
+            "en": "New server has a \"From a modpack\" card, and a server's Mods tab has a Mods | Modpacks switch. Conflicts are listed before an existing server is touched, and what gets replaced is set aside instead of deleted. Only Modrinth packs (.mrpack) are supported, not CurseForge ones. Also, every server now starts without Java windows of its own, so a mod cannot sit waiting for an answer nobody sees.",
+            "pt": "Em Novo servidor há um cartão \"A partir de um modpack\", e a aba Mods de um servidor tem um seletor Mods | Modpacks. Os conflitos são mostrados antes de mexer num servidor existente, e o que é substituído é guardado em vez de apagado. Só há suporte a modpacks do Modrinth (.mrpack), não do CurseForge. Além disso, todos os servidores agora iniciam sem janelas próprias do Java, para que um mod não fique esperando uma resposta que ninguém vê.",
+            "fr": "Nouveau serveur propose une carte « À partir d'un modpack », et l'onglet Mods d'un serveur a un sélecteur Mods | Modpacks. Les conflits sont listés avant de toucher à un serveur existant, et ce qui est remplacé est mis de côté au lieu d'être supprimé. Seuls les modpacks Modrinth (.mrpack) sont pris en charge, pas ceux de CurseForge. Tous les serveurs démarrent aussi sans fenêtres Java, pour qu'un mod n'attende pas une réponse que personne ne voit.",
+            "de": "Unter Neuer Server gibt es die Karte „Aus einem Modpack“, und der Mods-Tab eines Servers hat einen Umschalter Mods | Modpacks. Konflikte werden vor jeder Änderung an einem Server angezeigt, und Ersetztes wird beiseitegelegt statt gelöscht. Unterstützt werden nur Modrinth-Modpacks (.mrpack), keine von CurseForge. Außerdem starten alle Server nun ohne eigene Java-Fenster, damit kein Mod auf eine Antwort wartet, die niemand sieht."
+          }
+        }
+      ],
+      "media": [
+        {
+          "type": "image",
+          "file": "modpack-search.png",
+          "caption": {
+            "es": "Buscar un modpack",
+            "en": "Searching for a modpack",
+            "pt": "Procurar um modpack",
+            "fr": "Chercher un modpack",
+            "de": "Ein Modpack suchen"
+          }
+        },
+        {
+          "type": "image",
+          "file": "modpack-review.png",
+          "caption": {
+            "es": "Repaso del modpack antes de añadirlo",
+            "en": "Reviewing the pack before adding it",
+            "pt": "Revisão do modpack antes de adicionar",
+            "fr": "Vérification du modpack avant l'ajout",
+            "de": "Das Modpack vor dem Hinzufügen prüfen"
+          }
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/MrpackInstaller.cs",
+          "status": "new",
+          "pr": 283,
+          "what": {
+            "es": "Instala un .mrpack.",
+            "en": "Installs a .mrpack."
+          },
+          "how": {
+            "es": "Descarga a una carpeta de paso, comprueba SHA-512 y después copia al servidor.",
+            "en": "Downloads into a staging folder, checks SHA-512 and then copies into the server."
+          },
+          "why": {
+            "es": "Instalar un modpack obligaba a descomprimirlo a mano, mod a mod.",
+            "en": "A pack had to be unpacked by hand, mod by mod."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/PackIntoServer.cs",
+          "status": "new",
+          "pr": 285,
+          "what": {
+            "es": "Añade un modpack a un servidor que ya existe.",
+            "en": "Adds a pack to an existing server."
+          },
+          "how": {
+            "es": "Calcula los conflictos y mueve lo reemplazado a .before-modpack.",
+            "en": "Works out the conflicts and moves what is replaced to .before-modpack."
+          },
+          "why": {
+            "es": "Un modpack solo servía para crear un servidor nuevo.",
+            "en": "A pack could only be used to create a new server."
+          }
+        }
+      ]
+    },
+    {
+      "id": "library-auto-update",
+      "kind": "feature",
+      "areas": [
+        "mods"
+      ],
+      "title": {
+        "es": "Las bibliotecas de mods se pueden actualizar solas al encender",
+        "en": "Library mods can update themselves on start",
+        "pt": "As bibliotecas de mods podem se atualizar ao ligar",
+        "fr": "Les bibliothèques de mods peuvent se mettre à jour au démarrage",
+        "de": "Bibliotheks-Mods können sich beim Start aktualisieren"
+      },
+      "summary": {
+        "es": "Fabric API y el resto de bibliotecas pueden pasar a su última versión compatible cuando enciendes el servidor a mano. Viene desactivado.",
+        "en": "Fabric API and the other library mods can be brought to their newest compatible version when you start the server by hand. It is off by default.",
+        "pt": "A Fabric API e as outras bibliotecas podem passar para a versão compatível mais recente quando você liga o servidor manualmente. Vem desativado.",
+        "fr": "Fabric API et les autres bibliothèques peuvent passer à leur dernière version compatible quand vous démarrez le serveur à la main. Désactivé par défaut.",
+        "de": "Fabric API und die übrigen Bibliotheken können beim manuellen Serverstart auf die neueste passende Version gebracht werden. Standardmäßig aus."
+      },
+      "sections": [
+        {
+          "heading": {
+            "es": "Qué cambia",
+            "en": "What changes",
+            "pt": "O que muda",
+            "fr": "Ce qui change",
+            "de": "Was sich ändert"
+          },
+          "body": {
+            "es": "Se activa por servidor en los ajustes de encendido: «Actualizar las bibliotecas al encender». Los mods normales se siguen actualizando desde la pestaña Mods, y si una descarga falla el servidor arranca con lo que había.",
+            "en": "Turn it on per server in the power settings: \"Update libraries when starting\". Ordinary mods are still updated from the Mods tab, and if a download fails the server starts with what it had.",
+            "pt": "Ative por servidor nos ajustes de inicialização. Os mods comuns continuam sendo atualizados pela aba Mods, e se um download falhar o servidor inicia com o que tinha.",
+            "fr": "À activer par serveur dans les réglages d'alimentation. Les mods ordinaires se mettent toujours à jour depuis l'onglet Mods, et si un téléchargement échoue le serveur démarre avec ce qu'il avait.",
+            "de": "Pro Server in den Energie-Einstellungen einschalten. Normale Mods werden weiter über den Mods-Tab aktualisiert, und scheitert ein Download, startet der Server mit dem Vorhandenen."
+          }
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/ViewModels/LibraryUpdater.cs",
+          "status": "new",
+          "pr": 292,
+          "what": {
+            "es": "Actualiza las bibliotecas antes de arrancar.",
+            "en": "Updates the libraries before the start."
+          },
+          "how": {
+            "es": "Usa el mismo código que el botón Actualizar, solo sobre las bibliotecas conocidas.",
+            "en": "Uses the same code as the Update button, on known libraries only."
+          },
+          "why": {
+            "es": "Un Fabric API antiguo impide arrancar cuando un mod pide el nuevo.",
+            "en": "An old Fabric API stops the server once a mod asks for the new one."
+          }
+        }
+      ]
+    },
+    {
+      "id": "quiet-notifications",
+      "kind": "fix",
+      "areas": [
+        "interface"
+      ],
+      "title": {
+        "es": "Los avisos respetan No molestar",
+        "en": "Notifications respect Do not disturb",
+        "pt": "Os avisos respeitam o Não incomodar",
+        "fr": "Les notifications respectent Ne pas déranger",
+        "de": "Meldungen beachten „Nicht stören“"
+      },
+      "summary": {
+        "es": "En Windows, los avisos de la app ya no salen con No molestar activado, con las notificaciones apagadas, con un juego a pantalla completa o durante una presentación.",
+        "en": "On Windows, the app's notifications no longer appear with Do not disturb on, with notifications switched off, over a full-screen game or during a presentation.",
+        "pt": "No Windows, os avisos do app já não aparecem com o Não incomodar ativo, com as notificações desligadas, sobre um jogo em tela cheia ou durante uma apresentação.",
+        "fr": "Sous Windows, les notifications de l'application n'apparaissent plus avec Ne pas déranger, les notifications désactivées, un jeu en plein écran ou une présentation.",
+        "de": "Unter Windows erscheinen die Meldungen der App nicht mehr bei „Nicht stören“, ausgeschalteten Benachrichtigungen, Vollbildspielen oder Präsentationen."
+      },
+      "sections": [
+        {
+          "heading": {
+            "es": "Qué pasaba",
+            "en": "What was wrong",
+            "pt": "O que acontecia",
+            "fr": "Ce qui n'allait pas",
+            "de": "Was nicht stimmte"
+          },
+          "body": {
+            "es": "Los avisos son ventanas propias de la app, así que Windows no podía retenerlos y salían por encima de todo.",
+            "en": "The notifications are the app's own windows, so Windows could not hold them back and they appeared on top of everything.",
+            "pt": "Os avisos são janelas do próprio app, então o Windows não podia segurá-los e eles apareciam por cima de tudo.",
+            "fr": "Les notifications sont des fenêtres de l'application : Windows ne pouvait pas les retenir et elles passaient devant tout.",
+            "de": "Die Meldungen sind eigene Fenster der App, Windows konnte sie also nicht zurückhalten und sie lagen über allem."
+          }
+        },
+        {
+          "heading": {
+            "es": "Qué cambia",
+            "en": "What changes",
+            "pt": "O que muda",
+            "fr": "Ce qui change",
+            "de": "Was sich ändert"
+          },
+          "body": {
+            "es": "La app le pregunta a Windows antes de mostrar cada uno. Si juegas a pantalla completa en el PC del servidor, no los verás mientras tanto. El botón de prueba de Ajustes los muestra igualmente.",
+            "en": "The app asks Windows before showing each one. If you play full screen on the server's PC, you will not see them meanwhile. The test button in Settings shows them anyway.",
+            "pt": "O app pergunta ao Windows antes de mostrar cada um. Se você joga em tela cheia no PC do servidor, não os verá enquanto isso. O botão de teste nas Configurações os mostra mesmo assim.",
+            "fr": "L'application interroge Windows avant d'en afficher une. Si vous jouez en plein écran sur le PC du serveur, vous ne les verrez pas pendant ce temps. Le bouton de test des Réglages les affiche quand même.",
+            "de": "Die App fragt Windows vor jeder Meldung. Wer auf dem Server-PC im Vollbild spielt, sieht sie währenddessen nicht. Die Testschaltfläche in den Einstellungen zeigt sie trotzdem."
+          }
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/SystemNotificationState.cs",
+          "status": "new",
+          "pr": 295,
+          "what": {
+            "es": "Dice si Windows admite ahora un aviso.",
+            "en": "Says whether Windows takes a pop-up now."
+          },
+          "how": {
+            "es": "Mira el interruptor de notificaciones, el estado de la pantalla y el modo de notificación.",
+            "en": "Reads the notifications switch, the state of the screen and the notification mode."
+          },
+          "why": {
+            "es": "La consulta habitual de Windows no informa de No molestar.",
+            "en": "Windows' usual query does not report Do not disturb."
+          }
+        }
+      ]
+    },
+    {
+      "id": "playit-by-hand",
+      "kind": "fix",
+      "areas": [
+        "playit",
+        "tunnels"
+      ],
+      "title": {
+        "es": "Un Playit abierto a mano ya se detecta",
+        "en": "A Playit you opened yourself is now detected",
+        "pt": "Um Playit aberto manualmente agora é detectado",
+        "fr": "Un Playit ouvert à la main est désormais détecté",
+        "de": "Ein selbst gestartetes Playit wird jetzt erkannt"
+      },
+      "summary": {
+        "es": "Si abrías Playit por tu cuenta en Windows, la tarjeta de Túneles decía que estaba apagado aunque funcionara. Ahora sale como activo, abierto por ti.",
+        "en": "If you ran Playit yourself on Windows, the Tunnels card said it was switched off even while it worked. It now shows as active, started by you.",
+        "pt": "Se você abria o Playit por conta própria no Windows, o cartão de Túneis dizia que estava desligado mesmo funcionando. Agora aparece como ativo, aberto por você.",
+        "fr": "Si vous lanciez Playit vous-même sous Windows, la carte Tunnels le disait arrêté alors qu'il fonctionnait. Il apparaît maintenant actif, lancé par vous.",
+        "de": "Wer Playit unter Windows selbst startete, sah in der Tunnel-Karte „aus“, obwohl es lief. Jetzt steht dort: aktiv, von dir gestartet."
+      },
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/PlayitManager.cs",
+          "status": "modified",
+          "pr": 290,
+          "what": {
+            "es": "Busca también el proceso de Playit.",
+            "en": "Also looks for a Playit process."
+          },
+          "how": {
+            "es": "Distingue el agente propio de la app por su ruta.",
+            "en": "Tells the app's own agent apart by its path."
+          },
+          "why": {
+            "es": "Solo se preguntaba por el servicio instalado.",
+            "en": "Only the installed service was asked about."
+          }
+        }
+      ]
+    }
+  ]
+}

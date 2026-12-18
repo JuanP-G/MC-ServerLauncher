@@ -15,6 +15,7 @@ public static class Changelog
     // the older ones, in a localized resx key. A null key means the notes are in the file.
     private static readonly (Version Version, string? Key)[] Entries =
     {
+        (new Version(1, 24, 1), null),
         (new Version(1, 24, 0), null),
         (new Version(1, 23, 4), null),
         (new Version(1, 23, 3), null),
