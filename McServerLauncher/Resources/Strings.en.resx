@@ -1745,4 +1745,7 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Msg_BadRemoteVersionFmt" xml:space="preserve">
     <value>The download server gave a version number that is not valid: "{0}". Nothing was downloaded.</value>
   </data>
+  <data name="Msg_FabricNoLoader" xml:space="preserve">
+    <value>Fabric did not list any stable version of its loader. Try again later.</value>
+  </data>
 </root>

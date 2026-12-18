@@ -55,7 +55,8 @@ public static class GeyserDownloadsApi
     {
         var versionsJson = await AppHttp.GetStringCappedAsync(Http, $"{Base}/{project}", AppHttp.MaxApiBytes, ct);
         using var versions = JsonDocument.Parse(versionsJson);
-        var version = versions.RootElement.GetProperty("versions").EnumerateArray().Last().GetString();
+        var version = LatestVersionIn(versions.RootElement);
+        if (version is null) return null;
         RemoteVersion.Require(version);
 
         var buildsJson = await AppHttp.GetStringCappedAsync(Http, $"{Base}/{project}/versions/{version}", AppHttp.MaxApiBytes, ct);
@@ -79,12 +80,18 @@ public static class GeyserDownloadsApi
             var sha256 = download.TryGetProperty("sha256", out var h) ? h.GetString() : null;
             if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(sha256)) continue;
 
-            return new Artifact(version!, build, name!,
+            return new Artifact(version, build, name!,
                 $"{Base}/{project}/versions/{version}/builds/{build}/downloads/{platform}", sha256!);
         }
 
         return null;
     }
+
+    /// <summary>The newest version a project lists, or null when it lists none.</summary>
+    internal static string? LatestVersionIn(JsonElement project) =>
+        project.TryGetProperty("versions", out var versions) && versions.ValueKind == JsonValueKind.Array
+            ? versions.EnumerateArray().Select(v => v.GetString()).LastOrDefault()
+            : null;
 
     /// <summary>Opens the artifact's download stream. The caller verifies and stores it.</summary>
     /// <remarks>

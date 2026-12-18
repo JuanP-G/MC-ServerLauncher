@@ -132,7 +132,11 @@ public class HydraulicService
 
             return doc.RootElement.TryGetProperty("depends", out var depends)
                    && depends.TryGetProperty("minecraft", out var mc)
-                ? mc.GetString()
+                ? mc.ValueKind == JsonValueKind.Array
+                    // A list means any of them; asking it for a string threw, and the catch below
+                    // then let a jar for another Minecraft through.
+                    ? string.Join(" || ", mc.EnumerateArray().Select(v => v.GetString()))
+                    : mc.GetString()
                 : null;
         }
         catch (Exception ex)

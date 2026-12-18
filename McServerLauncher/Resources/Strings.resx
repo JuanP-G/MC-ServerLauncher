@@ -1791,4 +1791,7 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Msg_BadRemoteVersionFmt" xml:space="preserve">
     <value>El servidor de descargas dio un número de versión que no es válido: «{0}». No se ha descargado nada.</value>
   </data>
+  <data name="Msg_FabricNoLoader" xml:space="preserve">
+    <value>Fabric no ha dado ninguna versión estable de su cargador. Prueba de nuevo más tarde.</value>
+  </data>
 </root>

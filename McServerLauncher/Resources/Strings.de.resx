@@ -1745,4 +1745,7 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Msg_BadRemoteVersionFmt" xml:space="preserve">
     <value>Der Download-Server hat eine ungültige Versionsnummer geliefert: „{0}“. Es wurde nichts heruntergeladen.</value>
   </data>
+  <data name="Msg_FabricNoLoader" xml:space="preserve">
+    <value>Fabric hat keine stabile Version seines Loaders gemeldet. Versuche es später erneut.</value>
+  </data>
 </root>

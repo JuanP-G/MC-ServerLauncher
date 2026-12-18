@@ -53,7 +53,7 @@ public class ModLoaderService
             }
         }
 
-        return "0.16.2"; // Fallback just in case
+        throw new UserFacingException(Localizer.Get("Msg_FabricNoLoader"));
     }
 
     /// <summary>

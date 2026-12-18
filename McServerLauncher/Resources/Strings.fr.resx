@@ -1745,4 +1745,7 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Msg_BadRemoteVersionFmt" xml:space="preserve">
     <value>Le serveur de téléchargement a donné un numéro de version non valide : « {0} ». Rien n'a été téléchargé.</value>
   </data>
+  <data name="Msg_FabricNoLoader" xml:space="preserve">
+    <value>Fabric n'a indiqué aucune version stable de son chargeur. Réessayez plus tard.</value>
+  </data>
 </root>
