@@ -1358,7 +1358,10 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         // A plugin server has no players' pack: its content is the folder.
         toPlayerPack &= !IsPluginBased;
 
-        IsSearching = true;
+        // Its own state: sharing the search's let an install that finished clear the spinner of a
+        // search still running, and the other way round.
+        _installs++;
+        NotifyBusy();
         try
         {
             // transient: progress, not an outcome — it must not time out while the download runs.
@@ -1369,9 +1372,26 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         }
         finally
         {
-            IsSearching = false;
+            _installs--;
+            NotifyBusy();
         }
     }
+
+    private int _installs;
+
+    /// <summary>True while at least one install is downloading.</summary>
+    public bool IsInstalling => _installs > 0;
+
+    /// <summary>What the thin bar over the store shows: a search or an install under way.</summary>
+    public bool IsBusy => IsSearching || IsInstalling;
+
+    private void NotifyBusy()
+    {
+        OnPropertyChanged(nameof(IsInstalling));
+        OnPropertyChanged(nameof(IsBusy));
+    }
+
+    partial void OnIsSearchingChanged(bool value) => NotifyBusy();
 
     /// <summary>Puts what an install did in the banner, and brings the list up to date with the folder.</summary>
     /// <returns>True when the mod ended up installed.</returns>

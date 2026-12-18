@@ -280,7 +280,7 @@
                             <!-- Reloading shows a thin bar rather than emptying the list, which used
                                  to blank the panel for the length of a request. -->
                             <ProgressBar Grid.Row="0" IsIndeterminate="True" Height="2"
-                                         IsVisible="{Binding IsSearching}" />
+                                         IsVisible="{Binding IsBusy}" />
 
                             <!-- ResetScrollBehavior reads the collection change: a Reset means a new
                                  set of results and goes back to the top, an Add means "load more"
