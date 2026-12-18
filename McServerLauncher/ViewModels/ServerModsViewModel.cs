@@ -1441,7 +1441,8 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
                     : "Msg_ModInstalledWithDepsFmt", result.Libraries);
 
             // What was deleted to make room is said, and stays up until it is dismissed.
-            var replaced = result.Removed is { Count: > 0 };
+            // An update takes its own old version out, which is not news; more than that is.
+            var replaced = result.Removed?.Count > (isUpdate ? 1 : 0);
             if (replaced)
                 line += " " + Localizer.Format("Msg_ReplacedCopiesFmt", string.Join(", ", result.Removed!));
             Notify(line, failed: false, transient: replaced);
