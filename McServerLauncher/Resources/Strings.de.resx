@@ -1748,4 +1748,10 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Msg_FabricNoLoader" xml:space="preserve">
     <value>Fabric hat keine stabile Version seines Loaders gemeldet. Versuche es später erneut.</value>
   </data>
+  <data name="Msg_AlsoRemovedFmt" xml:space="preserve">
+    <value>Auch andere Kopien desselben Mods wurden entfernt: {0}.</value>
+  </data>
+  <data name="Msg_ReplacedCopiesFmt" xml:space="preserve">
+    <value>Frühere Kopien entfernt: {0}.</value>
+  </data>
 </root>

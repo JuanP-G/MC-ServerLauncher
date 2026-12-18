@@ -546,6 +546,8 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
     /// <summary>Whether the server is on, which the owner of this view sets. A running server holds its files.</summary>
     internal Func<bool> IsServerRunning { get; set; } = () => false;
 
+    private bool JarsInUse() => ContentReplacement.OpenFilesCanBeTaken && IsServerRunning();
+
     /// <summary>Remembers which modpack was added, and shows what it brought.</summary>
     internal void ModpackAdded(string name, string version)
     {
@@ -605,8 +607,8 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         // Shares the HTTP client and the store cache with everything else the panel asks for.
         _dependencyInstaller = new ModDependencyInstaller(config, _modrinthService,
             new ModDependencyService(_modrinthService), _index);
-        _updater = new ModUpdater(config, _modrinthService, _index, _pendingUpdates, CarryDisabledDate);
-        _installer = new ModInstaller(config, _modrinthService, _index, _dependencyInstaller);
+        _updater = new ModUpdater(config, _modrinthService, _index, _pendingUpdates, CarryDisabledDate, JarsInUse);
+        _installer = new ModInstaller(config, _modrinthService, _index, _dependencyInstaller, JarsInUse);
         _browser = new StoreBrowser(config, _modrinthService);
         _cleanupScanner = new CleanupScanner(config, _modrinthService, _index, () => Ledger);
         _exporter = new ModpackExporter(config, _index, _modrinthService, () => HowToPlaySteps);
@@ -934,15 +936,14 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         // refresh wiped "updated" the instant it was written, so it was never seen.
         UpdateStatus = result.Outcome switch
         {
-            ContentReplacement.UpdateOutcome.Updated when PendingUpdateCount > 0 =>
-                Localizer.Format("Msg_ModUpdatedRemainingFmt", PendingUpdateCount),
-            ContentReplacement.UpdateOutcome.Updated => Localizer.Get("Msg_ModUpdated"),
+            ContentReplacement.UpdateOutcome.Updated => ModUpdater.WithAlsoRemoved(PendingUpdateCount > 0
+                ? Localizer.Format("Msg_ModUpdatedRemainingFmt", PendingUpdateCount)
+                : Localizer.Get("Msg_ModUpdated"), result.AlsoRemoved),
             ContentReplacement.UpdateOutcome.NeedsStop => Localizer.Get("Msg_UpdateNeedsStop"),
             _ => Localizer.Format("Msg_UpdateErrorFmt", result.Error)
         };
 
-        // Only "updated". The old version and any other copy going with it is what updating means,
-        // not news: listing the files deleted read as if the app had done something unusual.
+        // The row's old version going is what updating means, not news; other copies are named.
     }
 
     /// <summary>Updates every mod the last check found a newer version for; see <see cref="ModUpdater.UpdateAllAsync"/>.</summary>
@@ -1432,12 +1433,19 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
             Notify(Localizer.Format("Msg_DepUnresolvedFmt", string.Join(", ", unresolved)),
                 failed: true);
         else
-            Notify(result.Libraries == 0
-                    ? Localizer.Get(isUpdate ? "Msg_ModUpdated"
-                        : toPlayerPack ? "Msg_AddedToPlayerPack" : "Msg_ModInstalled")
-                    : Localizer.Format(toPlayerPack ? "Msg_AddedToPlayerPackWithDepsFmt"
-                        : "Msg_ModInstalledWithDepsFmt", result.Libraries),
-                failed: false);
+        {
+            var line = result.Libraries == 0
+                ? Localizer.Get(isUpdate ? "Msg_ModUpdated"
+                    : toPlayerPack ? "Msg_AddedToPlayerPack" : "Msg_ModInstalled")
+                : Localizer.Format(toPlayerPack ? "Msg_AddedToPlayerPackWithDepsFmt"
+                    : "Msg_ModInstalledWithDepsFmt", result.Libraries);
+
+            // What was deleted to make room is said, and stays up until it is dismissed.
+            var replaced = result.Removed is { Count: > 0 };
+            if (replaced)
+                line += " " + Localizer.Format("Msg_ReplacedCopiesFmt", string.Join(", ", result.Removed!));
+            Notify(line, failed: false, transient: replaced);
+        }
         return true;
     }
 }

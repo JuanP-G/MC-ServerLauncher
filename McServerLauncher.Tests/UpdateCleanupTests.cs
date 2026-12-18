@@ -323,6 +323,31 @@ public class UpdateCleanupTests : IDisposable
     }
 
     [Fact]
+    public void JarsARunningServerHasOpenAreNotTakenWhereTheSystemWouldAllowIt()
+    {
+        var old = FabricJar("sodium-0.5.jar", "sodium");
+        var fresh = FabricJar("sodium-0.6.jar", "sodium");
+
+        var (result, removed) = ContentReplacement.RemoveAllOrNothing(new[] { old }, fresh, inUse: true);
+
+        Assert.Equal(ContentReplacement.RemoveResult.Locked, result);
+        Assert.Empty(removed);
+        Assert.Equal(new[] { "sodium-0.5.jar" }, FilesLeft());
+    }
+
+    [Fact]
+    public void ACopyThatIsSwitchedOffIsNotHeldByARunningServer()
+    {
+        var off = FabricJar("sodium-0.5.jar.disabled", "sodium");
+        var fresh = FabricJar("sodium-0.6.jar", "sodium");
+
+        var (result, _) = ContentReplacement.RemoveAllOrNothing(new[] { off }, fresh, inUse: true);
+
+        Assert.Equal(ContentReplacement.RemoveResult.Done, result);
+        Assert.Equal(new[] { "sodium-0.6.jar" }, FilesLeft());
+    }
+
+    [Fact]
     public void AnOlderDuplicateGoesWithTheVersionBeingUpdated()
     {
         var row = FabricJar("sodium-0.5.jar", "sodium");

@@ -1748,4 +1748,10 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Msg_FabricNoLoader" xml:space="preserve">
     <value>Fabric n'a indiqué aucune version stable de son chargeur. Réessayez plus tard.</value>
   </data>
+  <data name="Msg_AlsoRemovedFmt" xml:space="preserve">
+    <value>D'autres copies du même mod ont aussi été supprimées : {0}.</value>
+  </data>
+  <data name="Msg_ReplacedCopiesFmt" xml:space="preserve">
+    <value>Copies précédentes supprimées : {0}.</value>
+  </data>
 </root>

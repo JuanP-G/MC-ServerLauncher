@@ -115,6 +115,10 @@ internal static class ContentReplacement
     /// </para>
     /// </remarks>
     /// <param name="victims">The copies to remove.</param>
+    /// <param name="inUse">
+    /// The server is running where renaming an open file is allowed (Linux, macOS), so the rename
+    /// cannot be what finds out: any copy that is switched on counts as held.
+    /// </param>
     /// <param name="rollbackPath">
     /// The new jar, deleted if the old copies cannot be removed. Null when deleting it would lose the
     /// mod — when the download replaced a file of the same name. Kept as well when an old copy could
@@ -128,10 +132,17 @@ internal static class ContentReplacement
     /// <returns>The outcome, and the paths that were removed (as they were named before).</returns>
     internal static (RemoveResult Result, IReadOnlyList<string> Removed) RemoveAllOrNothing(
         IReadOnlyList<string> victims, string? rollbackPath, Action<string, string>? move = null,
-        Action? commit = null)
+        Action? commit = null, bool inUse = false)
     {
         move ??= (from, to) => File.Move(from, to);
         var moved = new List<(string From, string To)>();
+
+        if (inUse && victims.Any(v => File.Exists(v)
+                && !v.EndsWith(".disabled", StringComparison.OrdinalIgnoreCase)))
+        {
+            PutBack(moved, rollbackPath, move);
+            return (RemoveResult.Locked, Array.Empty<string>());
+        }
 
         foreach (var victim in victims)
         {
@@ -200,6 +211,12 @@ internal static class ContentReplacement
         }
     }
 
+    /// <summary>
+    /// Whether an open jar can be renamed or deleted under a running server, so that nothing but
+    /// this says it is in use. Windows refuses by itself.
+    /// </summary>
+    internal static bool OpenFilesCanBeTaken => !OperatingSystem.IsWindows();
+
     /// <summary>The name to show for a removed file: its own, without <c>.disabled</c>.</summary>
     internal static string DisplayName(string path)
     {
@@ -262,7 +279,8 @@ internal static class ContentReplacement
         string modsFolder, string downloadedPath, string oldPath, bool wasDisabled,
         bool downloadReplacedAFile,
         string? projectId, IReadOnlyDictionary<string, string>? projectByPath,
-        Func<string, ContentManifest.Manifest>? read = null, Action<string, string>? move = null)
+        Func<string, ContentManifest.Manifest>? read = null, Action<string, string>? move = null,
+        bool inUse = false)
     {
         move ??= (from, to) => File.Move(from, to);
         var victims = OthersOf(modsFolder, downloadedPath, projectId, projectByPath, read).ToList();
@@ -287,7 +305,7 @@ internal static class ContentReplacement
             ? () => move(downloadedPath, downloadedPath + ".disabled")
             : null;
         var (result, removed) = RemoveAllOrNothing(
-            victims, downloadReplacedAFile ? null : downloadedPath, move, switchOff);
+            victims, downloadReplacedAFile ? null : downloadedPath, move, switchOff, inUse);
         if (result == RemoveResult.Locked)
             return (UpdateOutcome.NeedsStop, Array.Empty<string>());
 
