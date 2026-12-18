@@ -372,7 +372,7 @@ public class ModLoaderService
     {
         var manifest = zip.GetEntry("META-INF/MANIFEST.MF");
         if (manifest is null) return false;
-        using var sr = new StreamReader(manifest.Open());
+        using var sr = new StreamReader(ZipEntryReader.Open(manifest));
         var text = sr.ReadToEnd();
         return text.Contains("Main-Class", StringComparison.OrdinalIgnoreCase) &&
                text.Contains("installer", StringComparison.OrdinalIgnoreCase);

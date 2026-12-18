@@ -127,7 +127,7 @@ public class HydraulicService
             var entry = zip.GetEntry("fabric.mod.json");
             if (entry is null) return null;
 
-            using var stream = entry.Open();
+            using var stream = ZipEntryReader.Open(entry);
             using var doc = JsonDocument.Parse(stream);
 
             return doc.RootElement.TryGetProperty("depends", out var depends)
