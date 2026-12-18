@@ -364,7 +364,8 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   variant_id/versión son públicos y van incrustados. `PlayitApiService` usa la clave
   por usuario devuelta (como `agent-key`, fijada con `SetAgentKey`) para listar/crear/eliminar
   túneles — con reserva al `playit.toml` heredado o a una clave de escritura pegada. `PlayitManager`
-  consulta/arranca/detiene el servicio de fondo (Windows/systemd). `PlayitConnection` es el flujo
+  consulta/arranca/detiene el servicio de fondo (Windows/systemd) y, si no lo hay, reconoce un Playit que
+  el usuario abrió a mano (a ese nunca lo arranca ni lo detiene). `PlayitConnection` es el flujo
   compartido de conectar/desconectar que usan los botones de túnel y la sección Túneles.
 - **`PortService`** — comprueba qué puertos TCP están en uso, encuentra uno libre y (vía P/Invoke)
   localiza el PID que escucha en un puerto para liberar un servidor colgado (en Windows en la tabla IPv4 y

@@ -345,7 +345,8 @@ stays where it is, also when you come from an earlier version (installers up to 
   The account card says what Playit reports as wrong with the account or an agent (email not verified, agent disabled…) and shows
   Playit's own messages, with a button to settle them on playit.gg. It shows how many ports your account is using, does not
   create a tunnel that would not fit, links to Playit Premium (with the price Playit gives) when none are left,
-  and refreshes itself while open.
+  and refreshes itself while open. If you already have Playit installed on the PC, the account card says
+  whether it is running as a service, switched off, or opened by you by hand (shown as active and left alone).
 - **Playit network** — a line in **Tunnels** says whether Playit's network is healthy and where you
   connect through; **View Playit network** opens all 22 regions with your ping to each, the datacenter that
   answers, and which ones are rerouted (served from another datacenter) or not answering. Your region is
