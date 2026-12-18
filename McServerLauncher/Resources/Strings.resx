@@ -269,6 +269,7 @@
   <data name="Notif_Head_WokeOnDemand" xml:space="preserve"><value>Servidor encendido</value></data>
   <data name="Notif_Head_Update" xml:space="preserve"><value>Actualización disponible</value></data>
   <data name="Notif_Intro" xml:space="preserve"><value>Elige qué avisos quieres recibir cuando no estás mirando la app. Aparecen en la esquina de la pantalla con el nombre del servidor.</value></data>
+  <data name="Notif_SystemHint" xml:space="preserve"><value>Windows manda: con No molestar, las notificaciones apagadas o un juego a pantalla completa, estos avisos no salen. El botón de prueba los muestra igualmente.</value></data>
   <data name="Shortcut_Section" xml:space="preserve"><value>Acceso directo</value></data>
   <data name="Shortcut_Intro" xml:space="preserve"><value>Crea un acceso directo en tu escritorio para abrir la app de un doble clic.</value></data>
   <data name="Shortcut_Create" xml:space="preserve"><value>Añadir al escritorio</value></data>

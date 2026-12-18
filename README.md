@@ -415,7 +415,8 @@ stays where it is, also when you come from an earlier version (installers up to 
   `help` (asked quietly the first time you type, so its answer stays out of the console; it is still in the
   server's own log), players from who is online and who has played, and a **command-help** panel.
 - **Notifications** — when a player joins or leaves, someone dies (PvP), the server crashes, auto-restart
-  gives up, or a server stops or starts by itself. Per kind, globally and **per server**.
+  gives up, or a server stops or starts by itself. Per kind, globally and **per server**. On Windows they keep
+  quiet when the system does: Do not disturb, notifications switched off, a full-screen game or a presentation.
 - **Every notification tells itself apart at a glance** — a muted colour and an icon per kind, with what
   happened in the heading and the server in small print beside the time. A bar along the bottom shows how long
   is left; resting the pointer on the card pauses it. Colours are changed in Settings, from a palette made for

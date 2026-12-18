@@ -713,11 +713,17 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
 - **`ProcessStatsService`** — muestrea CPU/RAM del proceso `java` en marcha para las estadísticas en
   vivo y las mini-gráficas `Sparkline`.
 - **`ToastService`** — muestra notificaciones emergentes propias — ventanas de Avalonia siempre
-  encima en la esquina inferior derecha, solo cuando la app no tiene el foco; funcionan aunque el SO no
+  encima en la esquina inferior derecha, solo cuando la app no tiene el foco; no dependen de que el SO
   soporte notificaciones. Una tarjeta lleva un icono en un anillo, lo ocurrido como cabecera de color, el
   nombre del servidor en pequeño junto a la hora y una barra en la base que se vacía según se acaba el
   tiempo. **`ToastLifetime`** es su reloj, sin ventana: cuánto dura (más si es un error), la pausa mientras
   el puntero está sobre la tarjeta y el fundido de cada extremo. Una prueba lo comprueba sin interfaz.
+- **`SystemNotificationState`** — si Windows quiere que se le enseñe ahora un aviso emergente; lo pregunta
+  `ToastService` antes de cada uno, porque el sistema no puede retener las ventanas propias de la app. Lee el
+  interruptor de notificaciones (`ToastEnabled` en el registro), `SHQueryUserNotificationState` (pantalla
+  completa, presentación, sesión bloqueada) y el modo de notificación de Windows Runtime, el único de los tres
+  que informa de No molestar. Lo que no se puede averiguar no silencia nada; el botón de prueba de Ajustes
+  enseña sus muestras igualmente.
 - **`NotificationPreferences`** — decide qué notificaciones se muestran, combinando los ajustes
   globales (interruptor maestro + por tipo: entra, sale, muerte/baja, caída, reinicio agotado) con
   una posible anulación por servidor (`ServerConfig.UseCustomNotifications`). Las anulaciones por
