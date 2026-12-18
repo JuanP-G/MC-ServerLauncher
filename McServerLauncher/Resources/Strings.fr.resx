@@ -1754,4 +1754,13 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Msg_ReplacedCopiesFmt" xml:space="preserve">
     <value>Copies précédentes supprimées : {0}.</value>
   </data>
+  <data name="Store_VersionRelease" xml:space="preserve">
+    <value>stable</value>
+  </data>
+  <data name="Store_VersionBeta" xml:space="preserve">
+    <value>bêta</value>
+  </data>
+  <data name="Store_VersionAlpha" xml:space="preserve">
+    <value>alpha</value>
+  </data>
 </root>

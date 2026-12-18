@@ -1754,4 +1754,13 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Msg_ReplacedCopiesFmt" xml:space="preserve">
     <value>Frühere Kopien entfernt: {0}.</value>
   </data>
+  <data name="Store_VersionRelease" xml:space="preserve">
+    <value>Release</value>
+  </data>
+  <data name="Store_VersionBeta" xml:space="preserve">
+    <value>Beta</value>
+  </data>
+  <data name="Store_VersionAlpha" xml:space="preserve">
+    <value>Alpha</value>
+  </data>
 </root>

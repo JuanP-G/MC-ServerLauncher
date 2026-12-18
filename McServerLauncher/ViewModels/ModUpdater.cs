@@ -101,10 +101,16 @@ internal sealed class ModUpdater
         _pending.Begin();
         foreach (var mod in mods) mod.Update = null;
 
+        // What each jar is today, to leave out the secondary files: the newer version's main file is
+        // another jar, not their update.
+        await _index.LearnAsync(byHash.Keys, ct);
+
         var updates = 0;
         foreach (var (installedHash, version) in latest)
         {
             if (!byHash.TryGetValue(installedHash, out var mod)) continue;
+            if (_index.Known(installedHash) is { } installed
+                && !InstalledContentIndex.IsPrimaryFile(installed, installedHash)) continue;
             var file = version.Files.FirstOrDefault(f => f.Primary) ?? version.Files.FirstOrDefault();
             if (file is null) continue;
 

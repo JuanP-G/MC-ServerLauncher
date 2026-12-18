@@ -1754,4 +1754,13 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Msg_ReplacedCopiesFmt" xml:space="preserve">
     <value>Cópias anteriores removidas: {0}.</value>
   </data>
+  <data name="Store_VersionRelease" xml:space="preserve">
+    <value>estável</value>
+  </data>
+  <data name="Store_VersionBeta" xml:space="preserve">
+    <value>beta</value>
+  </data>
+  <data name="Store_VersionAlpha" xml:space="preserve">
+    <value>alfa</value>
+  </data>
 </root>

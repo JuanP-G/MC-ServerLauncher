@@ -1,3 +1,4 @@
+using McServerLauncher.Models.Modrinth;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
 using McServerLauncher.ViewModels;
@@ -70,6 +71,22 @@ public class ModUpdaterTests : IDisposable
         var result = await _updater.CheckAsync([mod], CancellationToken.None);
 
         Assert.True(result.CouldAsk);
+        Assert.Equal(0, result.Updates);
+        Assert.Null(mod.Update);
+    }
+
+    [Fact]
+    public async Task ASecondaryFileIsNotOfferedTheMainOneAsItsUpdate()
+    {
+        var mod = Jar("lithium-module-1.0.jar");
+        var sha = FakeModrinthStore.Sha1Of(mod.FilePath);
+        var own = FakeModrinthStore.Version("lithium", "lithium-1.0.jar", "mainsha");
+        own.Files.Add(new VersionFile { Filename = "lithium-module-1.0.jar", Hashes = new FileHashes { Sha1 = sha } });
+        _store.ByHash[sha] = own;
+        _store.LatestByHash = new() { [sha] = FakeModrinthStore.Version("lithium", "lithium-2.0.jar", "newsha") };
+
+        var result = await _updater.CheckAsync([mod], CancellationToken.None);
+
         Assert.Equal(0, result.Updates);
         Assert.Null(mod.Update);
     }
