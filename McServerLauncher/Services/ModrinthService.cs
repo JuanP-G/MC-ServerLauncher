@@ -307,8 +307,20 @@ public class ModrinthService
     {
         // The API returns them sorted by newest first.
         var versions = await GetProjectVersionsAsync(projectId, loader, mcVersion, ct);
-        return versions is { Count: > 0 } ? versions[0] : null;
+        return Preferred(versions);
     }
+
+    /// <summary>
+    /// The one to install from a list that comes newest first: the newest release, else the newest
+    /// beta, else whatever there is. An alpha published after the release used to win.
+    /// </summary>
+    internal static VersionResult? Preferred(IReadOnlyList<VersionResult>? versions) =>
+        versions?.FirstOrDefault(v => Is(v, "release"))
+        ?? versions?.FirstOrDefault(v => Is(v, "beta"))
+        ?? versions?.FirstOrDefault();
+
+    private static bool Is(VersionResult version, string type) =>
+        string.Equals(version.VersionType ?? "release", type, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Shared GET + JSON deserialisation. Returns null on any failure, including offline.</summary>
     private static async Task<T?> GetJsonAsync<T>(string url, CancellationToken ct) where T : class
