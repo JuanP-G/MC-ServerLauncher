@@ -1,5 +1,5 @@
-using McServerLauncher.Models.Modrinth;
 using McServerLauncher.Models;
+using McServerLauncher.Models.Modrinth;
 using McServerLauncher.Services;
 using McServerLauncher.ViewModels;
 
