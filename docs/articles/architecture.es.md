@@ -2057,12 +2057,15 @@ Se quitan **todas o ninguna**: primero se renombran a `*.mcsl-removing` y, si un
 tiene abierta), se devuelven las demás y se retira la descarga nueva — salvo que esta haya sobrescrito un archivo
 del mismo nombre, o que alguna no se haya podido devolver, porque entonces es la única copia en su sitio. Lo que
 quede renombrado lo barre el siguiente refresco (`SweepLeftovers`). Las rutas se comparan como las compara el
-sistema (`FilePaths`): Linux distingue `Sodium.jar` de `sodium.jar`.
+sistema (`FilePaths`): Linux distingue `Sodium.jar` de `sodium.jar`. En Linux y macOS un archivo abierto se puede renombrar, así que allí el servidor en marcha
+cuenta por sí mismo como «en uso».
 
 Lo que la tienda dice que es cada jar sale de un solo sitio, `InstalledContentIndex`: una respuesta por
 SHA-1 para la sesión, «desconocido» apuntado solo cuando la tienda sí contestó, y un jar cuenta como su proyecto
 solo si es el archivo principal de su versión — si no, un módulo o un jar de fuentes publicado al lado se
-borraría al instalar el principal. El aviso solo dice que se ha actualizado: quitar las copias viejas es lo que significa actualizar, no una noticia. Los instaladores de Crossplay, Hydraulic y
+borraría al instalar el principal. El aviso de una
+actualización solo dice que se ha actualizado, porque quitar la versión vieja es lo que significa actualizar, y
+nombra cualquier *otra* copia que se haya ido con ella; una instalación nombra todo lo que quitó. Los instaladores de Crossplay, Hydraulic y
 MultiVersion pasan por lo mismo (`ContentInstall.InstallReplacingAsync`), solo por id, porque Floodgate para
 Paper e Hydraulic vienen de GeyserMC y Modrinth no los conoce; Hydraulic además no descarga Fabric API si ya
 hay una activa. Descargan por un solo camino cada uno —`ContentInstall.InstallFromModrinthAsync`, que coge el
