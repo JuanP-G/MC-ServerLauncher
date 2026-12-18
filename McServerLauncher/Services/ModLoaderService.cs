@@ -192,12 +192,7 @@ public class ModLoaderService
         }
 
         log?.Report(Localizer.Get("Msg_ForgeRunningInstaller"));
-        await RunForgeInstallerAsync(installerPath, folder, javaPath, log, ct);
-
-        // Clean up the installer and its logs.
-        FileCleanup.TryDelete(installerPath);
-        FileCleanup.TryDelete(installerPath + ".log");
-        FileCleanup.TryDelete(Path.Combine(folder, "installer.log"));
+        await RunInstallerAndCleanAsync(installerPath, folder, javaPath, log, ct);
 
         // Modern Forge: an args file under libraries/.
         var argName = OperatingSystem.IsWindows() ? "win_args.txt" : "unix_args.txt";
@@ -285,11 +280,7 @@ public class ModLoaderService
         }
 
         log?.Report(Localizer.Get("Msg_NeoForgeRunningInstaller"));
-        await RunForgeInstallerAsync(installerPath, folder, javaPath, log, ct);
-
-        FileCleanup.TryDelete(installerPath);
-        FileCleanup.TryDelete(installerPath + ".log");
-        FileCleanup.TryDelete(Path.Combine(folder, "installer.log"));
+        await RunInstallerAndCleanAsync(installerPath, folder, javaPath, log, ct);
 
         // Looked for rather than assumed: if NeoForge ever changes its layout, the caller gets a
         // clear "no args file" instead of a server that installs and then will not start.
@@ -298,6 +289,22 @@ public class ModLoaderService
         return File.Exists(argsFile)
             ? new ForgeInstallResult(null, neoForgeVersion)
             : new ForgeInstallResult(null, null);
+    }
+
+    /// <summary>Runs the installer and takes it and its logs away, whether it worked or not.</summary>
+    internal static async Task RunInstallerAndCleanAsync(string installerPath, string folder, string javaPath,
+        IProgress<string>? log, CancellationToken ct)
+    {
+        try
+        {
+            await RunForgeInstallerAsync(installerPath, folder, javaPath, log, ct);
+        }
+        finally
+        {
+            FileCleanup.TryDelete(installerPath);
+            FileCleanup.TryDelete(installerPath + ".log");
+            FileCleanup.TryDelete(Path.Combine(folder, "installer.log"));
+        }
     }
 
     private static async Task RunForgeInstallerAsync(string installerPath, string folder, string javaPath,

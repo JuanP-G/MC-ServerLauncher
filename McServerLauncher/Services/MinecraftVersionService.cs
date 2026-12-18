@@ -51,7 +51,7 @@ public class MinecraftVersionService
         => (await GetVersionDetailsAsync(version, ct)).ServerUrl;
 
     /// <summary>Resolves the server download and the Java version that version needs.</summary>
-    public async Task<VersionDetails> GetVersionDetailsAsync(MinecraftVersion version,
+    public virtual async Task<VersionDetails> GetVersionDetailsAsync(MinecraftVersion version,
         CancellationToken ct = default)
     {
         // Both addresses come out of a response (the manifest names this one, this one names the

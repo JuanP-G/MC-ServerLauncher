@@ -74,7 +74,9 @@ public sealed class LoaderChangeService
         // and leave user_jvm_args.txt alone in that case too: their script reads it, and
         // rewriting the memory settings would quietly undo whatever they had set.
         var runBatPath = Path.Combine(change.Folder, "run.bat");
-        var keptRunBat = change.KeepRunBat && File.Exists(runBatPath) ? await File.ReadAllTextAsync(runBatPath) : null;
+        // As bytes: the user's script may be in the console's code page, and reading it as UTF-8
+        // turned every accented letter in a path into a replacement character.
+        var keptRunBat = change.KeepRunBat && File.Exists(runBatPath) ? await File.ReadAllBytesAsync(runBatPath) : null;
 
         // Before the config says the new type: the old family's folder has to be found under
         // the name the OLD type used.
@@ -101,7 +103,7 @@ public sealed class LoaderChangeService
         }
 
         if (keptRunBat is not null)
-            await File.WriteAllTextAsync(runBatPath, keptRunBat);
+            await File.WriteAllBytesAsync(runBatPath, keptRunBat);
         else if (!change.KeepRunBat && !installed.LaunchesViaArgsFile)
             _creation.WriteRunBat(change.Folder, change.MinRamGb, change.MaxRamGb, installed.JarFile, javaPath);
 
