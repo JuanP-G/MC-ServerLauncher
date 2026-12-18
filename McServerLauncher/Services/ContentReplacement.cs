@@ -121,9 +121,14 @@ internal static class ContentReplacement
     /// not be put back: it is then the only copy of the mod left in place.
     /// </param>
     /// <param name="move">How a file is renamed; a test passes one that fails.</param>
+    /// <param name="commit">
+    /// What else has to work for the removal to stand, run while the old copies are only renamed. If
+    /// it throws they are put back, <paramref name="rollbackPath"/> is deleted and it throws again.
+    /// </param>
     /// <returns>The outcome, and the paths that were removed (as they were named before).</returns>
     internal static (RemoveResult Result, IReadOnlyList<string> Removed) RemoveAllOrNothing(
-        IReadOnlyList<string> victims, string? rollbackPath, Action<string, string>? move = null)
+        IReadOnlyList<string> victims, string? rollbackPath, Action<string, string>? move = null,
+        Action? commit = null)
     {
         move ??= (from, to) => File.Move(from, to);
         var moved = new List<(string From, string To)>();
@@ -142,22 +147,19 @@ internal static class ContentReplacement
             catch
             {
                 // In use: put back what already moved, so the server keeps every file it had.
-                var allPutBack = true;
-                for (var i = moved.Count - 1; i >= 0; i--)
-                {
-                    try { move(moved[i].To, moved[i].From); }
-                    catch { allPutBack = false; }
-                }
-
-                // Only when everything is back where it was. A copy left aside is swept next time,
-                // and deleting the new jar too used to leave the server with no copy of the mod.
-                if (rollbackPath is not null && allPutBack)
-                {
-                    try { File.Delete(rollbackPath); } catch { /* best-effort */ }
-                }
-
+                PutBack(moved, rollbackPath, move);
                 return (RemoveResult.Locked, Array.Empty<string>());
             }
+        }
+
+        try
+        {
+            commit?.Invoke();
+        }
+        catch
+        {
+            PutBack(moved, rollbackPath, move);
+            throw;
         }
 
         foreach (var (_, aside) in moved)
@@ -166,6 +168,24 @@ internal static class ContentReplacement
         }
 
         return (RemoveResult.Done, moved.Select(m => m.From).ToList());
+    }
+
+    private static void PutBack(List<(string From, string To)> moved, string? rollbackPath,
+        Action<string, string> move)
+    {
+        var allPutBack = true;
+        for (var i = moved.Count - 1; i >= 0; i--)
+        {
+            try { move(moved[i].To, moved[i].From); }
+            catch { allPutBack = false; }
+        }
+
+        // Only when everything is back where it was. A copy left aside is swept next time, and
+        // deleting the new jar too used to leave the server with no copy of the mod.
+        if (rollbackPath is not null && allPutBack)
+        {
+            try { File.Delete(rollbackPath); } catch { /* best-effort */ }
+        }
     }
 
     /// <summary>Deletes whatever an interrupted removal left aside.</summary>
@@ -242,8 +262,9 @@ internal static class ContentReplacement
         string modsFolder, string downloadedPath, string oldPath, bool wasDisabled,
         bool downloadReplacedAFile,
         string? projectId, IReadOnlyDictionary<string, string>? projectByPath,
-        Func<string, ContentManifest.Manifest>? read = null)
+        Func<string, ContentManifest.Manifest>? read = null, Action<string, string>? move = null)
     {
+        move ??= (from, to) => File.Move(from, to);
         var victims = OthersOf(modsFolder, downloadedPath, projectId, projectByPath, read).ToList();
 
         // The row's own file always goes, even when nothing else ties it to the new one — a jar that
@@ -260,17 +281,15 @@ internal static class ContentReplacement
 
         // Old jar in use (server running): keeping both would load two versions of the mod, so the
         // new one is rolled back and the user is told to stop the server first.
+        // Switching the new jar off is part of the same step: done after the old copies were
+        // deleted, a failure left the mod switched on and its old version gone.
+        Action? switchOff = wasDisabled && !anotherCopyWasOn
+            ? () => move(downloadedPath, downloadedPath + ".disabled")
+            : null;
         var (result, removed) = RemoveAllOrNothing(
-            victims, downloadReplacedAFile ? null : downloadedPath);
+            victims, downloadReplacedAFile ? null : downloadedPath, move, switchOff);
         if (result == RemoveResult.Locked)
             return (UpdateOutcome.NeedsStop, Array.Empty<string>());
-
-        if (wasDisabled && !anotherCopyWasOn)
-        {
-            var disabledPath = downloadedPath + ".disabled";
-            if (File.Exists(disabledPath)) File.Delete(disabledPath);
-            File.Move(downloadedPath, disabledPath);
-        }
 
         return (UpdateOutcome.Updated, removed);
     }

@@ -305,6 +305,24 @@ public class UpdateCleanupTests : IDisposable
     }
 
     [Fact]
+    public void ADisabledModWhoseNewJarCannotBeSwitchedOffKeepsTheOldOne()
+    {
+        var old = FabricJar("sodium-0.5.jar.disabled", "sodium");
+        var fresh = FabricJar("sodium-0.6.jar", "sodium");
+
+        Assert.Throws<IOException>(() => ContentReplacement.ApplyDownloadedUpdate(
+            _dir, fresh, old, wasDisabled: true, downloadReplacedAFile: false, null, null,
+            move: (from, to) =>
+            {
+                if (from == fresh) throw new IOException("held");
+                File.Move(from, to);
+            }));
+
+        // Not switched on by a failed update, and nothing lost.
+        Assert.Equal(new[] { "sodium-0.5.jar.disabled" }, FilesLeft());
+    }
+
+    [Fact]
     public void AnOlderDuplicateGoesWithTheVersionBeingUpdated()
     {
         var row = FabricJar("sodium-0.5.jar", "sodium");
