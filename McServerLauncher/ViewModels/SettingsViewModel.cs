@@ -234,6 +234,8 @@ public partial class SettingsViewModel : ObservableObject
     public bool OpenAtLoginSupported => LoginStartupService.IsSupported;
 
     /// <summary>"Open with Windows" on Windows; "Open at sign-in" elsewhere, where Windows means nothing.</summary>
+    public bool IsWindowsSystem => OperatingSystem.IsWindows();
+
     public string OpenAtLoginTitle => Localizer.Get(OperatingSystem.IsWindows() ? "Boot_TitleWindows" : "Boot_Title");
 
     /// <summary>
@@ -521,7 +523,8 @@ public partial class SettingsViewModel : ObservableObject
                 Localizer.Get("Notif_TestBody"),
                 sample?.Icon ?? FluentIcons.Common.Icon.Alert,
                 level,
-                _settings.Notifications);
+                _settings.Notifications,
+                preview: true);
         }
     }
 

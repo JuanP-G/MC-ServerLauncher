@@ -223,6 +223,7 @@
   <data name="Notif_Head_WokeOnDemand" xml:space="preserve"><value>Server started</value></data>
   <data name="Notif_Head_Update" xml:space="preserve"><value>Update available</value></data>
   <data name="Notif_Intro" xml:space="preserve"><value>Choose which alerts you get when you're not looking at the app. They pop up in the corner of the screen with the server's name.</value></data>
+  <data name="Notif_SystemHint" xml:space="preserve"><value>Windows has the last word: with Do not disturb on, notifications off or a full-screen game, these notifications do not appear. The test button shows them anyway.</value></data>
   <data name="Shortcut_Section" xml:space="preserve"><value>Desktop shortcut</value></data>
   <data name="Shortcut_Intro" xml:space="preserve"><value>Put a shortcut on your desktop so the app is one double-click away.</value></data>
   <data name="Shortcut_Create" xml:space="preserve"><value>Add to desktop</value></data>

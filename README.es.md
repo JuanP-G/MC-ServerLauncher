@@ -424,6 +424,8 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   un panel de **ayuda de comandos**.
 - **Notificaciones** — cuando un jugador entra o sale, alguien muere (PvP), el servidor se cae, el reinicio
   automático se rinde, o un servidor se apaga o se enciende solo. Por tipo, de forma global y **por servidor**.
+  En Windows callan cuando calla el sistema: No molestar, notificaciones apagadas, un juego a pantalla completa o
+  una presentación.
 - **Cada aviso se distingue de un vistazo** — un color apagado y un icono por tipo, con lo ocurrido en la
   cabecera y el servidor en pequeño junto a la hora. Una barra en la base marca lo que queda; si dejas el
   puntero sobre la tarjeta, se detiene. Los colores se cambian en Ajustes, de una paleta pensada para el fondo

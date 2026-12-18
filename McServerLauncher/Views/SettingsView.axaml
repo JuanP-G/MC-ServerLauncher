@@ -202,6 +202,8 @@
                             <StackPanel>
                                 <TextBlock Text="{loc:Loc Notif_Enabled}" Classes="title" />
                                 <TextBlock Text="{loc:Loc Notif_Intro}" Classes="desc" />
+                                <TextBlock Text="{loc:Loc Notif_SystemHint}" Classes="desc"
+                                           IsVisible="{Binding IsWindowsSystem}" />
                             </StackPanel>
                             <ToggleSwitch x:Name="NotifMaster" Grid.Column="1"
                                           IsChecked="{Binding Notifications.Enabled, Mode=TwoWay}" />

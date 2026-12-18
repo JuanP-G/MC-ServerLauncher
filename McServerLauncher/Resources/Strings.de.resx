@@ -223,6 +223,7 @@
   <data name="Notif_Head_WokeOnDemand" xml:space="preserve"><value>Server gestartet</value></data>
   <data name="Notif_Head_Update" xml:space="preserve"><value>Update verfügbar</value></data>
   <data name="Notif_Intro" xml:space="preserve"><value>Wähle, welche Hinweise du erhältst, wenn du nicht auf die App schaust. Sie erscheinen in der Bildschirmecke mit dem Servernamen.</value></data>
+  <data name="Notif_SystemHint" xml:space="preserve"><value>Windows hat das letzte Wort: Bei „Nicht stören“, ausgeschalteten Benachrichtigungen oder einem Spiel im Vollbild erscheinen diese Meldungen nicht. Die Testschaltfläche zeigt sie trotzdem.</value></data>
   <data name="Shortcut_Section" xml:space="preserve"><value>Verknüpfung</value></data>
   <data name="Shortcut_Intro" xml:space="preserve"><value>Lege eine Verknüpfung auf dem Desktop an, damit die App mit einem Doppelklick startet.</value></data>
   <data name="Shortcut_Create" xml:space="preserve"><value>Zum Desktop hinzufügen</value></data>
