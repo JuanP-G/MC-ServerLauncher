@@ -48,7 +48,8 @@ public partial class MainViewModel
             Settings.SetDiscordFound(found);
 
             // Once ever: it switched itself on, so it has to say so and say where to switch it off.
-            if (found && !_appSettings.DiscordNoticeShown)
+            // Not while the system is silencing pop-ups: it would count as said without being seen.
+            if (found && !_appSettings.DiscordNoticeShown && ToastService.Shared.SystemAllowsPopups())
             {
                 _appSettings.DiscordNoticeShown = true;
                 _settings.Save(_appSettings);

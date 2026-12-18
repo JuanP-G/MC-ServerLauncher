@@ -694,11 +694,16 @@ are no hard-coded machine paths.
 - **`ProcessStatsService`** — samples CPU/RAM of the running `java` process for the live stats and the
   `Sparkline` mini-charts.
 - **`ToastService`** — shows the app's own pop-up notifications — always-on-top Avalonia windows in
-  the bottom-right corner, shown only when the app isn't in focus; they work even without OS notification
+  the bottom-right corner, shown only when the app isn't in focus; they do not depend on OS notification
   support. A card has an icon in a ring, what happened as a coloured heading, the server's name in small print
   beside the time, and a bar along the bottom that empties as the toast runs out. **`ToastLifetime`** is its
   clock, with no window in it: how long it stays (longer for errors), the pause while the pointer is on the
   card, and the fade at each end. A test checks it without a UI.
+- **`SystemNotificationState`** — whether Windows wants to be shown a pop-up now, asked by `ToastService`
+  before each one, since the system cannot hold back the app's own windows. It reads the notifications switch
+  (`ToastEnabled` in the registry), `SHQueryUserNotificationState` (full screen, presentation, locked) and the
+  notification mode of the Windows Runtime, the only one of the three that reports Do not disturb. An answer
+  that cannot be had silences nothing; the test button in Settings shows its samples regardless.
 - **`NotificationPreferences`** — decides which notifications are shown, combining the global
   settings (master switch + per-kind: join, leave, death/kill, crash, auto-restart-gave-up) with an
   optional per-server override (`ServerConfig.UseCustomNotifications`). Per-server overrides are
