@@ -212,8 +212,8 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 > clase propia: `InstalledContentIndex` (qué es cada archivo instalado, una respuesta por SHA-1
 > compartida por todas), `ModDependencyInstaller` (buscar e instalar lo que un mod necesita),
 > `ModInstaller` (instalar un mod y quitar las copias viejas), `ModUpdater` (comprobar y
-> actualizar), `StoreBrowser` (la consulta de la página de la tienda y cuál respuesta es la
-> vigente), `CleanupScanner` (los datos del panel de limpieza), `ModpackExporter` (el paquete para
+> actualizar), `LibraryUpdater` (actualizar las librerías cuando un arranque lo pide), `StoreBrowser`
+> (la consulta de la página de la tienda y cuál respuesta es la vigente), `CleanupScanner` (los datos del panel de limpieza), `ModpackExporter` (el paquete para
 > los jugadores) y `PendingUpdateStore` (las versiones nuevas de la última comprobación). Reciben
 > un token en cada llamada y nunca lo guardan, porque `Shutdown()` cambia el del view model. La
 > tienda es `ModrinthService`, con los métodos `virtual` para que los tests pongan uno falso en su
@@ -364,7 +364,8 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   variant_id/versión son públicos y van incrustados. `PlayitApiService` usa la clave
   por usuario devuelta (como `agent-key`, fijada con `SetAgentKey`) para listar/crear/eliminar
   túneles — con reserva al `playit.toml` heredado o a una clave de escritura pegada. `PlayitManager`
-  consulta/arranca/detiene el servicio de fondo (Windows/systemd). `PlayitConnection` es el flujo
+  consulta/arranca/detiene el servicio de fondo (Windows/systemd) y, si no lo hay, reconoce un Playit que
+  el usuario abrió a mano (a ese nunca lo arranca ni lo detiene). `PlayitConnection` es el flujo
   compartido de conectar/desconectar que usan los botones de túnel y la sección Túneles.
 - **`PortService`** — comprueba qué puertos TCP están en uso, encuentra uno libre y (vía P/Invoke)
   localiza el PID que escucha en un puerto para liberar un servidor colgado (en Windows en la tabla IPv4 y

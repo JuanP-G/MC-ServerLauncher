@@ -206,7 +206,8 @@ The project (`McServerLauncher/`) is organized by responsibility:
 > - **Mods.** `ServerModsViewModel` keeps what the tab binds to and hands each job to a class of
 > its own: `InstalledContentIndex` (what every installed file is, one answer per SHA-1 shared by
 > all of them), `ModDependencyInstaller` (find and install what a mod needs), `ModInstaller`
-> (install one mod and take the old copies out), `ModUpdater` (check and update), `StoreBrowser`
+> (install one mod and take the old copies out), `ModUpdater` (check and update), `LibraryUpdater`
+> (update the library mods when a start asks for it), `StoreBrowser`
 > (the query behind the store page, and which answer is the current one), `CleanupScanner`
 > (the facts behind the clean-up panel), `ModpackExporter` (the pack for the players) and
 > `PendingUpdateStore` (the newer versions the last check found). They take a token on every
@@ -354,7 +355,8 @@ are no hard-coded machine paths.
   per-user key (as `agent-key`, set app-wide via `SetAgentKey`) to list/create/delete tunnels —
   falling back to a legacy `playit.toml` secret
   or pasted write key otherwise. `PlayitManager` queries/starts/stops the background Windows/systemd
-  service. `PlayitConnection` is the shared connect/disconnect flow used by the tunnel buttons and
+  service and, when there is none, notices a Playit the user started by hand (it never starts or stops
+  that one). `PlayitConnection` is the shared connect/disconnect flow used by the tunnel buttons and
   the Tunnels section.
 - **`PortService`** — checks which TCP ports are in use, finds a free one, and (via P/Invoke) finds
   the PID listening on a port so a stuck server can be freed (on Windows in the IPv4 table and then the
