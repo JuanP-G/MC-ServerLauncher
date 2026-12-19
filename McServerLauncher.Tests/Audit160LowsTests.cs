@@ -252,4 +252,33 @@ public class Audit160LowsTests : IDisposable
             Assert.Equal(1, counted);   // another folder is counted afresh
         });
     }
+
+    // ------------------------------------------------------------ the Appearance page lets old icons go
+
+    [Fact]
+    public void APictureThatIsReplacedIsLetGoOnceNothingShowsIt()
+    {
+        Dispatcher.UIThread.Invoke(() =>
+        {
+            var config = Config("pictures");
+            var page = new McServerLauncher.Views.ServerSettings.AppearanceSection(
+                new McServerLauncher.Views.ServerSettings.ServerSettingsDraft(config), () => false);
+            var released = new List<Avalonia.Media.Imaging.Bitmap>();
+            page.DisposeIcon = released.Add;
+            static Avalonia.Media.Imaging.Bitmap Picture() =>
+                new Avalonia.Media.Imaging.WriteableBitmap(new Avalonia.PixelSize(64, 64), new Avalonia.Vector(96, 96));
+
+            var first = Picture();
+            var second = Picture();
+            page.ShowIcon(first);
+            page.ShowIcon(second);
+
+            // Each picture used to be left to the garbage collector, its pixels outside its reach.
+            Assert.Equal([first], released);
+            Assert.Same(second, page.FindControl<Image>("IconImage")!.Source);
+
+            page.ShowIcon(null);
+            Assert.Equal([first, second], released);
+        });
+    }
 }
