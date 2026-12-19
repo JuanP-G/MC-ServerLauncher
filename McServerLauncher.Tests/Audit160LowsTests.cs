@@ -224,4 +224,32 @@ public class Audit160LowsTests : IDisposable
             Assert.False(dialog.IsVisible);
         });
     }
+
+    // ------------------------------------------------------------ the memory preview counts mods once
+
+    [Fact]
+    public void TypingJavaArgumentsDoesNotCountTheModsAgainOnEveryKey()
+    {
+        Dispatcher.UIThread.Invoke(() =>
+        {
+            var config = Config("modded");
+            config.Type = ServerType.Fabric;
+            var draft = new McServerLauncher.Views.ServerSettings.ServerSettingsDraft(config);
+            var page = new McServerLauncher.Views.ServerSettings.PerformanceSection(draft);
+            var counted = 0;
+            page.CountMods = _ => { counted++; return 3; };
+            page.Reload();
+            counted = 0;
+
+            foreach (var typed in new[] { "-", "-X", "-XX", "-XX:", "-XX:+Use" })
+                draft.Config.ExtraJvmArgs = typed;
+
+            // Each key used to list the mods folder again, on the UI thread.
+            Assert.Equal(0, counted);
+
+            draft.Config.FolderPath = Config("elsewhere").FolderPath;
+            draft.Config.ExtraJvmArgs = "-XX:+UseG1GC";
+            Assert.Equal(1, counted);   // another folder is counted afresh
+        });
+    }
 }
