@@ -1782,4 +1782,5 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Blocked_OpenTaskManagerWindows" xml:space="preserve"><value>Task-Manager öffnen</value></data>
   <data name="Blocked_OpenTaskManagerMac" xml:space="preserve"><value>Aktivitätsanzeige öffnen</value></data>
   <data name="Cs_FolderUnreadableFmt" xml:space="preserve"><value>Der Ordner konnte nicht gelesen werden: {0}</value></data>
+  <data name="Loader_RetryVersions" xml:space="preserve"><value>Erneut versuchen</value></data>
 </root>

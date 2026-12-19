@@ -117,4 +117,40 @@ public class Audit160LowsTests : IDisposable
             Assert.True(main.HoldCloseForUnsavedSettings());
         });
     }
+
+    // ------------------------------------------------------------ the Loader page asks again
+
+    [Fact]
+    public async Task TheLoaderPageAsksForTheVersionsAgainAfterAFailure()
+    {
+        await Dispatcher.UIThread.InvokeAsync(async () =>
+        {
+            var config = Config("loader");
+            var page = new McServerLauncher.Views.ServerSettings.LoaderSection(
+                new McServerLauncher.Views.ServerSettings.ServerSettingsDraft(config), new ServerViewModel(config));
+            var asked = 0;
+            page.FetchVersions = () =>
+            {
+                asked++;
+                throw new HttpRequestException("offline");
+            };
+
+            await page.LoadVersionsAsync();
+            var retry = page.FindControl<Button>("RetryVersionsButton")!;
+            Assert.True(retry.IsVisible);
+
+            // It used to be asked once per page: offline once, offline until the page was rebuilt.
+            page.FetchVersions = () =>
+            {
+                asked++;
+                return Task.FromResult(("1.21.11", new List<MinecraftVersion>
+                    { new() { Id = "1.21.11", Type = "release" } }));
+            };
+            await page.LoadVersionsAsync();
+
+            Assert.Equal(2, asked);
+            Assert.False(retry.IsVisible);
+            Assert.Equal(1, page.FindControl<ComboBox>("VersionCombo")!.ItemCount);
+        });
+    }
 }

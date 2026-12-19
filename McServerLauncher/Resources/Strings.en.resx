@@ -1782,4 +1782,5 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Blocked_OpenTaskManagerWindows" xml:space="preserve"><value>Open Task Manager</value></data>
   <data name="Blocked_OpenTaskManagerMac" xml:space="preserve"><value>Open Activity Monitor</value></data>
   <data name="Cs_FolderUnreadableFmt" xml:space="preserve"><value>The folder could not be read: {0}</value></data>
+  <data name="Loader_RetryVersions" xml:space="preserve"><value>Try again</value></data>
 </root>
