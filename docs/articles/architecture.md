@@ -1919,6 +1919,14 @@ window. That is a correctness guard rather than tidiness: a second copy starts i
 processes, wake listeners and idle timers, shows a server as stopped while the first has it running,
 and pressing Start then means two JVMs writing one world folder.
 
+If the other copy holds the lock but does not answer — it is closing, stopping servers, or hung — the
+launch retries for two seconds and then, instead of exiting in silence, opens `BlockedLaunchWindow`
+in place of the app. Its `BlockedLaunchViewModel` asks again every two seconds through
+`Program.RetryBlockedLaunch`: if the other copy answers, its window comes up and this one closes; if
+the lock comes free, this launch takes it and `App` builds the main window as usual. After 30 seconds
+without an answer it says the copy may be hung and offers to open the system's task manager. A sign-in
+launch never shows it: a copy is already running, which is all it was for.
+
 ### Checking mods/plugins for updates
 `ModUpdater` (with `InstalledContentIndex` for what each file is) asks `ModrinthService` to identify each installed file on Modrinth and flag the
 ones with a newer version; the user updates each with one click (checksum-verified download via

@@ -1813,4 +1813,18 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Store_VersionAlpha" xml:space="preserve">
     <value>alfa</value>
   </data>
+  <data name="Blocked_Title" xml:space="preserve"><value>MC Server Launcher ya está abierto</value></data>
+  <data name="Blocked_Subtitle" xml:space="preserve"><value>Pero la copia que ya estaba abierta no contesta, así que no se puede traer su ventana al frente.</value></data>
+  <data name="Blocked_Waiting" xml:space="preserve"><value>Esperando a que responda…</value></data>
+  <data name="Blocked_WaitingDetail" xml:space="preserve"><value>Suele pasar mientras se cierra o para servidores. Se vuelve a comprobar sola: si responde, aparecerá su ventana; si termina de cerrarse, se abrirá esta.</value></data>
+  <data name="Blocked_Stuck" xml:space="preserve"><value>Sigue sin responder</value></data>
+  <data name="Blocked_StuckDetailFmt" xml:space="preserve"><value>Puede que se haya colgado. Si en un par de minutos sigue igual, ciérrala desde {0} y vuelve a abrir la app.</value></data>
+  <data name="Blocked_TaskManagerWindows" xml:space="preserve"><value>el Administrador de tareas</value></data>
+  <data name="Blocked_TaskManagerMac" xml:space="preserve"><value>el Monitor de Actividad</value></data>
+  <data name="Blocked_TaskManagerLinux" xml:space="preserve"><value>el monitor del sistema</value></data>
+  <data name="Blocked_Retry" xml:space="preserve"><value>Reintentar ahora</value></data>
+  <data name="Blocked_Close" xml:space="preserve"><value>Cerrar</value></data>
+  <data name="Blocked_ElapsedFmt" xml:space="preserve"><value>Sin respuesta desde hace {0}</value></data>
+  <data name="Blocked_OpenTaskManagerWindows" xml:space="preserve"><value>Abrir el Administrador de tareas</value></data>
+  <data name="Blocked_OpenTaskManagerMac" xml:space="preserve"><value>Abrir el Monitor de Actividad</value></data>
 </root>

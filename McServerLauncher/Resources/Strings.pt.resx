@@ -1767,4 +1767,18 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Store_VersionAlpha" xml:space="preserve">
     <value>alfa</value>
   </data>
+  <data name="Blocked_Title" xml:space="preserve"><value>O MC Server Launcher já está aberto</value></data>
+  <data name="Blocked_Subtitle" xml:space="preserve"><value>Mas a cópia que já está aberta não responde, por isso não é possível trazer a sua janela para a frente.</value></data>
+  <data name="Blocked_Waiting" xml:space="preserve"><value>À espera de que responda…</value></data>
+  <data name="Blocked_WaitingDetail" xml:space="preserve"><value>Costuma acontecer enquanto fecha ou para servidores. Continua a ser verificada: se responder, a sua janela aparece; quando acabar de fechar, abre-se esta.</value></data>
+  <data name="Blocked_Stuck" xml:space="preserve"><value>Continua sem responder</value></data>
+  <data name="Blocked_StuckDetailFmt" xml:space="preserve"><value>Pode ter bloqueado. Se dentro de alguns minutos continuar igual, termine-a a partir do {0} e volte a abrir a app.</value></data>
+  <data name="Blocked_TaskManagerWindows" xml:space="preserve"><value>Gestor de Tarefas</value></data>
+  <data name="Blocked_TaskManagerMac" xml:space="preserve"><value>Monitor de Atividade</value></data>
+  <data name="Blocked_TaskManagerLinux" xml:space="preserve"><value>monitor do sistema</value></data>
+  <data name="Blocked_Retry" xml:space="preserve"><value>Tentar agora</value></data>
+  <data name="Blocked_Close" xml:space="preserve"><value>Fechar</value></data>
+  <data name="Blocked_ElapsedFmt" xml:space="preserve"><value>Sem resposta há {0}</value></data>
+  <data name="Blocked_OpenTaskManagerWindows" xml:space="preserve"><value>Abrir o Gestor de Tarefas</value></data>
+  <data name="Blocked_OpenTaskManagerMac" xml:space="preserve"><value>Abrir o Monitor de Atividade</value></data>
 </root>

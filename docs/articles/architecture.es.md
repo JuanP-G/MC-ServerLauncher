@@ -2013,6 +2013,15 @@ escuchas de wake y temporizadores de inactividad, muestra como parado un servido
 tiene corriendo, y pulsar Iniciar entonces significa dos JVM escribiendo sobre la misma carpeta de
 mundo.
 
+Si la otra copia tiene el bloqueo pero no contesta (se está cerrando, está parando servidores o se ha
+colgado), el arranque reintenta dos segundos y después, en vez de salir en silencio, abre
+`BlockedLaunchWindow` en lugar de la app. Su `BlockedLaunchViewModel` vuelve a preguntar cada dos
+segundos con `Program.RetryBlockedLaunch`: si la otra copia responde, aparece su ventana y esta se
+cierra; si el bloqueo queda libre, este arranque lo toma y `App` construye la ventana principal como
+siempre. A los 30 segundos sin respuesta dice que puede estar colgada y ofrece abrir el administrador
+de tareas del sistema. Un arranque al iniciar sesión nunca la muestra: ya hay una copia en marcha, que
+es todo lo que buscaba.
+
 ### Buscar actualizaciones de mods/plugins
 `ModUpdater` (con `InstalledContentIndex` para saber qué es cada archivo) pide a `ModrinthService` identificar cada archivo instalado en Modrinth y marcar
 los que tienen una versión más nueva; el usuario actualiza cada uno con un clic (descarga verificada

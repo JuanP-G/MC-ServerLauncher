@@ -39,6 +39,31 @@ public static class Program
         Instance = null;
     }
 
+    /// <summary>
+    /// True when another copy holds the claim and did not answer: the launch shows
+    /// <see cref="Views.BlockedLaunchWindow"/> instead of the app until that changes.
+    /// </summary>
+    internal static bool LaunchBlocked { get; private set; }
+
+    /// <summary>One more try at what a blocked launch is waiting for. Blocks for a few seconds at most.</summary>
+    /// <remarks>
+    /// The other copy is asked first: if it answers, its window comes up and this launch is not
+    /// needed. Only then is the claim tried, which succeeds once that copy has gone. A guard that
+    /// cannot be used at all lets the launch through, as it does on the first attempt (see
+    /// <see cref="SingleInstance.TryAcquire"/>).
+    /// </remarks>
+    internal static ViewModels.BlockedLaunchOutcome RetryBlockedLaunch()
+    {
+        if (SingleInstance.SignalExistingInstance()) return ViewModels.BlockedLaunchOutcome.Answered;
+
+        var instance = SingleInstance.TryAcquire(out var alreadyRunning);
+        if (instance is null && alreadyRunning) return ViewModels.BlockedLaunchOutcome.StillBlocked;
+
+        Claimed(instance);
+        LaunchBlocked = false;
+        return ViewModels.BlockedLaunchOutcome.Freed;
+    }
+
     /// <summary>Claims it again when the copy that was to replace this one did not start.</summary>
     internal static void ReacquireInstance()
     {
@@ -89,7 +114,16 @@ public static class Program
                 Claimed(SingleInstance.TryAcquire(out _));
             }
 
-            if (Instance is null) return;
+            // Still held and still silent. This used to end the launch right here, with no window
+            // and no word: the user clicked the icon and nothing happened, which reads as a broken
+            // app. Now the launch goes on to say so and keeps asking (see BlockedLaunchViewModel),
+            // unless nobody clicked anything: a sign-in launch that is meant to stay out of sight
+            // has a copy running already, which is all it was for.
+            if (Instance is null)
+            {
+                if (LoginStartupService.IsLoginLaunch(args)) return;
+                LaunchBlocked = true;
+            }
         }
 
         try
