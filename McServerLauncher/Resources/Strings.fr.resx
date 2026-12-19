@@ -1783,4 +1783,5 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Blocked_OpenTaskManagerMac" xml:space="preserve"><value>Ouvrir le Moniteur d'activité</value></data>
   <data name="Cs_FolderUnreadableFmt" xml:space="preserve"><value>Impossible de lire le dossier : {0}</value></data>
   <data name="Loader_RetryVersions" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="Msg_NewServerStepFailedFmt" xml:space="preserve"><value>Une partie de la préparation de ce serveur n'a pas pu être terminée : {0}. Le reste a continué.</value></data>
 </root>

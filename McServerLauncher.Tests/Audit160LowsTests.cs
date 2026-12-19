@@ -281,4 +281,48 @@ public class Audit160LowsTests : IDisposable
             Assert.Equal([first, second], released);
         });
     }
+
+    // ------------------------------------------------------------ a failing setup step stops nothing else
+
+    [Fact]
+    public async Task ANewServersSetupStepThatFailsSaysSoAndTheNextOnesStillRun()
+    {
+        ServerViewModel? server = null;
+        var ran = new List<string>();
+        await Dispatcher.UIThread.InvokeAsync(async () =>
+        {
+            server = new ServerViewModel(Config("fresh"));
+            await MainViewModel.SetUpStepAsync(server, () =>
+            {
+                ran.Add("crossplay");
+                throw new HttpRequestException("socket reset");
+            });
+            await MainViewModel.SetUpStepAsync(server, () =>
+            {
+                ran.Add("multi-version");
+                return Task.CompletedTask;
+            });
+        });
+        Dispatcher.UIThread.Invoke(AvaloniaFixture.Pump);
+
+        // The first failure used to skip everything after it, the first start too, without a word.
+        Assert.Equal(["crossplay", "multi-version"], ran);
+        Dispatcher.UIThread.Invoke(() => Assert.Contains(server!.ConsoleLines, line =>
+            line.Text.EndsWith(Localizer.Format("Msg_NewServerStepFailedFmt", Localizer.Get("Err_NoConnection")),
+                StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void EverySetupStepOfANewServerRunsOnItsOwn()
+    {
+        var source = File.ReadAllText(Path.Combine(
+            LocalizationTests.RepoRoot(), "McServerLauncher", "ViewModels", "MainViewModel.cs"));
+        var start = source.IndexOf("private async Task FinishNewServerAsync", StringComparison.Ordinal);
+        var end = source.IndexOf("// First launch", start, StringComparison.Ordinal);
+        var body = source[start..end];
+
+        // No step awaited straight in the method's own body, where its failure ends the rest.
+        Assert.DoesNotMatch(@"(?m)^ {12}(await )?vm\.\w+Async", body);
+        Assert.Equal(4, System.Text.RegularExpressions.Regex.Matches(body, @"await SetUpStepAsync\(vm,").Count);
+    }
 }

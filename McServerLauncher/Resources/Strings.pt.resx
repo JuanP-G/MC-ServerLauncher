@@ -1783,4 +1783,5 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Blocked_OpenTaskManagerMac" xml:space="preserve"><value>Abrir o Monitor de Atividade</value></data>
   <data name="Cs_FolderUnreadableFmt" xml:space="preserve"><value>Não foi possível ler a pasta: {0}</value></data>
   <data name="Loader_RetryVersions" xml:space="preserve"><value>Tentar de novo</value></data>
+  <data name="Msg_NewServerStepFailedFmt" xml:space="preserve"><value>Não foi possível concluir uma parte da preparação deste servidor: {0}. O resto continuou.</value></data>
 </root>

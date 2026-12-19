@@ -947,39 +947,61 @@ public partial class MainViewModel : ObservableObject
         Save();
 
         // The same steps for a folder that was taken over as for a server just made: the options
-        // the panel showed apply to both.
+        // the panel showed apply to both. Each one on its own: one that fails says so in the
+        // server's console and the others still run (see SetUpStepAsync).
         // Create the Playit tunnel (errors are visible in the server's console).
         string? playitKey = null;
         if (result.CreateTunnel)
         {
-            playitKey = await EnsurePlayitAgentAsync();
-            if (playitKey is not null)
-                await vm.CreateTunnelAsync(playitKey);
+            await SetUpStepAsync(vm, async () =>
+            {
+                playitKey = await EnsurePlayitAgentAsync();
+                if (playitKey is not null)
+                    await vm.CreateTunnelAsync(playitKey);
+            });
         }
 
         // Crossplay after the Java tunnel, not before: setting it up needs the Playit key that
         // step obtains, and the Bedrock tunnel is a second one alongside the Java one.
         if (result.Config.CrossplayEnabled)
         {
-            await vm.SetUpCrossplayAsync(playitKey);
+            await SetUpStepAsync(vm, () => vm.SetUpCrossplayAsync(playitKey));
             Save();
         }
 
         if (result.Config.MultiVersionEnabled)
         {
-            await vm.SetUpMultiVersionAsync();
+            await SetUpStepAsync(vm, vm.SetUpMultiVersionAsync);
             Save();
         }
 
         if (result.Config.BedrockModContentEnabled)
         {
-            await vm.SetUpBedrockModContentAsync();
+            await SetUpStepAsync(vm, vm.SetUpBedrockModContentAsync);
             Save();
         }
 
         // First launch to generate the world and files.
         if (result.AutoStart)
             vm.StartCommand.Execute(null);
+    }
+
+    /// <summary>Runs one setup step of a new server; a failure is said in its console instead of ending the rest.</summary>
+    /// <remarks>
+    /// The steps ran one after another inside a task nobody awaited, so the first that threw
+    /// skipped every later one, the first start included, and nothing said so: crossplay failing
+    /// left multi-version unset and the server unstarted, with a quiet console.
+    /// </remarks>
+    internal static async Task SetUpStepAsync(ServerViewModel server, Func<Task> step)
+    {
+        try
+        {
+            await step();
+        }
+        catch (Exception ex)
+        {
+            server.SayInConsole(Localizer.Format("Msg_NewServerStepFailedFmt", ErrorMessages.Describe(ex)));
+        }
     }
 
     /// <summary>Whether a row's own button, or the selection, names a server to act on.</summary>

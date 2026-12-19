@@ -917,6 +917,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     /// </remarks>
     private void OnConsoleLine(string line) => OnConsoleLine(line, ConsoleLineKind.Launcher);
 
+    /// <summary>A line of the launcher's own in this server's console.</summary>
+    internal void SayInConsole(string line) => OnConsoleLine(line);
+
     /// <summary>A line from the server process, classified by where it came from.</summary>
     private void OnServerLine(string line, ConsoleSource source)
     {
