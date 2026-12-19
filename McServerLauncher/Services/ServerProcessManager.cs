@@ -174,7 +174,7 @@ public sealed partial class ServerProcessManager : IDisposable
                 _process.BeginErrorReadLine();
                 StartCommandPump(_process);
                 // The server stays "Starting" until it reports it finished loading;
-                // OnOutputData promotes it to Running when it sees the "Done (...)!" line.
+                // OnStandardOutput promotes it to Running when it sees the "Done (...)!" line.
             }
             catch
             {

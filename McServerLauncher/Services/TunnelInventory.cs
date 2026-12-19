@@ -27,6 +27,7 @@ public enum TunnelHealth
     Shared,
 }
 
+/// <summary>What the tunnels screen can offer to put right.</summary>
 public enum TunnelSuggestionKind
 {
     /// <summary>Delete a tunnel that leads nowhere.</summary>
@@ -71,10 +72,12 @@ public sealed record TunnelSuggestion(
 public sealed record TunnelRow(
     PlayitTunnel Tunnel, TunnelHealth Health, IReadOnlyList<ServerPorts> Owners, string? SuggestedName)
 {
+    /// <summary>True when there is a suggested name and the tunnel is called something else.</summary>
     public bool NameDiffers => SuggestedName is not null
         && !string.Equals(Tunnel.Name, SuggestedName, StringComparison.Ordinal);
 }
 
+/// <summary>The tunnels of the account and what is wrong with them.</summary>
 public sealed record TunnelReport(IReadOnlyList<TunnelRow> Rows, IReadOnlyList<TunnelSuggestion> Suggestions)
 {
     /// <summary>

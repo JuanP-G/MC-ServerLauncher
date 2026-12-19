@@ -483,10 +483,14 @@ public static class ConnectionProbe
         await stream.WriteAsync(framed.ToArray(), ct);
     }
 
+    // The protocol frames a packet's length in three bytes at most (2^21). A server claiming more is
+    // not a Minecraft server, and its number must not decide how much memory is allocated.
+    private const int MaxPacketBytes = 1 << 21;
+
     private static async Task<byte[]> ReadPacketAsync(Stream stream, CancellationToken ct)
     {
         var length = await ReadVarIntAsync(stream, ct);
-        if (length is < 0 or > 1 << 21) throw new InvalidDataException("packet length");
+        if (length is < 0 or > MaxPacketBytes) throw new InvalidDataException("packet length");
         var buffer = new byte[length];
         await stream.ReadExactlyAsync(buffer, ct);
         return buffer;
