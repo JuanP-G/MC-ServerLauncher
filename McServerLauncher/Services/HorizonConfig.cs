@@ -251,6 +251,9 @@ public static class HorizonConfig
     /// <paramref name="value"/>, or taken out when the value is empty, and nothing else touched. The
     /// table is added at the end if the file only has it commented out, as Horizon writes it.
     /// </summary>
+    /// <param name="toml">The text of the file.</param>
+    /// <param name="table">The table that holds the key, without the brackets.</param>
+    /// <param name="key">The key to set inside that table.</param>
     /// <param name="value">A switch (<c>true</c>, <c>false</c>), a whole number, or empty.</param>
     /// <exception cref="ArgumentException">Anything else: these keys hold nothing else.</exception>
     internal static string SetKey(string toml, string table, string key, string value)
