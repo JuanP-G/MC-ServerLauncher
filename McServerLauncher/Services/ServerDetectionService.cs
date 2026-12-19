@@ -113,7 +113,9 @@ public partial class ServerDetectionService
         JarFile = HorizonInstall.ServerExecutableName,
     };
 
-    /// <summary>What the folder's settings add to what it was recognised as: the port and the world.</summary>
+    /// <summary>
+    /// What the folder's settings add to what it was recognised as: the port and the world.
+    /// </summary>
     private static ServerDetection WithSettings(ServerDetection runtime, string folder) => runtime with
     {
         Port = new ServerPropertiesService().GetServerPort(Path.Combine(folder, "server.properties")),
