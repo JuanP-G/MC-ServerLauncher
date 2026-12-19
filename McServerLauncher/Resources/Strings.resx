@@ -1827,4 +1827,5 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Blocked_ElapsedFmt" xml:space="preserve"><value>Sin respuesta desde hace {0}</value></data>
   <data name="Blocked_OpenTaskManagerWindows" xml:space="preserve"><value>Abrir el Administrador de tareas</value></data>
   <data name="Blocked_OpenTaskManagerMac" xml:space="preserve"><value>Abrir el Monitor de Actividad</value></data>
+  <data name="Cs_FolderUnreadableFmt" xml:space="preserve"><value>No se pudo leer la carpeta: {0}</value></data>
 </root>

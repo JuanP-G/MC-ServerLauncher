@@ -1781,4 +1781,5 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Blocked_ElapsedFmt" xml:space="preserve"><value>Sans réponse depuis {0}</value></data>
   <data name="Blocked_OpenTaskManagerWindows" xml:space="preserve"><value>Ouvrir le Gestionnaire des tâches</value></data>
   <data name="Blocked_OpenTaskManagerMac" xml:space="preserve"><value>Ouvrir le Moniteur d'activité</value></data>
+  <data name="Cs_FolderUnreadableFmt" xml:space="preserve"><value>Impossible de lire le dossier : {0}</value></data>
 </root>

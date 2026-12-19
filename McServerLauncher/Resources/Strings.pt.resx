@@ -1781,4 +1781,5 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Blocked_ElapsedFmt" xml:space="preserve"><value>Sem resposta há {0}</value></data>
   <data name="Blocked_OpenTaskManagerWindows" xml:space="preserve"><value>Abrir o Gestor de Tarefas</value></data>
   <data name="Blocked_OpenTaskManagerMac" xml:space="preserve"><value>Abrir o Monitor de Atividade</value></data>
+  <data name="Cs_FolderUnreadableFmt" xml:space="preserve"><value>Não foi possível ler a pasta: {0}</value></data>
 </root>

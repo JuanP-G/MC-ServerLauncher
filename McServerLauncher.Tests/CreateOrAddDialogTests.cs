@@ -191,4 +191,50 @@ public class CreateOrAddDialogTests(AvaloniaFixture ui)
         Assert.Null(typeof(McServerLauncher.ViewModels.MainViewModel).GetProperty("AddServerCommand"));
         Assert.Contains("ShowNewServerCommand", markup);
     }
+
+    [Fact]
+    public void AFolderThatCannotBeReadSaysSoAndCanBeTriedAgain()
+    {
+        // #160: the failure was left in a task nobody awaited: nothing on screen, and choosing the
+        // same folder again did nothing, because it counted as read.
+        ui.Run(() =>
+        {
+            var (window, panel) = Open();
+            UseExisting(panel);
+            var folder = Folder("locked");
+            var reads = 0;
+
+            panel.Detect = _ =>
+            {
+                reads++;
+                throw new UnauthorizedAccessException("denied");
+            };
+            Wait(panel.DetectFolderAsync(folder));
+
+            var missing = Named<TextBlock>(panel, "DetectionMissing");
+            Assert.True(missing.IsVisible);
+            Assert.Equal(Localization.Localizer.Format("Cs_FolderUnreadableFmt",
+                Localization.Localizer.Get("Err_NoPermission")), missing.Text);
+
+            panel.Detect = _ =>
+            {
+                reads++;
+                return AFabricServer;
+            };
+            Wait(panel.DetectFolderAsync(folder));
+
+            Assert.Equal(2, reads);
+            Assert.True(Named<TextBlock>(panel, "DetectionSummary").IsVisible);
+            window.Close();
+        });
+    }
+
+    /// <summary>Lets a task that hops through the UI thread finish while on it.</summary>
+    private static void Wait(Task task)
+    {
+        var frame = new Avalonia.Threading.DispatcherFrame();
+        task.ContinueWith(_ => frame.Continue = false, TaskScheduler.Default);
+        Avalonia.Threading.Dispatcher.UIThread.PushFrame(frame);
+        task.GetAwaiter().GetResult();
+    }
 }
