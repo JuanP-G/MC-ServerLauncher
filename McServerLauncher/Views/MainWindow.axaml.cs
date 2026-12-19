@@ -154,12 +154,19 @@ public partial class MainWindow : Window
 
     private void ConsoleList_KeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key == Key.C && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        if (IsCopy(e, Avalonia.VisualTree.VisualExtensions.GetPlatformSettings(this)?.HotkeyConfiguration.Copy))
         {
             _ = CopyConsoleAsync(selectedOnly: true);
             e.Handled = true;
         }
     }
+
+    /// <summary>Whether a key press is this system's Copy: Cmd+C on macOS, Ctrl+C (or Ctrl+Insert) elsewhere.</summary>
+    /// <remarks>Ctrl+C was written in, so on a Mac the usual Cmd+C copied nothing from the console.</remarks>
+    internal static bool IsCopy(KeyEventArgs e, IEnumerable<KeyGesture>? copyGestures) =>
+        copyGestures is not null
+            ? copyGestures.Any(gesture => gesture.Matches(e))
+            : e.Key == Key.C && e.KeyModifiers.HasFlag(KeyModifiers.Control);
 
     private async Task CopyConsoleAsync(bool selectedOnly)
     {

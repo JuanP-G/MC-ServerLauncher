@@ -153,4 +153,27 @@ public class Audit160LowsTests : IDisposable
             Assert.Equal(1, page.FindControl<ComboBox>("VersionCombo")!.ItemCount);
         });
     }
+
+    // ------------------------------------------------------------ copying from the console on a Mac
+
+    [Fact]
+    public void TheConsoleCopiesWithTheSystemsOwnShortcut()
+    {
+        static Avalonia.Input.KeyEventArgs Press(Avalonia.Input.Key key, Avalonia.Input.KeyModifiers mods) =>
+            new() { Key = key, KeyModifiers = mods };
+
+        // The Copy gestures each system reports.
+        Avalonia.Input.KeyGesture[] mac = [new(Avalonia.Input.Key.C, Avalonia.Input.KeyModifiers.Meta)];
+        Avalonia.Input.KeyGesture[] windows =
+        [
+            new(Avalonia.Input.Key.C, Avalonia.Input.KeyModifiers.Control),
+            new(Avalonia.Input.Key.Insert, Avalonia.Input.KeyModifiers.Control),
+        ];
+
+        // Ctrl+C was written in: on a Mac, Cmd+C copied nothing.
+        Assert.True(McServerLauncher.Views.MainWindow.IsCopy(Press(Avalonia.Input.Key.C, Avalonia.Input.KeyModifiers.Meta), mac));
+        Assert.True(McServerLauncher.Views.MainWindow.IsCopy(Press(Avalonia.Input.Key.C, Avalonia.Input.KeyModifiers.Control), windows));
+        Assert.False(McServerLauncher.Views.MainWindow.IsCopy(Press(Avalonia.Input.Key.C, Avalonia.Input.KeyModifiers.None), windows));
+        Assert.False(McServerLauncher.Views.MainWindow.IsCopy(Press(Avalonia.Input.Key.V, Avalonia.Input.KeyModifiers.Control), windows));
+    }
 }
