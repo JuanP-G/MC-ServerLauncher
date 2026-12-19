@@ -892,7 +892,10 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
 - **`MarkdownParser`** / **`MarkdownBody`** — un lector de Markdown deliberadamente parcial para las
   descripciones largas de Modrinth, y el comportamiento que convierte sus bloques en controles. El
   lector va línea a línea con un método por tipo de bloque; el orden en que `BlockReader.Read` los
-  prueba es lo que decide cómo se lee una línea, y `MarkdownParserTests` lo fija.
+  prueba es lo que decide cómo se lee una línea, y `MarkdownParserTests` lo fija. `MarkdownBody` lee
+  fuera del hilo de la interfaz y construye `BlocksPerTurn` bloques cada vez, para que una descripción
+  larga no congele la ventana; un enlace cuyo texto no dice su sitio lleva el sitio (en punycode)
+  detrás, en gris.
 - **`MinecraftRange`** — si una versión de Minecraft cumple el rango que declara un mod.
 
 ## Flujos importantes

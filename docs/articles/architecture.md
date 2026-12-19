@@ -859,7 +859,9 @@ are no hard-coded machine paths.
 - **`MarkdownParser`** / **`MarkdownBody`** — a deliberately partial Markdown reader for the long
   descriptions Modrinth returns, and the behavior that turns its blocks into controls. The parser
   is a line reader with one method per kind of block; the order in which `BlockReader.Read` tries
-  them is what decides how a line is read, and `MarkdownParserTests` pins it.
+  them is what decides how a line is read, and `MarkdownParserTests` pins it. `MarkdownBody` parses
+  off the UI thread and builds `BlocksPerTurn` blocks at a time, so a long description never freezes
+  the window; a link whose text does not name its site gets the site (punycode) after it in grey.
 - **`MinecraftRange`** — whether a Minecraft version satisfies the range a mod declares.
 
 ## Important flows
