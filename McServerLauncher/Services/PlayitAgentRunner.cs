@@ -346,6 +346,8 @@ public sealed class PlayitAgentRunner : IDisposable
     {
         lock (_lock)
         {
+            // one that exited and whose handler has not run yet
+            if (_process is { } before && before != proc) LetGo(before);
             _process = proc;
             _runningSecret = secretKey;
         }
@@ -523,6 +525,7 @@ public sealed class PlayitAgentRunner : IDisposable
             // Nothing that process set going may speak for it now: neither a line it wrote just
             // before it went, nor the wait for its hello, which would call a crash "no answer".
             _generation++;
+            if (_process is { } gone) LetGo(gone);
             _process = null;
             _runningSecret = null;
             _channel = null;
@@ -603,8 +606,17 @@ public sealed class PlayitAgentRunner : IDisposable
                 process.Kill(entireProcessTree: true);
         }
         catch { /* already gone */ }
+        if (process is not null) LetGo(process);
         DeleteSecretFile();
     }
+
+    /// <summary>Frees a process the runner has no more use for, and its handles with it.</summary>
+    /// <remarks>
+    /// Disposed only once it has exited and its output has been read to the end: disposing at once
+    /// lost the last lines the agent printed, which the launcher's log keeps.
+    /// </remarks>
+    private static void LetGo(Process gone) =>
+        _ = gone.WaitForExitAsync().ContinueWith(_ => gone.Dispose(), TaskScheduler.Default);
 
     /// <summary>
     /// Asks the running agent something its protocol offers, such as <c>get_status</c> or

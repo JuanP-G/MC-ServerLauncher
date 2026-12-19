@@ -47,13 +47,17 @@ public class ServerCreationService
     /// </summary>
     public void WriteRunBat(string folder, int minGb, int maxGb, string jarFile, string javaPath = "java")
     {
-        var java = javaPath.Contains(' ') ? $"\"{javaPath}\"" : javaPath;
+        // Any path is quoted, or a folder called "Tom&Jerry" splits the command in two. The bare
+        // command is left as it was. A "%" is doubled because cmd expands it even between quotes.
+        var java = javaPath == "java" ? javaPath : Quoted(javaPath);
         // cmd reads a batch file in the OEM code page; switch it to UTF-8, which is how the file is
         // written, or a path with non-Latin letters is not found.
         var utf8 = (java + jarFile).Any(c => c > 127) ? "chcp 65001 >nul\r\n" : "";
-        var content = $"@echo off\r\n{utf8}{java} -Xms{minGb}G -Xmx{maxGb}G -jar \"{jarFile}\" nogui\r\npause\r\n";
+        var content = $"@echo off\r\n{utf8}{java} -Xms{minGb}G -Xmx{maxGb}G -jar {Quoted(jarFile)} nogui\r\npause\r\n";
         File.WriteAllText(Path.Combine(folder, "run.bat"), content);
     }
+
+    private static string Quoted(string argument) => "\"" + argument.Replace("%", "%%") + "\"";
 
     /// <summary>
     /// Writes user_jvm_args.txt with the configured RAM. Modern Forge's own run.bat/run.sh read

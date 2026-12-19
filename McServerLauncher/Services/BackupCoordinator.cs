@@ -463,7 +463,14 @@ internal sealed class BackupCoordinator : IDisposable
         _saveConfirmed = confirmed;
         try
         {
-            return await Task.WhenAny(confirmed.Task, Task.Delay(timeout, ct)) == confirmed.Task;
+            // WaitAsync and not a race against Task.Delay: the delay kept its timer for the whole
+            // timeout after the server had answered.
+            await confirmed.Task.WaitAsync(timeout, ct);
+            return true;
+        }
+        catch (Exception ex) when (ex is TimeoutException or OperationCanceledException)
+        {
+            return false;
         }
         finally
         {
