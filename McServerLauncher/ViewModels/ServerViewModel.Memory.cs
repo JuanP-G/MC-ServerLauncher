@@ -203,11 +203,11 @@ public partial class ServerViewModel
         var useAgent = _agentRun;
         var (lines, status) = await Task.Run(() => (tail.ReadNewLines(),
             useAgent ? MemoryAgent.ReadStatus(folder, DateTime.UtcNow, TimeSpan.FromSeconds(20)) : null));
-        Apply(tracker, lines);
+        ApplyGcLines(tracker, lines);
         if (ReferenceEquals(tracker, _memTracker)) ShowJavaHeap(tracker, status);
     }
 
-    private void Apply(MemorySessionTracker tracker, IReadOnlyList<string> lines)
+    private void ApplyGcLines(MemorySessionTracker tracker, IReadOnlyList<string> lines)
     {
         foreach (var line in lines)
         {
@@ -317,7 +317,7 @@ public partial class ServerViewModel
         try
         {
             await pump;
-            if (tail is not null) Apply(tracker, await Task.Run(tail.ReadNewLines));
+            if (tail is not null) ApplyGcLines(tracker, await Task.Run(tail.ReadNewLines));
             if (oom) tracker.NoteOutOfMemory();
             if (!tracker.HasData) return;
 

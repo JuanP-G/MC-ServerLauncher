@@ -162,7 +162,7 @@ public partial class AppearanceSection : UserControl, IServerSettingsSection
         Preview.TypeBrush = ServerTypeBrushes.For(config.Type);
         Preview.Version = config.GameVersion;
         Preview.PlayerCount = "0/" + MaxPlayers;
-        Preview.SignalBrush = new SolidColorBrush(Color.Parse("#55FF55"));
+        Preview.SignalBrush = new SolidColorBrush(Color.Parse(ReachabilitySignal.ReachableColour));
         Preview.Icon = _icon;
 
         IconImage.Source = _icon;
