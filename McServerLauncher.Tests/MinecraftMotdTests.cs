@@ -65,8 +65,13 @@ public class MinecraftMotdTests(AvaloniaFixture ui)
         Assert.Equal([$"a|{Grey}|", "b|#FF5555|"], Render("a§cb"));
 
     [Fact]
-    public void AmpersandWorksLikeTheSectionSign() =>
-        Assert.Equal(["b|#FF5555|"], Render("&cb"));
+    public void AnAmpersandIsTextAsInTheGame()
+    {
+        // #160: "R&D" lost its D, and " lab" turned purple (d is a colour code). Vanilla shows an
+        // ampersand in server.properties as it is.
+        Assert.Equal([$"R&D lab|{Grey}|"], Render("R&D lab"));
+        Assert.Equal([$"&cb|{Grey}|"], Render("&cb"));
+    }
 
     [Fact]
     public void StylesAccumulateUntilAColourResetsThem() =>
@@ -74,7 +79,7 @@ public class MinecraftMotdTests(AvaloniaFixture ui)
 
     [Fact]
     public void AColourAfterABoldCodeDropsTheBold() =>
-        Assert.Equal(["x|#FF5555|"], Render("&l&cx"));
+        Assert.Equal(["x|#FF5555|"], Render("§l§cx"));
 
     [Fact]
     public void ResetGoesBackToGreyAndNoStyle() =>

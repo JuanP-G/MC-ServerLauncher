@@ -51,7 +51,9 @@ public static partial class MinecraftMotd
                 runs.SetColor(Color.FromUInt32(0xFF000000 | (uint)rgb));
                 i += 13;
             }
-            else if ((c == '§' || c == '&') && i + 1 < text.Length)
+            // Only §. The game shows an "&" in server.properties as it is, and so does the app's own
+            // MOTD editor; reading it as a code turned "R&D lab" into an "R" and a purple " lab".
+            else if (c == '§' && i + 1 < text.Length)
             {
                 runs.Apply(char.ToLowerInvariant(text[++i]));
             }
@@ -96,7 +98,7 @@ public static partial class MinecraftMotd
             _bold = _italic = _underline = _strike = false;
         }
 
-        /// <summary>The code after a § or &amp;: a colour, a style, or reset.</summary>
+        /// <summary>The code after a §: a colour, a style, or reset.</summary>
         public void Apply(char code)
         {
             Flush();
