@@ -74,6 +74,9 @@ public class ModrinthService
         return ($"[\"categories:{one}\"]", "mod", $"[\"{one}\"]");
     }
 
+    /// <summary>One facet group of one value, written as JSON so no value can end it early.</summary>
+    private static string Facet(string value) => "[" + JsonSerializer.Serialize(value) + "]";
+
     /// <summary>
     /// The facet groups that pick which side of the game a project runs on, using Modrinth's
     /// <c>environment</c> facet.
@@ -92,7 +95,7 @@ public class ModrinthService
         var groups = new List<string>
         {
             categoriesGroup,
-            $"[\"versions:{mcVersion}\"]",
+            Facet("versions:" + mcVersion),
             $"[\"project_type:{projectType}\"]"
         };
         // A plugin has no client to put it on, so a client-only result could only be a mistake.
@@ -157,7 +160,7 @@ public class ModrinthService
             : $"[\"categories:{loader}\"]";
         var facets = "[[\"project_type:modpack\"]," + loaders + "," +
                      "[\"server_side:required\",\"server_side:optional\"]" +
-                     (gameVersion is not { Length: > 0 } || !gameVersion.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_') ? "" : $",[\"versions:{gameVersion}\"]") + "]";
+                     (RemoteVersion.IsSafe(gameVersion) ? "," + Facet("versions:" + gameVersion) : "") + "]";
         var url = $"{ApiBaseUrl}/search?query={Uri.EscapeDataString(query)}" +
                   $"&facets={Uri.EscapeDataString(facets)}&index=relevance&offset={offset}&limit={limit}";
 
@@ -193,7 +196,7 @@ public class ModrinthService
         var (_, _, loaders) = TargetFor(loader);
         var url = $"{ApiBaseUrl}/project/{Uri.EscapeDataString(projectId)}/version?loaders={Uri.EscapeDataString(loaders)}";
         if (!string.IsNullOrEmpty(mcVersion))
-            url += $"&game_versions={Uri.EscapeDataString($"[\"{mcVersion}\"]")}";
+            url += $"&game_versions={Uri.EscapeDataString("[" + JsonSerializer.Serialize(mcVersion) + "]")}";
 
         return StoreCache.Shared.GetOrFetchAsync($"versions:{url}", VersionsTtl,
             token => GetJsonAsync<List<VersionResult>>(url, token), ct);
@@ -287,6 +290,10 @@ public class ModrinthService
                 foreach (var kv in map)
                     result[kv.Key] = kv.Value;
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
         catch
         {
             // Offline or API error: an empty map means "nothing known", which every caller handles.
@@ -304,8 +311,20 @@ public class ModrinthService
     {
         // The API returns them sorted by newest first.
         var versions = await GetProjectVersionsAsync(projectId, loader, mcVersion, ct);
-        return versions is { Count: > 0 } ? versions[0] : null;
+        return Preferred(versions);
     }
+
+    /// <summary>
+    /// The one to install from a list that comes newest first: the newest release, else the newest
+    /// beta, else whatever there is. An alpha published after the release used to win.
+    /// </summary>
+    internal static VersionResult? Preferred(IReadOnlyList<VersionResult>? versions) =>
+        versions?.FirstOrDefault(v => Is(v, "release"))
+        ?? versions?.FirstOrDefault(v => Is(v, "beta"))
+        ?? versions?.FirstOrDefault();
+
+    private static bool Is(VersionResult version, string type) =>
+        string.Equals(version.VersionType ?? "release", type, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Shared GET + JSON deserialisation. Returns null on any failure, including offline.</summary>
     private static async Task<T?> GetJsonAsync<T>(string url, CancellationToken ct) where T : class
@@ -315,6 +334,10 @@ public class ModrinthService
             using var response = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
             response.EnsureSuccessStatusCode();
             return await AppHttp.ReadJsonCappedAsync<T>(response.Content, AppHttp.MaxApiBytes, ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
         }
         catch
         {

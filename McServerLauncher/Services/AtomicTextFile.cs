@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Concurrent;
 using System.IO;
 
 namespace McServerLauncher.Services;
@@ -21,11 +23,22 @@ namespace McServerLauncher.Services;
 /// </remarks>
 public static class AtomicTextFile
 {
+    /// <summary>One write at a time per file: two File.Replace on one target can refuse each other.</summary>
+    private static readonly ConcurrentDictionary<string, object> Writing = new(FilePaths.Comparer);
+
     /// <summary>
     /// Writes <paramref name="text"/> to <paramref name="path"/> unless it is already there.
     /// </summary>
     /// <returns>True when the file was written, false when it already said exactly this.</returns>
     public static bool WriteIfChanged(string path, string text)
+    {
+        // The comparison reads the file, and an open read refuses another writer's replace.
+        lock (GateOf(path)) return Compare(path, text);
+    }
+
+    private static object GateOf(string path) => Writing.GetOrAdd(Path.GetFullPath(path), _ => new object());
+
+    private static bool Compare(string path, string text)
     {
         if (File.Exists(path))
         {
@@ -40,27 +53,34 @@ public static class AtomicTextFile
             }
         }
 
-        var tmp = path + ".tmp";
-        File.WriteAllText(tmp, text);
-
-        if (File.Exists(path))
-            File.Replace(tmp, path, null);
-        else
-            File.Move(tmp, path);
-
+        Swap(path, tmp => File.WriteAllText(tmp, text));
         return true;
     }
 
     /// <summary>Writes <paramref name="bytes"/> to <paramref name="path"/>, never half-written.</summary>
     /// <remarks>For the one binary file the app writes into a server's folder, its icon.</remarks>
-    public static void Write(string path, byte[] bytes)
-    {
-        var tmp = path + ".tmp";
-        File.WriteAllBytes(tmp, bytes);
+    public static void Write(string path, byte[] bytes) => Swap(path, tmp => File.WriteAllBytes(tmp, bytes));
 
-        if (File.Exists(path))
-            File.Replace(tmp, path, null);
-        else
-            File.Move(tmp, path);
+    /// <summary>Writes beside the file under a name of this write's own, then moves it into place.</summary>
+    private static void Swap(string path, Action<string> write)
+    {
+        // A shared name let two writers of one config truncate each other's half-written copy.
+        var tmp = $"{path}.{Guid.NewGuid():N}.tmp";
+        lock (GateOf(path))
+        {
+            try
+            {
+                write(tmp);
+
+                if (File.Exists(path))
+                    File.Replace(tmp, path, null);
+                else
+                    File.Move(tmp, path);
+            }
+            finally
+            {
+                if (File.Exists(tmp)) File.Delete(tmp);
+            }
+        }
     }
 }

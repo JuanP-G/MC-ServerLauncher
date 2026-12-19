@@ -275,7 +275,7 @@ public class CrossplayService
             await ContentInstall.InstallFromModrinthAsync(_modrinth, config, folder, FloodgateProjectId,
                 "Floodgate", log, ct);
         else
-            await InstallFloodgateForSpigotAsync(folder, log, ct);
+            await InstallFloodgateForSpigotAsync(config, folder, log, ct);
     }
 
     /// <summary>
@@ -285,7 +285,7 @@ public class CrossplayService
     /// Their API returns the SHA-256 alongside the download, which is what makes this acceptable:
     /// the jar is verified before it is kept, exactly like everything else the app installs.
     /// </remarks>
-    private async Task InstallFloodgateForSpigotAsync(string folder, IProgress<string>? log,
+    private async Task InstallFloodgateForSpigotAsync(ServerConfig config, string folder, IProgress<string>? log,
         CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
@@ -293,7 +293,7 @@ public class CrossplayService
 
         var artifact = await GeyserDownloadsApi.LatestAsync("floodgate", "spigot", ct)
             ?? throw new UserFacingException(Localizer.Format(
-                "Msg_CrossplayNoVersionFmt", "Floodgate", "?", ServerType.Paper));
+                "Msg_CrossplayNoVersionFmt", "Floodgate", config.GameVersion, config.Type));
 
         log?.Report(Localizer.Format("Msg_CrossplayInstallingFmt", "Floodgate",
             $"{artifact.Version}-b{artifact.Build}"));

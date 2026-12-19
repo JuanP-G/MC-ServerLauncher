@@ -741,6 +741,10 @@ are no hard-coded machine paths.
   to another. Paper and vanilla jars are refused when their API gives no checksum (Purpur only
   publishes an MD5 and may omit it, so there it stays optional). The clients drop pooled connections
   after ten minutes, so a long session notices when a host moves.
+- **Version names from an API (`RemoteVersion`)** — a loader or game version that arrives from a download
+  server is checked before it becomes part of a path or a URL; anything but a version name is refused.
+- **Reading a jar's metadata (`ZipEntryReader`)** — entries are read with a size limit counted on the bytes
+  that actually come out, not on what the zip's header claims; nested jars share one total budget.
 - **File names from an API (`AtomicDownload.PathIn`)** — the only way a remote name becomes a path: it
   keeps the last segment, so it can't leave the folder, and refuses what Windows would not store as
   written (`NUL.jar`, `COM1.jar`, `x.jar:stream`, a trailing dot or space, a name over 200 characters).
@@ -1963,13 +1967,15 @@ or none**: each is first renamed to `*.mcsl-removing`, and if one is in use (the
 are put back and the new download is withdrawn — unless it overwrote a file of the same name, or one of them
 could not be put back, since it is then the only copy in place. Anything left renamed is swept on the next
 refresh (`SweepLeftovers`). Paths are compared the way the system does (`FilePaths`): Linux tells `Sodium.jar`
-from `sodium.jar`.
+from `sodium.jar`. On Linux and macOS an open file can be renamed, so there the running server itself counts
+as "in use".
 
 What the store says each jar is comes from one place, `InstalledContentIndex`: one answer per SHA-1
 for the session, "unknown" remembered only when the store did answer, and a jar counts as its project only when
 it is that version's main file — a module or a sources jar published beside it would otherwise be deleted by
-installing the main one. The notice only says
-it was updated: taking the old copies out is what updating means, not news. The Crossplay, Hydraulic and MultiVersion installers go through the same thing
+installing the main one. An update's notice
+only says it was updated, since taking the old version out is what updating means, and names any *other* copy
+that went with it; an install names everything it removed. The Crossplay, Hydraulic and MultiVersion installers go through the same thing
 (`ContentInstall.InstallReplacingAsync`), by id only, because Floodgate for Paper and Hydraulic come from
 GeyserMC and Modrinth does not know them; Hydraulic also skips Fabric API when an enabled one is there. They
 fetch through one path each — `ContentInstall.InstallFromModrinthAsync`, which takes the version's main file

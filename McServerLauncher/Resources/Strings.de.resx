@@ -1742,4 +1742,25 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Msg_PackDoesNotFitFmt" xml:space="preserve"><value>„{0}“ ist für Minecraft {1} mit {2}, und dieser Server nutzt Minecraft {3} mit {4}.</value></data>
   <data name="Msg_PackInUse" xml:space="preserve"><value>Eine Datei des Modpacks konnte nicht geschrieben werden. Läuft der Server, schalte ihn aus und versuche es erneut.</value></data>
   <data name="PackAdd_ShowList" xml:space="preserve"><value>Anzeigen, welche</value></data>
+  <data name="Msg_BadRemoteVersionFmt" xml:space="preserve">
+    <value>Der Download-Server hat eine ungültige Versionsnummer geliefert: „{0}“. Es wurde nichts heruntergeladen.</value>
+  </data>
+  <data name="Msg_FabricNoLoader" xml:space="preserve">
+    <value>Fabric hat keine stabile Version seines Loaders gemeldet. Versuche es später erneut.</value>
+  </data>
+  <data name="Msg_AlsoRemovedFmt" xml:space="preserve">
+    <value>Auch andere Kopien desselben Mods wurden entfernt: {0}.</value>
+  </data>
+  <data name="Msg_ReplacedCopiesFmt" xml:space="preserve">
+    <value>Frühere Kopien entfernt: {0}.</value>
+  </data>
+  <data name="Store_VersionRelease" xml:space="preserve">
+    <value>Release</value>
+  </data>
+  <data name="Store_VersionBeta" xml:space="preserve">
+    <value>Beta</value>
+  </data>
+  <data name="Store_VersionAlpha" xml:space="preserve">
+    <value>Alpha</value>
+  </data>
 </root>

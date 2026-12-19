@@ -53,22 +53,26 @@ internal sealed class ModInstaller
     /// <param name="Error">The description of the error, for <see cref="Outcome.Failed"/>.</param>
     /// <param name="Version">The version that was written, for <see cref="Outcome.Installed"/>.</param>
     /// <param name="Sha1">The SHA-1 the store published for the file that was written.</param>
+    /// <param name="Removed">The names of the other copies that were taken out.</param>
     public sealed record Result(Outcome Outcome, int Libraries = 0,
         IReadOnlyList<string>? UnresolvedLibraries = null, string? BlockingCopy = null, string? Error = null,
-        VersionResult? Version = null, string? Sha1 = null);
+        VersionResult? Version = null, string? Sha1 = null, IReadOnlyList<string>? Removed = null);
 
     private readonly ServerConfig _config;
     private readonly ModrinthService _store;
     private readonly InstalledContentIndex _index;
     private readonly ModDependencyInstaller _dependencies;
+    private readonly Func<bool> _jarsInUse;
 
     /// <param name="config">The server the project is installed into.</param>
     /// <param name="store">Resolves versions and downloads the file.</param>
     /// <param name="index">What the store says each jar already here is.</param>
     /// <param name="dependencies">Brings the libraries the project needs.</param>
+    /// <param name="jarsInUse">True while the server holds its jars and the system would still let them be taken.</param>
     public ModInstaller(ServerConfig config, ModrinthService store, InstalledContentIndex index,
-        ModDependencyInstaller dependencies)
+        ModDependencyInstaller dependencies, Func<bool>? jarsInUse = null)
     {
+        _jarsInUse = jarsInUse ?? (() => false);
         _config = config;
         _store = store;
         _index = index;
@@ -120,9 +124,9 @@ internal sealed class ModInstaller
             // Mods are third-party jars chosen by the user: verify against Modrinth's own checksum.
             await _store.DownloadModAsync(file.Url, destPath, file.Hashes?.Sha512, file.Hashes?.Sha1, ct: ct);
 
-            if (RemoveOtherCopies(folder, destPath, version.ProjectId, projectByPath, replacesAFile)
-                is { } blocking)
-                return new Result(Outcome.InUse, BlockingCopy: blocking);
+            var (blocking, removed) = RemoveOtherCopies(folder, destPath, version.ProjectId, projectByPath,
+                replacesAFile);
+            if (blocking is not null) return new Result(Outcome.InUse, BlockingCopy: blocking);
 
             // The libraries it needs, in the same click. Almost every Fabric mod declares at least
             // fabric-api, and a mod installed without them is a server that refuses to start with a
@@ -130,7 +134,7 @@ internal sealed class ModInstaller
             var (libraries, unresolved) = await _dependencies.InstallForAsync(version, destPath, folder,
                 toPlayerPack, progress, ct);
             return new Result(Outcome.Installed, libraries, unresolved, Version: version,
-                Sha1: file.Hashes?.Sha1);
+                Sha1: file.Hashes?.Sha1, Removed: removed);
         }
         catch (Exception ex)
         {
@@ -144,16 +148,20 @@ internal sealed class ModInstaller
     /// one the store does not know — the way an update does; and like an update, a jar the running
     /// server holds open means nothing changes.
     /// </summary>
-    /// <returns>The display name of the copy in the way, or null when the others are gone.</returns>
-    private string? RemoveOtherCopies(string folder, string destPath, string projectId,
+    /// <returns>
+    /// The display name of the copy in the way, or null when the others are gone; and the names of
+    /// those taken out.
+    /// </returns>
+    private (string? Blocking, IReadOnlyList<string> Removed) RemoveOtherCopies(string folder, string destPath, string projectId,
         IReadOnlyDictionary<string, string> projectByPath, bool replacesAFile)
     {
         var others = ContentReplacement.OthersOf(folder, destPath, projectId, projectByPath,
             jar => _index.Manifests.Read(jar, _config.Type));
-        var (result, _) = ContentReplacement.RemoveAllOrNothing(others, replacesAFile ? null : destPath);
+        var (result, removed) = ContentReplacement.RemoveAllOrNothing(others, replacesAFile ? null : destPath,
+            inUse: _jarsInUse());
 
         return result == ContentReplacement.RemoveResult.Locked
-            ? ContentReplacement.DisplayName(others[0])
-            : null;
+            ? (ContentReplacement.DisplayName(others[0]), Array.Empty<string>())
+            : (null, removed.Select(ContentReplacement.DisplayName).Distinct().ToList());
     }
 }

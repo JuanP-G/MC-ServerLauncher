@@ -36,16 +36,20 @@ internal sealed class ModUpdater
     /// <param name="Updated">How many mods were updated.</param>
     /// <param name="Failed">The file names of the ones that could not be.</param>
     /// <param name="StoppedByServer">Whether it stopped because the running server holds the files.</param>
-    public sealed record AllResult(int Updated, IReadOnlyList<string> Failed, bool StoppedByServer);
+    /// <param name="AlsoRemoved">Other copies the updates took out, by name.</param>
+    public sealed record AllResult(int Updated, IReadOnlyList<string> Failed, bool StoppedByServer,
+        IReadOnlyList<string>? AlsoRemoved = null);
 
     /// <summary>What one replacement did, with the error text when it failed.</summary>
-    public sealed record OneResult(ContentReplacement.UpdateOutcome Outcome, string? Error);
+    public sealed record OneResult(ContentReplacement.UpdateOutcome Outcome, string? Error,
+        IReadOnlyList<string>? AlsoRemoved = null);
 
     private readonly ServerConfig _config;
     private readonly ModrinthService _store;
     private readonly InstalledContentIndex _index;
     private readonly PendingUpdateStore _pending;
     private readonly Action<string, string> _carryDisabledDate;
+    private readonly Func<bool> _jarsInUse;
 
     /// <param name="config">The server whose content is updated.</param>
     /// <param name="store">Where the newer versions and their files come from.</param>
@@ -55,9 +59,13 @@ internal sealed class ModUpdater
     /// Told when a disabled mod's file gets a new name (old path, new file name), so the month it has
     /// been off does not start again because it was updated meanwhile.
     /// </param>
+    /// <param name="jarsInUse">
+    /// True while the server holds its jars open and the system would still let them be taken.
+    /// </param>
     public ModUpdater(ServerConfig config, ModrinthService store, InstalledContentIndex index,
-        PendingUpdateStore pending, Action<string, string> carryDisabledDate)
+        PendingUpdateStore pending, Action<string, string> carryDisabledDate, Func<bool>? jarsInUse = null)
     {
+        _jarsInUse = jarsInUse ?? (() => false);
         _config = config;
         _store = store;
         _index = index;
@@ -94,10 +102,16 @@ internal sealed class ModUpdater
         _pending.Begin();
         foreach (var mod in mods) mod.Update = null;
 
+        // What each jar is today, to leave out the secondary files: the newer version's main file is
+        // another jar, not their update.
+        await _index.LearnAsync(byHash.Keys, ct);
+
         var updates = 0;
         foreach (var (installedHash, version) in latest)
         {
             if (!byHash.TryGetValue(installedHash, out var mod)) continue;
+            if (_index.Known(installedHash) is { } installed
+                && !InstalledContentIndex.IsPrimaryFile(installed, installedHash)) continue;
             var file = version.Files.FirstOrDefault(f => f.Primary) ?? version.Files.FirstOrDefault();
             if (file is null) continue;
 
@@ -127,6 +141,15 @@ internal sealed class ModUpdater
 
     /// <summary>The line "update all" leaves behind.</summary>
     public static string AllSummary(AllResult result) =>
+        WithAlsoRemoved(Counts(result), result.AlsoRemoved);
+
+    /// <summary>The line, plus the other copies an update took out with it, if any.</summary>
+    public static string WithAlsoRemoved(string line, IReadOnlyList<string>? alsoRemoved) =>
+        alsoRemoved is { Count: > 0 }
+            ? line + " " + Localizer.Format("Msg_AlsoRemovedFmt", string.Join(", ", alsoRemoved))
+            : line;
+
+    private static string Counts(AllResult result) =>
         result.StoppedByServer
             ? Localizer.Format("Msg_UpdateAllStoppedFmt", result.Updated)
             : result.Failed.Count == 0
@@ -150,6 +173,7 @@ internal sealed class ModUpdater
         var updated = 0;
         var failed = new List<string>();
         var stoppedByServer = false;
+        var alsoRemoved = new List<string>();
 
         // Asked once, before the first download, rather than once per mod: the answer is about
         // the jars that were already here, and those are the only ones an update replaces.
@@ -172,6 +196,7 @@ internal sealed class ModUpdater
             if (result.Outcome == ContentReplacement.UpdateOutcome.Updated)
             {
                 updated++;
+                if (result.AlsoRemoved is { } extra) alsoRemoved.AddRange(extra);
                 continue;
             }
 
@@ -179,7 +204,7 @@ internal sealed class ModUpdater
             if (result.Outcome == ContentReplacement.UpdateOutcome.NeedsStop) { stoppedByServer = true; break; }
         }
 
-        return new AllResult(updated, failed, stoppedByServer);
+        return new AllResult(updated, failed, stoppedByServer, alsoRemoved);
     }
 
     /// <summary>
@@ -219,9 +244,15 @@ internal sealed class ModUpdater
             var replacesAFile = File.Exists(enabledPath);
             await _store.DownloadModAsync(update.Url, enabledPath, update.Sha512, update.Sha1, ct: ct);
 
-            var (outcome, _) = ContentReplacement.ApplyDownloadedUpdate(modsFolder, enabledPath,
+            var (outcome, removed) = ContentReplacement.ApplyDownloadedUpdate(modsFolder, enabledPath,
                 mod.FilePath, wasDisabled, replacesAFile, update.ProjectId, projectByPath,
-                jar => _index.Manifests.Read(jar, _config.Type));
+                jar => _index.Manifests.Read(jar, _config.Type), inUse: _jarsInUse());
+
+            // The row's own file going is what updating means; any other copy is news.
+            var own = ContentReplacement.DisplayName(mod.FilePath);
+            var others = removed.Select(ContentReplacement.DisplayName)
+                .Where(name => !string.Equals(name, own, StringComparison.OrdinalIgnoreCase))
+                .Distinct().ToList();
 
             if (outcome == ContentReplacement.UpdateOutcome.Updated)
             {
@@ -231,7 +262,7 @@ internal sealed class ModUpdater
                 // The month it has been off does not start again because it was updated meanwhile.
                 if (wasDisabled) _carryDisabledDate(mod.FilePath, update.FileName);
             }
-            return new OneResult(outcome, null);
+            return new OneResult(outcome, null, others);
         }
         catch (Exception ex)
         {

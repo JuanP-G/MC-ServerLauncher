@@ -58,7 +58,9 @@ public sealed class StoreSummaryService
         _catalog = catalog;
         var path = overridePath ?? AppPaths.In("store-summaries.json");
 
+        // A null entry in a file written by hand would take the constructor down with it.
         _byId = Load(path);
+        foreach (var id in _byId.Where(e => e.Value is null).Select(e => e.Key).ToList()) _byId.Remove(id);
         _bySlug = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
         foreach (var entry in _byId.Values)
             if (entry.TryGetValue("slug", out var slug) && !string.IsNullOrWhiteSpace(slug))
