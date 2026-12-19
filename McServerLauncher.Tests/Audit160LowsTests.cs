@@ -426,4 +426,36 @@ public class Audit160LowsTests : IDisposable
             Assert.False(vm.HasSaveProblem);
         });
     }
+
+    // ------------------------------------------------------------ language and update checks
+
+    [Fact]
+    public async Task GoingBackToTheLanguageOnScreenDoesNotAskToRestart()
+    {
+        await WithDialogsAsync(dialogs =>
+        {
+            var main = new MainViewModel(_dataDir);
+            var showing = main.SelectedLanguage!;
+            var other = main.Languages.First(l => l != showing);
+
+            main.SelectedLanguage = other;
+            Assert.Single(dialogs.Shown);        // a restart is needed for this one, and it is declined
+
+            main.SelectedLanguage = showing;
+            // It compared with the saved setting, and asked to restart into the language already shown.
+            Assert.Single(dialogs.Shown);
+            return Task.CompletedTask;
+        });
+    }
+
+    [Fact]
+    public void ThePeriodicUpdateCheckLeavesAnUpdateInProgressAlone()
+    {
+        var source = File.ReadAllText(Path.Combine(
+            LocalizationTests.RepoRoot(), "McServerLauncher", "ViewModels", "MainViewModel.cs"));
+        var start = source.IndexOf("private async Task CheckForUpdatesAsync", StringComparison.Ordinal);
+        var firstAwait = source.IndexOf("await ", start, StringComparison.Ordinal);
+
+        Assert.Contains("if (IsUpdating) return;", source[start..firstAwait]);
+    }
 }

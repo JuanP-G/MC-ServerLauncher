@@ -272,6 +272,9 @@ public partial class MainViewModel : ObservableObject
 
     private bool _languageReady;
 
+    /// <summary>The language the app is showing now, which only a restart changes.</summary>
+    private string _runningLanguage = "";
+
     /// <summary>Default constructor uses %APPDATA%; <paramref name="dataDir"/> is for tests.</summary>
     /// <remarks>
     /// Both files go in the same folder, so one parameter settles both services. A test that opened
@@ -321,6 +324,7 @@ public partial class MainViewModel : ObservableObject
         var code = !string.IsNullOrWhiteSpace(saved) ? saved
             : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         SelectedLanguage = Languages.FirstOrDefault(l => l.Code == code) ?? Languages[0];
+        _runningLanguage = SelectedLanguage.Code;
         _languageReady = true;
 
         // Checking only at startup missed the case this app is designed for: it lives in the tray
@@ -447,6 +451,10 @@ public partial class MainViewModel : ObservableObject
         // Through the page the picker is on, so a save that fails says so there like any other.
         Settings.Persist();
 
+        // Going back to the language on screen needs no restart. It was compared with the saved
+        // setting instead, so picking another language, saying "not now", and picking the first one
+        // again asked to restart into the language already showing.
+        if (value.Code == _runningLanguage) return;
         _ = AskRestartAsync();
     }
 
@@ -563,6 +571,9 @@ public partial class MainViewModel : ObservableObject
     private async Task CheckForUpdatesAsync(bool manual = false)
     {
         if (IsCheckingUpdates) return;
+        // Not while an update is being downloaded or installed: the check wrote its own offer over
+        // the banner's progress ("Downloading…" turned back into "Version X is available").
+        if (IsUpdating) return;
         if (manual) UpdateCheckState = UpdateCheckState.Checking;
 
         var current = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version
