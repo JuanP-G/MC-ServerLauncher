@@ -25,7 +25,6 @@ public partial class MainWindow : Window
     private readonly MainViewModel _viewModel;
     private bool _shuttingDown;
     private bool _exitRequested;
-    private bool _closeHeld;
 
     public MainWindow()
     {
@@ -119,10 +118,11 @@ public partial class MainWindow : Window
 
         // Close-to-tray (see settings) hides the window and leaves the tray's Exit menu
         // (RequestExit) as the way out. Same tray guard as minimize. Unsaved server settings put
-        // themselves on screen once and a second close goes ahead; not while the window is in the
+        // themselves on screen once and a second close goes ahead, until they are saved or thrown
+        // away (see MainViewModel.HoldCloseForUnsavedSettings); not while the window is in the
         // tray, where there is nobody looking to be told.
         switch (CloseDecision.Next(_shuttingDown, _exitRequested,
-                    WindowBehavior.CloseToTray && App.TrayAvailable, IsVisible, _closeHeld,
+                    WindowBehavior.CloseToTray && App.TrayAvailable, IsVisible, _viewModel.CloseAlreadyHeld,
                     _viewModel.HoldCloseForUnsavedSettings))
         {
             case CloseStep.HideToTray:
@@ -130,7 +130,6 @@ public partial class MainWindow : Window
                 break;
 
             case CloseStep.HoldForUnsavedSettings:
-                _closeHeld = true;
                 break;
 
             case CloseStep.ShutDown:

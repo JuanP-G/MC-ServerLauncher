@@ -1184,15 +1184,23 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>
     /// True when the window should not close yet, because the settings have something unsaved: they
-    /// are put on screen saying so. Asked once; closing again closes.
+    /// are put on screen saying so. Asked once for those settings; closing again closes.
     /// </summary>
+    /// <remarks>
+    /// Once for the settings, not once for the run. The window used to keep one flag for the whole
+    /// session, so after the first warning every later close went straight through, losing whatever
+    /// was unsaved by then — another server's settings, or the same ones after a save.
+    /// </remarks>
     internal bool HoldCloseForUnsavedSettings()
     {
         if (ServerSettingsPanel is not { IsDirty: true } panel) return false;
         Section = AppSection.Servers;
-        panel.Nudge();
+        panel.HoldClose();
         return true;
     }
+
+    /// <summary>A close has already shown the unsaved settings that are open, and they are still unsaved.</summary>
+    internal bool CloseAlreadyHeld => ServerSettingsPanel is { IsDirty: true, CloseHeld: true };
 
     [RelayCommand(CanExecute = nameof(CanActOn))]
     private async Task RemoveServer(ServerViewModel? target)

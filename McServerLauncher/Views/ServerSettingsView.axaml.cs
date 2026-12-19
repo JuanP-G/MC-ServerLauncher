@@ -46,6 +46,12 @@ public partial class ServerSettingsView : UserControl
     private readonly Dictionary<ServerSettingsPage,
         (Button Nav, ToggleButton Chip, Control Dot, Control ChipDot)> _items = new();
     private bool _nudged;
+
+    /// <summary>
+    /// True once a close of the window has put these unsaved settings on screen, until they are
+    /// saved or thrown away. A second close then goes ahead; new unsaved settings are held again.
+    /// </summary>
+    internal bool CloseHeld { get; private set; }
     private bool _wasRunning;
     private string? _problem;
 
@@ -217,6 +223,13 @@ public partial class ServerSettingsView : UserControl
         _sections.TryGetValue(ServerSettingsPage.Loader, out var loader)
         && loader is LoaderSection { IsBusy: true };
 
+    /// <summary>Holds a close of the window once for these unsaved settings, and says so.</summary>
+    internal void HoldClose()
+    {
+        CloseHeld = true;
+        Nudge();
+    }
+
     /// <summary>Makes the bar say that the unsaved changes are what is in the way.</summary>
     public void Nudge()
     {
@@ -315,7 +328,7 @@ public partial class ServerSettingsView : UserControl
     private void Refresh()
     {
         var dirty = _draft.IsDirty;
-        if (!dirty) _nudged = false;
+        if (!dirty) _nudged = CloseHeld = false;
 
         foreach (var (page, item) in _items)
             item.Dot.IsVisible = item.ChipDot.IsVisible = _draft.IsPageDirty(page);

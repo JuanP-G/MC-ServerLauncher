@@ -88,4 +88,33 @@ public class Audit160LowsTests : IDisposable
         Assert.DoesNotMatch(@"catch\s*\{", body);
         Assert.Contains("ReportUpdateFailureAsync", body);
     }
+
+    // ------------------------------------------------------------ unsaved settings hold every close
+
+    [Fact]
+    public async Task UnsavedSettingsHoldACloseAgainOnceTheEarlierOnesAreDealtWith()
+    {
+        var path = Path.Combine(_dataDir, "servers.json");
+        File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(new[] { Config("one") }));
+
+        await Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            var main = new MainViewModel(_dataDir);
+            main.SelectedServer = main.Servers[0];
+            main.ConfigureServerCommand.Execute(null);
+            var panel = main.ServerSettingsPanel!;
+
+            panel.Draft.Config.Name = "first edit";
+            Assert.False(main.CloseAlreadyHeld);
+            Assert.True(main.HoldCloseForUnsavedSettings());   // the first close is held
+            Assert.True(main.CloseAlreadyHeld);                // the second goes ahead
+
+            panel.Discard();
+            panel.Draft.Config.Name = "second edit";
+
+            // The window used to keep one flag for the whole run: from here on, closing lost this.
+            Assert.False(main.CloseAlreadyHeld);
+            Assert.True(main.HoldCloseForUnsavedSettings());
+        });
+    }
 }
