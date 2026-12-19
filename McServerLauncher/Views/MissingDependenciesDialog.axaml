@@ -37,7 +37,7 @@
 
         <Border Grid.Row="1" Background="{StaticResource SurfaceCard}" Padding="20,12">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                <Button Content="{loc:Loc Cancel}" Click="Cancel_Click" MinWidth="110" />
+                <Button Content="{loc:Loc Cancel}" Click="Cancel_Click" MinWidth="110" IsCancel="True" />
                 <Button Content="{loc:Loc Deps_StartAnyway}" Click="StartAnyway_Click" MinWidth="110" />
                 <Button Content="{loc:Loc Deps_InstallAndStart}" Click="InstallAndStart_Click"
                         Classes="accent" MinWidth="140" IsDefault="True" />

@@ -176,4 +176,52 @@ public class Audit160LowsTests : IDisposable
         Assert.False(McServerLauncher.Views.MainWindow.IsCopy(Press(Avalonia.Input.Key.C, Avalonia.Input.KeyModifiers.None), windows));
         Assert.False(McServerLauncher.Views.MainWindow.IsCopy(Press(Avalonia.Input.Key.V, Avalonia.Input.KeyModifiers.Control), windows));
     }
+
+    // ------------------------------------------------------------ Enter and Esc in the dialogs
+
+    /// <summary>Presses a key in a shown window, as the keyboard would.</summary>
+    private static void Press(Window window, Avalonia.Input.Key key, Avalonia.Input.PhysicalKey physical)
+    {
+        Avalonia.Headless.HeadlessWindowExtensions.KeyPress(window, key, Avalonia.Input.RawInputModifiers.None, physical, null);
+        if (window.IsVisible)   // a key that closed the window has nothing left to be released on
+            Avalonia.Headless.HeadlessWindowExtensions.KeyRelease(window, key, Avalonia.Input.RawInputModifiers.None, physical, null);
+        AvaloniaFixture.Pump();
+    }
+
+    [Theory]
+    [InlineData(true, Avalonia.Input.Key.Enter, Avalonia.Input.PhysicalKey.Enter, true)]
+    [InlineData(true, Avalonia.Input.Key.Escape, Avalonia.Input.PhysicalKey.Escape, false)]
+    [InlineData(false, Avalonia.Input.Key.Enter, Avalonia.Input.PhysicalKey.Enter, true)]
+    [InlineData(false, Avalonia.Input.Key.Escape, Avalonia.Input.PhysicalKey.Escape, true)]
+    public void AMessageAnswersToEnterAndEsc(bool confirm, Avalonia.Input.Key key,
+        Avalonia.Input.PhysicalKey physical, bool expected)
+    {
+        Dispatcher.UIThread.Invoke(() =>
+        {
+            var (window, answer) = McServerLauncher.Views.MessageBox.Build("Message", "Title", confirm);
+            window.Show();
+            Press(window, key, physical);
+
+            // Both keys used to do nothing: the mouse was the only way to answer.
+            Assert.True(answer.IsCompleted);
+            Assert.Equal(expected, answer.Result);
+        });
+    }
+
+    [Fact]
+    public void DeletingAServerIsCancelledWithEscAndNeverDoneWithEnter()
+    {
+        Dispatcher.UIThread.Invoke(() =>
+        {
+            var dialog = new McServerLauncher.Views.DeleteServerDialog("survival", _dataDir);
+            AvaloniaFixture.WithoutIcons(dialog);
+            dialog.Show();
+
+            Press(dialog, Avalonia.Input.Key.Enter, Avalonia.Input.PhysicalKey.Enter);
+            Assert.True(dialog.IsVisible);   // Enter deletes nothing
+
+            Press(dialog, Avalonia.Input.Key.Escape, Avalonia.Input.PhysicalKey.Escape);
+            Assert.False(dialog.IsVisible);
+        });
+    }
 }
