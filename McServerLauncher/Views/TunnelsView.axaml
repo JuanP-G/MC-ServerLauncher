@@ -7,7 +7,7 @@
              x:CompileBindings="False">
 
     <UserControl.Styles>
-        <!-- Cada forma de conectar: una fila con fondo propio, dentro de la tarjeta de la cuenta. -->
+        <!-- Each way of connecting: a row with its own background, inside the account's card. -->
         <Style Selector="Border.lane">
             <Setter Property="Background" Value="{StaticResource SurfaceCard}" />
             <Setter Property="BorderBrush" Value="{StaticResource SurfaceEdgeSoft}" />
@@ -15,7 +15,7 @@
             <Setter Property="CornerRadius" Value="6" />
             <Setter Property="Padding" Value="10,8" />
         </Style>
-        <!-- La etiqueta del titular: borde y texto del color del estado. -->
+        <!-- The headline's pill: border and text in the colour of the state. -->
         <Style Selector="Border.accountPill">
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="999" />
@@ -65,9 +65,9 @@
                 </StackPanel>
             </Grid>
 
-            <!-- La cuenta: el titular dice si está conectada y si hay un agente activo; debajo, una fila por
-                 cada forma de conectar (el agente de la app y el Playit instalado), cada una con su estado
-                 y sus botones. -->
+            <!-- The account: the headline says whether it is connected and whether an agent is up;
+                 under it, one row per way of connecting (the app's agent and the installed Playit), each
+                 with its state and its buttons. -->
             <Border Classes="card" Margin="0">
                 <StackPanel Spacing="8">
                     <StackPanel Orientation="Horizontal" Spacing="10">

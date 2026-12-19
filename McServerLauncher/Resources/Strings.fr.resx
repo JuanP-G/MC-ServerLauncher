@@ -921,7 +921,7 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Msg_BukkitPathRenameTitle" xml:space="preserve"><value>Il faut renommer le dossier</value></data>
   <data name="Msg_BukkitPathRenameConfirm" xml:space="preserve"><value>Paper et Purpur ne démarrent pas si le chemin contient « {0} ».&#10;&#10;Renommer le dossier « {1} » en « {2} » ? Le serveur et son monde sont conservés ; seul le nom du dossier change.</value></data>
   <data name="Msg_BukkitPathRenamedFmt" xml:space="preserve"><value>Dossier renommé en « {0} ».</value></data>
-  <data name="Msg_BukkitPathRenameExists" xml:space="preserve"><value>Quelque chose appelé « {0} » existe déjà à côté. Renomme-le toi-même pour ne rien écraser.</value></data>
+  <data name="Msg_BukkitPathTargetExists" xml:space="preserve"><value>Quelque chose appelé « {0} » existe déjà à côté. Renomme-le toi-même pour ne rien écraser.</value></data>
   <data name="Msg_NotRetryingFinal" xml:space="preserve"><value>Pas de nouvelle tentative : redémarrer ne changerait rien à cet échec.</value></data>
   <data name="Msg_HydraulicUnsupportedFmt" xml:space="preserve"><value>Que Bedrock voie le contenu des mods ne fonctionne que sur Fabric, pas sur {0}.</value></data>
   <data name="Msg_HydraulicNoBuild" xml:space="preserve"><value>Hydraulic n’a aucune compilation publiée pour Fabric en ce moment.</value></data>

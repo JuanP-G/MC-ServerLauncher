@@ -921,7 +921,7 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Msg_BukkitPathRenameTitle" xml:space="preserve"><value>É preciso mudar o nome da pasta</value></data>
   <data name="Msg_BukkitPathRenameConfirm" xml:space="preserve"><value>O Paper e o Purpur não arrancam se o caminho contiver “{0}”.&#10;&#10;Mudo o nome da pasta “{1}” para “{2}”? O servidor e o mundo mantêm-se; só muda o nome da pasta.</value></data>
   <data name="Msg_BukkitPathRenamedFmt" xml:space="preserve"><value>Pasta renomeada para “{0}”.</value></data>
-  <data name="Msg_BukkitPathRenameExists" xml:space="preserve"><value>Já existe algo chamado “{0}” ao lado. Muda-lhe o nome tu para não sobrepor nada.</value></data>
+  <data name="Msg_BukkitPathTargetExists" xml:space="preserve"><value>Já existe algo chamado “{0}” ao lado. Muda-lhe o nome tu para não sobrepor nada.</value></data>
   <data name="Msg_NotRetryingFinal" xml:space="preserve"><value>Não se tenta de novo: repetir o arranque não mudaria esta falha.</value></data>
   <data name="Msg_HydraulicUnsupportedFmt" xml:space="preserve"><value>O Bedrock ver o conteúdo dos mods só funciona no Fabric, não no {0}.</value></data>
   <data name="Msg_HydraulicNoBuild" xml:space="preserve"><value>O Hydraulic não tem nenhuma compilação publicada para Fabric neste momento.</value></data>

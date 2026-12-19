@@ -89,8 +89,8 @@ public class NotificationLookTests
     [InlineData("")]
     [InlineData("   ")]
     [InlineData(null)]
-    [InlineData("3FB950")]      // sin la almohadilla
-    [InlineData("#E0")]         // a medio escribir, que es como está la casilla mientras se teclea
+    [InlineData("3FB950")]      // no hash sign
+    [InlineData("#E0")]         // half typed, which is what the box holds while somebody writes
     [InlineData("#GGGGGG")]
     [InlineData("verde")]
     [InlineData("#3FB9501")]
