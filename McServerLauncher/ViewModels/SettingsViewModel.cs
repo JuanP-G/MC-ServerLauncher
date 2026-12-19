@@ -507,24 +507,68 @@ public partial class SettingsViewModel : ObservableObject
     {
         if (!NotificationPalette.IsValid(value)) return;
         _settings.Notifications.SetColorFor(level, value.Trim());
-        Persist();
+        SettleColours(repaintConsoles: false);
     }
 
     partial void OnConsoleChatColorChanged(string value)
     {
         if (!NotificationPalette.IsValid(value)) return;
         _settings.ConsoleChatColor = value.Trim();
-        _applyConsoleColours();
-        Persist();
+        SettleColours(repaintConsoles: true);
     }
 
     partial void OnConsolePlayersColorChanged(string value)
     {
         if (!NotificationPalette.IsValid(value)) return;
         _settings.ConsolePlayersColor = value.Trim();
-        _applyConsoleColours();
+        SettleColours(repaintConsoles: true);
+    }
+
+    /// <summary>How long typing in a colour box has to pause before the colour is used and saved.</summary>
+    internal static readonly TimeSpan ColourSettle = TimeSpan.FromMilliseconds(500);
+
+    private Avalonia.Threading.DispatcherTimer? _colourTimer;
+    private bool _colourPending;
+    private bool _repaintPending;
+
+    /// <remarks>
+    /// "#1", "#12", "#123"… several of the lengths on the way to a colour are colours already, and
+    /// each one repainted every open console and wrote the settings (secrets encrypted again
+    /// included) while the user was still typing. The value is kept at once; using and saving it
+    /// waits for typing to pause, and leaving the page does it straight away.
+    /// </remarks>
+    private void SettleColours(bool repaintConsoles)
+    {
+        _colourPending = true;
+        _repaintPending |= repaintConsoles;
+        // Left for CommitColours where there is no app window to time it (tests that build only the
+        // view model). Asking the dispatcher first would make the caller's thread its owner.
+        if (Avalonia.Application.Current is null || !Avalonia.Threading.Dispatcher.UIThread.CheckAccess()) return;
+        if (_colourTimer is null)
+        {
+            _colourTimer = new Avalonia.Threading.DispatcherTimer(Avalonia.Threading.DispatcherPriority.Normal,
+                Avalonia.Threading.Dispatcher.UIThread)
+            {
+                Interval = ColourSettle
+            };
+            _colourTimer.Tick += (_, _) => CommitColours();
+        }
+        _colourTimer.Stop();
+        _colourTimer.Start();
+    }
+
+    /// <summary>Uses and saves the colours typed so far, if any are waiting.</summary>
+    internal void CommitColours()
+    {
+        _colourTimer?.Stop();
+        if (!_colourPending) return;
+        _colourPending = false;
+        if (_repaintPending) _applyConsoleColours();
+        _repaintPending = false;
         Persist();
     }
+
+    partial void OnPageChanged(SettingsPage value) => CommitColours();
 
     /// <summary>
     /// One sample toast per level, drawn with the colours as they are now, so the four can be judged
@@ -557,14 +601,11 @@ public partial class SettingsViewModel : ObservableObject
         ColorError = NotificationPalette.DefaultError;
         ConsoleChatColor = ConsoleColors.DefaultChat;
         ConsolePlayersColor = ConsoleColors.DefaultPlayers;
+        CommitColours();   // a button, not typing: nothing to wait for
     }
 
     // ---------------------------------------------------------------- saving
 
-    /// <summary>
-    /// Writes the settings as they stand. Called after every change, including the notification
-    /// switches the view binds straight to the model.
-    /// </summary>
     /// <summary>Why the settings could not be saved the last time, or null when they were.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSaveProblem))]
@@ -572,6 +613,10 @@ public partial class SettingsViewModel : ObservableObject
 
     public bool HasSaveProblem => SaveProblem is not null;
 
+    /// <summary>
+    /// Writes the settings as they stand. Called after every change, including the notification
+    /// switches the view binds straight to the model.
+    /// </summary>
     /// <remarks>
     /// Called from the setters of the page, as each thing changes. A write that failed (a full disk,
     /// the file held by another program) used to escape the setter as an unhandled error, and one

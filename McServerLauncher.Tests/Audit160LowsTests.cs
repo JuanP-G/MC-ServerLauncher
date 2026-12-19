@@ -484,4 +484,33 @@ public class Audit160LowsTests : IDisposable
             Assert.Equal(Localizer.Format("History_SizeFmt", ByteSize.Format(2048)), vm.HistorySizeText);
         });
     }
+
+    // ------------------------------------------------------------ typing a colour waits for a pause
+
+    [Fact]
+    public void TypingAColourSavesAndRepaintsOnceTypingPauses()
+    {
+        Dispatcher.UIThread.Invoke(() =>
+        {
+            var saves = 0;
+            var repaints = 0;
+            var vm = new SettingsViewModel(null, new AppSettings(), new AppSettingsService(), () => repaints++, () => { })
+            {
+                SaveOverride = _ => saves++,
+            };
+
+            foreach (var typed in new[] { "#", "#1", "#12", "#123", "#1234", "#12345", "#123456" })
+                vm.ConsoleChatColor = typed;
+
+            // Each length that was already a colour used to repaint every console and save.
+            Assert.Equal(0, saves);
+            Assert.Equal(0, repaints);
+
+            vm.CommitColours();   // what the pause, or leaving the page, does
+            Assert.Equal(1, saves);
+            Assert.Equal(1, repaints);
+            vm.CommitColours();
+            Assert.Equal(1, saves);   // nothing waiting the second time
+        });
+    }
 }

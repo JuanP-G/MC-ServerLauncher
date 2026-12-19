@@ -116,6 +116,9 @@ public partial class MainWindow : Window
         // Never let the toolkit close the window: every way out ends in Environment.Exit below.
         e.Cancel = true;
 
+        // A colour typed less than half a second ago is still waiting for typing to pause.
+        _viewModel.Settings.CommitColours();
+
         // Close-to-tray (see settings) hides the window and leaves the tray's Exit menu
         // (RequestExit) as the way out. Same tray guard as minimize. Unsaved server settings put
         // themselves on screen once and a second close goes ahead, until they are saved or thrown
