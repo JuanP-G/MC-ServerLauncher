@@ -28,6 +28,10 @@ security: a finding that could be exploited today and is not fixed yet goes thro
 channel in `SECURITY.md` and is published once fixed (when unsure, treat it as security).
 See "Publishing" in `docs/articles/auditing.md`.
 
+An idea worth keeping but not planned for now is **parked**: label `parked`, closed as *not planned*,
+with a comment saying why and what would make it worth doing (`label:parked` finds them; reopen to work
+on one). See "Issues" in `docs/articles/contributing.md`.
+
 ## No AI attribution. Anywhere.
 
 **Nothing in this project says that an AI assistant or a model wrote it.** This binds every assistant

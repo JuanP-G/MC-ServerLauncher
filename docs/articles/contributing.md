@@ -395,6 +395,10 @@ one, with no `type(scope):` prefix. Whoever triages it gives it the repository's
 (`fix(scope): ...`, `feat(scope): ...`) before working on it, so that `git log` and the audits find it.
 The forms ask for as little as possible: one required box, and the rest optional.
 
+An idea that is worth keeping but is not planned for now is **parked**: label `parked`, closed as
+*not planned*, with a comment that says why and what would make it worth doing. It leaves the open
+list without being lost, and reopening it is one click (`label:parked` finds them all).
+
 "Report a bug" in the app's About screen opens the bug form with the version and the operating system
 already filled in (`AppLinks.NewBugReport`); nothing else is added, and nothing is sent until the
 person presses "Submit new issue". A test checks that the address names a form and fields that exist.

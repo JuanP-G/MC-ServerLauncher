@@ -417,6 +417,10 @@ corto y llano, sin el prefijo `type(scope):`. Quien lo tría le da la forma del 
 (`fix(ámbito): ...`, `feat(ámbito): ...`) antes de ponerse con él, para que `git log` y las auditorías
 lo encuentren. Los formularios piden lo mínimo: un solo cuadro obligatorio y el resto opcional.
 
+Una idea que merece guardarse pero no está prevista por ahora se **aparca**: etiqueta `parked`, cerrada
+como *not planned*, con un comentario que diga por qué y qué haría que valiera la pena. Sale de la lista
+de abiertas sin perderse, y reabrirla es un clic (`label:parked` las encuentra todas).
+
 «Reportar un fallo», en la pantalla Acerca de de la app, abre el formulario de fallo con la versión y
 el sistema operativo ya puestos (`AppLinks.NewBugReport`); no se añade nada más y no se envía nada
 hasta que la persona pulsa «Submit new issue». Una prueba comprueba que la dirección nombra un formulario y unos
