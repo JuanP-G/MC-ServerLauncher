@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -314,7 +315,8 @@ public partial class ServerDetectionService
 
                 foreach (Match m in MemoryFlag().Matches(line))
                 {
-                    var gb = ToGb(long.Parse(m.Groups[2].Value), m.Groups[3].Value);
+                    var amount = long.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture);
+                    var gb = ToGb(amount, m.Groups[3].Value);
                     if (m.Groups[1].Value is "s" or "S") min ??= gb;
                     else max ??= gb;
                 }
@@ -331,7 +333,8 @@ public partial class ServerDetectionService
         _ => (int)Math.Clamp(Math.Round(amount / (1024.0 * 1024)), 1, 1024)   // K
     };
 
-    [GeneratedRegex(@"-Xm([sx])(\d{1,7})([GgMmKk])\b")]
+    // [0-9] and not \d, which also takes the digits of other scripts: long.Parse does not read those.
+    [GeneratedRegex(@"-Xm([sx])([0-9]{1,7})([GgMmKk])\b")]
     private static partial Regex MemoryFlag();
 
     /// <summary>The jars in the root, installers left out: nobody means to launch one of those.</summary>

@@ -1,3 +1,4 @@
+using System.Globalization;
 using McServerLauncher.Services;
 
 namespace McServerLauncher.Tests;
@@ -25,6 +26,34 @@ public class ConsoleLogLimitsTests : IDisposable
     {
         using var stream = new FileStream(FileFor(day), FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
         return new StreamReader(stream).ReadToEnd();
+    }
+
+    [Fact]
+    public void ThePcsCalendarAndClockFormatDoNotChangeTheFile()
+    {
+        // Thai Windows counts Buddhist years, and a time separator is whatever the user typed.
+        var odd = (CultureInfo)new CultureInfo("th-TH").Clone();
+        odd.DateTimeFormat.TimeSeparator = ".";
+        var original = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = odd;
+        try
+        {
+            using (var log = Service(max: 120))
+            {
+                for (var i = 0; i < 10; i++) log.Log("s", "a line long enough to reach the ceiling");
+                log.Flush();
+            }
+
+            var path = Path.Combine(_dir, "launcher-2026-01-10.log");
+            Assert.True(File.Exists(path), string.Join(", ", Directory.GetFiles(_dir)));
+            var lines = File.ReadAllLines(path);
+            Assert.All(lines, l => Assert.StartsWith("[12:00:00] ", l));
+            Assert.Contains(lines, l => l.Contains("size limit"));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = original;
+        }
     }
 
     [Fact]
