@@ -1227,7 +1227,17 @@ downloads Playit's official `playitd` binary (once, pinned to the registered ver
 a hidden child process while the app is open and connected — the user installs nothing. The key goes
 in a file passed as `--secret-path`, never on the command line (where other processes and logging tools
 can read it); the file is created readable by its owner only (0600 on Unix, from birth rather than
-narrowed afterwards) and deleted as soon as the agent stops, whether it was stopped or died on its own. Since that native binary is the highest-privilege code the app fetches, it is
+narrowed afterwards) and deleted as soon as the agent says it has read it (it reads it once, at start),
+or when it stops, whichever comes first. The agent runs with `--ipc stdio`: it opens no socket or named
+pipe, speaks to the app in JSON lines over its own stdin and stdout (`PlayitAgentChannel`, read by
+`PlayitAgentIpc`), and stops when its stdin closes, which is how the app stops it and also what happens
+if the app dies. Its state on screen is the state it reports, not a guess: an agent whose key Playit
+no longer accepts stays up waiting for a new one, and used to be shown as active because its process
+was still running. Now a rejected key is shown as such and the agent is stopped; over the account's
+agent limit, or unable to reach Playit, it is left to retry on its own and the card says why. What a
+running agent reports — its tunnels, Playit's notices, traffic counters — is kept in
+`PlayitAgentRunner.Report` and `Traffic` for whatever needs it next, and `AskAsync` sends it any other
+request its protocol offers. Since that native binary is the highest-privilege code the app fetches, it is
 **verified against a hard-coded SHA-256** (of the exact pinned version) before it ever runs — on
 download and when reusing a cached copy — and deleted/failed on mismatch, just like every other
 download (`DownloadVerifier`). One agent serves all the user's tunnels. Not available on macOS

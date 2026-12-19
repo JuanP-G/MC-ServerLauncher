@@ -151,6 +151,10 @@
   <data name="Pk_Agent_ExitedFmt" xml:space="preserve"><value>it closed while starting (code {0}). The details are in the launcher's log.</value></data>
   <data name="Pk_Agent_Exited" xml:space="preserve"><value>it closed while starting. The details are in the launcher's log.</value></data>
   <data name="Pk_Agent_Unsupported" xml:space="preserve"><value>Your system can't run the agent automatically; run Playit yourself.</value></data>
+  <data name="Pk_Agent_KeyRejected" xml:space="preserve"><value>Playit no longer accepts this agent's key. Press Change code to connect it again.</value></data>
+  <data name="Pk_Agent_OverLimit" xml:space="preserve"><value>your Playit account has more agents than it allows. Remove one at playit.gg and this one will start by itself as soon as there is room.</value></data>
+  <data name="Pk_Agent_Retrying" xml:space="preserve"><value>The agent cannot reach Playit yet; it keeps trying by itself.</value></data>
+  <data name="Pk_Agent_NoAnswer" xml:space="preserve"><value>it did not answer when it started. The details are in the launcher's log.</value></data>
   <data name="Pk_Agent_Retry" xml:space="preserve"><value>Retry</value></data>
   <data name="Pk_SettingsDesc" xml:space="preserve"><value>Connect your Playit account to create and manage tunnels automatically. You only paste a code — no key needed.</value></data>
   <data name="Pk_Disconnect" xml:space="preserve"><value>Disconnect</value></data>
