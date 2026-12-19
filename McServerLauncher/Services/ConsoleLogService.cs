@@ -53,7 +53,7 @@ public sealed class ConsoleLogService : IDisposable
     private static readonly TimeSpan RetryAfterFailure = TimeSpan.FromMinutes(1);
     private DateTime _retryAt = DateTime.MinValue;
 
-    // Flushing to disk once per interval instead of per line (EFI-5): a verbose server used to
+    // Flushing to disk once per interval instead of per line: a verbose server used to
     // pay a synchronous disk flush for every console line. Losing at most the last couple of
     // seconds of log if the whole app dies abruptly is an acceptable trade for this use; the
     // clean-shutdown path calls Flush() explicitly.

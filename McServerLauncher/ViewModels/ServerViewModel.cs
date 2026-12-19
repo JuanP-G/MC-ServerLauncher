@@ -653,7 +653,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         History.Start();
     }
 
-    // --- Tray-aware polling (EFI-2) ---
+    // --- Tray-aware polling ---
     // The app is designed to live in the tray with the window hidden; there's no point refreshing
     // stats text, sparklines and Playit status nobody can see at full cadence. When the window is
     // hidden the periodic work runs at 1/10th its usual rate (crash detection and the toasts that
@@ -1211,7 +1211,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             var plan = await DecideMemoryAsync();
 
             await LaunchAsync(plan, shutdowns);
-            // Playit already runs as a background service: we don't launch another agent.
             Backups.RefreshIfLoaded();
         }
         catch (Exception ex)

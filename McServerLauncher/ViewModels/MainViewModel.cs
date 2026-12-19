@@ -25,7 +25,7 @@ public partial class MainViewModel : ObservableObject
     private readonly AppSettingsService _settings;
 
     /// <summary>
-    /// The settings, loaded once at startup and kept in memory (EFI-7): every use used to re-read
+    /// The settings, loaded once at startup and kept in memory: every use used to re-read
     /// and re-deserialize settings.json (and re-decrypt the Playit key). This view model is the
     /// only writer, so the cached instance can't go stale.
     /// </summary>
@@ -1194,8 +1194,8 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanActOn))]
     private async Task RemoveServer(ServerViewModel? target)
     {
-        // Captured once, and only this from here on. Stopping a running server takes up to fifteen
-        // seconds with the window still usable, and reading SelectedServer again after that removed
+        // Captured once, and only this from here on. Stopping a running server takes up to a minute
+        // (StopTimeout) with the window still usable, and reading SelectedServer again after that removed
         // whichever server had been clicked in the meantime — taking it out of servers.json and
         // leaving it running with nobody watching it.
         // Another server's unsaved settings are not given up for this one.
@@ -1283,7 +1283,7 @@ public partial class MainViewModel : ObservableObject
         await Task.WhenAll(Servers.ToList().Select(server =>
             TryShutdownStep($"server '{server.Name}'", () => ShutDownServer(server))));
         await TryShutdownStep("server list", () => Done(Save));
-        // The console log buffers and flushes on a timer (EFI-5); push the tail out before the
+        // The console log buffers and flushes on a timer; push the tail out before the
         // Environment.Exit that follows every shutdown path.
         await TryShutdownStep("console log", () => Done(ConsoleLogService.Shared.Flush));
         await TryShutdownStep("player history", () => Done(PlayerHistoryStore.FlushAll));
