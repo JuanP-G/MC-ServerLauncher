@@ -275,6 +275,8 @@ internal static class ContentReplacement
     /// <param name="projectId">The update's store project, or null.</param>
     /// <param name="projectByPath">Which store project each jar is; may be null.</param>
     /// <param name="read">How to read one jar's manifest.</param>
+    /// <param name="move">How a file is renamed; a test passes one that fails.</param>
+    /// <param name="inUse">As for <see cref="RemoveAllOrNothing"/>: the running server holds the old jars.</param>
     internal static (UpdateOutcome Outcome, IReadOnlyList<string> Removed) ApplyDownloadedUpdate(
         string modsFolder, string downloadedPath, string oldPath, bool wasDisabled,
         bool downloadReplacedAFile,

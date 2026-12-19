@@ -36,6 +36,7 @@ internal sealed class ModUpdater
     /// <param name="Updated">How many mods were updated.</param>
     /// <param name="Failed">The file names of the ones that could not be.</param>
     /// <param name="StoppedByServer">Whether it stopped because the running server holds the files.</param>
+    /// <param name="AlsoRemoved">Other copies the updates took out, by name.</param>
     public sealed record AllResult(int Updated, IReadOnlyList<string> Failed, bool StoppedByServer,
         IReadOnlyList<string>? AlsoRemoved = null);
 

@@ -68,6 +68,7 @@ internal sealed class ModInstaller
     /// <param name="store">Resolves versions and downloads the file.</param>
     /// <param name="index">What the store says each jar already here is.</param>
     /// <param name="dependencies">Brings the libraries the project needs.</param>
+    /// <param name="jarsInUse">True while the server holds its jars and the system would still let them be taken.</param>
     public ModInstaller(ServerConfig config, ModrinthService store, InstalledContentIndex index,
         ModDependencyInstaller dependencies, Func<bool>? jarsInUse = null)
     {
