@@ -444,7 +444,8 @@ public partial class MainViewModel : ObservableObject
         if (_appSettings.Language == value.Code) return;
 
         _appSettings.Language = value.Code;
-        _settings.Save(_appSettings);
+        // Through the page the picker is on, so a save that fails says so there like any other.
+        Settings.Persist();
 
         _ = AskRestartAsync();
     }

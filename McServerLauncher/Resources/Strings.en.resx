@@ -1786,4 +1786,6 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Msg_NewServerStepFailedFmt" xml:space="preserve"><value>Part of setting up this server could not be finished: {0}. The rest went ahead.</value></data>
   <data name="Sol_FailedFmt" xml:space="preserve"><value>This could not be done: {0}</value></data>
   <data name="Sol_CheckFailedFmt" xml:space="preserve"><value>This could not be checked: {0}</value></data>
+  <data name="Settings_NotSavedFmt" xml:space="preserve"><value>The changes on this page could not be saved: {0}. They stay in use until you close the app.</value></data>
+  <data name="Settings_NotSavedUnreadable" xml:space="preserve"><value>The changes on this page are not being saved: the settings file could not be read when the app opened, and it is not overwritten so that what it holds is not lost. They stay in use until you close the app.</value></data>
 </root>

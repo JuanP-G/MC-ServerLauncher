@@ -1832,4 +1832,6 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Msg_NewServerStepFailedFmt" xml:space="preserve"><value>No se pudo terminar una parte de la preparación de este servidor: {0}. El resto siguió adelante.</value></data>
   <data name="Sol_FailedFmt" xml:space="preserve"><value>No se pudo hacer: {0}</value></data>
   <data name="Sol_CheckFailedFmt" xml:space="preserve"><value>No se pudo comprobar: {0}</value></data>
+  <data name="Settings_NotSavedFmt" xml:space="preserve"><value>Los cambios de esta página no se han podido guardar: {0}. Siguen en uso hasta que cierres la app.</value></data>
+  <data name="Settings_NotSavedUnreadable" xml:space="preserve"><value>Los cambios de esta página no se guardan: el archivo de ajustes no se pudo leer al abrir la app y no se sobrescribe para no perder lo que contiene. Siguen en uso hasta que cierres la app.</value></data>
 </root>

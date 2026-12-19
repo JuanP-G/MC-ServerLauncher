@@ -1786,4 +1786,6 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Msg_NewServerStepFailedFmt" xml:space="preserve"><value>Une partie de la préparation de ce serveur n'a pas pu être terminée : {0}. Le reste a continué.</value></data>
   <data name="Sol_FailedFmt" xml:space="preserve"><value>Impossible de le faire : {0}</value></data>
   <data name="Sol_CheckFailedFmt" xml:space="preserve"><value>Impossible de le vérifier : {0}</value></data>
+  <data name="Settings_NotSavedFmt" xml:space="preserve"><value>Les changements de cette page n'ont pas pu être enregistrés : {0}. Ils restent en vigueur jusqu'à la fermeture de l'application.</value></data>
+  <data name="Settings_NotSavedUnreadable" xml:space="preserve"><value>Les changements de cette page ne sont pas enregistrés : le fichier des réglages n'a pas pu être lu à l'ouverture de l'application, et il n'est pas écrasé pour ne pas perdre son contenu. Ils restent en vigueur jusqu'à la fermeture de l'application.</value></data>
 </root>

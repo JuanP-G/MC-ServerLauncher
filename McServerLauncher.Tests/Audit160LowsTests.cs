@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
+using McServerLauncher.Services;
 using McServerLauncher.ViewModels;
 
 namespace McServerLauncher.Tests;
@@ -400,5 +401,29 @@ public class Audit160LowsTests : IDisposable
         Assert.Contains("ForgetLastStartsWarnings();", Body("private async Task Start()"));
         Assert.Contains("catch (Exception ex)", Body("private async Task Restart()"));
         Assert.Contains("_startFailureIsFinal = false;", Body("private void ForgetLastStartsWarnings()"));
+    }
+
+    // ------------------------------------------------------------ failures that went unseen
+
+    [Fact]
+    public void ASettingThatCannotBeSavedSaysSoOnThePage()
+    {
+        Dispatcher.UIThread.Invoke(() =>
+        {
+            var vm = new SettingsViewModel(null, new AppSettings(), new AppSettingsService(), () => { }, () => { })
+            {
+                SaveOverride = _ => throw new IOException("full", unchecked((int)0x80070070)),
+            };
+
+            // A write that failed used to escape the setter, the page still looking saved.
+            vm.MinimizeToTray = !vm.MinimizeToTray;
+
+            Assert.True(vm.HasSaveProblem);
+            Assert.Equal(Localizer.Format("Settings_NotSavedFmt", Localizer.Get("Err_DiskFull")), vm.SaveProblem);
+
+            vm.SaveOverride = _ => { };
+            vm.MinimizeToTray = !vm.MinimizeToTray;
+            Assert.False(vm.HasSaveProblem);
+        });
     }
 }

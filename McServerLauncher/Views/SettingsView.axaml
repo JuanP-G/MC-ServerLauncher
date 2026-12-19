@@ -75,7 +75,17 @@
             </Panel>
         </StackPanel>
 
-        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+        <DockPanel Grid.Column="1">
+        <!-- Settings are saved as they change, so a save that fails has to say so where they are. -->
+        <Border DockPanel.Dock="Top" x:Name="SaveProblemBar" IsVisible="{Binding HasSaveProblem}" MaxWidth="820"
+                HorizontalAlignment="Left" Margin="0,0,0,10" Padding="12,9" CornerRadius="8" BorderThickness="1"
+                Background="{StaticResource SemanticWarnPanel}" BorderBrush="{StaticResource SemanticWarn}">
+            <Grid ColumnDefinitions="Auto,*">
+                <ic:FluentIcon Icon="Warning" Foreground="{StaticResource SemanticWarn}" VerticalAlignment="Top" Margin="0,1,10,0" />
+                <TextBlock Grid.Column="1" Text="{Binding SaveProblem}" TextWrapping="Wrap" FontSize="13" />
+            </Grid>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
             <Panel MaxWidth="820" HorizontalAlignment="Left">
 
                 <!-- ===================== GENERAL ===================== -->
@@ -450,5 +460,6 @@
                 </StackPanel>
             </Panel>
         </ScrollViewer>
+        </DockPanel>
     </Grid>
 </UserControl>

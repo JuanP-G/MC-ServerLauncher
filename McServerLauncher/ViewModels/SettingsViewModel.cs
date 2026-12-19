@@ -546,9 +546,34 @@ public partial class SettingsViewModel : ObservableObject
     /// Writes the settings as they stand. Called after every change, including the notification
     /// switches the view binds straight to the model.
     /// </summary>
+    /// <summary>Why the settings could not be saved the last time, or null when they were.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSaveProblem))]
+    private string? _saveProblem;
+
+    public bool HasSaveProblem => SaveProblem is not null;
+
+    /// <remarks>
+    /// Called from the setters of the page, as each thing changes. A write that failed (a full disk,
+    /// the file held by another program) used to escape the setter as an unhandled error, and one
+    /// skipped because the file could not be read at start was only a line in the log: either way
+    /// the page went on looking saved. It now says so at the top, until a save works.
+    /// </remarks>
     public void Persist()
     {
-        if (SaveOverride is { } save) { save(_settings); return; }
-        _service.Save(_settings);
+        try
+        {
+            if (SaveOverride is { } save) save(_settings);
+            else if (!_service.Save(_settings))
+            {
+                SaveProblem = Localizer.Get("Settings_NotSavedUnreadable");
+                return;
+            }
+            SaveProblem = null;
+        }
+        catch (Exception ex)
+        {
+            SaveProblem = Localizer.Format("Settings_NotSavedFmt", ErrorMessages.Describe(ex));
+        }
     }
 }
