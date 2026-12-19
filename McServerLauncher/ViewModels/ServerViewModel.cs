@@ -1171,11 +1171,17 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     [RelayCommand(CanExecute = nameof(CanStart))]
     private async Task Start()
     {
-        _consecutiveCrashes = 0; // a deliberate Start gives auto-restart a fresh budget
+        ForgetLastStartsWarnings();
+        await StartInternalAsync(isAutoRestart: false);
+    }
+
+    /// <summary>What a start someone asked for begins without: Start's and Restart's alike.</summary>
+    private void ForgetLastStartsWarnings()
+    {
+        _consecutiveCrashes = 0; // a deliberate start gives auto-restart a fresh budget
         _moddedKickWarned = false; // and a fresh chance to explain the kick, in case the mods changed
         _pathRejectionWarned = false;
         _startFailureIsFinal = false;
-        await StartInternalAsync(isAutoRestart: false);
     }
 
     /// <summary>
@@ -1493,11 +1499,25 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         }
     }
 
+    /// <remarks>
+    /// A deliberate start, like Start: it gets the same fresh warnings (see
+    /// <see cref="ForgetLastStartsWarnings"/>), which it used to keep from the last run, so a server
+    /// whose start had been judged hopeless could not be restarted into trying again. A stop that
+    /// fails is said in the console; it used to escape the button as an unhandled error.
+    /// </remarks>
     [RelayCommand(CanExecute = nameof(CanStop))]
     private async Task Restart()
     {
-        await BackupCoordinator.StopAsync(() => _process.StopAsync(StopTimeout), backupAfter: false);
-        _consecutiveCrashes = 0; // a deliberate Restart gives auto-restart a fresh budget too
+        try
+        {
+            await BackupCoordinator.StopAsync(() => _process.StopAsync(StopTimeout), backupAfter: false);
+        }
+        catch (Exception ex)
+        {
+            OnConsoleLine(Localizer.Format("Msg_ErrorFmt", ErrorMessages.Describe(ex)));
+            return;   // whatever is still running is not started a second time
+        }
+        ForgetLastStartsWarnings();
         await StartInternalAsync(isAutoRestart: false);
     }
 

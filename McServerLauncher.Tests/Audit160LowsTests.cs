@@ -380,4 +380,25 @@ public class Audit160LowsTests : IDisposable
             Assert.False(startAttempted);
         });
     }
+
+    // ------------------------------------------------------------ Restart starts as fresh as Start
+
+    [Fact]
+    public void RestartForgetsTheLastRunsWarningsLikeStartAndCatchesAFailedStop()
+    {
+        var source = File.ReadAllText(Path.Combine(
+            LocalizationTests.RepoRoot(), "McServerLauncher", "ViewModels", "ServerViewModel.cs"));
+        string Body(string signature)
+        {
+            var start = source.IndexOf(signature, StringComparison.Ordinal);
+            var end = source.IndexOf("\n    }", start, StringComparison.Ordinal);
+            return source[start..end];
+        }
+
+        // It reset only the crash budget: a start judged hopeless stayed hopeless after a Restart.
+        Assert.Contains("ForgetLastStartsWarnings();", Body("private async Task Restart()"));
+        Assert.Contains("ForgetLastStartsWarnings();", Body("private async Task Start()"));
+        Assert.Contains("catch (Exception ex)", Body("private async Task Restart()"));
+        Assert.Contains("_startFailureIsFinal = false;", Body("private void ForgetLastStartsWarnings()"));
+    }
 }
