@@ -458,4 +458,30 @@ public class Audit160LowsTests : IDisposable
 
         Assert.Contains("if (IsUpdating) return;", source[start..firstAwait]);
     }
+
+    // ------------------------------------------------------------ the history is measured off the UI thread
+
+    [Fact]
+    public async Task ThePlayersPageMeasuresTheHistoryAwayFromTheWindow()
+    {
+        await Dispatcher.UIThread.InvokeAsync(async () =>
+        {
+            var vm = new SettingsViewModel(null, new AppSettings(), new AppSettingsService(), () => { }, () => { })
+            {
+                SaveOverride = _ => { },
+            };
+            bool? onUiThread = null;
+            vm.MeasureHistory = () =>
+            {
+                onUiThread = Dispatcher.UIThread.CheckAccess();
+                return 2048;
+            };
+
+            await vm.MeasureHistoryAsync();
+
+            // The getter the binding read added it up on the UI thread, each time the page opened.
+            Assert.False(onUiThread);
+            Assert.Equal(Localizer.Format("History_SizeFmt", ByteSize.Format(2048)), vm.HistorySizeText);
+        });
+    }
 }

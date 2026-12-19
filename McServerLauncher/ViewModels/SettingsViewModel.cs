@@ -113,7 +113,7 @@ public partial class SettingsViewModel : ObservableObject
     private void ShowPlayers()
     {
         Page = SettingsPage.Players;
-        OnPropertyChanged(nameof(HistorySizeText));   // it grows while servers run
+        _ = MeasureHistoryAsync();   // it grows while servers run
     }
 
     // ---------------------------------------------------------------- player history
@@ -128,9 +128,28 @@ public partial class SettingsViewModel : ObservableObject
     partial void OnHistoryMaxEventsChanged(decimal value) => ApplyHistory();
     partial void OnHistoryRetentionDaysChanged(decimal value) => ApplyHistory();
 
-    /// <summary>How much the history takes on disk, for every server together.</summary>
-    public string HistorySizeText => Localizer.Format("History_SizeFmt",
-        ByteSize.Format(PlayerHistoryStore.SizeOnDisk()));
+    /// <summary>How much the player history takes on disk, for every server together; empty until measured.</summary>
+    [ObservableProperty] private string _historySizeText = "";
+
+    /// <summary>Where the size is measured. A seam: a test checks which thread does it.</summary>
+    internal Func<long> MeasureHistory { get; set; } = PlayerHistoryStore.SizeOnDisk;
+
+    /// <remarks>
+    /// Off the UI thread: it adds up every file of every server's history, and it used to do so
+    /// on the UI thread each time the page was opened, from the getter the binding reads.
+    /// </remarks>
+    internal async Task MeasureHistoryAsync()
+    {
+        try
+        {
+            var bytes = await Task.Run(MeasureHistory);
+            HistorySizeText = Localizer.Format("History_SizeFmt", ByteSize.Format(bytes));
+        }
+        catch (Exception ex)
+        {
+            Safe.Note("history", "measure the history folder", ex);
+        }
+    }
 
     /// <summary>
     /// Puts the history settings to work straight away: the app-wide preferences, every server's
