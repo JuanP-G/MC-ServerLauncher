@@ -37,6 +37,11 @@ public static class BeaconBehavior
     private static readonly AttachedProperty<DispatcherTimer?> TimerProperty =
         AvaloniaProperty.RegisterAttached<Control, DispatcherTimer?>("Timer", typeof(BeaconBehavior));
 
+    /// <summary>The control's own handler for its classes, kept so that turning the reminder off removes it.</summary>
+    private static readonly AttachedProperty<System.Collections.Specialized.NotifyCollectionChangedEventHandler?> ClassesHandlerProperty =
+        AvaloniaProperty.RegisterAttached<Control, System.Collections.Specialized.NotifyCollectionChangedEventHandler?>(
+            "ClassesHandler", typeof(BeaconBehavior));
+
     static BeaconBehavior()
     {
         IsEnabledProperty.Changed.AddClassHandler<Control>((c, e) =>
@@ -56,13 +61,23 @@ public static class BeaconBehavior
         c.DetachedFromVisualTree += OnDetached;
         c.PointerEntered += OnPointerEntered;
         c.PointerExited += OnPointerExited;
-        c.Classes.CollectionChanged += (_, _) => Restart(c);
+        System.Collections.Specialized.NotifyCollectionChangedEventHandler onClasses = (_, _) => Restart(c);
+        c.Classes.CollectionChanged += onClasses;
+        c.SetValue(ClassesHandlerProperty, onClasses);
         if (c.IsInTree()) Restart(c);
     }
 
+    /// <remarks>
+    /// Undoes all of <see cref="Attach"/>. The handler for the classes used to stay: it was written
+    /// inline and could not be removed, so any change of class afterwards (the "quiet" one, say)
+    /// started the timer again and the reminder came back after being turned off.
+    /// </remarks>
     private static void Detach(Control c)
     {
         c.GetValue(TimerProperty)?.Stop();
+        c.ClearValue(TimerProperty);
+        if (c.GetValue(ClassesHandlerProperty) is { } onClasses) c.Classes.CollectionChanged -= onClasses;
+        c.ClearValue(ClassesHandlerProperty);
         c.AttachedToVisualTree -= OnAttached;
         c.DetachedFromVisualTree -= OnDetached;
         c.PointerEntered -= OnPointerEntered;
@@ -85,6 +100,9 @@ public static class BeaconBehavior
         if (IsQuiet(c) || !c.IsInTree()) return;
         timer.Start();
     }
+
+    /// <summary>Whether a reminder is on its way (for tests).</summary>
+    internal static bool IsWaiting(Control c) => c.GetValue(TimerProperty)?.IsEnabled == true;
 
     private static bool IsQuiet(Control c) => c.IsPointerOver || c.Classes.Contains("quiet");
 
