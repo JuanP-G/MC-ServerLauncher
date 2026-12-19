@@ -42,6 +42,11 @@ public sealed partial class SolutionRow : ObservableObject
     public bool ShowButton => CanApply && !IsBusy && State.Length == 0;
 
     /// <summary>Does it. The task returns the line to show afterwards.</summary>
+    /// <remarks>
+    /// A failure is the row's answer too: writing server.properties while the file is locked, say,
+    /// used to escape the button as an unhandled error, with the row back to its button as if
+    /// nothing had been tried.
+    /// </remarks>
     [RelayCommand]
     private async Task Apply()
     {
@@ -50,6 +55,10 @@ public sealed partial class SolutionRow : ObservableObject
         try
         {
             State = await _apply() ?? "";
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            State = Localizer.Format("Sol_FailedFmt", ErrorMessages.Describe(ex));
         }
         finally
         {
@@ -203,6 +212,23 @@ public sealed partial class PerformanceSolutionsViewModel : ObservableObject, ID
 
     private async Task LoadContentAsync(PerformanceStatus status, bool includeSpark)
     {
+        try
+        {
+            await FillContentAsync(status, includeSpark);
+        }
+        catch (OperationCanceledException)
+        {
+            // the page was closed
+        }
+        catch (Exception ex)
+        {
+            // Reading what is installed or what to suggest failed: the settings above still stand.
+            Safe.Note("performance", "suggest content", ex);
+        }
+    }
+
+    private async Task FillContentAsync(PerformanceStatus status, bool includeSpark)
+    {
         var mods = _host.Mods;
         var (ids, files) = mods.InstalledContent();
         var picks = PerformancePicks.Shared.Suggest(_host.Config.Type, status.Cause, ids, files,
@@ -228,20 +254,43 @@ public sealed partial class PerformanceSolutionsViewModel : ObservableObject, ID
         foreach (var (pick, row, holder) in rows)
         {
             if (_lifetime.IsCancellationRequested) return;
-            var version = await mods.FindCompatibleAsync(pick.Slug, _lifetime.Token);
+            var (version, failed) = await CheckAsync(row, () => mods.FindCompatibleAsync(pick.Slug, _lifetime.Token));
             if (_lifetime.IsCancellationRequested) return;
 
-            if (version is null || version.Files.Count == 0)
+            if (failed) continue;   // it stays, saying why it could not be checked
+            if (version is null)
             {
                 Content.Remove(row);
                 continue;
             }
             holder.Version = version;
-            row.State = "";
-            row.CanApply = true;
         }
         OnPropertyChanged(nameof(HasContent));
         OnPropertyChanged(nameof(NothingToSuggest));
+    }
+
+    /// <summary>Asks whether a pick has a build for this server, and makes its row say the answer.</summary>
+    /// <returns>The build, or null when there is none (the row goes); Failed when the asking failed.</returns>
+    /// <remarks>
+    /// A failure (no connection, Modrinth refusing) used to leave the row on "Checking…" for good,
+    /// and the rows after it too, since the loop ended with it.
+    /// </remarks>
+    internal static async Task<(McServerLauncher.Models.Modrinth.VersionResult? Version, bool Failed)> CheckAsync(
+        SolutionRow row, Func<Task<McServerLauncher.Models.Modrinth.VersionResult?>> find)
+    {
+        try
+        {
+            var version = await find();
+            if (version is null || version.Files.Count == 0) return (null, false);
+            row.State = "";
+            row.CanApply = true;
+            return (version, false);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            row.SetState(Localizer.Format("Sol_CheckFailedFmt", ErrorMessages.Describe(ex)));
+            return (null, true);
+        }
     }
 
     private async Task<string?> InstallAsync(PerformancePick pick, VersionResultHolder holder)

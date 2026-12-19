@@ -325,4 +325,33 @@ public class Audit160LowsTests : IDisposable
         Assert.DoesNotMatch(@"(?m)^ {12}(await )?vm\.\w+Async", body);
         Assert.Equal(4, System.Text.RegularExpressions.Regex.Matches(body, @"await SetUpStepAsync\(vm,").Count);
     }
+
+    // ------------------------------------------------------------ the performance page's rows answer failures
+
+    [Fact]
+    public async Task ASolutionThatFailsSaysWhyInItsRow()
+    {
+        var row = new SolutionRow("Lower the view distance", "", "Apply",
+            () => throw new IOException("locked", unchecked((int)0x80070020)));
+
+        // It used to escape the button as an unhandled error, the row back to its button.
+        await row.ApplyCommand.ExecuteAsync(null);
+
+        Assert.Equal(Localizer.Format("Sol_FailedFmt", Localizer.Get("Err_FileInUse")), row.State);
+        Assert.False(row.IsBusy);
+    }
+
+    [Fact]
+    public async Task AModThatCannotBeCheckedSaysSoInsteadOfCheckingForever()
+    {
+        var row = new SolutionRow("Lithium", "", "Install", null);
+        row.SetState(Localizer.Get("Sol_Checking"));
+
+        var (version, failed) = await PerformanceSolutionsViewModel.CheckAsync(row,
+            () => throw new HttpRequestException("offline"));
+
+        Assert.Null(version);
+        Assert.True(failed);
+        Assert.Equal(Localizer.Format("Sol_CheckFailedFmt", Localizer.Get("Err_NoConnection")), row.State);
+    }
 }

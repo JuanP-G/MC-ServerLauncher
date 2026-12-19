@@ -1830,4 +1830,6 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Cs_FolderUnreadableFmt" xml:space="preserve"><value>No se pudo leer la carpeta: {0}</value></data>
   <data name="Loader_RetryVersions" xml:space="preserve"><value>Reintentar</value></data>
   <data name="Msg_NewServerStepFailedFmt" xml:space="preserve"><value>No se pudo terminar una parte de la preparación de este servidor: {0}. El resto siguió adelante.</value></data>
+  <data name="Sol_FailedFmt" xml:space="preserve"><value>No se pudo hacer: {0}</value></data>
+  <data name="Sol_CheckFailedFmt" xml:space="preserve"><value>No se pudo comprobar: {0}</value></data>
 </root>

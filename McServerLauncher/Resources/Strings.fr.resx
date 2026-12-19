@@ -1784,4 +1784,6 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Cs_FolderUnreadableFmt" xml:space="preserve"><value>Impossible de lire le dossier : {0}</value></data>
   <data name="Loader_RetryVersions" xml:space="preserve"><value>Réessayer</value></data>
   <data name="Msg_NewServerStepFailedFmt" xml:space="preserve"><value>Une partie de la préparation de ce serveur n'a pas pu être terminée : {0}. Le reste a continué.</value></data>
+  <data name="Sol_FailedFmt" xml:space="preserve"><value>Impossible de le faire : {0}</value></data>
+  <data name="Sol_CheckFailedFmt" xml:space="preserve"><value>Impossible de le vérifier : {0}</value></data>
 </root>

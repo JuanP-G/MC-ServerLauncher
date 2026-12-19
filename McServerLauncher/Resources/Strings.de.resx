@@ -1784,4 +1784,6 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Cs_FolderUnreadableFmt" xml:space="preserve"><value>Der Ordner konnte nicht gelesen werden: {0}</value></data>
   <data name="Loader_RetryVersions" xml:space="preserve"><value>Erneut versuchen</value></data>
   <data name="Msg_NewServerStepFailedFmt" xml:space="preserve"><value>Ein Teil der Einrichtung dieses Servers konnte nicht abgeschlossen werden: {0}. Der Rest lief weiter.</value></data>
+  <data name="Sol_FailedFmt" xml:space="preserve"><value>Das ging nicht: {0}</value></data>
+  <data name="Sol_CheckFailedFmt" xml:space="preserve"><value>Das konnte nicht geprüft werden: {0}</value></data>
 </root>
