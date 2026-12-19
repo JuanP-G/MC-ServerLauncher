@@ -764,6 +764,12 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   vanilla se rechaza si su API no da checksum (Purpur solo publica un MD5 y puede omitirlo, así que ahí
   sigue siendo opcional). Los clientes retiran las conexiones del grupo a los diez minutos, de modo que
   una sesión larga se entera de que un host ha cambiado.
+- **Nombres de versión de una API (`RemoteVersion`)** — una versión del loader o del juego que llega de un
+  servidor de descargas se comprueba antes de formar parte de una ruta o una URL; lo que no sea un nombre
+  de versión se rechaza.
+- **Leer los metadatos de un jar (`ZipEntryReader`)** — las entradas se leen con un límite de tamaño que
+  cuenta los bytes que salen de verdad, no lo que dice la cabecera del zip; los jars anidados comparten un
+  presupuesto total.
 - **Nombres de archivo de una API (`AtomicDownload.PathIn`)** — es la única vía por la que un nombre
   remoto se convierte en ruta: se queda con el último segmento, así que no puede salir de la carpeta, y
   rechaza lo que Windows no guardaría tal cual (`NUL.jar`, `COM1.jar`, `x.jar:stream`, un punto o un

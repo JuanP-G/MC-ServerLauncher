@@ -741,6 +741,10 @@ are no hard-coded machine paths.
   to another. Paper and vanilla jars are refused when their API gives no checksum (Purpur only
   publishes an MD5 and may omit it, so there it stays optional). The clients drop pooled connections
   after ten minutes, so a long session notices when a host moves.
+- **Version names from an API (`RemoteVersion`)** — a loader or game version that arrives from a download
+  server is checked before it becomes part of a path or a URL; anything but a version name is refused.
+- **Reading a jar's metadata (`ZipEntryReader`)** — entries are read with a size limit counted on the bytes
+  that actually come out, not on what the zip's header claims; nested jars share one total budget.
 - **File names from an API (`AtomicDownload.PathIn`)** — the only way a remote name becomes a path: it
   keeps the last segment, so it can't leave the folder, and refuses what Windows would not store as
   written (`NUL.jar`, `COM1.jar`, `x.jar:stream`, a trailing dot or space, a name over 200 characters).
