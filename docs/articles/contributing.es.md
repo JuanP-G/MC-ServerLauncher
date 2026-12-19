@@ -519,24 +519,24 @@ la rejilla de funciones de `README.md`.
      su propio archivo.
 3. Ejecuta `publish.ps1`. Publica el build self-contained `win-x64`, genera el instalador de Inno
    Setup en `dist/`, escribe `dist/SHA256SUMS.txt` junto a él **y** firma el instalador
-   (`dist/…Setup-X.Y.Z.exe.sig2` y `.sig`; pide la contraseña de la clave de firma). Sin la clave avisa y se
+   (`dist/…Setup-X.Y.Z.exe.sig2`; pide la contraseña de la clave de firma). Sin la clave avisa y se
    salta la firma — ver [Actualizaciones firmadas](signing.es.md).
    Si falla la publicación o el compilador del instalador, se para ahí, y antes de compilar borra el
    instalador anterior de la misma versión: en `dist/` nunca queda uno viejo como si fuera el nuevo.
    La carpeta de instalación la elige el usuario y puede contener otros archivos, así que el instalador
    nunca la vacía: no añadas una sección `[InstallDelete]` al `.iss`. Apunta en el registro los archivos
    que escribió y la siguiente actualización borra solo los que ya no incluye.
-4. Crea la release con **los cuatro** assets y notas **bilingües**:
+4. Crea la release con **los tres** assets y notas **bilingües**:
    - Titúlala `MC Server Launcher X.Y.Z — español / inglés`: el listado de versiones de la web enseña la
      mitad de su idioma. Añade los títulos en alemán, francés y portugués de Brasil a
      `web/_i18n/releases.json`, ejecuta `python web/_i18n/build.py` y haz commit; hasta entonces esas
      páginas enseñan el inglés.
    ```powershell
-   gh release create vX.Y.Z dist/MC-ServerLauncher-Setup-X.Y.Z.exe dist/SHA256SUMS.txt dist/MC-ServerLauncher-Setup-X.Y.Z.exe.sig2 dist/MC-ServerLauncher-Setup-X.Y.Z.exe.sig
+   gh release create vX.Y.Z dist/MC-ServerLauncher-Setup-X.Y.Z.exe dist/SHA256SUMS.txt dist/MC-ServerLauncher-Setup-X.Y.Z.exe.sig2
    ```
    - El actualizador de la app busca el asset `.exe` (así que adjúntalo siempre), el
      `SHA256SUMS.txt`, que usa para verificar el instalador antes de ejecutarlo
-     (`UpdateService.CheckAsync`), **y** el `.sig2`, que prueba que lo hizo quien publica (el `.sig` es para las apps que aún estén en la 1.21.1). Las dos
+     (`UpdateService.CheckAsync`), **y** el `.sig2`, que prueba que lo hizo quien publica. Las dos
      comprobaciones son **obligatorias**: sin cualquiera de esos archivos el actualizador rechaza la
      instalación silenciosa y solo abre la página de la release — no los omitas nunca.
 > **Antes de cambiar cómo se numeran las versiones, comprueba qué sabe leer la versión instalada.**
@@ -567,7 +567,7 @@ la rejilla de funciones de `README.md`.
    (ver [Actualizaciones firmadas](signing.es.md)).
 7. **Después, fírmalos**: `tools\signing\sign-release.ps1 -Tag vX.Y.Z`. Los workflows no pueden — la
    clave no debe vivir en GitHub — así que este script espera a los paquetes, comprueba cada uno
-   contra su `.sha256`, los firma con tu clave local y sube los `.sig2` y `.sig`. Hasta que se ejecute, quien
+   contra su `.sha256`, los firma con tu clave local y sube los `.sig2`. Hasta que se ejecute, quien
    pulse Actualizar en Linux o macOS irá a la página de la release.
 8. **Renueva el archivo de avisos**: ejecuta `tools\signing\sign-news.ps1` (sube antes `seq`) y publica
    `web/news.json` con su `.sig`, para que nunca caduque (ver *Publicar un anuncio*). Aunque no haya nada
