@@ -1,0 +1,91 @@
+using Avalonia.Controls;
+using Avalonia.Threading;
+using McServerLauncher.Localization;
+using McServerLauncher.Models;
+using McServerLauncher.ViewModels;
+
+namespace McServerLauncher.Tests;
+
+/// <summary>
+/// The low findings of the 2026-11-09 audit in shutdown, console, new server and failed updates
+/// (#160) that need the app's view models: each test fails on the code before its fix.
+/// </summary>
+[Collection("avalonia")]
+public class Audit160LowsTests : IDisposable
+{
+    private sealed class RecordingDialogs : IDialogService
+    {
+        public List<string> Shown { get; } = [];
+
+        public Task ShowAsync(string message, string title, Window? owner = null)
+        {
+            Shown.Add(message);
+            return Task.CompletedTask;
+        }
+
+        public Task<bool> ConfirmAsync(string message, string title, Window? owner = null)
+        {
+            Shown.Add(message);
+            return Task.FromResult(false);
+        }
+    }
+
+    private readonly string _dataDir = Directory.CreateTempSubdirectory("mcl-160-").FullName;
+
+    public Audit160LowsTests(AvaloniaFixture ui) => _ = ui;
+
+    public void Dispose()
+    {
+        try { Directory.Delete(_dataDir, recursive: true); } catch { /* temporary folder */ }
+    }
+
+    private ServerConfig Config(string name)
+    {
+        var folder = Path.Combine(_dataDir, name);
+        Directory.CreateDirectory(folder);
+        return new ServerConfig { Id = name, Name = name, FolderPath = folder };
+    }
+
+    /// <summary>Runs <paramref name="body"/> on the UI thread with dialogs recorded instead of shown.</summary>
+    private static async Task WithDialogsAsync(Func<RecordingDialogs, Task> body)
+    {
+        await Dispatcher.UIThread.InvokeAsync(async () =>
+        {
+            var saved = Dialogs.Current;
+            var dialogs = new RecordingDialogs();
+            Dialogs.Current = dialogs;
+            try { await body(dialogs); }
+            finally { Dialogs.Current = saved; }
+        });
+    }
+
+    // ------------------------------------------------------------ a failed update says why
+
+    [Fact]
+    public async Task AnUpdateThatFailsForAnyReasonSaysWhy()
+    {
+        // Only InvalidOperationException (the checks' refusals) used to be explained; a download
+        // that broke off opened the browser on the release without a word.
+        await WithDialogsAsync(async dialogs =>
+        {
+            var main = new MainViewModel(_dataDir);
+            await main.ReportUpdateFailureAsync(new HttpRequestException("socket reset"));
+
+            var said = Assert.Single(dialogs.Shown);
+            Assert.Equal(Localizer.Get("Err_NoConnection"), said);
+        });
+    }
+
+    [Fact]
+    public void UpdateNowHasNoCatchThatSkipsTheExplanation()
+    {
+        var source = File.ReadAllText(Path.Combine(
+            LocalizationTests.RepoRoot(), "McServerLauncher", "ViewModels", "MainViewModel.cs"));
+        var start = source.IndexOf("private async Task UpdateNow()", StringComparison.Ordinal);
+        var end = source.IndexOf("private void ShowUpdatePhase", start, StringComparison.Ordinal);
+        var body = source[start..end];
+
+        Assert.DoesNotMatch(@"catch\s*\{", body);
+        Assert.Contains("ReportUpdateFailureAsync", body);
+    }
+}

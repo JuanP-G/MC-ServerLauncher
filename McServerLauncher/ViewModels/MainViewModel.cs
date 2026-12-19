@@ -723,22 +723,25 @@ public partial class MainViewModel : ObservableObject
             // The user said no. Not a failure: no dialog, and no browser opened on the release page.
             RecoverFromFailedUpdate(bannerText, updateDir, stoppedEverything);
         }
-        catch (InvalidOperationException ex)
+        catch (Exception ex)
         {
             RecoverFromFailedUpdate(bannerText, updateDir, stoppedEverything);
-            // Security-relevant refusals land here: DownloadVerifier's mismatch (the downloaded
-            // installer doesn't match the release's checksum), a release publishing no usable
-            // SHA256SUMS.txt, or a missing or invalid publisher signature. Tell the user explicitly
-            // instead of silently falling back to the browser.
-            await Dialogs.Current.ShowAsync(ErrorMessages.Describe(ex), Localizer.Get("Update_Now"), Owner);
-            OpenRelease();
+            await ReportUpdateFailureAsync(ex);
         }
-        catch
-        {
-            RecoverFromFailedUpdate(bannerText, updateDir, stoppedEverything);
-            // If the download/install fails, let the user open the page manually.
-            OpenRelease();
-        }
+    }
+
+    /// <summary>Says why an update could not be installed, then opens its page to do it by hand.</summary>
+    /// <remarks>
+    /// Every failure, not only the refusals of the checks: a checksum that does not match, a release
+    /// without a usable SHA256SUMS.txt or signature (all InvalidOperationException) used to be the
+    /// only ones explained. A download that broke off, a full disk or an installer that would not
+    /// start opened the browser on the release with no word of why, which reads as the button
+    /// having done something else.
+    /// </remarks>
+    internal async Task ReportUpdateFailureAsync(Exception error)
+    {
+        await Dialogs.Current.ShowAsync(ErrorMessages.Describe(error), Localizer.Get("Update_Now"), Owner);
+        OpenRelease();
     }
 
     /// <summary>Tells the banner which step of the update is running.</summary>
