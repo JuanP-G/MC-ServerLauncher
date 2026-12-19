@@ -92,6 +92,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     private const int MaxAutoRestarts = 3;
     private static readonly TimeSpan StabilityWindow = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan AutoRestartDelay = TimeSpan.FromSeconds(5);
+
+    /// <summary>The pause before restarting after a crash. A seam: a test holds it open.</summary>
+    internal Func<Task> AutoRestartWait { get; set; } = () => Task.Delay(AutoRestartDelay);
     private int _consecutiveCrashes;
 
     /// <summary>
@@ -1227,7 +1230,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             // busy port, a path Paper refuses, a dependency check cancelled) left a server with
             // wake-on-demand asleep and deaf until the app was restarted. Starting it twice is
             // harmless: Start lets go of the old socket first.
-            if (!_process.IsRunning) _wake.Start();
+            // Not once the app has closed or the server been removed meanwhile: its listener was let
+            // go of on purpose then, and taking the port again would answer for a server that is gone.
+            if (!_process.IsRunning && shutdowns == _shutdowns) _wake.Start();
 
             IsPreparing = false;
         }
@@ -1375,8 +1380,12 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     /// </summary>
     private void OnUnexpectedExit(int? exitCode) => RunOnUi(() => _ = HandleUnexpectedExitAsync(exitCode));
 
-    private async Task HandleUnexpectedExitAsync(int? exitCode)
+    internal async Task HandleUnexpectedExitAsync(int? exitCode)
     {
+        // Taken now, not after the pause: the app closing or the server being removed during those
+        // five seconds used to go unseen, because the start that followed counted from after it,
+        // and a JVM was launched that nothing would watch or stop.
+        var shutdowns = _shutdowns;
         try
         {
             // A start that dies over the memory agent is the agent's doing, not a crash to count.
@@ -1412,10 +1421,11 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
             OnConsoleLine(Localizer.Format("Msg_AutoRestartingFmt", _consecutiveCrashes,
                 MaxAutoRestarts));
-            await Task.Delay(AutoRestartDelay);
+            await AutoRestartWait();
 
             // Only proceed if nothing else already started it in the meantime (e.g. the user
-            // clicked Start manually right after the crash).
+            // clicked Start manually right after the crash), and if the server is still the app's.
+            if (shutdowns != _shutdowns) return;
             if (CanStart)
                 await StartInternalAsync(isAutoRestart: true);
         }

@@ -354,4 +354,30 @@ public class Audit160LowsTests : IDisposable
         Assert.True(failed);
         Assert.Equal(Localizer.Format("Sol_CheckFailedFmt", Localizer.Get("Err_NoConnection")), row.State);
     }
+
+    // ------------------------------------------------------------ a crash just before closing starts nothing
+
+    [Fact]
+    public async Task ACrashJustBeforeTheAppClosesDoesNotRestartTheServerAfterIt()
+    {
+        await Dispatcher.UIThread.InvokeAsync(async () =>
+        {
+            var server = new ServerViewModel(Config("crashy"));
+            var pause = new TaskCompletionSource();
+            server.AutoRestartWait = () => pause.Task;
+            var startAttempted = false;
+            server.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(ServerViewModel.IsPreparing) && server.IsPreparing) startAttempted = true;
+            };
+
+            var crash = server.HandleUnexpectedExitAsync(1);   // waiting out its pause
+            await server.ShutdownAsync();                      // the app closes meanwhile
+            pause.SetResult();
+            await crash;
+
+            // The restart used to count shutdowns from after its pause, and went on to launch.
+            Assert.False(startAttempted);
+        });
+    }
 }
