@@ -68,30 +68,32 @@ later layout cannot be mistaken for this one.
 under 1 MB or one that starts with `mcsl-`, as the messages the app verifies do. With several files, one
 refusal means none is signed.
 
-### Two formats while 1.21.1 is around
+### The older `.sig`
 
 Apps on 1.21.1 read `<package>.sig`, a signature of the package bytes alone, and know nothing of `.sig2`.
-So every release publishes **both**: `.sig` so those apps can update, `.sig2` for everyone after. Apps
-newer than 1.21.1 read only `.sig2` and never fall back to `.sig`: if they did, removing one asset would
-downgrade the check to the weaker one. When nobody is left on 1.21.1, `sign-package.ps1 -NoLegacy` stops
-writing `.sig`.
+Up to 1.24.0 every release published **both**, so those apps could still update. From the release after
+1.24.0 on, only `.sig2` is published: an app still on 1.21.1 finds no `.sig`, refuses the silent install and
+opens the release page, where the new version can be downloaded by hand. Apps newer than 1.21.1 read only
+`.sig2` and never fall back to `.sig`: if they did, removing one asset would downgrade the check to the
+weaker one.
 
 ## Publishing a release
 
-1. `publish.ps1` builds the installer and, if the key exists, signs it: `dist/…Setup-X.Y.Z.exe.sig2` and
-   `.sig`. Attach both to the release next to the `.exe` and `SHA256SUMS.txt`.
+1. `publish.ps1` builds the installer and, if the key exists, signs it: `dist/…Setup-X.Y.Z.exe.sig2`.
+   Attach it to the release next to the `.exe` and `SHA256SUMS.txt`.
 2. Publishing the release triggers the Linux and macOS workflows, which attach the AppImage, the two
    `.dmg`s and their `.sha256`. **They cannot sign**: that would put the key on GitHub.
 3. When they finish, run `tools\signing\sign-release.ps1 -Tag vX.Y.Z`. It waits for the packages,
    downloads them, checks each against its `.sha256`, prints the hashes, asks for the key's password
-   once, signs them and uploads the `.sig2` and `.sig` files.
+   once, signs them and uploads the `.sig2` files.
 
 Between steps 2 and 3 (about five minutes) anyone who presses Update on Linux or macOS is sent to the
 release page instead of being updated: the safe failure.
 
 Both workflows build from the release's tag, also when run by hand (*Run workflow*, with the tag). They
 **do not replace a signed package**: a new build would not match its signature. To rebuild one on
-purpose, delete its `.sig2` and `.sig` from the release, run the workflow, and sign again.
+purpose, delete its `.sig2` (and its `.sig`, on releases up to 1.24.0) from the release, run the
+workflow, and sign again.
 
 The hashes printed in step 3 are also in the workflow logs. This flow signs **what GitHub Actions
 built**, so if you ever doubt the build, compare them before typing the password.
@@ -160,8 +162,10 @@ than an update, but they reach every installed app.
 - **Versions before the first signed one** (1.21.1, published on 2026-10-24, is the first) do not
   check anything. The protection starts with the update *after* the one that carries the key;
   installing that first one still relies on the checksum.
-- **Downgrade, on 1.21.1.** Apps on 1.21.1 check the older `.sig`, which is tied to no version, so an
-  old release correctly signed still passes for them. Apps that read `.sig2` are not affected.
+- **Apps on 1.21.1** check the older `.sig`, which is tied to no version. Releases after 1.24.0 no longer
+  publish it, so those apps cannot update by themselves any more (they open the release page), but an
+  old release up to 1.24.0, correctly signed, would still pass for them. Apps that read `.sig2` are not
+  affected.
 - **Authenticode** (signing the Windows `.exe` with a code-signing certificate, which also removes the
   SmartScreen warning) is a separate, optional step and is **not done**. It needs a certificate that is
   not free, apart from programmes for open-source projects.
