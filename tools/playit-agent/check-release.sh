@@ -98,7 +98,7 @@ $notes
 
 - [ ] Read what changed (release notes above and the [compare view](https://github.com/$upstream/compare/v$pinned...$tag)), especially \`packages/playitd\`.
 - [ ] Check that each asset above is still the daemon (\`playitd\`), not the CLI.
-- [ ] Check that \`playitd --help\` still lists \`--secret-path\` and \`--socket-path\`.
+- [ ] Check that \`playitd --help\` still lists \`--secret-path\` and \`--ipc\` (with \`stdio\`), and that \`IPC_VERSION\` in \`packages/playit-ipc\` is still the one \`PlayitAgentIpc.Version\` speaks.
 - [ ] Bump \`VersionMajor/Minor/Patch\` and \`AssetSha256\` in \`PlayitAgentRunner\` (and \`AssetFor\` if a name changed), and the version in \`playit-proxy/README.md\`.
 - [ ] Try a real tunnel on Windows before merging.
 

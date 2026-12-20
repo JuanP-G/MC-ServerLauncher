@@ -166,6 +166,21 @@ public class PlayitAccountStatusTests
     }
 
     [Fact]
+    public void AnAgentStillTryingToReachPlayitSaysSoInsteadOfStarting()
+    {
+        var lane = App(Build(new Input(HasAppCode: true, Agent: AgentRunState.Starting,
+            AgentError: Localizer.Get("Pk_Agent_Retrying"))));
+
+        Assert.Equal(AccountLevel.Warn, lane.Level);
+        Assert.Equal(Localizer.Get("Pk_Agent_Retrying"), lane.Text);
+    }
+
+    [Fact]
+    public void AnAgentStartingWithNothingToSayJustSaysStarting() =>
+        Assert.Equal(Localizer.Get("Pk_Agent_Starting"),
+            App(Build(new Input(HasAppCode: true, Agent: AgentRunState.Starting))).Text);
+
+    [Fact]
     public void ARunningAgentIsNotOfferedARetry() =>
         Assert.Equal([LaneAction.ChangeCode, LaneAction.Disconnect],
             App(Build(new Input(HasAppCode: true, Agent: AgentRunState.Running))).Actions);
