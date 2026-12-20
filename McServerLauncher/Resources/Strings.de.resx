@@ -1788,4 +1788,10 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Sol_CheckFailedFmt" xml:space="preserve"><value>Das konnte nicht geprüft werden: {0}</value></data>
   <data name="Settings_NotSavedFmt" xml:space="preserve"><value>Die Änderungen auf dieser Seite konnten nicht gespeichert werden: {0}. Sie gelten, bis du die App schließt.</value></data>
   <data name="Settings_NotSavedUnreadable" xml:space="preserve"><value>Die Änderungen auf dieser Seite werden nicht gespeichert: Die Einstellungsdatei konnte beim Öffnen der App nicht gelesen werden und wird nicht überschrieben, damit ihr Inhalt nicht verloren geht. Sie gelten, bis du die App schließt.</value></data>
+  <data name="Unit_BytesFmt" xml:space="preserve"><value>{0} B</value></data>
+  <data name="Unit_KbFmt" xml:space="preserve"><value>{0} KB</value></data>
+  <data name="Unit_MbFmt" xml:space="preserve"><value>{0} MB</value></data>
+  <data name="Unit_GbFmt" xml:space="preserve"><value>{0} GB</value></data>
+  <data name="Uptime_HmsFmt" xml:space="preserve"><value>{0} h {1} min {2} s</value></data>
+  <data name="Uptime_MsFmt" xml:space="preserve"><value>{0} min {1} s</value></data>
 </root>

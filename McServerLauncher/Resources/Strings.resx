@@ -1834,4 +1834,10 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Sol_CheckFailedFmt" xml:space="preserve"><value>No se pudo comprobar: {0}</value></data>
   <data name="Settings_NotSavedFmt" xml:space="preserve"><value>Los cambios de esta página no se han podido guardar: {0}. Siguen en uso hasta que cierres la app.</value></data>
   <data name="Settings_NotSavedUnreadable" xml:space="preserve"><value>Los cambios de esta página no se guardan: el archivo de ajustes no se pudo leer al abrir la app y no se sobrescribe para no perder lo que contiene. Siguen en uso hasta que cierres la app.</value></data>
+  <data name="Unit_BytesFmt" xml:space="preserve"><value>{0} B</value></data>
+  <data name="Unit_KbFmt" xml:space="preserve"><value>{0} KB</value></data>
+  <data name="Unit_MbFmt" xml:space="preserve"><value>{0} MB</value></data>
+  <data name="Unit_GbFmt" xml:space="preserve"><value>{0} GB</value></data>
+  <data name="Uptime_HmsFmt" xml:space="preserve"><value>{0} h {1} min {2} s</value></data>
+  <data name="Uptime_MsFmt" xml:space="preserve"><value>{0} min {1} s</value></data>
 </root>

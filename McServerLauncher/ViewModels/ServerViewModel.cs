@@ -1616,8 +1616,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         MotdText = props.TryGetValue("motd", out var m) && !string.IsNullOrWhiteSpace(m)
             ? m
             : ServerPropertiesService.DefaultMotd;
+        // A negative limit is what somebody typed, not a number of places: the card said "0/-5".
         _maxPlayers = props.TryGetValue("max-players", out var mp) && int.TryParse(mp, out var n)
-            ? n
+            ? Math.Max(0, n)
             : ServerPropertiesService.DefaultMaxPlayers;
         UpdatePlayerCount();
         LoadIcon();
@@ -1709,7 +1710,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         FeedPerformance(sample);
 
         CpuText = $"{sample.CpuPercent:0.#} %";
-        RamText = $"{ramMb} MB";
+        RamText = ByteSize.Megabytes(ramMb);
         UptimeText = FormatUptime(sample.Uptime);
 
         // Feed the mini charts; snapshots because the Sparkline control re-renders per assignment.
@@ -1721,10 +1722,10 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         RamSeries = _ramHistory.ToArray();
     }
 
-    private static string FormatUptime(TimeSpan t) =>
+    internal static string FormatUptime(TimeSpan t) =>
         t.TotalHours >= 1
-            ? $"{(int)t.TotalHours}h {t.Minutes}m {t.Seconds}s"
-            : $"{t.Minutes}m {t.Seconds}s";
+            ? Localizer.Format("Uptime_HmsFmt", (int)t.TotalHours, t.Minutes, t.Seconds)
+            : Localizer.Format("Uptime_MsFmt", t.Minutes, t.Seconds);
 
     /// <summary>
     /// The mirror of <see cref="Activate"/>: stops watching, and stops the server if it is running.

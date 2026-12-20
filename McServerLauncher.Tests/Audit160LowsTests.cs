@@ -527,4 +527,40 @@ public class Audit160LowsTests : IDisposable
         // The cut used to keep the emoji's first half, which Windows draws as a box.
         Assert.Equal(new string('a', 158) + "…", shortened);
     }
+
+    // ------------------------------------------------------------ player limit and units
+
+    [Fact]
+    public void ANegativePlayerLimitShowsAsNoPlaces()
+    {
+        Dispatcher.UIThread.Invoke(() =>
+        {
+            var config = Config("negative");
+            File.WriteAllText(config.PropertiesPath, "max-players=-5\n");
+
+            var server = new ServerViewModel(config);
+
+            Assert.Equal("0/0", server.PlayerCountText);   // it said "0/-5"
+        });
+    }
+
+    [Fact]
+    public void SizesAndTimesAreWrittenTheWayTheLanguageWritesThem()
+    {
+        var (ui, culture) = (System.Globalization.CultureInfo.CurrentUICulture, System.Globalization.CultureInfo.CurrentCulture);
+        try
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.CurrentCulture =
+                new System.Globalization.CultureInfo("fr-FR");
+
+            // French counts octets; the unit used to be English whatever the language.
+            Assert.Equal("5 Mo", ByteSize.Format(5L * 1024 * 1024));
+            Assert.Equal("2 h 3 min 4 s", ServerViewModel.FormatUptime(new TimeSpan(2, 3, 4)));
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = ui;
+            System.Globalization.CultureInfo.CurrentCulture = culture;
+        }
+    }
 }
