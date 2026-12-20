@@ -227,6 +227,7 @@
   <data name="Notif_Head_WokeOnDemand" xml:space="preserve"><value>Server started</value></data>
   <data name="Notif_Head_Update" xml:space="preserve"><value>Update available</value></data>
   <data name="Notif_Intro" xml:space="preserve"><value>Choose which alerts you get when you're not looking at the app. They pop up in the corner of the screen with the server's name.</value></data>
+  <data name="Notif_SystemHint" xml:space="preserve"><value>Windows has the last word: with Do not disturb on, notifications off or a full-screen game, these notifications do not appear. The test button shows them anyway.</value></data>
   <data name="Shortcut_Section" xml:space="preserve"><value>Desktop shortcut</value></data>
   <data name="Shortcut_Intro" xml:space="preserve"><value>Put a shortcut on your desktop so the app is one double-click away.</value></data>
   <data name="Shortcut_Create" xml:space="preserve"><value>Add to desktop</value></data>
@@ -1745,4 +1746,25 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Msg_PackDoesNotFitFmt" xml:space="preserve"><value>“{0}” is for Minecraft {1} with {2}, and this server runs Minecraft {3} with {4}.</value></data>
   <data name="Msg_PackInUse" xml:space="preserve"><value>A file of the modpack could not be written. If the server is on, turn it off and try again.</value></data>
   <data name="PackAdd_ShowList" xml:space="preserve"><value>Show which ones</value></data>
+  <data name="Msg_BadRemoteVersionFmt" xml:space="preserve">
+    <value>The download server gave a version number that is not valid: "{0}". Nothing was downloaded.</value>
+  </data>
+  <data name="Msg_FabricNoLoader" xml:space="preserve">
+    <value>Fabric did not list any stable version of its loader. Try again later.</value>
+  </data>
+  <data name="Msg_AlsoRemovedFmt" xml:space="preserve">
+    <value>Other copies of the same mod were removed too: {0}.</value>
+  </data>
+  <data name="Msg_ReplacedCopiesFmt" xml:space="preserve">
+    <value>Previous copies removed: {0}.</value>
+  </data>
+  <data name="Store_VersionRelease" xml:space="preserve">
+    <value>release</value>
+  </data>
+  <data name="Store_VersionBeta" xml:space="preserve">
+    <value>beta</value>
+  </data>
+  <data name="Store_VersionAlpha" xml:space="preserve">
+    <value>alpha</value>
+  </data>
 </root>

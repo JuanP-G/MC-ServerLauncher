@@ -227,6 +227,7 @@
   <data name="Notif_Head_WokeOnDemand" xml:space="preserve"><value>Servidor ligado</value></data>
   <data name="Notif_Head_Update" xml:space="preserve"><value>Atualização disponível</value></data>
   <data name="Notif_Intro" xml:space="preserve"><value>Escolhe que avisos queres receber quando não estás a olhar para a app. Aparecem no canto do ecrã com o nome do servidor.</value></data>
+  <data name="Notif_SystemHint" xml:space="preserve"><value>O Windows tem a última palavra: com Não incomodar, as notificações desligadas ou um jogo em ecrã inteiro, estes avisos não aparecem. O botão de teste mostra-os na mesma.</value></data>
   <data name="Shortcut_Section" xml:space="preserve"><value>Atalho</value></data>
   <data name="Shortcut_Intro" xml:space="preserve"><value>Cria um atalho no teu ambiente de trabalho para abrires a app com um duplo clique.</value></data>
   <data name="Shortcut_Create" xml:space="preserve"><value>Adicionar ao ambiente de trabalho</value></data>
@@ -1745,4 +1746,25 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Msg_PackDoesNotFitFmt" xml:space="preserve"><value>«{0}» é para Minecraft {1} com {2}, e este servidor usa Minecraft {3} com {4}.</value></data>
   <data name="Msg_PackInUse" xml:space="preserve"><value>Não foi possível escrever um ficheiro do modpack. Se o servidor estiver ligado, desligue-o e tente de novo.</value></data>
   <data name="PackAdd_ShowList" xml:space="preserve"><value>Ver quais</value></data>
+  <data name="Msg_BadRemoteVersionFmt" xml:space="preserve">
+    <value>O servidor de downloads devolveu um número de versão inválido: "{0}". Nada foi descarregado.</value>
+  </data>
+  <data name="Msg_FabricNoLoader" xml:space="preserve">
+    <value>O Fabric não indicou nenhuma versão estável do seu carregador. Tente novamente mais tarde.</value>
+  </data>
+  <data name="Msg_AlsoRemovedFmt" xml:space="preserve">
+    <value>Também foram removidas outras cópias do mesmo mod: {0}.</value>
+  </data>
+  <data name="Msg_ReplacedCopiesFmt" xml:space="preserve">
+    <value>Cópias anteriores removidas: {0}.</value>
+  </data>
+  <data name="Store_VersionRelease" xml:space="preserve">
+    <value>estável</value>
+  </data>
+  <data name="Store_VersionBeta" xml:space="preserve">
+    <value>beta</value>
+  </data>
+  <data name="Store_VersionAlpha" xml:space="preserve">
+    <value>alfa</value>
+  </data>
 </root>

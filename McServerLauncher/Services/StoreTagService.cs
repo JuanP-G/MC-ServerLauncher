@@ -123,7 +123,7 @@ public sealed class StoreTagService
             {
                 var custom = JsonSerializer.Deserialize<StoreTagCatalog>(File.ReadAllText(overridePath),
                     JsonOptions);
-                if (custom is { Tags.Count: > 0 }) return custom.Tags;
+                if (custom is { Tags.Count: > 0 }) return Clean(custom.Tags);
             }
         }
         catch { /* fall through to the embedded catalogue */ }
@@ -135,12 +135,39 @@ public sealed class StoreTagService
             if (stream is not null)
             {
                 var embedded = JsonSerializer.Deserialize<StoreTagCatalog>(stream, JsonOptions);
-                if (embedded is not null) return embedded.Tags;
+                if (embedded?.Tags is not null) return Clean(embedded.Tags);
             }
         }
         catch { /* an unusable catalogue means no tags, never a crash */ }
 
         return new List<StoreTagDefinition>();
+    }
+
+    /// <summary>
+    /// A file written by hand can say <c>"keywords": null</c>, which replaces the empty list the
+    /// model starts with. Left in, the constructor threw, and <see cref="Shared"/> being a static
+    /// initialiser, the type stayed broken for the whole session.
+    /// </summary>
+    private static List<StoreTagDefinition> Clean(List<StoreTagDefinition> tags)
+    {
+        static List<string> Words(List<string>? list) =>
+            list?.Where(w => w is not null).ToList() ?? new List<string>();
+
+        var sound = tags.Where(t => t is not null).ToList();
+        foreach (var tag in sound)
+        {
+            tag.Id ??= string.Empty;
+            tag.Kind ??= TopicKind;
+            tag.Labels ??= new Dictionary<string, string>();
+            tag.Categories = Words(tag.Categories);
+            tag.Keywords = Words(tag.Keywords);
+            tag.ClientSide = Words(tag.ClientSide);
+            tag.ServerSide = Words(tag.ServerSide);
+            tag.Facets = Words(tag.Facets);
+            tag.ProjectTypes = Words(tag.ProjectTypes);
+        }
+
+        return sound;
     }
 
     /// <summary>

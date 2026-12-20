@@ -173,13 +173,16 @@ public static class ContentManifest
     /// <c>fabric.mod.json</c>, and only the second asks for <c>viafabric</c>. Read as Fabric on a
     /// Paper server, they held up the start over a mod that server would never load.
     /// </remarks>
-    public static Manifest Read(string jarPath, ServerType type)
+    public static Manifest Read(string jarPath, ServerType type) => Read(jarPath, type, MaxNestedTotalBytes);
+
+    /// <summary>The same, with a smaller budget for nested jars; for tests.</summary>
+    internal static Manifest Read(string jarPath, ServerType type, long nestedTotalBytes)
     {
         var name = Path.GetFileName(jarPath);
         try
         {
             using var zip = ZipFile.OpenRead(jarPath);
-            return FromArchive(zip, name, type, depth: 0);
+            return FromArchive(zip, name, type, depth: 0, new NestedBudget { Left = nestedTotalBytes });
         }
         catch
         {
@@ -196,6 +199,15 @@ public static class ContentManifest
 
     /// <summary>A nested jar bigger than this is not metadata worth reading into memory.</summary>
     private const long MaxNestedBytes = 64L * 1024 * 1024;
+
+    /// <summary>What all the jars inside one jar may expand to, at every depth together.</summary>
+    private const long MaxNestedTotalBytes = 256L * 1024 * 1024;
+
+    /// <summary>What is left of <see cref="MaxNestedTotalBytes"/> while one jar is read.</summary>
+    private sealed class NestedBudget
+    {
+        public long Left;
+    }
 
     /// <summary>One archive's manifest, with everything bundled inside it counted as provided.</summary>
     /// <remarks>
@@ -214,7 +226,8 @@ public static class ContentManifest
     /// requirements in would invent missing dependencies, which is the very failure this fixes.
     /// </para>
     /// </remarks>
-    private static Manifest FromArchive(ZipArchive zip, string name, ServerType type, int depth)
+    private static Manifest FromArchive(ZipArchive zip, string name, ServerType type, int depth,
+        NestedBudget budget)
     {
         var own = OwnManifest(zip, name, type);
 
@@ -222,7 +235,7 @@ public static class ContentManifest
 
         var bundled = zip.Entries
             .Where(IsNestedJar)
-            .SelectMany(entry => ProvidedByNested(entry, type, depth + 1))
+            .SelectMany(entry => ProvidedByNested(entry, type, depth + 1, budget))
             .ToList();
 
         if (bundled.Count == 0) return own;
@@ -270,19 +283,32 @@ public static class ContentManifest
          entry.FullName.StartsWith("META-INF/jarjar/", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The ids a jar inside a jar answers to. Empty if it cannot be read.</summary>
-    private static IReadOnlyList<string> ProvidedByNested(ZipArchiveEntry entry, ServerType type, int depth)
+    private static IReadOnlyList<string> ProvidedByNested(ZipArchiveEntry entry, ServerType type, int depth,
+        NestedBudget budget)
     {
-        if (entry.Length > MaxNestedBytes) return Array.Empty<string>();
+        var limit = Math.Min(MaxNestedBytes, budget.Left);
+        if (limit <= 0) return Array.Empty<string>();
 
         try
         {
             // ZipArchive needs a seekable stream, and an entry's is not.
-            using var buffer = new MemoryStream();
-            using (var source = entry.Open()) source.CopyTo(buffer);
-            buffer.Position = 0;
+            MemoryStream expanded;
+            try
+            {
+                expanded = ZipEntryReader.Open(entry, limit);
+            }
+            catch (InvalidDataException)
+            {
+                // Charged even though nothing is kept: it was inflated all the same.
+                budget.Left -= limit;
+                return Array.Empty<string>();
+            }
+
+            using var buffer = expanded;
+            budget.Left -= buffer.Length;
 
             using var inner = new ZipArchive(buffer, ZipArchiveMode.Read);
-            return FromArchive(inner, Path.GetFileName(entry.FullName), type, depth).Provides;
+            return FromArchive(inner, Path.GetFileName(entry.FullName), type, depth, budget).Provides;
         }
         catch
         {
@@ -352,7 +378,7 @@ public static class ContentManifest
         var entry = zip.GetEntry("fabric.mod.json");
         if (entry is null) return null;
 
-        using var stream = entry.Open();
+        using var stream = ZipEntryReader.Open(entry);
         using var doc = JsonDocument.Parse(stream);
         var root = doc.RootElement;
 
@@ -415,7 +441,7 @@ public static class ContentManifest
         var entry = zip.GetEntry("plugin.yml") ?? zip.GetEntry("paper-plugin.yml");
         if (entry is null) return null;
 
-        using var reader = new StreamReader(entry.Open());
+        using var reader = new StreamReader(ZipEntryReader.Open(entry));
         var text = reader.ReadToEnd();
 
         var provides = new List<string>();
@@ -493,7 +519,7 @@ public static class ContentManifest
         var entry = zip.GetEntry("META-INF/neoforge.mods.toml") ?? zip.GetEntry("META-INF/mods.toml");
         if (entry is null) return null;
 
-        using var reader = new StreamReader(entry.Open());
+        using var reader = new StreamReader(ZipEntryReader.Open(entry));
         var scan = new ModsTomlScan();
         foreach (var raw in reader.ReadToEnd().Split('\n')) scan.Feed(raw.Trim());
         scan.Finish();

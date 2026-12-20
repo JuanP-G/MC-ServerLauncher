@@ -231,40 +231,43 @@
                     <!-- ============ Row 1: what is filtering right now ============ -->
                     <!-- A WrapPanel, so a selected filter can never be scrolled out of sight.
                          Capped on purpose: this row is Auto in a grid whose last row is star, and
-                         letting it grow without limit would squeeze the results to nothing. -->
-                    <ItemsControl Grid.Row="1" ItemsSource="{Binding ActiveFilters}" Margin="0,0,0,6"
-                                  MaxHeight="54" ClipToBounds="True">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel Orientation="Horizontal" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <!-- Centred, not stretched: a WrapPanel line is as tall as its
-                                     tallest chip, and stretching made the plain loader/version
-                                     chips grow to match the ones carrying a ✕. -->
-                                <Border Classes="filterChip" Background="{Binding Brush}"
-                                        VerticalAlignment="Center" ToolTip.Tip="{Binding Tip}">
-                                    <StackPanel Orientation="Horizontal" Spacing="4">
-                                        <TextBlock Text="{Binding Label}" FontSize="11" Foreground="White"
-                                                   FontWeight="SemiBold" VerticalAlignment="Center" />
-                                        <!-- Fluent's Button minimums are 32px square; without these
-                                             a one-line chip is drawn 40px tall. -->
-                                        <Button Padding="1" MinWidth="0" MinHeight="0" Width="16" Height="16"
-                                                Background="Transparent" BorderThickness="0"
-                                                VerticalAlignment="Center"
-                                                IsVisible="{Binding CanRemove}"
-                                                ToolTip.Tip="{loc:Loc Tip_RemoveFilter}"
-                                                Command="{Binding $parent[ItemsControl].DataContext.RemoveTagCommand}"
-                                                CommandParameter="{Binding Tag}">
-                                            <ic:FluentIcon Icon="Dismiss" FontSize="11" Foreground="White" />
-                                        </Button>
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                         letting it grow without limit would squeeze the results to nothing. The cap
+                         scrolls: clipped, a third line of filters could not be seen or removed. -->
+                    <ScrollViewer Grid.Row="1" Margin="0,0,0,6" MaxHeight="58"
+                                  HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding ActiveFilters}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <!-- Centred, not stretched: a WrapPanel line is as tall as its
+                                         tallest chip, and stretching made the plain loader/version
+                                         chips grow to match the ones carrying a ✕. -->
+                                    <Border Classes="filterChip" Background="{Binding Brush}"
+                                            VerticalAlignment="Center" ToolTip.Tip="{Binding Tip}">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <TextBlock Text="{Binding Label}" FontSize="11" Foreground="White"
+                                                       FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <!-- Fluent's Button minimums are 32px square; without these
+                                                 a one-line chip is drawn 40px tall. -->
+                                            <Button Padding="1" MinWidth="0" MinHeight="0" Width="16" Height="16"
+                                                    Background="Transparent" BorderThickness="0"
+                                                    VerticalAlignment="Center"
+                                                    IsVisible="{Binding CanRemove}"
+                                                    ToolTip.Tip="{loc:Loc Tip_RemoveFilter}"
+                                                    Command="{Binding $parent[ItemsControl].DataContext.RemoveTagCommand}"
+                                                    CommandParameter="{Binding Tag}">
+                                                <ic:FluentIcon Icon="Dismiss" FontSize="11" Foreground="White" />
+                                            </Button>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
 
                     <!-- ============ Row 2: results ============ -->
                     <!-- A Panel, not a Grid: this only ever stacks the status text and the list on
@@ -280,7 +283,7 @@
                             <!-- Reloading shows a thin bar rather than emptying the list, which used
                                  to blank the panel for the length of a request. -->
                             <ProgressBar Grid.Row="0" IsIndeterminate="True" Height="2"
-                                         IsVisible="{Binding IsSearching}" />
+                                         IsVisible="{Binding IsBusy}" />
 
                             <!-- ResetScrollBehavior reads the collection change: a Reset means a new
                                  set of results and goes back to the top, an Add means "load more"
@@ -452,7 +455,7 @@
                     </Button>
 
                     <Button Grid.Column="3" Command="{Binding RefreshInstalledModsCommand}" Padding="6,4"
-                            IsEnabled="{Binding !IsUpdatingAll}">
+                            IsEnabled="{Binding !IsUpdatingAll}" ToolTip.Tip="{loc:Loc Refresh}">
                         <ic:FluentIcon Icon="ArrowClockwise" />
                     </Button>
                 </Grid>

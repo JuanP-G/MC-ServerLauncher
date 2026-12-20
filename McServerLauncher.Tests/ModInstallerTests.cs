@@ -118,6 +118,7 @@ public class ModInstallerTests : IDisposable
         var result = await Install();
 
         Assert.Equal(ModInstaller.Outcome.Installed, result.Outcome);
+        Assert.Equal(new[] { "lithium-0.8.jar" }, result.Removed);
         Assert.False(File.Exists(old));
         Assert.True(File.Exists(Path.Combine(Mods, "lithium-1.0.jar")));
     }

@@ -563,7 +563,8 @@ public sealed partial class ModDetailsViewModel : InstallStateViewModel, IDispos
     /// <summary>Compact count, e.g. 1234 → "1.2K", 3500000 → "3.5M".</summary>
     internal static string FormatCount(long value) => value switch
     {
-        >= 1_000_000 => (value / 1_000_000.0).ToString("0.#", CultureInfo.CurrentCulture) + "M",
+        // From 999,950 up the thousands would round to "1000K".
+        >= 999_950 => (value / 1_000_000.0).ToString("0.#", CultureInfo.CurrentCulture) + "M",
         >= 1_000 => (value / 1_000.0).ToString("0.#", CultureInfo.CurrentCulture) + "K",
         _ => value.ToString(CultureInfo.CurrentCulture)
     };
@@ -721,7 +722,7 @@ public partial class ModVersionViewModel : ObservableObject
 
     public string VersionNumber => _version.VersionNumber;
 
-    /// <summary>"release", "beta" or "alpha", shown as a coloured chip.</summary>
+    /// <summary>Release, beta or alpha in the user's language, shown as a coloured chip.</summary>
     public string TypeText { get; }
 
     public IBrush TypeBrush { get; }
@@ -745,8 +746,15 @@ public partial class ModVersionViewModel : ObservableObject
         _version = version;
 
         Name = string.IsNullOrWhiteSpace(version.Name) ? version.VersionNumber : version.Name!;
-        TypeText = (version.VersionType ?? "release").ToLowerInvariant();
-        TypeBrush = TypeText switch
+        var type = (version.VersionType ?? "release").ToLowerInvariant();
+        TypeText = type switch
+        {
+            "release" => Localizer.Get("Store_VersionRelease"),
+            "beta" => Localizer.Get("Store_VersionBeta"),
+            "alpha" => Localizer.Get("Store_VersionAlpha"),
+            _ => type
+        };
+        TypeBrush = type switch
         {
             "beta" => BetaBrush,
             "alpha" => AlphaBrush,

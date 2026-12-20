@@ -62,6 +62,12 @@ public sealed class ModpackExporter
         _howToPlay = howToPlay;
     }
 
+    /// <summary>How long the store has; a test shortens it.</summary>
+    internal TimeSpan StoreBudget { get; set; } = StoreLookupBudget;
+
+    /// <summary>How a jar is hashed; a test passes a slow one.</summary>
+    internal Func<string, CancellationToken, Task<string>>? HashJar { get; set; }
+
     private bool IsPluginBased => ServerTypeCatalog.IsPluginBased(_config.Type);
     private string ContentFolder => ServerTypeCatalog.ContentFolder(_config.Type);
 
@@ -216,24 +222,26 @@ public sealed class ModpackExporter
     /// (memoised, and usually already known from the update check), then the project itself, which
     /// the store service caches for six hours with a copy on disk.
     /// </remarks>
-    private async Task<IReadOnlyDictionary<string, (ExportSelection.StoreSide Client, ExportSelection.StoreSide Server)>>
+    internal async Task<IReadOnlyDictionary<string, (ExportSelection.StoreSide Client, ExportSelection.StoreSide Server)>>
         StoreSidesAsync(IReadOnlyList<string> jarPaths, CancellationToken ct)
     {
         var byName = new Dictionary<string, (ExportSelection.StoreSide, ExportSelection.StoreSide)>(
             StringComparer.OrdinalIgnoreCase);
         if (jarPaths.Count == 0) return byName;
 
-        using var budget = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        budget.CancelAfter(StoreLookupBudget);
-
         try
         {
             var hashByName = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            // Hashed on the caller's time: the budget is for the store, and a large folder used to
+            // spend all of it here, so nothing was asked and the notice said "offline".
             foreach (var path in jarPaths)
             {
-                try { hashByName[Path.GetFileName(path)] = await _index.Hashes.Sha1Async(path, budget.Token); }
-                catch { /* unreadable or locked: that jar simply gets no store answer */ }
+                try { hashByName[Path.GetFileName(path)] = await (HashJar ?? _index.Hashes.Sha1Async)(path, ct); }
+                catch (Exception) when (!ct.IsCancellationRequested) { /* unreadable or locked: that jar simply gets no store answer */ }
             }
+
+            using var budget = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            budget.CancelAfter(StoreBudget);
 
             await _index.LearnAsync(hashByName.Values, budget.Token);
 
@@ -260,7 +268,7 @@ public sealed class ModpackExporter
                 if (_index.Known(hash)?.ProjectId is { } id && byId.TryGetValue(id, out var project))
                     byName[name] = (StoreSideOf(project.ClientSide), StoreSideOf(project.ServerSide));
         }
-        catch
+        catch (Exception) when (!ct.IsCancellationRequested)
         {
             // Offline, out of time, or Modrinth having a bad day. The table falls back to the jars
             // alone, which excludes fewer of them, and the notice says the pack was built that way.
