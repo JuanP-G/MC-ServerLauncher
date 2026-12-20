@@ -152,7 +152,9 @@ public static class PlayitAccountStatus
             {
                 AgentRunState.Running => (AccountLevel.Ok, Localizer.Get("Pa_App_Running")),
                 AgentRunState.Downloading => (AccountLevel.Warn, Localizer.Get("Pk_Agent_Downloading")),
-                AgentRunState.Starting => (AccountLevel.Warn, Localizer.Get("Pk_Agent_Starting")),
+                // Still trying to reach Playit: the agent says so, and it is worth more than "starting".
+                AgentRunState.Starting => (AccountLevel.Warn,
+                    string.IsNullOrEmpty(i.AgentError) ? Localizer.Get("Pk_Agent_Starting") : i.AgentError),
                 AgentRunState.Failed => (AccountLevel.Bad,
                     Localizer.Format("Pk_Agent_Failed", i.AgentError ?? "")),
                 AgentRunState.Unsupported => (AccountLevel.Idle, Localizer.Get("Pk_Agent_Unsupported")),

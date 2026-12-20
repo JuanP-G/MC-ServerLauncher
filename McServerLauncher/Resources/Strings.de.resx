@@ -151,6 +151,10 @@
   <data name="Pk_Agent_ExitedFmt" xml:space="preserve"><value>er wurde beim Start beendet (Code {0}). Einzelheiten stehen im Protokoll des Launchers.</value></data>
   <data name="Pk_Agent_Exited" xml:space="preserve"><value>er wurde beim Start beendet. Einzelheiten stehen im Protokoll des Launchers.</value></data>
   <data name="Pk_Agent_Unsupported" xml:space="preserve"><value>Dein System kann den Agenten nicht automatisch ausführen; starte Playit selbst.</value></data>
+  <data name="Pk_Agent_KeyRejected" xml:space="preserve"><value>Playit akzeptiert den Schlüssel dieses Agenten nicht mehr. Klicke auf Code ändern, um ihn neu zu verbinden.</value></data>
+  <data name="Pk_Agent_OverLimit" xml:space="preserve"><value>dein Playit-Konto hat mehr Agenten, als es erlaubt. Entferne einen auf playit.gg, dann startet dieser von selbst, sobald Platz ist.</value></data>
+  <data name="Pk_Agent_Retrying" xml:space="preserve"><value>Der Agent erreicht Playit noch nicht; er versucht es von selbst weiter.</value></data>
+  <data name="Pk_Agent_NoAnswer" xml:space="preserve"><value>er hat beim Start nicht geantwortet. Details stehen im Protokoll des Launchers.</value></data>
   <data name="Pk_Agent_Retry" xml:space="preserve"><value>Erneut versuchen</value></data>
   <data name="Pk_SettingsDesc" xml:space="preserve"><value>Verbinde dein Playit-Konto, um Tunnel automatisch zu erstellen und zu verwalten. Du fügst nur einen Code ein — kein Schlüssel nötig.</value></data>
   <data name="Pk_Disconnect" xml:space="preserve"><value>Trennen</value></data>

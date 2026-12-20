@@ -1287,7 +1287,17 @@ registrada) y lo ejecuta como proceso hijo oculto mientras la app está abierta 
 no instala nada. La clave va en un archivo que se le pasa con `--secret-path`, nunca en la línea de
 comandos (donde otros procesos y herramientas de registro la pueden leer); el archivo nace legible solo
 por su dueño (0600 en Unix, desde que se crea y no restringido después) y se borra en cuanto el agente
-se para, tanto si se le paró como si se cayó solo. Como ese binario nativo es el código de
+dice que lo ha leído (lo lee una vez, al arrancar) o cuando se para, lo que llegue antes. El agente
+corre con `--ipc stdio`: no abre ningún socket ni tubería con nombre, habla con la app en líneas JSON
+por su propia entrada y salida estándar (`PlayitAgentChannel`, que interpreta `PlayitAgentIpc`) y se
+para cuando se cierra su entrada, que es como lo para la app y también lo que pasa si la app muere.
+Su estado en pantalla es el que él dice, no una suposición: un agente cuya clave Playit ya no acepta
+sigue vivo esperando otra, y antes salía como activo porque su proceso seguía en marcha. Ahora una
+clave rechazada se muestra como tal y el agente se para; si la cuenta tiene más agentes de los que
+permite, o no llega a Playit, se le deja reintentar solo y la tarjeta dice por qué. Lo que cuenta un
+agente en marcha —sus túneles, los avisos de Playit, los contadores de tráfico— se guarda en
+`PlayitAgentRunner.Report` y `Traffic` para lo que lo necesite después, y `AskAsync` le manda
+cualquier otra petición que ofrezca su protocolo. Como ese binario nativo es el código de
 más privilegio que descarga la app, se **verifica contra un SHA-256 fijado en el código** (el de la
 versión pinneada) antes de ejecutarse — al descargar y también al reutilizar una copia en caché — y
 se borra/falla si no coincide, igual que el resto de descargas (`DownloadVerifier`). Un solo agente
