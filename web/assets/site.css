@@ -1,13 +1,13 @@
-/* Hoja de estilos de la landing y de las guías. Es la fuente: web/index.html la enlaza y
-   web/_i18n/build.py le pone la versión a la URL. Las rutas son relativas a este archivo. */
-/* La letra del juego, convertida desde su mapa de bits (web/_tools/mc_assets.py). Cada
-   píxel del juego mide 1/8 de em, así que se ve nítida en tamaños múltiplos de 8 px: por
-   eso los titulares cambian de tamaño a escalones y no con clamp(). */
+/* Stylesheet of the landing page and the guides. This is the source: web/index.html links it and
+   web/_i18n/build.py adds the version to its URL. The paths are relative to this file. */
+/* The game's font, converted from its bitmap (web/_tools/mc_assets.py). Each
+   pixel of the game is 1/8 em, so it looks sharp at sizes that are multiples of 8 px: that is
+   why the headlines change size in steps and not with clamp(). */
 @font-face{font-family:"Minecraft Web"; src:url("mc/minecraft.woff") format("woff");
   font-weight:400; font-display:swap}
-/* Inter, el subconjunto latino (cubre es, en, de, fr y pt) servido desde aquí: con Google Fonts
-   el CSS de fuentes bloqueaba el primer pintado ~0,8 s en móvil. Un solo archivo variable
-   sirve todos los pesos. Licencia OFL: https://github.com/rsms/inter/blob/master/LICENSE.txt */
+/* Inter, the latin subset (covers es, en, de, fr and pt) served from here: with Google Fonts
+   the font CSS blocked the first paint for ~0.8 s on a phone. A single variable file
+   serves every weight. OFL licence: https://github.com/rsms/inter/blob/master/LICENSE.txt */
 @font-face{font-family:Inter; src:url("fonts/inter-latin.woff2") format("woff2");
   font-weight:400 800; font-style:normal; font-display:swap;
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -15,12 +15,12 @@
   --bg-base:#070B14; --bg-elev:#0D1524; --bg-card:#111C2E;
   --border:#1E2D45; --text:#E8F0F8; --muted:#93A4BC;
   --green:#3FB950; --bright:#5CE07B; --deep:#1B7F3B;
-  /* colores de la interfaz del juego */
+  /* colours of the game's interface */
   --mc-shadow:#3F3F3F; --mc-hover:#FFFFA0; --mc-yellow:#FFFF55; --mc-green:#80FF20;
   --gui:#C6C6C6; --gui-hi:#FFFFFF; --gui-lo:#555555; --gui-text:#3F3F3F;
   --f-mc:"Minecraft Web",ui-monospace,"Cascadia Mono",Consolas,monospace;
   --f-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
-  /* Margen lateral: nunca cero. 16 px en móvil y crece con la pantalla hasta 64 px. */
+  /* Side margin: never zero. 16 px on a phone, growing with the screen up to 64 px. */
   --gut:clamp(16px,5vw,64px); --maxw:1200px;
   --nav-h:68px; --ground:96px; --day:0;
 }
@@ -35,55 +35,54 @@ p{margin:0; line-height:1.65}
 a{color:inherit; text-decoration:none}
 img{max-width:100%; display:block}
 :focus-visible{outline:2px solid var(--mc-hover); outline-offset:3px}
-/* El ancho útil incluye el margen lateral, así el contenido nunca toca el borde. */
+/* The usable width includes the side margin, so the content never touches the edge. */
 .wrap{width:100%; max-width:calc(var(--maxw) + var(--gut) * 2); margin:0 auto; padding-inline:var(--gut)}
-/* Texto con la letra del juego: sin suavizado, como en pantalla del juego, y con su sombra
-   (una copia desplazada un píxel del juego, al 25 % de brillo). */
+/* Text in the game's font: no smoothing, as on the game's screen, and with its shadow
+   (a copy moved one game pixel, at 25 % brightness). */
 .mc{font-family:var(--f-mc); font-weight:400; letter-spacing:0; -webkit-font-smoothing:none}
 
-/* ---------- ESCENARIO (fijo, detrás de todo) ---------- */
+/* ---------- STAGE (fixed, behind everything) ---------- */
 .scene{position:fixed; inset:0; z-index:-1; overflow:hidden}
-/* El cielo lo mueve el scroll fotograma a fotograma, así que no lleva transition: solo
-   añadiría retardo, y en navegadores que suprimen animaciones dejaba el cielo congelado. */
+/* The scroll moves the sky frame by frame, so it has no transition: it would only
+   add delay, and in browsers that suppress animations it left the sky frozen. */
 .sky{position:absolute; inset:0}
 .sky-night{background:linear-gradient(180deg,#04070F 0%,#0A1224 45%,#101E38 100%); opacity:calc(1 - var(--day))}
-/* Azul de día contenido a propósito: el texto que va suelto encima tiene que pasar de
-   4.5:1 de contraste sin paneles detrás. */
+/* Daytime blue held back on purpose: the loose text on top of it has to pass
+   4.5:1 contrast with no panels behind. */
 .sky-day{background:linear-gradient(180deg,#0D2A4C 0%,#17416E 55%,#245A8A 100%); opacity:var(--day)}
-/* Amanecer y atardecer: el naranja se enciende a medio camino entre noche y día y no
-   llega a opacidad plena, para teñir el cielo sin dejar el texto sobre un fondo claro. */
+/* Dawn and dusk: the orange lights up half way between night and day and never
+   reaches full opacity, to tint the sky without leaving the text on a light background. */
 .sky-dusk{background:linear-gradient(180deg,#16233E 0%,#7A4238 55%,#C2793E 85%,#D69A57 100%);
   opacity:calc(var(--dusk,0) * .72)}
 .stars{position:absolute; inset:0; opacity:calc(1 - var(--day))}
 .star{position:absolute; width:2px; height:2px; background:#fff; opacity:.8; animation:tw 4s infinite ease-in-out}
 @keyframes tw{0%,100%{opacity:.15}50%{opacity:.9}}
 
-/* Sol y luna del juego en un mismo eje, separados 180°: al girar con el scroll uno sale
-   por un lado mientras el otro se pone por el contrario. Sus texturas traen el halo sobre
-   fondo negro, que el juego suma a la luz del cielo: mix-blend-mode:screen hace lo mismo. */
+/* The game's sun and moon on one axis, 180° apart: turning with the scroll, one comes out
+   on one side while the other sets on the opposite one. Their textures bring the halo on a
+   black background, which the game adds to the sky's light: mix-blend-mode:screen does the same. */
 .orbit{position:absolute; left:50%; top:92%; width:1px; height:1px; transform:rotate(var(--orbit,180deg));
-  mix-blend-mode:screen}   /* en el eje y no en las imágenes: el giro aísla a sus hijos */
+  mix-blend-mode:screen}   /* on the axis and not on the images: the rotation isolates its children */
 .sun,.moon{position:absolute; left:-96px; width:192px; height:192px; max-width:none; image-rendering:pixelated;
   transform:rotate(calc(var(--orbit,180deg) * -1))}
 .sun{top:-62vh}
 .moon{top:calc(62vh - 192px)}
 
-/* Nubes del juego en 3D: el mapa de nubes (clouds.webp, cada píxel una nube de 12x12
-   bloques y 4 de grosor) como un techo a gran altura visto desde el suelo, igual que con
-   los gráficos «Detallados». Se dibujan en un canvas por detrás del paisaje; hacia el
-   horizonte se funden con el color del cielo. La cámara no se mueve: solo las nubes,
-   despacio y en una dirección, como en el juego. */
+/* The game's clouds in 3D: the cloud map (clouds.webp, each pixel a cloud of 12x12
+   blocks, 4 thick) as a ceiling at great height seen from the ground, as with
+   "Fancy" graphics. They are drawn on a canvas behind the landscape; towards the
+   horizon they melt into the sky's colour. The camera does not move: only the clouds,
+   slowly and in one direction, as in the game. */
 .clouds{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
-@keyframes drift{to{background-position-x:var(--cw,-4096px)}}
 
-/* Paisaje del fondo: tres capas de bloques del juego (las de atrás más pequeñas y con
-   neblina) dibujadas en un canvas al cargar y al cambiar el ancho de la ventana. De
-   noche se oscurece con un filtro en lugar de redibujarlo. */
+/* Background landscape: three layers of the game's blocks (the far ones smaller and hazy)
+   drawn on a canvas on load and when the window's width changes. At night
+   a filter darkens it instead of redrawing it. */
 .land{position:absolute; left:0; right:0; bottom:0; pointer-events:none;
   filter:brightness(calc(.32 + var(--day) * .68)) saturate(calc(.6 + var(--day) * .4))}
 .land canvas{position:absolute; left:0; bottom:0; image-rendering:pixelated}
-/* El agua del juego es una tira de 32 fotogramas a 2 ticks cada uno (0,1 s): se recorre
-   con steps() sin JavaScript. */
+/* The game's water is a strip of 32 frames of 2 ticks each (0.1 s): it is walked
+   with steps(), no JavaScript. */
 .water{position:absolute; background-repeat:repeat-x; image-rendering:pixelated;
   animation:water 3.2s steps(32) infinite}
 @keyframes water{to{background-position-y:calc(var(--b) * -32)}}
@@ -99,18 +98,18 @@ img{max-width:100%; display:block}
   100%{opacity:0; transform:translate(0,var(--fall))}
 }
 
-/* ---------- BARRA DE EXPERIENCIA (progreso de scroll) ---------- */
-/* Los sprites de la barra del juego estirados a lo ancho. El ancho lo fija el scroll en
-   cada fotograma, sin transition. */
+/* ---------- EXPERIENCE BAR (scroll progress) ---------- */
+/* The game's bar sprites stretched across. The scroll sets the width on
+   every frame, with no transition. */
 .xpbar{position:fixed; top:0; left:0; right:0; height:10px; z-index:60;
   background:url("mc/xp_bg.webp") 0 0/100% 100%; image-rendering:pixelated}
 .xpbar i{display:block; height:100%; width:var(--p,0%);
   background:url("mc/xp_fg.webp") 0 0/100vw 100%; image-rendering:pixelated}
 
-/* ---------- BOTONES ---------- */
-/* Planos con bisel, como los de la edición Bedrock: color liso, esquinas rectas, luz
-   arriba a la izquierda y un canto oscuro abajo que se hunde al pulsar. Letra normal: la
-   del juego se reserva para títulos y rótulos. */
+/* ---------- BUTTONS ---------- */
+/* Flat with a bevel, like the Bedrock edition's: plain colour, square corners, light
+   at the top left and a dark edge below that sinks when pressed. Ordinary font: the
+   game's is kept for titles and labels. */
 .btn{display:inline-flex; align-items:center; justify-content:center; gap:10px;
   min-height:52px; padding:0 22px; cursor:pointer; color:#FFFFFF; background:#3A3D44; border:0;
   font-family:var(--f-body); font-weight:600; font-size:16px; line-height:1.2; letter-spacing:.01em; text-align:center;
@@ -124,11 +123,11 @@ img{max-width:100%; display:block}
 .btn-primary:active{box-shadow:inset 0 -2px 0 #1D4D13, inset 3px 3px 0 rgba(255,255,255,.22), 0 0 0 2px #000}
 .btn-lg{min-height:58px; padding:0 28px}
 
-/* Botón con el sprite del juego (los del pie, como los del menú principal): border-image
-   recorta el sprite de 200x20 en 9 trozos de 3 px y estira el centro, así conserva el
-   bisel exacto a cualquier ancho. Al pasar el ratón, el borde blanco y el texto amarillo
-   claro del juego. Los sprites de hover se precargan en el <head>: si no, el primer paso
-   del ratón dejaba el botón en blanco mientras se descargaba la imagen. */
+/* Button with the game's sprite (the footer ones, like the main menu's): border-image
+   cuts the 200x20 sprite into 9 pieces of 3 px and stretches the middle, so it keeps the
+   exact bevel at any width. On hover, the white border and the light yellow text
+   of the game. The hover sprites are preloaded in the <head>: otherwise the first pass
+   of the mouse left the button blank while the image was downloading. */
 .btn-mc{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:46px; padding:0 16px;
   color:#FFFFFF; font-family:var(--f-mc); font-size:16px; line-height:1; text-shadow:2px 2px 0 var(--mc-shadow);
   -webkit-font-smoothing:none; border:6px solid transparent; border-image:url("mc/button.webp") 3 fill / 6px stretch;
@@ -137,28 +136,28 @@ img{max-width:100%; display:block}
 .btn-mc:hover,.btn-mc:focus-visible{border-image-source:url("mc/button_hover.webp"); color:var(--mc-hover); outline:none}
 
 /* ---------- NAV ---------- */
-/* Cabecera como la de los menús del juego: franja oscura translúcida y un separador de
-   dos tonos (sombra y luz) en el borde inferior. */
+/* Header like the one of the game's menus: a dark translucent strip and a two-tone
+   separator (shadow and light) on the bottom edge. */
 .nav{position:sticky; top:10px; z-index:50; background:rgba(0,0,0,.6);
   backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
   box-shadow:0 2px 0 rgba(0,0,0,.75), 0 4px 0 rgba(255,255,255,.12)}
-/* Nada parte en dos líneas (nowrap) y el bloque de la derecha se separa con
-   margin-left:auto, para que marca y secciones queden juntas a la izquierda. */
+/* Nothing breaks into two lines (nowrap) and the block on the right is pushed apart with
+   margin-left:auto, so that brand and sections stay together on the left. */
 .nav .wrap{display:flex; align-items:center; min-height:var(--nav-h); gap:clamp(12px,1.6vw,22px);
   max-width:calc(1420px + var(--gut) * 2); padding-inline:clamp(16px,3vw,40px)}
 .brand{display:flex; align-items:center; gap:10px; white-space:nowrap; flex-shrink:0;
   font-family:var(--f-mc); font-size:16px; text-shadow:2px 2px 0 var(--mc-shadow); -webkit-font-smoothing:none}
-/* Solo el logo: quien llega a la web ya conoce el nombre, y así la barra respira. */
+/* Only the logo: whoever reaches the site already knows the name, and the bar can breathe. */
 .brand img{width:40px; height:40px; image-rendering:pixelated; transition:transform .15s}
 .brand:hover img{transform:scale(1.08) rotate(-4deg)}
 .nav nav{display:flex; align-items:center; gap:clamp(14px,1.8vw,24px); white-space:nowrap}
 .nav nav a{font-family:var(--f-mc); font-size:16px; color:#E0E0E0; text-shadow:2px 2px 0 var(--mc-shadow);
   -webkit-font-smoothing:none}
 .nav nav a:hover{color:var(--mc-hover)}
-/* Selector de idioma: una URL por idioma, no un cambio de textos por JavaScript, para que
-   los buscadores indexen cada versión por separado. */
-/* Un solo botón con la bandera y el código del idioma actual, que abre la lista de los
-   cinco en el panel morado del juego. */
+/* Language picker: one URL per language, not a change of text by JavaScript, so that
+   search engines index each version on its own. */
+/* A single button with the flag and code of the current language, which opens the list of
+   the five on the game's purple panel. */
 .langs{position:relative; margin-left:auto; flex-shrink:0}
 .lang-btn{display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 10px 2px; cursor:pointer; border:0;
   color:#E8E8E8; font:600 14px/1 var(--f-body); background:#2A2D33;
@@ -174,16 +173,16 @@ img{max-width:100%; display:block}
 .lang-list a.on{background:rgba(255,255,255,.12)}
 .lang-list a.on::after{content:"✓"; margin-left:auto; color:var(--mc-green)}
 .lang-list a b{width:24px; font-family:var(--f-mc); font-weight:400; font-size:16px; color:#AFAFAF; -webkit-font-smoothing:none}
-/* Botón de descarga: icono separado por una junta y dos líneas de texto. Lleva a la
-   sección de descargas, donde se elige sistema. */
+/* Download button: icon separated by a joint, and two lines of text. It leads to the
+   downloads section, where the system is chosen. */
 .dlbtn{min-height:52px; padding:0 0 3px; gap:0; flex-shrink:0}
 .dlbtn-ico{display:grid; place-items:center; padding:0 12px 0 14px}
 .dlbtn-sep{width:2px; align-self:stretch; margin-block:8px; background:rgba(0,0,0,.3); box-shadow:2px 0 0 rgba(255,255,255,.14)}
 .dlbtn-txt{display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:0 16px 0 14px}
 .dlbtn-txt b{font-weight:600; font-size:15px}
-/* Blanco sobre el verde del botón: 4,6:1 (el verde claro de antes daba 3,7:1, por debajo de 4,5:1). */
+/* White on the button's green: 4.6:1 (the light green before gave 3.7:1, under 4.5:1). */
 .dlbtn-txt i{font-style:normal; font-weight:500; font-size:11px; color:#FFFFFF}
-/* Menú para pantallas estrechas: un panel del juego que se despliega bajo la barra. */
+/* Menu for narrow screens: a game panel that unfolds under the bar. */
 .menu-btn{display:none; min-height:48px; padding:0 14px; margin-left:auto}
 .menu-btn svg{display:block}
 .menu{position:absolute; top:100%; right:var(--gut); left:auto; width:min(320px,calc(100vw - var(--gut) * 2));
@@ -192,12 +191,12 @@ img{max-width:100%; display:block}
 .menu a{padding:10px 12px; font-family:var(--f-mc); font-size:16px; text-shadow:2px 2px 0 var(--mc-shadow); -webkit-font-smoothing:none}
 .menu a:hover{background:rgba(255,255,255,.08); color:var(--mc-hover)}
 
-/* ---------- SECCIONES ---------- */
-/* Cada apartado se ajusta a su contenido; scroll-margin-top compensa la barra pegajosa
-   para que al llegar desde el menú no se coma el principio de la sección. */
+/* ---------- SECTIONS ---------- */
+/* Each part fits its content; scroll-margin-top makes up for the sticky bar
+   so that arriving from the menu does not eat the start of the section. */
 section{position:relative; padding-block:clamp(56px,10vh,104px); scroll-margin-top:calc(var(--nav-h) + 16px)}
-/* Los textos que van sueltos sobre el cielo se tienen que leer igual de noche que de día:
-   llevan la sombra del juego y un halo oscuro que los despega del fondo. */
+/* The loose text on the sky has to read as well by night as by day:
+   it carries the game's shadow and a dark halo that lifts it off the background. */
 .eyebrow{display:inline-block; margin-bottom:14px; font-family:var(--f-mc); font-size:16px;
   color:var(--mc-yellow); text-shadow:2px 2px 0 #3F3F15, 0 0 14px rgba(3,8,16,.8); -webkit-font-smoothing:none}
 .h2{font-family:var(--f-mc); font-weight:400; font-size:24px; line-height:1.3; margin-bottom:16px;
@@ -208,8 +207,8 @@ section{position:relative; padding-block:clamp(56px,10vh,104px); scroll-margin-t
 .center .lead{margin:0 auto}
 
 /* ---------- HERO ---------- */
-/* Texto y captura lado a lado solo en pantallas anchas y apaisadas (más abajo); en las
-   demás, incluidos los plegables abiertos, que son casi cuadrados, se apilan. */
+/* Text and screenshot side by side only on wide landscape screens (further down); on the
+   rest, unfolded foldables included, which are almost square, they stack. */
 .hero{display:grid; grid-template-columns:minmax(0,1fr); gap:40px; align-items:center;
   max-width:calc(1380px + var(--gut) * 2); padding-block:clamp(32px,7vh,72px) clamp(48px,10vh,120px)}
 .hero h1{font-family:var(--f-mc); font-weight:400; font-size:32px; line-height:1.25; margin:0 0 20px;
@@ -220,7 +219,7 @@ section{position:relative; padding-block:clamp(56px,10vh,104px); scroll-margin-t
 .trust{display:flex; gap:8px 22px; flex-wrap:wrap; color:#CBD8E8; font-size:14px; text-shadow:0 1px 3px rgba(3,8,16,.9)}
 .trust span::before{content:"✓ "; color:var(--mc-green); font-weight:700}
 
-/* ventana con la captura real */
+/* window with the real screenshot */
 .shot{position:relative; margin:0; border-radius:14px; overflow:hidden; border:1px solid var(--border);
   background:var(--bg-elev); box-shadow:0 34px 80px rgba(0,0,0,.65); width:100%; min-width:0;
   transform:perspective(1400px) rotateY(var(--ry,-5deg)) rotateX(var(--rx,3deg));
@@ -232,10 +231,10 @@ section{position:relative; padding-block:clamp(56px,10vh,104px); scroll-margin-t
 .shot-bar i{margin-left:auto; color:var(--muted); font-style:normal; font-size:12px; letter-spacing:2px}
 .shot img.cap{width:100%; height:auto}
 
-/* ---------- PANELES DE INVENTARIO ---------- */
-/* Las tarjetas son la ventana del inventario: gris del juego, bisel de luz arriba a la
-   izquierda y sombra abajo a la derecha, y contorno negro. Cada una lleva su objeto en
-   una casilla real. */
+/* ---------- INVENTORY PANELS ---------- */
+/* The cards are the inventory window: the game's grey, a light bevel at the top
+   left, shadow at the bottom right, and a black outline. Each one carries its item in
+   a real slot. */
 .grid{display:grid; gap:clamp(14px,1.6vw,20px); margin-top:36px;
   grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
@@ -250,32 +249,32 @@ section{position:relative; padding-block:clamp(56px,10vh,104px); scroll-margin-t
 .slot img{width:48px; height:48px; image-rendering:pixelated}
 .slot img.iso{image-rendering:auto}
 .slot:hover::after{content:""; position:absolute; inset:3px; background:rgba(255,255,255,.4)}
-/* Tarjetas que son enlaces (las guías): se iluminan como la casilla al pasar el ratón. */
+/* Cards that are links (the guides): they light up like the slot on hover. */
 a.card{transition:filter .12s}
 a.card:hover,a.card:focus-visible{filter:brightness(1.08)}
 a.card:hover h3{color:#1B1B1B}
-/* número de la pila, en la esquina como en el inventario */
+/* stack number, in the corner as in the inventory */
 .slot b{position:absolute; right:3px; bottom:0; font-family:var(--f-mc); font-weight:400; font-size:16px; color:#FFFFFF;
   text-shadow:2px 2px 0 var(--mc-shadow); -webkit-font-smoothing:none}
 
-/* ---------- DESCARGAS ---------- */
+/* ---------- DOWNLOADS ---------- */
 .os{display:grid; gap:clamp(14px,1.6vw,22px); margin-top:34px;
   grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
 .os .card{grid-template-columns:1fr; justify-items:center; text-align:center; padding:24px}
 .os h3{font-size:24px}
 .os p{margin:0 0 16px; color:#4A4A4A; font-size:15px}
 .os .btn{width:100%}
-.os .btn + .btn{margin-top:10px}      /* macOS lleva dos: Apple Silicon e Intel */
-/* La de Windows lleva el marco blanco de la casilla seleccionada de la barra rápida. */
+.os .btn + .btn{margin-top:10px}      /* macOS has two: Apple Silicon and Intel */
+/* The Windows one has the white frame of the selected hotbar slot. */
 .os .card.featured{box-shadow:inset 4px 4px 0 var(--gui-hi), inset -4px -4px 0 var(--gui-lo), 0 0 0 2px #000, 0 0 0 6px #FFFFFF, 0 0 0 8px #000, 0 12px 28px rgba(0,0,0,.35)}
-/* Los textos pequeños sueltos (aviso del SHA-256, enlace al historial) llevan una cápsula
-   oscura translúcida detrás, como el chat del juego. */
+/* The small loose texts (the SHA-256 note, the link to the history) have a dark
+   translucent capsule behind, like the game's chat. */
 .note{color:#CBD8E8; font-size:14px; text-align:center; margin-top:26px}
 .note, .all-releases{display:block; width:fit-content; max-width:100%; margin-left:auto; margin-right:auto;
   padding:9px 18px; background:rgba(0,0,0,.55); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
 
-/* Versiones publicadas (de la API de GitHub), como la lista de servidores del modo
-   multijugador: filas oscuras, y la última con el marco de la fila seleccionada. */
+/* Published versions (from the GitHub API), like the multiplayer server
+   list: dark rows, and the latest with the frame of the selected row. */
 .releases{max-width:860px; margin:40px auto 0; text-align:left}
 .releases-title{font-family:var(--f-mc); font-weight:400; font-size:16px; margin-bottom:16px; text-align:center;
   text-shadow:2px 2px 0 var(--mc-shadow); -webkit-font-smoothing:none}
@@ -294,7 +293,7 @@ a.card:hover h3{color:#1B1B1B}
 .all-releases{text-align:center; margin-top:20px; color:#CBD8E8; font-size:14px}
 .all-releases:hover{color:var(--mc-hover)}
 
-/* Petición de estrella: debajo de las descargas y, en una línea, bajo el botón del cierre. */
+/* Request for a star: under the downloads and, on one line, under the closing button. */
 .star-ask{display:grid; gap:14px; justify-items:center; text-align:center; margin-top:34px}
 .star-ask p{color:#E2ECF6; background:rgba(0,0,0,.6); padding:8px 16px}
 .star-link{margin-top:20px; font-size:14px}
@@ -303,7 +302,7 @@ a.card:hover h3{color:#1B1B1B}
 .star-link .i{width:16px; height:16px; fill:currentColor}
 
 /* ---------- FAQ ---------- */
-/* Paneles oscuros como el fondo del chat; las preguntas, largas, van en letra normal. */
+/* Dark panels like the chat's background; the long questions are in the ordinary font. */
 .faq{max-width:900px; margin:44px auto 0; display:grid; gap:10px; text-align:left}
 .faq details{background:rgba(0,0,0,.6); padding:18px 22px; box-shadow:inset 0 0 0 2px transparent; transition:box-shadow .15s}
 .faq details:hover{box-shadow:inset 0 0 0 2px #808080}
@@ -316,15 +315,15 @@ a.card:hover h3{color:#1B1B1B}
 .faq details[open] summary::after{content:"-"}
 .faq p{color:#C8D0DA; font-size:15px; margin-top:12px}
 
-/* ---------- CTA FINAL + PIE ---------- */
+/* ---------- FINAL CTA + FOOTER ---------- */
 .final{text-align:center; padding-block:clamp(72px,12vh,120px) clamp(48px,8vh,90px)}
-/* .lead lleva max-width, así que centrarlo necesita márgenes automáticos. */
+/* .lead has a max-width, so centring it needs automatic margins. */
 .final .lead{margin:0 auto 30px}
 .creeper{width:80px; margin:0 auto 26px; image-rendering:pixelated}
-/* Pie como la parte de abajo de la pantalla de título del juego: tierra oscurecida,
-   botones grises del juego con los iconos de la ventana «Acerca de» de la app, la versión
-   en la esquina izquierda y el aviso legal en la derecha, donde el juego pone su copyright.
-   Es opaco y tapa el suelo fijo del fondo al llegar al final. */
+/* Footer like the bottom of the game's title screen: darkened dirt,
+   the game's grey buttons with the icons of the app's "About" window, the version
+   in the left corner and the legal notice on the right, where the game puts its copyright.
+   It is opaque and covers the fixed ground of the background on reaching the end. */
 footer{position:relative; background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.7) 45%),
   url("mc/dirt.webp") 0 0/48px 48px; image-rendering:pixelated; box-shadow:0 -2px 0 #000, 0 -4px 0 rgba(255,255,255,.1)}
 footer .wrap{padding-block:30px calc(16px + env(safe-area-inset-bottom,0px))}
@@ -334,31 +333,31 @@ footer nav{display:flex; flex-wrap:wrap; justify-content:center; gap:10px}
 .foot-privacy{font-size:11px; color:#A9B2BE; image-rendering:auto}
 .foot-legal{font-size:11px; color:#A9B2BE; image-rendering:auto}
 
-/* Botón de descarga fijo abajo en móvil; se esconde al llegar a la sección de descargas. */
+/* Fixed download button at the bottom on a phone; it hides on reaching the downloads section. */
 .dock{position:fixed; z-index:55; left:var(--gut); right:var(--gut);
   bottom:calc(12px + env(safe-area-inset-bottom,0px)); display:none;
   transition:transform .25s, opacity .25s}
 .dock.away{transform:translateY(140%); opacity:0; pointer-events:none}
 
-/* ---------- ANIMACIONES DE ENTRADA ---------- */
-/* "colocar bloque": cae, aplasta al aterrizar y suelta un destello */
+/* ---------- ENTRANCE ANIMATIONS ---------- */
+/* "placing a block": it falls, squashes on landing and lets off a flash */
 .reveal{opacity:0; transform:translateY(34px) scale(.97)}
-/* Sin JavaScript nadie los hace aparecer: se enseñan tal cual en vez de quedar invisibles. */
+/* Without JavaScript nothing makes them appear: they are shown as they are instead of staying invisible. */
 @media (scripting: none){
   .reveal{opacity:1; transform:none}
   .build > span{opacity:1; transform:none}
   .chunk{clip-path:none}
 }
-/* Los titulares llegan como texto normal y site.js los parte en palabras (class "split") cuando
-   el script, que es diferido, se ejecuta. Entre medias se veía el titular entero, desaparecía y
-   volvía a montarse: un parpadeo en el elemento más grande de la portada. Con JavaScript activo
-   se esconde el titular sin partir hasta entonces; sin él se queda a la vista (arriba). */
+/* The headlines arrive as ordinary text and site.js splits them into words (class "split") when
+   the script, which is deferred, runs. In between, the whole headline was visible, vanished and
+   was put together again: a flicker in the largest element of the front page. With JavaScript on
+   the unsplit headline is hidden until then; without it, it stays visible (above). */
 @media (scripting: enabled){
   .build:not(.split){opacity:0}
 }
-/* Red de seguridad: si site.js no llega a ejecutarse (no se descarga, falla antes de terminar),
-   `html.reveal-ready` no se pone nunca y a los 3 s lo escondido se enseña tal cual en vez de
-   dejar la página en blanco. Con el script sano la marca se pone enseguida y esto no se aplica. */
+/* Safety net: if site.js never gets to run (not downloaded, fails before finishing),
+   `html.reveal-ready` is never set and after 3 s what was hidden is shown as it is instead of
+   leaving the page blank. With a healthy script the mark is set at once and this does not apply. */
 html:not(.reveal-ready) .reveal,
 html:not(.reveal-ready) .build:not(.split),
 html:not(.reveal-ready) .chunk{animation:shownow .01s 3s forwards}
@@ -369,13 +368,13 @@ html:not(.reveal-ready) .chunk{animation:shownow .01s 3s forwards}
   60%{opacity:1; transform:translateY(0) scale(1.03,.95)}
   100%{opacity:1; transform:translateY(0) scale(1)}
 }
-/* titulares que se montan palabra a palabra, como bloques encajando */
+/* headlines that are put together word by word, like blocks clicking into place */
 .build > span{display:inline-block; opacity:0; transform:translateY(-26px) rotate(-6deg)}
-/* Más corto que antes (.5 s y .07 s por palabra): el titular es el elemento más grande de la
-   portada, y hasta que no termina de encajar no cuenta como pintado. */
+/* Shorter than before (.5 s and .07 s per word): the headline is the largest element of the
+   front page, and until it finishes settling it does not count as painted. */
 .build.in > span{animation:snap .4s cubic-bezier(.2,1.6,.4,1) forwards; animation-delay:calc(var(--i) * .05s)}
 @keyframes snap{to{opacity:1; transform:translateY(0) rotate(0)}}
-/* "carga de chunk": el bloque aparece por franjas verticales, como el terreno al generarse */
+/* "chunk loading": the block appears in vertical strips, like terrain being generated */
 .chunk{clip-path:inset(0 100% 0 0)}
 .chunk.in{animation:chunkin .8s steps(8,end) forwards}
 @keyframes chunkin{to{clip-path:inset(0 0 0 0)}}
@@ -388,22 +387,22 @@ html:not(.reveal-ready) .chunk{animation:shownow .01s 3s forwards}
   .leaf{display:none}
 }
 
-/* ---------- TAMAÑOS ---------- */
-/* La letra del juego cambia a escalones de 8 px para seguir nítida. La altura también
-   cuenta: en una pantalla baja como la de un portátil de 13" a 150 % (1280x650) el
-   titular grande empujaba los botones fuera de la primera vista. */
+/* ---------- SIZES ---------- */
+/* The game's font changes in steps of 8 px to stay sharp. The height counts
+   too: on a short screen like a 13" laptop's at 150 % (1280x650) the
+   large headline pushed the buttons out of the first view. */
 @media (min-width:700px){ .h2{font-size:32px} }
 @media (min-width:900px) and (min-height:700px){ .hero h1{font-size:40px} }
 @media (min-width:1300px) and (min-height:820px){ .hero h1{font-size:48px} .h2{font-size:40px} }
-/* Lado a lado: pantalla ancha y apaisada. */
+/* Side by side: wide landscape screen. */
 @media (min-width:1000px) and (min-aspect-ratio:6/5){
   .hero{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr); gap:clamp(32px,4vw,56px);
     min-height:calc(100svh - var(--nav-h) - 10px)}
 }
-/* La barra se ajusta a lo que mide de verdad en cada idioma (las secciones en francés son
-   mucho más largas que en inglés): el script prueba primero a compactarla (.tight: el
-   botón pierde su segunda línea, que es decorativa) y, si aun así
-   no cabe, pasa las secciones al menú desplegable (.compact). */
+/* The bar fits what it really measures in each language (the sections in French are
+   much longer than in English): the script first tries to tighten it (.tight: the
+   button loses its second line, which is decorative) and, if it still
+   does not fit, moves the sections into the drop-down menu (.compact). */
 .nav.tight .dlbtn-txt i{display:none}
 .nav.compact nav{display:none}
 .nav.compact .menu-btn{display:inline-flex; margin-left:0}
@@ -422,12 +421,12 @@ html:not(.reveal-ready) .chunk{animation:shownow .01s 3s forwards}
 }
 [hidden]{display:none !important}
 
-/* Línea de Discord al final de cada guía. */
+/* Discord line at the end of each guide. */
 .guide-help{padding-block:clamp(32px,6vh,56px) 0}
 .guide-help .wrap{display:flex; flex-wrap:wrap; gap:14px 20px; justify-content:center; align-items:center; text-align:center}
 .guide-help p{margin:0; color:var(--gui-text, inherit)}
 
-/* Enlace de Discord destacado en la barra (y en el menú móvil, que copia estos enlaces). */
+/* Discord link standing out in the bar (and in the phone menu, which copies these links). */
 .nav-dc{display:inline-flex; align-items:center; gap:7px; background:#5865F2; color:#fff; padding:5px 12px;
   box-shadow:inset 2px 2px 0 #7C88FF, inset -2px -2px 0 #3B45B8, 0 0 0 2px #000; text-shadow:2px 2px 0 rgba(0,0,0,.45)}
 .nav-dc svg{width:18px; height:18px; flex:none; fill:currentColor}

@@ -1,14 +1,14 @@
-"""Genera web/assets/404/code.webp: el «404» de la página de error, hecho con cubos de piedra.
+"""Generates web/assets/404/code.webp: the "404" of the error page, made of stone cubes.
 
-Cada cifra es una rejilla de 6x9 cubos; cada cubo es la textura de piedra del juego
-(web/_tools/mc-src/stone.png) con un bisel de luz arriba-izquierda y sombra abajo-derecha, una
-extrusión oscura detrás, una sombra suave y un resplandor morado (el del portal). Se guarda en
-WebP sin pérdida: son bordes duros y se verían sucios con pérdida.
+Each digit is a grid of 6x9 cubes; each cube is the game's stone texture
+(web/_tools/mc-src/stone.png) with a light bevel at the top left and a shadow at the bottom right, a dark
+extrusion behind, a soft shadow and a purple glow (the portal's). Saved as lossless
+WebP: they are hard edges and would look dirty with loss.
 
-La ilustración de fondo (web/assets/404/hero.webp) NO sale de aquí: es una imagen generada con IA
-a partir del aspecto de Minecraft, y se guarda tal cual.
+The background illustration (web/assets/404/hero.webp) does NOT come from here: it is an AI-generated
+image based on the look of Minecraft, and is stored as it is.
 
-Uso (necesita Pillow):  python web/_tools/make_404_art.py
+Usage (needs Pillow):  python web/_tools/make_404_art.py
 """
 from pathlib import Path
 
@@ -23,10 +23,10 @@ GLYPH = {
     "0": [".XXXX.", "XXXXXX", "XX..XX", "XX..XX", "XX..XX", "XX..XX", "XX..XX", "XXXXXX", ".XXXX."],
 }
 
-CELL = 40       # píxeles de la imagen por cubo
-PAD = 36        # margen para que quepan la sombra y el resplandor
-DEPTH = 14      # grosor de la extrusión, en píxeles
-GAP_COLS = 1    # columnas vacías entre cifras
+CELL = 40       # image pixels per cube
+PAD = 36        # margin so the shadow and the glow fit
+DEPTH = 14      # thickness of the extrusion, in pixels
+GAP_COLS = 1    # empty columns between digits
 
 
 def cube(tex):

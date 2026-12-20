@@ -1,22 +1,22 @@
-// Comportamiento de la landing y de las guías. Es la fuente: web/index.html lo enlaza y
-// web/_i18n/build.py le pone la versión a la URL.
+// Behaviour of the landing page and the guides. This is the source: web/index.html links it and
+// web/_i18n/build.py adds the version to its URL.
 (function(){
-  // Lo que cambia con el idioma de la página lo pone build.py en atributos de este <script>:
-  // el archivo es el mismo para todas las versiones y no puede llevar textos traducidos.
+  // What changes with the page's language is put by build.py in attributes of this <script>:
+  // the file is the same for every version and cannot carry translated text.
   var script = document.currentScript, cfg = script.dataset;
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Lo decorativo (estrellas, paisaje) se dibuja cuando el navegador queda libre, no antes del
-  // primer pintado: así el titular y los botones no esperan al trabajo de los fondos.
+  // What is decorative (stars, landscape) is drawn when the browser is idle, not before the
+  // first paint: that way the headline and the buttons do not wait for the backgrounds' work.
   var idle = window.requestIdleCallback
     ? function(fn){ requestIdleCallback(fn, { timeout: 1200 }); }
     : function(fn){ setTimeout(fn, 300); };
 
-  // --- estrellas del cielo nocturno ---
+  // --- stars of the night sky ---
   var stars = document.getElementById('stars');
   idle(function(){
   var frag = document.createDocumentFragment();
-  // Menos estrellas en pantallas pequeñas: son 90 elementos animados y en un móvil lento
-  // solo suman trabajo de estilos.
+  // Fewer stars on small screens: they are 90 animated elements and on a slow phone
+  // they only add style work.
   for (var i = 0, n = innerWidth < 700 ? 40 : 90; i < n; i++) {
     var s = document.createElement('i');
     s.className = 'star';
@@ -28,9 +28,9 @@
   stars.appendChild(frag);
   });
 
-  // --- titulares que se montan palabra a palabra ---
-  // Recorre los nodos hijos en vez de partir el HTML en crudo: así las etiquetas
-  // internas (p. ej. la palabra resaltada) sobreviven intactas.
+  // --- headlines that are put together word by word ---
+  // It walks the child nodes instead of splitting the raw HTML: that way the inner
+  // tags (the highlighted word, say) survive untouched.
   document.querySelectorAll('.build').forEach(function(el){
     var out = document.createDocumentFragment(), i = 0;
     [].slice.call(el.childNodes).forEach(function(node){
@@ -52,11 +52,11 @@
     });
     el.textContent = '';
     el.appendChild(out);
-    // Hasta esta marca el CSS esconde el titular (con JavaScript activo): ver ".build:not(.split)".
+    // Until this mark the CSS hides the headline (with JavaScript on): see ".build:not(.split)".
     el.classList.add('split');
   });
 
-  // --- aparición al entrar en pantalla (bloque colocado / chunk cargado) ---
+  // --- appearing on entering the screen (block placed / chunk loaded) ---
   var io = new IntersectionObserver(function(entries){
     entries.forEach(function(e){
       if (!e.isIntersecting) return;
@@ -67,69 +67,53 @@
       }
       el.classList.add('in');
       io.unobserve(el);
-      if (el.dataset.count !== undefined) countUp(el);
-      el.querySelectorAll && el.querySelectorAll('[data-count]').forEach(countUp);
     });
   }, { threshold: 0.18, rootMargin: '0px 0px -60px 0px' });
 
   document.querySelectorAll('.reveal, .build, .chunk').forEach(function(el){
-    if (reduced) { el.classList.add('in'); el.querySelectorAll('[data-count]').forEach(countUp); return; }
+    if (reduced) { el.classList.add('in'); return; }
     io.observe(el);
   });
-  // El script llegó hasta aquí: el CSS ya no necesita su red de seguridad de 3 s para enseñar
-  // lo que los observadores van a ir descubriendo.
+  // The script got this far: the CSS no longer needs its 3 s safety net to show
+  // what the observers are going to uncover.
   document.documentElement.classList.add('reveal-ready');
 
-  // --- contadores ---
-  function countUp(el){
-    if (el.dataset.done) return;
-    el.dataset.done = '1';
-    var target = parseInt(el.dataset.count, 10), suffix = el.dataset.suffix || '', t0 = null;
-    if (reduced || target === 0) { el.textContent = target + suffix; return; }
-    requestAnimationFrame(function step(ts){
-      if (!t0) t0 = ts;
-      var k = Math.min((ts - t0) / 900, 1);
-      el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3))) + suffix;
-      if (k < 1) requestAnimationFrame(step);
-    });
-  }
-
-  // --- scroll: barra de XP, ciclo día/noche, parallax del terreno ---
+  // --- scroll: XP bar, day/night cycle, parallax of the terrain ---
   var xp = document.getElementById('xp'), orbit = document.getElementById('orbit'),
       root = document.documentElement, ticking = false;
 
-  // amanece en el primer tercio y anochece en el último: el día vive en el centro
+  // dawn in the first third and dusk in the last: day lives in the middle
   function dayAt(p){
     var d = p < 0.35 ? p / 0.35 : (p > 0.78 ? 1 - (p - 0.78) / 0.22 : 1);
     return Math.max(0, Math.min(1, d));
   }
 
-  // Leer scrollHeight justo después de escribir estilos obliga al navegador a recalcular todo el
-  // layout de golpe (122 ms en móvil lento). Se mide aquí, fuera del scroll, con un ResizeObserver
-  // que avisa cuando el layout ya está hecho y cuando cambia el alto de la página.
+  // Reading scrollHeight right after writing styles forces the browser to recalculate the whole
+  // layout at once (122 ms on a slow phone). It is measured here, outside the scroll, with a
+  // ResizeObserver that reports when the layout is done and when the page's height changes.
   var docMax = 0, cloudDay = -1;
   new ResizeObserver(function(){ docMax = document.body.scrollHeight - innerHeight; onScroll(); })
     .observe(document.body);
   function onScroll(){
     var max = docMax;
     var p = max > 0 ? Math.min(scrollY / max, 1) : 0;
-    // La barra de XP es un indicador de progreso, no un adorno: se actualiza siempre,
-    // también con "movimiento reducido" activado.
+    // The XP bar is a progress indicator, not an ornament: it is always updated,
+    // also with "reduced motion" on.
     xp.style.setProperty('--p', (p * 100) + '%');
-    // El ciclo día/noche es un cambio de color ligado a la posición, no un movimiento:
-    // se aplica también con "movimiento reducido" para que nadie se pierda el efecto.
+    // The day/night cycle is a change of colour tied to the position, not a movement:
+    // it applies with "reduced motion" too, so that nobody misses the effect.
     var d = dayAt(p);
     root.style.setProperty('--day', d.toFixed(3));
-    // El naranja del amanecer/atardecer se enciende a medio camino entre noche y día.
+    // The orange of dawn and dusk lights up half way between night and day.
     root.style.setProperty('--dusk', (1 - Math.abs(2 * d - 1)).toFixed(3));
-    // Sol y luna: una vuelta completa a lo largo de la página, sincronizada con el ciclo.
-    // A 180° la luna está en lo alto (noche, arriba del todo); a 0° lo está el sol
-    // (mediodía, mitad de la página); al final vuelve a 180° y anochece otra vez.
-    // Va ligado a la posición del scroll, igual que el color del cielo, así que también
-    // se aplica con "movimiento reducido": si no, el cielo cambiaba sin que el sol se moviera.
+    // Sun and moon: one full turn along the page, in step with the cycle.
+    // At 180° the moon is at the top (night, the very top); at 0° the sun is
+    // (noon, the middle of the page); at the end it is back at 180° and night falls again.
+    // It is tied to the scroll position, like the colour of the sky, so it applies
+    // with "reduced motion" too: otherwise the sky changed without the sun moving.
     orbit.style.setProperty('--orbit', (180 + p * 360).toFixed(1) + 'deg');
-    // Con «movimiento reducido» las nubes no se animan, solo cambian de color con el cielo: se
-    // redibujan cuando el cielo ha cambiado de verdad, no en cada fotograma del scroll.
+    // With "reduced motion" the clouds are not animated, they only change colour with the sky: they
+    // are redrawn when the sky has really changed, not on every frame of the scroll.
     if (reduced && Math.abs(d - cloudDay) > .02) { cloudDay = d; drawClouds(0); }
     ticking = false;
   }
@@ -138,8 +122,8 @@
   }, { passive: true });
   onScroll();
 
-  // --- paisaje del fondo con las texturas del juego ---
-  // Junto al propio script, sea cual sea la página que lo cargue.
+  // --- background landscape with the game's textures ---
+  // Next to the script itself, whichever page loads it.
   var MC = new URL('mc/', script.src).href;
   var TEX = ['grass_side','dirt','stone','sand','gravel','oak_log','oak_leaves','short_grass','fern',
     'tall_grass_bottom','tall_grass_top','poppy','dandelion','cornflower','oxeye_daisy','azure_bluet','sugar_cane'];
@@ -150,16 +134,16 @@
     });
   }
 
-  // Generador con semilla: el paisaje sale igual en cada visita y en cada idioma.
+  // Seeded generator: the landscape comes out the same on every visit and in every language.
   function rng(seed){ return function(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
 
-  // --- nubes en 3D ---
-  // Cámara en el suelo mirando al horizonte; el mapa de nubes es un techo a 128 bloques
-  // por encima (el juego las pone a la altura 192 y el jugador anda cerca de la 64). Se
-  // pinta de lejos a cerca: cara inferior al 70 % de luz, laterales al 80 % y la cara que
-  // mira al jugador al 90 %, las sombras que pone el juego. Las celdas seguidas de una fila
-  // van en un solo trozo y cada fila pisa un poco la siguiente, para que el suavizado del
-  // canvas no deje juntas.
+  // --- 3D clouds ---
+  // Camera on the ground looking at the horizon; the cloud map is a ceiling 128 blocks
+  // above (the game puts them at height 192 and the player walks around 64). It is
+  // painted from far to near: underside at 70 % light, sides at 80 % and the face that
+  // looks at the player at 90 %, the shades the game uses. Consecutive cells of a row
+  // go in a single piece and each row overlaps the next a little, so that the canvas
+  // smoothing leaves no seams.
   var cloudCv = document.getElementById('clouds'), cloudG = cloudCv.getContext('2d'), cloudMap = null;
   var CELL = 12, CH = 128, CT = 4, ZFAR = 1400;
   function cloudAt(i, j){ return cloudMap[((j & 255) * 256 + (i & 255)) * 4 + 3] > 128; }
@@ -173,11 +157,11 @@
     }
     var g = cloudG; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
     var day = parseFloat(root.style.getPropertyValue('--day')) || 0;
-    // Niebla del color del horizonte del cielo de cada momento; de noche, nubes grises.
+    // Fog of the colour of the sky's horizon at each moment; at night, grey clouds.
     var fog = lerp([16, 30, 56], [36, 90, 138], day);
     var white = lerp([62, 70, 94], [255, 255, 255], day);
     var under = white.map(function(v){ return v * .7; }), side = white.map(function(v){ return v * .8; }), front = white.map(function(v){ return v * .9; });
-    // El horizonte se esconde detrás de las colinas del fondo.
+    // The horizon hides behind the far hills.
     var horizon = h - land.offsetHeight * .45, f = Math.max(h, w * .55) * .75, cx = w / 2;
     var off = (reduced ? 0 : t / 1000 * .8) / CELL, oi = Math.floor(off), of = off - oi;
     function P(x, y, z){ return [cx + f * x / z, horizon - f * y / z]; }
@@ -211,8 +195,8 @@
     var tg = t.getContext('2d'); tg.drawImage(clouds, 0, 0);
     cloudMap = tg.getImageData(0, 0, 256, 256).data;
     drawClouds(performance.now());
-    // Se mueven muy despacio: 15 fotogramas por segundo bastan. Con «reducir movimiento»
-    // solo se redibujan al cambiar el cielo (ver onScroll) o el tamaño.
+    // They move very slowly: 15 frames a second are enough. With "reduce motion"
+    // they are only redrawn when the sky changes (see onScroll) or the size does.
     var last = 0;
     if (!reduced) requestAnimationFrame(function tick(t){
       requestAnimationFrame(tick);
@@ -227,18 +211,18 @@
 
   function drawLand(){
     var W = innerWidth, small = W < 700 || innerHeight < 700;
-    // Con la pestaña oculta o en una vista previa el ancho puede ser 0: se espera al
-    // siguiente resize en vez de fallar al dibujar un canvas vacío.
+    // With the tab hidden or in a preview the width can be 0: wait for the
+    // next resize instead of failing when drawing an empty canvas.
     if (!W) return;
     lastW = W;
-    var B = small ? 32 : 48;                 // un bloque: 2 o 3 px por píxel de la textura
-    // En pantallas pequeñas el paisaje se dibuja a 1x: el canvas ya se amplía con
-    // image-rendering:pixelated, así que los bloques salen igual de nítidos, pero son hasta 4 veces
-    // menos píxeles que rellenar en un móvil, que era la mayor parte del trabajo de arranque.
+    var B = small ? 32 : 48;                 // a block: 2 or 3 px per pixel of the texture
+    // On small screens the landscape is drawn at 1x: the canvas is already enlarged with
+    // image-rendering:pixelated, so the blocks come out just as sharp, but there are up to 4 times
+    // fewer pixels to fill on a phone, which was most of the start-up work.
     var dpr = small ? 1 : Math.min(devicePixelRatio || 1, 2), r = rng(20261014);
     var FLOWERS = ['poppy','dandelion','cornflower','oxeye_daisy','azure_bluet'];
 
-    // Tres capas: las de atrás con bloques más pequeños y neblina del color del cielo.
+    // Three layers: the ones behind with smaller blocks and a haze of the sky's colour.
     var layers = [
       { b: Math.round(B * .5),  base: 6, spread: 3, fog: .55, trees: .05, front: false },
       { b: Math.round(B * .72), base: 3, spread: 2, fog: .3,  trees: .07, front: false },
@@ -253,7 +237,7 @@
         h = Math.max(L.base - L.spread + (L.front ? 1 : 0), Math.min(L.base + L.spread, h));
         cells.push({ h: h });
       }
-      // Charca con arena en las orillas y cañas de azúcar, solo en la capa de delante.
+      // Pond with sand on its banks and sugar cane, only in the front layer.
       var pond = null;
       if (L.front && cols >= 16) {
         var len = cols >= 30 ? 6 : 4, s = Math.floor(cols * .58);
@@ -265,7 +249,7 @@
         for (p = s; p < s + len; p++) { cells[p].h = L.base - 1; cells[p].water = true; }
         cells[s + len].cane = 2 + Math.floor(r() * 2);
       }
-      // Árboles: en la capa de delante solo uno, a la derecha, para no quedar detrás del texto.
+      // Trees: only one in the front layer, on the right, so it does not end up behind the text.
       var trees = [];
       cells.forEach(function(c, x){
         if (c.water || c.sand || x < 2 || x > cols - 3) return;
@@ -311,8 +295,8 @@
         else if (cell.plant) block(cell.plant, x, cell.h);
         if (cell.cane) for (var k = 0; k < cell.cane; k++) block('sugar_cane', x, cell.h + k);
       });
-      // Roble como los del juego: tronco de 4 o 5 bloques y copa de dos capas anchas y dos
-      // estrechas. Las hojas tienen huecos, así que se ve el tronco por detrás.
+      // An oak like the game's: a trunk of 4 or 5 blocks and a crown of two wide layers and two
+      // narrow ones. The leaves have holes, so the trunk shows from behind.
       part.trees.forEach(function(t){
         for (var y = 0; y < t.t; y++) block('oak_log', t.x, t.h + y);
         var tt = t.h + t.t;
@@ -342,18 +326,18 @@
       if (L.fog) {
         c.setTransform(1, 0, 0, 1, 0, 0);
         c.globalCompositeOperation = 'source-atop';
-        c.fillStyle = 'rgba(42,92,140,' + L.fog + ')';      // el azul del horizonte de día
+        c.fillStyle = 'rgba(42,92,140,' + L.fog + ')';      // the blue of the horizon by day
         c.fillRect(0, 0, lc.width, lc.height);
       }
       g.drawImage(lc, 0, 0);
-      // El agua va aparte, encima del lecho de la charca, para animarla con CSS.
+      // The water goes apart, on top of the pond's bed, to animate it with CSS.
       if (part.pond) {
         var w = document.createElement('div');
         w.className = 'water';
         w.style.left = (part.pond.s * b) + 'px';
         w.style.width = (part.pond.len * b) + 'px';
         w.style.bottom = ((L.base - 1) * b) + 'px';
-        w.style.height = Math.round(b * 14 / 16) + 'px';      // el agua del juego no llena el bloque
+        w.style.height = Math.round(b * 14 / 16) + 'px';      // the game's water does not fill the block
         w.style.setProperty('--b', b + 'px');
         w.style.backgroundImage = 'url(' + MC + 'water.webp)';
         w.style.backgroundSize = b + 'px ' + (b * 32) + 'px';
@@ -366,20 +350,20 @@
     land.style.height = H + 'px';
     land.appendChild(canvas);
     overlays.forEach(function(o){ land.appendChild(o); });
-    // Alto del suelo de delante: el pie deja este hueco para que su texto quede sobre la hierba.
+    // Height of the front ground: the footer leaves this gap so its text sits on the grass.
     root.style.setProperty('--ground', (layers[2].base * B) + 'px');
   }
 
   Promise.all(TEX.map(load)).then(function(){ idle(drawLand); });
-  // En móvil la barra de direcciones cambia el alto al hacer scroll: solo se redibuja si
-  // cambia el ancho, que es lo que altera el paisaje.
+  // On a phone the address bar changes the height while scrolling: redraw only if the
+  // width changes, which is what alters the landscape.
   var landTimer;
   addEventListener('resize', function(){
     if (innerWidth === lastW) return;
     clearTimeout(landTimer); landTimer = setTimeout(drawLand, 200);
   });
 
-  // --- menú para pantallas estrechas: los mismos enlaces de la barra ---
+  // --- menu for narrow screens: the same links as the bar ---
   var menu = document.getElementById('menu'), menuBtn = document.getElementById('menuBtn');
   [].forEach.call(document.querySelectorAll('#sections a'), function(a){ menu.appendChild(a.cloneNode(true)); });
   function setMenu(open){ menu.hidden = !open; menuBtn.setAttribute('aria-expanded', open); }
@@ -388,7 +372,7 @@
   document.addEventListener('click', function(e){ if (!menu.hidden && !menu.contains(e.target)) setMenu(false); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setMenu(false); });
 
-  // --- selector de idioma: el botón enseña el idioma marcado y abre la lista ---
+  // --- language picker: the button shows the chosen language and opens the list ---
   var langBtn = document.getElementById('langBtn'), langList = document.getElementById('langList');
   var cur = langList.querySelector('a.on');
   if (cur) {
@@ -396,7 +380,7 @@
     var cs = document.getElementById('langCur');
     cs.parentNode.insertBefore(flag, cs);
     cs.textContent = cur.getAttribute('hreflang').split('-')[0].toUpperCase();
-    // El nombre accesible tiene que empezar por el texto visible (WCAG 2.5.3).
+    // The accessible name has to begin with the visible text (WCAG 2.5.3).
     langBtn.setAttribute('aria-label', cs.textContent + ' · ' + langBtn.getAttribute('aria-label'));
   }
   function setLangs(open){ langList.hidden = !open; langBtn.setAttribute('aria-expanded', open); }
@@ -404,7 +388,7 @@
   document.addEventListener('click', function(e){ if (!langList.hidden && !langList.contains(e.target)) setLangs(false); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setLangs(false); });
 
-  // --- la barra se compacta solo si no cabe (ver .tight y .compact en el CSS) ---
+  // --- the bar tightens only if it does not fit (see .tight and .compact in the CSS) ---
   var navEl = document.querySelector('.nav'), navWrap = navEl.querySelector('.wrap');
   function fitNav(){
     navEl.classList.remove('tight', 'compact');
@@ -415,18 +399,18 @@
   addEventListener('resize', fitNav);
   if (document.fonts) document.fonts.ready.then(fitNav);
 
-  // --- el botón fijo de descarga del móvil se aparta al llegar a las descargas ---
+  // --- the fixed download button of the phone steps aside on reaching the downloads ---
   var dock = document.getElementById('dock');
   new IntersectionObserver(function(entries){
     dock.classList.toggle('away', entries[0].isIntersecting);
   }, { rootMargin: '0px 0px -30% 0px' }).observe(document.getElementById('descargas'));
 
-  // --- versiones y descargas reales, desde la API de GitHub ---
-  // Sin autenticar son 60 peticiones/hora por IP; si falla (límite, sin red, repo privado)
-  // los enlaces se quedan como están, apuntando a la página de releases. Nunca rompe la página.
+  // --- real versions and downloads, from the GitHub API ---
+  // Unauthenticated it is 60 requests an hour per IP; if it fails (limit, no network, private repo)
+  // the links stay as they are, pointing at the releases page. It never breaks the page.
   var REPO = 'JuanP-G/MC-ServerLauncher';
-  // Un .dmg por arquitectura: el de Apple Silicon no arranca en un Mac Intel. «mac» es todo .dmg
-  // que no sea el de Intel (así una versión antigua con un único .dmg sigue funcionando).
+  // One .dmg per architecture: the Apple Silicon one does not start on an Intel Mac. "mac" is any
+  // .dmg that is not the Intel one (so an old version with a single .dmg still works).
   var INTEL = /Intel|x64|x86_64/i;
   var MATCH = {
     win:         function(n){ return /\.exe$/i.test(n); },
@@ -434,27 +418,27 @@
     mac:         function(n){ return /\.dmg$/i.test(n) && !INTEL.test(n); },
     'mac-intel': function(n){ return /\.dmg$/i.test(n) && INTEL.test(n); }
   };
-  // Las direcciones vienen de la respuesta de la API: el botón solo descarga si el archivo es de las
-  // versiones de este repositorio, en GitHub y por https. Si no, se queda en la página de versiones.
+  // The addresses come from the API's answer: the button only downloads if the file is one of this
+  // repository's releases, on GitHub and over https. If not, it stays on the releases page.
   var DOWNLOAD_PREFIX = 'https://github.com/' + REPO + '/releases/download/';
 
-  // El título de cada versión en el idioma de la página. En GitHub van como «español / inglés»;
-  // en alemán, francés y portugués los pone build.py en data-titles (web/_i18n/releases.json) y,
-  // si una versión aún no está ahí, se enseña el inglés.
+  // The title of each version in the page's language. On GitHub they are "Spanish / English";
+  // for German, French and Portuguese build.py puts them in data-titles (web/_i18n/releases.json)
+  // and, if a version is not there yet, the English one is shown.
   var lang = document.documentElement.lang.split('-')[0], titles = {};
-  try { titles = JSON.parse(cfg.titles || '{}'); } catch (e) { /* sin traducciones */ }
+  try { titles = JSON.parse(cfg.titles || '{}'); } catch (e) { /* no translations */ }
   function releaseTitle(rel){
     if (Object.prototype.hasOwnProperty.call(titles, rel.tag_name)) return titles[rel.tag_name];
-    // Muchos títulos repiten el número de versión al principio; nos quedamos con la parte útil.
+    // Many titles repeat the version number at the start; we keep the useful part.
     var full = (rel.name || rel.tag_name).replace(/^MC Server Launcher\s*[\d.]*\s*[—-]\s*/, '');
     var cut = full.indexOf(' / ');
     if (cut < 0) return full;
     return lang === 'es' ? full.slice(0, cut) : full.slice(cut + 3);
   }
 
-  // El listado se guarda diez minutos en la pestaña: cambiar de idioma o volver a la portada no
-  // vuelve a bajarlo (son unos 35 KB y la API sin autenticar da 60 peticiones/hora por IP). Solo
-  // se guardan los campos que se usan. Si el almacenamiento no está disponible, se pide siempre.
+  // The list is kept ten minutes in the tab: changing language or going back to the front page does
+  // not download it again (about 35 KB, and the API gives 60 unauthenticated requests an hour per
+  // IP). Only the fields in use are kept. If storage is not available, it is always requested.
   var CACHE_KEY = 'mcsl-releases', CACHE_MS = 10 * 60 * 1000;
   function slim(r){
     return {
@@ -470,7 +454,7 @@
       var hit = JSON.parse(sessionStorage.getItem(CACHE_KEY));
       if (hit && Array.isArray(hit.releases) && hit.releases.length && Date.now() - hit.at < CACHE_MS)
         return Promise.resolve(hit.releases);
-    } catch (e) { /* sin almacenamiento o dato roto: se pide de nuevo */ }
+    } catch (e) { /* no storage or broken data: request it again */ }
     return fetch('https://api.github.com/repos/' + REPO + '/releases?per_page=8')
       .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function(releases){
@@ -488,9 +472,9 @@
       var latest = published.find(function(r){ return !r.prerelease; }) || published[0];
       if (latest) document.getElementById('footVer').textContent = 'MC-ServerLauncher ' + latest.tag_name.replace(/^v/, '');
 
-      // Solo las tarjetas por sistema operativo descargan el archivo: los botones
-      // generales (nav, hero y cierre) llevan a esta sección para que el usuario elija
-      // el suyo, en vez de bajarle el de Windows sin preguntar.
+      // Only the per operating system cards download the file: the general
+      // buttons (nav, hero and closing) lead to that section so that the user chooses
+      // theirs, instead of being handed the Windows one without asking.
       if (latest && latest.assets) {
         Object.keys(MATCH).forEach(function(os){
           var asset = latest.assets.find(function(a){ return MATCH[os](a.name); });
@@ -503,7 +487,7 @@
         });
       }
 
-      // Listado de versiones publicadas.
+      // List of published versions.
       var list = document.getElementById('releaseList');
       if (!list) return;
       list.innerHTML = '';
@@ -514,7 +498,7 @@
         tag.className = 'rel-tag'; tag.textContent = rel.tag_name;
         var name = document.createElement('a');
         name.className = 'rel-name';
-        // La dirección viene de la respuesta de la API: solo se sigue si es de GitHub y por https.
+        // The address comes from the API's answer: it is only followed if it is GitHub's and over https.
         name.href = /^https:\/\/github\.com\//.test(rel.html_url)
           ? rel.html_url : 'https://github.com/' + REPO + '/releases';
         name.textContent = releaseTitle(rel);
@@ -542,7 +526,7 @@
       list.replaceChildren(li);
     });
 
-  // --- la captura se inclina siguiendo el ratón ---
+  // --- the screenshot tilts following the mouse ---
   var shot = document.getElementById('shot');
   if (shot && !reduced && matchMedia('(pointer:fine)').matches) {
     addEventListener('mousemove', function(e){

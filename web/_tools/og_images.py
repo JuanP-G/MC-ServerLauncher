@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """
-Genera las imágenes para compartir el enlace (Open Graph / Twitter), una por idioma:
-web/assets/og/es.jpg, en.jpg, de.jpg, fr.jpg y pt.jpg, de 1200x630.
+Generates the images for sharing the link (Open Graph / Twitter), one per language:
+web/assets/og/es.jpg, en.jpg, de.jpg, fr.jpg and pt.jpg, 1200x630.
 
-    python web/_tools/og_images.py [ruta a chrome.exe o msedge.exe]
+    python web/_tools/og_images.py [path to chrome.exe or msedge.exe]
 
-Las dibuja Chrome (o Edge) sin ventana a partir de una plantilla HTML con los recursos de
-la propia web, así salen con la misma letra, texturas y captura. Los textos se sacan de
-web/_i18n/strings.json, de modo que si cambia el titular de la web basta con volver a
-ejecutar el script después de build.py.
+Chrome (or Edge) draws them without a window from an HTML template with the site's own
+resources, so they come out with the same font, textures and screenshot. The texts are taken from
+web/_i18n/strings.json, so if the site's headline changes it is enough to run the
+script again after build.py.
 
-1200x630 es el tamaño que piden Facebook, LinkedIn, X, Discord, WhatsApp y Telegram para
-la tarjeta grande; con la captura sola (16:9) varias de ellas recortaban los lados.
+1200x630 is the size Facebook, LinkedIn, X, Discord, WhatsApp and Telegram ask for the
+large card; with the screenshot alone (16:9) several of them cropped the sides.
 """
 import html
 import json
@@ -93,7 +93,7 @@ def find_browser():
     for b in BROWSERS:
         if pathlib.Path(b).exists():
             return b
-    return shutil.which("chrome") or shutil.which("chromium") or sys.exit("No encuentro Chrome ni Edge: pasa la ruta.")
+    return shutil.which("chrome") or shutil.which("chromium") or sys.exit("Chrome or Edge not found: pass the path.")
 
 
 def main():
@@ -103,14 +103,14 @@ def main():
     missing = []
     for code in (k for k in data if not k.startswith("_")):
         s = data[code]["strings"]
-        # Antes, una cadena sin traducir se quedaba en español sin avisar y salía una imagen
-        # de otro idioma con texto español. Solo la línea de sistemas (nombres propios) es igual
-        # en todos los idiomas a propósito.
+        # Before, an untranslated string stayed in Spanish without a word and an image of another
+        # language came out with Spanish text. Only the line of systems (proper names) is the same
+        # in every language on purpose.
         missing += ["[%s] %r" % (code, v) for k, v in SPANISH.items()
                     if k not in SAME_IN_ALL_LANGUAGES and v not in s]
         langs[code] = {k: s.get(v, v) for k, v in SPANISH.items()}
     if missing:
-        sys.exit("Faltan traducciones en web/_i18n/strings.json; no se genera ninguna imagen:\n  "
+        sys.exit("Translations missing in web/_i18n/strings.json; no image is generated:\n  "
                  + "\n  ".join(missing))
     OUT.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
