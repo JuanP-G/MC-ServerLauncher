@@ -50,7 +50,10 @@ public enum ConfigEffect
     ReloadBackups = 1 << 10,
 
     /// <summary>Look at the firewall again: the port, or whether Bedrock is on at all, changed.</summary>
-    RecheckFirewall = 1 << 11
+    RecheckFirewall = 1 << 11,
+
+    /// <summary>Ask again which tunnel address goes with the server, Java and Bedrock.</summary>
+    RefreshTunnels = 1 << 12
 }
 
 /// <summary>
@@ -110,10 +113,13 @@ public static class ServerConfigEffects
         // list binds, and it writes back here, so the two have to be kept the same value.
         new(nameof(ServerConfig.Name), None, None, ConfigEffect.MirrorName),
 
-        // The one field that moves everything: it is the server's whole identity on disk.
+        // The one field that moves everything: it is the server's whole identity on disk. Its ports
+        // and Geyser's config come from the folder too, so the firewall and the tunnel that match
+        // them have to be looked at again.
         new(nameof(ServerConfig.FolderPath), None, None,
             ConfigEffect.RereadPort | ConfigEffect.RereadInfo | ConfigEffect.RescanContent
-            | ConfigEffect.ReloadBackups | ConfigEffect.RestartWakeListener),
+            | ConfigEffect.ReloadBackups | ConfigEffect.RestartWakeListener
+            | ConfigEffect.RecheckFirewall | ConfigEffect.RefreshTunnels),
 
         Unshown(nameof(ServerConfig.JarFile),
             "Read when the server is launched, and never shown."),
@@ -182,8 +188,10 @@ public static class ServerConfigEffects
         new(nameof(ServerConfig.ExtraJvmArgs), new[] { nameof(ServerViewModel.ShowMemoryNotice) }, None,
             ConfigEffect.None),
 
-        // The signal bars warn about a server published without a tunnel.
-        new(nameof(ServerConfig.PlayitEnabled), None, None, ConfigEffect.RefreshSignal),
+        // The signal bars warn about a server published without a tunnel, and the addresses shown
+        // are the tunnel's, or "only on this network" without one.
+        new(nameof(ServerConfig.PlayitEnabled), None, None,
+            ConfigEffect.RefreshSignal | ConfigEffect.RefreshTunnels),
 
         new(nameof(ServerConfig.TunnelAddress), None, None, ConfigEffect.MirrorTunnelAddress),
 

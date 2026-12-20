@@ -563,4 +563,74 @@ public class Audit160LowsTests : IDisposable
             System.Globalization.CultureInfo.CurrentCulture = culture;
         }
     }
+
+    // ------------------------------------------------------------ the folder and Playit switch redo what follows them
+
+    [Fact]
+    public void MovingTheFolderOrSwitchingPlayitLooksAtTheFirewallAndTunnelsAgain()
+    {
+        var folder = ServerConfigEffects.All.Single(r => r.ConfigProperty == nameof(ServerConfig.FolderPath));
+        Assert.True(folder.Effects.HasFlag(ConfigEffect.RecheckFirewall));
+        Assert.True(folder.Effects.HasFlag(ConfigEffect.RefreshTunnels));
+
+        Dispatcher.UIThread.Invoke(() =>
+        {
+            var config = Config("tunnelled");
+            config.CrossplayEnabled = true;
+            config.BedrockPort = 19132;
+            config.PlayitEnabled = true;
+            var server = new ServerViewModel(config);
+            Assert.Equal(BedrockAddressState.Waiting, server.BedrockState);
+
+            config.PlayitEnabled = false;
+
+            // Without a tunnel there is no address to wait for; it kept waiting until the next poll.
+            Assert.Equal(BedrockAddressState.LocalOnly, server.BedrockState);
+        });
+    }
+
+    // ------------------------------------------------------------ what the review of this branch found
+
+    [Fact]
+    public void ANoteThatNowNamesAnotherServerRedrawsTheList()
+    {
+        var a = new ServerFact("A", "Paper", false, null);
+        var b = new ServerFact("B", "Paper", false, null);
+        ReleaseNote first = null!, second = null!;   // compared by reference; nothing reads them here
+        NewsEntry Entry(IReadOnlyList<ServerFact> one, IReadOnlyList<ServerFact> two) => new("v1", null,
+            [new NoteFit(first, one), new NoteFit(second, two)], null, NewsTag.New);
+
+        // The same two servers named in all, but by other notes: it compared only the total.
+        Assert.False(NewsViewModel.SameEntries([Entry([a, b], [])], [Entry([a], [b])]));
+        Assert.True(NewsViewModel.SameEntries([Entry([a], [b])], [Entry([a], [b])]));
+    }
+
+    [Fact]
+    public async Task ALanguageThatCannotBeSavedSaysSoOnThePage()
+    {
+        await WithDialogsAsync(_ =>
+        {
+            var main = new MainViewModel(_dataDir);
+            main.Settings.SaveOverride = _ => throw new IOException("disk full", unchecked((int)0x80070070));
+            var other = main.Languages.First(l => l != main.SelectedLanguage);
+
+            main.SelectedLanguage = other;
+
+            // It saved straight to the file and dropped the answer.
+            Assert.True(main.Settings.HasSaveProblem);
+            return Task.CompletedTask;
+        });
+    }
+
+    [Fact]
+    public void AColourStillWaitingIsSavedWhenTheWindowCloses()
+    {
+        var source = File.ReadAllText(Path.Combine(
+            LocalizationTests.RepoRoot(), "McServerLauncher", "Views", "MainWindow.axaml.cs"));
+        var start = source.IndexOf("protected override async void OnClosing", StringComparison.Ordinal);
+        var decision = source.IndexOf("CloseDecision.Next", start, StringComparison.Ordinal);
+
+        // Before anything decides whether this close hides, waits or quits.
+        Assert.Contains("Settings.CommitColours();", source[start..decision]);
+    }
 }

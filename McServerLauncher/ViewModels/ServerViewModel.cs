@@ -610,6 +610,11 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         if (row.Effects.HasFlag(ConfigEffect.RestartWakeListener)) FollowPortChange();
         if (row.Effects.HasFlag(ConfigEffect.ReloadBackups)) Backups.RefreshIfLoaded();
         if (row.Effects.HasFlag(ConfigEffect.RecheckFirewall)) _ = RefreshFirewallNoticeAsync();
+        if (row.Effects.HasFlag(ConfigEffect.RefreshTunnels))
+        {
+            _ = _tunnel.RefreshAsync();
+            _ = RefreshBedrockAddressAsync();
+        }
 
         if (row.ModsProperties.Length > 0 || row.Effects != ConfigEffect.None)
             Mods.ApplyConfigChange(row.ModsProperties, row.Effects);
