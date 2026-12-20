@@ -63,6 +63,9 @@ public sealed partial class NewsNoticeViewModel : ObservableObject
         Marked = marked;
     }
 
+    /// <summary>The notice it shows.</summary>
+    internal NewsNoticeRow Row => _row;
+
     public string Title => _row.Text.Title;
     public string Body => _row.Text.Body;
     public bool HasBody => _row.Text.Body.Length > 0;
@@ -445,9 +448,13 @@ public partial class NewsViewModel : ObservableObject
             _board = BuildBoard();
         }
 
-        Notices.Clear();
-        foreach (var row in _board.Notices)
-            Notices.Add(new NewsNoticeViewModel(row, row.Unread || _visitMarks.Contains(row.Key), OpenLink));
+        // Left as they are when they would come out the same: see RebuildEntries.
+        var notices = _board.Notices.Select(row => (Row: row, Marked: row.Unread || _visitMarks.Contains(row.Key))).ToList();
+        if (!notices.Select(n => (n.Row, n.Marked)).SequenceEqual(Notices.Select(n => (n.Row, n.Marked))))
+        {
+            Notices.Clear();
+            foreach (var (row, marked) in notices) Notices.Add(new NewsNoticeViewModel(row, marked, OpenLink));
+        }
 
         RebuildEntries();
         NotifyAll();

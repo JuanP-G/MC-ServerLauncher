@@ -513,4 +513,18 @@ public class Audit160LowsTests : IDisposable
             Assert.Equal(1, saves);   // nothing waiting the second time
         });
     }
+
+    // ------------------------------------------------------------ a shortened toast keeps whole characters
+
+    [Fact]
+    public void ShorteningANoticeNeverHalvesAnEmoji()
+    {
+        // 158 letters, then an emoji (two chars) across the cut at 159.
+        var text = new string('a', 158) + "\U0001F525" + " and the rest of the notice";
+
+        var shortened = MainViewModel.Shorten(text, 160);
+
+        // The cut used to keep the emoji's first half, which Windows draws as a box.
+        Assert.Equal(new string('a', 158) + "…", shortened);
+    }
 }

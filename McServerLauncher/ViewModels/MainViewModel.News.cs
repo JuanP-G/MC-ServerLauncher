@@ -216,6 +216,15 @@ public partial class MainViewModel
         }
     }
 
-    private static string Shorten(string text, int max) =>
-        text.Length <= max ? text : text[..(max - 1)].TrimEnd() + "…";
+    /// <remarks>
+    /// Never through the middle of a character: an emoji is two chars, and cutting between them left
+    /// half of one, which Windows draws as a box.
+    /// </remarks>
+    internal static string Shorten(string text, int max)
+    {
+        if (text.Length <= max) return text;
+        var cut = max - 1;
+        if (char.IsHighSurrogate(text[cut - 1])) cut--;
+        return text[..cut].TrimEnd() + "…";
+    }
 }
