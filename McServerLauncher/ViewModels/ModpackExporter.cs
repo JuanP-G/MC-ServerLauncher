@@ -77,7 +77,8 @@ public sealed class ModpackExporter
     /// <param name="destination">Where to write the zip.</param>
     /// <param name="includeEverything">Skip the reasoning and pack the folder as it stands.</param>
     /// <param name="ct">Cancels the build.</param>
-    public async Task<ModpackResult> BuildAsync(string destination, bool includeEverything, CancellationToken ct)
+    public async Task<ModpackResult> BuildAsync(
+        string destination, bool includeEverything, CancellationToken ct)
     {
         // Plugins never go anywhere near a player's machine, so there is nothing to work out: the
         // pack is the folder. The button is hidden on those servers, and this is the same answer
@@ -111,7 +112,8 @@ public sealed class ModpackExporter
     /// <param name="ct">Cancels the build.</param>
     internal Task<ModpackResult> BuildWithSidesAsync(
         string destination,
-        IReadOnlyDictionary<string, (ExportSelection.StoreSide Client, ExportSelection.StoreSide Server)> storeSides,
+        IReadOnlyDictionary<string,
+            (ExportSelection.StoreSide Client, ExportSelection.StoreSide Server)> storeSides,
         bool includeEverything,
         ClientLoaderInstall.Plan? loader,
         CancellationToken ct)
@@ -161,7 +163,8 @@ public sealed class ModpackExporter
     /// <summary>Which jars the players need: what each declares, corrected by what the store says.</summary>
     private ExportSelection.Plan Decide(
         IReadOnlyList<string> jars,
-        IReadOnlyDictionary<string, (ExportSelection.StoreSide Client, ExportSelection.StoreSide Server)> sides,
+        IReadOnlyDictionary<string,
+            (ExportSelection.StoreSide Client, ExportSelection.StoreSide Server)> sides,
         bool everything)
     {
         var candidates = jars
@@ -178,7 +181,8 @@ public sealed class ModpackExporter
     }
 
     /// <summary>The instructions and install scripts that travel in the pack.</summary>
-    private List<ModpackWriter.TextFile> BuildTexts(ExportSelection.Plan plan, ClientLoaderInstall.Plan? loader)
+    private List<ModpackWriter.TextFile> BuildTexts(
+        ExportSelection.Plan plan, ClientLoaderInstall.Plan? loader)
     {
         var instructions = Localizer.Format("Export_InstructionsFmt",
             _config.Name, _config.Type, _config.GameVersion, _howToPlay(), ContentFolder);
@@ -222,7 +226,8 @@ public sealed class ModpackExporter
     /// (memoised, and usually already known from the update check), then the project itself, which
     /// the store service caches for six hours with a copy on disk.
     /// </remarks>
-    internal async Task<IReadOnlyDictionary<string, (ExportSelection.StoreSide Client, ExportSelection.StoreSide Server)>>
+    internal async Task<IReadOnlyDictionary<string,
+        (ExportSelection.StoreSide Client, ExportSelection.StoreSide Server)>>
         StoreSidesAsync(IReadOnlyList<string> jarPaths, CancellationToken ct)
     {
         var byName = new Dictionary<string, (ExportSelection.StoreSide, ExportSelection.StoreSide)>(
@@ -236,8 +241,15 @@ public sealed class ModpackExporter
             // spend all of it here, so nothing was asked and the notice said "offline".
             foreach (var path in jarPaths)
             {
-                try { hashByName[Path.GetFileName(path)] = await (HashJar ?? _index.Hashes.Sha1Async)(path, ct); }
-                catch (Exception) when (!ct.IsCancellationRequested) { /* unreadable or locked: that jar simply gets no store answer */ }
+                try
+                {
+                    var hash = HashJar ?? _index.Hashes.Sha1Async;
+                    hashByName[Path.GetFileName(path)] = await hash(path, ct);
+                }
+                catch (Exception) when (!ct.IsCancellationRequested)
+                {
+                    // unreadable or locked: that jar simply gets no store answer
+                }
             }
 
             using var budget = CancellationTokenSource.CreateLinkedTokenSource(ct);

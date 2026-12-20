@@ -8,7 +8,9 @@ public enum InstallState
     /// <summary>No jar in the folder is this project.</summary>
     NotInstalled,
 
-    /// <summary>It is there and it is the newest build for this server — or the store could not say otherwise.</summary>
+    /// <summary>
+    /// It is there and it is the newest build for this server — or the store could not say otherwise.
+    /// </summary>
     Installed,
 
     /// <summary>It is there and the store has a newer build for this server.</summary>

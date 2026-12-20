@@ -77,8 +77,8 @@ public sealed class ModpackCatalog
     /// The versions that carry a <c>.mrpack</c> for a loader the app can install, newest first, with
     /// finished releases ahead of betas and alphas.
     /// </summary>
-    public async Task<IReadOnlyList<ModpackVersion>> VersionsAsync(string projectId, PackTarget? server = null,
-        CancellationToken ct = default)
+    public async Task<IReadOnlyList<ModpackVersion>> VersionsAsync(string projectId,
+        PackTarget? server = null, CancellationToken ct = default)
     {
         var versions = await _modrinth.GetModpackVersionsAsync(projectId, ct)
                        ?? throw new UserFacingException(Localizer.Get("Msg_PackSearchFailed"));
@@ -98,9 +98,12 @@ public sealed class ModpackCatalog
             .ToList();
     }
 
-    /// <summary>Downloads the pack file into <paramref name="folder"/>, checked against Modrinth's hash.</summary>
+    /// <summary>
+    /// Downloads the pack file into <paramref name="folder"/>, checked against Modrinth's hash.
+    /// </summary>
     /// <returns>The path of the file.</returns>
-    public async Task<string> DownloadAsync(ModpackVersion version, string folder, CancellationToken ct = default)
+    public async Task<string> DownloadAsync(ModpackVersion version, string folder,
+        CancellationToken ct = default)
     {
         Directory.CreateDirectory(folder);
         var path = AtomicDownload.PathIn(folder, version.FileName, ".mrpack");
@@ -123,7 +126,8 @@ public sealed class ModpackCatalog
     }
 
     /// <summary>Downloads a version into <paramref name="folder"/> and reads it.</summary>
-    public async Task<LoadedPack> LoadAsync(ModpackVersion version, string folder, CancellationToken ct = default) =>
+    public async Task<LoadedPack> LoadAsync(ModpackVersion version, string folder,
+        CancellationToken ct = default) =>
         await OpenAsync(await DownloadAsync(version, folder, ct), ct);
 
     private static string Describe(VersionResult v)

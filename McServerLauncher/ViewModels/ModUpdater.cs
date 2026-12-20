@@ -73,7 +73,8 @@ internal sealed class ModUpdater
         _carryDisabledDate = carryDisabledDate;
     }
 
-    private string ModsFolder => Path.Combine(_config.FolderPath, ServerTypeCatalog.ContentFolder(_config.Type));
+    private string ModsFolder =>
+        Path.Combine(_config.FolderPath, ServerTypeCatalog.ContentFolder(_config.Type));
 
     /// <summary>
     /// Identifies each jar by its SHA-1 through Modrinth and flags the ones with a newer compatible
@@ -201,7 +202,11 @@ internal sealed class ModUpdater
             }
 
             failed.Add(mod.FileName);
-            if (result.Outcome == ContentReplacement.UpdateOutcome.NeedsStop) { stoppedByServer = true; break; }
+            if (result.Outcome == ContentReplacement.UpdateOutcome.NeedsStop)
+            {
+                stoppedByServer = true;
+                break;
+            }
         }
 
         return new AllResult(updated, failed, stoppedByServer, alsoRemoved);

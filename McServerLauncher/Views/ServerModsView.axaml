@@ -561,11 +561,6 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- What the last export did. After the fact and not a dialog beforehand: a
-                         dialog charges a click to the normal case, where the detection is right, in
-                         order to serve the rare one. Naming the files it left out is what makes
-                         this actionable rather than unsettling, and putting them back is one click
-                         over the same zip — no picker, no second dialog. -->
                     <!-- The client-only mods added for the players. Folded by default and drawn only
                          when there is one: it is a list the server never reads, and most servers will
                          not have it. -->
@@ -598,6 +593,11 @@
                         </StackPanel>
                     </Expander>
 
+                    <!-- What the last export did. After the fact and not a dialog beforehand: a
+                         dialog charges a click to the normal case, where the detection is right, in
+                         order to serve the rare one. Naming the files it left out is what makes
+                         this actionable rather than unsettling, and putting them back is one click
+                         over the same zip — no picker, no second dialog. -->
                     <Border IsVisible="{Binding HasExportNotice}" Margin="0,0,0,8" Padding="10,8"
                             Background="{StaticResource SemanticWarnFill}" BorderBrush="{StaticResource SemanticWarnEdge}" BorderThickness="1" CornerRadius="6">
                         <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">

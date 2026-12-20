@@ -38,7 +38,9 @@ public partial class ServerModsViewModel
     /// <summary>The last check started, for whoever needs to wait for its answer.</summary>
     private Task _stateTask = Task.CompletedTask;
 
-    /// <summary>Completes when the check that is running — or ran last — has put its answer on screen.</summary>
+    /// <summary>
+    /// Completes when the check that is running — or ran last — has put its answer on screen.
+    /// </summary>
     internal Task InstallStatesSettled => _stateTask;
 
     /// <summary>

@@ -125,7 +125,8 @@ public class ModrinthService
     /// with the loader/version/type filter — this is what the category chips use.
     /// <paramref name="side"/> picks the projects by where they run; plugins are always server-side.
     /// </summary>
-    public virtual async Task<SearchResponse?> SearchModsAsync(string query, ServerType loader, string mcVersion,
+    public virtual async Task<SearchResponse?> SearchModsAsync(string query,
+        ServerType loader, string mcVersion,
         string index = "relevance", int offset = 0, int limit = 20,
         IReadOnlyCollection<string>? extraFacetGroups = null, StoreSideFilter side = StoreSideFilter.All,
         CancellationToken ct = default)
@@ -152,7 +153,8 @@ public class ModrinthService
     /// The <c>server_side</c> facet is deprecated, but it is the one that works for modpacks:
     /// <c>environment</c> ignores them, and the client-only ones are a large part of the catalogue.
     /// </remarks>
-    public virtual async Task<SearchResponse?> SearchModpacksAsync(string query, int offset = 0, int limit = 20,
+    public virtual async Task<SearchResponse?> SearchModpacksAsync(string query,
+        int offset = 0, int limit = 20,
         string? loader = null, string? gameVersion = null, CancellationToken ct = default)
     {
         var loaders = loader is null
@@ -172,7 +174,8 @@ public class ModrinthService
     }
 
     /// <summary>Every published version of a modpack, newest first, whatever its loader.</summary>
-    public virtual Task<List<VersionResult>?> GetModpackVersionsAsync(string projectId, CancellationToken ct = default)
+    public virtual Task<List<VersionResult>?> GetModpackVersionsAsync(string projectId,
+        CancellationToken ct = default)
     {
         var url = $"{ApiBaseUrl}/project/{Uri.EscapeDataString(projectId)}/version";
         return StoreCache.Shared.GetOrFetchAsync($"versions:{url}", VersionsTtl,
@@ -194,7 +197,8 @@ public class ModrinthService
         string? mcVersion = null, CancellationToken ct = default)
     {
         var (_, _, loaders) = TargetFor(loader);
-        var url = $"{ApiBaseUrl}/project/{Uri.EscapeDataString(projectId)}/version?loaders={Uri.EscapeDataString(loaders)}";
+        var url = $"{ApiBaseUrl}/project/{Uri.EscapeDataString(projectId)}" +
+            $"/version?loaders={Uri.EscapeDataString(loaders)}";
         if (!string.IsNullOrEmpty(mcVersion))
             url += $"&game_versions={Uri.EscapeDataString("[" + JsonSerializer.Serialize(mcVersion) + "]")}";
 
@@ -304,9 +308,11 @@ public class ModrinthService
     /// <summary>The project's team, which is where the author names live.</summary>
     public Task<List<TeamMember>?> GetTeamMembersAsync(string teamId, CancellationToken ct = default) =>
         StoreCache.Shared.GetOrFetchAsync($"team:{teamId}", TeamTtl,
-            token => GetJsonAsync<List<TeamMember>>($"{ApiBaseUrl}/team/{Uri.EscapeDataString(teamId)}/members", token), ct);
+            token => GetJsonAsync<List<TeamMember>>(
+                $"{ApiBaseUrl}/team/{Uri.EscapeDataString(teamId)}/members", token), ct);
 
-    public virtual async Task<VersionResult?> GetLatestProjectVersionAsync(string projectId, ServerType loader,
+    public virtual async Task<VersionResult?> GetLatestProjectVersionAsync(string projectId,
+        ServerType loader,
         string mcVersion, CancellationToken ct = default)
     {
         // The API returns them sorted by newest first.
