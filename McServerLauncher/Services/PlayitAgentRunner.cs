@@ -33,22 +33,22 @@ public sealed class PlayitAgentRunner : IDisposable
     // create_agent (AgentVariantVersionNotFound).
     public const int VersionMajor = 2;
     public const int VersionMinor = 1;
-    public const int VersionPatch = 0;
+    public const int VersionPatch = 1;
 
     // GitHub release tag for the pinned version (derived, so the numbers above are the only source).
     private static readonly string AgentVersion = $"v{VersionMajor}.{VersionMinor}.{VersionPatch}";
 
-    // Pinned SHA-256 of each v2.1.0 release asset we may download. The agent binary runs with the
+    // Pinned SHA-256 of each v2.1.1 release asset we may download. The agent binary runs with the
     // user's key and is the highest-privilege code the app fetches, so — like every other download
     // (Mojang/Adoptium/Paper/Modrinth and our own installer) — it is checksum-verified before running.
     // Because AgentVersion is pinned, these are known constants; bump them whenever AgentVersion changes.
     internal static readonly IReadOnlyDictionary<string, string> AssetSha256 =
         new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["playitd-windows-x86_64-signed.exe"] = "0d41b44091894fa9f4648264bf6a5dd3e11d17ba2ebcb9ebf7f5f5e0d7613fd6",
-            ["playitd-windows-x86-signed.exe"] = "bd4fbe12b3fb47e404b5947732c0c15736613ba17dc5191d3aab283a075a3a39",
-            ["playit-linux-amd64"] = "86f36c295f281b575269c216d58268c4ebdb7efa7fe9d012542295cc7d043e24",
-            ["playit-linux-aarch64"] = "b72725a627685e0064ba3c5ccf3ac5ba45278620e3fc1bba1bb5d9f8ec40a538",
+            ["playitd-windows-x86_64-signed.exe"] = "7b39d362b045b929e93c52a389172bfc0f323c4e0578255854391a9478d0b636",
+            ["playitd-windows-x86-signed.exe"] = "958bd822893f122de645c238a2e0fffa9917ab276f2df18e443b6ea4d28b206c",
+            ["playit-linux-amd64"] = "b7ec3d5894257881b47b0955f67c5e23961338c934e5fdbbabfe44ad9330eb09",
+            ["playit-linux-aarch64"] = "99e3ad83e8c84976be530cd16f08edf952319cb4f3a3e84d2a2117e689c6373f",
         };
 
     private static readonly HttpClient Http = AppHttp.Create(TimeSpan.FromMinutes(5));
