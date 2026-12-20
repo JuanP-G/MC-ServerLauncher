@@ -11,8 +11,8 @@ updates:
   # Aplicación, tests y grabador de GIF (NuGet)
   - package-ecosystem: "nuget"
     directories:
-      - "/McServerLauncher"
-      - "/McServerLauncher.Tests"
+      # La raíz: la solución (aplicación y tests) y .config/dotnet-tools.json.
+      - "/"
       - "/promo/recorder"
     schedule:
       interval: "monthly"
