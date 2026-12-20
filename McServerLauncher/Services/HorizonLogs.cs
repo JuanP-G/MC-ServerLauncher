@@ -13,6 +13,7 @@ public static class HorizonLogs
     /// The path of a record: what <c>server.toml</c> names for <paramref name="table"/>, else Horizon's
     /// own. <c>null</c> when the file turns the record off with <c>log = ""</c>.
     /// </summary>
+    /// <param name="folder">The server's folder.</param>
     /// <param name="table"><c>anticheat</c> or <c>chat_filter</c>.</param>
     public static string? PathOf(string folder, string table)
     {
