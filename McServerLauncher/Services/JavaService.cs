@@ -383,7 +383,7 @@ public partial class JavaService
     /// Returns the path to a java executable compatible with the required version. If none is
     /// installed, downloads and installs the matching Temurin. Throws if it can't.
     /// </summary>
-    public async Task<string> EnsureJavaAsync(int requiredMajor, IProgress<string>? log,
+    public virtual async Task<string> EnsureJavaAsync(int requiredMajor, IProgress<string>? log,
         CancellationToken ct = default)
     {
         // Off the caller's thread: it starts a JVM per installation found, and the caller is the UI.

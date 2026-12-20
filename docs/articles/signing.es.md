@@ -68,31 +68,32 @@ formato, para que un formato posterior no se confunda con este.
 archivo de menos de 1 MB o que empiece por `mcsl-`, como los mensajes que verifica la app. Con varios
 archivos, si rechaza uno no firma ninguno.
 
-### Dos formatos mientras quede alguien en la 1.21.1
+### El `.sig` anterior
 
 Las apps en la 1.21.1 leen `<paquete>.sig`, una firma de los bytes del paquete solos, y no saben nada de
-`.sig2`. Por eso cada release publica **los dos**: `.sig` para que esas apps puedan actualizarse y `.sig2`
-para todas las posteriores. Las apps posteriores a la 1.21.1 leen solo `.sig2` y nunca recurren a `.sig`:
-si lo hicieran, quitar un asset rebajaría la comprobación a la más débil. Cuando ya no quede nadie en la
-1.21.1, `sign-package.ps1 -NoLegacy` deja de escribir `.sig`.
+`.sig2`. Hasta la 1.24.0 cada release publicaba **los dos**, para que esas apps pudieran seguir
+actualizándose. Desde la release siguiente a la 1.24.0 solo se publica `.sig2`: una app que siga en la
+1.21.1 no encuentra el `.sig`, rechaza la instalación silenciosa y abre la página de la release, desde la
+que se puede descargar la versión nueva a mano. Las apps posteriores a la 1.21.1 leen solo `.sig2` y
+nunca recurren a `.sig`: si lo hicieran, quitar un asset rebajaría la comprobación a la más débil.
 
 ## Publicar una release
 
-1. `publish.ps1` construye el instalador y, si existe la clave, lo firma: `dist/…Setup-X.Y.Z.exe.sig2` y
-   `.sig`. Adjunta los dos a la release junto al `.exe` y al `SHA256SUMS.txt`.
+1. `publish.ps1` construye el instalador y, si existe la clave, lo firma: `dist/…Setup-X.Y.Z.exe.sig2`.
+   Adjúntalo a la release junto al `.exe` y al `SHA256SUMS.txt`.
 2. Publicar la release dispara los workflows de Linux y macOS, que adjuntan el AppImage, los dos `.dmg` y
    sus `.sha256`. **No pueden firmar**: eso pondría la clave en GitHub.
 3. Cuando terminen, ejecuta `tools\signing\sign-release.ps1 -Tag vX.Y.Z`. Espera a los paquetes, los
    descarga, comprueba cada uno contra su `.sha256`, imprime los hashes, pide una vez la contraseña de la
-   clave, los firma y sube los `.sig2` y `.sig`.
+   clave, los firma y sube los `.sig2`.
 
 Entre el paso 2 y el 3 (unos cinco minutos) quien pulse Actualizar en Linux o macOS irá a la página de
 la release en vez de actualizarse: el fallo seguro.
 
 Los dos workflows construyen desde la etiqueta de la release, también al lanzarlos a mano (*Run
 workflow*, con la etiqueta). **No sustituyen un paquete firmado**: una build nueva no coincidiría con su
-firma. Para reconstruirlo a propósito, borra sus `.sig2` y `.sig` de la release, lanza el workflow y
-vuelve a firmar.
+firma. Para reconstruirlo a propósito, borra su `.sig2` (y su `.sig`, en las releases hasta la 1.24.0) de
+la release, lanza el workflow y vuelve a firmar.
 
 Los hashes que imprime el paso 3 están también en los logs de los workflows. Este flujo firma **lo que
 GitHub Actions construyó**, así que si dudas alguna vez de la build, compáralos antes de escribir la
@@ -165,9 +166,10 @@ instaladas.
 - **Las versiones anteriores a la primera firmada** (la 1.21.1, publicada el 2026-10-24, es la primera)
   no comprueban nada. La protección empieza con la actualización *posterior* a la que lleva la clave;
   instalar esa primera sigue dependiendo del checksum.
-- **Volver a una versión vieja, en la 1.21.1.** Las apps en la 1.21.1 comprueban el `.sig` anterior, que
-  no va atado a ninguna versión, así que una release antigua bien firmada sigue pasando para ellas. Las
-  apps que leen `.sig2` no se ven afectadas.
+- **Las apps en la 1.21.1** comprueban el `.sig` anterior, que no va atado a ninguna versión. Las
+  releases posteriores a la 1.24.0 ya no lo publican, así que esas apps no pueden actualizarse solas
+  (abren la página de la release), pero una release antigua hasta la 1.24.0, bien firmada, seguiría
+  pasando para ellas. Las apps que leen `.sig2` no se ven afectadas.
 - **Authenticode** (firmar el `.exe` de Windows con un certificado de código, lo que además quita el aviso
   de SmartScreen) es un paso aparte y opcional que **no está hecho**. Necesita un certificado que no es
   gratuito, salvo programas para proyectos de código abierto.

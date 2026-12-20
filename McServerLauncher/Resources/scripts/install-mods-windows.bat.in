@@ -31,7 +31,11 @@ if defined winbuild if !winbuild! geq 10586 (
 set "here=%~dp0"
 set "source=%here%mods"
 
+rem The server's own name is in this line. With delayed expansion on, cmd would eat its "!" and
+rem read what sat between two of them as a variable.
+setlocal disabledelayedexpansion
 echo %BOLD%@@HEADER@@%OFF%
+endlocal
 echo @@CLOSE_GAME@@
 echo.
 

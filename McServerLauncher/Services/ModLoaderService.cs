@@ -49,11 +49,11 @@ public class ModLoaderService
                 element.TryGetProperty("stable", out var stableProp) &&
                 stableProp.GetBoolean())
             {
-                return versionProp.GetString() ?? string.Empty;
+                return RemoteVersion.Require(versionProp.GetString());
             }
         }
 
-        return "0.16.2"; // Fallback just in case
+        throw new UserFacingException(Localizer.Get("Msg_FabricNoLoader"));
     }
 
     /// <summary>
@@ -68,6 +68,8 @@ public class ModLoaderService
     public virtual async Task DownloadFabricServerAsync(string gameVersion, string loaderVersion, string destPath,
         IProgress<string>? log, CancellationToken ct = default)
     {
+        RemoteVersion.Require(gameVersion);
+        RemoteVersion.Require(loaderVersion);
         var url = $"https://meta.fabricmc.net/v2/versions/loader/{gameVersion}/{loaderVersion}/1.0.0/server/jar";
 
         log?.Report(Localizer.Get("Msg_DownloadingJar"));
@@ -137,9 +139,9 @@ public class ModLoaderService
             return null;
 
         if (promos.TryGetProperty($"{mcVersion}-recommended", out var rec))
-            return rec.GetString();
+            return RemoteVersion.Require(rec.GetString());
         if (promos.TryGetProperty($"{mcVersion}-latest", out var latest))
-            return latest.GetString();
+            return RemoteVersion.Require(latest.GetString());
         return null;
     }
 
@@ -151,7 +153,7 @@ public class ModLoaderService
     public virtual async Task<ForgeInstallResult> InstallForgeServerAsync(string folder, string mcVersion,
         string forgeVersion, string javaPath, IProgress<string>? log, CancellationToken ct = default)
     {
-        var fullId = $"{mcVersion}-{forgeVersion}";
+        var fullId = $"{RemoteVersion.Require(mcVersion)}-{RemoteVersion.Require(forgeVersion)}";
         var installerUrl =
             $"https://maven.minecraftforge.net/net/minecraftforge/forge/{fullId}/forge-{fullId}-installer.jar";
         var installerPath = Path.Combine(folder, $"forge-{fullId}-installer.jar");
@@ -190,12 +192,7 @@ public class ModLoaderService
         }
 
         log?.Report(Localizer.Get("Msg_ForgeRunningInstaller"));
-        await RunForgeInstallerAsync(installerPath, folder, javaPath, log, ct);
-
-        // Clean up the installer and its logs.
-        FileCleanup.TryDelete(installerPath);
-        FileCleanup.TryDelete(installerPath + ".log");
-        FileCleanup.TryDelete(Path.Combine(folder, "installer.log"));
+        await RunInstallerAndCleanAsync(installerPath, folder, javaPath, log, ct);
 
         // Modern Forge: an args file under libraries/.
         var argName = OperatingSystem.IsWindows() ? "win_args.txt" : "unix_args.txt";
@@ -237,7 +234,9 @@ public class ModLoaderService
             .Select(v => v!)
             .ToList();
 
-        return NeoForgeVersions.Pick(all, mcVersion);
+        var choice = NeoForgeVersions.Pick(all, mcVersion);
+        if (choice is not null) RemoteVersion.Require(choice.Version);
+        return choice;
     }
 
     /// <summary>
@@ -254,6 +253,7 @@ public class ModLoaderService
     public virtual async Task<ForgeInstallResult> InstallNeoForgeServerAsync(string folder, string neoForgeVersion,
         string javaPath, IProgress<string>? log, CancellationToken ct = default)
     {
+        RemoteVersion.Require(neoForgeVersion);
         var installerUrl = $"{NeoForgeMaven}/{neoForgeVersion}/neoforge-{neoForgeVersion}-installer.jar";
         var installerPath = Path.Combine(folder, $"neoforge-{neoForgeVersion}-installer.jar");
 
@@ -280,11 +280,7 @@ public class ModLoaderService
         }
 
         log?.Report(Localizer.Get("Msg_NeoForgeRunningInstaller"));
-        await RunForgeInstallerAsync(installerPath, folder, javaPath, log, ct);
-
-        FileCleanup.TryDelete(installerPath);
-        FileCleanup.TryDelete(installerPath + ".log");
-        FileCleanup.TryDelete(Path.Combine(folder, "installer.log"));
+        await RunInstallerAndCleanAsync(installerPath, folder, javaPath, log, ct);
 
         // Looked for rather than assumed: if NeoForge ever changes its layout, the caller gets a
         // clear "no args file" instead of a server that installs and then will not start.
@@ -293,6 +289,22 @@ public class ModLoaderService
         return File.Exists(argsFile)
             ? new ForgeInstallResult(null, neoForgeVersion)
             : new ForgeInstallResult(null, null);
+    }
+
+    /// <summary>Runs the installer and takes it and its logs away, whether it worked or not.</summary>
+    internal static async Task RunInstallerAndCleanAsync(string installerPath, string folder, string javaPath,
+        IProgress<string>? log, CancellationToken ct)
+    {
+        try
+        {
+            await RunForgeInstallerAsync(installerPath, folder, javaPath, log, ct);
+        }
+        finally
+        {
+            FileCleanup.TryDelete(installerPath);
+            FileCleanup.TryDelete(installerPath + ".log");
+            FileCleanup.TryDelete(Path.Combine(folder, "installer.log"));
+        }
     }
 
     private static async Task RunForgeInstallerAsync(string installerPath, string folder, string javaPath,
@@ -372,11 +384,18 @@ public class ModLoaderService
     {
         var manifest = zip.GetEntry("META-INF/MANIFEST.MF");
         if (manifest is null) return false;
-        using var sr = new StreamReader(manifest.Open());
+        using var sr = new StreamReader(ZipEntryReader.Open(manifest));
         var text = sr.ReadToEnd();
         return text.Contains("Main-Class", StringComparison.OrdinalIgnoreCase) &&
                text.Contains("installer", StringComparison.OrdinalIgnoreCase);
     }
+
+    /// <summary>
+    /// The hash in a checksum file: the whole text, or its first word in the "hash  file" form that
+    /// <c>sha1sum</c> writes.
+    /// </summary>
+    internal static string? HashIn(string text) =>
+        text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries) is [var first, ..] ? first : null;
 
     /// <summary>
     /// Fetches a plain-text checksum file (e.g. Maven's "*.sha1"). Returns null if it's missing or
@@ -388,7 +407,11 @@ public class ModLoaderService
         try
         {
             var text = await AppHttp.GetStringCappedAsync(Http, url, AppHttp.MaxSmallTextBytes, ct);
-            return text.Trim();
+            return HashIn(text);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
         }
         catch
         {

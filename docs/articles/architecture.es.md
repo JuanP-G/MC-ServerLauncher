@@ -714,11 +714,17 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
 - **`ProcessStatsService`** — muestrea CPU/RAM del proceso `java` en marcha para las estadísticas en
   vivo y las mini-gráficas `Sparkline`.
 - **`ToastService`** — muestra notificaciones emergentes propias — ventanas de Avalonia siempre
-  encima en la esquina inferior derecha, solo cuando la app no tiene el foco; funcionan aunque el SO no
+  encima en la esquina inferior derecha, solo cuando la app no tiene el foco; no dependen de que el SO
   soporte notificaciones. Una tarjeta lleva un icono en un anillo, lo ocurrido como cabecera de color, el
   nombre del servidor en pequeño junto a la hora y una barra en la base que se vacía según se acaba el
   tiempo. **`ToastLifetime`** es su reloj, sin ventana: cuánto dura (más si es un error), la pausa mientras
   el puntero está sobre la tarjeta y el fundido de cada extremo. Una prueba lo comprueba sin interfaz.
+- **`SystemNotificationState`** — si Windows quiere que se le enseñe ahora un aviso emergente; lo pregunta
+  `ToastService` antes de cada uno, porque el sistema no puede retener las ventanas propias de la app. Lee el
+  interruptor de notificaciones (`ToastEnabled` en el registro), `SHQueryUserNotificationState` (pantalla
+  completa, presentación, sesión bloqueada) y el modo de notificación de Windows Runtime, el único de los tres
+  que informa de No molestar. Lo que no se puede averiguar no silencia nada; el botón de prueba de Ajustes
+  enseña sus muestras igualmente.
 - **`NotificationPreferences`** — decide qué notificaciones se muestran, combinando los ajustes
   globales (interruptor maestro + por tipo: entra, sale, muerte/baja, caída, reinicio agotado) con
   una posible anulación por servidor (`ServerConfig.UseCustomNotifications`). Las anulaciones por
@@ -758,6 +764,12 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   vanilla se rechaza si su API no da checksum (Purpur solo publica un MD5 y puede omitirlo, así que ahí
   sigue siendo opcional). Los clientes retiran las conexiones del grupo a los diez minutos, de modo que
   una sesión larga se entera de que un host ha cambiado.
+- **Nombres de versión de una API (`RemoteVersion`)** — una versión del loader o del juego que llega de un
+  servidor de descargas se comprueba antes de formar parte de una ruta o una URL; lo que no sea un nombre
+  de versión se rechaza.
+- **Leer los metadatos de un jar (`ZipEntryReader`)** — las entradas se leen con un límite de tamaño que
+  cuenta los bytes que salen de verdad, no lo que dice la cabecera del zip; los jars anidados comparten un
+  presupuesto total.
 - **Nombres de archivo de una API (`AtomicDownload.PathIn`)** — es la única vía por la que un nombre
   remoto se convierte en ruta: se queda con el último segmento, así que no puede salir de la carpeta, y
   rechaza lo que Windows no guardaría tal cual (`NUL.jar`, `COM1.jar`, `x.jar:stream`, un punto o un
@@ -2051,12 +2063,15 @@ Se quitan **todas o ninguna**: primero se renombran a `*.mcsl-removing` y, si un
 tiene abierta), se devuelven las demás y se retira la descarga nueva — salvo que esta haya sobrescrito un archivo
 del mismo nombre, o que alguna no se haya podido devolver, porque entonces es la única copia en su sitio. Lo que
 quede renombrado lo barre el siguiente refresco (`SweepLeftovers`). Las rutas se comparan como las compara el
-sistema (`FilePaths`): Linux distingue `Sodium.jar` de `sodium.jar`.
+sistema (`FilePaths`): Linux distingue `Sodium.jar` de `sodium.jar`. En Linux y macOS un archivo abierto se puede renombrar, así que allí el servidor en marcha
+cuenta por sí mismo como «en uso».
 
 Lo que la tienda dice que es cada jar sale de un solo sitio, `InstalledContentIndex`: una respuesta por
 SHA-1 para la sesión, «desconocido» apuntado solo cuando la tienda sí contestó, y un jar cuenta como su proyecto
 solo si es el archivo principal de su versión — si no, un módulo o un jar de fuentes publicado al lado se
-borraría al instalar el principal. El aviso solo dice que se ha actualizado: quitar las copias viejas es lo que significa actualizar, no una noticia. Los instaladores de Crossplay, Hydraulic y
+borraría al instalar el principal. El aviso de una
+actualización solo dice que se ha actualizado, porque quitar la versión vieja es lo que significa actualizar, y
+nombra cualquier *otra* copia que se haya ido con ella; una instalación nombra todo lo que quitó. Los instaladores de Crossplay, Hydraulic y
 MultiVersion pasan por lo mismo (`ContentInstall.InstallReplacingAsync`), solo por id, porque Floodgate para
 Paper e Hydraulic vienen de GeyserMC y Modrinth no los conoce; Hydraulic además no descarga Fabric API si ya
 hay una activa. Descargan por un solo camino cada uno —`ContentInstall.InstallFromModrinthAsync`, que coge el

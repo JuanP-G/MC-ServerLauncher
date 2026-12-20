@@ -1312,11 +1312,11 @@
           "ref": {
             "path": "McServerLauncher/Services/ModrinthService.cs",
             "after": "public virtual async Task<VersionResult?> GetLatestProjectVersionAsync",
-            "needle": "return versions is"
+            "needle": "return Preferred(versions);"
           },
           "data": {
-            "en": "The first (newest) one is used, with its primary file: url, filename, sha512, sha1",
-            "es": "Se usa la primera (la más nueva) y su archivo primary: url, filename, sha512, sha1"
+            "en": "The newest release is used (else beta, else any), with its primary file: url, filename, sha512, sha1",
+            "es": "Se usa la release más nueva (si no, beta o la que haya) y su archivo primary: url, filename, sha512, sha1"
           }
         },
         {
@@ -1386,7 +1386,7 @@
           "kind": "io",
           "tech": "RemoveOtherCopies()",
           "simple": {"en": "Removes older versions of the same mod", "es": "Quita versiones antiguas del mismo mod"},
-          "ref": {"path": "McServerLauncher/ViewModels/ModInstaller.cs", "needle": "private string? RemoveOtherCopies"}
+          "ref": {"path": "McServerLauncher/ViewModels/ModInstaller.cs", "needle": "RemoveOtherCopies(string folder"}
         },
         {
           "kind": "alt",

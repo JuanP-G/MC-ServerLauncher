@@ -16,8 +16,12 @@ namespace McServerLauncher.Services;
 public class PaperService
 {
     private const string ApiBase = "https://fill.papermc.io/v3/projects/paper";
-    private static readonly HttpClient Http = AppHttp.Create(TimeSpan.FromMinutes(10));
+    private static readonly HttpClient SharedHttp = AppHttp.Create(TimeSpan.FromMinutes(10));
 
+    private readonly HttpClient _http;
+
+    /// <param name="http">For tests; the app uses the shared client.</param>
+    public PaperService(HttpClient? http = null) => _http = http ?? SharedHttp;
 
     /// <summary>One Paper build, resolved to something downloadable.</summary>
     /// <param name="Build">Paper's own build number for the Minecraft version.</param>
@@ -32,7 +36,15 @@ public class PaperService
     /// </summary>
     public async Task<PaperBuild?> GetLatestBuildAsync(string mcVersion, CancellationToken ct = default)
     {
-        var json = await AppHttp.GetStringCappedAsync(Http, $"{ApiBase}/versions/{mcVersion}/builds", AppHttp.MaxApiBytes, ct);
+        string json;
+        try
+        {
+            json = await AppHttp.GetStringCappedAsync(_http, $"{ApiBase}/versions/{Uri.EscapeDataString(mcVersion)}/builds", AppHttp.MaxApiBytes, ct);
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            return null;   // Paper has no such version: "no build", not "HTTP 404"
+        }
         using var doc = JsonDocument.Parse(json);
         var root = doc.RootElement;
         if (root.ValueKind != JsonValueKind.Array || root.GetArrayLength() == 0)
@@ -71,7 +83,7 @@ public class PaperService
         CancellationToken ct = default)
     {
         // The link comes out of Paper's API response, and Paper always publishes the SHA-256.
-        await VerifiedJarDownload.ToFileAsync(Http, build.Url, destPath, build.Sha256,
+        await VerifiedJarDownload.ToFileAsync(_http, build.Url, destPath, build.Sha256,
             HashAlgorithmName.SHA256, log, TrustedHosts.Paper, requireChecksum: true, ct);
     }
 }

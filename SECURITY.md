@@ -34,7 +34,7 @@ owns it (see [Architecture](https://juanp-g.github.io/MC-ServerLauncher/docs/art
   made with a private key that does not live on GitHub and checked against the public keys built into
   the app; without a valid one nothing is installed. The limits are in
   [Signed updates](https://juanp-g.github.io/MC-ServerLauncher/docs/articles/signing.html): versions
-  before the first signed one (1.21.1) check nothing, apps on 1.21.1 still read an older signature that is tied to no version, and a signature proves who published a package, not that the build was clean.
+  before the first signed one (1.21.1) check nothing, apps on 1.21.1 read an older signature that is tied to no version and that releases after 1.24.0 no longer publish (they open the release page instead of updating), and a signature proves who published a package, not that the build was clean.
   Windows `.exe` code signing (Authenticode) is not done.
 - **The announcements file** (`news.json`) is fetched from the project's website and from GitHub Pages,
   and it is **signed with the same key as the updates**, under a different header so one kind of

@@ -19,10 +19,11 @@ namespace McServerLauncher.Views;
 /// <summary>
 /// Small toast notifications drawn as borderless always-on-top windows in the bottom-right corner
 /// of the screen (pure Avalonia, no external dependencies, works even while the main window is
-/// hidden in the tray). They never steal focus, close by themselves after a few seconds — a bar
-/// along the bottom shows how many are left, and the pointer resting on a card stops the clock —
-/// and clicking one restores the main window. Used for "player joined" / "server crashed" style
-/// events.
+/// hidden in the tray). Being the app's own windows, they ask before showing: see
+/// <see cref="SystemNotificationState"/>. They never steal focus and close by themselves after a few
+/// seconds — a bar along the bottom shows how many are left, and the pointer resting on a card stops
+/// the clock — and clicking one restores the main window. Used for "player joined" / "server crashed"
+/// style events.
 /// </summary>
 public sealed class ToastService
 {
@@ -46,6 +47,11 @@ public sealed class ToastService
     private readonly List<Window> _visible = new();
 
     private ToastService() { }
+
+    /// <summary>Whether the system takes pop-ups now. A seam: a test cannot switch Windows' settings.</summary>
+    internal Func<bool> SystemAllowsPopups { get; set; } = SystemNotificationState.AllowsPopups;
+
+    internal int VisibleCount => _visible.Count;
 
     /// <summary>
     /// True when nobody is looking at the app (window hidden in the tray, minimized or just not
@@ -77,10 +83,16 @@ public sealed class ToastService
     /// same panel with the same faint green border whether somebody had joined or the server had
     /// died — so the only way to tell them apart was to stop and read.
     /// </remarks>
+    /// <param name="preview">True for the sample the user asks for in Settings, which is shown even when
+    /// the system is silencing notifications.</param>
     public void Notify(string heading, string source, string message, Icon icon,
         NotificationLevel level = NotificationLevel.Info,
-        NotificationSettings? colours = null) =>
-        Dispatcher.UIThread.Post(() => Show(heading, source, message, icon, level, colours));
+        NotificationSettings? colours = null,
+        bool preview = false) =>
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (preview || SystemAllowsPopups()) Show(heading, source, message, icon, level, colours);
+        });
 
     private void Show(string heading, string source, string message, Icon icon,
         NotificationLevel level, NotificationSettings? colours)
