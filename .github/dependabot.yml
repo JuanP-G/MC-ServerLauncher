@@ -11,7 +11,7 @@ updates:
   # Aplicación, tests y grabador de GIF (NuGet)
   - package-ecosystem: "nuget"
     directories:
-      # La raíz: la solución (aplicación y tests) y .config/dotnet-tools.json.
+      # The root: the solution (app and tests) and .config/dotnet-tools.json.
       - "/"
       - "/promo/recorder"
     schedule:

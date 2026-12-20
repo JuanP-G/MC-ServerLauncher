@@ -96,7 +96,8 @@ qué conseguiría. Una prueba de concepto es bienvenida; un exploit funcionando 
 ### Lo que ya está asumido
 
 Algunas cosas son compromisos documentados y no hallazgos, y cada uno está argumentado en el
-servicio que lo aplica (ver [Arquitectura](https://juanp-g.github.io/MC-ServerLauncher/docs/articles/architecture.es.html)):
+servicio que lo aplica (ver
+[Arquitectura](https://juanp-g.github.io/MC-ServerLauncher/docs/articles/architecture.es.html)):
 
 - **Fabric** no publica checksum de su jar de servidor, así que se valida su estructura.
 - **Purpur** solo publica un MD5; lo que autentica la build es el HTTPS de su propia API, y el hash
