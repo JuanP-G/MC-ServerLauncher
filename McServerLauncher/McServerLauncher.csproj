@@ -69,10 +69,10 @@
   <ItemGroup>
     <!-- Cross-platform reference: compiles everywhere, only used at runtime on Windows (guarded with
          OperatingSystem.IsWindows()). On Linux Playit is managed via systemctl instead. -->
-    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.15" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.16" />
     <!-- DPAPI to store the Playit API key encrypted at rest. Windows-only at runtime (guarded with
          OperatingSystem.IsWindows()); on Linux/macOS SecretProtector encrypts it with AES-GCM. -->
-    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.15" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
     <PackageReference Include="Avalonia" Version="12.1.5" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.5" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.5" />
