@@ -333,7 +333,7 @@ public class Audit160LowsTests : IDisposable
     public async Task ASolutionThatFailsSaysWhyInItsRow()
     {
         var row = new SolutionRow("Lower the view distance", "", "Apply",
-            () => throw new IOException("locked", unchecked((int)0x80070020)));
+            () => throw FileInUse());
 
         // It used to escape the button as an unhandled error, the row back to its button.
         await row.ApplyCommand.ExecuteAsync(null);
@@ -405,6 +405,17 @@ public class Audit160LowsTests : IDisposable
 
     // ------------------------------------------------------------ failures that went unseen
 
+    /// <summary>A full disk as this system reports it: the code differs between Windows and Unix.</summary>
+    private static IOException DiskFull() => OperatingSystem.IsWindows()
+        ? new IOException("There is not enough space on the disk.", unchecked((int)0x80070070))
+        : new IOException("No space left on device", 28);   // ENOSPC
+
+    /// <summary>A file another program holds, as this system reports it.</summary>
+    private static IOException FileInUse() => OperatingSystem.IsWindows()
+        ? new IOException("The file is in use.", unchecked((int)0x80070020))
+        : new IOException("Device or resource busy", 16);   // EBUSY
+
+
     [Fact]
     public void ASettingThatCannotBeSavedSaysSoOnThePage()
     {
@@ -412,7 +423,7 @@ public class Audit160LowsTests : IDisposable
         {
             var vm = new SettingsViewModel(null, new AppSettings(), new AppSettingsService(), () => { }, () => { })
             {
-                SaveOverride = _ => throw new IOException("full", unchecked((int)0x80070070)),
+                SaveOverride = _ => throw DiskFull(),
             };
 
             // A write that failed used to escape the setter, the page still looking saved.
@@ -611,7 +622,7 @@ public class Audit160LowsTests : IDisposable
         await WithDialogsAsync(_ =>
         {
             var main = new MainViewModel(_dataDir);
-            main.Settings.SaveOverride = _ => throw new IOException("disk full", unchecked((int)0x80070070));
+            main.Settings.SaveOverride = _ => throw DiskFull();
             var other = main.Languages.First(l => l != main.SelectedLanguage);
 
             main.SelectedLanguage = other;
