@@ -42,7 +42,9 @@ public abstract partial class InstallStateViewModel : ObservableObject
     /// </summary>
     public abstract string? InstallTip { get; }
 
-    /// <summary>Takes the panel's answer. The build goes first so a button never fires with the old one.</summary>
+    /// <summary>
+    /// Takes the panel's answer. The build goes first so a button never fires with the old one.
+    /// </summary>
     internal void ApplyState(ProjectState state)
     {
         Newer = state.Newer;

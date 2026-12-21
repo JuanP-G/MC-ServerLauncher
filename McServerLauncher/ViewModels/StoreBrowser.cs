@@ -77,7 +77,8 @@ internal sealed class StoreBrowser
     /// Whether this server has anything to search for. Vanilla has no mods, and a server with no
     /// version yet has nothing to be compatible with.
     /// </summary>
-    public bool CanSearch => ServerTypeCatalog.HasContent(_config.Type) && !string.IsNullOrEmpty(_config.GameVersion);
+    public bool CanSearch =>
+        ServerTypeCatalog.HasContent(_config.Type) && !string.IsNullOrEmpty(_config.GameVersion);
 
     /// <summary>The store's name for a sort choice: 0 is relevance, 1 is downloads.</summary>
     public static string SortIndex(int selectedSort) => selectedSort == 1 ? "downloads" : "relevance";
@@ -115,20 +116,26 @@ internal sealed class StoreBrowser
     public async Task<LoadResult> LoadAsync(string? text, IEnumerable<StoreTagDefinition> tags,
         int selectedSort, StoreSideFilter side, bool append, CancellationToken ct)
     {
-        CancellationTokenSource? mine = null;
         if (!append)
         {
             _current?.Cancel();
             _current?.Dispose();
-            mine = _current = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            ct = mine.Token;
+            _current = CancellationTokenSource.CreateLinkedTokenSource(ct);
             _offset = 0;
         }
+
+        // "Load more" belongs to the search it continues, so a newer one cancels it too: its page
+        // used to be added under the new results and move their offset.
+        var mine = _current;
+        using var more = append && mine is not null
+            ? CancellationTokenSource.CreateLinkedTokenSource(ct, mine.Token)
+            : null;
+        ct = more?.Token ?? (append ? ct : mine!.Token);
 
         var (query, facets) = BuildQuery(text, tags);
 
         // Whether this search is still the one the interface is waiting for.
-        bool InCharge() => append || mine is null || ReferenceEquals(_current, mine);
+        bool InCharge() => ReferenceEquals(_current, mine);
 
         try
         {
@@ -137,7 +144,7 @@ internal sealed class StoreBrowser
 
             // A newer search started while this one was in flight: its results are the ones that
             // match what the interface is showing, so drop these.
-            if (ct.IsCancellationRequested || (mine is not null && !ReferenceEquals(_current, mine)))
+            if (ct.IsCancellationRequested || !InCharge())
                 return new LoadResult(Kind.Superseded, StillInCharge: InCharge());
 
             if (response is null) return new LoadResult(Kind.NoAnswer, StillInCharge: InCharge());

@@ -173,7 +173,7 @@ public static class AtomicDownload
 
     private static UserFacingException TooLarge(string destPath, long maxBytes) =>
         new(Localizer.Format("Msg_DownloadTooLargeFmt", DisplayName(destPath),
-            $"{maxBytes / (1024.0 * 1024.0):0} MB"));
+            ByteSize.Megabytes(maxBytes / (1024.0 * 1024.0))));
 
     /// <summary>The name to show the user for a file being downloaded to <paramref name="path"/>.</summary>
     /// <remarks>

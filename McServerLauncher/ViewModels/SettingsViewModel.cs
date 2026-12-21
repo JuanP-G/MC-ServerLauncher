@@ -113,7 +113,7 @@ public partial class SettingsViewModel : ObservableObject
     private void ShowPlayers()
     {
         Page = SettingsPage.Players;
-        OnPropertyChanged(nameof(HistorySizeText));   // it grows while servers run
+        _ = MeasureHistoryAsync();   // it grows while servers run
     }
 
     // ---------------------------------------------------------------- player history
@@ -128,9 +128,30 @@ public partial class SettingsViewModel : ObservableObject
     partial void OnHistoryMaxEventsChanged(decimal value) => ApplyHistory();
     partial void OnHistoryRetentionDaysChanged(decimal value) => ApplyHistory();
 
-    /// <summary>How much the history takes on disk, for every server together.</summary>
-    public string HistorySizeText => Localizer.Format("History_SizeFmt",
-        ByteSize.Format(PlayerHistoryStore.SizeOnDisk()));
+    /// <summary>
+    /// How much the player history takes on disk, for every server together; empty until measured.
+    /// </summary>
+    [ObservableProperty] private string _historySizeText = "";
+
+    /// <summary>Where the size is measured. A seam: a test checks which thread does it.</summary>
+    internal Func<long> MeasureHistory { get; set; } = PlayerHistoryStore.SizeOnDisk;
+
+    /// <remarks>
+    /// Off the UI thread: it adds up every file of every server's history, and it used to do so
+    /// on the UI thread each time the page was opened, from the getter the binding reads.
+    /// </remarks>
+    internal async Task MeasureHistoryAsync()
+    {
+        try
+        {
+            var bytes = await Task.Run(MeasureHistory);
+            HistorySizeText = Localizer.Format("History_SizeFmt", ByteSize.Format(bytes));
+        }
+        catch (Exception ex)
+        {
+            Safe.Note("history", "measure the history folder", ex);
+        }
+    }
 
     /// <summary>
     /// Puts the history settings to work straight away: the app-wide preferences, every server's
@@ -488,24 +509,70 @@ public partial class SettingsViewModel : ObservableObject
     {
         if (!NotificationPalette.IsValid(value)) return;
         _settings.Notifications.SetColorFor(level, value.Trim());
-        Persist();
+        SettleColours(repaintConsoles: false);
     }
 
     partial void OnConsoleChatColorChanged(string value)
     {
         if (!NotificationPalette.IsValid(value)) return;
         _settings.ConsoleChatColor = value.Trim();
-        _applyConsoleColours();
-        Persist();
+        SettleColours(repaintConsoles: true);
     }
 
     partial void OnConsolePlayersColorChanged(string value)
     {
         if (!NotificationPalette.IsValid(value)) return;
         _settings.ConsolePlayersColor = value.Trim();
-        _applyConsoleColours();
+        SettleColours(repaintConsoles: true);
+    }
+
+    /// <summary>How long typing in a colour box has to pause before the colour is used and saved.</summary>
+    internal static readonly TimeSpan ColourSettle = TimeSpan.FromMilliseconds(500);
+
+    private Avalonia.Threading.DispatcherTimer? _colourTimer;
+    private bool _colourPending;
+    private bool _repaintPending;
+
+    /// <remarks>
+    /// "#1", "#12", "#123"… several of the lengths on the way to a colour are colours already, and
+    /// each one repainted every open console and wrote the settings (secrets encrypted again
+    /// included) while the user was still typing. The value is kept at once; using and saving it
+    /// waits for typing to pause, and leaving the page does it straight away.
+    /// </remarks>
+    private void SettleColours(bool repaintConsoles)
+    {
+        _colourPending = true;
+        _repaintPending |= repaintConsoles;
+        // Left for CommitColours where there is no app window to time it (tests that build only the
+        // view model). Asking the dispatcher first would make the caller's thread its owner.
+        if (Avalonia.Application.Current is null || !Avalonia.Threading.Dispatcher.UIThread.CheckAccess())
+            return;
+        if (_colourTimer is null)
+        {
+            _colourTimer = new Avalonia.Threading.DispatcherTimer(
+                Avalonia.Threading.DispatcherPriority.Normal,
+                Avalonia.Threading.Dispatcher.UIThread)
+            {
+                Interval = ColourSettle
+            };
+            _colourTimer.Tick += (_, _) => CommitColours();
+        }
+        _colourTimer.Stop();
+        _colourTimer.Start();
+    }
+
+    /// <summary>Uses and saves the colours typed so far, if any are waiting.</summary>
+    internal void CommitColours()
+    {
+        _colourTimer?.Stop();
+        if (!_colourPending) return;
+        _colourPending = false;
+        if (_repaintPending) _applyConsoleColours();
+        _repaintPending = false;
         Persist();
     }
+
+    partial void OnPageChanged(SettingsPage value) => CommitColours();
 
     /// <summary>
     /// One sample toast per level, drawn with the colours as they are now, so the four can be judged
@@ -538,17 +605,43 @@ public partial class SettingsViewModel : ObservableObject
         ColorError = NotificationPalette.DefaultError;
         ConsoleChatColor = ConsoleColors.DefaultChat;
         ConsolePlayersColor = ConsoleColors.DefaultPlayers;
+        CommitColours();   // a button, not typing: nothing to wait for
     }
 
     // ---------------------------------------------------------------- saving
+
+    /// <summary>Why the settings could not be saved the last time, or null when they were.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSaveProblem))]
+    private string? _saveProblem;
+
+    public bool HasSaveProblem => SaveProblem is not null;
 
     /// <summary>
     /// Writes the settings as they stand. Called after every change, including the notification
     /// switches the view binds straight to the model.
     /// </summary>
+    /// <remarks>
+    /// Called from the setters of the page, as each thing changes. A write that failed (a full disk,
+    /// the file held by another program) used to escape the setter as an unhandled error, and one
+    /// skipped because the file could not be read at start was only a line in the log: either way
+    /// the page went on looking saved. It now says so at the top, until a save works.
+    /// </remarks>
     public void Persist()
     {
-        if (SaveOverride is { } save) { save(_settings); return; }
-        _service.Save(_settings);
+        try
+        {
+            if (SaveOverride is { } save) save(_settings);
+            else if (!_service.Save(_settings))
+            {
+                SaveProblem = Localizer.Get("Settings_NotSavedUnreadable");
+                return;
+            }
+            SaveProblem = null;
+        }
+        catch (Exception ex)
+        {
+            SaveProblem = Localizer.Format("Settings_NotSavedFmt", ErrorMessages.Describe(ex));
+        }
     }
 }

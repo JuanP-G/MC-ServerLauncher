@@ -13,6 +13,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Media.Immutable;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -52,7 +53,9 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
     private readonly ServerConfig _config;
     private readonly ModrinthService _modrinthService;
 
-    /// <summary>Finds and downloads the libraries the content needs; see <see cref="ModDependencyInstaller"/>.</summary>
+    /// <summary>
+    /// Finds and downloads the libraries the content needs; see <see cref="ModDependencyInstaller"/>.
+    /// </summary>
     private readonly ModDependencyInstaller _dependencyInstaller;
 
     /// <summary>Checks for newer versions and replaces jars with them.</summary>
@@ -67,7 +70,10 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
     /// <summary>What the store says each jar is, shared by the scans, the installs and the export.</summary>
     private readonly InstalledContentIndex _index;
 
-    /// <summary>What the browser's buttons say about each project in the folder; see <see cref="InstallStateResolver"/>.</summary>
+    /// <summary>
+    /// What the browser's buttons say about each project in the folder; see
+    /// <see cref="InstallStateResolver"/>.
+    /// </summary>
     private readonly InstallStateResolver _states;
 
     /// <summary>Cancelled when the app closes: downloads and store questions stop with it.</summary>
@@ -213,7 +219,9 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private string _updateStatus = string.Empty;
 
-    /// <summary>The newer versions the last update check found; see <see cref="PendingUpdateStore"/>.</summary>
+    /// <summary>
+    /// The newer versions the last update check found; see <see cref="PendingUpdateStore"/>.
+    /// </summary>
     private readonly PendingUpdateStore _pendingUpdates;
 
     [ObservableProperty]
@@ -246,7 +254,8 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
     internal void BeginPendingUpdates() => _pendingUpdates.Begin();
 
     /// <summary>Remembers a newer version for a jar, as the check saw it.</summary>
-    internal void RememberUpdate(string filePath, ModUpdateInfo info) => _pendingUpdates.Remember(filePath, info);
+    internal void RememberUpdate(string filePath, ModUpdateInfo info) =>
+        _pendingUpdates.Remember(filePath, info);
 
     /// <summary>The update still waiting for this jar, or null.</summary>
     internal ModUpdateInfo? PendingUpdateFor(string filePath) => _pendingUpdates.For(filePath);
@@ -256,7 +265,8 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
     // Found by the same scan that looks for updates, because it already knows what every installed
     // jar is. Kept as a list rather than a count so the offer to install them needs no second walk.
 
-    private IReadOnlyList<ModDependencyService.Needed> _missingDependencies = Array.Empty<ModDependencyService.Needed>();
+    private IReadOnlyList<ModDependencyService.Needed> _missingDependencies =
+        Array.Empty<ModDependencyService.Needed>();
 
     [ObservableProperty]
     private string? _missingDependencyText;
@@ -281,7 +291,9 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
 
     private bool _hasLoadedOnce;
 
-    /// <summary>Asks the store for pages and keeps track of which search counts; see <see cref="StoreBrowser"/>.</summary>
+    /// <summary>
+    /// Asks the store for pages and keeps track of which search counts; see <see cref="StoreBrowser"/>.
+    /// </summary>
     private readonly StoreBrowser _browser;
 
     /// <summary>Works out what the clean-up panel lists; see <see cref="CleanupScanner"/>.</summary>
@@ -541,10 +553,15 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
     /// Whether modpacks can be added here: only the loaders a pack can be made for. A plugin server
     /// or a vanilla one has nothing for a pack to fill.
     /// </summary>
-    internal bool CanAddModpacks => _config.Type is ServerType.Fabric or ServerType.Forge or ServerType.NeoForge;
+    internal bool CanAddModpacks =>
+        _config.Type is ServerType.Fabric or ServerType.Forge or ServerType.NeoForge;
 
-    /// <summary>Whether the server is on, which the owner of this view sets. A running server holds its files.</summary>
+    /// <summary>
+    /// Whether the server is on, which the owner of this view sets. A running server holds its files.
+    /// </summary>
     internal Func<bool> IsServerRunning { get; set; } = () => false;
+
+    private bool JarsInUse() => ContentReplacement.OpenFilesCanBeTaken && IsServerRunning();
 
     /// <summary>Remembers which modpack was added, and shows what it brought.</summary>
     internal void ModpackAdded(string name, string version)
@@ -605,8 +622,9 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         // Shares the HTTP client and the store cache with everything else the panel asks for.
         _dependencyInstaller = new ModDependencyInstaller(config, _modrinthService,
             new ModDependencyService(_modrinthService), _index);
-        _updater = new ModUpdater(config, _modrinthService, _index, _pendingUpdates, CarryDisabledDate);
-        _installer = new ModInstaller(config, _modrinthService, _index, _dependencyInstaller);
+        _updater = new ModUpdater(config, _modrinthService, _index, _pendingUpdates, CarryDisabledDate,
+            JarsInUse);
+        _installer = new ModInstaller(config, _modrinthService, _index, _dependencyInstaller, JarsInUse);
         _browser = new StoreBrowser(config, _modrinthService);
         _cleanupScanner = new CleanupScanner(config, _modrinthService, _index, () => Ledger);
         _exporter = new ModpackExporter(config, _index, _modrinthService, () => HowToPlaySteps);
@@ -799,7 +817,9 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
 
     private bool CanCheckUpdates => !IsCheckingUpdates && !IsUpdatingAll;
 
-    /// <summary>The line the update check leaves under the list; see <see cref="ModUpdater.StatusText"/>.</summary>
+    /// <summary>
+    /// The line the update check leaves under the list; see <see cref="ModUpdater.StatusText"/>.
+    /// </summary>
     internal static string UpdateStatusText(bool couldAsk, int updates) =>
         ModUpdater.StatusText(couldAsk, updates);
 
@@ -903,15 +923,20 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>The ids the enabled jars in a folder answer to; see <see cref="InstalledContentIndex"/>.</summary>
+    /// <summary>
+    /// The ids the enabled jars in a folder answer to; see <see cref="InstalledContentIndex"/>.
+    /// </summary>
     internal static HashSet<string> ModIdsProvidedIn(string folder, ServerType type) =>
         InstalledContentIndex.ModIdsProvidedIn(folder, type);
 
-    /// <summary>Whether a jar is the main file of its version; see <see cref="InstalledContentIndex"/>.</summary>
+    /// <summary>
+    /// Whether a jar is the main file of its version; see <see cref="InstalledContentIndex"/>.
+    /// </summary>
     internal static bool IsPrimaryFile(VersionResult version, string sha1) =>
         InstalledContentIndex.IsPrimaryFile(version, sha1);
 
-    private Task<Dictionary<string, string>> ProjectByPathAsync(string folder, CancellationToken ct = default) =>
+    private Task<Dictionary<string, string>> ProjectByPathAsync(string folder,
+        CancellationToken ct = default) =>
         _index.ProjectByPathAsync(folder, ct);
 
     private Task<List<string>> InstalledProjectIdsAsync(CancellationToken ct, string? alsoFolder = null) =>
@@ -934,18 +959,20 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         // refresh wiped "updated" the instant it was written, so it was never seen.
         UpdateStatus = result.Outcome switch
         {
-            ContentReplacement.UpdateOutcome.Updated when PendingUpdateCount > 0 =>
-                Localizer.Format("Msg_ModUpdatedRemainingFmt", PendingUpdateCount),
-            ContentReplacement.UpdateOutcome.Updated => Localizer.Get("Msg_ModUpdated"),
+            ContentReplacement.UpdateOutcome.Updated => ModUpdater.WithAlsoRemoved(PendingUpdateCount > 0
+                ? Localizer.Format("Msg_ModUpdatedRemainingFmt", PendingUpdateCount)
+                : Localizer.Get("Msg_ModUpdated"), result.AlsoRemoved),
             ContentReplacement.UpdateOutcome.NeedsStop => Localizer.Get("Msg_UpdateNeedsStop"),
             _ => Localizer.Format("Msg_UpdateErrorFmt", result.Error)
         };
 
-        // Only "updated". The old version and any other copy going with it is what updating means,
-        // not news: listing the files deleted read as if the app had done something unusual.
+        // The row's old version going is what updating means, not news; other copies are named.
     }
 
-    /// <summary>Updates every mod the last check found a newer version for; see <see cref="ModUpdater.UpdateAllAsync"/>.</summary>
+    /// <summary>
+    /// Updates every mod the last check found a newer version for; see
+    /// <see cref="ModUpdater.UpdateAllAsync"/>.
+    /// </summary>
     [RelayCommand(CanExecute = nameof(CanUpdateAll))]
     private async Task UpdateAll()
     {
@@ -986,7 +1013,8 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>The line "update all" leaves behind; see <see cref="ModUpdater.AllSummary"/>.</summary>
-    internal static string UpdateAllSummary(int updated, IReadOnlyList<string> failed, bool stoppedByServer) =>
+    internal static string UpdateAllSummary(int updated, IReadOnlyList<string> failed,
+        bool stoppedByServer) =>
         ModUpdater.AllSummary(new ModUpdater.AllResult(updated, failed, stoppedByServer));
 
     [RelayCommand]
@@ -1051,12 +1079,13 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         var top = AppWindows.Main;
         if (top == null) return;
 
-        var file = await top.StorageProvider.SaveFilePickerAsync(new Avalonia.Platform.Storage.FilePickerSaveOptions
+        var zipType = new FilePickerFileType("ZIP Archive") { Patterns = new[] { "*.zip" } };
+        var file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = Localizer.Get("Export_Modpack"),
             DefaultExtension = "zip",
             SuggestedFileName = $"{_config.Name}-{ContentFolder}.zip",
-            FileTypeChoices = new[] { new Avalonia.Platform.Storage.FilePickerFileType("ZIP Archive") { Patterns = new[] { "*.zip" } } }
+            FileTypeChoices = new[] { zipType }
         });
 
         if (file == null) return;
@@ -1077,14 +1106,18 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Builds the pack at <paramref name="destination"/>; see <see cref="ModpackExporter"/>.</summary>
-    internal Task<ModpackResult> BuildModpackAsync(string destination, bool includeEverything, CancellationToken ct) =>
+    /// <summary>
+    /// Builds the pack at <paramref name="destination"/>; see <see cref="ModpackExporter"/>.
+    /// </summary>
+    internal Task<ModpackResult> BuildModpackAsync(string destination, bool includeEverything,
+        CancellationToken ct) =>
         _exporter.BuildAsync(destination, includeEverything, ct);
 
     /// <summary>The half of the export that decides and writes, with the store's answers in hand.</summary>
     internal Task<ModpackResult> BuildModpackWithSidesAsync(
         string destination,
-        IReadOnlyDictionary<string, (ExportSelection.StoreSide Client, ExportSelection.StoreSide Server)> storeSides,
+        IReadOnlyDictionary<string,
+            (ExportSelection.StoreSide Client, ExportSelection.StoreSide Server)> storeSides,
         bool includeEverything,
         ClientLoaderInstall.Plan? loader,
         CancellationToken ct) =>
@@ -1301,7 +1334,10 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
 
     private DispatcherTimer CreateNoticeTimer()
     {
-        var timer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher.UIThread) { Interval = TimeSpan.FromSeconds(6) };
+        var timer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher.UIThread)
+        {
+            Interval = TimeSpan.FromSeconds(6),
+        };
         timer.Tick += (_, _) =>
         {
             timer.Stop();
@@ -1310,13 +1346,16 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         return timer;
     }
 
-    /// <summary>The newest build of a project for this server's loader and version, or null when there is none.</summary>
+    /// <summary>
+    /// The newest build of a project for this server's loader and version, or null when there is none.
+    /// </summary>
     /// <remarks>For the Performance page, which only offers what can actually be installed.</remarks>
     internal async Task<VersionResult?> FindCompatibleAsync(string slug, CancellationToken ct = default)
     {
         try
         {
-            return await _modrinthService.GetLatestProjectVersionAsync(slug, _config.Type, _config.GameVersion, ct);
+            return await _modrinthService.GetLatestProjectVersionAsync(
+                slug, _config.Type, _config.GameVersion, ct);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -1358,7 +1397,10 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         // A plugin server has no players' pack: its content is the folder.
         toPlayerPack &= !IsPluginBased;
 
-        IsSearching = true;
+        // Its own state: sharing the search's let an install that finished clear the spinner of a
+        // search still running, and the other way round.
+        _installs++;
+        NotifyBusy();
         try
         {
             // transient: progress, not an outcome — it must not time out while the download runs.
@@ -1369,11 +1411,30 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         }
         finally
         {
-            IsSearching = false;
+            _installs--;
+            NotifyBusy();
         }
     }
 
-    /// <summary>Puts what an install did in the banner, and brings the list up to date with the folder.</summary>
+    private int _installs;
+
+    /// <summary>True while at least one install is downloading.</summary>
+    public bool IsInstalling => _installs > 0;
+
+    /// <summary>What the thin bar over the store shows: a search or an install under way.</summary>
+    public bool IsBusy => IsSearching || IsInstalling;
+
+    private void NotifyBusy()
+    {
+        OnPropertyChanged(nameof(IsInstalling));
+        OnPropertyChanged(nameof(IsBusy));
+    }
+
+    partial void OnIsSearchingChanged(bool value) => NotifyBusy();
+
+    /// <summary>
+    /// Puts what an install did in the banner, and brings the list up to date with the folder.
+    /// </summary>
     /// <returns>True when the mod ended up installed.</returns>
     private bool ShowInstallResult(ModInstaller.Result result, bool toPlayerPack, bool isUpdate,
         bool isNewest)
@@ -1412,12 +1473,20 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
             Notify(Localizer.Format("Msg_DepUnresolvedFmt", string.Join(", ", unresolved)),
                 failed: true);
         else
-            Notify(result.Libraries == 0
-                    ? Localizer.Get(isUpdate ? "Msg_ModUpdated"
-                        : toPlayerPack ? "Msg_AddedToPlayerPack" : "Msg_ModInstalled")
-                    : Localizer.Format(toPlayerPack ? "Msg_AddedToPlayerPackWithDepsFmt"
-                        : "Msg_ModInstalledWithDepsFmt", result.Libraries),
-                failed: false);
+        {
+            var line = result.Libraries == 0
+                ? Localizer.Get(isUpdate ? "Msg_ModUpdated"
+                    : toPlayerPack ? "Msg_AddedToPlayerPack" : "Msg_ModInstalled")
+                : Localizer.Format(toPlayerPack ? "Msg_AddedToPlayerPackWithDepsFmt"
+                    : "Msg_ModInstalledWithDepsFmt", result.Libraries);
+
+            // What was deleted to make room is said, and stays up until it is dismissed.
+            // An update takes its own old version out, which is not news; more than that is.
+            var replaced = result.Removed?.Count > (isUpdate ? 1 : 0);
+            if (replaced)
+                line += " " + Localizer.Format("Msg_ReplacedCopiesFmt", string.Join(", ", result.Removed!));
+            Notify(line, failed: false, transient: replaced);
+        }
         return true;
     }
 }

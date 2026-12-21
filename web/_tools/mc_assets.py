@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
 """
-Genera web/assets/mc/ (.webp y la letra; los PNG de trabajo van a web/_tools/mc-src/) a partir del .jar de Minecraft instalado: las texturas del paisaje,
-los iconos de las tarjetas, los sprites de la interfaz y la letra del juego como fuente web.
+Generates web/assets/mc/ (.webp and the font; the working PNGs go to web/_tools/mc-src/) from the installed
+Minecraft .jar: the landscape's textures, the cards' icons, the interface sprites and the game's font
+as a web font.
 
     python web/_tools/mc_assets.py "%APPDATA%/.minecraft/versions/26.2/26.2.jar"
 
-Necesita Pillow y fontTools. Las texturas son de Mojang: se sacan del juego en vez de
-dibujarlas a mano para que sean idénticas, y solo se copian las que usa la web.
+Needs Pillow and fontTools. The textures are Mojang's: they are taken from the game instead of
+drawing them by hand so that they are identical, and only the ones the site uses are copied.
 
-Qué hace con cada cosa:
-- Las texturas que el juego tiñe según el bioma (hierba, hojas, agua) vienen en
-  gris; aquí se tiñen con los colores de las llanuras, como se ven en una partida normal.
-- Las animadas (el agua) se dejan como tira vertical de fotogramas; la web la recorre.
-- Los bloques que hacen de icono (mesa de crafteo, cofre...) se renderizan en isométrico
-  con la misma proyección que el inventario: giro de 225° y 30°, caras laterales al 80 %
-  y 60 % de luz.
-- La letra se convierte de mapa de bits a contornos: cada píxel encendido es un cuadrado.
+What it does with each thing:
+- The textures the game tints by biome (grass, leaves, water) come in
+  grey; here they are tinted with the colours of the plains, as seen in a normal game.
+- The animated ones (water) are left as a vertical strip of frames; the site walks through it.
+- The blocks used as icons (crafting table, chest...) are rendered in isometric view
+  with the same projection as the inventory: turned 225° and 30°, side faces at 80 %
+  and 60 % light.
+- The font is converted from bitmap to outlines: each lit pixel is a square.
 """
 import io
 import json
@@ -30,13 +31,13 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools import subset
 
-OUT = pathlib.Path(__file__).resolve().parent.parent / "assets" / "mc"      # lo que sirve la web: .webp y la fuente
-# Los PNG sin comprimir son material de trabajo (los leen og_images.py y make_404_art.py): fuera de
-# assets/, que se publica entera, para que ni la web ni los buscadores los vean.
+OUT = pathlib.Path(__file__).resolve().parent.parent / "assets" / "mc"      # what the site serves: .webp and the font
+# The uncompressed PNGs are working material (og_images.py and make_404_art.py read them): outside
+# assets/, which is published whole, so that neither the site nor search engines see them.
 SRC = pathlib.Path(__file__).resolve().parent / "mc-src"
 TEX = "assets/minecraft/textures/"
 
-GRASS = (0x91, 0xBD, 0x59)     # colores de las llanuras
+GRASS = (0x91, 0xBD, 0x59)     # colours of the plains
 FOLIAGE = (0x77, 0xAB, 0x2F)
 WATER = (0x3F, 0x76, 0xE4)
 
@@ -53,7 +54,7 @@ def main():
 
     def save(im, name):
         im.save(SRC / (name + ".png"), optimize=True)
-        im.save(OUT / (name + ".webp"), lossless=True, method=6)   # la web solo sirve este
+        im.save(OUT / (name + ".webp"), lossless=True, method=6)   # the site only serves this one
 
     def tint(im, rgb):
         out = im.copy()
@@ -64,7 +65,7 @@ def main():
                 px[x, y] = (r * rgb[0] // 255, g * rgb[1] // 255, b * rgb[2] // 255, a)
         return out
 
-    # ---------- paisaje ----------
+    # ---------- landscape ----------
     side = load("block/grass_block_side")
     side.alpha_composite(tint(load("block/grass_block_side_overlay"), GRASS))
     save(side, "grass_side")
@@ -74,11 +75,11 @@ def main():
     save(tint(load("block/oak_leaves"), FOLIAGE), "oak_leaves")
     for name in ("short_grass", "fern", "tall_grass_bottom", "tall_grass_top", "sugar_cane"):
         save(tint(load("block/" + name), GRASS), name)
-    save(tint(load("block/water_still"), WATER), "water")          # 16x512: 32 fotogramas
+    save(tint(load("block/water_still"), WATER), "water")          # 16x512: 32 frames
     save(load("environment/celestial/sun"), "sun")
     save(load("environment/celestial/moon/full_moon"), "moon")
     save(load("environment/clouds"), "clouds")
-    # Partículas de hoja que caen de los robles: 12 variantes en una tira horizontal.
+    # Leaf particles that fall from the oaks: 12 variants in a horizontal strip.
     leaves = [tint(load("particle/leaf_%d" % i), FOLIAGE) for i in range(12)]
     strip = Image.new("RGBA", (sum(l.width for l in leaves), max(l.height for l in leaves)))
     x = 0
@@ -87,14 +88,14 @@ def main():
         x += l.width
     save(strip, "leaf_particles")
 
-    # ---------- interfaz ----------
+    # ---------- interface ----------
     for path, name in (("gui/sprites/widget/button", "button"),
                        ("gui/sprites/widget/button_highlighted", "button_hover"),
                        ("gui/sprites/container/slot", "slot"),
                        ("gui/sprites/hud/experience_bar_background", "xp_bg"),
                        ("gui/sprites/hud/experience_bar_progress", "xp_fg")):
         save(load(path), name)
-    # Botón verde para la descarga: el mismo sprite con la luz del original y tono verde.
+    # Green button for the download: the same sprite with the original's light and a green tone.
     for src, name in (("button", "button_green"), ("button_hover", "button_green_hover")):
         im = Image.open(SRC / (src + ".png")).convert("RGBA")
         px = im.load()
@@ -105,7 +106,7 @@ def main():
                 px[x, y] = (min(255, int(96 * l)), min(255, int(212 * l)), min(255, int(56 * l)), a) if a else (0, 0, 0, 0)
         save(im, name)
 
-    # ---------- iconos ----------
+    # ---------- icons ----------
     for path, name in (("item/netherite_upgrade_smithing_template", "smithing_template"), ("item/feather", "feather"),
                        ("item/totem_of_undying", "totem"), ("item/bell", "bell"), ("item/chest_minecart", "chest_minecart"),
                        ("item/hopper", "hopper"), ("item/diamond_pickaxe", "diamond_pickaxe"), ("item/spyglass", "spyglass")):
@@ -125,13 +126,13 @@ def main():
     bed_part = lambda n: load("block/red_bed_" + n)
     save(bed(bed_part("head_up"), bed_part("foot_up"), bed_part("head_east"), bed_part("foot_east")), "iso_bed")
 
-    # ---------- letra ----------
+    # ---------- font ----------
     build_font(jar)
-    print("Listo:", len(list(OUT.iterdir())), "archivos en", OUT)
+    print("Done:", len(list(OUT.iterdir())), "files in", OUT)
 
 
-# ---------------------------------------------------------------- isométrico
-S = 8   # píxeles de salida por texel
+# ---------------------------------------------------------------- isometric
+S = 8   # output pixels per texel
 
 
 def proj(x, y, z):
@@ -140,7 +141,7 @@ def proj(x, y, z):
 
 
 def face(draw, tex, origin, u, v, shade, off):
-    """Cada texel es un paralelogramo origin + i*u + j*v."""
+    """Each texel is a parallelogram origin + i*u + j*v."""
     for j in range(tex.height):
         for i in range(tex.width):
             r, g, b, a = tex.getpixel((i, j))
@@ -173,7 +174,7 @@ def fit(im, size=128):
 
 
 def box(w, h, d, top, left, right):
-    """Caja de w x h x d téxeles con sus tres caras visibles."""
+    """A box of w x h x d texels with its three visible faces."""
     im, dr, off = canvas_for(w, h, d)
     face(dr, left, (0, h, d), (1, 0, 0), (0, -1, 0), 0.8, off)
     face(dr, right, (w, h, d), (0, 0, -1), (0, -1, 0), 0.6, off)
@@ -186,13 +187,13 @@ def iso(top, left, right):
 
 
 def head(skin):
-    """La cabeza de un jugador: cubo de 8 téxeles recortado de su piel (arriba, cara y lado)."""
+    """A player's head: a cube of 8 texels cut out of the skin (top, face and side)."""
     part = lambda x, y: skin.crop((x, y, x + 8, y + 8))
     return box(8, 8, 8, part(8, 0), part(8, 8), part(0, 8))
 
 
 def bed(head_up, foot_up, head_side, foot_side):
-    """La cama ocupa dos bloques de fondo y no llega a uno de alto: se juntan cabecera y pies."""
+    """The bed takes two blocks in depth and is under one high: head and foot are joined."""
     top = Image.new("RGBA", (16, 32))
     top.paste(head_up, (0, 0))
     top.paste(foot_up, (0, 16))
@@ -206,7 +207,7 @@ def bed(head_up, foot_up, head_side, foot_side):
 
 
 def chest(tex):
-    """El cofre es una entidad: su textura de 64x64 trae caja (alto 10) y tapa (alto 5)."""
+    """The chest is an entity: its 64x64 texture brings a box (10 high) and a lid (5 high)."""
     crop = lambda x, y, w, h: tex.crop((x, y, x + w, y + h))
     im, dr, off = canvas_for(14, 15, 14)
     face(dr, crop(42, 33, 14, 10), (0, 10, 14), (1, 0, 0), (0, -1, 0), 0.8, off)
@@ -218,19 +219,19 @@ def chest(tex):
     return fit(im)
 
 
-# ---------------------------------------------------------------- letra
-P = 128          # unidades por píxel del juego; el em mide 8 píxeles
+# ---------------------------------------------------------------- font
+P = 128          # units per game pixel; the em is 8 pixels
 
 
 def build_font(jar):
-    """Letra del juego en WOFF. A 16 px cada píxel del juego ocupa 2 px de pantalla.
+    """The game's font as WOFF. At 16 px each game pixel takes 2 px of screen.
 
-    Se queda solo con el alfabeto latino (los cinco idiomas de la web) para que pese poco.
+    Only the latin alphabet is kept (the site's five languages) so that it weighs little.
     """
     providers = json.loads(jar.read("assets/minecraft/font/include/default.json"))["providers"]
     space = json.loads(jar.read("assets/minecraft/font/include/space.json"))["providers"][0]["advances"]
     glyphs = {}
-    for prov in providers:           # en el juego gana el primer proveedor que tiene el carácter
+    for prov in providers:           # in the game the first provider that has the character wins
         if prov["type"] != "bitmap":
             continue
         im = Image.open(io.BytesIO(jar.read(TEX + prov["file"].split(":")[1]))).convert("RGBA")

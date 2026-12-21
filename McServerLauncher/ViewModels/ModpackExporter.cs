@@ -62,6 +62,12 @@ public sealed class ModpackExporter
         _howToPlay = howToPlay;
     }
 
+    /// <summary>How long the store has; a test shortens it.</summary>
+    internal TimeSpan StoreBudget { get; set; } = StoreLookupBudget;
+
+    /// <summary>How a jar is hashed; a test passes a slow one.</summary>
+    internal Func<string, CancellationToken, Task<string>>? HashJar { get; set; }
+
     private bool IsPluginBased => ServerTypeCatalog.IsPluginBased(_config.Type);
     private string ContentFolder => ServerTypeCatalog.ContentFolder(_config.Type);
 
@@ -71,7 +77,8 @@ public sealed class ModpackExporter
     /// <param name="destination">Where to write the zip.</param>
     /// <param name="includeEverything">Skip the reasoning and pack the folder as it stands.</param>
     /// <param name="ct">Cancels the build.</param>
-    public async Task<ModpackResult> BuildAsync(string destination, bool includeEverything, CancellationToken ct)
+    public async Task<ModpackResult> BuildAsync(
+        string destination, bool includeEverything, CancellationToken ct)
     {
         // Plugins never go anywhere near a player's machine, so there is nothing to work out: the
         // pack is the folder. The button is hidden on those servers, and this is the same answer
@@ -105,7 +112,8 @@ public sealed class ModpackExporter
     /// <param name="ct">Cancels the build.</param>
     internal Task<ModpackResult> BuildWithSidesAsync(
         string destination,
-        IReadOnlyDictionary<string, (ExportSelection.StoreSide Client, ExportSelection.StoreSide Server)> storeSides,
+        IReadOnlyDictionary<string,
+            (ExportSelection.StoreSide Client, ExportSelection.StoreSide Server)> storeSides,
         bool includeEverything,
         ClientLoaderInstall.Plan? loader,
         CancellationToken ct)
@@ -155,7 +163,8 @@ public sealed class ModpackExporter
     /// <summary>Which jars the players need: what each declares, corrected by what the store says.</summary>
     private ExportSelection.Plan Decide(
         IReadOnlyList<string> jars,
-        IReadOnlyDictionary<string, (ExportSelection.StoreSide Client, ExportSelection.StoreSide Server)> sides,
+        IReadOnlyDictionary<string,
+            (ExportSelection.StoreSide Client, ExportSelection.StoreSide Server)> sides,
         bool everything)
     {
         var candidates = jars
@@ -172,7 +181,8 @@ public sealed class ModpackExporter
     }
 
     /// <summary>The instructions and install scripts that travel in the pack.</summary>
-    private List<ModpackWriter.TextFile> BuildTexts(ExportSelection.Plan plan, ClientLoaderInstall.Plan? loader)
+    private List<ModpackWriter.TextFile> BuildTexts(
+        ExportSelection.Plan plan, ClientLoaderInstall.Plan? loader)
     {
         var instructions = Localizer.Format("Export_InstructionsFmt",
             _config.Name, _config.Type, _config.GameVersion, _howToPlay(), ContentFolder);
@@ -216,24 +226,34 @@ public sealed class ModpackExporter
     /// (memoised, and usually already known from the update check), then the project itself, which
     /// the store service caches for six hours with a copy on disk.
     /// </remarks>
-    private async Task<IReadOnlyDictionary<string, (ExportSelection.StoreSide Client, ExportSelection.StoreSide Server)>>
+    internal async Task<IReadOnlyDictionary<string,
+        (ExportSelection.StoreSide Client, ExportSelection.StoreSide Server)>>
         StoreSidesAsync(IReadOnlyList<string> jarPaths, CancellationToken ct)
     {
         var byName = new Dictionary<string, (ExportSelection.StoreSide, ExportSelection.StoreSide)>(
             StringComparer.OrdinalIgnoreCase);
         if (jarPaths.Count == 0) return byName;
 
-        using var budget = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        budget.CancelAfter(StoreLookupBudget);
-
         try
         {
             var hashByName = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            // Hashed on the caller's time: the budget is for the store, and a large folder used to
+            // spend all of it here, so nothing was asked and the notice said "offline".
             foreach (var path in jarPaths)
             {
-                try { hashByName[Path.GetFileName(path)] = await _index.Hashes.Sha1Async(path, budget.Token); }
-                catch { /* unreadable or locked: that jar simply gets no store answer */ }
+                try
+                {
+                    var hash = HashJar ?? _index.Hashes.Sha1Async;
+                    hashByName[Path.GetFileName(path)] = await hash(path, ct);
+                }
+                catch (Exception) when (!ct.IsCancellationRequested)
+                {
+                    // unreadable or locked: that jar simply gets no store answer
+                }
             }
+
+            using var budget = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            budget.CancelAfter(StoreBudget);
 
             await _index.LearnAsync(hashByName.Values, budget.Token);
 
@@ -260,7 +280,7 @@ public sealed class ModpackExporter
                 if (_index.Known(hash)?.ProjectId is { } id && byId.TryGetValue(id, out var project))
                     byName[name] = (StoreSideOf(project.ClientSide), StoreSideOf(project.ServerSide));
         }
-        catch
+        catch (Exception) when (!ct.IsCancellationRequested)
         {
             // Offline, out of time, or Modrinth having a bad day. The table falls back to the jars
             // alone, which excludes fewer of them, and the notice says the pack was built that way.

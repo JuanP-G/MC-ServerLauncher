@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Text.RegularExpressions;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
+using McServerLauncher.Models.Modrinth;
 using McServerLauncher.Services;
 using McServerLauncher.ViewModels;
 using Store = McServerLauncher.Services.ExportSelection.StoreSide;
@@ -377,6 +378,34 @@ public class ModpackExportTests : IDisposable
     }
 
     // --- The panel ---
+
+    [Fact]
+    public async Task HashingDoesNotSpendTheStoresTime()
+    {
+        // A big folder took longer to hash than the store is given, so nothing was asked and the
+        // notice said "offline" with the network up.
+        var config = Server(ServerType.Fabric);
+        FabricJar("sodium.jar", "sodium");
+        var store = new FakeModrinthStore();
+        var path = Path.Combine(_content, "sodium.jar");
+        var version = FakeModrinthStore.Version("AANobbMI", "sodium.jar", FakeModrinthStore.Sha1Of(path));
+        store.ByHash[FakeModrinthStore.Sha1Of(path)] = version;
+        store.Projects.Add(new ProjectDetail { Id = "AANobbMI", ClientSide = "required", ServerSide = "unsupported" });
+
+        var exporter = new ModpackExporter(config, new InstalledContentIndex(store), store, () => string.Empty)
+        {
+            StoreBudget = TimeSpan.FromMilliseconds(200),
+            HashJar = async (file, ct) =>
+            {
+                await Task.Delay(TimeSpan.FromMilliseconds(600), ct);
+                return FakeModrinthStore.Sha1Of(file);
+            }
+        };
+
+        var sides = await exporter.StoreSidesAsync(new[] { path }, CancellationToken.None);
+
+        Assert.Equal(Store.Required, sides["sodium.jar"].Client);
+    }
 
     [Fact]
     public void TheExportButtonIsHiddenOnPluginServers()

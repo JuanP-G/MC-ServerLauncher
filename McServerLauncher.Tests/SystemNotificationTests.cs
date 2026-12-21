@@ -39,4 +39,28 @@ public class SystemNotificationTests(AvaloniaFixture ui)
             toasts.SystemAllowsPopups = allows;
         }
     });
+
+    [Fact]
+    public void AToastThatFailsToShowLeavesNoPlaceBehind() => ui.Run(() =>
+    {
+        var toasts = ToastService.Shared;
+        var before = toasts.VisibleCount;
+        var allows = toasts.SystemAllowsPopups;
+        var show = toasts.ShowWindow;
+        toasts.SystemAllowsPopups = () => true;
+        toasts.ShowWindow = _ => throw new InvalidOperationException("no window today");
+        try
+        {
+            toasts.Notify("heading", "server", "message", FluentIcons.Common.Icon.Alert, NotificationLevel.Info);
+            AvaloniaFixture.Pump();
+
+            // #160: it stayed in the list, holding a place in the stack it was never drawn in.
+            Assert.Equal(before, toasts.VisibleCount);
+        }
+        finally
+        {
+            toasts.SystemAllowsPopups = allows;
+            toasts.ShowWindow = show;
+        }
+    });
 }

@@ -31,8 +31,7 @@ dotnet test McServerLauncher.Tests/McServerLauncher.Tests.csproj
 Build the documentation site locally (this page):
 
 ```powershell
-dotnet tool install -g docfx   # first time only
-.\docs\build-docs.ps1          # builds and serves at http://localhost:8080
+.\docs\build-docs.ps1          # restores DocFX, builds and serves at http://localhost:8080
 ```
 
 ## Tests
@@ -191,8 +190,10 @@ Each of these is here because breaking it shipped a bug that no test caught at t
   (`x:CompileBindings="False"`), so a property that moved compiles and shows nothing.
   `ViewBindingPathTests` reads every `{Binding}` in the views, follows the data context the way Avalonia
   does and fails on a name its view model no longer has; add a view to its list when you add one.
-- **A test for a fix has to fail against the old code.** Check it — stash the fix, run the test,
-  watch it go red. A test that passes either way proves nothing, and it is easy to write one.
+- **A test for a fix has to fail against the old code.** Check it — put the old file back for a
+  moment (`git show HEAD:<path>`, or a second worktree), run the test, watch it go red. Not with
+  `git stash`: the stash list is shared by every worktree. A test that passes either way proves
+  nothing, and it is easy to write one.
 - **Read what the loader reads.** Mods carry other mods inside themselves (`META-INF/jars/`,
   `META-INF/jarjar/`), and the loaders bundle libraries of their own (`mixinextras`). Anything that
   decides what is installed has to see both, or it reports as missing what the server loads fine.
@@ -395,6 +396,10 @@ one, with no `type(scope):` prefix. Whoever triages it gives it the repository's
 (`fix(scope): ...`, `feat(scope): ...`) before working on it, so that `git log` and the audits find it.
 The forms ask for as little as possible: one required box, and the rest optional.
 
+An idea that is worth keeping but is not planned for now is **parked**: label `parked`, closed as
+*not planned*, with a comment that says why and what would make it worth doing. It leaves the open
+list without being lost, and reopening it is one click (`label:parked` finds them all).
+
 "Report a bug" in the app's About screen opens the bug form with the version and the operating system
 already filled in (`AppLinks.NewBugReport`); nothing else is added, and nothing is sent until the
 person presses "Submit new issue". A test checks that the address names a form and fields that exist.
@@ -489,23 +494,23 @@ line icons in `docs/media/icons/` (24 px, `#2da44e`), the way the feature grid i
      the key: `(new Version(1, 24, 0), null)`. Every release, the old ones too, has its own file.
 3. Run `publish.ps1`. It publishes the self-contained `win-x64` build, builds the Inno Setup installer
    in `dist/`, writes `dist/SHA256SUMS.txt` next to it, **and** signs the installer
-   (`dist/…Setup-X.Y.Z.exe.sig2` and `.sig`; it asks for the signing key's password). Without the key it warns
+   (`dist/…Setup-X.Y.Z.exe.sig2`; it asks for the signing key's password). Without the key it warns
    and skips the signature — see [Signed updates](signing.md).
    If the publish or the installer build fails it stops there, and a previous installer of the same
    version is deleted before building, so what is left in `dist/` is never an old one.
    The user chooses the install folder and it can hold other files, so the installer never clears it:
    do not add an `[InstallDelete]` section to the `.iss`. It records in the registry the files it wrote,
    and the next update removes only those it no longer ships.
-4. Create the release with **all four** assets and **bilingual** notes:
+4. Create the release with **all three** assets and **bilingual** notes:
    - Title it `MC Server Launcher X.Y.Z — Spanish / English`: the website's version list shows the half of
      its language. Add the German, French and Brazilian Portuguese titles to `web/_i18n/releases.json`,
      run `python web/_i18n/build.py` and commit; until then those pages show the English one.
    ```powershell
-   gh release create vX.Y.Z dist/MC-ServerLauncher-Setup-X.Y.Z.exe dist/SHA256SUMS.txt dist/MC-ServerLauncher-Setup-X.Y.Z.exe.sig2 dist/MC-ServerLauncher-Setup-X.Y.Z.exe.sig
+   gh release create vX.Y.Z dist/MC-ServerLauncher-Setup-X.Y.Z.exe dist/SHA256SUMS.txt dist/MC-ServerLauncher-Setup-X.Y.Z.exe.sig2
    ```
    - The in-app updater looks for the `.exe` asset (so always attach it), for
      `SHA256SUMS.txt`, which it uses to verify the installer before running it
-     (`UpdateService.CheckAsync`), **and** for the `.sig2`, which proves the publisher made it (the `.sig` is for apps still on 1.21.1).
+     (`UpdateService.CheckAsync`), **and** for the `.sig2`, which proves the publisher made it.
      Both checks are **mandatory**: without either file the updater refuses the silent install and
      just opens the release page — so never skip them.
 > **Before changing how versions are numbered, check what the installed version can parse.** A
@@ -535,7 +540,7 @@ line icons in `docs/media/icons/` (24 px, `#2da44e`), the way the feature grid i
    (see [Signed updates](signing.md)).
 7. **Then sign them**: `tools\signing\sign-release.ps1 -Tag vX.Y.Z`. The workflows cannot — the key
    must not live on GitHub — so this script waits for the packages, checks each against its
-   `.sha256`, signs them with your local key and uploads the `.sig2` and `.sig` files. Until it has run,
+   `.sha256`, signs them with your local key and uploads the `.sig2` files. Until it has run,
    Linux and macOS users who press Update are sent to the release page instead.
 8. **Renew the notices file**: run `tools\signing\sign-news.ps1` (raise `seq` first) and publish
    `web/news.json` with its `.sig`, so it never expires (see *Publish an announcement*). Even with nothing to

@@ -150,8 +150,10 @@ public sealed partial class ModDetailsViewModel : InstallStateViewModel, IDispos
 
     public IBrush CompatibilityBrush => IsCompatible ? CompatibleBrush : IncompatibleBrush;
 
-    private static readonly IBrush CompatibleBrush = new ImmutableSolidColorBrush(Color.Parse(NotificationPalette.DefaultSuccess));
-    private static readonly IBrush IncompatibleBrush = new ImmutableSolidColorBrush(Color.Parse(NotificationPalette.DefaultWarning));
+    private static readonly IBrush CompatibleBrush =
+        new ImmutableSolidColorBrush(Color.Parse(NotificationPalette.DefaultSuccess));
+    private static readonly IBrush IncompatibleBrush =
+        new ImmutableSolidColorBrush(Color.Parse(NotificationPalette.DefaultWarning));
 
     // --- Collections ---
 
@@ -334,7 +336,8 @@ public sealed partial class ModDetailsViewModel : InstallStateViewModel, IDispos
     private void BuildLinks(ProjectDetail project)
     {
         Links.Clear();
-        Links.Add(new ExternalLinkViewModel(Localizer.Get("Store_OpenOnModrinth"), ModrinthUrl, FluentIcons.Common.Icon.Open));
+        Links.Add(new ExternalLinkViewModel(
+            Localizer.Get("Store_OpenOnModrinth"), ModrinthUrl, FluentIcons.Common.Icon.Open));
         Add(project.SourceUrl, "Store_Source", FluentIcons.Common.Icon.Code);
         Add(project.IssuesUrl, "Store_Issues", FluentIcons.Common.Icon.Bug);
         Add(project.WikiUrl, "Store_Wiki", FluentIcons.Common.Icon.BookOpen);
@@ -454,7 +457,8 @@ public sealed partial class ModDetailsViewModel : InstallStateViewModel, IDispos
                 : Localizer.Get("Store_DepOptional");
             // A dependency used to say only "required": now it also says what it is, which is the
             // difference between "install this too" and "install this too, it's the config library".
-            Dependencies.Add(new StoreLinkViewModel(_parent, StoreItem.From(project, _parent.ProjectTypeName), badge: kind));
+            Dependencies.Add(new StoreLinkViewModel(
+                _parent, StoreItem.From(project, _parent.ProjectTypeName), badge: kind));
         }
         OnPropertyChanged(nameof(HasDependencies));
     }
@@ -483,7 +487,8 @@ public sealed partial class ModDetailsViewModel : InstallStateViewModel, IDispos
         foreach (var hit in response.Hits)
         {
             if (string.Equals(hit.ProjectId, ProjectId, StringComparison.Ordinal)) continue;
-            Related.Add(new StoreLinkViewModel(_parent, StoreItem.From(hit, _parent.ProjectTypeName), withTagline: true));
+            Related.Add(new StoreLinkViewModel(
+                _parent, StoreItem.From(hit, _parent.ProjectTypeName), withTagline: true));
             if (Related.Count == 6) break;
         }
         OnPropertyChanged(nameof(HasRelated));
@@ -515,7 +520,9 @@ public sealed partial class ModDetailsViewModel : InstallStateViewModel, IDispos
 
     private bool CanInstall => IsCompatible && !IsInstalling;
 
-    /// <summary>Installs the build the state check named; see <see cref="ModrinthProjectViewModel"/>.</summary>
+    /// <summary>
+    /// Installs the build the state check named; see <see cref="ModrinthProjectViewModel"/>.
+    /// </summary>
     [RelayCommand(CanExecute = nameof(CanAct))]
     private async Task Update()
     {
@@ -563,7 +570,8 @@ public sealed partial class ModDetailsViewModel : InstallStateViewModel, IDispos
     /// <summary>Compact count, e.g. 1234 → "1.2K", 3500000 → "3.5M".</summary>
     internal static string FormatCount(long value) => value switch
     {
-        >= 1_000_000 => (value / 1_000_000.0).ToString("0.#", CultureInfo.CurrentCulture) + "M",
+        // From 999,950 up the thousands would round to "1000K".
+        >= 999_950 => (value / 1_000_000.0).ToString("0.#", CultureInfo.CurrentCulture) + "M",
         >= 1_000 => (value / 1_000.0).ToString("0.#", CultureInfo.CurrentCulture) + "K",
         _ => value.ToString(CultureInfo.CurrentCulture)
     };
@@ -721,7 +729,7 @@ public partial class ModVersionViewModel : ObservableObject
 
     public string VersionNumber => _version.VersionNumber;
 
-    /// <summary>"release", "beta" or "alpha", shown as a coloured chip.</summary>
+    /// <summary>Release, beta or alpha in the user's language, shown as a coloured chip.</summary>
     public string TypeText { get; }
 
     public IBrush TypeBrush { get; }
@@ -735,9 +743,12 @@ public partial class ModVersionViewModel : ObservableObject
     [ObservableProperty]
     private bool _isInstalling;
 
-    private static readonly IBrush ReleaseBrush = new ImmutableSolidColorBrush(Color.Parse(NotificationPalette.DefaultSuccess));
-    private static readonly IBrush BetaBrush = new ImmutableSolidColorBrush(Color.Parse(NotificationPalette.DefaultWarning));
-    private static readonly IBrush AlphaBrush = new ImmutableSolidColorBrush(Color.Parse(NotificationPalette.DefaultError));
+    private static readonly IBrush ReleaseBrush =
+        new ImmutableSolidColorBrush(Color.Parse(NotificationPalette.DefaultSuccess));
+    private static readonly IBrush BetaBrush =
+        new ImmutableSolidColorBrush(Color.Parse(NotificationPalette.DefaultWarning));
+    private static readonly IBrush AlphaBrush =
+        new ImmutableSolidColorBrush(Color.Parse(NotificationPalette.DefaultError));
 
     public ModVersionViewModel(ModDetailsViewModel parent, VersionResult version)
     {
@@ -745,8 +756,15 @@ public partial class ModVersionViewModel : ObservableObject
         _version = version;
 
         Name = string.IsNullOrWhiteSpace(version.Name) ? version.VersionNumber : version.Name!;
-        TypeText = (version.VersionType ?? "release").ToLowerInvariant();
-        TypeBrush = TypeText switch
+        var type = (version.VersionType ?? "release").ToLowerInvariant();
+        TypeText = type switch
+        {
+            "release" => Localizer.Get("Store_VersionRelease"),
+            "beta" => Localizer.Get("Store_VersionBeta"),
+            "alpha" => Localizer.Get("Store_VersionAlpha"),
+            _ => type
+        };
+        TypeBrush = type switch
         {
             "beta" => BetaBrush,
             "alpha" => AlphaBrush,

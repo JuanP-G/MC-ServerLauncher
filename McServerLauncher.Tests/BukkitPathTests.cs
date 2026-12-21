@@ -114,7 +114,7 @@ public class BukkitPathTests
         string[] keys =
         {
             "Msg_BukkitPathRenameTitle", "Msg_BukkitPathRenameConfirm",
-            "Msg_BukkitPathRenamedFmt", "Msg_BukkitPathRenameExists", "Msg_NotRetryingFinal",
+            "Msg_BukkitPathRenamedFmt", "Msg_BukkitPathTargetExists", "Msg_NotRetryingFinal",
         };
 
         var original = System.Globalization.CultureInfo.CurrentUICulture;
@@ -159,5 +159,19 @@ public class BukkitPathTests
             }
         }
         finally { System.Globalization.CultureInfo.CurrentUICulture = original; }
+    }
+
+    [Fact]
+    public void ReadingAConsoleLineCopiesNothing()
+    {
+        // Asked of every line a server prints; it used to lower-case each one into a new string.
+        const string line = "[12:00:00] [Server thread/INFO]: Done (3.2s)! For help, type \"help\"";
+        BukkitPathRule.IsPathRejection(line);   // warmed up
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 1000; i++) BukkitPathRule.IsPathRejection(line);
+
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        Assert.True(BukkitPathRule.IsPathRejection("You CANNOT RUN SERVER IN A DIRECTORY WITH ! in its path"));
     }
 }

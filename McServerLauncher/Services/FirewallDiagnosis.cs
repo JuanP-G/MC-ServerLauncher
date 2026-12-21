@@ -8,9 +8,13 @@ public enum FirewallCause
 {
     /// <summary>Nothing points at the firewall.</summary>
     None,
-    /// <summary>On a connected network, no rule lets the port in for the program that listens on it.</summary>
+    /// <summary>
+    /// On a connected network, no rule lets the port in for the program that listens on it.
+    /// </summary>
     NoRule,
-    /// <summary>A block rule covers the port or the program on a connected network. It wins over any allow rule.</summary>
+    /// <summary>
+    /// A block rule covers the port or the program on a connected network. It wins over any allow rule.
+    /// </summary>
     Blocked
 }
 
@@ -18,12 +22,15 @@ public enum FirewallCause
 /// <param name="Cause">Why, or <see cref="FirewallCause.None"/>.</param>
 /// <param name="Networks">The names of the connected networks that would turn players away.</param>
 /// <param name="BlockingRules">The display names of the block rules involved, for the explanation.</param>
-public sealed record FirewallFinding(FirewallCause Cause, IReadOnlyList<string> Networks, IReadOnlyList<string> BlockingRules)
+public sealed record FirewallFinding(FirewallCause Cause, IReadOnlyList<string> Networks,
+    IReadOnlyList<string> BlockingRules)
 {
     /// <summary>The finding that says everything is fine.</summary>
     public static FirewallFinding Nothing { get; } = new(FirewallCause.None, [], []);
 
-    /// <summary>A line that is the same for the same problem, so a dismissal can be remembered against it.</summary>
+    /// <summary>
+    /// A line that is the same for the same problem, so a dismissal can be remembered against it.
+    /// </summary>
     public string Signature =>
         Cause == FirewallCause.None
             ? ""
@@ -32,7 +39,10 @@ public sealed record FirewallFinding(FirewallCause Cause, IReadOnlyList<string> 
 
 /// <summary>A program that owns the Bedrock port, and what it needs of it.</summary>
 /// <param name="Program">The executable's full path (see <see cref="FirewallDiagnosis.Resolve"/>).</param>
-/// <param name="NeedsUdp">Whether it also needs UDP: Java does (the game itself), and so does the launcher while the server sleeps (<see cref="RakNetWakeListener"/>).</param>
+/// <param name="NeedsUdp">
+/// Whether it also needs UDP: Java does (the game itself), and so does the launcher while the server
+/// sleeps (<see cref="RakNetWakeListener"/>).
+/// </param>
 public sealed record FirewallOwner(string Program, bool NeedsUdp);
 
 /// <summary>A network the computer is connected to, and the firewall profile Windows gave it.</summary>
@@ -44,7 +54,9 @@ public sealed record FirewallOwner(string Program, bool NeedsUdp);
 /// </param>
 internal sealed record FirewallNetwork(string Name, int Profile, bool Reachable = true);
 
-/// <summary>Whether a profile's firewall is on, and whether it drops incoming traffic nobody allowed.</summary>
+/// <summary>
+/// Whether a profile's firewall is on, and whether it drops incoming traffic nobody allowed.
+/// </summary>
 internal sealed record FirewallProfile(int Profile, bool Enabled, bool BlocksInbound);
 
 /// <summary>Everything the check reads from Windows, in one go.</summary>
@@ -101,14 +113,17 @@ internal static class FirewallDiagnosis
             {
                 foreach (var protocol in owner.NeedsUdp ? new[] { Tcp, Udp } : new[] { Tcp })
                 {
-                    var block = inputs.Block.Where(r => Applies(r, port, protocol, network.Profile, owner.Program)).ToList();
+                    var block = inputs.Block
+                        .Where(r => Applies(r, port, protocol, network.Profile, owner.Program))
+                        .ToList();
                     if (block.Count > 0)
                     {
                         blockedHere = true;
                         foreach (var rule in block)
                             if (!blocking.Contains(rule.Name)) blocking.Add(rule.Name);
                     }
-                    else if (!inputs.Allow.Any(r => Applies(r, port, protocol, network.Profile, owner.Program)))
+                    else if (!inputs.Allow.Any(r =>
+                        Applies(r, port, protocol, network.Profile, owner.Program)))
                         missing = true;
                 }
             }
@@ -119,10 +134,13 @@ internal static class FirewallDiagnosis
         }
 
         if (networks.Count == 0) return FirewallFinding.Nothing;
-        return new FirewallFinding(blocked ? FirewallCause.Blocked : FirewallCause.NoRule, networks, blocking);
+        var cause = blocked ? FirewallCause.Blocked : FirewallCause.NoRule;
+        return new FirewallFinding(cause, networks, blocking);
     }
 
-    /// <summary>Whether <paramref name="rule"/> (an allow or a block, they read alike) concerns this traffic.</summary>
+    /// <summary>
+    /// Whether <paramref name="rule"/> (an allow or a block, they read alike) concerns this traffic.
+    /// </summary>
     internal static bool Applies(FirewallRule rule, int port, int protocol, int profile, string program) =>
         rule is { Inbound: true, Enabled: true, Narrowed: false }
         && (string.IsNullOrEmpty(rule.Service) || rule.Service == "*")
@@ -131,7 +149,9 @@ internal static class FirewallDiagnosis
         && WindowsFirewallService.PortListContains(rule.LocalPorts, port)
         && (string.IsNullOrEmpty(rule.Application) || SameProgram(rule.Application, program));
 
-    /// <summary>Whether a rule's program is the one that listens: the same file, however it is spelled.</summary>
+    /// <summary>
+    /// Whether a rule's program is the one that listens: the same file, however it is spelled.
+    /// </summary>
     internal static bool SameProgram(string rulePath, string program) =>
         string.Equals(Full(Environment.ExpandEnvironmentVariables(rulePath)), Full(program),
             StringComparison.OrdinalIgnoreCase);
@@ -149,7 +169,8 @@ internal static class FirewallDiagnosis
 
         var name = program.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? program : program + ".exe";
         foreach (var directory in (pathVariable ?? Environment.GetEnvironmentVariable("PATH") ?? "")
-                     .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                     .Split(Path.PathSeparator,
+                         StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             try
             {
@@ -178,6 +199,9 @@ internal static class FirewallDiagnosis
         return v4.Count == 0 || v4.Any(b => b[0] != 169 || b[1] != 254);
     }
 
-    /// <summary>The profile flag for the category the Network List Manager reports (0 public, 1 private, 2 domain).</summary>
+    /// <summary>
+    /// The profile flag for the category the Network List Manager reports (0 public, 1 private, 2
+    /// domain).
+    /// </summary>
     internal static int ProfileOf(int category) => category switch { 1 => 2, 2 => 1, _ => 4 };
 }

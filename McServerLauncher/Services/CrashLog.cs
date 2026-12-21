@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 
@@ -37,7 +38,8 @@ public static class CrashLog
         {
             Directory.CreateDirectory(Folder);
             var now = DateTime.Now;
-            var path = Path.Combine(Folder, $"crash-{now:yyyyMMdd-HHmmss-fff}.log");
+            var stamp = now.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture);
+            var path = Path.Combine(Folder, $"crash-{stamp}.log");
             var version = typeof(CrashLog).Assembly.GetName().Version;
 
             File.WriteAllText(path,

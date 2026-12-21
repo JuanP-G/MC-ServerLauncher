@@ -327,7 +327,7 @@ public sealed class StartPreflight
             // may be another server, and Directory.Move would fail halfway or bury it.
             if (Directory.Exists(suggestion) || File.Exists(suggestion))
                 throw new UserFacingException(Localizer.Format(
-                    "Msg_BukkitPathRenameExists", Path.GetFileName(suggestion)));
+                    "Msg_BukkitPathTargetExists", Path.GetFileName(suggestion)));
 
             Directory.Move(Config.FolderPath, suggestion);
             // Announces on its own now, which is what re-reads the port, the MOTD, the icon, the

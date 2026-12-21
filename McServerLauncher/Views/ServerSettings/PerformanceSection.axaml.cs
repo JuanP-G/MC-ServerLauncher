@@ -61,11 +61,32 @@ public partial class PerformanceSection : UserControl, IServerSettingsSection
         Reload();
     }
 
+    /// <summary>Counts the mods in a server's folder. A seam: what a test watches.</summary>
+    internal Func<ServerConfig, int> CountMods { get; set; } = MemoryProfile.CountMods;
+
+    /// <summary>The mods counted for the preview, and for which folder and type.</summary>
+    private (string Folder, ServerType Type, int Count)? _mods;
+
     /// <inheritdoc />
     public void Reload()
     {
+        _mods = null;   // counted again: the page is being shown afresh
         _bindings.Load();
         ShowMode();
+    }
+
+    /// <remarks>
+    /// Counted once for the folder and type the page is showing. The preview is redrawn on every key
+    /// typed in the extra Java arguments (they can take the memory choice away), and each redraw used
+    /// to list the mods folder again, on the UI thread.
+    /// </remarks>
+    private int ModsInFolder(ServerConfig config)
+    {
+        if (_mods is { } known && known.Folder == config.FolderPath && known.Type == config.Type)
+            return known.Count;
+        var count = CountMods(config);
+        _mods = (config.FolderPath, config.Type, count);
+        return count;
     }
 
     private void OnModePicked()
@@ -97,7 +118,7 @@ public partial class PerformanceSection : UserControl, IServerSettingsSection
         UserFlagsWarn.IsVisible = userFlags;
         ManualBoxes.IsVisible = effective == MemoryMode.Manual;
         AutoDesc.IsVisible = effective == MemoryMode.Automatic;
-        if (AutoDesc.IsVisible) AutoDesc.Text = PreviewText(config);
+        if (AutoDesc.IsVisible) AutoDesc.Text = PreviewText(config, ModsInFolder(config));
     }
 
     /// <summary>What Automatic would give the server if it started now.</summary>
@@ -105,9 +126,8 @@ public partial class PerformanceSection : UserControl, IServerSettingsSection
     /// Without asking the Java, which would mean starting a JVM on the UI thread: only a 32-bit Java
     /// changes the ceiling, and the console says so when it starts.
     /// </remarks>
-    private static string PreviewText(ServerConfig config)
+    private static string PreviewText(ServerConfig config, int mods)
     {
-        var mods = MemoryProfile.CountMods(config);
         var plan = MemoryProfile.Plan(new MemoryInputs(config, JavaService.JavaRuntime.Unknown, mods,
             SystemMemory.TotalMb(), MemoryBudget.ReservedByOthersMb(config.Id), MemoryPreferences.DedicatedMachine));
         return Localizer.Format("Mem_PlanNowFmt", ByteSize.Format(plan.CeilingMb * 1024 * 1024),

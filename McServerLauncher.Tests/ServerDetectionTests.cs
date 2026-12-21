@@ -281,6 +281,15 @@ public class ServerDetectionTests : IDisposable
         Assert.Equal("purpur-server.jar", config.JarFile);
     }
 
+    [Fact]
+    public void DigitsOfAnotherScriptInAStartScriptAreNotReadAsMemory()
+    {
+        // "\d" matches them, long.Parse does not read them: adding such a folder used to throw.
+        System.IO.File.WriteAllText(Path.Combine(_folder, "run.bat"), "java -Xmx٤G -jar server.jar");
+
+        Assert.Equal((null, null), ServerDetectionService.ReadMemory(_folder));
+    }
+
     public void Dispose()
     {
         try { Directory.Delete(_folder, recursive: true); } catch { /* best-effort */ }

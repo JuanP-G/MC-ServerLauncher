@@ -120,7 +120,7 @@ public class ServerPropertiesService
     /// </summary>
     /// <remarks>
     /// A Horizon server's changes go to its <c>server.toml</c> instead, through Horizon's own
-    /// <c>config set</c> (<see cref="HorizonConfig.Write"/>): that is the file it starts from.
+    /// <c>config set</c> (<see cref="HorizonConfig.Write(string, IDictionary{string, string})"/>): that is the file it starts from.
     /// </remarks>
     /// <exception cref="UserFacingException">
     /// The folder is a Pumpkin server's. Writing a <c>server.properties</c> there would create a

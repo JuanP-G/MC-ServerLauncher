@@ -33,6 +33,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     private readonly JavaService _java = new();
     private readonly PlayitApiService _playitApi = new();
     private readonly CrashReportService _crashReports = new();
+    private readonly PlayersService _players = new();
+    private readonly WhitelistService _whitelist = new();
     private int _playitTickCounter;
     private readonly DispatcherTimer _statsTimer;
 
@@ -90,6 +92,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     private const int MaxAutoRestarts = 3;
     private static readonly TimeSpan StabilityWindow = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan AutoRestartDelay = TimeSpan.FromSeconds(5);
+
+    /// <summary>The pause before restarting after a crash. A seam: a test holds it open.</summary>
+    internal Func<Task> AutoRestartWait { get; set; } = () => Task.Delay(AutoRestartDelay);
     private int _consecutiveCrashes;
 
     /// <summary>
@@ -109,6 +114,46 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     /// </summary>
     private bool _stopRequested;
     private DateTime? _lastRunningAtUtc;
+
+    /// <summary>True between <see cref="Activate"/> and <see cref="ShutdownAsync"/>.</summary>
+    /// <remarks>
+    /// Kept so that both are safe to call twice, and so that <see cref="ShutdownAsync"/> never
+    /// unsubscribes handlers it did not subscribe.
+    /// </remarks>
+    private bool _active;
+
+    // Ticks skipped while the window is hidden: see OnStatsTimerTick and OnPlayitTimerTick.
+    private int _hiddenStatsTicks;
+    private int _hiddenPlayitTicks;
+
+    // Whose the server's tunnel is and whether it is switched off, from the last lookup.
+    private PlayitApiService.TunnelOwner _tunnelOwner;
+    private bool _tunnelDisabled;
+    private string? _tunnelBlocked;
+
+    /// <summary>The player limit the card shows, from <c>server.properties</c>.</summary>
+    private int _maxPlayers = 20;
+
+    /// <summary>Whether this run has already asked about BlueMap's download.</summary>
+    private bool _blueMapAsked;
+
+    /// <summary>
+    /// What the last line on standard output was. See <see cref="ConsoleLineClassifier.Classify"/>.
+    /// </summary>
+    private ConsoleLineKind? _lastStdoutKind;
+
+    /// <summary>
+    /// Who is connected, as a copy the console classifier can read from the process's thread.
+    /// </summary>
+    /// <remarks>
+    /// The classifier runs where the line arrives, off the UI thread, and <see cref="ConnectedPlayers"/>
+    /// belongs to the UI thread. It only needs the names to tell a player's <c>/say</c> from a plugin
+    /// logging under its own name, so an immutable copy swapped in on every join and leave is enough.
+    /// </remarks>
+    private volatile IReadOnlySet<string> _onlineNames = new HashSet<string>();
+
+    /// <summary>The cache of <see cref="FloodgatePrefix"/>.</summary>
+    private volatile string? _floodgatePrefix;
 
     public ServerConfig Config { get; }
 
@@ -177,11 +222,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             ? PlayitStatus.ProblemKey(_tunnelOwner, _tunnelDisabled, _agent.State, _playit.State)
             : null)
         ?? TunnelAddressStates.KeyFor(TunnelState));
-
-    // Whose the server's tunnel is and whether it is switched off, from the last lookup.
-    private PlayitApiService.TunnelOwner _tunnelOwner;
-    private bool _tunnelDisabled;
-    private string? _tunnelBlocked;
 
     private void SetTunnel(PlayitApiService.PlayitTunnel? tunnel)
     {
@@ -313,10 +353,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     [ObservableProperty]
     private string _playerCountText = "0/20";
 
-    private int _maxPlayers = 20;
-
-    private readonly PlayersService _players = new();
-
     /// <summary>Players connected right now (live, read from the console).</summary>
     public BulkObservableCollection<string> ConnectedPlayers { get; } = new();
 
@@ -331,8 +367,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
     // --- Whitelist ---
 
-    private readonly WhitelistService _whitelist = new();
-
     /// <summary>Players currently in the whitelist (names).</summary>
     public BulkObservableCollection<string> WhitelistPlayers { get; } = new();
 
@@ -344,10 +378,10 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
     // Colors per state (status text/dot and the card's signal bars).
     private static readonly IBrush BrushGreen = Frozen(NotificationPalette.DefaultSuccess);
-    private static readonly IBrush BrushSignalGreen = Frozen("#55FF55");
+    private static readonly IBrush BrushSignalGreen = Frozen(ReachabilitySignal.ReachableColour);
     private static readonly IBrush BrushAmber = Frozen(NotificationPalette.DefaultWarning);
     private static readonly IBrush BrushRed = Frozen(NotificationPalette.DefaultError);
-    private static readonly IBrush BrushGray = Frozen("#6E7681");
+    private static readonly IBrush BrushGray = Frozen(ReachabilitySignal.OffColour);
 
     [ObservableProperty]
     private IBrush _statusBrush = BrushRed;
@@ -549,13 +583,13 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     private void OnConfigPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName is not { } property) return;
-        if (ServerConfigEffects.For(property) is { } row) RunOnUi(() => Apply(row));
+        if (ServerConfigEffects.For(property) is { } row) RunOnUi(() => ApplyConfigRow(row));
     }
 
     /// <summary>
     /// Announces what one row names and does what it asks, here and in the panels below.
     /// </summary>
-    private void Apply(ServerConfigEffects.Row row)
+    private void ApplyConfigRow(ServerConfigEffects.Row row)
     {
         // Mirrors first: these two are bindable properties of their own that hold a copy of the
         // config's value, and the rest of the row may depend on them being current.
@@ -576,17 +610,15 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         if (row.Effects.HasFlag(ConfigEffect.RestartWakeListener)) FollowPortChange();
         if (row.Effects.HasFlag(ConfigEffect.ReloadBackups)) Backups.RefreshIfLoaded();
         if (row.Effects.HasFlag(ConfigEffect.RecheckFirewall)) _ = RefreshFirewallNoticeAsync();
+        if (row.Effects.HasFlag(ConfigEffect.RefreshTunnels))
+        {
+            _ = _tunnel.RefreshAsync();
+            _ = RefreshBedrockAddressAsync();
+        }
 
         if (row.ModsProperties.Length > 0 || row.Effects != ConfigEffect.None)
             Mods.ApplyConfigChange(row.ModsProperties, row.Effects);
     }
-
-    /// <summary>True between <see cref="Activate"/> and <see cref="ShutdownAsync"/>.</summary>
-    /// <remarks>
-    /// Kept so that both are safe to call twice, and so that <see cref="ShutdownAsync"/> never
-    /// unsubscribes handlers it did not subscribe.
-    /// </remarks>
-    private bool _active;
 
     /// <summary>
     /// Starts watching: the polling timer, the shared Playit state, the tunnel addresses and the
@@ -629,7 +661,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         History.Start();
     }
 
-    // --- Tray-aware polling (EFI-2) ---
+    // --- Tray-aware polling ---
     // The app is designed to live in the tray with the window hidden; there's no point refreshing
     // stats text, sparklines and Playit status nobody can see at full cadence. When the window is
     // hidden the periodic work runs at 1/10th its usual rate (crash detection and the toasts that
@@ -638,9 +670,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
     /// <summary>True when the main window is hidden, i.e. minimized to the tray (see MainWindow).</summary>
     private static bool MainWindowHidden => AppWindows.Main is not { IsVisible: true };
-
-    private int _hiddenStatsTicks;
-    private int _hiddenPlayitTicks;
 
     private void OnStatsTimerTick()
     {
@@ -896,6 +925,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     /// </remarks>
     private void OnConsoleLine(string line) => OnConsoleLine(line, ConsoleLineKind.Launcher);
 
+    /// <summary>A line of the launcher's own in this server's console.</summary>
+    internal void SayInConsole(string line) => OnConsoleLine(line);
+
     /// <summary>A line from the server process, classified by where it came from.</summary>
     private void OnServerLine(string line, ConsoleSource source)
     {
@@ -948,9 +980,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         }
     }
 
-    /// <summary>Whether this run has already asked about BlueMap's download.</summary>
-    private bool _blueMapAsked;
-
     /// <summary>
     /// Asks whether to accept BlueMap's download, and if so accepts it and reloads BlueMap.
     /// </summary>
@@ -988,11 +1017,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             OnConsoleLine(Localizer.Format("Msg_ErrorFmt", ErrorMessages.Describe(ex)));
         }
     }
-
-    /// <summary>
-    /// What the last line on standard output was. See <see cref="ConsoleLineClassifier.Classify"/>.
-    /// </summary>
-    private ConsoleLineKind? _lastStdoutKind;
 
     private void OnConsoleLine(string text, ConsoleLineKind kind)
     {
@@ -1075,16 +1099,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     }
 
     /// <summary>
-    /// Who is connected, as a copy the console classifier can read from the process's thread.
-    /// </summary>
-    /// <remarks>
-    /// The classifier runs where the line arrives, off the UI thread, and <see cref="ConnectedPlayers"/>
-    /// belongs to the UI thread. It only needs the names to tell a player's <c>/say</c> from a plugin
-    /// logging under its own name, so an immutable copy swapped in on every join and leave is enough.
-    /// </remarks>
-    private volatile IReadOnlySet<string> _onlineNames = new HashSet<string>();
-
-    /// <summary>
     /// What this server's Floodgate puts in front of a Bedrock player's name, as its config says.
     /// </summary>
     /// <remarks>
@@ -1093,8 +1107,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     /// when the history imports the old logs.
     /// </remarks>
     public string FloodgatePrefix => _floodgatePrefix ??= FloodgateConfig.ReadUsernamePrefix(Config);
-
-    private volatile string? _floodgatePrefix;
 
     private void SnapshotOnline() =>
         _onlineNames = new HashSet<string>(ConnectedPlayers, StringComparer.OrdinalIgnoreCase);
@@ -1164,11 +1176,17 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     [RelayCommand(CanExecute = nameof(CanStart))]
     private async Task Start()
     {
-        _consecutiveCrashes = 0; // a deliberate Start gives auto-restart a fresh budget
+        ForgetLastStartsWarnings();
+        await StartInternalAsync(isAutoRestart: false);
+    }
+
+    /// <summary>What a start someone asked for begins without: Start's and Restart's alike.</summary>
+    private void ForgetLastStartsWarnings()
+    {
+        _consecutiveCrashes = 0; // a deliberate start gives auto-restart a fresh budget
         _moddedKickWarned = false; // and a fresh chance to explain the kick, in case the mods changed
         _pathRejectionWarned = false;
         _startFailureIsFinal = false;
-        await StartInternalAsync(isAutoRestart: false);
     }
 
     /// <summary>
@@ -1210,7 +1228,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             var plan = await DecideMemoryAsync();
 
             await LaunchAsync(plan, shutdowns);
-            // Playit already runs as a background service: we don't launch another agent.
             Backups.RefreshIfLoaded();
         }
         catch (Exception ex)
@@ -1224,7 +1241,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             // busy port, a path Paper refuses, a dependency check cancelled) left a server with
             // wake-on-demand asleep and deaf until the app was restarted. Starting it twice is
             // harmless: Start lets go of the old socket first.
-            if (!_process.IsRunning) _wake.Start();
+            // Not once the app has closed or the server been removed meanwhile: its listener was let
+            // go of on purpose then, and taking the port again would answer for a server that is gone.
+            if (!_process.IsRunning && shutdowns == _shutdowns) _wake.Start();
 
             IsPreparing = false;
         }
@@ -1372,8 +1391,12 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     /// </summary>
     private void OnUnexpectedExit(int? exitCode) => RunOnUi(() => _ = HandleUnexpectedExitAsync(exitCode));
 
-    private async Task HandleUnexpectedExitAsync(int? exitCode)
+    internal async Task HandleUnexpectedExitAsync(int? exitCode)
     {
+        // Taken now, not after the pause: the app closing or the server being removed during those
+        // five seconds used to go unseen, because the start that followed counted from after it,
+        // and a JVM was launched that nothing would watch or stop.
+        var shutdowns = _shutdowns;
         try
         {
             // A start that dies over the memory agent is the agent's doing, not a crash to count.
@@ -1409,10 +1432,11 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
             OnConsoleLine(Localizer.Format("Msg_AutoRestartingFmt", _consecutiveCrashes,
                 MaxAutoRestarts));
-            await Task.Delay(AutoRestartDelay);
+            await AutoRestartWait();
 
             // Only proceed if nothing else already started it in the meantime (e.g. the user
-            // clicked Start manually right after the crash).
+            // clicked Start manually right after the crash), and if the server is still the app's.
+            if (shutdowns != _shutdowns) return;
             if (CanStart)
                 await StartInternalAsync(isAutoRestart: true);
         }
@@ -1480,11 +1504,25 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         }
     }
 
+    /// <remarks>
+    /// A deliberate start, like Start: it gets the same fresh warnings (see
+    /// <see cref="ForgetLastStartsWarnings"/>), which it used to keep from the last run, so a server
+    /// whose start had been judged hopeless could not be restarted into trying again. A stop that
+    /// fails is said in the console; it used to escape the button as an unhandled error.
+    /// </remarks>
     [RelayCommand(CanExecute = nameof(CanStop))]
     private async Task Restart()
     {
-        await BackupCoordinator.StopAsync(() => _process.StopAsync(StopTimeout), backupAfter: false);
-        _consecutiveCrashes = 0; // a deliberate Restart gives auto-restart a fresh budget too
+        try
+        {
+            await BackupCoordinator.StopAsync(() => _process.StopAsync(StopTimeout), backupAfter: false);
+        }
+        catch (Exception ex)
+        {
+            OnConsoleLine(Localizer.Format("Msg_ErrorFmt", ErrorMessages.Describe(ex)));
+            return;   // whatever is still running is not started a second time
+        }
+        ForgetLastStartsWarnings();
         await StartInternalAsync(isAutoRestart: false);
     }
 
@@ -1583,8 +1621,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         MotdText = props.TryGetValue("motd", out var m) && !string.IsNullOrWhiteSpace(m)
             ? m
             : ServerPropertiesService.DefaultMotd;
+        // A negative limit is what somebody typed, not a number of places: the card said "0/-5".
         _maxPlayers = props.TryGetValue("max-players", out var mp) && int.TryParse(mp, out var n)
-            ? n
+            ? Math.Max(0, n)
             : ServerPropertiesService.DefaultMaxPlayers;
         UpdatePlayerCount();
         LoadIcon();
@@ -1676,7 +1715,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         FeedPerformance(sample);
 
         CpuText = $"{sample.CpuPercent:0.#} %";
-        RamText = $"{ramMb} MB";
+        RamText = ByteSize.Megabytes(ramMb);
         UptimeText = FormatUptime(sample.Uptime);
 
         // Feed the mini charts; snapshots because the Sparkline control re-renders per assignment.
@@ -1688,10 +1727,10 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         RamSeries = _ramHistory.ToArray();
     }
 
-    private static string FormatUptime(TimeSpan t) =>
+    internal static string FormatUptime(TimeSpan t) =>
         t.TotalHours >= 1
-            ? $"{(int)t.TotalHours}h {t.Minutes}m {t.Seconds}s"
-            : $"{t.Minutes}m {t.Seconds}s";
+            ? Localizer.Format("Uptime_HmsFmt", (int)t.TotalHours, t.Minutes, t.Seconds)
+            : Localizer.Format("Uptime_MsFmt", t.Minutes, t.Seconds);
 
     /// <summary>
     /// The mirror of <see cref="Activate"/>: stops watching, and stops the server if it is running.

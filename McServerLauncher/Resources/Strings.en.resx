@@ -151,6 +151,10 @@
   <data name="Pk_Agent_ExitedFmt" xml:space="preserve"><value>it closed while starting (code {0}). The details are in the launcher's log.</value></data>
   <data name="Pk_Agent_Exited" xml:space="preserve"><value>it closed while starting. The details are in the launcher's log.</value></data>
   <data name="Pk_Agent_Unsupported" xml:space="preserve"><value>Your system can't run the agent automatically; run Playit yourself.</value></data>
+  <data name="Pk_Agent_KeyRejected" xml:space="preserve"><value>Playit no longer accepts this agent's key. Press Change code to connect it again.</value></data>
+  <data name="Pk_Agent_OverLimit" xml:space="preserve"><value>your Playit account has more agents than it allows. Remove one at playit.gg and this one will start by itself as soon as there is room.</value></data>
+  <data name="Pk_Agent_Retrying" xml:space="preserve"><value>The agent cannot reach Playit yet; it keeps trying by itself.</value></data>
+  <data name="Pk_Agent_NoAnswer" xml:space="preserve"><value>it did not answer when it started. The details are in the launcher's log.</value></data>
   <data name="Pk_Agent_Retry" xml:space="preserve"><value>Retry</value></data>
   <data name="Pk_SettingsDesc" xml:space="preserve"><value>Connect your Playit account to create and manage tunnels automatically. You only paste a code — no key needed.</value></data>
   <data name="Pk_Disconnect" xml:space="preserve"><value>Disconnect</value></data>
@@ -917,7 +921,7 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Msg_BukkitPathRenameTitle" xml:space="preserve"><value>The folder has to be renamed</value></data>
   <data name="Msg_BukkitPathRenameConfirm" xml:space="preserve"><value>Paper and Purpur will not start when the path contains “{0}”.&#10;&#10;Rename the folder “{1}” to “{2}”? The server and its world are kept; only the folder name changes.</value></data>
   <data name="Msg_BukkitPathRenamedFmt" xml:space="preserve"><value>Folder renamed to “{0}”.</value></data>
-  <data name="Msg_BukkitPathRenameExists" xml:space="preserve"><value>Something called “{0}” already exists beside it. Rename it yourself so nothing gets overwritten.</value></data>
+  <data name="Msg_BukkitPathTargetExists" xml:space="preserve"><value>Something called “{0}” already exists beside it. Rename it yourself so nothing gets overwritten.</value></data>
   <data name="Msg_NotRetryingFinal" xml:space="preserve"><value>Not retrying: starting again would not change this failure.</value></data>
   <data name="Msg_HydraulicUnsupportedFmt" xml:space="preserve"><value>Bedrock seeing mod content only works on Fabric, not on {0}.</value></data>
   <data name="Msg_HydraulicNoBuild" xml:space="preserve"><value>Hydraulic has no published Fabric build at the moment.</value></data>
@@ -1742,4 +1746,52 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Msg_PackDoesNotFitFmt" xml:space="preserve"><value>“{0}” is for Minecraft {1} with {2}, and this server runs Minecraft {3} with {4}.</value></data>
   <data name="Msg_PackInUse" xml:space="preserve"><value>A file of the modpack could not be written. If the server is on, turn it off and try again.</value></data>
   <data name="PackAdd_ShowList" xml:space="preserve"><value>Show which ones</value></data>
+  <data name="Msg_BadRemoteVersionFmt" xml:space="preserve">
+    <value>The download server gave a version number that is not valid: "{0}". Nothing was downloaded.</value>
+  </data>
+  <data name="Msg_FabricNoLoader" xml:space="preserve">
+    <value>Fabric did not list any stable version of its loader. Try again later.</value>
+  </data>
+  <data name="Msg_AlsoRemovedFmt" xml:space="preserve">
+    <value>Other copies of the same mod were removed too: {0}.</value>
+  </data>
+  <data name="Msg_ReplacedCopiesFmt" xml:space="preserve">
+    <value>Previous copies removed: {0}.</value>
+  </data>
+  <data name="Store_VersionRelease" xml:space="preserve">
+    <value>release</value>
+  </data>
+  <data name="Store_VersionBeta" xml:space="preserve">
+    <value>beta</value>
+  </data>
+  <data name="Store_VersionAlpha" xml:space="preserve">
+    <value>alpha</value>
+  </data>
+  <data name="Blocked_Title" xml:space="preserve"><value>MC Server Launcher is already open</value></data>
+  <data name="Blocked_Subtitle" xml:space="preserve"><value>But the copy that is already open is not answering, so its window cannot be brought up.</value></data>
+  <data name="Blocked_Waiting" xml:space="preserve"><value>Waiting for it to answer…</value></data>
+  <data name="Blocked_WaitingDetail" xml:space="preserve"><value>This usually happens while it is closing or stopping servers. It keeps being checked: if it answers, its window comes up; once it has closed, this one opens instead.</value></data>
+  <data name="Blocked_Stuck" xml:space="preserve"><value>Still not answering</value></data>
+  <data name="Blocked_StuckDetailFmt" xml:space="preserve"><value>It may have stopped responding. If nothing changes in a couple of minutes, end it from {0} and open the app again.</value></data>
+  <data name="Blocked_TaskManagerWindows" xml:space="preserve"><value>Task Manager</value></data>
+  <data name="Blocked_TaskManagerMac" xml:space="preserve"><value>Activity Monitor</value></data>
+  <data name="Blocked_TaskManagerLinux" xml:space="preserve"><value>your system monitor</value></data>
+  <data name="Blocked_Retry" xml:space="preserve"><value>Try again now</value></data>
+  <data name="Blocked_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Blocked_ElapsedFmt" xml:space="preserve"><value>No answer for {0}</value></data>
+  <data name="Blocked_OpenTaskManagerWindows" xml:space="preserve"><value>Open Task Manager</value></data>
+  <data name="Blocked_OpenTaskManagerMac" xml:space="preserve"><value>Open Activity Monitor</value></data>
+  <data name="Cs_FolderUnreadableFmt" xml:space="preserve"><value>The folder could not be read: {0}</value></data>
+  <data name="Loader_RetryVersions" xml:space="preserve"><value>Try again</value></data>
+  <data name="Msg_NewServerStepFailedFmt" xml:space="preserve"><value>Part of setting up this server could not be finished: {0}. The rest went ahead.</value></data>
+  <data name="Sol_FailedFmt" xml:space="preserve"><value>This could not be done: {0}</value></data>
+  <data name="Sol_CheckFailedFmt" xml:space="preserve"><value>This could not be checked: {0}</value></data>
+  <data name="Settings_NotSavedFmt" xml:space="preserve"><value>The changes on this page could not be saved: {0}. They stay in use until you close the app.</value></data>
+  <data name="Settings_NotSavedUnreadable" xml:space="preserve"><value>The changes on this page are not being saved: the settings file could not be read when the app opened, and it is not overwritten so that what it holds is not lost. They stay in use until you close the app.</value></data>
+  <data name="Unit_BytesFmt" xml:space="preserve"><value>{0} B</value></data>
+  <data name="Unit_KbFmt" xml:space="preserve"><value>{0} KB</value></data>
+  <data name="Unit_MbFmt" xml:space="preserve"><value>{0} MB</value></data>
+  <data name="Unit_GbFmt" xml:space="preserve"><value>{0} GB</value></data>
+  <data name="Uptime_HmsFmt" xml:space="preserve"><value>{0}h {1}m {2}s</value></data>
+  <data name="Uptime_MsFmt" xml:space="preserve"><value>{0}m {1}s</value></data>
 </root>

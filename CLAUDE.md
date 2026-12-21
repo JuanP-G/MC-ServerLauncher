@@ -44,6 +44,12 @@ Before pushing, check: `git log origin/main..HEAD --format=%B | grep -iE "co-aut
 must print nothing. If a line slipped into a description, edit it out; if it is in a commit that is not
 merged yet, ask the maintainer before rewriting it (it needs a force push).
 
+## Parked ideas are closed, not left open
+
+An idea worth keeping but not planned for now gets the label `parked` and is closed as *not planned*,
+with a comment saying why and what would make it worth doing, so it leaves the open list without being
+lost (`label:parked` finds them; reopen to work on one). Details: "Issues" in `docs/articles/contributing.md`.
+
 ## Audits are published
 
 Every audit (the `auditoria` skill, `docs/articles/auditing.md`) publishes its findings as issues, so

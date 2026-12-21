@@ -7,11 +7,12 @@ using McServerLauncher.Models;
 namespace McServerLauncher.Services;
 
 /// <summary>
-/// Playit.gg integration that relies on the background Playit agent already keeping the tunnels
-/// up 24/7. The app does not launch its own playit binary: it only queries and, when possible,
-/// starts/stops the agent.
+/// Watches the Playit the user installed on the machine, which keeps the tunnels up by itself: says
+/// whether it is running and, when possible, starts or stops it. The agent the app downloads and runs
+/// is a different thing, <see cref="PlayitAgentRunner"/>.
 /// - On Windows the agent is a Windows service ("playitd"), managed via <see cref="ServiceController"/>.
 /// - On Linux it is typically a systemd unit, managed via <c>systemctl</c> (start/stop may need privileges).
+/// - On Windows one somebody opened by hand is recognised too (<see cref="RunningByHand"/>).
 /// </summary>
 public sealed class PlayitManager : IDisposable
 {

@@ -32,8 +32,7 @@ dotnet test McServerLauncher.Tests/McServerLauncher.Tests.csproj
 Generar el sitio de documentación en local (esta página):
 
 ```powershell
-dotnet tool install -g docfx   # solo la primera vez
-.\docs\build-docs.ps1          # compila y sirve en http://localhost:8080
+.\docs\build-docs.ps1          # restaura DocFX, compila y sirve en http://localhost:8080
 ```
 
 ## Pruebas
@@ -201,9 +200,10 @@ Cada una está aquí porque saltársela publicó un fallo que ninguna prueba pil
   (`x:CompileBindings="False"`), así que una propiedad que se movió compila y no muestra nada.
   `ViewBindingPathTests` lee todos los `{Binding}` de las vistas, sigue el contexto de datos como lo hace
   Avalonia y falla ante un nombre que su view model ya no tiene; añade ahí una vista cuando crees una.
-- **La prueba de un arreglo tiene que fallar con el código de antes.** Compruébalo: aparta el
-  arreglo, ejecuta la prueba y mírala ponerse roja. Una prueba que pasa en los dos casos no demuestra
-  nada, y es fácil escribirla.
+- **La prueba de un arreglo tiene que fallar con el código de antes.** Compruébalo: repón un
+  momento el archivo anterior (`git show HEAD:<ruta>`, o un segundo worktree), ejecuta la prueba y
+  mírala ponerse roja. Sin `git stash`: la lista de stashes la comparten todos los worktrees. Una
+  prueba que pasa en los dos casos no demuestra nada, y es fácil escribirla.
 - **Lee lo que lee el cargador.** Los mods llevan otros mods dentro (`META-INF/jars/`,
   `META-INF/jarjar/`), y los cargadores traen librerías propias (`mixinextras`). Todo lo que decida
   qué hay instalado tiene que ver las dos cosas, o dará por perdido lo que el servidor carga sin
@@ -417,6 +417,10 @@ corto y llano, sin el prefijo `type(scope):`. Quien lo tría le da la forma del 
 (`fix(ámbito): ...`, `feat(ámbito): ...`) antes de ponerse con él, para que `git log` y las auditorías
 lo encuentren. Los formularios piden lo mínimo: un solo cuadro obligatorio y el resto opcional.
 
+Una idea que merece guardarse pero no está prevista por ahora se **aparca**: etiqueta `parked`, cerrada
+como *not planned*, con un comentario que diga por qué y qué haría que valiera la pena. Sale de la lista
+de abiertas sin perderse, y reabrirla es un clic (`label:parked` las encuentra todas).
+
 «Reportar un fallo», en la pantalla Acerca de de la app, abre el formulario de fallo con la versión y
 el sistema operativo ya puestos (`AppLinks.NewBugReport`); no se añade nada más y no se envía nada
 hasta que la persona pulsa «Submit new issue». Una prueba comprueba que la dirección nombra un formulario y unos
@@ -519,24 +523,24 @@ la rejilla de funciones de `README.md`.
      su propio archivo.
 3. Ejecuta `publish.ps1`. Publica el build self-contained `win-x64`, genera el instalador de Inno
    Setup en `dist/`, escribe `dist/SHA256SUMS.txt` junto a él **y** firma el instalador
-   (`dist/…Setup-X.Y.Z.exe.sig2` y `.sig`; pide la contraseña de la clave de firma). Sin la clave avisa y se
+   (`dist/…Setup-X.Y.Z.exe.sig2`; pide la contraseña de la clave de firma). Sin la clave avisa y se
    salta la firma — ver [Actualizaciones firmadas](signing.es.md).
    Si falla la publicación o el compilador del instalador, se para ahí, y antes de compilar borra el
    instalador anterior de la misma versión: en `dist/` nunca queda uno viejo como si fuera el nuevo.
    La carpeta de instalación la elige el usuario y puede contener otros archivos, así que el instalador
    nunca la vacía: no añadas una sección `[InstallDelete]` al `.iss`. Apunta en el registro los archivos
    que escribió y la siguiente actualización borra solo los que ya no incluye.
-4. Crea la release con **los cuatro** assets y notas **bilingües**:
+4. Crea la release con **los tres** assets y notas **bilingües**:
    - Titúlala `MC Server Launcher X.Y.Z — español / inglés`: el listado de versiones de la web enseña la
      mitad de su idioma. Añade los títulos en alemán, francés y portugués de Brasil a
      `web/_i18n/releases.json`, ejecuta `python web/_i18n/build.py` y haz commit; hasta entonces esas
      páginas enseñan el inglés.
    ```powershell
-   gh release create vX.Y.Z dist/MC-ServerLauncher-Setup-X.Y.Z.exe dist/SHA256SUMS.txt dist/MC-ServerLauncher-Setup-X.Y.Z.exe.sig2 dist/MC-ServerLauncher-Setup-X.Y.Z.exe.sig
+   gh release create vX.Y.Z dist/MC-ServerLauncher-Setup-X.Y.Z.exe dist/SHA256SUMS.txt dist/MC-ServerLauncher-Setup-X.Y.Z.exe.sig2
    ```
    - El actualizador de la app busca el asset `.exe` (así que adjúntalo siempre), el
      `SHA256SUMS.txt`, que usa para verificar el instalador antes de ejecutarlo
-     (`UpdateService.CheckAsync`), **y** el `.sig2`, que prueba que lo hizo quien publica (el `.sig` es para las apps que aún estén en la 1.21.1). Las dos
+     (`UpdateService.CheckAsync`), **y** el `.sig2`, que prueba que lo hizo quien publica. Las dos
      comprobaciones son **obligatorias**: sin cualquiera de esos archivos el actualizador rechaza la
      instalación silenciosa y solo abre la página de la release — no los omitas nunca.
 > **Antes de cambiar cómo se numeran las versiones, comprueba qué sabe leer la versión instalada.**
@@ -567,7 +571,7 @@ la rejilla de funciones de `README.md`.
    (ver [Actualizaciones firmadas](signing.es.md)).
 7. **Después, fírmalos**: `tools\signing\sign-release.ps1 -Tag vX.Y.Z`. Los workflows no pueden — la
    clave no debe vivir en GitHub — así que este script espera a los paquetes, comprueba cada uno
-   contra su `.sha256`, los firma con tu clave local y sube los `.sig2` y `.sig`. Hasta que se ejecute, quien
+   contra su `.sha256`, los firma con tu clave local y sube los `.sig2`. Hasta que se ejecute, quien
    pulse Actualizar en Linux o macOS irá a la página de la release.
 8. **Renueva el archivo de avisos**: ejecuta `tools\signing\sign-news.ps1` (sube antes `seq`) y publica
    `web/news.json` con su `.sig`, para que nunca caduque (ver *Publicar un anuncio*). Aunque no haya nada

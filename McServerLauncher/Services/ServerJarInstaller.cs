@@ -99,7 +99,7 @@ public class ServerJarInstaller
     /// modpack asks for; null takes the current one. The other types ignore it.
     /// </para>
     /// </remarks>
-    public Task<InstallResult> InstallAsync(
+    public virtual Task<InstallResult> InstallAsync(
         ServerType type, string folder, string mcVersion, MinecraftVersionService.VersionDetails? details,
         string javaPath, int minRamGb, int maxRamGb, IProgress<string>? log,
         bool writeLoaderJvmArgs = true, string? loaderVersion = null, CancellationToken ct = default)

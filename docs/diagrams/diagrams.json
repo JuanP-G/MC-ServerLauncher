@@ -1010,6 +1010,7 @@
     "mr": {"name": "Modrinth", "sub": "HTTPS", "color": "g", "logo": "modrinth"},
     "web": {"name": {"en": "Downloads", "es": "Descargas"}, "sub": "Mojang, Adoptium…", "color": "g", "logo": null},
     "gh": {"name": "GitHub", "sub": "releases", "color": "g", "logo": "github"},
+    "agent": {"name": "playitd", "sub": {"en": "child process", "es": "proceso hijo"}, "color": "o", "logo": null},
     "proxy": {"name": "playit-proxy", "sub": "Worker", "color": "o", "logo": "cloudflareworkers"},
     "playit": {"name": "api.playit.gg", "sub": "HTTPS", "color": "o", "logo": null},
     "pl": {
@@ -1102,7 +1103,7 @@
           "ref": {
             "path": "McServerLauncher/ViewModels/ServerViewModel.cs",
             "after": "internal async Task StartInternalAsync",
-            "needle": "if (!_process.IsRunning) _wake.Start();"
+            "needle": "if (!_process.IsRunning && shutdowns == _shutdowns) _wake.Start();"
           }
         },
         {
@@ -1312,11 +1313,11 @@
           "ref": {
             "path": "McServerLauncher/Services/ModrinthService.cs",
             "after": "public virtual async Task<VersionResult?> GetLatestProjectVersionAsync",
-            "needle": "return versions is"
+            "needle": "return Preferred(versions);"
           },
           "data": {
-            "en": "The first (newest) one is used, with its primary file: url, filename, sha512, sha1",
-            "es": "Se usa la primera (la más nueva) y su archivo primary: url, filename, sha512, sha1"
+            "en": "The newest release is used (else beta, else any), with its primary file: url, filename, sha512, sha1",
+            "es": "Se usa la release más nueva (si no, beta o la que haya) y su archivo primary: url, filename, sha512, sha1"
           }
         },
         {
@@ -1386,7 +1387,7 @@
           "kind": "io",
           "tech": "RemoveOtherCopies()",
           "simple": {"en": "Removes older versions of the same mod", "es": "Quita versiones antiguas del mismo mod"},
-          "ref": {"path": "McServerLauncher/ViewModels/ModInstaller.cs", "needle": "private string? RemoveOtherCopies"}
+          "ref": {"path": "McServerLauncher/ViewModels/ModInstaller.cs", "needle": "RemoveOtherCopies(string folder"}
         },
         {
           "kind": "alt",
@@ -1623,7 +1624,7 @@
         "en": "How does a one-time code become a key stored on your computer?",
         "es": "¿Cómo se convierte un código de un solo uso en una clave guardada en tu equipo?"
       },
-      "lanes": ["u", "ui", "svc", "proxy", "playit", "disk"],
+      "lanes": ["u", "ui", "svc", "agent", "proxy", "playit", "disk"],
       "steps": [
         {
           "from": "u",
@@ -1738,6 +1739,38 @@
             "en": "playitd is launched with --secret-path, never with the key on the command line",
             "es": "playitd se lanza con --secret-path, nunca con la clave en la línea de órdenes"
           }
+        },
+        {
+          "from": "svc",
+          "to": "agent",
+          "kind": "ipc",
+          "tech": "Process.Start (playitd --ipc stdio --secret-path …)",
+          "simple": {"en": "The agent is opened", "es": "Se abre el agente"},
+          "ref": {"path": "McServerLauncher/Services/PlayitAgentRunner.cs", "needle": "psi.ArgumentList.Add(\"stdio\");"},
+          "data": {
+            "en": "stdin, stdout and stderr redirected as UTF-8 without BOM; no socket or named pipe is opened, and closing stdin stops it",
+            "es": "stdin, stdout y stderr redirigidos en UTF-8 sin BOM; no se abre ningún socket ni tubería con nombre, y cerrar stdin lo para"
+          }
+        },
+        {
+          "from": "agent",
+          "to": "svc",
+          "kind": "ipc",
+          "tech": {"en": "stdout, one JSON object per line (IPC v3)", "es": "stdout, un objeto JSON por línea (IPC v3)"},
+          "simple": {"en": "The agent says what state it is in", "es": "El agente dice en qué estado está"},
+          "ref": {"path": "McServerLauncher/Services/PlayitAgentRunner.cs", "needle": "channel.Receive(line)"},
+          "data": {
+            "en": "hello → the app subscribes → lifecycle events: running, waiting_for_secret, has_invalid_secret, disabled_over_limit, error",
+            "es": "hello → la app se suscribe → eventos de estado: running, waiting_for_secret, has_invalid_secret, disabled_over_limit, error"
+          }
+        },
+        {
+          "from": "svc",
+          "to": "disk",
+          "kind": "io",
+          "tech": "ForgetKeyFile()",
+          "simple": {"en": "Deletes the key file once it is read", "es": "Borra el archivo de la clave en cuanto lo ha leído"},
+          "ref": {"path": "McServerLauncher/Services/PlayitAgentRunner.cs", "needle": "if (KeyWasRead(lifecycle.Phase, hasSecret)) ForgetKeyFile(myGen);"}
         }
       ],
       "contract": [

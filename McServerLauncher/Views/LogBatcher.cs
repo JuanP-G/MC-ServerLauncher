@@ -4,7 +4,7 @@ using Avalonia.Threading;
 namespace McServerLauncher.Views;
 
 /// <summary>
-/// Buffered progress logger for dialog TextBoxes (EFI-6): the Forge installer prints thousands of
+/// Buffered progress logger for dialog TextBoxes: the Forge installer prints thousands of
 /// lines, and appending each one directly (Text += line) froze the UI. Lines are buffered and
 /// flushed a few times per second, keeping only the most recent <see cref="MaxLines"/>. Extracted
 /// from the old create dialog and the old loader dialog, which kept two identical copies of this logic.

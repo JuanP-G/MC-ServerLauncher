@@ -150,6 +150,33 @@ public class StoreBrowserTests
     }
 
     [Fact]
+    public async Task ANewSearchAlsoSupersedesALoadMoreStillInFlight()
+    {
+        var more = new TaskCompletionSource<SearchResponse?>();
+        var offsets = new List<int>();
+        var store = new FakeModrinthStore
+        {
+            OnSearch = (query, offset, _) =>
+            {
+                offsets.Add(offset);
+                return query == "a" && offset > 0 ? more.Task : Task.FromResult<SearchResponse?>(Page(20, 100));
+            },
+        };
+        var browser = new StoreBrowser(Config(), store);
+        await browser.LoadAsync("a", [], 0, StoreSideFilter.All, false, CancellationToken.None);
+
+        var slow = browser.LoadAsync("a", [], 0, StoreSideFilter.All, true, CancellationToken.None);
+        await browser.LoadAsync("b", [], 0, StoreSideFilter.All, false, CancellationToken.None);
+        more.SetResult(Page(20, 100));
+        var stale = await slow;
+        await browser.LoadAsync("b", [], 0, StoreSideFilter.All, true, CancellationToken.None);
+
+        Assert.Equal(StoreBrowser.Kind.Superseded, stale.Kind);
+        Assert.False(stale.StillInCharge);
+        Assert.Equal([0, 20, 0, 20], offsets);   // the old page did not move the new search's offset
+    }
+
+    [Fact]
     public async Task CancellingPendingWorkEndsASearchInFlight()
     {
         var gate = new TaskCompletionSource<SearchResponse?>();

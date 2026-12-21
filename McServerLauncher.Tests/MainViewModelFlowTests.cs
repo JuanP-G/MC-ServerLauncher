@@ -182,7 +182,7 @@ public class MainViewModelFlowTests : IDisposable
     [Fact]
     public void RemovingAServerRemovesThatOneEvenIfAnotherIsNowSelected()
     {
-        // Stopping the server being removed takes up to fifteen seconds with the window still
+        // Stopping the server being removed takes up to a minute with the window still
         // usable. Clicking another one meanwhile used to make *that* one the one removed: gone from
         // servers.json, still running, with nobody watching it.
         WriteServersJson(

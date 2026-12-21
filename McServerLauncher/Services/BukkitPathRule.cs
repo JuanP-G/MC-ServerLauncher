@@ -97,12 +97,15 @@ public static class BukkitPathRule
     /// hits this gets an explanation rather than three silent restarts — the checks above stop it
     /// being reached in the first place, but only for servers created or converted from now on.
     /// </remarks>
+    /// <remarks>
+    /// Asked of every line the server prints, so it must not copy the line: it used to lower-case
+    /// each one into a new string just to compare it.
+    /// </remarks>
     public static bool IsPathRejection(string line)
     {
         if (string.IsNullOrEmpty(line)) return false;
-        var lower = line.ToLowerInvariant();
 
-        return lower.Contains("cannot run server in a directory with")
-            || lower.Contains("may not run in a directory containing");
+        return line.Contains("cannot run server in a directory with", StringComparison.OrdinalIgnoreCase)
+            || line.Contains("may not run in a directory containing", StringComparison.OrdinalIgnoreCase);
     }
 }

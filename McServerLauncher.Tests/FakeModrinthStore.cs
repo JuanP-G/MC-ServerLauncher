@@ -35,6 +35,12 @@ internal sealed class FakeModrinthStore : ModrinthService
         CancellationToken ct = default) =>
         OnSearch?.Invoke(query, offset, extraFacetGroups) ?? Task.FromResult<SearchResponse?>(null);
 
+    public List<ProjectDetail> Projects { get; } = new();
+
+    public override Task<List<ProjectDetail>?> GetProjectsAsync(IEnumerable<string> ids,
+        CancellationToken ct = default) =>
+        Task.FromResult<List<ProjectDetail>?>(Projects.Where(p => ids.Contains(p.Id)).ToList());
+
     public List<string> Downloaded { get; } = new();
 
     public override Task<VersionResult?> GetLatestProjectVersionAsync(string projectId, ServerType loader,

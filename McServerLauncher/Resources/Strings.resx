@@ -197,6 +197,10 @@
   <data name="Pk_Agent_ExitedFmt" xml:space="preserve"><value>se cerró al arrancar (código {0}). El detalle está en el registro del launcher.</value></data>
   <data name="Pk_Agent_Exited" xml:space="preserve"><value>se cerró al arrancar. El detalle está en el registro del launcher.</value></data>
   <data name="Pk_Agent_Unsupported" xml:space="preserve"><value>Tu sistema no puede ejecutar el agente automáticamente; ejecuta Playit por tu cuenta.</value></data>
+  <data name="Pk_Agent_KeyRejected" xml:space="preserve"><value>Playit ya no acepta la clave de este agente. Pulsa Cambiar código para conectarlo de nuevo.</value></data>
+  <data name="Pk_Agent_OverLimit" xml:space="preserve"><value>tu cuenta de Playit tiene más agentes de los que permite. Quita alguno en playit.gg y este arrancará solo en cuanto haya sitio.</value></data>
+  <data name="Pk_Agent_Retrying" xml:space="preserve"><value>El agente todavía no llega a Playit; lo vuelve a intentar solo.</value></data>
+  <data name="Pk_Agent_NoAnswer" xml:space="preserve"><value>no respondió al arrancar. El detalle está en el registro del launcher.</value></data>
   <data name="Pk_Agent_Retry" xml:space="preserve"><value>Reintentar</value></data>
   <data name="Pk_SettingsDesc" xml:space="preserve"><value>Conecta tu cuenta de Playit para crear y gestionar túneles automáticamente. Solo tienes que pegar un código; no hace falta ninguna clave.</value></data>
   <data name="Pk_Disconnect" xml:space="preserve"><value>Desconectar</value></data>
@@ -963,7 +967,7 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Msg_BukkitPathRenameTitle" xml:space="preserve"><value>Hay que renombrar la carpeta</value></data>
   <data name="Msg_BukkitPathRenameConfirm" xml:space="preserve"><value>Paper y Purpur no arrancan si la ruta contiene «{0}».&#10;&#10;¿Renombro la carpeta «{1}» como «{2}»? El servidor y su mundo se conservan; solo cambia el nombre de la carpeta.</value></data>
   <data name="Msg_BukkitPathRenamedFmt" xml:space="preserve"><value>Carpeta renombrada a «{0}».</value></data>
-  <data name="Msg_BukkitPathRenameExists" xml:space="preserve"><value>Ya existe algo llamado «{0}» al lado. Renómbralo tú para no pisar nada.</value></data>
+  <data name="Msg_BukkitPathTargetExists" xml:space="preserve"><value>Ya existe algo llamado «{0}» al lado. Renómbralo tú para no pisar nada.</value></data>
   <data name="Msg_NotRetryingFinal" xml:space="preserve"><value>No se reintenta: repetir el arranque no cambiaría este fallo.</value></data>
   <data name="Msg_HydraulicUnsupportedFmt" xml:space="preserve"><value>Que Bedrock vea el contenido de los mods solo funciona en Fabric, no en {0}.</value></data>
   <data name="Msg_HydraulicNoBuild" xml:space="preserve"><value>Hydraulic no tiene ninguna compilación publicada para Fabric ahora mismo.</value></data>
@@ -1788,4 +1792,52 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Msg_PackDoesNotFitFmt" xml:space="preserve"><value>«{0}» es para Minecraft {1} con {2}, y este servidor usa Minecraft {3} con {4}.</value></data>
   <data name="Msg_PackInUse" xml:space="preserve"><value>No se pudo escribir un archivo del modpack. Si el servidor está encendido, apágalo y vuelve a intentarlo.</value></data>
   <data name="PackAdd_ShowList" xml:space="preserve"><value>Ver cuáles son</value></data>
+  <data name="Msg_BadRemoteVersionFmt" xml:space="preserve">
+    <value>El servidor de descargas dio un número de versión que no es válido: «{0}». No se ha descargado nada.</value>
+  </data>
+  <data name="Msg_FabricNoLoader" xml:space="preserve">
+    <value>Fabric no ha dado ninguna versión estable de su cargador. Prueba de nuevo más tarde.</value>
+  </data>
+  <data name="Msg_AlsoRemovedFmt" xml:space="preserve">
+    <value>También se han quitado otras copias del mismo mod: {0}.</value>
+  </data>
+  <data name="Msg_ReplacedCopiesFmt" xml:space="preserve">
+    <value>Se han quitado las copias anteriores: {0}.</value>
+  </data>
+  <data name="Store_VersionRelease" xml:space="preserve">
+    <value>estable</value>
+  </data>
+  <data name="Store_VersionBeta" xml:space="preserve">
+    <value>beta</value>
+  </data>
+  <data name="Store_VersionAlpha" xml:space="preserve">
+    <value>alfa</value>
+  </data>
+  <data name="Blocked_Title" xml:space="preserve"><value>MC Server Launcher ya está abierto</value></data>
+  <data name="Blocked_Subtitle" xml:space="preserve"><value>Pero la copia que ya estaba abierta no contesta, así que no se puede traer su ventana al frente.</value></data>
+  <data name="Blocked_Waiting" xml:space="preserve"><value>Esperando a que responda…</value></data>
+  <data name="Blocked_WaitingDetail" xml:space="preserve"><value>Suele pasar mientras se cierra o para servidores. Se vuelve a comprobar sola: si responde, aparecerá su ventana; si termina de cerrarse, se abrirá esta.</value></data>
+  <data name="Blocked_Stuck" xml:space="preserve"><value>Sigue sin responder</value></data>
+  <data name="Blocked_StuckDetailFmt" xml:space="preserve"><value>Puede que se haya colgado. Si en un par de minutos sigue igual, ciérrala desde {0} y vuelve a abrir la app.</value></data>
+  <data name="Blocked_TaskManagerWindows" xml:space="preserve"><value>el Administrador de tareas</value></data>
+  <data name="Blocked_TaskManagerMac" xml:space="preserve"><value>el Monitor de Actividad</value></data>
+  <data name="Blocked_TaskManagerLinux" xml:space="preserve"><value>el monitor del sistema</value></data>
+  <data name="Blocked_Retry" xml:space="preserve"><value>Reintentar ahora</value></data>
+  <data name="Blocked_Close" xml:space="preserve"><value>Cerrar</value></data>
+  <data name="Blocked_ElapsedFmt" xml:space="preserve"><value>Sin respuesta desde hace {0}</value></data>
+  <data name="Blocked_OpenTaskManagerWindows" xml:space="preserve"><value>Abrir el Administrador de tareas</value></data>
+  <data name="Blocked_OpenTaskManagerMac" xml:space="preserve"><value>Abrir el Monitor de Actividad</value></data>
+  <data name="Cs_FolderUnreadableFmt" xml:space="preserve"><value>No se pudo leer la carpeta: {0}</value></data>
+  <data name="Loader_RetryVersions" xml:space="preserve"><value>Reintentar</value></data>
+  <data name="Msg_NewServerStepFailedFmt" xml:space="preserve"><value>No se pudo terminar una parte de la preparación de este servidor: {0}. El resto siguió adelante.</value></data>
+  <data name="Sol_FailedFmt" xml:space="preserve"><value>No se pudo hacer: {0}</value></data>
+  <data name="Sol_CheckFailedFmt" xml:space="preserve"><value>No se pudo comprobar: {0}</value></data>
+  <data name="Settings_NotSavedFmt" xml:space="preserve"><value>Los cambios de esta página no se han podido guardar: {0}. Siguen en uso hasta que cierres la app.</value></data>
+  <data name="Settings_NotSavedUnreadable" xml:space="preserve"><value>Los cambios de esta página no se guardan: el archivo de ajustes no se pudo leer al abrir la app y no se sobrescribe para no perder lo que contiene. Siguen en uso hasta que cierres la app.</value></data>
+  <data name="Unit_BytesFmt" xml:space="preserve"><value>{0} B</value></data>
+  <data name="Unit_KbFmt" xml:space="preserve"><value>{0} KB</value></data>
+  <data name="Unit_MbFmt" xml:space="preserve"><value>{0} MB</value></data>
+  <data name="Unit_GbFmt" xml:space="preserve"><value>{0} GB</value></data>
+  <data name="Uptime_HmsFmt" xml:space="preserve"><value>{0} h {1} min {2} s</value></data>
+  <data name="Uptime_MsFmt" xml:space="preserve"><value>{0} min {1} s</value></data>
 </root>

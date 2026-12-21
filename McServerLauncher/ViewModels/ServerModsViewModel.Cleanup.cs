@@ -247,5 +247,6 @@ public partial class ServerModsViewModel
     internal static string ReasonFor(CleanupAdvisor.LongDisabled off) => CleanupScanner.ReasonFor(off);
 
     /// <summary>The day a mod went off, in the app's language; see <see cref="CleanupScanner"/>.</summary>
-    internal static string FormatDay(DateTime utc, DateTime? today = null) => CleanupScanner.FormatDay(utc, today);
+    internal static string FormatDay(DateTime utc, DateTime? today = null) =>
+        CleanupScanner.FormatDay(utc, today);
 }

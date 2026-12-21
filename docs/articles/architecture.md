@@ -296,8 +296,9 @@ are no hard-coded machine paths.
   not run) go to the log through `Safe.Note(area, what, error)` instead of an empty `catch`. The agent
   runner checks after its download that the user has not disconnected meanwhile, and `CanManageTunnelsAsync`
   remembers a yes only for Playit's "tunnel not found", not for any failure that is not an auth error.
-- **Closing the window.** `CloseDecision` orders the answers: hide to the tray, hold once for unsaved
-  settings, shut down, or — while a shutdown is already running — stay, because the shutdown ends the process
+- **Closing the window.** `CloseDecision` orders the answers: hide to the tray, hold for unsaved
+  settings (once for the settings on screen: saving or discarding them clears it, so every new set of
+  unsaved changes holds a close again), shut down, or — while a shutdown is already running — stay, because the shutdown ends the process
   itself. `MainViewModel.ShutdownAllAsync` never throws: each step is tried and its failure logged, so one
   server does not leave the list unsaved, and it answers false if a process is still running, which stops an
   update from being installed. After an update that could not be applied, `ResumeServers` activates every
@@ -741,6 +742,10 @@ are no hard-coded machine paths.
   to another. Paper and vanilla jars are refused when their API gives no checksum (Purpur only
   publishes an MD5 and may omit it, so there it stays optional). The clients drop pooled connections
   after ten minutes, so a long session notices when a host moves.
+- **Version names from an API (`RemoteVersion`)** — a loader or game version that arrives from a download
+  server is checked before it becomes part of a path or a URL; anything but a version name is refused.
+- **Reading a jar's metadata (`ZipEntryReader`)** — entries are read with a size limit counted on the bytes
+  that actually come out, not on what the zip's header claims; nested jars share one total budget.
 - **File names from an API (`AtomicDownload.PathIn`)** — the only way a remote name becomes a path: it
   keeps the last segment, so it can't leave the folder, and refuses what Windows would not store as
   written (`NUL.jar`, `COM1.jar`, `x.jar:stream`, a trailing dot or space, a name over 200 characters).
@@ -855,7 +860,9 @@ are no hard-coded machine paths.
 - **`MarkdownParser`** / **`MarkdownBody`** — a deliberately partial Markdown reader for the long
   descriptions Modrinth returns, and the behavior that turns its blocks into controls. The parser
   is a line reader with one method per kind of block; the order in which `BlockReader.Read` tries
-  them is what decides how a line is read, and `MarkdownParserTests` pins it.
+  them is what decides how a line is read, and `MarkdownParserTests` pins it. `MarkdownBody` parses
+  off the UI thread and builds `BlocksPerTurn` blocks at a time, so a long description never freezes
+  the window; a link whose text does not name its site gets the site (punycode) after it in grey.
 - **`MinecraftRange`** — whether a Minecraft version satisfies the range a mod declares.
 
 ## Important flows
@@ -1156,7 +1163,9 @@ of `MainWindow` and switched by `IsVisible` (`MainViewModel.Section`), so a sect
   the spectrum and hue bar of `Avalonia.Controls.ColorPicker` on request, and a line saying whether
   the colour will be readable — WCAG contrast against the console's background, 4.5 for console text
   and 3 for the notification colours. The `#RRGGBB` box stays, and a half-typed code never reaches
-  the setting.
+  the setting: a typed colour is used and saved after half a second without typing, or at once when
+  the page is left. A setting that cannot be written (a full disk, the file held by another program)
+  puts a warning at the top of the page saying why, until a save works.
 - **About** (`AboutView`) shows the version, the update check and the links. `UpdateCheck` keeps
   apart the answers a press of *Check for updates* can get — up to date, a newer version, could not
   ask — which used to read the same. "Could not ask" includes GitHub answering with an error status
@@ -1232,7 +1241,17 @@ downloads Playit's official `playitd` binary (once, pinned to the registered ver
 a hidden child process while the app is open and connected — the user installs nothing. The key goes
 in a file passed as `--secret-path`, never on the command line (where other processes and logging tools
 can read it); the file is created readable by its owner only (0600 on Unix, from birth rather than
-narrowed afterwards) and deleted as soon as the agent stops, whether it was stopped or died on its own. Since that native binary is the highest-privilege code the app fetches, it is
+narrowed afterwards) and deleted as soon as the agent says it has read it (it reads it once, at start),
+or when it stops, whichever comes first. The agent runs with `--ipc stdio`: it opens no socket or named
+pipe, speaks to the app in JSON lines over its own stdin and stdout (`PlayitAgentChannel`, read by
+`PlayitAgentIpc`), and stops when its stdin closes, which is how the app stops it and also what happens
+if the app dies. Its state on screen is the state it reports, not a guess: an agent whose key Playit
+no longer accepts stays up waiting for a new one, and used to be shown as active because its process
+was still running. Now a rejected key is shown as such and the agent is stopped; over the account's
+agent limit, or unable to reach Playit, it is left to retry on its own and the card says why. What a
+running agent reports — its tunnels, Playit's notices, traffic counters — is kept in
+`PlayitAgentRunner.Report` and `Traffic` for whatever needs it next, and `AskAsync` sends it any other
+request its protocol offers. Since that native binary is the highest-privilege code the app fetches, it is
 **verified against a hard-coded SHA-256** (of the exact pinned version) before it ever runs — on
 download and when reusing a cached copy — and deleted/failed on mismatch, just like every other
 download (`DownloadVerifier`). One agent serves all the user's tunnels. Not available on macOS
@@ -1298,7 +1317,10 @@ Linux swaps the AppImage file the app is running from, and macOS mounts the `.dm
 signature-verified package is on disk, and any failure leaves the current install working. Some installs cannot replace
 themselves at all — an AppImage moved into `/opt` by root, a bundle in a read-only location, the app
 started from `dotnet run` — and `SelfUpdater.Blocker` says so; those, and a release that ships nothing
-for this platform, fall back to opening the release page.
+for this platform, fall back to opening the release page. Any other failure (a download that broke
+off, a full disk, an installer that would not start) first puts the banner back, says why through
+`ErrorMessages`, and only then opens the page. The periodic check skips its round while an update is
+downloading or installing, so it never writes its offer over the banner's progress.
 
 **An update can be cancelled while it downloads.** The banner swaps *Update* for *Cancel* once the
 package starts to download (`MainViewModel.CanCancelUpdate`); the button cancels the token that goes
@@ -1510,7 +1532,9 @@ When a server exits unexpectedly, `ServerProcessManager` raises its `UnexpectedE
 `ServerViewModel` restarts it within a budget (a few attempts inside a stability window) to avoid
 crash loops. `CrashReportService` reads the server's crash report for a human-readable reason, which
 goes to the **console** with the exit code; the notifications (`ToastService`, one for the crash and one
-if the budget is exhausted) are generic and only show when the window is not in front.
+if the budget is exhausted) are generic and only show when the window is not in front. The restart
+takes the shutdown count when the crash is handled and checks it after its pause, so closing the app
+(or removing the server) during that pause launches nothing.
 
 ### System tray
 `App` installs a `TrayIcon`. Two settings (Settings → General) decide what the window does, both read
@@ -1905,6 +1929,14 @@ window. That is a correctness guard rather than tidiness: a second copy starts i
 processes, wake listeners and idle timers, shows a server as stopped while the first has it running,
 and pressing Start then means two JVMs writing one world folder.
 
+If the other copy holds the lock but does not answer — it is closing, stopping servers, or hung — the
+launch retries for two seconds and then, instead of exiting in silence, opens `BlockedLaunchWindow`
+in place of the app. Its `BlockedLaunchViewModel` asks again every two seconds through
+`Program.RetryBlockedLaunch`: if the other copy answers, its window comes up and this one closes; if
+the lock comes free, this launch takes it and `App` builds the main window as usual. After 30 seconds
+without an answer it says the copy may be hung and offers to open the system's task manager. A sign-in
+launch never shows it: a copy is already running, which is all it was for.
+
 ### Checking mods/plugins for updates
 `ModUpdater` (with `InstalledContentIndex` for what each file is) asks `ModrinthService` to identify each installed file on Modrinth and flag the
 ones with a newer version; the user updates each with one click (checksum-verified download via
@@ -1963,13 +1995,15 @@ or none**: each is first renamed to `*.mcsl-removing`, and if one is in use (the
 are put back and the new download is withdrawn — unless it overwrote a file of the same name, or one of them
 could not be put back, since it is then the only copy in place. Anything left renamed is swept on the next
 refresh (`SweepLeftovers`). Paths are compared the way the system does (`FilePaths`): Linux tells `Sodium.jar`
-from `sodium.jar`.
+from `sodium.jar`. On Linux and macOS an open file can be renamed, so there the running server itself counts
+as "in use".
 
 What the store says each jar is comes from one place, `InstalledContentIndex`: one answer per SHA-1
 for the session, "unknown" remembered only when the store did answer, and a jar counts as its project only when
 it is that version's main file — a module or a sources jar published beside it would otherwise be deleted by
-installing the main one. The notice only says
-it was updated: taking the old copies out is what updating means, not news. The Crossplay, Hydraulic and MultiVersion installers go through the same thing
+installing the main one. An update's notice
+only says it was updated, since taking the old version out is what updating means, and names any *other* copy
+that went with it; an install names everything it removed. The Crossplay, Hydraulic and MultiVersion installers go through the same thing
 (`ContentInstall.InstallReplacingAsync`), by id only, because Floodgate for Paper and Hydraulic come from
 GeyserMC and Modrinth does not know them; Hydraulic also skips Fabric API when an enabled one is there. They
 fetch through one path each — `ContentInstall.InstallFromModrinthAsync`, which takes the version's main file

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -138,7 +139,7 @@ internal static class InstallScriptBuilder
             ["HEADER"] = header,
             ["NO_LOADER"] = noLoader,
             ["LOADER_MARK"] = LoaderMark(type),
-            ["STAMP"] = builtAtLocal.ToString("yyyyMMdd-HHmm"),
+            ["STAMP"] = builtAtLocal.ToString("yyyyMMdd-HHmm", CultureInfo.InvariantCulture),
             ["CLOSE_GAME"] = Localizer.Get("Script_CloseGame"),
             ["NO_SOURCE"] = Localizer.Get("Script_NoSource"),
             ["ASK_FOLDER"] = Localizer.Get("Script_AskFolder"),

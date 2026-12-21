@@ -151,6 +151,10 @@
   <data name="Pk_Agent_ExitedFmt" xml:space="preserve"><value>er wurde beim Start beendet (Code {0}). Einzelheiten stehen im Protokoll des Launchers.</value></data>
   <data name="Pk_Agent_Exited" xml:space="preserve"><value>er wurde beim Start beendet. Einzelheiten stehen im Protokoll des Launchers.</value></data>
   <data name="Pk_Agent_Unsupported" xml:space="preserve"><value>Dein System kann den Agenten nicht automatisch ausführen; starte Playit selbst.</value></data>
+  <data name="Pk_Agent_KeyRejected" xml:space="preserve"><value>Playit akzeptiert den Schlüssel dieses Agenten nicht mehr. Klicke auf Code ändern, um ihn neu zu verbinden.</value></data>
+  <data name="Pk_Agent_OverLimit" xml:space="preserve"><value>dein Playit-Konto hat mehr Agenten, als es erlaubt. Entferne einen auf playit.gg, dann startet dieser von selbst, sobald Platz ist.</value></data>
+  <data name="Pk_Agent_Retrying" xml:space="preserve"><value>Der Agent erreicht Playit noch nicht; er versucht es von selbst weiter.</value></data>
+  <data name="Pk_Agent_NoAnswer" xml:space="preserve"><value>er hat beim Start nicht geantwortet. Details stehen im Protokoll des Launchers.</value></data>
   <data name="Pk_Agent_Retry" xml:space="preserve"><value>Erneut versuchen</value></data>
   <data name="Pk_SettingsDesc" xml:space="preserve"><value>Verbinde dein Playit-Konto, um Tunnel automatisch zu erstellen und zu verwalten. Du fügst nur einen Code ein — kein Schlüssel nötig.</value></data>
   <data name="Pk_Disconnect" xml:space="preserve"><value>Trennen</value></data>
@@ -917,7 +921,7 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Msg_BukkitPathRenameTitle" xml:space="preserve"><value>Der Ordner muss umbenannt werden</value></data>
   <data name="Msg_BukkitPathRenameConfirm" xml:space="preserve"><value>Paper und Purpur starten nicht, wenn der Pfad „{0}“ enthält.&#10;&#10;Den Ordner „{1}“ in „{2}“ umbenennen? Server und Welt bleiben erhalten; nur der Ordnername ändert sich.</value></data>
   <data name="Msg_BukkitPathRenamedFmt" xml:space="preserve"><value>Ordner umbenannt in „{0}“.</value></data>
-  <data name="Msg_BukkitPathRenameExists" xml:space="preserve"><value>Daneben gibt es bereits etwas namens „{0}“. Benenne es selbst um, damit nichts überschrieben wird.</value></data>
+  <data name="Msg_BukkitPathTargetExists" xml:space="preserve"><value>Daneben gibt es bereits etwas namens „{0}“. Benenne es selbst um, damit nichts überschrieben wird.</value></data>
   <data name="Msg_NotRetryingFinal" xml:space="preserve"><value>Kein weiterer Versuch: Ein erneuter Start würde an diesem Fehler nichts ändern.</value></data>
   <data name="Msg_HydraulicUnsupportedFmt" xml:space="preserve"><value>Dass Bedrock Mod-Inhalte sieht, funktioniert nur mit Fabric, nicht mit {0}.</value></data>
   <data name="Msg_HydraulicNoBuild" xml:space="preserve"><value>Hydraulic hat derzeit keinen veröffentlichten Fabric-Build.</value></data>
@@ -1742,4 +1746,52 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Msg_PackDoesNotFitFmt" xml:space="preserve"><value>„{0}“ ist für Minecraft {1} mit {2}, und dieser Server nutzt Minecraft {3} mit {4}.</value></data>
   <data name="Msg_PackInUse" xml:space="preserve"><value>Eine Datei des Modpacks konnte nicht geschrieben werden. Läuft der Server, schalte ihn aus und versuche es erneut.</value></data>
   <data name="PackAdd_ShowList" xml:space="preserve"><value>Anzeigen, welche</value></data>
+  <data name="Msg_BadRemoteVersionFmt" xml:space="preserve">
+    <value>Der Download-Server hat eine ungültige Versionsnummer geliefert: „{0}“. Es wurde nichts heruntergeladen.</value>
+  </data>
+  <data name="Msg_FabricNoLoader" xml:space="preserve">
+    <value>Fabric hat keine stabile Version seines Loaders gemeldet. Versuche es später erneut.</value>
+  </data>
+  <data name="Msg_AlsoRemovedFmt" xml:space="preserve">
+    <value>Auch andere Kopien desselben Mods wurden entfernt: {0}.</value>
+  </data>
+  <data name="Msg_ReplacedCopiesFmt" xml:space="preserve">
+    <value>Frühere Kopien entfernt: {0}.</value>
+  </data>
+  <data name="Store_VersionRelease" xml:space="preserve">
+    <value>Release</value>
+  </data>
+  <data name="Store_VersionBeta" xml:space="preserve">
+    <value>Beta</value>
+  </data>
+  <data name="Store_VersionAlpha" xml:space="preserve">
+    <value>Alpha</value>
+  </data>
+  <data name="Blocked_Title" xml:space="preserve"><value>MC Server Launcher ist bereits geöffnet</value></data>
+  <data name="Blocked_Subtitle" xml:space="preserve"><value>Aber die bereits geöffnete Kopie antwortet nicht, daher kann ihr Fenster nicht angezeigt werden.</value></data>
+  <data name="Blocked_Waiting" xml:space="preserve"><value>Warte auf eine Antwort…</value></data>
+  <data name="Blocked_WaitingDetail" xml:space="preserve"><value>Das passiert meist, während sie sich schließt oder Server stoppt. Es wird weiter geprüft: Antwortet sie, erscheint ihr Fenster; ist sie geschlossen, öffnet sich stattdessen diese.</value></data>
+  <data name="Blocked_Stuck" xml:space="preserve"><value>Noch immer keine Antwort</value></data>
+  <data name="Blocked_StuckDetailFmt" xml:space="preserve"><value>Möglicherweise hängt sie. Wenn sich in ein paar Minuten nichts ändert, beende sie über {0} und öffne die App erneut.</value></data>
+  <data name="Blocked_TaskManagerWindows" xml:space="preserve"><value>den Task-Manager</value></data>
+  <data name="Blocked_TaskManagerMac" xml:space="preserve"><value>die Aktivitätsanzeige</value></data>
+  <data name="Blocked_TaskManagerLinux" xml:space="preserve"><value>die Systemüberwachung</value></data>
+  <data name="Blocked_Retry" xml:space="preserve"><value>Jetzt erneut versuchen</value></data>
+  <data name="Blocked_Close" xml:space="preserve"><value>Schließen</value></data>
+  <data name="Blocked_ElapsedFmt" xml:space="preserve"><value>Seit {0} keine Antwort</value></data>
+  <data name="Blocked_OpenTaskManagerWindows" xml:space="preserve"><value>Task-Manager öffnen</value></data>
+  <data name="Blocked_OpenTaskManagerMac" xml:space="preserve"><value>Aktivitätsanzeige öffnen</value></data>
+  <data name="Cs_FolderUnreadableFmt" xml:space="preserve"><value>Der Ordner konnte nicht gelesen werden: {0}</value></data>
+  <data name="Loader_RetryVersions" xml:space="preserve"><value>Erneut versuchen</value></data>
+  <data name="Msg_NewServerStepFailedFmt" xml:space="preserve"><value>Ein Teil der Einrichtung dieses Servers konnte nicht abgeschlossen werden: {0}. Der Rest lief weiter.</value></data>
+  <data name="Sol_FailedFmt" xml:space="preserve"><value>Das ging nicht: {0}</value></data>
+  <data name="Sol_CheckFailedFmt" xml:space="preserve"><value>Das konnte nicht geprüft werden: {0}</value></data>
+  <data name="Settings_NotSavedFmt" xml:space="preserve"><value>Die Änderungen auf dieser Seite konnten nicht gespeichert werden: {0}. Sie gelten, bis du die App schließt.</value></data>
+  <data name="Settings_NotSavedUnreadable" xml:space="preserve"><value>Die Änderungen auf dieser Seite werden nicht gespeichert: Die Einstellungsdatei konnte beim Öffnen der App nicht gelesen werden und wird nicht überschrieben, damit ihr Inhalt nicht verloren geht. Sie gelten, bis du die App schließt.</value></data>
+  <data name="Unit_BytesFmt" xml:space="preserve"><value>{0} B</value></data>
+  <data name="Unit_KbFmt" xml:space="preserve"><value>{0} KB</value></data>
+  <data name="Unit_MbFmt" xml:space="preserve"><value>{0} MB</value></data>
+  <data name="Unit_GbFmt" xml:space="preserve"><value>{0} GB</value></data>
+  <data name="Uptime_HmsFmt" xml:space="preserve"><value>{0} h {1} min {2} s</value></data>
+  <data name="Uptime_MsFmt" xml:space="preserve"><value>{0} min {1} s</value></data>
 </root>

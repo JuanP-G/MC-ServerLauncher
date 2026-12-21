@@ -3,15 +3,18 @@
 $ErrorActionPreference = "Stop"
 $here = $PSScriptRoot
 
-# Install DocFX as a global .NET tool if it isn't already available.
-if (-not (Get-Command docfx -ErrorAction SilentlyContinue)) {
-    Write-Host "==> Installing DocFX (global .NET tool)..." -ForegroundColor Cyan
-    dotnet tool install -g docfx
-    Write-Host "If 'docfx' is still not found, open a new terminal so the PATH refreshes." -ForegroundColor Yellow
+# DocFX at the version pinned in .config/dotnet-tools.json, the one CI uses.
+# The tool manifest is found from the repository, and the caller's folder is left as it was.
+Push-Location (Split-Path $here -Parent)
+try {
+    dotnet tool restore
+
+    # The menu links to the diagram pages, which are not committed.
+    python "$here\diagrams\build.py" --site "$here\diagrams"
+
+    Write-Host "==> Building docs and serving at http://localhost:8080 ..." -ForegroundColor Cyan
+    dotnet docfx "$here\docfx.json" --serve
 }
-
-# The menu links to the diagram pages, which are not committed.
-python "$here\diagramsuild.py" --site "$here\diagrams"
-
-Write-Host "==> Building docs and serving at http://localhost:8080 ..." -ForegroundColor Cyan
-docfx "$here\docfx.json" --serve
+finally {
+    Pop-Location
+}

@@ -194,7 +194,7 @@ public sealed class ServerSettingsDraft
     }
 
     /// <summary>The value <paramref name="field"/> had when the page was opened or last saved.</summary>
-    public object? Saved(string field) => typeof(ServerConfig).GetProperty(field)!.GetValue(_baseline);
+    public object? Saved(string field) => Properties[field].GetValue(_baseline);
 
     /// <summary>The pages that cannot be saved as they are, each with what is wrong.</summary>
     /// <remarks>
@@ -396,17 +396,31 @@ public sealed class ServerSettingsDraft
     private static ServerConfig Copy(ServerConfig config) =>
         JsonSerializer.Deserialize<ServerConfig>(JsonSerializer.Serialize(config))!;
 
+    /// <summary>The config's properties by name, looked up once instead of on every comparison.</summary>
+    private static readonly Dictionary<string, System.Reflection.PropertyInfo> Properties =
+        typeof(ServerConfig).GetProperties().ToDictionary(p => p.Name);
+
+    /// <remarks>
+    /// Run for every field on every change the page sees, twice (the whole draft, then each page's
+    /// dot). Numbers, strings and the like compare as they are; only a value that is an object or a
+    /// list (Notifications) is compared through its JSON, which used to be done for all of them.
+    /// </remarks>
     private static bool Same(ServerConfig a, ServerConfig b, string field)
     {
-        var property = typeof(ServerConfig).GetProperty(field)!;
-        return JsonSerializer.Serialize(property.GetValue(a)) == JsonSerializer.Serialize(property.GetValue(b));
+        var property = Properties[field];
+        var (left, right) = (property.GetValue(a), property.GetValue(b));
+        var type = Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
+        return type.IsPrimitive || type.IsEnum || type == typeof(string) || type == typeof(decimal)
+               || type == typeof(DateTime) || type == typeof(DateTimeOffset) || type == typeof(TimeSpan)
+            ? Equals(left, right)
+            : JsonSerializer.Serialize(left) == JsonSerializer.Serialize(right);
     }
 
     // Notifications is the one field that is an object, and it is copied rather than shared: two
     // configs holding one instance would have the page's ticks reaching the server unsaved.
     private static void CopyField(ServerConfig from, ServerConfig to, string field)
     {
-        var property = typeof(ServerConfig).GetProperty(field)!;
+        var property = Properties[field];
         var value = property.GetValue(from);
         if (value is NotificationSettings settings) value = settings.Clone();
         property.SetValue(to, value);

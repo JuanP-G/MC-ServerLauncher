@@ -33,8 +33,12 @@
                         <CheckBox Grid.Column="1" x:Name="SnapshotsCheck" Content="{loc:Loc Cs_Snapshots}"
                                   VerticalAlignment="Bottom" Margin="12,0,0,4" IsCheckedChanged="Snapshots_Changed" />
                     </Grid>
-                    <TextBlock x:Name="VersionStatus" Classes="desc" Margin="2,4,0,0"
-                               Text="{loc:Loc Cs_LoadingVersions}" />
+                    <Grid ColumnDefinitions="*,Auto" Margin="2,4,0,0">
+                        <TextBlock x:Name="VersionStatus" Classes="desc" TextWrapping="Wrap"
+                                   VerticalAlignment="Center" Text="{loc:Loc Cs_LoadingVersions}" />
+                        <Button Grid.Column="1" x:Name="RetryVersionsButton" Content="{loc:Loc Loader_RetryVersions}"
+                                Margin="8,0,0,0" Padding="10,3" IsVisible="False" Click="RetryVersions_Click" />
+                    </Grid>
 
                     <!-- Directional warning (color/severity set from code-behind) -->
                     <Border x:Name="WarnBox" Margin="0,14,0,0" Padding="10" CornerRadius="6"

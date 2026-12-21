@@ -30,12 +30,14 @@ owns it (see [Architecture](https://juanp-g.github.io/MC-ServerLauncher/docs/art
   corruption, not against that server being compromised. Same for NeoForge with a `.sha256`.
 - **The app's own updates** are checked twice. `SHA256SUMS.txt` (`<package>.sha256` on Linux and
   macOS) comes from the same GitHub release as the package, so it only catches a corrupted download.
-  What protects against a compromised account or release is the **signature** (`<package>.sig2`, tied to the version and the file name),
-  made with a private key that does not live on GitHub and checked against the public keys built into
-  the app; without a valid one nothing is installed. The limits are in
-  [Signed updates](https://juanp-g.github.io/MC-ServerLauncher/docs/articles/signing.html): versions
-  before the first signed one (1.21.1) check nothing, apps on 1.21.1 still read an older signature that is tied to no version, and a signature proves who published a package, not that the build was clean.
-  Windows `.exe` code signing (Authenticode) is not done.
+  What protects against a compromised account or release is the **signature** (`<package>.sig2`, tied
+  to the version and the file name), made with a private key that does not live on GitHub and checked
+  against the public keys built into the app; without a valid one nothing is installed. The limits are
+  in [Signed updates](https://juanp-g.github.io/MC-ServerLauncher/docs/articles/signing.html):
+  versions before the first signed one (1.21.1) check nothing, apps on 1.21.1 read an older signature
+  that is tied to no version and that releases after 1.24.0 no longer publish (they open the release
+  page instead of updating), and a signature proves who published a package, not that the build was
+  clean. Windows `.exe` code signing (Authenticode) is not done.
 - **The announcements file** (`news.json`) is fetched from the project's website and from GitHub Pages,
   and it is **signed with the same key as the updates**, under a different header so one kind of
   signature cannot pass as the other. The app verifies the signature over the exact bytes before it
@@ -94,7 +96,8 @@ qué conseguiría. Una prueba de concepto es bienvenida; un exploit funcionando 
 ### Lo que ya está asumido
 
 Algunas cosas son compromisos documentados y no hallazgos, y cada uno está argumentado en el
-servicio que lo aplica (ver [Arquitectura](https://juanp-g.github.io/MC-ServerLauncher/docs/articles/architecture.es.html)):
+servicio que lo aplica (ver
+[Arquitectura](https://juanp-g.github.io/MC-ServerLauncher/docs/articles/architecture.es.html)):
 
 - **Fabric** no publica checksum de su jar de servidor, así que se valida su estructura.
 - **Purpur** solo publica un MD5; lo que autentica la build es el HTTPS de su propia API, y el hash
@@ -105,11 +108,14 @@ servicio que lo aplica (ver [Arquitectura](https://juanp-g.github.io/MC-ServerLa
 - **Las actualizaciones de la propia app** se comprueban dos veces. `SHA256SUMS.txt`
   (`<paquete>.sha256` en Linux y macOS) viene de la misma release de GitHub que el paquete, así que
   solo detecta una descarga dañada. Lo que protege de una cuenta o una release comprometidas es la
-  **firma** (`<paquete>.sig2`, atada a la versión y al nombre del archivo), hecha con una clave privada que no vive en GitHub y comprobada contra
-  las claves públicas incluidas en la app; sin una válida no se instala nada. Los límites están en
+  **firma** (`<paquete>.sig2`, atada a la versión y al nombre del archivo), hecha con una clave
+  privada que no vive en GitHub y comprobada contra las claves públicas incluidas en la app; sin una
+  válida no se instala nada. Los límites están en
   [Actualizaciones firmadas](https://juanp-g.github.io/MC-ServerLauncher/docs/articles/signing.es.html):
-  las versiones anteriores a la primera firmada (la 1.21.1) no comprueban nada, las apps en la 1.21.1 aún leen una firma anterior que no va atada a ninguna versión, y una firma prueba quién publicó un paquete, no que la build estuviera
-  limpia. La firma de código del `.exe` de Windows (Authenticode) no está hecha.
+  las versiones anteriores a la primera firmada (la 1.21.1) no comprueban nada, las apps en la 1.21.1
+  aún leen una firma anterior que no va atada a ninguna versión, y una firma prueba quién publicó un
+  paquete, no que la build estuviera limpia. La firma de código del `.exe` de Windows (Authenticode)
+  no está hecha.
 - **El archivo de anuncios** (`news.json`) se baja de la web del proyecto y de GitHub Pages, y está
   **firmado con la misma clave que las actualizaciones**, con otra cabecera para que una firma no valga
   como la otra. La app verifica la firma sobre los bytes exactos antes de leer nada, rechaza un archivo

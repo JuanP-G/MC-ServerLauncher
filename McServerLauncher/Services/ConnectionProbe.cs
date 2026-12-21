@@ -271,11 +271,13 @@ public static class ConnectionProbe
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Get,
-                $"https://cloudflare-dns.com/dns-query?name=_minecraft._tcp.{Uri.EscapeDataString(host)}&type=SRV");
+                "https://cloudflare-dns.com/dns-query" +
+                $"?name=_minecraft._tcp.{Uri.EscapeDataString(host)}&type=SRV");
             request.Headers.Accept.ParseAdd("application/dns-json");
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(TimeSpan.FromSeconds(5));
-            using var response = await Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cts.Token);
+            using var response = await Http.SendAsync(request,
+                HttpCompletionOption.ResponseHeadersRead, cts.Token);
             var json = await AppHttp.ReadCappedStringAsync(response.Content, AppHttp.MaxApiBytes, cts.Token);
             if (ParseSrv(json) is { } srv) return srv;
         }
@@ -483,10 +485,14 @@ public static class ConnectionProbe
         await stream.WriteAsync(framed.ToArray(), ct);
     }
 
+    // The protocol frames a packet's length in three bytes at most (2^21). A server claiming more is
+    // not a Minecraft server, and its number must not decide how much memory is allocated.
+    private const int MaxPacketBytes = 1 << 21;
+
     private static async Task<byte[]> ReadPacketAsync(Stream stream, CancellationToken ct)
     {
         var length = await ReadVarIntAsync(stream, ct);
-        if (length is < 0 or > 1 << 21) throw new InvalidDataException("packet length");
+        if (length is < 0 or > MaxPacketBytes) throw new InvalidDataException("packet length");
         var buffer = new byte[length];
         await stream.ReadExactlyAsync(buffer, ct);
         return buffer;
