@@ -246,7 +246,9 @@ public partial class NewsViewModel
             .Select(e => e.Key)
             .ToHashSet();
 
-    /// <summary>Whether two lists would draw the same rows: same entries, same text, same servers named.</summary>
+    /// <summary>
+    /// Whether two lists would draw the same rows: same entries, same text, same servers named.
+    /// </summary>
     internal static bool SameEntries(IReadOnlyList<NewsEntry> a, IReadOnlyList<NewsEntry> b)
     {
         if (a.Count != b.Count) return false;

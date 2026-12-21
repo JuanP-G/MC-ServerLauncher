@@ -45,7 +45,9 @@ public static class Program
     /// </summary>
     internal static bool LaunchBlocked { get; private set; }
 
-    /// <summary>One more try at what a blocked launch is waiting for. Blocks for a few seconds at most.</summary>
+    /// <summary>
+    /// One more try at what a blocked launch is waiting for. Blocks for a few seconds at most.
+    /// </summary>
     /// <remarks>
     /// The other copy is asked first: if it answers, its window comes up and this launch is not
     /// needed. Only then is the claim tried, which succeeds once that copy has gone. A guard that

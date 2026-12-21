@@ -40,7 +40,8 @@
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="20,12,20,16" Spacing="8">
             <Button x:Name="CancelButton" Content="{loc:Loc Cancel}" Click="Cancel_Click" IsCancel="True" />
-            <Button x:Name="SaveButton" Classes="accent" Content="{loc:Loc Save}" Click="Save_Click" IsDefault="True" />
+            <Button x:Name="SaveButton" Classes="accent" Content="{loc:Loc Save}" Click="Save_Click"
+                    IsDefault="True" />
         </StackPanel>
     </Grid>
 </Window>

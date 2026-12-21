@@ -11,7 +11,9 @@ namespace McServerLauncher.Services;
 /// </remarks>
 public static class ByteSize
 {
-    /// <summary>A number of megabytes, already worked out, in the language's unit ("512 MB", "512 Mo").</summary>
+    /// <summary>
+    /// A number of megabytes, already worked out, in the language's unit ("512 MB", "512 Mo").
+    /// </summary>
     public static string Megabytes(double mb, string format = "0") =>
         Localizer.Format("Unit_MbFmt", mb.ToString(format, CultureInfo.CurrentCulture));
 
@@ -22,7 +24,8 @@ public static class ByteSize
         return bytes switch
         {
             < 1024 => Localizer.Format("Unit_BytesFmt", bytes.ToString(CultureInfo.CurrentCulture)),
-            < 1024 * 1024 => Localizer.Format("Unit_KbFmt", (bytes / Kb).ToString("0.#", CultureInfo.CurrentCulture)),
+            < 1024 * 1024 => Localizer.Format("Unit_KbFmt",
+                (bytes / Kb).ToString("0.#", CultureInfo.CurrentCulture)),
             < 1024L * 1024 * 1024 => Megabytes(bytes / Mb, "0.#"),
             _ => Localizer.Format("Unit_GbFmt", (bytes / Gb).ToString("0.#", CultureInfo.CurrentCulture)),
         };

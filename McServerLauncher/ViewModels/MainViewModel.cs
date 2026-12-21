@@ -998,7 +998,9 @@ public partial class MainViewModel : ObservableObject
             vm.StartCommand.Execute(null);
     }
 
-    /// <summary>Runs one setup step of a new server; a failure is said in its console instead of ending the rest.</summary>
+    /// <summary>
+    /// Runs one setup step of a new server; a failure is said in its console instead of ending the rest.
+    /// </summary>
     /// <remarks>
     /// The steps ran one after another inside a task nobody awaited, so the first that threw
     /// skipped every later one, the first start included, and nothing said so: crossplay failing
@@ -1233,7 +1235,9 @@ public partial class MainViewModel : ObservableObject
         return true;
     }
 
-    /// <summary>A close has already shown the unsaved settings that are open, and they are still unsaved.</summary>
+    /// <summary>
+    /// A close has already shown the unsaved settings that are open, and they are still unsaved.
+    /// </summary>
     internal bool CloseAlreadyHeld => ServerSettingsPanel is { IsDirty: true, CloseHeld: true };
 
     [RelayCommand(CanExecute = nameof(CanActOn))]

@@ -48,7 +48,8 @@ public partial class AppearanceSection : UserControl, IServerSettingsSection
     private Bitmap? _icon;
 
     /// <summary>The green of the signal bars in the preview: the same every time, so made once.</summary>
-    private static readonly IBrush SignalGreen = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse(ReachabilitySignal.ReachableColour));
+    private static readonly IBrush SignalGreen =
+        new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse(ReachabilitySignal.ReachableColour));
 
     /// <summary>Lets go of an icon no longer shown. A seam: in a test it records instead.</summary>
     internal Action<Bitmap> DisposeIcon { get; set; } = icon => icon.Dispose();

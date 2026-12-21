@@ -93,9 +93,13 @@ public sealed partial class BlockedLaunchViewModel : ObservableObject
 
     /// <summary>The button's text: the monitor of this system, by name.</summary>
     public string OpenTaskManagerText =>
-        Localizer.Get(OperatingSystem.IsMacOS() ? "Blocked_OpenTaskManagerMac" : "Blocked_OpenTaskManagerWindows");
+        Localizer.Get(OperatingSystem.IsMacOS()
+            ? "Blocked_OpenTaskManagerMac"
+            : "Blocked_OpenTaskManagerWindows");
 
-    /// <summary>Opens the place where the stuck copy can be ended, so nobody has to go looking for it.</summary>
+    /// <summary>
+    /// Opens the place where the stuck copy can be ended, so nobody has to go looking for it.
+    /// </summary>
     [RelayCommand]
     private void OpenTaskManager()
     {

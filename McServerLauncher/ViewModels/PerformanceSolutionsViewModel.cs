@@ -254,7 +254,8 @@ public sealed partial class PerformanceSolutionsViewModel : ObservableObject, ID
         foreach (var (pick, row, holder) in rows)
         {
             if (_lifetime.IsCancellationRequested) return;
-            var (version, failed) = await CheckAsync(row, () => mods.FindCompatibleAsync(pick.Slug, _lifetime.Token));
+            var (version, failed) = await CheckAsync(row,
+                () => mods.FindCompatibleAsync(pick.Slug, _lifetime.Token));
             if (_lifetime.IsCancellationRequested) return;
 
             if (failed) continue;   // it stays, saying why it could not be checked
@@ -270,7 +271,9 @@ public sealed partial class PerformanceSolutionsViewModel : ObservableObject, ID
     }
 
     /// <summary>Asks whether a pick has a build for this server, and makes its row say the answer.</summary>
-    /// <returns>The build, or null when there is none (the row goes); Failed when the asking failed.</returns>
+    /// <returns>
+    /// The build, or null when there is none (the row goes); Failed when the asking failed.
+    /// </returns>
     /// <remarks>
     /// A failure (no connection, Modrinth refusing) used to leave the row on "Checking…" for good,
     /// and the rows after it too, since the loop ended with it.

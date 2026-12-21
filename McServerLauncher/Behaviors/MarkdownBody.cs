@@ -270,7 +270,8 @@ public static class MarkdownBody
     /// <summary>The site a link leads to, when its text does not already say it; otherwise null.</summary>
     internal static string? HiddenHost(string label, string url)
     {
-        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || string.IsNullOrEmpty(uri.IdnHost)) return null;
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || string.IsNullOrEmpty(uri.IdnHost))
+            return null;
 
         var host = uri.IdnHost.StartsWith("www.", StringComparison.OrdinalIgnoreCase)
             ? uri.IdnHost[4..] : uri.IdnHost;

@@ -128,7 +128,9 @@ public partial class SettingsViewModel : ObservableObject
     partial void OnHistoryMaxEventsChanged(decimal value) => ApplyHistory();
     partial void OnHistoryRetentionDaysChanged(decimal value) => ApplyHistory();
 
-    /// <summary>How much the player history takes on disk, for every server together; empty until measured.</summary>
+    /// <summary>
+    /// How much the player history takes on disk, for every server together; empty until measured.
+    /// </summary>
     [ObservableProperty] private string _historySizeText = "";
 
     /// <summary>Where the size is measured. A seam: a test checks which thread does it.</summary>
@@ -543,10 +545,12 @@ public partial class SettingsViewModel : ObservableObject
         _repaintPending |= repaintConsoles;
         // Left for CommitColours where there is no app window to time it (tests that build only the
         // view model). Asking the dispatcher first would make the caller's thread its owner.
-        if (Avalonia.Application.Current is null || !Avalonia.Threading.Dispatcher.UIThread.CheckAccess()) return;
+        if (Avalonia.Application.Current is null || !Avalonia.Threading.Dispatcher.UIThread.CheckAccess())
+            return;
         if (_colourTimer is null)
         {
-            _colourTimer = new Avalonia.Threading.DispatcherTimer(Avalonia.Threading.DispatcherPriority.Normal,
+            _colourTimer = new Avalonia.Threading.DispatcherTimer(
+                Avalonia.Threading.DispatcherPriority.Normal,
                 Avalonia.Threading.Dispatcher.UIThread)
             {
                 Interval = ColourSettle

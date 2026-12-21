@@ -222,7 +222,9 @@ public partial class ServerViewModel
         }
     }
 
-    /// <summary>Whether this run's GC log has already failed once (it is logged only the first time).</summary>
+    /// <summary>
+    /// Whether this run's GC log has already failed once (it is logged only the first time).
+    /// </summary>
     private bool _gcLogFailureNoted;
 
     private void ApplyGcLines(MemorySessionTracker tracker, IReadOnlyList<string> lines)

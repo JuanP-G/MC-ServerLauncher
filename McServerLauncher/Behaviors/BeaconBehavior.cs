@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -37,9 +38,11 @@ public static class BeaconBehavior
     private static readonly AttachedProperty<DispatcherTimer?> TimerProperty =
         AvaloniaProperty.RegisterAttached<Control, DispatcherTimer?>("Timer", typeof(BeaconBehavior));
 
-    /// <summary>The control's own handler for its classes, kept so that turning the reminder off removes it.</summary>
-    private static readonly AttachedProperty<System.Collections.Specialized.NotifyCollectionChangedEventHandler?> ClassesHandlerProperty =
-        AvaloniaProperty.RegisterAttached<Control, System.Collections.Specialized.NotifyCollectionChangedEventHandler?>(
+    /// <summary>
+    /// The control's own handler for its classes, kept so that turning the reminder off removes it.
+    /// </summary>
+    private static readonly AttachedProperty<NotifyCollectionChangedEventHandler?> ClassesHandlerProperty =
+        AvaloniaProperty.RegisterAttached<Control, NotifyCollectionChangedEventHandler?>(
             "ClassesHandler", typeof(BeaconBehavior));
 
     static BeaconBehavior()
@@ -61,7 +64,7 @@ public static class BeaconBehavior
         c.DetachedFromVisualTree += OnDetached;
         c.PointerEntered += OnPointerEntered;
         c.PointerExited += OnPointerExited;
-        System.Collections.Specialized.NotifyCollectionChangedEventHandler onClasses = (_, _) => Restart(c);
+        NotifyCollectionChangedEventHandler onClasses = (_, _) => Restart(c);
         c.Classes.CollectionChanged += onClasses;
         c.SetValue(ClassesHandlerProperty, onClasses);
         if (c.IsInTree()) Restart(c);

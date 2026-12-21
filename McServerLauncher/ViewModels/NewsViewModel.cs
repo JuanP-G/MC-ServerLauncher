@@ -449,11 +449,14 @@ public partial class NewsViewModel : ObservableObject
         }
 
         // Left as they are when they would come out the same: see RebuildEntries.
-        var notices = _board.Notices.Select(row => (Row: row, Marked: row.Unread || _visitMarks.Contains(row.Key))).ToList();
+        var notices = _board.Notices
+            .Select(row => (Row: row, Marked: row.Unread || _visitMarks.Contains(row.Key)))
+            .ToList();
         if (!notices.Select(n => (n.Row, n.Marked)).SequenceEqual(Notices.Select(n => (n.Row, n.Marked))))
         {
             Notices.Clear();
-            foreach (var (row, marked) in notices) Notices.Add(new NewsNoticeViewModel(row, marked, OpenLink));
+            foreach (var (row, marked) in notices)
+                Notices.Add(new NewsNoticeViewModel(row, marked, OpenLink));
         }
 
         RebuildEntries();

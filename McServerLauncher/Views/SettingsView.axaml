@@ -81,7 +81,8 @@
                 HorizontalAlignment="Left" Margin="0,0,0,10" Padding="12,9" CornerRadius="8" BorderThickness="1"
                 Background="{StaticResource SemanticWarnPanel}" BorderBrush="{StaticResource SemanticWarn}">
             <Grid ColumnDefinitions="Auto,*">
-                <ic:FluentIcon Icon="Warning" Foreground="{StaticResource SemanticWarn}" VerticalAlignment="Top" Margin="0,1,10,0" />
+                <ic:FluentIcon Icon="Warning" Foreground="{StaticResource SemanticWarn}" VerticalAlignment="Top"
+                               Margin="0,1,10,0" />
                 <TextBlock Grid.Column="1" Text="{Binding SaveProblem}" TextWrapping="Wrap" FontSize="13" />
             </Grid>
         </Border>

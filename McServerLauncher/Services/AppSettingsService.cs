@@ -96,7 +96,9 @@ public class AppSettingsService
     /// Does nothing after a load that could not read the file: the caller then holds the defaults,
     /// and writing them would drop the Playit key and every preference the file still has.
     /// </remarks>
-    /// <returns>False when the file was left alone because it could not be read when the app started.</returns>
+    /// <returns>
+    /// False when the file was left alone because it could not be read when the app started.
+    /// </returns>
     /// <exception cref="IOException">The file could not be written.</exception>
     public bool Save(AppSettings settings)
     {

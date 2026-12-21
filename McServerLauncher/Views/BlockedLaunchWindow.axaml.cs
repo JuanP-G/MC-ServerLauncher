@@ -14,7 +14,8 @@ public partial class BlockedLaunchWindow : Window
     private readonly DispatcherTimer _timer;
 
     // Parameterless constructor for the Avalonia XAML loader / designer only.
-    public BlockedLaunchWindow() : this(new BlockedLaunchViewModel(() => BlockedLaunchOutcome.StillBlocked)) { }
+    public BlockedLaunchWindow()
+        : this(new BlockedLaunchViewModel(() => BlockedLaunchOutcome.StillBlocked)) { }
 
     internal BlockedLaunchWindow(BlockedLaunchViewModel viewModel)
     {
@@ -23,7 +24,10 @@ public partial class BlockedLaunchWindow : Window
 
         // Asked again on its own: the usual cause (a copy still closing) clears up within seconds,
         // and nobody should have to keep pressing a button to find that out.
-        _timer = new DispatcherTimer(DispatcherPriority.Normal, Dispatcher.UIThread) { Interval = BlockedLaunchViewModel.RetryInterval };
+        _timer = new DispatcherTimer(DispatcherPriority.Normal, Dispatcher.UIThread)
+        {
+            Interval = BlockedLaunchViewModel.RetryInterval
+        };
         _timer.Tick += (_, _) => _ = ViewModel.AskOnceAsync();
         Opened += (_, _) => _timer.Start();
         Closed += (_, _) => _timer.Stop();
