@@ -1,5 +1,10 @@
 {
   "_comment": "Títulos de las versiones para el listado de la portada en alemán, francés y portugués de Brasil. En GitHub cada release se titula «MC Server Launcher X — título en español / título en inglés»: la portada española enseña la primera mitad, la inglesa la segunda, y estas tres salen de aquí. Al publicar una versión se añade su entrada y se ejecuta build.py; mientras falte, esos idiomas enseñan el título inglés.",
+  "v1.24.1": {
+    "de": "Modpacks und ein zuverlässigeres Playit",
+    "fr": "Modpacks et un Playit plus fiable",
+    "pt": "Modpacks e um Playit mais confiável"
+  },
   "v1.24.0": {
     "de": "Neue Neuigkeiten-Ansicht und Horizon",
     "fr": "Nouveautés repensées et Horizon",
