@@ -296,8 +296,9 @@ are no hard-coded machine paths.
   not run) go to the log through `Safe.Note(area, what, error)` instead of an empty `catch`. The agent
   runner checks after its download that the user has not disconnected meanwhile, and `CanManageTunnelsAsync`
   remembers a yes only for Playit's "tunnel not found", not for any failure that is not an auth error.
-- **Closing the window.** `CloseDecision` orders the answers: hide to the tray, hold once for unsaved
-  settings, shut down, or — while a shutdown is already running — stay, because the shutdown ends the process
+- **Closing the window.** `CloseDecision` orders the answers: hide to the tray, hold for unsaved
+  settings (once for the settings on screen: saving or discarding them clears it, so every new set of
+  unsaved changes holds a close again), shut down, or — while a shutdown is already running — stay, because the shutdown ends the process
   itself. `MainViewModel.ShutdownAllAsync` never throws: each step is tried and its failure logged, so one
   server does not leave the list unsaved, and it answers false if a process is still running, which stops an
   update from being installed. After an update that could not be applied, `ResumeServers` activates every
@@ -1162,7 +1163,9 @@ of `MainWindow` and switched by `IsVisible` (`MainViewModel.Section`), so a sect
   the spectrum and hue bar of `Avalonia.Controls.ColorPicker` on request, and a line saying whether
   the colour will be readable — WCAG contrast against the console's background, 4.5 for console text
   and 3 for the notification colours. The `#RRGGBB` box stays, and a half-typed code never reaches
-  the setting.
+  the setting: a typed colour is used and saved after half a second without typing, or at once when
+  the page is left. A setting that cannot be written (a full disk, the file held by another program)
+  puts a warning at the top of the page saying why, until a save works.
 - **About** (`AboutView`) shows the version, the update check and the links. `UpdateCheck` keeps
   apart the answers a press of *Check for updates* can get — up to date, a newer version, could not
   ask — which used to read the same. "Could not ask" includes GitHub answering with an error status
@@ -1314,7 +1317,10 @@ Linux swaps the AppImage file the app is running from, and macOS mounts the `.dm
 signature-verified package is on disk, and any failure leaves the current install working. Some installs cannot replace
 themselves at all — an AppImage moved into `/opt` by root, a bundle in a read-only location, the app
 started from `dotnet run` — and `SelfUpdater.Blocker` says so; those, and a release that ships nothing
-for this platform, fall back to opening the release page.
+for this platform, fall back to opening the release page. Any other failure (a download that broke
+off, a full disk, an installer that would not start) first puts the banner back, says why through
+`ErrorMessages`, and only then opens the page. The periodic check skips its round while an update is
+downloading or installing, so it never writes its offer over the banner's progress.
 
 **An update can be cancelled while it downloads.** The banner swaps *Update* for *Cancel* once the
 package starts to download (`MainViewModel.CanCancelUpdate`); the button cancels the token that goes
@@ -1526,7 +1532,9 @@ When a server exits unexpectedly, `ServerProcessManager` raises its `UnexpectedE
 `ServerViewModel` restarts it within a budget (a few attempts inside a stability window) to avoid
 crash loops. `CrashReportService` reads the server's crash report for a human-readable reason, which
 goes to the **console** with the exit code; the notifications (`ToastService`, one for the crash and one
-if the budget is exhausted) are generic and only show when the window is not in front.
+if the budget is exhausted) are generic and only show when the window is not in front. The restart
+takes the shutdown count when the crash is handled and checks it after its pause, so closing the app
+(or removing the server) during that pause launches nothing.
 
 ### System tray
 `App` installs a `TrayIcon`. Two settings (Settings → General) decide what the window does, both read
