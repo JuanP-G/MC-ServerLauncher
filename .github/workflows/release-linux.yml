@@ -68,7 +68,7 @@ jobs:
           # widths and pick the biggest frame rather than hard-coding an index that can reorder.
           ICON_SRC="McServerLauncher/Resources/app.ico"
           BEST=$(identify -format '%w %[scene]\n' "$ICON_SRC" | sort -rn | head -1 | awk '{print $2}')
-          echo "Usando el fotograma $BEST del icono ($(identify -format '%wx%h' "${ICON_SRC}[${BEST}]"))"
+          echo "Using frame $BEST of the icon ($(identify -format '%wx%h' "${ICON_SRC}[${BEST}]"))"
           convert "${ICON_SRC}[${BEST}]" -resize 256x256 "$APPDIR/usr/share/icons/hicolor/256x256/apps/mcserverlauncher.png"
           cp "$APPDIR/usr/share/icons/hicolor/256x256/apps/mcserverlauncher.png" "$APPDIR/mcserverlauncher.png"
 
@@ -113,12 +113,12 @@ jobs:
           curl -fsSL "$url" -o appimagetool
 
           echo "${APPIMAGETOOL_SHA256}  appimagetool" | sha256sum --check --status || {
-            echo "::error::appimagetool no coincide con el SHA-256 fijado. Se aborta:"
-            echo "  esperado: ${APPIMAGETOOL_SHA256}"
-            echo "  obtenido: $(sha256sum appimagetool | cut -d' ' -f1)"
+            echo "::error::appimagetool does not match the pinned SHA-256. Aborting:"
+            echo "  expected: ${APPIMAGETOOL_SHA256}"
+            echo "  got:      $(sha256sum appimagetool | cut -d' ' -f1)"
             exit 1
           }
-          echo "appimagetool ${APPIMAGETOOL_VERSION} verificado."
+          echo "appimagetool ${APPIMAGETOOL_VERSION} verified."
 
           chmod +x appimagetool
           # --appimage-extract-and-run: unpacks instead of mounting, so the job doesn't depend on

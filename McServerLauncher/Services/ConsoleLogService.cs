@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 
@@ -53,7 +54,7 @@ public sealed class ConsoleLogService : IDisposable
     private static readonly TimeSpan RetryAfterFailure = TimeSpan.FromMinutes(1);
     private DateTime _retryAt = DateTime.MinValue;
 
-    // Flushing to disk once per interval instead of per line (EFI-5): a verbose server used to
+    // Flushing to disk once per interval instead of per line: a verbose server used to
     // pay a synchronous disk flush for every console line. Losing at most the last couple of
     // seconds of log if the whole app dies abruptly is an acceptable trade for this use; the
     // clean-shutdown path calls Flush() explicitly.
@@ -96,14 +97,14 @@ public sealed class ConsoleLogService : IDisposable
                 }
                 if (_full) return;
 
-                var entry = $"[{now:HH:mm:ss}] [{serverName}] {line}";
+                var entry = $"[{Clock(now)}] [{serverName}] {line}";
                 // Characters, not encoded bytes: close enough for a ceiling, and free.
                 _writtenToday += entry.Length + Environment.NewLine.Length;
 
                 if (_writtenToday > _maxBytesPerDay)
                 {
                     _full = true;
-                    _writer!.WriteLine($"[{now:HH:mm:ss}] [log] This day's log reached its size limit; " +
+                    _writer!.WriteLine($"[{Clock(now)}] [log] This day's log reached its size limit; " +
                                        "nothing more is written until tomorrow.");
                     return;
                 }
@@ -116,6 +117,10 @@ public sealed class ConsoleLogService : IDisposable
             // Best-effort: a logging failure must never break the console.
         }
     }
+
+    // Invariant: the log is a file to be read by anyone, not text shown to this user. With the PC's own
+    // culture a custom time separator or a Buddhist year ended up in it.
+    private static string Clock(DateTime time) => time.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
 
     /// <summary>Forces buffered lines to disk. Called periodically and on clean shutdown.</summary>
     public void Flush()
@@ -143,7 +148,8 @@ public sealed class ConsoleLogService : IDisposable
         TryPruneOldLogs(now);
 
         Directory.CreateDirectory(_logsDir);
-        var path = Path.Combine(_logsDir, $"launcher-{today:yyyy-MM-dd}.log");
+        var day = today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var path = Path.Combine(_logsDir, $"launcher-{day}.log");
         var stream = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.Read);
         _writer = new StreamWriter(stream);
         _writerDate = today;

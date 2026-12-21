@@ -34,8 +34,9 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Install DocFX
-        run: dotnet tool install -g docfx
+      # The version is in .config/dotnet-tools.json, where Dependabot raises it.
+      - name: Restore DocFX
+        run: dotnet tool restore
 
       # The interactive diagrams link to the exact line of each step, so they are built from the
       # commit being published instead of being committed. Before DocFX, whose menu links to them.
@@ -43,7 +44,7 @@ jobs:
         run: python docs/diagrams/build.py --site docs/diagrams --sha ${{ github.sha }}
 
       - name: Build documentation
-        run: docfx docs/docfx.json
+        run: dotnet docfx docs/docfx.json
 
       # Regenerates the translations from the Spanish index. Fails if a string in the dictionary is
       # no longer in the HTML, so a half-translated version is never published without anyone

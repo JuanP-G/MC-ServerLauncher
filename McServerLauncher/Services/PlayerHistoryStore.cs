@@ -86,9 +86,23 @@ public sealed class PlayerHistoryStore : IDisposable
     private static readonly ConcurrentDictionary<string,
         PlayerHistoryStore> Open = new(StringComparer.Ordinal);
 
+    private static readonly object OpenGate = new();
+
     /// <summary>The store for a server, shared by everything that asks for it.</summary>
     public static PlayerHistoryStore For(string serverId) =>
-        Open.GetOrAdd(serverId, id => new PlayerHistoryStore(Path.Combine(RootDirectory, id)));
+        For(serverId, directory => new PlayerHistoryStore(directory));
+
+    /// <summary>As <see cref="For(string)"/>, saying how one is built: for the test.</summary>
+    /// <remarks>
+    /// Under a lock: <c>GetOrAdd</c> alone may build two for one server when two threads ask at once,
+    /// and the one thrown away keeps its timer running and writing to the same files.
+    /// </remarks>
+    internal static PlayerHistoryStore For(string serverId, Func<string, PlayerHistoryStore> open)
+    {
+        if (Open.TryGetValue(serverId, out var store)) return store;
+        lock (OpenGate)
+            return Open.GetOrAdd(serverId, id => open(Path.Combine(RootDirectory, id)));
+    }
 
     /// <summary>Whether a store has been opened for this server, which is a thing tests check.</summary>
     /// <remarks>

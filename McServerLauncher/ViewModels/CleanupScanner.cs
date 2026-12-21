@@ -36,7 +36,9 @@ internal sealed class CleanupScanner
     /// <param name="config">The server whose content is scanned.</param>
     /// <param name="store">Asked what category each recognised project is in.</param>
     /// <param name="index">What the store says each jar is.</param>
-    /// <param name="ledger">The ledger; asked for only when a scan runs, never when the panel is built.</param>
+    /// <param name="ledger">
+    /// The ledger; asked for only when a scan runs, never when the panel is built.
+    /// </param>
     public CleanupScanner(ServerConfig config, ModrinthService store, InstalledContentIndex index,
         Func<ContentLedgerStore> ledger)
     {

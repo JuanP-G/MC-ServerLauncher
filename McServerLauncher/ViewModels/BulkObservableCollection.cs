@@ -6,7 +6,7 @@ namespace McServerLauncher.ViewModels;
 
 /// <summary>
 /// ObservableCollection with bulk operations that raise a single Reset event instead of one
-/// CollectionChanged per element. Used by the console lists (EFI-4): a verbose server (e.g. Forge
+/// CollectionChanged per element. Used by the console lists: a verbose server (e.g. Forge
 /// booting) used to pay one RemoveAt(0) — an O(n) array shift plus a UI notification — for every
 /// line beyond the cap; trimming in blocks makes that a single cheap Reset every couple hundred
 /// lines, which the virtualized ListBox absorbs by re-rendering only the visible viewport.

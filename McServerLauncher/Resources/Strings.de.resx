@@ -921,7 +921,7 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Msg_BukkitPathRenameTitle" xml:space="preserve"><value>Der Ordner muss umbenannt werden</value></data>
   <data name="Msg_BukkitPathRenameConfirm" xml:space="preserve"><value>Paper und Purpur starten nicht, wenn der Pfad „{0}“ enthält.&#10;&#10;Den Ordner „{1}“ in „{2}“ umbenennen? Server und Welt bleiben erhalten; nur der Ordnername ändert sich.</value></data>
   <data name="Msg_BukkitPathRenamedFmt" xml:space="preserve"><value>Ordner umbenannt in „{0}“.</value></data>
-  <data name="Msg_BukkitPathRenameExists" xml:space="preserve"><value>Daneben gibt es bereits etwas namens „{0}“. Benenne es selbst um, damit nichts überschrieben wird.</value></data>
+  <data name="Msg_BukkitPathTargetExists" xml:space="preserve"><value>Daneben gibt es bereits etwas namens „{0}“. Benenne es selbst um, damit nichts überschrieben wird.</value></data>
   <data name="Msg_NotRetryingFinal" xml:space="preserve"><value>Kein weiterer Versuch: Ein erneuter Start würde an diesem Fehler nichts ändern.</value></data>
   <data name="Msg_HydraulicUnsupportedFmt" xml:space="preserve"><value>Dass Bedrock Mod-Inhalte sieht, funktioniert nur mit Fabric, nicht mit {0}.</value></data>
   <data name="Msg_HydraulicNoBuild" xml:space="preserve"><value>Hydraulic hat derzeit keinen veröffentlichten Fabric-Build.</value></data>

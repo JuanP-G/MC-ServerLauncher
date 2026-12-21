@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -106,7 +107,8 @@ public sealed class PackIntoServer
     /// <exception cref="UserFacingException">A file is in use, most likely because the server runs.</exception>
     public void Apply(Prepared prepared)
     {
-        var backup = Path.Combine(prepared.Folder, BackupFolder, DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+        var backup = Path.Combine(prepared.Folder, BackupFolder, DateTime.Now.ToString("yyyyMMdd-HHmmss",
+            CultureInfo.InvariantCulture));
         try
         {
             foreach (var path in prepared.Paths)

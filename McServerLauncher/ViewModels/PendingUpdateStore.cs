@@ -41,7 +41,9 @@ internal sealed class PendingUpdateStore
             ? filePath[..^".disabled".Length]
             : filePath;
 
-    /// <summary>Starts a fresh set, for the server as it is now. A new check replaces the last one's.</summary>
+    /// <summary>
+    /// Starts a fresh set, for the server as it is now. A new check replaces the last one's.
+    /// </summary>
     public void Begin()
     {
         _byPath.Clear();

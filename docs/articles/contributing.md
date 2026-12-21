@@ -31,8 +31,7 @@ dotnet test McServerLauncher.Tests/McServerLauncher.Tests.csproj
 Build the documentation site locally (this page):
 
 ```powershell
-dotnet tool install -g docfx   # first time only
-.\docs\build-docs.ps1          # builds and serves at http://localhost:8080
+.\docs\build-docs.ps1          # restores DocFX, builds and serves at http://localhost:8080
 ```
 
 ## Tests
@@ -191,8 +190,10 @@ Each of these is here because breaking it shipped a bug that no test caught at t
   (`x:CompileBindings="False"`), so a property that moved compiles and shows nothing.
   `ViewBindingPathTests` reads every `{Binding}` in the views, follows the data context the way Avalonia
   does and fails on a name its view model no longer has; add a view to its list when you add one.
-- **A test for a fix has to fail against the old code.** Check it — stash the fix, run the test,
-  watch it go red. A test that passes either way proves nothing, and it is easy to write one.
+- **A test for a fix has to fail against the old code.** Check it — put the old file back for a
+  moment (`git show HEAD:<path>`, or a second worktree), run the test, watch it go red. Not with
+  `git stash`: the stash list is shared by every worktree. A test that passes either way proves
+  nothing, and it is easy to write one.
 - **Read what the loader reads.** Mods carry other mods inside themselves (`META-INF/jars/`,
   `META-INF/jarjar/`), and the loaders bundle libraries of their own (`mixinextras`). Anything that
   decides what is installed has to see both, or it reports as missing what the server loads fine.

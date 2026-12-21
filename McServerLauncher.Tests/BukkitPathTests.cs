@@ -114,7 +114,7 @@ public class BukkitPathTests
         string[] keys =
         {
             "Msg_BukkitPathRenameTitle", "Msg_BukkitPathRenameConfirm",
-            "Msg_BukkitPathRenamedFmt", "Msg_BukkitPathRenameExists", "Msg_NotRetryingFinal",
+            "Msg_BukkitPathRenamedFmt", "Msg_BukkitPathTargetExists", "Msg_NotRetryingFinal",
         };
 
         var original = System.Globalization.CultureInfo.CurrentUICulture;

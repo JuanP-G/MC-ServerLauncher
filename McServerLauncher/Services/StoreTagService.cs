@@ -300,12 +300,13 @@ public sealed class StoreTagService
         return score;
     }
 
+    /// <summary>The kind of a tag that says what a project is about; a tag naming none is one.</summary>
+    public const string TopicKind = "topic";
+
     /// <summary>
     /// The tags offered as filter chips for a given project type ("mod" or "plugin"), so a Paper
     /// server is not offered "Magic" and a Fabric server is not offered "Permissions &amp; ranks".
     /// </summary>
-    public const string TopicKind = "topic";
-
     public IReadOnlyList<StoreTagDefinition> BrowseTags(string projectType) =>
         _tags.Where(t => t.Browse)
              .Where(t => t.ProjectTypes.Count == 0 ||

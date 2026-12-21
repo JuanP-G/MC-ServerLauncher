@@ -231,7 +231,8 @@ something visual use the line icons in `docs/media/icons/`, as the README featur
   named pipes and file locks, which .NET implements differently per platform. A test that is only
   meaningful on one platform skips itself on the other.
 - Tests needing real Avalonia controls go through the shared headless `AvaloniaFixture`.
-- **A test for a fix must fail against the old code** — stash the fix and check it goes red.
+- **A test for a fix must fail against the old code** — run it against the old file (`git show HEAD:<path>`, or a second worktree)
+  and check it goes red. Not with `git stash`: the stash list is shared by every worktree.
 - Embedded resources with dotted names need `WithCulture=false` and a `LogicalName`: MSBuild reads
   `sh` in `install-mods-unix.sh.in` as a culture and drops the file from the main assembly.
 

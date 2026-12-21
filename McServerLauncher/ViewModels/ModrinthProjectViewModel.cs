@@ -112,7 +112,7 @@ public partial class ModrinthProjectViewModel : InstallStateViewModel
     private void Open() => _parent.ShowDetails(_item);
 
     [RelayCommand]
-    private async Task InstallAsync()
+    private async Task Install()
     {
         IsInstalling = true;
         try { await _parent.InstallModAsync(Id, toPlayerPack: IsClientOnly); }
@@ -125,7 +125,7 @@ public partial class ModrinthProjectViewModel : InstallStateViewModel
     /// other would offer the update again for ever.
     /// </summary>
     [RelayCommand]
-    private async Task UpdateAsync()
+    private async Task Update()
     {
         IsInstalling = true;
         try { await _parent.InstallModAsync(Id, Newer, toPlayerPack: IsClientOnly, isUpdate: true); }

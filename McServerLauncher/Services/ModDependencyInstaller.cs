@@ -44,7 +44,8 @@ public sealed class ModDependencyInstaller
         _index = index;
     }
 
-    private string ContentFolder => Path.Combine(_config.FolderPath, ServerTypeCatalog.ContentFolder(_config.Type));
+    private string ContentFolder =>
+        Path.Combine(_config.FolderPath, ServerTypeCatalog.ContentFolder(_config.Type));
 
     /// <summary>
     /// Looks for library mods that the installed ones need and that nobody installed.
@@ -173,7 +174,8 @@ public sealed class ModDependencyInstaller
 
         var installed = (await DownloadAllAsync(plan.Install, folder, progress, ct)).Count;
 
-        installed += await InstallDeclaredAsync(declared, installedIds.Concat(plan.Install.Select(i => i.ProjectId)),
+        installed += await InstallDeclaredAsync(
+            declared, installedIds.Concat(plan.Install.Select(i => i.ProjectId)),
             folder, forPlayerPack, progress, ct);
 
         return (installed, plan.Unresolved);
@@ -199,7 +201,8 @@ public sealed class ModDependencyInstaller
             // Read again each round: what was just downloaded may carry what the next one needs.
             var providedHere = InstalledContentIndex.ModIdsProvidedIn(folder, _config.Type);
             if (forPlayerPack)
-                providedHere.UnionWith(InstalledContentIndex.ModIdsProvidedIn(ContentManifest.FolderOf(_config), _config.Type));
+                providedHere.UnionWith(
+                    InstalledContentIndex.ModIdsProvidedIn(ContentManifest.FolderOf(_config), _config.Type));
             pending = pending.Where(id => !providedHere.Contains(id)).ToList();
             if (pending.Count == 0) break;
 
@@ -277,7 +280,8 @@ public sealed class ModDependencyInstaller
                 needed.File.Hashes?.Sha512, needed.File.Hashes?.Sha1, ct: ct);
             if (needed.RequestedId is not { } id) return true;
 
-            if (!ContentManifest.Read(target, _config.Type).Provides.Contains(id, StringComparer.OrdinalIgnoreCase))
+            var provides = ContentManifest.Read(target, _config.Type).Provides;
+            if (!provides.Contains(id, StringComparer.OrdinalIgnoreCase))
                 return false;
 
             File.Move(target, path, overwrite: true);

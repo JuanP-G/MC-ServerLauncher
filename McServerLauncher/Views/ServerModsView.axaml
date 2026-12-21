@@ -72,13 +72,16 @@
     <!-- A fixed right column, not Auto: the installed panel is a constant 300px, and giving the
          grid one star column plus one fixed one is the arrangement this view has always used. -->
     <DockPanel>
-    <!-- Files a modpack could not ship that are still to be brought in: said where mods live, with the way back to the assistant. -->
+    <!-- Files a modpack could not ship that are still to be brought in: said where mods live, with the way
+         back to the assistant. -->
     <Border x:Name="PendingBand" DockPanel.Dock="Top" IsVisible="False" Margin="0,8,0,0" Padding="12,10"
             CornerRadius="8" BorderThickness="1" BorderBrush="{StaticResource SemanticWarn}">
         <Grid ColumnDefinitions="Auto,*,Auto">
-            <ic:FluentIcon Icon="Warning" FontSize="18" Foreground="{StaticResource SemanticWarn}" Margin="0,0,10,0" />
+            <ic:FluentIcon Icon="Warning" FontSize="18" Foreground="{StaticResource SemanticWarn}"
+                           Margin="0,0,10,0" />
             <TextBlock x:Name="PendingText" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" />
-            <Button Grid.Column="2" Content="{loc:Loc Files_BandButton}" Margin="12,0,0,0" Click="PendingFetch_Click" />
+            <Button Grid.Column="2" Content="{loc:Loc Files_BandButton}" Margin="12,0,0,0"
+                    Click="PendingFetch_Click" />
         </Grid>
     </Border>
     <Panel>
@@ -86,14 +89,16 @@
     <Grid x:Name="ModsGrid" ColumnDefinitions="*,300" Margin="0,8,0,0">
 
         <!-- Left: the browser, or the details page in its place -->
-        <Border Grid.Column="0" Background="{StaticResource SurfaceCard}" BorderBrush="{StaticResource SurfaceEdge}" BorderThickness="1"
+        <Border Grid.Column="0" Background="{StaticResource SurfaceCard}"
+                BorderBrush="{StaticResource SurfaceEdge}" BorderThickness="1"
                 CornerRadius="8" Padding="12" Margin="0,0,8,0">
             <Grid RowDefinitions="Auto,*">
             <!-- Mods (or plugins) and modpacks are two ways to fill the same folder, so one switch
                  over the store picks which is shown. Only loaders that have modpacks get it. -->
             <StackPanel x:Name="KindSwitch" Grid.Row="0" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8"
                         IsVisible="False">
-                <ToggleButton x:Name="ModsKind" IsChecked="True" Padding="14,5" Content="{Binding ContentTabTitle}"
+                <ToggleButton x:Name="ModsKind" IsChecked="True" Padding="14,5"
+                              Content="{Binding ContentTabTitle}"
                               Click="ModsKind_Click" />
                 <ToggleButton x:Name="PacksKind" Padding="14,5" Content="{loc:Loc Kind_Modpacks}"
                               Click="PacksKind_Click" />
@@ -128,10 +133,12 @@
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <ic:FluentIcon Icon="Filter" />
                                 <TextBlock Text="{loc:Loc Filters}" />
-                                <Border CornerRadius="8" Padding="6,0" Background="{StaticResource SemanticInfoPanel}"
+                                <Border CornerRadius="8" Padding="6,0"
+                                        Background="{StaticResource SemanticInfoPanel}"
                                         VerticalAlignment="Center" IsVisible="{Binding HasSelectedTags}">
                                     <TextBlock Text="{Binding SelectedTags.Count}" FontSize="11"
-                                               Foreground="{StaticResource SemanticInfo}" FontWeight="SemiBold" />
+                                               Foreground="{StaticResource SemanticInfo}"
+                                               FontWeight="SemiBold" />
                                 </Border>
                             </StackPanel>
                             <Button.Flyout>
@@ -159,33 +166,38 @@
                                              scrollbar, which in this theme draws over the content —
                                              the very problem the old chip strip had. -->
                                         <ScrollViewer MaxHeight="340" VerticalScrollBarVisibility="Auto"
-                                                      HorizontalScrollBarVisibility="Disabled" Padding="0,0,14,0">
+                                                      HorizontalScrollBarVisibility="Disabled"
+                                                      Padding="0,0,14,0">
                                             <StackPanel>
-                                                <TextBlock Classes="popupTitle" Text="{loc:Loc Filters_Categories}" />
-                                                <TextBlock Classes="popupHint" Text="{loc:Loc Filters_CategoriesHint}" />
+                                                <TextBlock Classes="popupTitle"
+                                                           Text="{loc:Loc Filters_Categories}" />
+                                                <TextBlock Classes="popupHint"
+                                                           Text="{loc:Loc Filters_CategoriesHint}" />
                                                 <ItemsControl ItemsSource="{Binding FacetTags}">
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate>
                                                             <CheckBox Content="{Binding Label}" FontSize="12"
-                                                                      MinHeight="0" Margin="0,1"
-                                                                      IsChecked="{Binding IsActive, Mode=OneWay}"
-                                                                      Command="{Binding $parent[ItemsControl].DataContext.ToggleTagCommand}"
-                                                                      CommandParameter="{Binding}" />
+                                                                MinHeight="0" Margin="0,1"
+                                                                IsChecked="{Binding IsActive, Mode=OneWay}"
+                                                                Command="{Binding $parent[ItemsControl].DataContext.ToggleTagCommand}"
+                                                                CommandParameter="{Binding}" />
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
 
-                                                <TextBlock Classes="popupTitle" Text="{loc:Loc Filters_Topics}"
+                                                <TextBlock Classes="popupTitle"
+                                                           Text="{loc:Loc Filters_Topics}"
                                                            Margin="0,12,0,2" />
-                                                <TextBlock Classes="popupHint" Text="{loc:Loc Filters_TopicsHint}" />
+                                                <TextBlock Classes="popupHint"
+                                                           Text="{loc:Loc Filters_TopicsHint}" />
                                                 <ItemsControl ItemsSource="{Binding QueryTags}">
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate>
                                                             <CheckBox Content="{Binding Label}" FontSize="12"
-                                                                      MinHeight="0" Margin="0,1"
-                                                                      IsChecked="{Binding IsActive, Mode=OneWay}"
-                                                                      Command="{Binding $parent[ItemsControl].DataContext.ToggleTagCommand}"
-                                                                      CommandParameter="{Binding}" />
+                                                                MinHeight="0" Margin="0,1"
+                                                                IsChecked="{Binding IsActive, Mode=OneWay}"
+                                                                Command="{Binding $parent[ItemsControl].DataContext.ToggleTagCommand}"
+                                                                CommandParameter="{Binding}" />
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
@@ -253,14 +265,16 @@
                                                        FontWeight="SemiBold" VerticalAlignment="Center" />
                                             <!-- Fluent's Button minimums are 32px square; without these
                                                  a one-line chip is drawn 40px tall. -->
-                                            <Button Padding="1" MinWidth="0" MinHeight="0" Width="16" Height="16"
-                                                    Background="Transparent" BorderThickness="0"
-                                                    VerticalAlignment="Center"
-                                                    IsVisible="{Binding CanRemove}"
-                                                    ToolTip.Tip="{loc:Loc Tip_RemoveFilter}"
-                                                    Command="{Binding $parent[ItemsControl].DataContext.RemoveTagCommand}"
-                                                    CommandParameter="{Binding Tag}">
-                                                <ic:FluentIcon Icon="Dismiss" FontSize="11" Foreground="White" />
+                                            <Button Padding="1" MinWidth="0" MinHeight="0" Width="16"
+                                                Height="16"
+                                                Background="Transparent" BorderThickness="0"
+                                                VerticalAlignment="Center"
+                                                IsVisible="{Binding CanRemove}"
+                                                ToolTip.Tip="{loc:Loc Tip_RemoveFilter}"
+                                                Command="{Binding $parent[ItemsControl].DataContext.RemoveTagCommand}"
+                                                CommandParameter="{Binding Tag}">
+                                                <ic:FluentIcon Icon="Dismiss" FontSize="11"
+                                                               Foreground="White" />
                                             </Button>
                                         </StackPanel>
                                     </Border>
@@ -298,8 +312,10 @@
                                              ⓘ button is there to make that discoverable. -->
                                         <Border Classes="tile" DoubleTapped="OnCardDoubleTapped">
                                             <Grid ColumnDefinitions="Auto,*,Auto">
-                                                <Border Grid.Column="0" Width="48" Height="48" CornerRadius="6"
-                                                        Background="{StaticResource SurfaceChip}" Margin="0,0,10,0"
+                                                <Border Grid.Column="0" Width="48" Height="48"
+                                                        CornerRadius="6"
+                                                        Background="{StaticResource SurfaceChip}"
+                                                        Margin="0,0,10,0"
                                                         ClipToBounds="True" VerticalAlignment="Top">
                                                     <Panel>
                                                         <ic:FluentIcon Icon="Box" FontSize="22" Opacity="0.5"
@@ -311,49 +327,64 @@
                                                     </Panel>
                                                 </Border>
 
-                                                <StackPanel Grid.Column="1" Margin="0,0,12,0" VerticalAlignment="Center">
+                                                <StackPanel Grid.Column="1" Margin="0,0,12,0"
+                                                            VerticalAlignment="Center">
                                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                                        <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="14"
+                                                        <TextBlock Text="{Binding Title}" FontWeight="Bold"
+                                                                   FontSize="14"
                                                                    TextTrimming="CharacterEllipsis"
                                                                    VerticalAlignment="Center" />
-                                                        <!-- Client-only content installed on a server does nothing:
-                                                             say so before the download, not after, and say where
-                                                             it will go instead. -->
-                                                        <Border CornerRadius="4" Padding="5,1" Background="{StaticResource SemanticInfoPanel}"
-                                                                VerticalAlignment="Center"
-                                                                IsVisible="{Binding IsClientOnly}">
+                                                        <!-- Client-only content installed on a server does
+                                                             nothing: say so before the download, not after,
+                                                             and say where it will go instead. -->
+                                                        <Border CornerRadius="4" Padding="5,1"
+                                                            Background="{StaticResource SemanticInfoPanel}"
+                                                            VerticalAlignment="Center"
+                                                            IsVisible="{Binding IsClientOnly}">
                                                             <TextBlock Text="{loc:Loc Store_ClientOnlyBadge}"
-                                                                       FontSize="10" Foreground="{StaticResource SemanticInfo}" />
+                                                                FontSize="10"
+                                                                Foreground="{StaticResource SemanticInfo}" />
                                                         </Border>
-                                                        <Border CornerRadius="4" Padding="5,1" Background="{StaticResource SemanticWarnPanel}"
-                                                                VerticalAlignment="Center"
-                                                                IsVisible="{Binding NeedsClient}">
+                                                        <Border CornerRadius="4" Padding="5,1"
+                                                            Background="{StaticResource SemanticWarnPanel}"
+                                                            VerticalAlignment="Center"
+                                                            IsVisible="{Binding NeedsClient}">
                                                             <TextBlock Text="{loc:Loc Store_NeedsClientBadge}"
-                                                                       FontSize="10" Foreground="{StaticResource SemanticWarn}" />
+                                                                FontSize="10"
+                                                                Foreground="{StaticResource SemanticWarn}" />
                                                         </Border>
                                                     </StackPanel>
 
-                                                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2,0,0">
-                                                        <TextBlock Text="{Binding Author}" FontSize="12" Opacity="0.7"
+                                                    <StackPanel Orientation="Horizontal" Spacing="8"
+                                                                Margin="0,2,0,0">
+                                                        <TextBlock Text="{Binding Author}" FontSize="12"
+                                                                   Opacity="0.7"
                                                                    TextTrimming="CharacterEllipsis" />
                                                         <StackPanel Orientation="Horizontal" Spacing="3">
-                                                            <ic:FluentIcon Icon="ArrowDownload" FontSize="12" Opacity="0.7" />
-                                                            <TextBlock Text="{Binding DownloadsText}" FontSize="12" Opacity="0.7" />
+                                                            <ic:FluentIcon Icon="ArrowDownload"
+                                                                           FontSize="12" Opacity="0.7" />
+                                                            <TextBlock Text="{Binding DownloadsText}"
+                                                                       FontSize="12" Opacity="0.7" />
                                                         </StackPanel>
                                                     </StackPanel>
 
                                                     <!-- What it does, in the user's own language -->
                                                     <TextBlock Text="{Binding Description}" FontSize="12"
                                                                TextWrapping="Wrap" Opacity="0.9" MaxLines="3"
-                                                               TextTrimming="CharacterEllipsis" Margin="0,4,0,0" />
+                                                               TextTrimming="CharacterEllipsis"
+                                                               Margin="0,4,0,0" />
 
                                                     <!-- The author's own line, only when it adds something -->
-                                                    <TextBlock Text="{Binding Tagline}" FontSize="11" Opacity="0.5"
-                                                               FontStyle="Italic" TextWrapping="Wrap" MaxLines="2"
-                                                               TextTrimming="CharacterEllipsis" Margin="0,3,0,0"
+                                                    <TextBlock Text="{Binding Tagline}" FontSize="11"
+                                                               Opacity="0.5"
+                                                               FontStyle="Italic" TextWrapping="Wrap"
+                                                               MaxLines="2"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               Margin="0,3,0,0"
                                                                IsVisible="{Binding HasTagline}" />
 
-                                                    <ItemsControl ItemsSource="{Binding Tags}" Margin="0,6,0,0"
+                                                    <ItemsControl ItemsSource="{Binding Tags}"
+                                                                  Margin="0,6,0,0"
                                                                   IsVisible="{Binding HasTags}">
                                                         <ItemsControl.ItemsPanel>
                                                             <ItemsPanelTemplate>
@@ -362,18 +393,23 @@
                                                         </ItemsControl.ItemsPanel>
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate>
-                                                                <Border CornerRadius="9" Padding="7,1" Margin="0,0,4,4"
+                                                                <Border CornerRadius="9" Padding="7,1"
+                                                                        Margin="0,0,4,4"
                                                                         Background="{Binding Brush}">
-                                                                    <TextBlock Text="{Binding Label}" FontSize="10"
-                                                                               FontWeight="SemiBold" Foreground="White" />
+                                                                    <TextBlock Text="{Binding Label}"
+                                                                               FontSize="10"
+                                                                               FontWeight="SemiBold"
+                                                                               Foreground="White" />
                                                                 </Border>
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>
                                                     </ItemsControl>
                                                 </StackPanel>
 
-                                                <StackPanel Grid.Column="2" Spacing="6" VerticalAlignment="Center">
-                                                    <!-- Install, Update, Installed or switch on: see InstallStateButton. -->
+                                                <StackPanel Grid.Column="2" Spacing="6"
+                                                            VerticalAlignment="Center">
+                                                    <!-- Install, Update, Installed or switch on: see
+                                                         InstallStateButton. -->
                                                     <views:InstallStateButton />
                                                     <Button Command="{Binding OpenCommand}"
                                                             HorizontalAlignment="Stretch"
@@ -404,17 +440,19 @@
                      because installing happens from either one — and it is the last child so it
                      draws on top. A success fades away by itself; a failure waits to be read. -->
                 <Border VerticalAlignment="Bottom" HorizontalAlignment="Stretch"
-                        Margin="0,0,0,4" CornerRadius="6" Padding="10,6"
-                        IsVisible="{Binding HasInstallNotice}"
-                        Background="{Binding InstallFailed, Converter={x:Static vm:NoticeBrushConverter.Instance}}">
+                    Margin="0,0,0,4" CornerRadius="6" Padding="10,6"
+                    IsVisible="{Binding HasInstallNotice}"
+                    Background="{Binding InstallFailed, Converter={x:Static vm:NoticeBrushConverter.Instance}}">
                     <!-- The row must be declared Auto. A Grid with no RowDefinitions gets a single
                          star row, which measured against the panel's height made the banner ask for
                          all 766px of it and cover the whole store. -->
                     <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto">
-                        <ic:FluentIcon Grid.Column="0" Icon="Warning" Foreground="{StaticResource SemanticDanger}"
+                        <ic:FluentIcon Grid.Column="0" Icon="Warning"
+                                       Foreground="{StaticResource SemanticDanger}"
                                        Margin="0,0,8,0"
                                        VerticalAlignment="Center" IsVisible="{Binding InstallFailed}" />
-                        <ic:FluentIcon Grid.Column="0" Icon="CheckmarkCircle" Foreground="{StaticResource SemanticOk}"
+                        <ic:FluentIcon Grid.Column="0" Icon="CheckmarkCircle"
+                                       Foreground="{StaticResource SemanticOk}"
                                        Margin="0,0,8,0"
                                        VerticalAlignment="Center" IsVisible="{Binding !InstallFailed}" />
                         <TextBlock Grid.Column="1" Text="{Binding InstallNotice}" Foreground="White"
@@ -432,24 +470,28 @@
         </Border>
 
         <!-- Right: installed -->
-        <Border Grid.Column="1" Background="{StaticResource SurfaceCard}" BorderBrush="{StaticResource SurfaceEdge}" BorderThickness="1"
+        <Border Grid.Column="1" Background="{StaticResource SurfaceCard}"
+                BorderBrush="{StaticResource SurfaceEdge}" BorderThickness="1"
                 CornerRadius="8" Padding="12">
             <Grid RowDefinitions="Auto,Auto,Auto,*">
                 <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,0,0,12">
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6"
+                                VerticalAlignment="Center">
                         <TextBlock Text="{Binding InstalledTitle}" FontSize="16" FontWeight="SemiBold" />
                         <TextBlock Text="{Binding InstalledCountText}" FontSize="16" Opacity="0.55"
                                    IsVisible="{Binding !!InstalledMods.Count}" />
                     </StackPanel>
 
-                    <Button Grid.Column="1" Command="{Binding CheckUpdatesCommand}" Padding="6,4" Margin="0,0,8,0"
+                    <Button Grid.Column="1" Command="{Binding CheckUpdatesCommand}" Padding="6,4"
+                            Margin="0,0,8,0"
                             IsEnabled="{Binding !IsCheckingUpdates}" ToolTip.Tip="{loc:Loc CheckUpdates}">
                         <ic:FluentIcon Icon="ArrowSync" />
                     </Button>
 
                     <!-- Hidden on plugin servers: a plugin runs in the server and never goes near
                          a player's machine, so a pack of them is a zip nobody can do anything with. -->
-                    <Button Grid.Column="2" Command="{Binding ExportModpackCommand}" Padding="6,4" Margin="0,0,8,0"
+                    <Button Grid.Column="2" Command="{Binding ExportModpackCommand}" Padding="6,4"
+                            Margin="0,0,8,0"
                             IsVisible="{Binding !IsPluginBased}" ToolTip.Tip="{loc:Loc Export_Modpack}">
                         <ic:FluentIcon Icon="Share" />
                     </Button>
@@ -477,19 +519,25 @@
                          The list scrolls inside a fixed height so a long one cannot push the
                          installed list off screen, and the whole panel folds to its title line for a
                          short window. -->
-                    <Border IsVisible="{Binding HasCleanupSuggestions}" IsEnabled="{Binding !IsUpdatingAll}" Margin="0,0,0,8" Padding="4,2"
-                            Background="{StaticResource SemanticWarnFill}" BorderBrush="{StaticResource SemanticWarnEdge}" BorderThickness="1" CornerRadius="6">
+                    <Border IsVisible="{Binding HasCleanupSuggestions}" IsEnabled="{Binding !IsUpdatingAll}"
+                            Margin="0,0,0,8" Padding="4,2"
+                            Background="{StaticResource SemanticWarnFill}"
+                            BorderBrush="{StaticResource SemanticWarnEdge}" BorderThickness="1"
+                            CornerRadius="6">
                         <Expander IsExpanded="True" HorizontalAlignment="Stretch" Padding="6,0,6,6"
                                   Background="Transparent" BorderThickness="0">
                             <!-- The theme draws the header as a dark bar of its own; on the amber panel it
                                  is part of the panel, not a control on top of it. -->
                             <Expander.Resources>
                                 <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="Transparent" />
-                                <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="Transparent" />
+                                <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver"
+                                                 Color="Transparent" />
                                 <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="Transparent" />
                                 <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="Transparent" />
-                                <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="Transparent" />
-                                <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="Transparent" />
+                                <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver"
+                                                 Color="Transparent" />
+                                <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed"
+                                                 Color="Transparent" />
                                 <SolidColorBrush x:Key="ExpanderContentBackground" Color="Transparent" />
                                 <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="Transparent" />
                             </Expander.Resources>
@@ -502,12 +550,14 @@
                                     <ItemsControl ItemsSource="{Binding CleanupSuggestions}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" Margin="0,2"
+                                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                          Margin="0,2"
                                                           MinHeight="0" VerticalContentAlignment="Top">
                                                     <StackPanel>
                                                         <TextBlock Text="{Binding FileName}" FontSize="12"
                                                                    TextTrimming="CharacterEllipsis" />
-                                                        <TextBlock Text="{Binding Reason}" FontSize="11" Opacity="0.7"
+                                                        <TextBlock Text="{Binding Reason}" FontSize="11"
+                                                                   Opacity="0.7"
                                                                    TextWrapping="Wrap" />
                                                     </StackPanel>
                                                 </CheckBox>
@@ -532,13 +582,14 @@
                                HorizontalAlignment="Center" Margin="0,12,0,0"
                                IsVisible="{Binding HasNoMatches}" />
                     <TextBlock Text="{Binding UpdateStatus}" Opacity="0.7" TextWrapping="Wrap"
-                               HorizontalAlignment="Center" Margin="0,0,0,8"
-                               IsVisible="{Binding UpdateStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        HorizontalAlignment="Center" Margin="0,0,0,8"
+                        IsVisible="{Binding UpdateStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
                     <!-- Every pending update in one click, instead of one row at a time. Shown only
                          while there is something to update, with how many, so it never offers a
                          button that would do nothing. -->
-                    <Button x:Name="UpdateAllButton" HorizontalAlignment="Center" Margin="0,0,0,8" Padding="12,5"
+                    <Button x:Name="UpdateAllButton" HorizontalAlignment="Center" Margin="0,0,0,8"
+                            Padding="12,5"
                             IsVisible="{Binding HasPendingUpdates}"
                             Command="{Binding UpdateAllCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
@@ -551,7 +602,9 @@
                          same scan as the updates, and shown here because the alternative place the
                          user learns about it is the loader refusing to start. -->
                     <Border IsVisible="{Binding HasMissingDependencies}" Margin="0,0,0,8" Padding="10,8"
-                            Background="{StaticResource SemanticWarnFill}" BorderBrush="{StaticResource SemanticWarnEdge}" BorderThickness="1" CornerRadius="6">
+                            Background="{StaticResource SemanticWarnFill}"
+                            BorderBrush="{StaticResource SemanticWarnEdge}" BorderThickness="1"
+                            CornerRadius="6">
                         <StackPanel Spacing="8">
                             <TextBlock Text="{Binding MissingDependencyText}" TextWrapping="Wrap"
                                        FontSize="12" Foreground="{StaticResource SemanticWarn}" />
@@ -561,18 +614,14 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- What the last export did. After the fact and not a dialog beforehand: a
-                         dialog charges a click to the normal case, where the detection is right, in
-                         order to serve the rare one. Naming the files it left out is what makes
-                         this actionable rather than unsettling, and putting them back is one click
-                         over the same zip — no picker, no second dialog. -->
                     <!-- The client-only mods added for the players. Folded by default and drawn only
                          when there is one: it is a list the server never reads, and most servers will
                          not have it. -->
                     <Expander IsVisible="{Binding HasClientPack}" IsExpanded="False" Margin="0,0,0,8"
                               HorizontalAlignment="Stretch" Padding="6,0,6,6">
                         <Expander.Header>
-                            <TextBlock Text="{Binding ClientPackTitleText}" FontSize="12" FontWeight="SemiBold"
+                            <TextBlock Text="{Binding ClientPackTitleText}" FontSize="12"
+                                       FontWeight="SemiBold"
                                        TextWrapping="Wrap" />
                         </Expander.Header>
                         <StackPanel Spacing="4">
@@ -583,11 +632,12 @@
                                     <DataTemplate>
                                         <Grid ColumnDefinitions="*,Auto" Margin="0,2">
                                             <TextBlock Grid.Column="0" Text="{Binding FileName}" FontSize="12"
-                                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                       VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis" />
                                             <Button Grid.Column="1" ToolTip.Tip="{loc:Loc PlayerPack_Remove}"
-                                                    Background="Transparent" Padding="4"
-                                                    Command="{Binding $parent[ItemsControl].DataContext.RemoveFromClientPackCommand}"
-                                                    CommandParameter="{Binding}">
+                                                Background="Transparent" Padding="4"
+                                                Command="{Binding $parent[ItemsControl].DataContext.RemoveFromClientPackCommand}"
+                                                CommandParameter="{Binding}">
                                                 <ic:FluentIcon Icon="Delete" FontSize="14"
                                                                Foreground="{StaticResource SemanticDanger}" />
                                             </Button>
@@ -598,12 +648,22 @@
                         </StackPanel>
                     </Expander>
 
+                    <!-- What the last export did. After the fact and not a dialog beforehand: a
+                         dialog charges a click to the normal case, where the detection is right, in
+                         order to serve the rare one. Naming the files it left out is what makes
+                         this actionable rather than unsettling, and putting them back is one click
+                         over the same zip — no picker, no second dialog. -->
                     <Border IsVisible="{Binding HasExportNotice}" Margin="0,0,0,8" Padding="10,8"
-                            Background="{StaticResource SemanticWarnFill}" BorderBrush="{StaticResource SemanticWarnEdge}" BorderThickness="1" CornerRadius="6">
+                            Background="{StaticResource SemanticWarnFill}"
+                            BorderBrush="{StaticResource SemanticWarnEdge}" BorderThickness="1"
+                            CornerRadius="6">
                         <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding ExportNotice}" TextWrapping="Wrap"
-                                       FontSize="12" Foreground="{StaticResource SemanticWarn}" VerticalAlignment="Center" />
-                            <Button Grid.Row="0" Grid.Column="1" Background="Transparent" Padding="4" Margin="8,0,0,0"
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding ExportNotice}"
+                                       TextWrapping="Wrap"
+                                       FontSize="12" Foreground="{StaticResource SemanticWarn}"
+                                       VerticalAlignment="Center" />
+                            <Button Grid.Row="0" Grid.Column="1" Background="Transparent" Padding="4"
+                                    Margin="8,0,0,0"
                                     VerticalAlignment="Top" ToolTip.Tip="{loc:Loc Export_DismissNotice}"
                                     Command="{Binding DismissExportNoticeCommand}">
                                 <ic:FluentIcon Icon="Dismiss" />
@@ -619,31 +679,36 @@
 
                 <!-- Off while "update all" runs: it walks these rows and swaps their files, and a
                      delete, a toggle or a single update from here would race it for the same folder. -->
-                <ListBox Grid.Row="3" ItemsSource="{Binding VisibleInstalledMods}" Background="Transparent" BorderThickness="0"
+                <ListBox Grid.Row="3" ItemsSource="{Binding VisibleInstalledMods}" Background="Transparent"
+                         BorderThickness="0"
                          IsEnabled="{Binding !IsUpdatingAll}">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,4">
                                 <TextBlock Grid.Column="0" Text="{Binding FileName}" FontSize="13"
-                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                                           Opacity="{Binding IsEnabled, Converter={x:Static vm:BoolOpacityConverter.Instance}}" />
+                                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                    Opacity="{Binding IsEnabled, Converter={x:Static vm:BoolOpacityConverter.Instance}}" />
                                 <Button Grid.Column="1" Margin="0,0,4,0" Background="Transparent" Padding="4"
-                                        VerticalAlignment="Center"
-                                        IsVisible="{Binding UpdateAvailable}" IsEnabled="{Binding !IsUpdating}"
-                                        ToolTip.Tip="{Binding UpdateTooltip}"
-                                        Command="{Binding DataContext.UpdateModCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
-                                        CommandParameter="{Binding}">
+                                    VerticalAlignment="Center"
+                                    IsVisible="{Binding UpdateAvailable}"
+                                    IsEnabled="{Binding !IsUpdating}"
+                                    ToolTip.Tip="{Binding UpdateTooltip}"
+                                    Command="{Binding DataContext.UpdateModCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                    CommandParameter="{Binding}">
                                     <ic:FluentIcon Icon="ArrowUp" Foreground="{StaticResource SemanticOk}" />
                                 </Button>
-                                <ToggleSwitch Grid.Column="2" Margin="0,0,8,0" MinWidth="0" VerticalAlignment="Center"
-                                              OnContent="" OffContent="" ToolTip.Tip="{loc:Loc Tip_ToggleMod}"
-                                              IsChecked="{Binding IsEnabled, Mode=OneWay}"
-                                              Command="{Binding DataContext.ToggleModCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
-                                              CommandParameter="{Binding}" />
-                                <Button Grid.Column="3" ToolTip.Tip="{loc:Loc Tip_DeleteMod}" Background="Transparent" Padding="4"
-                                        Command="{Binding DataContext.DeleteModCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
-                                        CommandParameter="{Binding}">
-                                    <ic:FluentIcon Icon="Delete" Foreground="{StaticResource SemanticDanger}" />
+                                <ToggleSwitch Grid.Column="2" Margin="0,0,8,0" MinWidth="0"
+                                    VerticalAlignment="Center"
+                                    OnContent="" OffContent="" ToolTip.Tip="{loc:Loc Tip_ToggleMod}"
+                                    IsChecked="{Binding IsEnabled, Mode=OneWay}"
+                                    Command="{Binding DataContext.ToggleModCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                    CommandParameter="{Binding}" />
+                                <Button Grid.Column="3" ToolTip.Tip="{loc:Loc Tip_DeleteMod}"
+                                    Background="Transparent" Padding="4"
+                                    Command="{Binding DataContext.DeleteModCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                    CommandParameter="{Binding}">
+                                    <ic:FluentIcon Icon="Delete"
+                                                   Foreground="{StaticResource SemanticDanger}" />
                                 </Button>
                             </Grid>
                         </DataTemplate>

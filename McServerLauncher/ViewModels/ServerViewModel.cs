@@ -33,6 +33,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     private readonly JavaService _java = new();
     private readonly PlayitApiService _playitApi = new();
     private readonly CrashReportService _crashReports = new();
+    private readonly PlayersService _players = new();
+    private readonly WhitelistService _whitelist = new();
     private int _playitTickCounter;
     private readonly DispatcherTimer _statsTimer;
 
@@ -110,6 +112,46 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     private bool _stopRequested;
     private DateTime? _lastRunningAtUtc;
 
+    /// <summary>True between <see cref="Activate"/> and <see cref="ShutdownAsync"/>.</summary>
+    /// <remarks>
+    /// Kept so that both are safe to call twice, and so that <see cref="ShutdownAsync"/> never
+    /// unsubscribes handlers it did not subscribe.
+    /// </remarks>
+    private bool _active;
+
+    // Ticks skipped while the window is hidden: see OnStatsTimerTick and OnPlayitTimerTick.
+    private int _hiddenStatsTicks;
+    private int _hiddenPlayitTicks;
+
+    // Whose the server's tunnel is and whether it is switched off, from the last lookup.
+    private PlayitApiService.TunnelOwner _tunnelOwner;
+    private bool _tunnelDisabled;
+    private string? _tunnelBlocked;
+
+    /// <summary>The player limit the card shows, from <c>server.properties</c>.</summary>
+    private int _maxPlayers = 20;
+
+    /// <summary>Whether this run has already asked about BlueMap's download.</summary>
+    private bool _blueMapAsked;
+
+    /// <summary>
+    /// What the last line on standard output was. See <see cref="ConsoleLineClassifier.Classify"/>.
+    /// </summary>
+    private ConsoleLineKind? _lastStdoutKind;
+
+    /// <summary>
+    /// Who is connected, as a copy the console classifier can read from the process's thread.
+    /// </summary>
+    /// <remarks>
+    /// The classifier runs where the line arrives, off the UI thread, and <see cref="ConnectedPlayers"/>
+    /// belongs to the UI thread. It only needs the names to tell a player's <c>/say</c> from a plugin
+    /// logging under its own name, so an immutable copy swapped in on every join and leave is enough.
+    /// </remarks>
+    private volatile IReadOnlySet<string> _onlineNames = new HashSet<string>();
+
+    /// <summary>The cache of <see cref="FloodgatePrefix"/>.</summary>
+    private volatile string? _floodgatePrefix;
+
     public ServerConfig Config { get; }
 
     /// <summary>The lines of the console, what is shown after the filters, and how they arrive.</summary>
@@ -177,11 +219,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             ? PlayitStatus.ProblemKey(_tunnelOwner, _tunnelDisabled, _agent.State, _playit.State)
             : null)
         ?? TunnelAddressStates.KeyFor(TunnelState));
-
-    // Whose the server's tunnel is and whether it is switched off, from the last lookup.
-    private PlayitApiService.TunnelOwner _tunnelOwner;
-    private bool _tunnelDisabled;
-    private string? _tunnelBlocked;
 
     private void SetTunnel(PlayitApiService.PlayitTunnel? tunnel)
     {
@@ -313,10 +350,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     [ObservableProperty]
     private string _playerCountText = "0/20";
 
-    private int _maxPlayers = 20;
-
-    private readonly PlayersService _players = new();
-
     /// <summary>Players connected right now (live, read from the console).</summary>
     public BulkObservableCollection<string> ConnectedPlayers { get; } = new();
 
@@ -331,8 +364,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
     // --- Whitelist ---
 
-    private readonly WhitelistService _whitelist = new();
-
     /// <summary>Players currently in the whitelist (names).</summary>
     public BulkObservableCollection<string> WhitelistPlayers { get; } = new();
 
@@ -344,10 +375,10 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
     // Colors per state (status text/dot and the card's signal bars).
     private static readonly IBrush BrushGreen = Frozen(NotificationPalette.DefaultSuccess);
-    private static readonly IBrush BrushSignalGreen = Frozen("#55FF55");
+    private static readonly IBrush BrushSignalGreen = Frozen(ReachabilitySignal.ReachableColour);
     private static readonly IBrush BrushAmber = Frozen(NotificationPalette.DefaultWarning);
     private static readonly IBrush BrushRed = Frozen(NotificationPalette.DefaultError);
-    private static readonly IBrush BrushGray = Frozen("#6E7681");
+    private static readonly IBrush BrushGray = Frozen(ReachabilitySignal.OffColour);
 
     [ObservableProperty]
     private IBrush _statusBrush = BrushRed;
@@ -549,13 +580,13 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     private void OnConfigPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName is not { } property) return;
-        if (ServerConfigEffects.For(property) is { } row) RunOnUi(() => Apply(row));
+        if (ServerConfigEffects.For(property) is { } row) RunOnUi(() => ApplyConfigRow(row));
     }
 
     /// <summary>
     /// Announces what one row names and does what it asks, here and in the panels below.
     /// </summary>
-    private void Apply(ServerConfigEffects.Row row)
+    private void ApplyConfigRow(ServerConfigEffects.Row row)
     {
         // Mirrors first: these two are bindable properties of their own that hold a copy of the
         // config's value, and the rest of the row may depend on them being current.
@@ -580,13 +611,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         if (row.ModsProperties.Length > 0 || row.Effects != ConfigEffect.None)
             Mods.ApplyConfigChange(row.ModsProperties, row.Effects);
     }
-
-    /// <summary>True between <see cref="Activate"/> and <see cref="ShutdownAsync"/>.</summary>
-    /// <remarks>
-    /// Kept so that both are safe to call twice, and so that <see cref="ShutdownAsync"/> never
-    /// unsubscribes handlers it did not subscribe.
-    /// </remarks>
-    private bool _active;
 
     /// <summary>
     /// Starts watching: the polling timer, the shared Playit state, the tunnel addresses and the
@@ -629,7 +653,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         History.Start();
     }
 
-    // --- Tray-aware polling (EFI-2) ---
+    // --- Tray-aware polling ---
     // The app is designed to live in the tray with the window hidden; there's no point refreshing
     // stats text, sparklines and Playit status nobody can see at full cadence. When the window is
     // hidden the periodic work runs at 1/10th its usual rate (crash detection and the toasts that
@@ -638,9 +662,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
     /// <summary>True when the main window is hidden, i.e. minimized to the tray (see MainWindow).</summary>
     private static bool MainWindowHidden => AppWindows.Main is not { IsVisible: true };
-
-    private int _hiddenStatsTicks;
-    private int _hiddenPlayitTicks;
 
     private void OnStatsTimerTick()
     {
@@ -948,9 +969,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         }
     }
 
-    /// <summary>Whether this run has already asked about BlueMap's download.</summary>
-    private bool _blueMapAsked;
-
     /// <summary>
     /// Asks whether to accept BlueMap's download, and if so accepts it and reloads BlueMap.
     /// </summary>
@@ -988,11 +1006,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             OnConsoleLine(Localizer.Format("Msg_ErrorFmt", ErrorMessages.Describe(ex)));
         }
     }
-
-    /// <summary>
-    /// What the last line on standard output was. See <see cref="ConsoleLineClassifier.Classify"/>.
-    /// </summary>
-    private ConsoleLineKind? _lastStdoutKind;
 
     private void OnConsoleLine(string text, ConsoleLineKind kind)
     {
@@ -1075,16 +1088,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     }
 
     /// <summary>
-    /// Who is connected, as a copy the console classifier can read from the process's thread.
-    /// </summary>
-    /// <remarks>
-    /// The classifier runs where the line arrives, off the UI thread, and <see cref="ConnectedPlayers"/>
-    /// belongs to the UI thread. It only needs the names to tell a player's <c>/say</c> from a plugin
-    /// logging under its own name, so an immutable copy swapped in on every join and leave is enough.
-    /// </remarks>
-    private volatile IReadOnlySet<string> _onlineNames = new HashSet<string>();
-
-    /// <summary>
     /// What this server's Floodgate puts in front of a Bedrock player's name, as its config says.
     /// </summary>
     /// <remarks>
@@ -1093,8 +1096,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     /// when the history imports the old logs.
     /// </remarks>
     public string FloodgatePrefix => _floodgatePrefix ??= FloodgateConfig.ReadUsernamePrefix(Config);
-
-    private volatile string? _floodgatePrefix;
 
     private void SnapshotOnline() =>
         _onlineNames = new HashSet<string>(ConnectedPlayers, StringComparer.OrdinalIgnoreCase);
@@ -1210,7 +1211,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             var plan = await DecideMemoryAsync();
 
             await LaunchAsync(plan, shutdowns);
-            // Playit already runs as a background service: we don't launch another agent.
             Backups.RefreshIfLoaded();
         }
         catch (Exception ex)

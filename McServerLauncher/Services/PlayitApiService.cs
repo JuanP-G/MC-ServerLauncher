@@ -404,7 +404,7 @@ public class PlayitApiService
         return (WithBlocked(data.Tunnels, ports, data.AgentId), ports, data.AccountStatus);
     }
 
-    // --- secret_key cache (EFI-1) ---
+    // --- secret_key cache ---
     // Every ServerViewModel used to re-read playit.toml from disk on each tunnel refresh; the key
     // almost never changes (only when the user re-installs the agent), so a short TTL removes the
     // repeated file I/O while still picking up a new install quickly.
@@ -606,7 +606,7 @@ public class PlayitApiService
         pending.Any(p => string.Equals(p.Name, name, StringComparison.Ordinal)
             && string.Equals(p.Proto, portType, StringComparison.OrdinalIgnoreCase));
 
-    // --- Shared tunnel-list cache (EFI-1) ---
+    // --- Shared tunnel-list cache ---
     // Every ServerViewModel refreshes its tunnel address every ~30 s; with N servers that used to
     // mean N identical HTTP calls to api.playit.gg returning the same data. One shared, throttled
     // fetch serves them all: the first caller inside the TTL window pays the request, the rest

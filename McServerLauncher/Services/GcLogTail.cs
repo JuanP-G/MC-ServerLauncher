@@ -26,6 +26,8 @@ public sealed class GcLogTail
     public const int MaxBytesPerRead = 256 * 1024;
 
     private readonly string _path;
+
+    // Enough of the first line to tell one JVM log from the next: each opens with its own uptime stamps.
     private const int HeadBytes = 128;
 
     private long _position;

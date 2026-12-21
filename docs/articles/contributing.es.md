@@ -32,8 +32,7 @@ dotnet test McServerLauncher.Tests/McServerLauncher.Tests.csproj
 Generar el sitio de documentación en local (esta página):
 
 ```powershell
-dotnet tool install -g docfx   # solo la primera vez
-.\docs\build-docs.ps1          # compila y sirve en http://localhost:8080
+.\docs\build-docs.ps1          # restaura DocFX, compila y sirve en http://localhost:8080
 ```
 
 ## Pruebas
@@ -201,9 +200,10 @@ Cada una está aquí porque saltársela publicó un fallo que ninguna prueba pil
   (`x:CompileBindings="False"`), así que una propiedad que se movió compila y no muestra nada.
   `ViewBindingPathTests` lee todos los `{Binding}` de las vistas, sigue el contexto de datos como lo hace
   Avalonia y falla ante un nombre que su view model ya no tiene; añade ahí una vista cuando crees una.
-- **La prueba de un arreglo tiene que fallar con el código de antes.** Compruébalo: aparta el
-  arreglo, ejecuta la prueba y mírala ponerse roja. Una prueba que pasa en los dos casos no demuestra
-  nada, y es fácil escribirla.
+- **La prueba de un arreglo tiene que fallar con el código de antes.** Compruébalo: repón un
+  momento el archivo anterior (`git show HEAD:<ruta>`, o un segundo worktree), ejecuta la prueba y
+  mírala ponerse roja. Sin `git stash`: la lista de stashes la comparten todos los worktrees. Una
+  prueba que pasa en los dos casos no demuestra nada, y es fácil escribirla.
 - **Lee lo que lee el cargador.** Los mods llevan otros mods dentro (`META-INF/jars/`,
   `META-INF/jarjar/`), y los cargadores traen librerías propias (`mixinextras`). Todo lo que decida
   qué hay instalado tiene que ver las dos cosas, o dará por perdido lo que el servidor carga sin

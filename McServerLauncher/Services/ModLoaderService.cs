@@ -34,13 +34,16 @@ public class ModLoaderService
 {
     private static readonly HttpClient Http = AppHttp.Create(TimeSpan.FromMinutes(10));
 
-    /// <summary>A Fabric server jar or a Forge installer is a few MB; this only stops a download that never ends.</summary>
+    /// <summary>
+    /// A Fabric server jar or a Forge installer is a few MB; this only stops a download that never ends.
+    /// </summary>
     private const long MaxLoaderBytes = 300L << 20;
 
 
     public virtual async Task<string> GetLatestFabricLoaderVersionAsync(CancellationToken ct = default)
     {
-        var json = await AppHttp.GetStringCappedAsync(Http, "https://meta.fabricmc.net/v2/versions/loader", AppHttp.MaxApiBytes, ct);
+        var json = await AppHttp.GetStringCappedAsync(
+            Http, "https://meta.fabricmc.net/v2/versions/loader", AppHttp.MaxApiBytes, ct);
         using var doc = JsonDocument.Parse(json);
 
         foreach (var element in doc.RootElement.EnumerateArray())
@@ -65,12 +68,13 @@ public class ModLoaderService
     /// versions that were requested — a corrupted or swapped file is deleted and rejected instead
     /// of being executed later.
     /// </summary>
-    public virtual async Task DownloadFabricServerAsync(string gameVersion, string loaderVersion, string destPath,
-        IProgress<string>? log, CancellationToken ct = default)
+    public virtual async Task DownloadFabricServerAsync(string gameVersion, string loaderVersion,
+        string destPath, IProgress<string>? log, CancellationToken ct = default)
     {
         RemoteVersion.Require(gameVersion);
         RemoteVersion.Require(loaderVersion);
-        var url = $"https://meta.fabricmc.net/v2/versions/loader/{gameVersion}/{loaderVersion}/1.0.0/server/jar";
+        var url =
+            $"https://meta.fabricmc.net/v2/versions/loader/{gameVersion}/{loaderVersion}/1.0.0/server/jar";
 
         log?.Report(Localizer.Get("Msg_DownloadingJar"));
 
@@ -133,7 +137,9 @@ public class ModLoaderService
     public virtual async Task<string?> GetRecommendedForgeVersionAsync(string mcVersion,
         CancellationToken ct = default)
     {
-        var json = await AppHttp.GetStringCappedAsync(Http, "https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json", AppHttp.MaxApiBytes, ct);
+        var json = await AppHttp.GetStringCappedAsync(
+            Http, "https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json",
+            AppHttp.MaxApiBytes, ct);
         using var doc = JsonDocument.Parse(json);
         if (!doc.RootElement.TryGetProperty("promos", out var promos))
             return null;
@@ -155,7 +161,8 @@ public class ModLoaderService
     {
         var fullId = $"{RemoteVersion.Require(mcVersion)}-{RemoteVersion.Require(forgeVersion)}";
         var installerUrl =
-            $"https://maven.minecraftforge.net/net/minecraftforge/forge/{fullId}/forge-{fullId}-installer.jar";
+            "https://maven.minecraftforge.net/net/minecraftforge/forge/" +
+            $"{fullId}/forge-{fullId}-installer.jar";
         var installerPath = Path.Combine(folder, $"forge-{fullId}-installer.jar");
 
         log?.Report(Localizer.Format("Msg_ForgeDownloadingInstaller", forgeVersion));
@@ -223,7 +230,9 @@ public class ModLoaderService
     public virtual async Task<NeoForgeVersions.Choice?> GetNeoForgeVersionAsync(
         string mcVersion, CancellationToken ct = default)
     {
-        var json = await AppHttp.GetStringCappedAsync(Http, "https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/neoforge", AppHttp.MaxApiBytes, ct);
+        var json = await AppHttp.GetStringCappedAsync(
+            Http, "https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/neoforge",
+            AppHttp.MaxApiBytes, ct);
 
         using var doc = JsonDocument.Parse(json);
         if (!doc.RootElement.TryGetProperty("versions", out var versions)) return null;
@@ -250,8 +259,8 @@ public class ModLoaderService
     /// against a compromised maven — and, as there, a missing hash means no install at all,
     /// because what follows is <c>java -jar</c>.
     /// </remarks>
-    public virtual async Task<ForgeInstallResult> InstallNeoForgeServerAsync(string folder, string neoForgeVersion,
-        string javaPath, IProgress<string>? log, CancellationToken ct = default)
+    public virtual async Task<ForgeInstallResult> InstallNeoForgeServerAsync(string folder,
+        string neoForgeVersion, string javaPath, IProgress<string>? log, CancellationToken ct = default)
     {
         RemoteVersion.Require(neoForgeVersion);
         var installerUrl = $"{NeoForgeMaven}/{neoForgeVersion}/neoforge-{neoForgeVersion}-installer.jar";

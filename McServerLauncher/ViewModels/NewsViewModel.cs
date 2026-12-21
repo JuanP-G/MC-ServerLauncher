@@ -47,7 +47,10 @@ public partial class NewsVersionRowViewModel : ObservableObject
     public string Notes => IsExpanded ? _release.Notes : string.Empty;
 }
 
-/// <summary>One notice of the signed file, as the list shows it: a card with a coloured ring, a title and a few words.</summary>
+/// <summary>
+/// One notice of the signed file, as the list shows it: a card with a coloured ring, a title and a few
+/// words.
+/// </summary>
 public sealed partial class NewsNoticeViewModel : ObservableObject
 {
     private readonly NewsNoticeRow _row;
@@ -86,7 +89,10 @@ public sealed partial class NewsNoticeViewModel : ObservableObject
     /// <summary>"Resolved" for what ended, nothing for what is going on.</summary>
     public string StatusText => IsResolved ? Localizer.Get("News_StatusResolved") : string.Empty;
 
-    /// <summary>Whether it still carries the mark of being unread (see the remarks of <see cref="NewsViewModel"/>).</summary>
+    /// <summary>
+    /// Whether it still carries the mark of being unread (see the remarks of
+    /// <see cref="NewsViewModel"/>).
+    /// </summary>
     public bool Marked { get; }
 
     public bool HasLink => _row.Item.Link is not null;
@@ -129,7 +135,10 @@ public partial class NewsViewModel : ObservableObject
 
     private readonly Func<DateTimeOffset> _clock;
 
-    /// <summary>The notices of the last good copy of the file, and who they are filtered for; null until there are any.</summary>
+    /// <summary>
+    /// The notices of the last good copy of the file, and who they are filtered for; null until there
+    /// are any.
+    /// </summary>
     private IReadOnlyList<NewsItem>? _items;
     private NewsContext? _context;
 
@@ -140,7 +149,9 @@ public partial class NewsViewModel : ObservableObject
     /// <summary>Opens a notice's link. A seam: a test must not start a browser.</summary>
     internal Action<string?> OpenLink { get; set; } = BrowserLauncher.Open;
 
-    /// <summary>The keys that were unread when the section was opened, kept marked while it stays open.</summary>
+    /// <summary>
+    /// The keys that were unread when the section was opened, kept marked while it stays open.
+    /// </summary>
     private readonly HashSet<string> _visitMarks = new(StringComparer.Ordinal);
 
     /// <param name="settings">The settings the app runs on; <see cref="AppSettings.LastVersionSeen"/> is
@@ -171,7 +182,9 @@ public partial class NewsViewModel : ObservableObject
         RebuildEntries();
     }
 
-    /// <summary>The history, newest first. Built once: unfolding a row must survive everything else.</summary>
+    /// <summary>
+    /// The history, newest first. Built once: unfolding a row must survive everything else.
+    /// </summary>
     public ObservableCollection<NewsVersionRowViewModel> Versions { get; } = new();
 
     /// <summary>Installs the version on offer (the same command as the banner's button).</summary>
@@ -201,17 +214,22 @@ public partial class NewsViewModel : ObservableObject
 
     // ---- the mark on the rail ----
 
-    /// <summary>How many entries have not been read. Zero with the announcements off: versions never call out.</summary>
+    /// <summary>
+    /// How many entries have not been read. Zero with the announcements off: versions never call out.
+    /// </summary>
     public int UnreadCount => _settings.ShowAnnouncements ? _board.Unread : 0;
 
     public bool HasUnread => UnreadCount > 0;
 
     /// <summary>The style the rail uses; none while announcements are off.</summary>
-    public NewsBadgeStyle BadgeStyle => _settings.ShowAnnouncements ? _settings.NewsBadge : NewsBadgeStyle.None;
+    public NewsBadgeStyle BadgeStyle =>
+        _settings.ShowAnnouncements ? _settings.NewsBadge : NewsBadgeStyle.None;
 
     public string BadgeText => BadgeLabel(UnreadCount);
 
-    /// <summary>What the number style says: the count, up to nine, and "9+" past it so the pill stays small.</summary>
+    /// <summary>
+    /// What the number style says: the count, up to nine, and "9+" past it so the pill stays small.
+    /// </summary>
     internal static string BadgeLabel(int count) => count > 9 ? "9+" : count.ToString();
 
     // ---- the notices ----
@@ -221,12 +239,17 @@ public partial class NewsViewModel : ObservableObject
 
     public bool NoticesDisabled => !_settings.ShowAnnouncements;
 
-    /// <summary>The notices of the signed file that apply to this machine: what is going on first, then what ended.</summary>
+    /// <summary>
+    /// The notices of the signed file that apply to this machine: what is going on first, then what
+    /// ended.
+    /// </summary>
     public ObservableCollection<NewsNoticeViewModel> Notices { get; } = new();
 
     public bool HasNotices => Notices.Count > 0;
 
-    /// <summary>The empty state: notices on, a look at the file that worked, and nothing for this machine in it.</summary>
+    /// <summary>
+    /// The empty state: notices on, a look at the file that worked, and nothing for this machine in it.
+    /// </summary>
     public bool NoNotices => NoticesEnabled && Notices.Count == 0 && !HasFeedProblem;
 
     /// <summary>
@@ -243,7 +266,10 @@ public partial class NewsViewModel : ObservableObject
     /// </summary>
     private bool IsFeedExpired => _feedStatus == NewsFeedStatus.Expired || _copyExpired;
 
-    /// <summary>"Could not check for notices. Last copy: 3 h ago." or, for an expired file, "The list is out of date."</summary>
+    /// <summary>
+    /// "Could not check for notices. Last copy: 3 h ago." or, for an expired file, "The list is out of
+    /// date."
+    /// </summary>
     public string FeedProblemText => IsFeedExpired
         ? (_feedCheckedUtc is { } seen
             ? Localizer.Format("News_FeedExpiredFmt", RelativeTime.Ago(seen, _clock().UtcDateTime))
@@ -265,7 +291,9 @@ public partial class NewsViewModel : ObservableObject
         Refresh();
     }
 
-    /// <summary>How the last look at the file ended, and when the copy held was last confirmed current.</summary>
+    /// <summary>
+    /// How the last look at the file ended, and when the copy held was last confirmed current.
+    /// </summary>
     /// <param name="status">How the last look ended.</param>
     /// <param name="checkedUtc">When the copy held was last confirmed current.</param>
     /// <param name="copyExpired">Whether the copy held has run out now, whatever the last look said.</param>
@@ -279,10 +307,16 @@ public partial class NewsViewModel : ObservableObject
 
     // ---- the strip ----
 
-    /// <summary>Whether there is an urgent notice going on that the user has not closed. Whether and where the strip shows is the user's setting.</summary>
+    /// <summary>
+    /// Whether there is an urgent notice going on that the user has not closed. Whether and where the
+    /// strip shows is the user's setting.
+    /// </summary>
     public bool HasBand => NoticesEnabled && _board.Band is not null;
 
-    /// <summary>The key of the notice the strip is for (<see cref="NewsNoticeRow.Key"/>); null when there is no strip.</summary>
+    /// <summary>
+    /// The key of the notice the strip is for (<see cref="NewsNoticeRow.Key"/>); null when there is no
+    /// strip.
+    /// </summary>
     public string? BandKey => _board.Band?.Key;
 
     public string BandTitle => _board.Band?.Text.Title ?? string.Empty;
@@ -295,7 +329,9 @@ public partial class NewsViewModel : ObservableObject
     /// <summary>An incident, which the strip draws in amber.</summary>
     public bool BandIsIncident => _board.Band?.Item.Kind == NewsKind.Incident;
 
-    /// <summary>The user closed the strip: it does not come back for this notice, which stays listed.</summary>
+    /// <summary>
+    /// The user closed the strip: it does not come back for this notice, which stays listed.
+    /// </summary>
     [RelayCommand]
     private void CloseBand()
     {
@@ -343,7 +379,9 @@ public partial class NewsViewModel : ObservableObject
     [RelayCommand]
     private void OpenSettings() => _openSettings();
 
-    /// <summary>Leaves the card as answered without the user having to: a new install has nothing that moved.</summary>
+    /// <summary>
+    /// Leaves the card as answered without the user having to: a new install has nothing that moved.
+    /// </summary>
     internal void AnswerMoveNotice() => DismissMoveNotice();
 
     // ---- opening, leaving, marking ----
@@ -361,7 +399,9 @@ public partial class NewsViewModel : ObservableObject
     /// <summary>Whether the section is on screen, so what arrives meanwhile is read as it comes.</summary>
     private bool _open;
 
-    /// <summary>The section was opened: everything unread is read, and keeps its mark for this visit.</summary>
+    /// <summary>
+    /// The section was opened: everything unread is read, and keeps its mark for this visit.
+    /// </summary>
     public void Opened()
     {
         _open = true;
@@ -379,7 +419,10 @@ public partial class NewsViewModel : ObservableObject
     /// <summary>A setting that changes what is shown moved: the board is worked out again.</summary>
     public void OnSettingsChanged() => Refresh();
 
-    /// <summary>The board for what is known now. Notices only count with announcements on, and only once there are some.</summary>
+    /// <summary>
+    /// The board for what is known now. Notices only count with announcements on, and only once there
+    /// are some.
+    /// </summary>
     private NewsBoardModel BuildBoard()
     {
         var notices = _settings.ShowAnnouncements && _items is not null && _context is not null

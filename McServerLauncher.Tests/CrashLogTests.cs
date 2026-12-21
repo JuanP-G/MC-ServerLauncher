@@ -1,3 +1,4 @@
+using System.Globalization;
 using McServerLauncher.Services;
 
 namespace McServerLauncher.Tests;
@@ -27,6 +28,24 @@ public class CrashLogTests : IDisposable
         Assert.Contains("UI", text);
         Assert.Contains("something broke", text);
         Assert.Contains("MC Server Launcher", text);
+    }
+
+    [Fact]
+    public void TheFileNameCountsYearsTheSameOnEveryPc()
+    {
+        var original = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = new CultureInfo("th-TH");   // Buddhist years: 2569 for 2026
+        try
+        {
+            var path = CrashLog.Write("UI", new Exception("x"));
+
+            var year = DateTime.Now.Year.ToString(CultureInfo.InvariantCulture);
+            Assert.StartsWith("crash-" + year, Path.GetFileName(path!));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = original;
+        }
     }
 
     [Fact]

@@ -21,6 +21,12 @@ public enum SignalKind
 /// <param name="ShowTunnelWarning">Whether to draw attention to the missing tunnel.</param>
 public readonly record struct ReachabilitySignal(SignalKind Kind, string HintKey, bool ShowTunnelWarning)
 {
+    /// <summary>The colour of a server players can reach: the green of Minecraft's own signal.</summary>
+    public const string ReachableColour = "#55FF55";
+
+    /// <summary>The colour of a server that is not running.</summary>
+    public const string OffColour = "#6E7681";
+
     /// <summary>
     /// Computes the "signal" (real reachability): green only if the server is running and, when
     /// using Playit, the tunnel is active. If running without a tunnel, red + warning.

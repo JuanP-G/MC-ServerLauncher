@@ -69,10 +69,14 @@ public sealed class PlayitAgentRunner : IDisposable
         };
 
     /// <summary>How long a new agent has to say hello before it is given up on.</summary>
-    /// <remarks>It answers in well under a second; the rest is for an antivirus scanning a new binary.</remarks>
+    /// <remarks>
+    /// It answers in well under a second; the rest is for an antivirus scanning a new binary.
+    /// </remarks>
     internal static readonly TimeSpan HelloDeadline = TimeSpan.FromSeconds(20);
 
-    /// <summary>How long a stopped agent has to exit on its own before it is killed. It takes milliseconds.</summary>
+    /// <summary>
+    /// How long a stopped agent has to exit on its own before it is killed. It takes milliseconds.
+    /// </summary>
     private static readonly TimeSpan ExitGrace = TimeSpan.FromSeconds(2);
 
     // Without a byte-order mark: a BOM before the first request is a line the agent cannot parse, and
@@ -91,20 +95,27 @@ public sealed class PlayitAgentRunner : IDisposable
     private string? _lastSecret; // last secret we were asked to run (for HasSecret / RetryAsync)
     private bool _reachedRunning;
     private bool _keyFileGone;
-    private int _generation; // bumped on each start/stop so a replaced or intentionally-killed process is ignored
+    // Bumped on each start/stop, so a replaced or intentionally killed process is ignored.
+    private int _generation;
 
     /// <summary>The app's agent, kept in the app's data folder.</summary>
     public PlayitAgentRunner() : this(DefaultAgentDir) { }
 
-    /// <summary>An agent kept in <paramref name="agentDir"/>: a test runs one there, away from the app's.</summary>
+    /// <summary>
+    /// An agent kept in <paramref name="agentDir"/>: a test runs one there, away from the app's.
+    /// </summary>
     internal PlayitAgentRunner(string agentDir) => _agentDir = agentDir;
 
     public AgentRunState State { get; private set; } = AgentRunState.Stopped;
 
-    /// <summary>How long this runner waits for the hello: <see cref="HelloDeadline"/>, shorter in a test.</summary>
+    /// <summary>
+    /// How long this runner waits for the hello: <see cref="HelloDeadline"/>, shorter in a test.
+    /// </summary>
     internal TimeSpan HelloWait { get; set; } = HelloDeadline;
 
-    /// <summary>Where the binary comes from, for a test that must not download one. Null: the real download.</summary>
+    /// <summary>
+    /// Where the binary comes from, for a test that must not download one. Null: the real download.
+    /// </summary>
     internal Func<Task<string>>? BinaryProvider { get; set; }
 
     /// <summary>
@@ -137,7 +148,9 @@ public sealed class PlayitAgentRunner : IDisposable
     /// <summary>Raised when <see cref="State"/> changes, or the reason given with it.</summary>
     public event Action<AgentRunState>? StateChanged;
 
-    /// <summary>Raised when <see cref="Report"/> says something new; the agent repeats itself every 3 s.</summary>
+    /// <summary>
+    /// Raised when <see cref="Report"/> says something new; the agent repeats itself every 3 s.
+    /// </summary>
     public event Action? ReportChanged;
 
     /// <summary>Raised when the number of open connections changes; not for every byte.</summary>
@@ -269,7 +282,9 @@ public sealed class PlayitAgentRunner : IDisposable
         return false;
     }
 
-    /// <summary>Downloads the binary if needed, starts the agent, and arranges to notice how it ends.</summary>
+    /// <summary>
+    /// Downloads the binary if needed, starts the agent, and arranges to notice how it ends.
+    /// </summary>
     private async Task LaunchAsync(string secretKey)
     {
         int myGen;
@@ -304,7 +319,8 @@ public sealed class PlayitAgentRunner : IDisposable
             channel.Received += message => OnAgentMessage(message, myGen);
             channel.WrongVersion += version =>
             {
-                ConsoleLogService.Shared.Log("Playit", $"The agent speaks IPC version {version}; this app speaks {PlayitAgentIpc.Version}.");
+                ConsoleLogService.Shared.Log("Playit",
+                    $"The agent speaks IPC version {version}; this app speaks {PlayitAgentIpc.Version}.");
                 GiveUp(myGen, Localizer.Get("Pk_Agent_NoAnswer"));
             };
             started.OutputDataReceived += (_, e) => { if (e.Data is { } line) channel.Receive(line); };
@@ -325,10 +341,13 @@ public sealed class PlayitAgentRunner : IDisposable
     /// A process that never started cannot be asked whether it has exited: keeping it made every
     /// later start throw until the app was restarted, with the secret left on disk.
     /// </remarks>
-    internal void StartProcess(Process proc, string secretKey, Action deleteSecret, Action<Process>? started = null)
+    internal void StartProcess(
+        Process proc, string secretKey, Action deleteSecret, Action<Process>? started = null)
     {
         lock (_lock)
         {
+            // one that exited and whose handler has not run yet
+            if (_process is { } before && before != proc) LetGo(before);
             _process = proc;
             _runningSecret = secretKey;
         }
@@ -506,6 +525,7 @@ public sealed class PlayitAgentRunner : IDisposable
             // Nothing that process set going may speak for it now: neither a line it wrote just
             // before it went, nor the wait for its hello, which would call a crash "no answer".
             _generation++;
+            if (_process is { } gone) LetGo(gone);
             _process = null;
             _runningSecret = null;
             _channel = null;
@@ -534,7 +554,9 @@ public sealed class PlayitAgentRunner : IDisposable
         ? Localizer.Format("Pk_Agent_ExitedFmt", code)
         : Localizer.Get("Pk_Agent_Exited");
 
-    /// <summary>Lets go of the start gate. The shared runner lives as long as the app, so nothing calls this.</summary>
+    /// <summary>
+    /// Lets go of the start gate. The shared runner lives as long as the app, so nothing calls this.
+    /// </summary>
     public void Dispose()
     {
         _process?.Dispose();
@@ -584,8 +606,17 @@ public sealed class PlayitAgentRunner : IDisposable
                 process.Kill(entireProcessTree: true);
         }
         catch { /* already gone */ }
+        if (process is not null) LetGo(process);
         DeleteSecretFile();
     }
+
+    /// <summary>Frees a process the runner has no more use for, and its handles with it.</summary>
+    /// <remarks>
+    /// Disposed only once it has exited and its output has been read to the end: disposing at once
+    /// lost the last lines the agent printed, which the launcher's log keeps.
+    /// </remarks>
+    private static void LetGo(Process gone) =>
+        _ = gone.WaitForExitAsync().ContinueWith(_ => gone.Dispose(), TaskScheduler.Default);
 
     /// <summary>
     /// Asks the running agent something its protocol offers, such as <c>get_status</c> or
@@ -598,7 +629,8 @@ public sealed class PlayitAgentRunner : IDisposable
         PlayitAgentChannel? channel;
         lock (_lock) channel = _channel;
         return channel?.RequestAsync(type)
-            ?? Task.FromException<JsonElement>(new InvalidOperationException("The Playit agent is not running."));
+            ?? Task.FromException<JsonElement>(
+                new InvalidOperationException("The Playit agent is not running."));
     }
 
     /// <summary>
@@ -671,7 +703,9 @@ public sealed class PlayitAgentRunner : IDisposable
         catch { /* best-effort cleanup */ }
     }
 
-    /// <summary>The agent's log: it writes it on stderr, and the same lines over IPC, which are not used.</summary>
+    /// <summary>
+    /// The agent's log: it writes it on stderr, and the same lines over IPC, which are not used.
+    /// </summary>
     private void OnAgentLog(object? sender, DataReceivedEventArgs e)
     {
         if (string.IsNullOrWhiteSpace(e.Data)) return;
@@ -693,7 +727,8 @@ public sealed class PlayitAgentRunner : IDisposable
         if (string.IsNullOrEmpty(expectedHash))
             // No pinned hash => refuse to run an unverifiable native binary (should never happen: every
             // supported AssetName has a pinned hash).
-            throw new InvalidOperationException("No pinned checksum for the Playit agent binary on this platform.");
+            throw new InvalidOperationException(
+                "No pinned checksum for the Playit agent binary on this platform.");
 
         // Reuse a cached binary only if it still matches the pinned hash.
         if (File.Exists(path) && new FileInfo(path).Length > 0)
@@ -706,7 +741,8 @@ public sealed class PlayitAgentRunner : IDisposable
 
         SetState(AgentRunState.Downloading);
         Directory.CreateDirectory(_agentDir);
-        var url = $"https://github.com/playit-cloud/playit-agent/releases/download/{AgentVersion}/{AssetName}";
+        var releases = "https://github.com/playit-cloud/playit-agent/releases/download";
+        var url = $"{releases}/{AgentVersion}/{AssetName}";
 
         using (var resp = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead))
         {

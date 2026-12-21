@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Input.Platform;
@@ -403,7 +404,7 @@ public partial class ServerViewModel
                 if (Config.BedrockNetherNet) await ConfigureNetherNetAsync(tunnel.Id);
             }
             else
-                _crossplay.WriteConfig(Config, int.Parse(found.PublicPort));
+                _crossplay.WriteConfig(Config, int.Parse(found.PublicPort, CultureInfo.InvariantCulture));
         }
         catch
         {

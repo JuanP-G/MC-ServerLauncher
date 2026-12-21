@@ -68,7 +68,9 @@ internal sealed class ModInstaller
     /// <param name="store">Resolves versions and downloads the file.</param>
     /// <param name="index">What the store says each jar already here is.</param>
     /// <param name="dependencies">Brings the libraries the project needs.</param>
-    /// <param name="jarsInUse">True while the server holds its jars and the system would still let them be taken.</param>
+    /// <param name="jarsInUse">
+    /// True while the server holds its jars and the system would still let them be taken.
+    /// </param>
     public ModInstaller(ServerConfig config, ModrinthService store, InstalledContentIndex index,
         ModDependencyInstaller dependencies, Func<bool>? jarsInUse = null)
     {
@@ -99,7 +101,8 @@ internal sealed class ModInstaller
         {
             progress.Report(Localizer.Get("Msg_ResolvingVersion"));
             var version = chosen
-                ?? await _store.GetLatestProjectVersionAsync(projectId, _config.Type, _config.GameVersion, ct);
+                ?? await _store.GetLatestProjectVersionAsync(
+                    projectId, _config.Type, _config.GameVersion, ct);
             if (version == null || version.Files.Count == 0)
                 return new Result(Outcome.NoCompatibleVersion);
 
@@ -152,7 +155,8 @@ internal sealed class ModInstaller
     /// The display name of the copy in the way, or null when the others are gone; and the names of
     /// those taken out.
     /// </returns>
-    private (string? Blocking, IReadOnlyList<string> Removed) RemoveOtherCopies(string folder, string destPath, string projectId,
+    private (string? Blocking, IReadOnlyList<string> Removed) RemoveOtherCopies(string folder,
+        string destPath, string projectId,
         IReadOnlyDictionary<string, string> projectByPath, bool replacesAFile)
     {
         var others = ContentReplacement.OthersOf(folder, destPath, projectId, projectByPath,
