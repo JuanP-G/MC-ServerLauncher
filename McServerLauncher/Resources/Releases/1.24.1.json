@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "version": "1.24.1",
-  "date": "2026-12-19",
+  "date": "2026-12-21",
   "notes": [
     {
       "id": "modpacks",
@@ -274,6 +274,219 @@
             "en": "Only the installed service was asked about."
           }
         }
+      ]
+    },
+    {
+      "id": "playit-agent-state",
+      "kind": "fix",
+      "areas": [
+        "playit",
+        "tunnels"
+      ],
+      "title": {
+        "es": "Playit ya no aparece como activo cuando no funciona",
+        "en": "Playit no longer shows as active when it is not working",
+        "pt": "O Playit não aparece mais como ativo quando não está funcionando",
+        "fr": "Playit n'apparaît plus comme actif quand il ne fonctionne pas",
+        "de": "Playit gilt nicht mehr als aktiv, wenn es nicht funktioniert"
+      },
+      "summary": {
+        "es": "Si Playit ya no aceptaba la clave del agente, o tu cuenta tenía más agentes de los permitidos, la app lo mostraba como activo aunque ningún túnel funcionara. Ahora enseña el estado real que informa el agente y dice qué hacer.",
+        "en": "If Playit no longer accepted the agent's key, or your account had more agents than it allows, the app showed it as active while no tunnel worked. It now shows the state the agent itself reports and says what to do.",
+        "pt": "Se o Playit não aceitava mais a chave do agente, ou sua conta tinha mais agentes do que o permitido, o app o mostrava como ativo mesmo sem nenhum túnel funcionando. Agora mostra o estado real informado pelo agente e diz o que fazer.",
+        "fr": "Si Playit n'acceptait plus la clé de l'agent, ou si votre compte avait plus d'agents que permis, l'appli l'affichait comme actif alors qu'aucun tunnel ne fonctionnait. Elle montre maintenant l'état réel signalé par l'agent et dit quoi faire.",
+        "de": "Wenn Playit den Schlüssel des Agenten nicht mehr akzeptierte oder dein Konto mehr Agenten hatte als erlaubt, zeigte die App ihn als aktiv, obwohl kein Tunnel funktionierte. Jetzt zeigt sie den Zustand, den der Agent selbst meldet, und sagt, was zu tun ist."
+      },
+      "sections": [
+        {
+          "heading": {
+            "es": "Qué cambia",
+            "en": "What changes"
+          },
+          "body": {
+            "es": "La app pasa al agente 2.1.1 de Playit y lo controla por su entrada y salida estándar. Una clave que Playit ya no acepta se muestra como fallo, con el aviso para cambiar el código; lo mismo si la cuenta tiene demasiados agentes. Si el agente no responde en 20 segundos, también es un fallo. Mientras el agente se recupera por sí solo, la tarjeta dice que sigue intentándolo.",
+            "en": "The app moves to Playit's 2.1.1 agent and controls it over its standard input and output. A key Playit no longer accepts shows as a failure, with the notice to change the code; so does an account with too many agents. If the agent does not answer in 20 seconds, that is a failure too. While the agent recovers by itself, the card says it keeps trying."
+          }
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/PlayitAgentChannel.cs",
+          "status": "new",
+          "pr": 301,
+          "what": {
+            "es": "Escribe las peticiones al agente y empareja sus respuestas.",
+            "en": "Writes the requests to the agent and matches its answers."
+          },
+          "how": {
+            "es": "Una línea JSON por petición por la entrada del agente; lee las respuestas de su salida.",
+            "en": "One JSON line per request on the agent's input; reads the answers from its output."
+          },
+          "why": {
+            "es": "Antes solo se sabía si el proceso seguía vivo.",
+            "en": "Before, all that was known was whether the process was still alive."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/PlayitAgentIpc.cs",
+          "status": "new",
+          "pr": 301,
+          "what": {
+            "es": "Lee el protocolo del agente (versión 3).",
+            "en": "Reads the agent's protocol (version 3)."
+          },
+          "how": {
+            "es": "Convierte cada estado que informa en lo que se muestra: activo, fallo o arrancando.",
+            "en": "Turns each state it reports into what is shown: active, failed or starting."
+          },
+          "why": {
+            "es": "Un agente con una clave rechazada no se cierra: espera una nueva sin avisar.",
+            "en": "An agent with a rejected key does not exit: it waits for a new one without saying so."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/PlayitAgentRunner.cs",
+          "status": "modified",
+          "pr": 301,
+          "what": {
+            "es": "Fija el agente 2.1.1 y lo lanza con --ipc stdio.",
+            "en": "Pins agent 2.1.1 and launches it with --ipc stdio."
+          },
+          "how": {
+            "es": "Borra el archivo de la clave en cuanto el agente dice haberlo leído; al parar cierra su entrada y solo lo mata a los 2 s.",
+            "en": "Deletes the key file as soon as the agent says it has read it; to stop it closes its input and only kills it after 2 s."
+          },
+          "why": {
+            "es": "Si la app muere, el agente muere con ella, y la clave no queda en disco.",
+            "en": "If the app dies, the agent goes with it, and the key does not stay on disk."
+          }
+        }
+      ],
+      "prs": [
+        296,
+        301
+      ]
+    },
+    {
+      "id": "server-restart-and-close",
+      "kind": "fix",
+      "areas": [
+        "servers"
+      ],
+      "title": {
+        "es": "Reiniciar y cerrar el servidor, sin sorpresas",
+        "en": "Restarting and closing the server, without surprises",
+        "pt": "Reiniciar e fechar o servidor, sem surpresas",
+        "fr": "Redémarrer et fermer le serveur, sans surprises",
+        "de": "Server neu starten und schließen, ohne Überraschungen"
+      },
+      "summary": {
+        "es": "Reiniciar arranca igual de limpio que Iniciar y avisa si no pudo parar el servidor. Un fallo justo antes de cerrar la app ya no reinicia un servidor que nadie vigila, y un paso fallido de la preparación ya no se salta los demás.",
+        "en": "Restart now starts as fresh as Start and reports a stop that failed. A crash just before closing the app no longer restarts a server nobody is watching, and one failing setup step no longer skips the rest.",
+        "pt": "Reiniciar agora começa tão limpo quanto Iniciar e avisa se não conseguiu parar o servidor. Uma falha logo antes de fechar o app não reinicia mais um servidor que ninguém vigia, e uma etapa de preparação que falha não pula mais as outras.",
+        "fr": "Redémarrer repart aussi proprement que Démarrer et signale un arrêt qui a échoué. Un plantage juste avant la fermeture de l'appli ne relance plus un serveur que personne ne surveille, et une étape de préparation en échec ne saute plus les autres.",
+        "de": "Neustart beginnt jetzt so sauber wie Start und meldet, wenn das Anhalten fehlschlug. Ein Absturz kurz vor dem Schließen der App startet keinen unbeobachteten Server mehr neu, und ein fehlgeschlagener Vorbereitungsschritt überspringt die übrigen nicht mehr."
+      },
+      "sections": [
+        {
+          "heading": {
+            "es": "Más arreglos del servidor",
+            "en": "More server fixes"
+          },
+          "body": {
+            "es": "Cambiar la carpeta de un servidor o pasarlo a Playit vuelve a comprobar el cortafuegos y los túneles. Una ruta de Java con espacios o con «&» se entrecomilla en run.bat. Cada servidor tiene un único historial de jugadores, y el proceso del agente de Playit se libera cuando termina.",
+            "en": "Moving a server's folder or switching it to Playit rechecks the firewall and the tunnels. A Java path with spaces or an \"&\" is quoted in run.bat. Each server has a single player history, and the Playit agent's process is released when it ends."
+          }
+        }
+      ],
+      "prs": [
+        303,
+        304
+      ]
+    },
+    {
+      "id": "settings-updates-dialogs",
+      "kind": "fix",
+      "areas": [
+        "interface",
+        "updates"
+      ],
+      "title": {
+        "es": "Ajustes, actualizaciones y diálogos más claros",
+        "en": "Clearer settings, updates and dialogs",
+        "pt": "Ajustes, atualizações e diálogos mais claros",
+        "fr": "Réglages, mises à jour et dialogues plus clairs",
+        "de": "Klarere Einstellungen, Updates und Dialoge"
+      },
+      "summary": {
+        "es": "Cuando algo falla, la app lo dice: un ajuste que no se puede guardar, una actualización que no se instala o una segunda copia que no responde. Además, los diálogos responden a Intro y Esc.",
+        "en": "When something fails, the app says so: a setting that cannot be saved, an update that does not install or a second copy that gets no answer. Dialogs also answer to Enter and Esc.",
+        "pt": "Quando algo falha, o app avisa: uma configuração que não pode ser salva, uma atualização que não é instalada ou uma segunda cópia sem resposta. Além disso, os diálogos respondem a Enter e Esc.",
+        "fr": "Quand quelque chose échoue, l'appli le dit : un réglage qui ne peut pas être enregistré, une mise à jour qui ne s'installe pas ou une seconde copie sans réponse. Les dialogues répondent aussi à Entrée et Échap.",
+        "de": "Wenn etwas fehlschlägt, sagt es die App: eine Einstellung, die sich nicht speichern lässt, ein Update, das sich nicht installiert, oder eine zweite Kopie ohne Antwort. Dialoge reagieren außerdem auf Eingabe und Esc."
+      },
+      "sections": [
+        {
+          "heading": {
+            "es": "Cuando algo falla",
+            "en": "When something fails"
+          },
+          "body": {
+            "es": "Un ajuste que no se puede guardar lo dice en su página. Cada actualización fallida explica por qué antes de abrir la página de la versión. Una segunda copia de la app que no recibe respuesta abre una ventana pequeña propia que sigue intentándolo y, a los 30 segundos, avisa de que la primera puede estar colgada. Una carpeta que no se puede leer lo dice y se puede reintentar. Quien siga en la 1.21.1 ya no puede actualizarse solo: la app abre la página de la versión para descargarla a mano.",
+            "en": "A setting that cannot be saved says so on its page. Every failed update says why before opening the release page. A second copy of the app that gets no answer opens a small window of its own that keeps trying and, after 30 seconds, says the first copy may be hung. A folder that cannot be read says so and can be tried again. Anyone still on 1.21.1 can no longer update by themselves: the app opens the release page so the new version can be downloaded by hand."
+          }
+        },
+        {
+          "heading": {
+            "es": "Pequeños detalles",
+            "en": "Small details"
+          },
+          "body": {
+            "es": "Intro pulsa el botón principal de un diálogo (menos en «Eliminar servidor», donde no hace nada) y Esc siempre lo cierra. El aviso de cambios sin guardar vale en cada cierre, no solo una vez, y un recordatorio apagado sigue apagado. Los colores que escribes se guardan al dejar de teclear medio segundo. Un «&» en el MOTD se ve tal cual, como en el juego, y un límite de jugadores negativo se muestra como 0. Las unidades de memoria y de tiempo se traducen. No se busca una actualización mientras otra está en marcha, y cambiar al mismo idioma no pide reiniciar. Los registros y los nombres de las copias ya no dependen del formato de fecha y hora del PC.",
+            "en": "Enter presses a dialog's main button (except in \"Delete server\", where it does nothing) and Esc always closes it. The unsaved-changes warning works on every close, not just once, and a reminder that is turned off stays off. Colours you type are saved when you pause for half a second. An \"&\" in the MOTD is shown as it is, the way the game shows it, and a negative player limit shows as 0. Memory and time units are translated. No update check runs while another update is in progress, and switching to the same language does not ask for a restart. Logs and backup names no longer depend on the PC's date and time format."
+          }
+        }
+      ],
+      "prs": [
+        300,
+        303,
+        304
+      ]
+    },
+    {
+      "id": "mods-store-fixes",
+      "kind": "fix",
+      "areas": [
+        "mods"
+      ],
+      "title": {
+        "es": "Mods y tienda: arreglos pequeños",
+        "en": "Mods and store: small fixes",
+        "pt": "Mods e loja: pequenas correções",
+        "fr": "Mods et boutique : petites corrections",
+        "de": "Mods und Store: kleine Korrekturen"
+      },
+      "summary": {
+        "es": "Al instalar un mod sobre una versión antigua, el aviso dice qué copias quitó y se queda hasta que lo cierras. Instalar elige la versión estable más nueva antes que una alfa o beta más reciente, y actualizar un mod desactivado ya no lo deja activado.",
+        "en": "When a mod is installed over an older copy, the notice names the copies it removed and stays until you dismiss it. Installing picks the newest release over a newer alpha or beta, and updating a disabled mod no longer leaves it switched on.",
+        "pt": "Ao instalar um mod sobre uma versão antiga, o aviso diz quais cópias removeu e fica até você fechá-lo. Instalar escolhe a versão estável mais nova antes de uma alfa ou beta mais recente, e atualizar um mod desativado não o deixa mais ativado.",
+        "fr": "Quand un mod s'installe par-dessus une ancienne copie, l'avis nomme les copies retirées et reste jusqu'à ce que vous le fermiez. L'installation choisit la version stable la plus récente avant une alpha ou bêta plus récente, et mettre à jour un mod désactivé ne le laisse plus activé.",
+        "de": "Wird ein Mod über eine ältere Kopie installiert, nennt der Hinweis die entfernten Kopien und bleibt, bis du ihn schließt. Die Installation wählt die neueste stabile Version vor einer neueren Alpha oder Beta, und das Aktualisieren eines deaktivierten Mods lässt ihn nicht mehr eingeschaltet zurück."
+      },
+      "sections": [
+        {
+          "heading": {
+            "es": "Más arreglos",
+            "en": "More fixes"
+          },
+          "body": {
+            "es": "En Linux y macOS, los mods de un servidor en marcha se tratan como en uso. Los metadatos de un jar se leen con un límite de tamaño, y los nombres de versión que llegan de servidores de descarga se comprueban antes de usarlos. Calcular las huellas de una carpeta grande ya no gasta el tiempo de la tienda al exportar. Los filtros de la tienda se desplazan cuando no caben, y un «!» en el nombre del servidor sale bien en el script del modpack exportado. Dos escrituras de una misma configuración ya no comparten archivo temporal.",
+            "en": "On Linux and macOS, a running server's mods are treated as in use. A jar's metadata is read with a size limit, and version names that arrive from download servers are checked before use. Hashing a large folder no longer uses up the store's time on export. The store's filters scroll when they do not fit, and a \"!\" in the server's name comes out right in the exported modpack's script. Two writes of one config no longer share a temporary file."
+          }
+        }
+      ],
+      "prs": [
+        298
       ]
     }
   ]
