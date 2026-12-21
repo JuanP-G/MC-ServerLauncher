@@ -65,6 +65,9 @@ public partial class NewServerView : UserControl
     private string? _detectedFolder;
     private readonly ServerDetectionService _detection = new();
 
+    /// <summary>How a folder is read; the real detection unless a test replaces it.</summary>
+    internal Func<string, ServerDetection> Detect { get; set; }
+
     // Buffered progress log (see LogBatcher: the Forge installer prints thousands of lines).
     private readonly LogBatcher _log;
 
@@ -86,6 +89,7 @@ public partial class NewServerView : UserControl
         IEnumerable<int>? usedBedrockPorts = null)
     {
         InitializeComponent();
+        Detect = folder => _detection.Detect(folder);
         _usedPorts = new HashSet<int>(usedPorts ?? Enumerable.Empty<int>());
         _usedBedrockPorts = (usedBedrockPorts ?? Enumerable.Empty<int>()).ToList();
         _registeredFolders = (registeredFolders ?? Enumerable.Empty<string>()).ToList();
@@ -534,10 +538,37 @@ public partial class NewServerView : UserControl
         if (string.IsNullOrEmpty(folder) || folder == _detectedFolder) return;
 
         _detectedFolder = folder;
-        var found = await Task.Run(() => _detection.Detect(folder));
+        ServerDetection found;
+        try
+        {
+            found = await Task.Run(() => Detect(folder));
+        }
+        catch (Exception ex)
+        {
+            if (folder != _detectedFolder) return;
+            ShowUnreadable(ErrorMessages.Describe(ex));
+            return;
+        }
         if (folder != _detectedFolder) return;   // another folder was chosen while this one was read
 
         ShowDetection(folder, found);
+    }
+
+    /// <summary>The folder could not be read: says why, and lets the same folder be tried again.</summary>
+    /// <remarks>
+    /// A folder without permission to list it used to fail inside a task nobody awaited (the box's
+    /// LostFocus): nothing on screen, the last folder's findings left in place, and choosing the same
+    /// folder again did nothing, because it counted as already read.
+    /// </remarks>
+    internal void ShowUnreadable(string reason)
+    {
+        _detectedFolder = null;
+        _detected = null;
+        ApplyDetection();
+        DetectionMissing.Text = Localizer.Format("Cs_FolderUnreadableFmt", reason);
+        DetectionMissing.IsVisible = true;
+        UpdatePathWarning();
+        UpdateEula();
     }
 
     /// <summary>Takes what a folder turned out to be and puts it on screen.</summary>

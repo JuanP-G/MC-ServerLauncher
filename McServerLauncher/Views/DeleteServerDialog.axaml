@@ -34,7 +34,8 @@
         </StackPanel>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="20,8,20,16" Spacing="8">
-            <Button Content="{loc:Loc Cancel}" Click="Cancel_Click" />
+            <!-- Esc cancels; Enter deliberately presses nothing here, since the other button deletes. -->
+            <Button Content="{loc:Loc Cancel}" Click="Cancel_Click" IsCancel="True" />
             <Button x:Name="DeleteButton" Background="{StaticResource DangerButton}" Foreground="White"
                     Content="{loc:Loc Del_Delete}" Click="Delete_Click" />
         </StackPanel>

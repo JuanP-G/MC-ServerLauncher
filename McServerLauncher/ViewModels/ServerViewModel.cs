@@ -92,6 +92,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     private const int MaxAutoRestarts = 3;
     private static readonly TimeSpan StabilityWindow = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan AutoRestartDelay = TimeSpan.FromSeconds(5);
+
+    /// <summary>The pause before restarting after a crash. A seam: a test holds it open.</summary>
+    internal Func<Task> AutoRestartWait { get; set; } = () => Task.Delay(AutoRestartDelay);
     private int _consecutiveCrashes;
 
     /// <summary>
@@ -607,6 +610,11 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         if (row.Effects.HasFlag(ConfigEffect.RestartWakeListener)) FollowPortChange();
         if (row.Effects.HasFlag(ConfigEffect.ReloadBackups)) Backups.RefreshIfLoaded();
         if (row.Effects.HasFlag(ConfigEffect.RecheckFirewall)) _ = RefreshFirewallNoticeAsync();
+        if (row.Effects.HasFlag(ConfigEffect.RefreshTunnels))
+        {
+            _ = _tunnel.RefreshAsync();
+            _ = RefreshBedrockAddressAsync();
+        }
 
         if (row.ModsProperties.Length > 0 || row.Effects != ConfigEffect.None)
             Mods.ApplyConfigChange(row.ModsProperties, row.Effects);
@@ -917,6 +925,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     /// </remarks>
     private void OnConsoleLine(string line) => OnConsoleLine(line, ConsoleLineKind.Launcher);
 
+    /// <summary>A line of the launcher's own in this server's console.</summary>
+    internal void SayInConsole(string line) => OnConsoleLine(line);
+
     /// <summary>A line from the server process, classified by where it came from.</summary>
     private void OnServerLine(string line, ConsoleSource source)
     {
@@ -1165,11 +1176,17 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     [RelayCommand(CanExecute = nameof(CanStart))]
     private async Task Start()
     {
-        _consecutiveCrashes = 0; // a deliberate Start gives auto-restart a fresh budget
+        ForgetLastStartsWarnings();
+        await StartInternalAsync(isAutoRestart: false);
+    }
+
+    /// <summary>What a start someone asked for begins without: Start's and Restart's alike.</summary>
+    private void ForgetLastStartsWarnings()
+    {
+        _consecutiveCrashes = 0; // a deliberate start gives auto-restart a fresh budget
         _moddedKickWarned = false; // and a fresh chance to explain the kick, in case the mods changed
         _pathRejectionWarned = false;
         _startFailureIsFinal = false;
-        await StartInternalAsync(isAutoRestart: false);
     }
 
     /// <summary>
@@ -1224,7 +1241,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             // busy port, a path Paper refuses, a dependency check cancelled) left a server with
             // wake-on-demand asleep and deaf until the app was restarted. Starting it twice is
             // harmless: Start lets go of the old socket first.
-            if (!_process.IsRunning) _wake.Start();
+            // Not once the app has closed or the server been removed meanwhile: its listener was let
+            // go of on purpose then, and taking the port again would answer for a server that is gone.
+            if (!_process.IsRunning && shutdowns == _shutdowns) _wake.Start();
 
             IsPreparing = false;
         }
@@ -1372,8 +1391,12 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     /// </summary>
     private void OnUnexpectedExit(int? exitCode) => RunOnUi(() => _ = HandleUnexpectedExitAsync(exitCode));
 
-    private async Task HandleUnexpectedExitAsync(int? exitCode)
+    internal async Task HandleUnexpectedExitAsync(int? exitCode)
     {
+        // Taken now, not after the pause: the app closing or the server being removed during those
+        // five seconds used to go unseen, because the start that followed counted from after it,
+        // and a JVM was launched that nothing would watch or stop.
+        var shutdowns = _shutdowns;
         try
         {
             // A start that dies over the memory agent is the agent's doing, not a crash to count.
@@ -1409,10 +1432,11 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
             OnConsoleLine(Localizer.Format("Msg_AutoRestartingFmt", _consecutiveCrashes,
                 MaxAutoRestarts));
-            await Task.Delay(AutoRestartDelay);
+            await AutoRestartWait();
 
             // Only proceed if nothing else already started it in the meantime (e.g. the user
-            // clicked Start manually right after the crash).
+            // clicked Start manually right after the crash), and if the server is still the app's.
+            if (shutdowns != _shutdowns) return;
             if (CanStart)
                 await StartInternalAsync(isAutoRestart: true);
         }
@@ -1480,11 +1504,25 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         }
     }
 
+    /// <remarks>
+    /// A deliberate start, like Start: it gets the same fresh warnings (see
+    /// <see cref="ForgetLastStartsWarnings"/>), which it used to keep from the last run, so a server
+    /// whose start had been judged hopeless could not be restarted into trying again. A stop that
+    /// fails is said in the console; it used to escape the button as an unhandled error.
+    /// </remarks>
     [RelayCommand(CanExecute = nameof(CanStop))]
     private async Task Restart()
     {
-        await BackupCoordinator.StopAsync(() => _process.StopAsync(StopTimeout), backupAfter: false);
-        _consecutiveCrashes = 0; // a deliberate Restart gives auto-restart a fresh budget too
+        try
+        {
+            await BackupCoordinator.StopAsync(() => _process.StopAsync(StopTimeout), backupAfter: false);
+        }
+        catch (Exception ex)
+        {
+            OnConsoleLine(Localizer.Format("Msg_ErrorFmt", ErrorMessages.Describe(ex)));
+            return;   // whatever is still running is not started a second time
+        }
+        ForgetLastStartsWarnings();
         await StartInternalAsync(isAutoRestart: false);
     }
 
@@ -1583,8 +1621,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         MotdText = props.TryGetValue("motd", out var m) && !string.IsNullOrWhiteSpace(m)
             ? m
             : ServerPropertiesService.DefaultMotd;
+        // A negative limit is what somebody typed, not a number of places: the card said "0/-5".
         _maxPlayers = props.TryGetValue("max-players", out var mp) && int.TryParse(mp, out var n)
-            ? n
+            ? Math.Max(0, n)
             : ServerPropertiesService.DefaultMaxPlayers;
         UpdatePlayerCount();
         LoadIcon();
@@ -1676,7 +1715,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         FeedPerformance(sample);
 
         CpuText = $"{sample.CpuPercent:0.#} %";
-        RamText = $"{ramMb} MB";
+        RamText = ByteSize.Megabytes(ramMb);
         UptimeText = FormatUptime(sample.Uptime);
 
         // Feed the mini charts; snapshots because the Sparkline control re-renders per assignment.
@@ -1688,10 +1727,10 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         RamSeries = _ramHistory.ToArray();
     }
 
-    private static string FormatUptime(TimeSpan t) =>
+    internal static string FormatUptime(TimeSpan t) =>
         t.TotalHours >= 1
-            ? $"{(int)t.TotalHours}h {t.Minutes}m {t.Seconds}s"
-            : $"{t.Minutes}m {t.Seconds}s";
+            ? Localizer.Format("Uptime_HmsFmt", (int)t.TotalHours, t.Minutes, t.Seconds)
+            : Localizer.Format("Uptime_MsFmt", t.Minutes, t.Seconds);
 
     /// <summary>
     /// The mirror of <see cref="Activate"/>: stops watching, and stops the server if it is running.

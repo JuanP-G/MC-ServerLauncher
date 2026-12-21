@@ -305,8 +305,9 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   `Safe.Note(area, qué, error)` en vez de un `catch` vacío. El ejecutor del agente comprueba tras la
   descarga que el usuario no se haya desconectado entretanto, y `CanManageTunnelsAsync` recuerda un sí solo
   para el «tunnel not found» de Playit, no para cualquier fallo que no sea de autenticación.
-- **Cerrar la ventana.** `CloseDecision` ordena las respuestas: esconder en la bandeja, retener una vez por
-  ajustes sin guardar, apagar o —mientras ya hay un apagado en marcha— quedarse, porque el apagado termina él
+- **Cerrar la ventana.** `CloseDecision` ordena las respuestas: esconder en la bandeja, retener por
+  ajustes sin guardar (una vez por los ajustes en pantalla: guardarlos o descartarlos lo borra, así que
+  cada nuevo cambio sin guardar vuelve a retener un cierre), apagar o —mientras ya hay un apagado en marcha— quedarse, porque el apagado termina él
   mismo el proceso. `MainViewModel.ShutdownAllAsync` nunca lanza: intenta cada paso y anota su fallo, así que
   un servidor no deja la lista sin guardar, y responde falso si queda algún proceso en marcha, lo que impide
   instalar una actualización. Tras una actualización que no se pudo aplicar, `ResumeServers` vuelve a activar
@@ -892,7 +893,10 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
 - **`MarkdownParser`** / **`MarkdownBody`** — un lector de Markdown deliberadamente parcial para las
   descripciones largas de Modrinth, y el comportamiento que convierte sus bloques en controles. El
   lector va línea a línea con un método por tipo de bloque; el orden en que `BlockReader.Read` los
-  prueba es lo que decide cómo se lee una línea, y `MarkdownParserTests` lo fija.
+  prueba es lo que decide cómo se lee una línea, y `MarkdownParserTests` lo fija. `MarkdownBody` lee
+  fuera del hilo de la interfaz y construye `BlocksPerTurn` bloques cada vez, para que una descripción
+  larga no congele la ventana; un enlace cuyo texto no dice su sitio lleva el sitio (en punycode)
+  detrás, en gris.
 - **`MinecraftRange`** — si una versión de Minecraft cumple el rango que declara un mod.
 
 ## Flujos importantes
@@ -1207,7 +1211,10 @@ está en pantalla.
   (`Services/ColorPalette`), el espectro y la barra de tono de `Avalonia.Controls.ColorPicker` si se
   piden, y una línea que dice si el color se va a leer —contraste WCAG contra el fondo de la consola,
   4,5 para el texto de la consola y 3 para los colores de las notificaciones—. La caja `#RRGGBB` se
-  queda, y un código a medio escribir nunca llega al ajuste.
+  queda, y un código a medio escribir nunca llega al ajuste: un color tecleado se usa y se guarda tras
+  medio segundo sin escribir, o en el momento al salir de la página. Un ajuste que no se puede escribir
+  (disco lleno, el archivo en manos de otro programa) pone un aviso arriba de la página que dice por
+  qué, hasta que un guardado funciona.
 - **Acerca de** (`AboutView`) enseña la versión, la búsqueda de actualizaciones y los enlaces.
   `UpdateCheck` separa las respuestas que puede tener *Buscar actualizaciones* —al día, hay una
   nueva, no se pudo preguntar—, que antes se veían igual. «No se pudo preguntar» incluye que GitHub
@@ -1367,7 +1374,10 @@ en disco un paquete completo y verificado por checksum y por firma, y cualquier 
 funcionando. Hay instalaciones que no pueden sustituirse a sí mismas — un AppImage que root movió a
 `/opt`, un bundle en una ubicación de solo lectura, la app arrancada con `dotnet run` — y
 `SelfUpdater.Blocker` lo dice; esas, y una release que no traiga nada para esta plataforma, caen en
-abrir la página de la release.
+abrir la página de la release. Cualquier otro fallo (una descarga cortada, un disco lleno, un instalador
+que no arranca) primero deja el aviso como estaba, dice por qué con `ErrorMessages` y solo después abre
+la página. La comprobación periódica se salta su vuelta mientras una actualización descarga o se
+instala, así que nunca escribe su oferta encima del progreso del aviso.
 
 **Una actualización se puede cancelar mientras descarga.** El aviso cambia *Actualizar* por *Cancelar* en
 cuanto empieza a bajar el paquete (`MainViewModel.CanCancelUpdate`); el botón cancela el token que entra
@@ -1592,7 +1602,8 @@ y `ServerViewModel` lo reinicia con un presupuesto (unos pocos intentos dentro d
 estabilidad) para evitar bucles de crash. `CrashReportService` lee el crash report del servidor para
 sacar un motivo legible, que va a la **consola** junto al código de salida; las notificaciones
 (`ToastService`, una por el crash y otra si el presupuesto se agota) son genéricas y solo salen cuando
-la ventana no está delante.
+la ventana no está delante. El reinicio toma la cuenta de apagados al atender el crash y la comprueba
+tras la pausa, así que cerrar la app (o quitar el servidor) durante esa pausa no lanza nada.
 
 ### Bandeja del sistema
 `App` instala un `TrayIcon`. Dos ajustes (Ajustes → General) deciden qué hace la ventana, y los dos se
@@ -2012,6 +2023,15 @@ garantía de corrección, no orden: una segunda copia arranca sus propios proces
 escuchas de wake y temporizadores de inactividad, muestra como parado un servidor que la primera
 tiene corriendo, y pulsar Iniciar entonces significa dos JVM escribiendo sobre la misma carpeta de
 mundo.
+
+Si la otra copia tiene el bloqueo pero no contesta (se está cerrando, está parando servidores o se ha
+colgado), el arranque reintenta dos segundos y después, en vez de salir en silencio, abre
+`BlockedLaunchWindow` en lugar de la app. Su `BlockedLaunchViewModel` vuelve a preguntar cada dos
+segundos con `Program.RetryBlockedLaunch`: si la otra copia responde, aparece su ventana y esta se
+cierra; si el bloqueo queda libre, este arranque lo toma y `App` construye la ventana principal como
+siempre. A los 30 segundos sin respuesta dice que puede estar colgada y ofrece abrir el administrador
+de tareas del sistema. Un arranque al iniciar sesión nunca la muestra: ya hay una copia en marcha, que
+es todo lo que buscaba.
 
 ### Buscar actualizaciones de mods/plugins
 `ModUpdater` (con `InstalledContentIndex` para saber qué es cada archivo) pide a `ModrinthService` identificar cada archivo instalado en Modrinth y marcar

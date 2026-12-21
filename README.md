@@ -450,7 +450,8 @@ stays where it is, also when you come from an earlier version (installers up to 
   whoever uses tunnels. You choose how the mark looks, where the strip shows and what you want to hear about
   (or turn announcements off, which stops the requests too) in **Settings → Announcements**.
 - **Stays out of the way** — minimize or close **to the system tray** and your servers keep running; launching
-  the app again brings that window back instead of opening a second copy. It can also open at sign-in,
+  the app again brings that window back instead of opening a second copy (if that copy is busy closing or
+  stuck, a small window says so and waits for it). It can also open at sign-in,
   straight into the tray.
 - **Discord presence** — if Discord is running, your profile shows what you are hosting: one server with its
   name, type, version and players; several with only how many there are. Never the address or the players'

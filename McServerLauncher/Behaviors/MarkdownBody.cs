@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
+using Avalonia.Threading;
 using McServerLauncher.Services;
 
 namespace McServerLauncher.Behaviors;
@@ -39,6 +40,10 @@ public static class MarkdownBody
     private static readonly IBrush QuoteBrush = new ImmutableSolidColorBrush(Color.Parse("#2AFFFFFF"));
     private static readonly IBrush CodeBackground = new ImmutableSolidColorBrush(Color.Parse("#1A1A1A"));
     private static readonly IBrush RuleBrush = new ImmutableSolidColorBrush(Color.Parse("#22FFFFFF"));
+    private static readonly IBrush HostBrush = new ImmutableSolidColorBrush(Color.Parse("#8B949E"));
+
+    /// <summary>How many blocks are built before the window gets a turn to draw and take input.</summary>
+    internal const int BlocksPerTurn = 20;
 
     /// <summary>Parses off the UI thread, then builds the controls on it.</summary>
     /// <remarks>
@@ -70,10 +75,19 @@ public static class MarkdownBody
 
         if (!ReferenceEquals(GetSource(panel), markdown)) return;
 
+        // Built a few blocks at a time. A description at the parser's limits (400 blocks, 120 links)
+        // took most of a second to build in one go, with the window frozen for all of it; between
+        // turns it keeps drawing and answering, and the top of the page is there to read at once.
         panel.Children.Clear();
-        foreach (var block in blocks)
+        for (var i = 0; i < blocks.Count; i++)
         {
-            var control = Build(block);
+            if (i > 0 && i % BlocksPerTurn == 0)
+            {
+                await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Background);
+                if (!ReferenceEquals(GetSource(panel), markdown)) return;   // another mod was opened
+            }
+
+            var control = Build(blocks[i]);
             if (control is not null) panel.Children.Add(control);
         }
     }
@@ -216,19 +230,33 @@ public static class MarkdownBody
         }
     }
 
-    private static Control BuildLink(string label, string url)
+    /// <remarks>
+    /// The text of a link is whatever the mod's author wrote, so "Download on Modrinth" can lead
+    /// anywhere, and the address used to be only in a tooltip nobody waits for. When the text does
+    /// not name where the link goes, its site is written after it in grey, the way a mail program
+    /// shows a sender's address. The site is the punycode form, so a look-alike written with other
+    /// alphabets shows as what it is.
+    /// </remarks>
+    internal static Control BuildLink(string label, string url)
     {
         var link = new TextBlock
         {
-            Text = label,
             Foreground = LinkBrush,
             Cursor = HandCursor,
             FontSize = 13,
-            TextDecorations = new TextDecorationCollection
+            Inlines = new InlineCollection
             {
-                new TextDecoration { Location = TextDecorationLocation.Underline }
+                new Run(label)
+                {
+                    TextDecorations = new TextDecorationCollection
+                    {
+                        new TextDecoration { Location = TextDecorationLocation.Underline }
+                    }
+                }
             }
         };
+        if (HiddenHost(label, url) is { } host)
+            link.Inlines.Add(new Run($" ({host})") { Foreground = HostBrush });
         ToolTip.SetTip(link, url);
         link.PointerPressed += (_, e) =>
         {
@@ -237,5 +265,16 @@ public static class MarkdownBody
             e.Handled = true;
         };
         return link;
+    }
+
+    /// <summary>The site a link leads to, when its text does not already say it; otherwise null.</summary>
+    internal static string? HiddenHost(string label, string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || string.IsNullOrEmpty(uri.IdnHost))
+            return null;
+
+        var host = uri.IdnHost.StartsWith("www.", StringComparison.OrdinalIgnoreCase)
+            ? uri.IdnHost[4..] : uri.IdnHost;
+        return label.Contains(host, StringComparison.OrdinalIgnoreCase) ? null : host;
     }
 }

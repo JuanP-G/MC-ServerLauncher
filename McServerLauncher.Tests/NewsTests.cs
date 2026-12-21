@@ -222,6 +222,30 @@ public class NewsViewModelTests : IDisposable
     private static NewsContext Here => new("windows", new Version(1, 22, 0), false, "en");
 
     [Fact]
+    public void TheSameNoticesAgainLeaveTheListAsItIs()
+    {
+        var (vm, _, _) = Make();
+        IReadOnlyList<NewsItem> items = [Tip("a", 1), Tip("b", 2)];
+        vm.SetNotices(items, Here);
+        var builds = vm.RowBuilds;
+        var rows = vm.Notices.ToList();
+        var shown = vm.NoticeEntries.ToList();
+
+        // A look at the file that found nothing new, the window coming back: the same board.
+        vm.SetNotices(items, Here);
+        vm.OnSettingsChanged();
+
+        Assert.Equal(builds, vm.RowBuilds);
+        Assert.Equal(rows, vm.Notices);
+        Assert.Equal(shown, vm.NoticeEntries);
+
+        // Something that does change the list still changes it.
+        vm.SetNotices([Tip("a", 1), Tip("b", 2), Tip("c", 3)], Here);
+        Assert.True(vm.RowBuilds > builds);
+        Assert.Equal(3, vm.Notices.Count);
+    }
+
+    [Fact]
     public void TheListShowsThreeNoticesAndFoldsTheRestSoTheVersionsStayInSight()
     {
         var (vm, _, _) = Make();

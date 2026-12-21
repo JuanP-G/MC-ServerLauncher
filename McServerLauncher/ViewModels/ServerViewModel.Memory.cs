@@ -178,6 +178,7 @@ public partial class ServerViewModel
             ? new GcLogTail(GcLogging.LogPath(Config.FolderPath))
             : null;
         _gcPump = Task.CompletedTask;
+        _gcLogFailureNoted = false;
     }
 
     private static int Distance(IReadOnlyDictionary<string, string> props, string key) =>
@@ -197,15 +198,34 @@ public partial class ServerViewModel
         _gcPump = ReadGcLogAsync(tracker, tail);
     }
 
-    private async Task ReadGcLogAsync(MemorySessionTracker tracker, GcLogTail tail)
+    /// <remarks>
+    /// A look that fails (the log rotated away under it, a line it cannot take) is logged, once per
+    /// run, and the next pulse looks again. It used to fault a task nobody observed: nothing said why
+    /// the card stopped moving, and the error surfaced later as an unobserved task exception.
+    /// </remarks>
+    internal async Task ReadGcLogAsync(MemorySessionTracker tracker, GcLogTail tail)
     {
-        var folder = Config.FolderPath;
-        var useAgent = _agentRun;
-        var (lines, status) = await Task.Run(() => (tail.ReadNewLines(),
-            useAgent ? MemoryAgent.ReadStatus(folder, DateTime.UtcNow, TimeSpan.FromSeconds(20)) : null));
-        ApplyGcLines(tracker, lines);
-        if (ReferenceEquals(tracker, _memTracker)) ShowJavaHeap(tracker, status);
+        try
+        {
+            var folder = Config.FolderPath;
+            var useAgent = _agentRun;
+            var (lines, status) = await Task.Run(() => (tail.ReadNewLines(),
+                useAgent ? MemoryAgent.ReadStatus(folder, DateTime.UtcNow, TimeSpan.FromSeconds(20)) : null));
+            ApplyGcLines(tracker, lines);
+            if (ReferenceEquals(tracker, _memTracker)) ShowJavaHeap(tracker, status);
+        }
+        catch (Exception ex)
+        {
+            if (_gcLogFailureNoted) return;
+            _gcLogFailureNoted = true;
+            Safe.Note("memory", "read the GC log", ex);
+        }
     }
+
+    /// <summary>
+    /// Whether this run's GC log has already failed once (it is logged only the first time).
+    /// </summary>
+    private bool _gcLogFailureNoted;
 
     private void ApplyGcLines(MemorySessionTracker tracker, IReadOnlyList<string> lines)
     {

@@ -191,6 +191,24 @@ public class BeaconTests(AvaloniaFixture ui)
     }
 
     [Fact]
+    public void TurnedOffItStaysOffWhateverItsClassesDo() =>
+        ui.Run(() =>
+        {
+            var panel = Beacon();
+            var window = new Window { Content = panel };
+            window.Show();
+            Assert.True(McServerLauncher.Behaviors.BeaconBehavior.IsWaiting(panel));
+
+            McServerLauncher.Behaviors.BeaconBehavior.SetIsEnabled(panel, false);
+            panel.Classes.Add("quiet");
+            panel.Classes.Remove("quiet");
+
+            // #160: the handler for the classes stayed, and the change started the timer again.
+            Assert.False(McServerLauncher.Behaviors.BeaconBehavior.IsWaiting(panel));
+            window.Close();
+        });
+
+    [Fact]
     public void EachReminderPlaysAgainByTakingTurnsWithTwoClasses() =>
         ui.Run(() =>
         {

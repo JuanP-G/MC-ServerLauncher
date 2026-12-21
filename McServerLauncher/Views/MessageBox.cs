@@ -26,6 +26,20 @@ public static class MessageBox
     /// <remarks>The result is null when the window is closed with the title-bar X.</remarks>
     private static Task<bool?> BuildAndShow(string message, string title, bool confirm, Window? owner)
     {
+        var (window, answer) = Build(message, title, confirm);
+
+        var ownerWindow = owner ?? MainWindow;
+        if (ownerWindow is not null)
+            window.ShowDialog(ownerWindow);
+        else
+            window.Show();
+
+        return answer;
+    }
+
+    /// <summary>The dialog, not shown yet, and what the user will choose in it.</summary>
+    internal static (Window Window, Task<bool?> Answer) Build(string message, string title, bool confirm)
+    {
         var result = new TaskCompletionSource<bool?>();
         var window = new Window
         {
@@ -43,14 +57,7 @@ public static class MessageBox
 
         void Close(bool? r) { result.TrySetResult(r); window.Close(); }
         window.Content = BuildContent(message, BuildButtons(confirm, Close));
-
-        var ownerWindow = owner ?? MainWindow;
-        if (ownerWindow is not null)
-            window.ShowDialog(ownerWindow);
-        else
-            window.Show();
-
-        return result.Task;
+        return (window, result.Task);
     }
 
     /// <summary>The message above its buttons.</summary>
@@ -66,6 +73,10 @@ public static class MessageBox
     };
 
     /// <summary>Yes and No for a question, a single OK for a notice. Each calls <paramref name="close"/>.</summary>
+    /// <remarks>
+    /// Enter presses the main button and Esc the way out (No, or OK for a notice), as in any other
+    /// dialog; before, both keys did nothing and the mouse was the only way to answer.
+    /// </remarks>
     private static StackPanel BuildButtons(bool confirm, Action<bool?> close)
     {
         var buttons = new StackPanel
@@ -78,12 +89,18 @@ public static class MessageBox
 
         if (confirm)
         {
-            buttons.Children.Add(BuildButton(Localizer.Get("Btn_No"), accent: false, () => close(false)));
-            buttons.Children.Add(BuildButton(Localizer.Get("Btn_Yes"), accent: true, () => close(true)));
+            var no = BuildButton(Localizer.Get("Btn_No"), accent: false, () => close(false));
+            no.IsCancel = true;
+            var yes = BuildButton(Localizer.Get("Btn_Yes"), accent: true, () => close(true));
+            yes.IsDefault = true;
+            buttons.Children.Add(no);
+            buttons.Children.Add(yes);
         }
         else
         {
-            buttons.Children.Add(BuildButton(Localizer.Get("Whatsnew_Ok"), accent: true, () => close(true)));
+            var ok = BuildButton(Localizer.Get("Whatsnew_Ok"), accent: true, () => close(true));
+            ok.IsDefault = ok.IsCancel = true;
+            buttons.Children.Add(ok);
         }
         return buttons;
     }

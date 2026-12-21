@@ -459,7 +459,8 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   la marca, dónde sale la banda y de qué quieres enterarte (o desactivas los anuncios, lo que también corta las
   peticiones).
 - **No estorba** — minimiza o cierra **a la bandeja** y tus servidores siguen; abrir la app otra vez recupera
-  esa ventana en vez de abrir una segunda copia. También puede abrirse al iniciar sesión, directamente en la
+  esa ventana en vez de abrir una segunda copia (si esa copia está cerrándose o colgada, una ventanita lo
+  dice y la espera). También puede abrirse al iniciar sesión, directamente en la
   bandeja.
 - **Presencia en Discord** — si Discord está abierto, tu perfil muestra lo que alojas: un servidor con su
   nombre, tipo, versión y jugadores; varios, solo cuántos son. Nunca la dirección ni los nombres de los

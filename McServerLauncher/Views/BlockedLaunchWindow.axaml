@@ -1,0 +1,97 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:McServerLauncher.Localization"
+        xmlns:ic="using:FluentIcons.Avalonia"
+        x:Class="McServerLauncher.Views.BlockedLaunchWindow"
+        xmlns:vm="using:McServerLauncher.ViewModels"
+        x:DataType="vm:BlockedLaunchViewModel"
+        Title="MC Server Launcher"
+        Icon="/Resources/app.ico"
+        Width="500" SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Styles>
+        <!-- The card says "working on it" in the app's neutral surface, and turns amber once it has
+             waited long enough to be worth worrying about. -->
+        <Style Selector="Border.status">
+            <Setter Property="Background" Value="{StaticResource SurfaceCard}" />
+            <Setter Property="BorderBrush" Value="{StaticResource SurfaceEdge}" />
+        </Style>
+        <Style Selector="Border.status.stuck">
+            <Setter Property="Background" Value="{StaticResource SemanticWarnFill}" />
+            <Setter Property="BorderBrush" Value="{StaticResource SemanticWarnEdge}" />
+        </Style>
+        <Style Selector="Border.status ic|FluentIcon.mark">
+            <Setter Property="Foreground" Value="{StaticResource AccentSelected}" />
+        </Style>
+        <Style Selector="Border.status.stuck ic|FluentIcon.mark">
+            <Setter Property="Foreground" Value="{StaticResource SemanticWarn}" />
+        </Style>
+    </Window.Styles>
+
+    <!-- DataContext: BlockedLaunchViewModel. The app's name and what is going on, a card that says
+         what this window is doing about it, and the two ways out. -->
+    <StackPanel Margin="28,26,28,22" Spacing="20">
+
+        <Grid ColumnDefinitions="Auto,*">
+            <Image Source="avares://McServerLauncher/Resources/app.ico" Width="52" Height="52"
+                   VerticalAlignment="Top" RenderOptions.BitmapInterpolationMode="HighQuality" />
+            <StackPanel Grid.Column="1" Margin="16,2,0,0" Spacing="4">
+                <TextBlock Text="{loc:Loc Blocked_Title}" FontSize="18" FontWeight="SemiBold"
+                           TextWrapping="Wrap" />
+                <TextBlock Text="{loc:Loc Blocked_Subtitle}" FontSize="13.5" Opacity="0.72"
+                           TextWrapping="Wrap" LineHeight="20" />
+            </StackPanel>
+        </Grid>
+
+        <Border x:Name="StatusCard" Classes="status" Classes.stuck="{Binding LooksStuck}"
+                BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+            <Panel>
+                <Grid ColumnDefinitions="Auto,*" Margin="16,14,16,16">
+                    <ic:FluentIcon Classes="mark" Icon="ArrowSync" FontSize="20" VerticalAlignment="Top"
+                                   Margin="0,1,0,0" IsVisible="{Binding !LooksStuck}" />
+                    <ic:FluentIcon Classes="mark" Icon="Warning" FontSize="20" VerticalAlignment="Top"
+                                   Margin="0,1,0,0" IsVisible="{Binding LooksStuck}" />
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0" Spacing="4">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{Binding StatusText}" FontSize="14" FontWeight="SemiBold"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="1" Text="{Binding ElapsedText}" FontSize="12" Opacity="0.6"
+                                       Margin="12,1,0,0" VerticalAlignment="Top" />
+                        </Grid>
+                        <TextBlock Text="{Binding DetailText}" FontSize="12.5" Opacity="0.75"
+                                   TextWrapping="Wrap" LineHeight="18" />
+                        <Button Command="{Binding OpenTaskManagerCommand}" Margin="0,8,0,0"
+                                HorizontalAlignment="Left" Padding="10,4" FontSize="12.5">
+                            <Button.IsVisible>
+                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                    <Binding Path="LooksStuck" />
+                                    <Binding Path="CanOpenTaskManager" />
+                                </MultiBinding>
+                            </Button.IsVisible>
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ic:FluentIcon Icon="Open" FontSize="14" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding OpenTaskManagerText}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+                <ProgressBar Classes="edgeload" IsIndeterminate="True" VerticalAlignment="Bottom"
+                             IsVisible="{Binding IsAsking}" />
+            </Panel>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button x:Name="CloseButton" Content="{loc:Loc Blocked_Close}" MinWidth="96"
+                    HorizontalContentAlignment="Center" IsCancel="True" Click="Close_Click" />
+            <Button x:Name="RetryButton" Classes="accent" MinWidth="96" IsDefault="True"
+                    HorizontalContentAlignment="Center" Command="{Binding RetryCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <ic:FluentIcon Icon="ArrowClockwise" FontSize="14" VerticalAlignment="Center" />
+                    <TextBlock Text="{loc:Loc Blocked_Retry}" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
+    </StackPanel>
+</Window>

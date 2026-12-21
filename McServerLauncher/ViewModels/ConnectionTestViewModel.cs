@@ -575,6 +575,6 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
 
     /// <summary>The upload peak, in decimal units like the Mb/s beside it: 8 Mb/s is 1 MB/s.</summary>
     private static string Bytes(double bytes) =>
-        bytes >= 1_000_000 ? (bytes / 1_000_000).ToString("0.0", CultureInfo.CurrentCulture) + " MB"
-        : (bytes / 1_000).ToString("0", CultureInfo.CurrentCulture) + " kB";
+        bytes >= 1_000_000 ? ByteSize.Megabytes(bytes / 1_000_000, "0.0")
+        : Localizer.Format("Unit_KbFmt", (bytes / 1_000).ToString("0", CultureInfo.CurrentCulture));
 }

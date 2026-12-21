@@ -47,6 +47,13 @@ public partial class AppearanceSection : UserControl, IServerSettingsSection
 
     private Bitmap? _icon;
 
+    /// <summary>The green of the signal bars in the preview: the same every time, so made once.</summary>
+    private static readonly IBrush SignalGreen =
+        new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse(ReachabilitySignal.ReachableColour));
+
+    /// <summary>Lets go of an icon no longer shown. A seam: in a test it records instead.</summary>
+    internal Action<Bitmap> DisposeIcon { get; set; } = icon => icon.Dispose();
+
     /// <summary>The draft this page writes into. For tests.</summary>
     internal ServerSettingsDraft Draft => _draft;
 
@@ -101,9 +108,9 @@ public partial class AppearanceSection : UserControl, IServerSettingsSection
         Line1Box.Text = _doc.GetText(0);
         Line2Box.Text = _doc.GetText(1);
         NameBox.Text = _draft.Config.Name;
-        _icon = _draft.NewIcon is { } png ? ServerIconImage.Decode(png)
+        ReplaceIcon(_draft.NewIcon is { } png ? ServerIconImage.Decode(png)
             : _draft.RemoveIcon ? null
-            : ServerIconImage.Load(_draft.Live.FolderPath);
+            : ServerIconImage.Load(_draft.Live.FolderPath));
         ImageError.IsVisible = false;
         _hexSelection = null;   // a range of the text this replaced
 
@@ -162,7 +169,7 @@ public partial class AppearanceSection : UserControl, IServerSettingsSection
         Preview.TypeBrush = ServerTypeBrushes.For(config.Type);
         Preview.Version = config.GameVersion;
         Preview.PlayerCount = "0/" + MaxPlayers;
-        Preview.SignalBrush = new SolidColorBrush(Color.Parse(ReachabilitySignal.ReachableColour));
+        Preview.SignalBrush = SignalGreen;
         Preview.Icon = _icon;
 
         IconImage.Source = _icon;
@@ -238,16 +245,36 @@ public partial class AppearanceSection : UserControl, IServerSettingsSection
     internal void UseImage(string path)
     {
         var png = _icons.RenderIcon(path);
-        _icon = ServerIconImage.Decode(png);
         ImageError.IsVisible = false;
         _draft.UseIcon(png);
-        Refresh();
+        ShowIcon(ServerIconImage.Decode(png));
     }
 
     private void RemoveImage_Click(object? sender, RoutedEventArgs e)
     {
-        _icon = null;
         _draft.ClearIcon();
+        ShowIcon(null);
+    }
+
+    /// <summary>Shows <paramref name="icon"/> in place of the last one, and lets the last one go.</summary>
+    internal void ShowIcon(Bitmap? icon)
+    {
+        ReplaceIcon(icon);
         Refresh();
+    }
+
+    /// <remarks>
+    /// The old image is let go only after the preview and the picture box point at the new one, so
+    /// nothing draws a disposed bitmap. Every image picked or reloaded used to be left for the
+    /// garbage collector, and a bitmap's pixels live outside it, where it does not hurry.
+    /// </remarks>
+    private void ReplaceIcon(Bitmap? icon)
+    {
+        var old = _icon;
+        _icon = icon;
+        if (old is null || ReferenceEquals(old, icon)) return;
+        Preview.Icon = icon;
+        IconImage.Source = icon;
+        DisposeIcon(old);
     }
 }

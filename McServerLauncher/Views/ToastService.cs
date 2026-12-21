@@ -53,6 +53,9 @@ public sealed class ToastService
 
     internal int VisibleCount => _visible.Count;
 
+    /// <summary>Puts a toast's window on screen. A seam: a test cannot make the system refuse one.</summary>
+    internal Action<Window> ShowWindow { get; set; } = window => window.Show();
+
     /// <summary>
     /// True when nobody is looking at the app (window hidden in the tray, minimized or just not
     /// focused) — the situations in which a toast is actually useful.
@@ -94,9 +97,15 @@ public sealed class ToastService
             if (preview || SystemAllowsPopups()) Show(heading, source, message, icon, level, colours);
         });
 
+    /// <remarks>
+    /// A toast that fails to show is taken out of the list again. It used to stay in it: never on
+    /// screen and never closed, it kept a place in the stack, so the next toasts sat above a gap and,
+    /// after <see cref="MaxVisible"/> such failures, every new one pushed out a real one.
+    /// </remarks>
     private void Show(string heading, string source, string message, Icon icon,
         NotificationLevel level, NotificationSettings? colours)
     {
+        Window? shown = null;
         try
         {
             if (_visible.Count >= MaxVisible)
@@ -117,6 +126,7 @@ public sealed class ToastService
 
             var toast = BuildWindow(heading, source, message, icon, level, colours, bar);
             toast.Opacity = 0;
+            shown = toast;
             _visible.Add(toast);
 
             // One clock per toast, ticking until the window goes — whichever way it goes. The timer
@@ -146,13 +156,19 @@ public sealed class ToastService
             };
 
             bar.Width = ToastWidth - 2;
-            toast.Show();
+            ShowWindow(toast);
             Reposition();
             timer.Start();
         }
-        catch
+        catch (Exception ex)
         {
             // Toasts are best-effort; never let one break the app.
+            Safe.Note("toast", "show", ex);
+            if (shown is not null && _visible.Remove(shown))
+            {
+                try { shown.Close(); } catch { /* it never opened */ }
+                Reposition();
+            }
         }
     }
 

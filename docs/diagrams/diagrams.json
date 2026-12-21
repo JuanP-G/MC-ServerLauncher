@@ -1103,7 +1103,7 @@
           "ref": {
             "path": "McServerLauncher/ViewModels/ServerViewModel.cs",
             "after": "internal async Task StartInternalAsync",
-            "needle": "if (!_process.IsRunning) _wake.Start();"
+            "needle": "if (!_process.IsRunning && shutdowns == _shutdowns) _wake.Start();"
           }
         },
         {

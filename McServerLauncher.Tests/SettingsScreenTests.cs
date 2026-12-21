@@ -45,6 +45,7 @@ public class SettingsScreenTests
         Assert.Equal(before, settings.Notifications.ColorError);
 
         vm.ColorError = "#112233";
+        vm.CommitColours();   // typing paused
 
         Assert.Single(saves);
         Assert.Equal("#112233", settings.Notifications.ColorError);
@@ -62,6 +63,7 @@ public class SettingsScreenTests
 
         vm.ConsoleChatColor = "nope";
         vm.ConsoleChatColor = "#123456";
+        vm.CommitColours();   // typing paused
 
         Assert.Equal(1, applied);
         Assert.Equal("#123456", settings.ConsoleChatColor);

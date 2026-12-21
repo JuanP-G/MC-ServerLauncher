@@ -1767,4 +1767,31 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Store_VersionAlpha" xml:space="preserve">
     <value>Alpha</value>
   </data>
+  <data name="Blocked_Title" xml:space="preserve"><value>MC Server Launcher ist bereits geöffnet</value></data>
+  <data name="Blocked_Subtitle" xml:space="preserve"><value>Aber die bereits geöffnete Kopie antwortet nicht, daher kann ihr Fenster nicht angezeigt werden.</value></data>
+  <data name="Blocked_Waiting" xml:space="preserve"><value>Warte auf eine Antwort…</value></data>
+  <data name="Blocked_WaitingDetail" xml:space="preserve"><value>Das passiert meist, während sie sich schließt oder Server stoppt. Es wird weiter geprüft: Antwortet sie, erscheint ihr Fenster; ist sie geschlossen, öffnet sich stattdessen diese.</value></data>
+  <data name="Blocked_Stuck" xml:space="preserve"><value>Noch immer keine Antwort</value></data>
+  <data name="Blocked_StuckDetailFmt" xml:space="preserve"><value>Möglicherweise hängt sie. Wenn sich in ein paar Minuten nichts ändert, beende sie über {0} und öffne die App erneut.</value></data>
+  <data name="Blocked_TaskManagerWindows" xml:space="preserve"><value>den Task-Manager</value></data>
+  <data name="Blocked_TaskManagerMac" xml:space="preserve"><value>die Aktivitätsanzeige</value></data>
+  <data name="Blocked_TaskManagerLinux" xml:space="preserve"><value>die Systemüberwachung</value></data>
+  <data name="Blocked_Retry" xml:space="preserve"><value>Jetzt erneut versuchen</value></data>
+  <data name="Blocked_Close" xml:space="preserve"><value>Schließen</value></data>
+  <data name="Blocked_ElapsedFmt" xml:space="preserve"><value>Seit {0} keine Antwort</value></data>
+  <data name="Blocked_OpenTaskManagerWindows" xml:space="preserve"><value>Task-Manager öffnen</value></data>
+  <data name="Blocked_OpenTaskManagerMac" xml:space="preserve"><value>Aktivitätsanzeige öffnen</value></data>
+  <data name="Cs_FolderUnreadableFmt" xml:space="preserve"><value>Der Ordner konnte nicht gelesen werden: {0}</value></data>
+  <data name="Loader_RetryVersions" xml:space="preserve"><value>Erneut versuchen</value></data>
+  <data name="Msg_NewServerStepFailedFmt" xml:space="preserve"><value>Ein Teil der Einrichtung dieses Servers konnte nicht abgeschlossen werden: {0}. Der Rest lief weiter.</value></data>
+  <data name="Sol_FailedFmt" xml:space="preserve"><value>Das ging nicht: {0}</value></data>
+  <data name="Sol_CheckFailedFmt" xml:space="preserve"><value>Das konnte nicht geprüft werden: {0}</value></data>
+  <data name="Settings_NotSavedFmt" xml:space="preserve"><value>Die Änderungen auf dieser Seite konnten nicht gespeichert werden: {0}. Sie gelten, bis du die App schließt.</value></data>
+  <data name="Settings_NotSavedUnreadable" xml:space="preserve"><value>Die Änderungen auf dieser Seite werden nicht gespeichert: Die Einstellungsdatei konnte beim Öffnen der App nicht gelesen werden und wird nicht überschrieben, damit ihr Inhalt nicht verloren geht. Sie gelten, bis du die App schließt.</value></data>
+  <data name="Unit_BytesFmt" xml:space="preserve"><value>{0} B</value></data>
+  <data name="Unit_KbFmt" xml:space="preserve"><value>{0} KB</value></data>
+  <data name="Unit_MbFmt" xml:space="preserve"><value>{0} MB</value></data>
+  <data name="Unit_GbFmt" xml:space="preserve"><value>{0} GB</value></data>
+  <data name="Uptime_HmsFmt" xml:space="preserve"><value>{0} h {1} min {2} s</value></data>
+  <data name="Uptime_MsFmt" xml:space="preserve"><value>{0} min {1} s</value></data>
 </root>
