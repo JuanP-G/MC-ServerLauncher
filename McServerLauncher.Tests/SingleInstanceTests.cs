@@ -133,6 +133,64 @@ public class SingleInstanceTests : IDisposable
         Assert.True(recovered, "la activación quedó colgada tras una conexión que no escribió nada");
     }
 
+    // A launch that found the claim held and unanswered (#160) asks again from its window. These
+    // drive Program.RetryBlockedLaunch against the real lock and pipe: each of its three answers.
+
+    [Fact]
+    public async Task ABlockedLaunchIsAnsweredWhenTheRunningCopyListens()
+    {
+        using var running = SingleInstance.TryAcquire(out _);
+        Assert.NotNull(running);
+
+        var outcome = ViewModels.BlockedLaunchOutcome.StillBlocked;
+        var limit = DateTime.UtcNow + TimeSpan.FromSeconds(20);
+        while (outcome != ViewModels.BlockedLaunchOutcome.Answered && DateTime.UtcNow < limit)
+        {
+            outcome = Program.RetryBlockedLaunch();
+            if (outcome != ViewModels.BlockedLaunchOutcome.Answered) await Task.Delay(100);
+        }
+
+        Assert.Equal(ViewModels.BlockedLaunchOutcome.Answered, outcome);
+        Assert.Null(Program.Instance);   // it did not take anything over
+    }
+
+    [Fact]
+    public void ABlockedLaunchTakesOverOnceTheOtherCopyHasGone()
+    {
+        try
+        {
+            Assert.Equal(ViewModels.BlockedLaunchOutcome.Freed, Program.RetryBlockedLaunch());
+            Assert.NotNull(Program.Instance);
+            Assert.False(Program.LaunchBlocked);
+        }
+        finally
+        {
+            Program.ReleaseInstance();
+        }
+    }
+
+    [Fact]
+    public void ABlockedLaunchKeepsWaitingWhileTheClaimIsHeldInSilence()
+    {
+        // Held the way a wedged copy holds it: the lock taken, nobody on the pipe.
+        var dir = Path.Combine(Path.GetTempPath(), "mcsl-instance-tests");
+        Directory.CreateDirectory(dir);
+        var path = Path.Combine(dir, $"instance-{SingleInstance.Scope}.lock");
+        try
+        {
+            using (new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
+            {
+                Assert.Equal(ViewModels.BlockedLaunchOutcome.StillBlocked, Program.RetryBlockedLaunch());
+                Assert.Null(Program.Instance);
+            }
+        }
+        finally
+        {
+            Program.ReleaseInstance();
+            File.Delete(path);
+        }
+    }
+
     /// <summary>
     /// Connects once the listener is actually up, rather than assuming it already is.
     /// </summary>

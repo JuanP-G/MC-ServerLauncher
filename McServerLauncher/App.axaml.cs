@@ -7,6 +7,7 @@ using Avalonia.Platform;
 using Avalonia.Threading;
 using McServerLauncher.Localization;
 using McServerLauncher.Services;
+using McServerLauncher.ViewModels;
 using McServerLauncher.Views;
 
 namespace McServerLauncher;
@@ -56,53 +57,84 @@ public partial class App : Application
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var window = new MainWindow();
-            SetupTrayIcon(desktop);
-            if (StartsHidden(desktop.Args))
-            {
-                // The lifetime shows its MainWindow when it starts; one handed over afterwards is
-                // not shown. So the window exists and runs everything (servers, wake listeners,
-                // Playit) and appears only when the tray icon is clicked.
-                if (TrayAvailable)
-                {
-                    // With the main window never shown, the first other window to close (a
-                    // notification) is "the last window" and the default mode ends the app. Only
-                    // the main window counts here; quitting goes through it (RequestExit) anyway.
-                    desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
-
-                    // Both in the post, in this order: what Activate starts may ask for the main
-                    // window, which must be this one by then.
-                    Dispatcher.UIThread.Post(() =>
-                    {
-                        desktop.MainWindow = window;
-                        window.ActivateHidden();
-                    });
-                }
-                else
-                {
-                    // No tray to come back from: minimized on the taskbar instead.
-                    window.WindowState = WindowState.Minimized;
-                    desktop.MainWindow = window;
-                }
-            }
+            if (Program.LaunchBlocked)
+                ShowBlockedLaunch(desktop);
             else
-            {
-                desktop.MainWindow = window;
-            }
-
-            // Launching the app again brings this window back rather than opening a second copy.
-            // The event arrives on a pipe-listener thread, so it has to hop to the UI thread before
-            // touching the window.
-            Program.ActivationRequested += () => Dispatcher.UIThread.Post(() => RestoreMainWindow(desktop));
-
-            // On Linux the desktop shortcut points at a copy of the icon, and updating replaces
-            // only the AppImage — so without this, changing the app icon would never reach anyone
-            // who already had a shortcut. Off the UI thread: it touches the disk and may shell out
-            // to gtk-update-icon-cache, and nothing on screen is waiting for it.
-            Task.Run(DesktopShortcutService.RefreshInstalledIcon);
+                StartApp(desktop, shownByLifetime: true);
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>
+    /// Another copy holds the claim and does not answer: say so, and keep asking. The app itself is
+    /// only built once that copy has gone (see <see cref="Program.LaunchBlocked"/>).
+    /// </summary>
+    private void ShowBlockedLaunch(IClassicDesktopStyleApplicationLifetime desktop)
+    {
+        var viewModel = new BlockedLaunchViewModel(Program.RetryBlockedLaunch);
+        var blocked = new BlockedLaunchWindow(viewModel);
+        viewModel.Finished += outcome =>
+        {
+            // Freed: the app opens as if this had been the first launch. The window is replaced
+            // before this one closes, or closing the last window would end the app.
+            if (outcome == BlockedLaunchOutcome.Freed) StartApp(desktop, shownByLifetime: false);
+            blocked.Close();
+        };
+        desktop.MainWindow = blocked;
+    }
+
+    /// <summary>Builds the main window and the tray icon: the app as it opens normally.</summary>
+    /// <param name="desktop">The lifetime the main window is handed to.</param>
+    /// <param name="shownByLifetime">True while the lifetime has not started yet and shows its
+    /// MainWindow itself; false once it is running, when a window handed over has to be shown.</param>
+    private void StartApp(IClassicDesktopStyleApplicationLifetime desktop, bool shownByLifetime)
+    {
+        var window = new MainWindow();
+        SetupTrayIcon(desktop);
+        if (StartsHidden(desktop.Args))
+        {
+            // The lifetime shows its MainWindow when it starts; one handed over afterwards is
+            // not shown. So the window exists and runs everything (servers, wake listeners,
+            // Playit) and appears only when the tray icon is clicked.
+            if (TrayAvailable)
+            {
+                // With the main window never shown, the first other window to close (a
+                // notification) is "the last window" and the default mode ends the app. Only
+                // the main window counts here; quitting goes through it (RequestExit) anyway.
+                desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
+
+                // Both in the post, in this order: what Activate starts may ask for the main
+                // window, which must be this one by then.
+                Dispatcher.UIThread.Post(() =>
+                {
+                    desktop.MainWindow = window;
+                    window.ActivateHidden();
+                });
+            }
+            else
+            {
+                // No tray to come back from: minimized on the taskbar instead.
+                window.WindowState = WindowState.Minimized;
+                desktop.MainWindow = window;
+            }
+        }
+        else
+        {
+            desktop.MainWindow = window;
+            if (!shownByLifetime) window.Show();
+        }
+
+        // Launching the app again brings this window back rather than opening a second copy.
+        // The event arrives on a pipe-listener thread, so it has to hop to the UI thread before
+        // touching the window.
+        Program.ActivationRequested += () => Dispatcher.UIThread.Post(() => RestoreMainWindow(desktop));
+
+        // On Linux the desktop shortcut points at a copy of the icon, and updating replaces
+        // only the AppImage — so without this, changing the app icon would never reach anyone
+        // who already had a shortcut. Off the UI thread: it touches the disk and may shell out
+        // to gtk-update-icon-cache, and nothing on screen is waiting for it.
+        Task.Run(DesktopShortcutService.RefreshInstalledIcon);
     }
 
     /// <summary>Whether this launch is the system's at sign-in, with the setting to stay out of sight.</summary>

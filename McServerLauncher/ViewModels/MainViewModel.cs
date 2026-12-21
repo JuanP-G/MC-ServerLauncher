@@ -272,6 +272,9 @@ public partial class MainViewModel : ObservableObject
 
     private bool _languageReady;
 
+    /// <summary>The language the app is showing now, which only a restart changes.</summary>
+    private string _runningLanguage = "";
+
     /// <summary>Default constructor uses %APPDATA%; <paramref name="dataDir"/> is for tests.</summary>
     /// <remarks>
     /// Both files go in the same folder, so one parameter settles both services. A test that opened
@@ -321,6 +324,7 @@ public partial class MainViewModel : ObservableObject
         var code = !string.IsNullOrWhiteSpace(saved) ? saved
             : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         SelectedLanguage = Languages.FirstOrDefault(l => l.Code == code) ?? Languages[0];
+        _runningLanguage = SelectedLanguage.Code;
         _languageReady = true;
 
         // Checking only at startup missed the case this app is designed for: it lives in the tray
@@ -444,8 +448,13 @@ public partial class MainViewModel : ObservableObject
         if (_appSettings.Language == value.Code) return;
 
         _appSettings.Language = value.Code;
-        _settings.Save(_appSettings);
+        // Through the page the picker is on, so a save that fails says so there like any other.
+        Settings.Persist();
 
+        // Going back to the language on screen needs no restart. It was compared with the saved
+        // setting instead, so picking another language, saying "not now", and picking the first one
+        // again asked to restart into the language already showing.
+        if (value.Code == _runningLanguage) return;
         _ = AskRestartAsync();
     }
 
@@ -562,6 +571,9 @@ public partial class MainViewModel : ObservableObject
     private async Task CheckForUpdatesAsync(bool manual = false)
     {
         if (IsCheckingUpdates) return;
+        // Not while an update is being downloaded or installed: the check wrote its own offer over
+        // the banner's progress ("Downloading…" turned back into "Version X is available").
+        if (IsUpdating) return;
         if (manual) UpdateCheckState = UpdateCheckState.Checking;
 
         var current = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version
@@ -723,22 +735,25 @@ public partial class MainViewModel : ObservableObject
             // The user said no. Not a failure: no dialog, and no browser opened on the release page.
             RecoverFromFailedUpdate(bannerText, updateDir, stoppedEverything);
         }
-        catch (InvalidOperationException ex)
+        catch (Exception ex)
         {
             RecoverFromFailedUpdate(bannerText, updateDir, stoppedEverything);
-            // Security-relevant refusals land here: DownloadVerifier's mismatch (the downloaded
-            // installer doesn't match the release's checksum), a release publishing no usable
-            // SHA256SUMS.txt, or a missing or invalid publisher signature. Tell the user explicitly
-            // instead of silently falling back to the browser.
-            await Dialogs.Current.ShowAsync(ErrorMessages.Describe(ex), Localizer.Get("Update_Now"), Owner);
-            OpenRelease();
+            await ReportUpdateFailureAsync(ex);
         }
-        catch
-        {
-            RecoverFromFailedUpdate(bannerText, updateDir, stoppedEverything);
-            // If the download/install fails, let the user open the page manually.
-            OpenRelease();
-        }
+    }
+
+    /// <summary>Says why an update could not be installed, then opens its page to do it by hand.</summary>
+    /// <remarks>
+    /// Every failure, not only the refusals of the checks: a checksum that does not match, a release
+    /// without a usable SHA256SUMS.txt or signature (all InvalidOperationException) used to be the
+    /// only ones explained. A download that broke off, a full disk or an installer that would not
+    /// start opened the browser on the release with no word of why, which reads as the button
+    /// having done something else.
+    /// </remarks>
+    internal async Task ReportUpdateFailureAsync(Exception error)
+    {
+        await Dialogs.Current.ShowAsync(ErrorMessages.Describe(error), Localizer.Get("Update_Now"), Owner);
+        OpenRelease();
     }
 
     /// <summary>Tells the banner which step of the update is running.</summary>
@@ -944,39 +959,63 @@ public partial class MainViewModel : ObservableObject
         Save();
 
         // The same steps for a folder that was taken over as for a server just made: the options
-        // the panel showed apply to both.
+        // the panel showed apply to both. Each one on its own: one that fails says so in the
+        // server's console and the others still run (see SetUpStepAsync).
         // Create the Playit tunnel (errors are visible in the server's console).
         string? playitKey = null;
         if (result.CreateTunnel)
         {
-            playitKey = await EnsurePlayitAgentAsync();
-            if (playitKey is not null)
-                await vm.CreateTunnelAsync(playitKey);
+            await SetUpStepAsync(vm, async () =>
+            {
+                playitKey = await EnsurePlayitAgentAsync();
+                if (playitKey is not null)
+                    await vm.CreateTunnelAsync(playitKey);
+            });
         }
 
         // Crossplay after the Java tunnel, not before: setting it up needs the Playit key that
         // step obtains, and the Bedrock tunnel is a second one alongside the Java one.
         if (result.Config.CrossplayEnabled)
         {
-            await vm.SetUpCrossplayAsync(playitKey);
+            await SetUpStepAsync(vm, () => vm.SetUpCrossplayAsync(playitKey));
             Save();
         }
 
         if (result.Config.MultiVersionEnabled)
         {
-            await vm.SetUpMultiVersionAsync();
+            await SetUpStepAsync(vm, vm.SetUpMultiVersionAsync);
             Save();
         }
 
         if (result.Config.BedrockModContentEnabled)
         {
-            await vm.SetUpBedrockModContentAsync();
+            await SetUpStepAsync(vm, vm.SetUpBedrockModContentAsync);
             Save();
         }
 
         // First launch to generate the world and files.
         if (result.AutoStart)
             vm.StartCommand.Execute(null);
+    }
+
+    /// <summary>
+    /// Runs one setup step of a new server; a failure is said in its console instead of ending the rest.
+    /// </summary>
+    /// <remarks>
+    /// The steps ran one after another inside a task nobody awaited, so the first that threw
+    /// skipped every later one, the first start included, and nothing said so: crossplay failing
+    /// left multi-version unset and the server unstarted, with a quiet console.
+    /// </remarks>
+    internal static async Task SetUpStepAsync(ServerViewModel server, Func<Task> step)
+    {
+        try
+        {
+            await step();
+        }
+        catch (Exception ex)
+        {
+            server.SayInConsole(Localizer.Format("Msg_NewServerStepFailedFmt", ErrorMessages.Describe(ex)));
+        }
     }
 
     /// <summary>Whether a row's own button, or the selection, names a server to act on.</summary>
@@ -1181,15 +1220,25 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>
     /// True when the window should not close yet, because the settings have something unsaved: they
-    /// are put on screen saying so. Asked once; closing again closes.
+    /// are put on screen saying so. Asked once for those settings; closing again closes.
     /// </summary>
+    /// <remarks>
+    /// Once for the settings, not once for the run. The window used to keep one flag for the whole
+    /// session, so after the first warning every later close went straight through, losing whatever
+    /// was unsaved by then — another server's settings, or the same ones after a save.
+    /// </remarks>
     internal bool HoldCloseForUnsavedSettings()
     {
         if (ServerSettingsPanel is not { IsDirty: true } panel) return false;
         Section = AppSection.Servers;
-        panel.Nudge();
+        panel.HoldClose();
         return true;
     }
+
+    /// <summary>
+    /// A close has already shown the unsaved settings that are open, and they are still unsaved.
+    /// </summary>
+    internal bool CloseAlreadyHeld => ServerSettingsPanel is { IsDirty: true, CloseHeld: true };
 
     [RelayCommand(CanExecute = nameof(CanActOn))]
     private async Task RemoveServer(ServerViewModel? target)

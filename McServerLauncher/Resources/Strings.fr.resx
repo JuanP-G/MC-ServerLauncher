@@ -1767,4 +1767,31 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Store_VersionAlpha" xml:space="preserve">
     <value>alpha</value>
   </data>
+  <data name="Blocked_Title" xml:space="preserve"><value>MC Server Launcher est déjà ouvert</value></data>
+  <data name="Blocked_Subtitle" xml:space="preserve"><value>Mais la copie déjà ouverte ne répond pas : impossible d'afficher sa fenêtre.</value></data>
+  <data name="Blocked_Waiting" xml:space="preserve"><value>En attente d'une réponse…</value></data>
+  <data name="Blocked_WaitingDetail" xml:space="preserve"><value>Cela arrive souvent pendant qu'elle se ferme ou arrête des serveurs. La vérification continue : si elle répond, sa fenêtre s'affiche ; une fois fermée, celle-ci s'ouvre à la place.</value></data>
+  <data name="Blocked_Stuck" xml:space="preserve"><value>Toujours aucune réponse</value></data>
+  <data name="Blocked_StuckDetailFmt" xml:space="preserve"><value>Elle s'est peut-être bloquée. Si rien ne change d'ici quelques minutes, fermez-la depuis {0} et rouvrez l'application.</value></data>
+  <data name="Blocked_TaskManagerWindows" xml:space="preserve"><value>le Gestionnaire des tâches</value></data>
+  <data name="Blocked_TaskManagerMac" xml:space="preserve"><value>le Moniteur d'activité</value></data>
+  <data name="Blocked_TaskManagerLinux" xml:space="preserve"><value>le moniteur système</value></data>
+  <data name="Blocked_Retry" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="Blocked_Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Blocked_ElapsedFmt" xml:space="preserve"><value>Sans réponse depuis {0}</value></data>
+  <data name="Blocked_OpenTaskManagerWindows" xml:space="preserve"><value>Ouvrir le Gestionnaire des tâches</value></data>
+  <data name="Blocked_OpenTaskManagerMac" xml:space="preserve"><value>Ouvrir le Moniteur d'activité</value></data>
+  <data name="Cs_FolderUnreadableFmt" xml:space="preserve"><value>Impossible de lire le dossier : {0}</value></data>
+  <data name="Loader_RetryVersions" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="Msg_NewServerStepFailedFmt" xml:space="preserve"><value>Une partie de la préparation de ce serveur n'a pas pu être terminée : {0}. Le reste a continué.</value></data>
+  <data name="Sol_FailedFmt" xml:space="preserve"><value>Impossible de le faire : {0}</value></data>
+  <data name="Sol_CheckFailedFmt" xml:space="preserve"><value>Impossible de le vérifier : {0}</value></data>
+  <data name="Settings_NotSavedFmt" xml:space="preserve"><value>Les changements de cette page n'ont pas pu être enregistrés : {0}. Ils restent en vigueur jusqu'à la fermeture de l'application.</value></data>
+  <data name="Settings_NotSavedUnreadable" xml:space="preserve"><value>Les changements de cette page ne sont pas enregistrés : le fichier des réglages n'a pas pu être lu à l'ouverture de l'application, et il n'est pas écrasé pour ne pas perdre son contenu. Ils restent en vigueur jusqu'à la fermeture de l'application.</value></data>
+  <data name="Unit_BytesFmt" xml:space="preserve"><value>{0} o</value></data>
+  <data name="Unit_KbFmt" xml:space="preserve"><value>{0} Ko</value></data>
+  <data name="Unit_MbFmt" xml:space="preserve"><value>{0} Mo</value></data>
+  <data name="Unit_GbFmt" xml:space="preserve"><value>{0} Go</value></data>
+  <data name="Uptime_HmsFmt" xml:space="preserve"><value>{0} h {1} min {2} s</value></data>
+  <data name="Uptime_MsFmt" xml:space="preserve"><value>{0} min {1} s</value></data>
 </root>

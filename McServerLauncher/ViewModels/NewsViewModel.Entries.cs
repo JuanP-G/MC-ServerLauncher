@@ -214,14 +214,62 @@ public partial class NewsViewModel
     }
 
     /// <summary>Works the list out again from what the board holds, keeping the entry being read if it is still there.</summary>
+    /// <remarks>
+    /// The board is worked out again on every look at the file, every time the window comes back and
+    /// every time the section opens, and almost always it is what it was. Building the list anew then
+    /// threw away every row and drew it again, and put back the one being read; now a list that would
+    /// come out the same, with the same rows marked, is left as it is.
+    /// </remarks>
     private void RebuildEntries()
     {
-        _entries = NewsEntries.Build(_board.Versions, _board.Notices, ServersNow());
+        var entries = NewsEntries.Build(_board.Versions, _board.Notices, ServersNow());
+        var marks = MarkedKeys(entries);
+        if (_built && marks.SetEquals(_builtMarks) && SameEntries(_entries, entries)) return;
+
+        _entries = entries;
+        _builtMarks = marks;
+        _built = true;
         ApplyFilters();
+    }
+
+    /// <summary>Whether the list has been built at least once.</summary>
+    private bool _built;
+
+    /// <summary>The entries marked the last time the list was built.</summary>
+    private HashSet<string> _builtMarks = [];
+
+    /// <summary>How many times the rows were built; for a test.</summary>
+    internal int RowBuilds { get; private set; }
+
+    private HashSet<string> MarkedKeys(IReadOnlyList<NewsEntry> entries) =>
+        entries.Where(e => e.Notice is { } n ? n.Unread || _visitMarks.Contains(n.Key) : e.IsFresh)
+            .Select(e => e.Key)
+            .ToHashSet();
+
+    /// <summary>
+    /// Whether two lists would draw the same rows: same entries, same text, same servers named.
+    /// </summary>
+    internal static bool SameEntries(IReadOnlyList<NewsEntry> a, IReadOnlyList<NewsEntry> b)
+    {
+        if (a.Count != b.Count) return false;
+        for (var i = 0; i < a.Count; i++)
+        {
+            var (x, y) = (a[i], b[i]);
+            if (x.Key != y.Key || x.Tag != y.Tag || x.Release != y.Release || !Equals(x.Notice, y.Notice)
+                || x.Notes.Count != y.Notes.Count)
+                return false;
+            // Note by note: the same total of servers named could hide one moving to another note.
+            for (var n = 0; n < x.Notes.Count; n++)
+                if (!ReferenceEquals(x.Notes[n].Note, y.Notes[n].Note) && !Equals(x.Notes[n].Note, y.Notes[n].Note)
+                    || !x.Notes[n].Affected.SequenceEqual(y.Notes[n].Affected))
+                    return false;
+        }
+        return true;
     }
 
     private void ApplyFilters()
     {
+        RowBuilds++;
         var shown = _entries.Where(e => NewsEntries.Passes(e, _category, OnlyForYou)).ToList();
 
         var notices = new List<NewsEntryViewModel>();

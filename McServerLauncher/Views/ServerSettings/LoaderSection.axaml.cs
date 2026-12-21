@@ -45,6 +45,9 @@ public partial class LoaderSection : UserControl, IServerSettingsSection
     ];
 
     private readonly MinecraftVersionService _versions = new();
+
+    /// <summary>Where the version list comes from; Mojang's manifest unless a test replaces it.</summary>
+    internal Func<Task<(string LatestRelease, List<MinecraftVersion> Versions)>> FetchVersions { get; set; }
     private readonly JavaService _java = new();
     private readonly LoaderChangeService _loaderChange = new();
     private readonly ServerSettingsDraft _draft;
@@ -81,6 +84,7 @@ public partial class LoaderSection : UserControl, IServerSettingsSection
         _draft = draft;
         _server = server;
         _log = new LogBatcher(ProgressLog);
+        FetchVersions = () => _versions.GetVersionsAsync();
 
         // Start on the type the server already is, so pressing Install without touching
         // anything converts nothing. The old drop-down opened on Fabric whatever the
@@ -110,7 +114,6 @@ public partial class LoaderSection : UserControl, IServerSettingsSection
         _log.Start();
         // Only the first time it is shown: a page nobody opens should not reach the network.
         if (_versionsRequested || _horizon is not null) return;
-        _versionsRequested = true;
         await LoadVersionsAsync();
     }
 
@@ -180,8 +183,20 @@ public partial class LoaderSection : UserControl, IServerSettingsSection
         WarnIcon.Icon = danger ? Icon.Warning : Icon.Info;
     }
 
-    private async Task LoadVersionsAsync()
+    private async void RetryVersions_Click(object? sender, RoutedEventArgs e) => await LoadVersionsAsync();
+
+    /// <remarks>
+    /// A list that could not be fetched (no connection, say) is asked for again: the next time the
+    /// page is shown, or straight away with the button beside the error. It used to be asked once per
+    /// page, so a page opened offline kept saying so until it was rebuilt.
+    /// </remarks>
+    internal async Task LoadVersionsAsync()
     {
+        if (_versionsRequested) return;   // one request at a time, and none once it has worked
+        _versionsRequested = true;
+        RetryVersionsButton.IsVisible = false;
+        VersionStatus.Text = Localizer.Get("Cs_LoadingVersions");
+
         // Try to detect the server's current Minecraft version (from the vanilla jar) to pre-select it,
         // so converting keeps the same version as the existing world.
         var config = _draft.Live;
@@ -189,7 +204,7 @@ public partial class LoaderSection : UserControl, IServerSettingsSection
                            ?? (string.IsNullOrWhiteSpace(config.GameVersion) ? null : config.GameVersion);
         try
         {
-            var (latest, list) = await _versions.GetVersionsAsync();
+            var (latest, list) = await FetchVersions();
             _latestRelease = latest;
             _allVersions = list;
             PopulateVersions();
@@ -201,6 +216,8 @@ public partial class LoaderSection : UserControl, IServerSettingsSection
         {
             VersionStatus.Text = Localizer.Format("Msg_VersionsLoadError",
                 ErrorMessages.Describe(ex));
+            _versionsRequested = false;
+            RetryVersionsButton.IsVisible = true;
         }
     }
 
