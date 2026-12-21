@@ -2,6 +2,13 @@
   "schema": 1,
   "version": "1.24.1",
   "date": "2026-12-21",
+  "headline": {
+    "es": "Modpacks, mods que se actualizan solos y un Playit más fiable",
+    "en": "Modpacks, mods that update themselves and a more reliable Playit",
+    "pt": "Modpacks, mods que se atualizam sozinhos e um Playit mais confiável",
+    "fr": "Modpacks, mods qui se mettent à jour seuls et un Playit plus fiable",
+    "de": "Modpacks, Mods, die sich selbst aktualisieren, und ein zuverlässigeres Playit"
+  },
   "notes": [
     {
       "id": "modpacks",
@@ -394,8 +401,8 @@
             "en": "More server fixes"
           },
           "body": {
-            "es": "Cambiar la carpeta de un servidor o pasarlo a Playit vuelve a comprobar el cortafuegos y los túneles. Una ruta de Java con espacios o con «&» se entrecomilla en run.bat. Cada servidor tiene un único historial de jugadores, y el proceso del agente de Playit se libera cuando termina.",
-            "en": "Moving a server's folder or switching it to Playit rechecks the firewall and the tunnels. A Java path with spaces or an \"&\" is quoted in run.bat. Each server has a single player history, and the Playit agent's process is released when it ends."
+            "es": "Cambiar la carpeta de un servidor o pasarlo a Playit vuelve a comprobar el cortafuegos y los túneles. Una ruta de Java con espacios o con «&» se entrecomilla en run.bat. El proceso del agente de Playit se libera cuando termina.",
+            "en": "Moving a server's folder or switching it to Playit rechecks the firewall and the tunnels. A Java path with spaces or an \"&\" is quoted in run.bat. The Playit agent's process is released when it ends."
           }
         }
       ],
