@@ -19,6 +19,7 @@ public class DetailAreaTests
 
         Assert.DoesNotContain("new NewServerView(", source);
         Assert.DoesNotContain("new ServerSettingsView(", source);
+        Assert.DoesNotContain("new DeleteServerDialog(", source);
     }
 
     /// <summary>

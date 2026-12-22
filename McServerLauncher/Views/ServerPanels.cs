@@ -1,3 +1,4 @@
+using Avalonia.Controls;
 using McServerLauncher.ViewModels;
 using McServerLauncher.Views.ServerSettings;
 
@@ -8,6 +9,14 @@ internal sealed class ServerPanels : IServerPanels
 {
     public INewServerPanel NewServer(IReadOnlyList<int> usedPorts, IEnumerable<string> registeredFolders,
         IEnumerable<int> usedBedrockPorts) => new NewServerView(usedPorts, registeredFolders, usedBedrockPorts);
+
+    public async Task<DeleteServerChoice?> AskToDeleteAsync(Window owner, string serverName, string folder)
+    {
+        var dialog = new DeleteServerDialog(serverName, folder);
+        return await dialog.ShowDialog<bool>(owner)
+            ? new DeleteServerChoice(dialog.DeleteFiles, dialog.DeleteTunnel)
+            : null;
+    }
 
     public IServerSettingsPanel Settings(ServerViewModel server, ServerSettingsPage page, PortOwners portOwners) =>
         new ServerSettingsView(server, page, portOwners);

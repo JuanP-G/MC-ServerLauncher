@@ -78,6 +78,9 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Makes the panels of the detail area; the window says which. Tests set their own.</summary>
     internal IServerPanels? Panels { get; set; }
 
+    private IServerPanels RequiredPanels =>
+        Panels ?? throw new InvalidOperationException("MainViewModel.Panels was not set");
+
     /// <summary>The app's own updates: the banner and the lines in About.</summary>
     public AppUpdateViewModel Updates { get; }
 
@@ -223,7 +226,7 @@ public partial class MainViewModel : ObservableObject
             RenameTunnels: (server, oldName) => _ = Tunnels!.RenameTunnelsForServerAsync(server, oldName),
             RefreshTunnels: () => _ = Tunnels!.RefreshAsync(),
             Finish: FinishNewServerAsync),
-            () => Panels ?? throw new InvalidOperationException("MainViewModel.Panels was not set"));
+            () => RequiredPanels);
 
         Load();
         _appSettings = _settings.Load();
@@ -620,21 +623,20 @@ public partial class MainViewModel : ObservableObject
         var bedrockPort = CrossplayService.EffectiveBedrockPort(server.Config);
 
         if (Owner is null) return;
-        var dialog = new DeleteServerDialog(server.Name, folder);
-        if (!await dialog.ShowDialog<bool>(Owner))
+        if (await RequiredPanels.AskToDeleteAsync(Owner, server.Name, folder) is not { } choice)
             return;
 
         var name = server.Name;
-        var slow = dialog.DeleteTunnel || dialog.DeleteFiles;
+        var slow = choice.DeleteTunnel || choice.DeleteFiles;
         // Playit can take a while and a world longer: without a word it looks like nothing happened.
         if (slow) SayRemoving(name, "Remove_Working");
 
         await ForgetServerAsync(server);
 
-        if (dialog.DeleteTunnel)
+        if (choice.DeleteTunnel)
             await RemovedServerLeftovers.DeleteTunnelsAsync(port, bedrockPort, EnsurePlayitAgentAsync);
 
-        if (dialog.DeleteFiles)
+        if (choice.DeleteFiles)
             await RemovedServerLeftovers.DeleteFolderAsync(folder);
 
         if (slow) SayRemoving(name, "Remove_Done");

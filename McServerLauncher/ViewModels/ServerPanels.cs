@@ -1,17 +1,24 @@
+using Avalonia.Controls;
 using McServerLauncher.Views;
 using McServerLauncher.Views.ServerSettings;
 
 namespace McServerLauncher.ViewModels;
 
+/// <summary>What was ticked in the question asked before a server is removed.</summary>
+public sealed record DeleteServerChoice(bool DeleteFiles, bool DeleteTunnel);
+
 /// <summary>
-/// Makes the panels the detail area shows. The view model asks for them here and names no view, so
-/// which control draws each one is the window's business.
+/// Makes what the view models show but do not build: the panels of the detail area and the question
+/// asked before removing a server. Which control draws each one is the window's business.
 /// </summary>
 internal interface IServerPanels
 {
     /// <summary>The panel that makes a new server or adds a folder.</summary>
     INewServerPanel NewServer(IReadOnlyList<int> usedPorts, IEnumerable<string> registeredFolders,
         IEnumerable<int> usedBedrockPorts);
+
+    /// <summary>Asks before a server is removed; null when the answer is to keep it.</summary>
+    Task<DeleteServerChoice?> AskToDeleteAsync(Window owner, string serverName, string folder);
 
     /// <summary>A server's settings, open on a page.</summary>
     IServerSettingsPanel Settings(ServerViewModel server, ServerSettingsPage page, PortOwners portOwners);

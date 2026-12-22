@@ -233,7 +233,8 @@ The project (`McServerLauncher/`) is organized by responsibility:
 > (`AppUpdateViewModel`, over `AppUpdateCoordinator`), `NewsFeed` (`NewsFeedWatcher`), `Discord`
 > (`DiscordPresenceController`) and `NewServerSetup`; what a removed server leaves behind goes to
 > `RemovedServerLeftovers`. No view model builds a panel: `Detail` asks `IServerPanels`, which the
-> window hands in, and knows each one only through `INewServerPanel` and `IServerSettingsPanel`. Automatic backups are decided by
+> window hands in, and knows each one only through `INewServerPanel` and `IServerSettingsPanel`. The question
+> before removing a server is asked the same way. Automatic backups are decided by
 > `BackupCoordinator.ClockTick`, and the process sampling is `ProcessStatsService`;
 > `ServerViewModel` keeps the timers, and `ServerResourcesViewModel` the figures the screen binds to.
 > - **Services used by more than one screen.** `ServerProvisioningService` (create a server or adopt

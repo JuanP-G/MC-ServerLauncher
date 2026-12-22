@@ -239,7 +239,8 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 > (`NewsFeedWatcher`), `Discord` (`DiscordPresenceController`) y `NewServerSetup`; lo que deja un
 > servidor quitado va a `RemovedServerLeftovers`. Ningún view model construye un panel: `Detail`
 > se lo pide a `IServerPanels`, que le da la ventana, y solo conoce cada uno por `INewServerPanel`
-> e `IServerSettingsPanel`. Las copias
+> e `IServerSettingsPanel`. La pregunta antes de quitar un servidor se pide igual.
+> Las copias
 > automáticas las decide `BackupCoordinator.ClockTick` y el muestreo del proceso es
 > `ProcessStatsService`; `ServerViewModel` conserva los temporizadores, y
 > `ServerResourcesViewModel` las cifras que enlaza la pantalla.
