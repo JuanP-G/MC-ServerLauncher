@@ -1,9 +1,9 @@
 using System.Text.Json;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using McServerLauncher.Views;
 using McServerLauncher.Models;
 using McServerLauncher.ViewModels;
+using McServerLauncher.Views;
 
 namespace McServerLauncher.Tests;
 
