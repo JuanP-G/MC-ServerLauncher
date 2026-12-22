@@ -113,6 +113,10 @@ public class SingleDefinitionTests
         OnlyIn(@"\b(NotificationPreferences\.Global|PlayerHistoryPreferences\.Current|MemoryPreferences\.\w+)\s*=[^=]",
             "AppPreferences.cs");
 
+    [Fact]
+    public void AListsCollectionIsFollowedByOnePieceOfCode() =>
+        OnlyIn(@"==\s*ItemsControl\.ItemsSourceProperty", "ItemsSourceWatcher.cs");
+
     private static string Style(string name) => File.ReadAllText(
         Path.Combine(LocalizationTests.RepoRoot(), "McServerLauncher", "Styles", name));
 

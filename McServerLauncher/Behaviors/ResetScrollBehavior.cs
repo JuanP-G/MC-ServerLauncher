@@ -39,32 +39,14 @@ public static class ResetScrollBehavior
     {
         if (e.NewValue is not true) return;
 
-        // Re-hook whenever the bound collection changes (e.g. switching server).
-        listBox.PropertyChanged += (_, args) =>
-        {
-            if (args.Property == ItemsControl.ItemsSourceProperty)
-                Hook(listBox, args.OldValue as INotifyCollectionChanged,
-                    args.NewValue as INotifyCollectionChanged);
-        };
-        Hook(listBox, null, listBox.ItemsSource as INotifyCollectionChanged);
+        Watcher.Watch(listBox);
     }
 
-    // Maps a watched collection to its ListBox so the static handler can find it.
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<INotifyCollectionChanged,
-        ListBox> ListBoxes = new();
+    private static readonly ItemsSourceWatcher Watcher = new(OnItemsChanged);
 
-    private static void Hook(ListBox listBox, INotifyCollectionChanged? old, INotifyCollectionChanged? @new)
-    {
-        if (old is not null) old.CollectionChanged -= OnCollectionChanged;
-        if (@new is null) return;
-        @new.CollectionChanged += OnCollectionChanged;
-        ListBoxes.AddOrUpdate(@new, listBox);
-    }
-
-    private static void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    private static void OnItemsChanged(ListBox listBox, NotifyCollectionChangedEventArgs e)
     {
         if (e.Action != NotifyCollectionChangedAction.Reset) return;
-        if (sender is not INotifyCollectionChanged c || !ListBoxes.TryGetValue(c, out var listBox)) return;
 
         // After the layout pass that follows the swap: scrolling before the new items are measured
         // would be undone by the re-measure.
