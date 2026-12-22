@@ -2,7 +2,6 @@ using System.IO;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
-using McServerLauncher.Views;
 
 namespace McServerLauncher.ViewModels;
 

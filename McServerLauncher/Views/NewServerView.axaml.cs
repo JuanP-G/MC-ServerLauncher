@@ -1,8 +1,10 @@
 using System.IO;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
@@ -137,7 +139,11 @@ public partial class NewServerView : UserControl, INewServerPanel
         NoticeBar.DataContext = _notice;
         _notice.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(NoticeViewModel.IsQuestion)) ApplyEnabled();
+            if (e.PropertyName != nameof(NoticeViewModel.IsQuestion)) return;
+            ApplyEnabled();
+            // The button that was pressed is now shut, so the keyboard goes to the answer that
+            // changes nothing. Posted: the strip has not been laid out yet.
+            if (_notice.IsQuestion) Dispatcher.UIThread.Post(NoticeBar.FocusNo);
         };
         UpdateTypeDependentOptions();
         ShowStep();
@@ -193,6 +199,15 @@ public partial class NewServerView : UserControl, INewServerPanel
         _ = LoadVersionsAsync();
     }
 
+    /// <summary>Esc closes the strip, which answers a question "no", as it closed the message box.</summary>
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Handled || e.Key != Key.Escape || !_notice.IsShown) return;
+        _notice.Dismiss();
+        e.Handled = true;
+    }
+
     private void Back_Click(object? sender, RoutedEventArgs e)
     {
         if (_busy || AnswerNoIfAsking()) return;
@@ -204,6 +219,8 @@ public partial class NewServerView : UserControl, INewServerPanel
 
     private void ShowStep()
     {
+        _notice.Dismiss();   // what was said or asked belonged to the step being left
+
         var inForm = _onDetails && !_onIncomplete && !_onFiles;
         OriginStep.IsVisible = !_onDetails && !_onPick;
         PackPicker.IsVisible = _onPick && !_onDetails;

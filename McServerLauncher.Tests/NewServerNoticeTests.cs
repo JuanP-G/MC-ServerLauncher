@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
@@ -290,6 +291,42 @@ public sealed class NewServerNoticeTests : IDisposable
             Assert.True(view.Notice.IsQuestion);
 
             window.Content = null;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(view.Notice.IsShown);
+            Assert.False(done);
+            window.Close();
+        });
+
+    [Fact]
+    public void WhatWasSaidGoesWithTheStepItWasSaidOn() =>
+        _ui.Run(() =>
+        {
+            var view = Creating("  ", _folder);
+            Click(view, "CreateButton");
+            Assert.True(view.Notice.IsShown);
+
+            view.ChooseAdd();
+
+            Assert.False(view.Notice.IsShown);
+        });
+
+    [Fact]
+    public void AQuestionTakesTheKeyboardOnNoAndEscAnswersIt() =>
+        _ui.Run(() =>
+        {
+            var view = Adopting(AwkwardFolder(), AServer());
+            var done = false;
+            view.Completed += _ => done = true;
+            AvaloniaFixture.WithoutIcons(view);
+            var window = new Window { Content = view };
+            window.Show();
+            Click(view, "AddButton");
+
+            var no = Named<Button>(view, "NoButton");
+            Assert.True(no.IsFocused);
+
+            no.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Escape });
             Dispatcher.UIThread.RunJobs();
 
             Assert.False(view.Notice.IsShown);

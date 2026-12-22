@@ -12,7 +12,6 @@ using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
 using McServerLauncher.Views;
-using McServerLauncher.Views.ServerSettings;
 
 namespace McServerLauncher.ViewModels;
 

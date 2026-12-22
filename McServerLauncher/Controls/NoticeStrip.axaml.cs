@@ -21,6 +21,9 @@ public partial class NoticeStrip : UserControl
         Bind(TitleProperty, new Binding(nameof(Title)) { Priority = BindingPriority.Style });
     }
 
+    /// <summary>Puts the keyboard on "no".</summary>
+    public void FocusNo() => NoButton.Focus();
+
     public string? Title
     {
         get => GetValue(TitleProperty);
