@@ -2210,9 +2210,9 @@
           "from": "svc",
           "to": "disk",
           "kind": "io",
-          "tech": "UpdateSignature.Verify()",
+          "tech": "UpdateSignature.VerifiedSha256()",
           "simple": {"en": "Checks the author signed it", "es": "Comprueba que lo firmó el autor"},
-          "ref": {"path": "McServerLauncher/Services/UpdateSignature.cs", "needle": "public static bool Verify"},
+          "ref": {"path": "McServerLauncher/Services/UpdateSignature.cs", "needle": "public static string? VerifiedSha256"},
           "data": {
             "en": "ECDSA P-256 over \"mcsl-update-v1\\n{version}\\n{fileName}\\n{sha256}\"",
             "es": "ECDSA P-256 sobre \"mcsl-update-v1\\n{version}\\n{fileName}\\n{sha256}\""

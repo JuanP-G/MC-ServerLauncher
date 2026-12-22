@@ -41,11 +41,12 @@ In `MainViewModel.UpdateNow`, before anything is installed:
 write to, and a crash would be a way around the check.
 
 Verification happens when the package is downloaded, and the file then waits in a temporary folder the
-user can write to. So the checksum it matched travels with it (`VerifiedPackage`) and is checked again
-at the moment the package runs: on Windows by `UpdateHelper`, which holds the installer open while it
-hashes and starts it, and on Linux on the copy that is about to be installed. The signature is not
-repeated there: it proves who published the release, and the second check proves that the file that
-runs is the file that was proved. See [Architecture](architecture.md).
+user can write to. So the SHA-256 the signature covers travels with it (`VerifiedPackage`) and is checked
+again at the moment the package runs: on Windows by `UpdateHelper`, which holds the installer open while it
+hashes and starts it, and on Linux on the copy that is about to be installed. It is the signed hash and not
+the one in the checksum file, which is not signed. The signature is not repeated there: it proves who
+published the release, and the second check proves that the file that runs is the file that was proved. See
+[Architecture](architecture.md).
 
 ### The signed message
 
@@ -84,8 +85,14 @@ weaker one.
 2. Publishing the release triggers the Linux and macOS workflows, which attach the AppImage, the two
    `.dmg`s and their `.sha256`. **They cannot sign**: that would put the key on GitHub.
 3. When they finish, run `tools\signing\sign-release.ps1 -Tag vX.Y.Z`. It waits for the packages,
-   downloads them, checks each against its `.sha256`, prints the hashes, asks for the key's password
-   once, signs them and uploads the `.sig2` files.
+   downloads them, checks each one (below), prints the hashes, asks for the key's password once, signs
+   them and uploads the `.sig2` files. With `-CheckOnly` it stops after the checks and signs nothing.
+
+Before signing, the script requires of each package that it matches its `.sha256` (the download is whole)
+**and** that its hash is in the log of the workflow that builds it, in a run of that tag or one started by
+hand from `main`. The `.sha256` comes from the same release as the package, so on its own it would let a
+file replaced on the release be signed. GitHub keeps logs for 90 days: after that a release cannot be
+signed again without being rebuilt.
 
 Between steps 2 and 3 (about five minutes) anyone who presses Update on Linux or macOS is sent to the
 release page instead of being updated: the safe failure.
@@ -95,8 +102,8 @@ Both workflows build from the release's tag, also when run by hand (*Run workflo
 purpose, delete its `.sig2` (and its `.sig`, on releases up to 1.24.0) from the release, run the
 workflow, and sign again.
 
-The hashes printed in step 3 are also in the workflow logs. This flow signs **what GitHub Actions
-built**, so if you ever doubt the build, compare them before typing the password.
+This flow signs **what GitHub Actions built**. The log check does not help if the repository or a workflow
+was tampered with at build time, so if you ever doubt the build, look at it before typing the password.
 
 ## Signed notices
 
@@ -133,6 +140,14 @@ release N never learn the new one and would show *Could not check for notices*.
 Create it once with `tools\signing\new-key.ps1`. It asks for a password (at least 12 characters), writes
 the encrypted private key to `%USERPROFILE%\.mcsl-signing\` (or `MCSL_SIGNING_DIR`) and prints the public
 key to paste into `UpdateSignature.TrustedKeys`.
+
+Whoever copies that file can try passwords against it for as long as they like, so two things protect it.
+Each try costs 600,000 rounds of PBKDF2 (OpenSSL's default is 2,048), and the password should be **random**:
+one from a password manager, or five words picked at random. A longer but guessable one is not better.
+
+A key made before this used the default. `tools\signing\reencrypt-key.ps1` moves it to 600,000 rounds
+(`-NewPassword` changes the password too). The key itself does not change, so nothing has to be signed
+again; replace your backup afterwards.
 
 Keep a **backup outside the machine** (a password manager's attachment, an encrypted drive). If the key is
 lost, every installed app still trusts it and nothing can be signed with it: nobody could update from

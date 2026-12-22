@@ -1389,7 +1389,7 @@ el cambio.
 **El paquete se comprueba otra vez en el momento de usarlo.** Entre que se verifica y que se ejecuta
 está en la carpeta temporal, y un programa que ya corra como este usuario podría cambiarlo por otro que
 luego se ejecutaría con los derechos que pide el instalador. Por eso `AppUpdateCoordinator` entrega un
-`VerifiedPackage` (la ruta **y** el SHA-256 con el que cuadró) y cada plataforma lo comprueba una vez más:
+`VerifiedPackage` (la ruta **y** el SHA-256 que cubre la firma) y cada plataforma lo comprueba una vez más:
 
 - **Windows** — ya no se escribe ningún script junto al instalador. `SelfUpdater` arranca una segunda
   copia de la app (`--apply-update <pid> <sha256> <instalador>`, que atiende `UpdateHelper` al principio
@@ -1401,7 +1401,9 @@ luego se ejecutaría con los derechos que pide el instalador. Por eso `AppUpdate
   a arrancar la app.
 - **Linux** — se calcula el hash de la copia que va a sustituir al AppImage, no el del original.
 - **macOS** — no se repite: el script corre como el usuario y reemplaza una app que el usuario ya puede
-  reemplazar, así que un archivo cambiado no gana ningún privilegio.
+  reemplazar, así que un archivo cambiado no gana ningún privilegio. El script corre cuando la app ya ha
+  salido, así que siempre deja una app abierta: una imagen que no se monta descarta el paquete y reabre la
+  que había, y una copia que falla restituye el bundle anterior.
 
 **Qué hace el instalador de Windows con la carpeta.** La elige el usuario y puede contener cosas que no son de la app,
 así que nunca la vacía (`installer/MC-ServerLauncher.iss`, sin `[InstallDelete]`). Cada instalación apunta en
@@ -1882,7 +1884,10 @@ protocolo, Jev incluido) una pregunta cerrada — ¿de cuál de los temas de la 
 texto una frase corta en inglés y después, en una segunda petición que lleva los nombres del propio
 Minecraft (`tools/store-catalog/glossary.json`), sus traducciones a los otros cuatro idiomas. El modelo
 de decisión las comprueba (¿dice algo que no está en el texto?, ¿cada traducción es la misma frase?), y
-una respuesta que no se puede leer deja la entrada anterior como estaba. Nunca se llama desde la app: un flujo diario con la cuota
+una respuesta que no se puede leer deja la entrada anterior como estaba. El texto del autor
+es una entrada hostil: solo se lee su principio, al modelo que escribe se le dice que son datos, y una
+frase con una dirección web o una invitación se descarta. Los proyectos que Modrinth ya no tiene se borran
+del catálogo. Nunca se llama desde la app: un flujo diario con la cuota
 gratuita de Workers AI publica `store-catalog.json.gz` en la rama `catalog`, y `StoreCatalogService` lo
 descarga como mucho una vez al día, con su ETag, a `cache\store-catalog.json.gz`. Es el mismo tipo de
 petición que la comprobación de actualizaciones — anónima, de solo lectura, sin nada del usuario ni del
