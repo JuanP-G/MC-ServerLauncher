@@ -24,6 +24,15 @@ internal sealed record FirewallRule(
     string Name, int Protocol, string? LocalPorts, int Profiles,
     bool Inbound, bool Allow, bool Enabled, string? Application, string? Service, bool Narrowed = false);
 
+/// <summary>The IP protocol numbers a firewall rule names.</summary>
+internal static class IpProtocol
+{
+    public const int Tcp = 6, Udp = 17;
+
+    /// <summary>What a rule that names no protocol carries.</summary>
+    public const int Any = 256;
+}
+
 /// <summary>What the firewall says about one port.</summary>
 public enum FirewallState
 {
@@ -80,7 +89,6 @@ internal interface IFirewallBackend
 /// </remarks>
 public sealed class WindowsFirewallService
 {
-    private const int Tcp = 6, Udp = 17, AnyProtocol = 256;
     private const int EveryNetwork = 7;   // domain | private | public
 
     private readonly IFirewallBackend _backend;
@@ -118,12 +126,12 @@ public sealed class WindowsFirewallService
             return FirewallState.Unavailable;
         }
 
-        var tcp = rules.Where(r => Covers(r, port, Tcp)).ToList();
-        var udp = rules.Where(r => Covers(r, port, Udp)).ToList();
+        var tcp = rules.Where(r => Covers(r, port, IpProtocol.Tcp)).ToList();
+        var udp = rules.Where(r => Covers(r, port, IpProtocol.Udp)).ToList();
         if (tcp.Count == 0 || udp.Count == 0) return FirewallState.Closed;
 
-        var ours = rules.Any(r => r.Name == RuleName(port, "TCP") && Covers(r, port, Tcp))
-                   && rules.Any(r => r.Name == RuleName(port, "UDP") && Covers(r, port, Udp));
+        var ours = rules.Any(r => r.Name == RuleName(port, "TCP") && Covers(r, port, IpProtocol.Tcp))
+                   && rules.Any(r => r.Name == RuleName(port, "UDP") && Covers(r, port, IpProtocol.Udp));
         return ours ? FirewallState.Open : FirewallState.OpenElsewhere;
     }
 
@@ -258,7 +266,7 @@ public sealed class WindowsFirewallService
         rule is { Inbound: true, Allow: true, Enabled: true, Narrowed: false }
         && string.IsNullOrEmpty(rule.Application)
         && (string.IsNullOrEmpty(rule.Service) || rule.Service == "*")
-        && (rule.Protocol == protocol || rule.Protocol == AnyProtocol)
+        && (rule.Protocol == protocol || rule.Protocol == IpProtocol.Any)
         && (rule.Profiles & EveryNetwork) == EveryNetwork
         && PortListContains(rule.LocalPorts, port);
 

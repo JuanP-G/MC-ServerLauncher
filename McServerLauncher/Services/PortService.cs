@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Net;
 using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
@@ -35,27 +36,8 @@ public class PortService
     /// getting a busy port back. The system's listener table is snapshotted once for the whole
     /// scan (instead of re-queried per port).
     /// </summary>
-    public int? FindFreePort(int start, ISet<int> alsoAvoid)
-    {
-        HashSet<int>? inUse = null;
-        try
-        {
-            inUse = IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners()
-                .Select(ep => ep.Port)
-                .ToHashSet();
-        }
-        catch
-        {
-            // If the table can't be queried, fall back to only avoiding the known ports.
-        }
-
-        for (var port = start; port <= 65535; port++)
-        {
-            if (!alsoAvoid.Contains(port) && inUse?.Contains(port) != true)
-                return port;
-        }
-        return null;
-    }
+    public int? FindFreePort(int start, ISet<int> alsoAvoid) =>
+        FirstFree(start, alsoAvoid, ListeningPorts(table => table.GetActiveTcpListeners()));
 
     // --- UDP ---
     // A separate table, and asking the wrong one is not a near miss. Minecraft Java is TCP and
@@ -100,21 +82,30 @@ public class PortService
     /// </remarks>
     public int? FindFreeUdpPort(int start, ISet<int> alsoAvoid, out bool systemPortsRead)
     {
-        HashSet<int>? inUse = null;
+        var inUse = ListeningPorts(table => table.GetActiveUdpListeners());
+        systemPortsRead = inUse is not null;
+        return FirstFree(start, alsoAvoid, inUse);
+    }
+
+    /// <summary>
+    /// The ports of one of the system's listener tables, or null when it cannot be read: the search
+    /// then only avoids the ports it was told about.
+    /// </summary>
+    private static HashSet<int>? ListeningPorts(Func<IPGlobalProperties, IPEndPoint[]> table)
+    {
         try
         {
-            inUse = IPGlobalProperties.GetIPGlobalProperties().GetActiveUdpListeners()
-                .Select(ep => ep.Port)
-                .ToHashSet();
+            return table(IPGlobalProperties.GetIPGlobalProperties()).Select(ep => ep.Port).ToHashSet();
         }
         catch
         {
-            // As above: fall back to only avoiding the ports we already know about — but say so
-            // through systemPortsRead rather than passing the guess off as a checked answer.
+            return null;
         }
+    }
 
-        systemPortsRead = inUse is not null;
-
+    /// <summary>The first port from <paramref name="start"/> in neither set, or null up to 65535.</summary>
+    internal static int? FirstFree(int start, ISet<int> alsoAvoid, IReadOnlySet<int>? inUse)
+    {
         for (var port = start; port <= 65535; port++)
         {
             if (!alsoAvoid.Contains(port) && inUse?.Contains(port) != true)

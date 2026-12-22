@@ -39,7 +39,7 @@ public static class MemoryAgentPolicy
     /// <summary>Above this share every server goes back to the relaxed margins.</summary>
     public const double Relax = 0.25;
 
-    /// <summary>The margins the app gives a server at start (they match <see cref="MemoryProfile"/>).</summary>
+    /// <summary>The margins the app gives a server at start: <see cref="MemoryProfile"/> reads them here.</summary>
     public static readonly (int MinFree, int MaxFree, int PeriodicMs) RelaxedValues = (10, 30, 15000);
 
     /// <summary>The tight margins.</summary>
