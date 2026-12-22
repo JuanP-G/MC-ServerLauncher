@@ -246,7 +246,7 @@ Cada una está aquí porque saltársela publicó un fallo que ninguna prueba pil
   `PlayerNames.IsOnServer`; todo lo que crea un perfil o una ruta a partir de texto tecleado sigue en
   `PlayerNames.IsValid`. El punto es solo el valor por defecto de Floodgate: el dueño puede cambiar
   `username-prefix`, así que `IsOnServer` recibe el prefijo del propio servidor
-  (`FloodgateConfig.ReadUsernamePrefix`, que guarda `ServerViewModel.FloodgatePrefix`), y cada detector
+  (`FloodgateConfig.ReadUsernamePrefix`, que guarda `ServerPlayersViewModel.FloodgatePrefix`), y cada detector
   que lee un nombre lo lleva como último argumento: pásalo, y no dejes el valor por defecto en código
   que sabe qué servidor está leyendo. Un prefijo solo se acepta si está hecho de
   `PlayerNames.PrefixCharacters`, elegidos por lo que no pueden hacer en un comando, en una ruta o en

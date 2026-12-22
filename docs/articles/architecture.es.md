@@ -864,7 +864,7 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   registro del día. `ErrorMessagesTests` falla si el código vuelve a poner `ex.Message` delante del
   usuario.
 - **`DiscordPresenceService`** — la Rich Presence de Discord por su IPC local (`DiscordIpc`: una tubería
-  con nombre en Windows y un socket Unix en el resto, Flatpak y Snap incluidos), sin paquetes. `MainViewModel`
+  con nombre en Windows y un socket Unix en el resto, Flatpak y Snap incluidos), sin paquetes. `DiscordPresenceController`
   le pasa un `DiscordActivity` cada 5 segundos, lo que respeta el límite de Discord y encuentra un Discord
   abierto después. `DiscordActivity.For` es el único sitio que decide qué sale del equipo: no tiene parámetro
   para la dirección ni para los nombres de jugadores. Que no haya Discord es normal, nunca un error.

@@ -231,7 +231,7 @@ Each of these is here because breaking it shipped a bug that no test caught at t
   timer stopped it. Reading the log goes through `PlayerNames.IsOnServer`; anything that makes a
   profile or a path from typed text stays on `PlayerNames.IsValid`. The dot is only Floodgate's
   default: the owner can change `username-prefix`, so `IsOnServer` takes the server's own prefix
-  (`FloodgateConfig.ReadUsernamePrefix`, kept by `ServerViewModel.FloodgatePrefix`), and every detector
+  (`FloodgateConfig.ReadUsernamePrefix`, kept by `ServerPlayersViewModel.FloodgatePrefix`), and every detector
   that reads a name carries it as its last argument — pass it on, never leave the default in code that
   knows which server it is reading. A prefix is accepted only if it is made of
   `PlayerNames.PrefixCharacters`, chosen for what they cannot do in a command, a path or the chat
