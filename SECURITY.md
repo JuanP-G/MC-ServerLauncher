@@ -48,6 +48,13 @@ owns it (see [Architecture](https://juanp-g.github.io/MC-ServerLauncher/docs/art
   last file it saw), and a leaked key would let its holder show false notices until a release removes
   it. Details in [Announcements](https://juanp-g.github.io/MC-ServerLauncher/docs/articles/announcements.html)
   and [Signed updates](https://juanp-g.github.io/MC-ServerLauncher/docs/articles/signing.html).
+- **The store catalogue** (topics and one-line summaries of popular mods and plugins) is downloaded from
+  this repository's `catalog` branch over HTTPS and is **not signed** (open as
+  [#297](https://github.com/JuanP-G/MC-ServerLauncher/issues/297)): whoever can write to that branch
+  decides what it says. What it can do is limited: the app reads it as data, with a size cap before and
+  after unpacking, takes only topics it already knows and sentences of up to 400 characters on one line,
+  and a summary written by hand in the app comes first. It holds no address to download from and nothing
+  that runs, so the worst case is a store card with a false or misleading sentence or label.
 - **The memory agent** is code that runs *inside* the JVM of every Automatic server. It is ours (one
   class, about 10 KB, no dependencies), embedded in the app instead of downloaded, and rebuilt byte for
   byte from `agent/` by a CI check; its SHA-256 is verified each time it is copied into a server's
@@ -126,6 +133,14 @@ servicio que lo aplica (ver
   filtrada permitiría a quien la tenga mostrar avisos falsos hasta que una release la quite. Los detalles
   están en [Anuncios](https://juanp-g.github.io/MC-ServerLauncher/docs/articles/announcements.es.html)
   y en [Actualizaciones firmadas](https://juanp-g.github.io/MC-ServerLauncher/docs/articles/signing.es.html).
+- **El catálogo de la tienda** (temas y resúmenes de una línea de los mods y plugins populares) se baja de
+  la rama `catalog` de este repositorio por HTTPS y **no va firmado** (pendiente en
+  [#297](https://github.com/JuanP-G/MC-ServerLauncher/issues/297)): quien pueda escribir en esa rama decide
+  lo que dice. Lo que puede hacer está limitado: la app lo lee como datos, con un tope de tamaño antes y
+  después de descomprimirlo, solo acepta temas que ya conoce y frases de hasta 400 caracteres en una sola
+  línea, y un resumen escrito a mano en la app tiene prioridad. No lleva ninguna dirección de descarga ni
+  nada que se ejecute, así que lo peor es una tarjeta de la tienda con una frase o etiqueta falsa o
+  engañosa.
 - **El agente de memoria** es código que se ejecuta *dentro* de la JVM de cada servidor Automático. Es
   nuestro (una clase, unos 10 KB, sin dependencias), va incrustado en la app en vez de descargarse, y una
   comprobación de la CI lo recompila byte a byte desde `agent/`; su SHA-256 se verifica cada vez que se
