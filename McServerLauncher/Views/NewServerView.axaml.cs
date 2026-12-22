@@ -41,7 +41,7 @@ public sealed record NewServerResult(ServerConfig Config, bool IsNew, bool AutoS
 /// app, and it can be put away and come back to while a download runs.
 /// </para>
 /// </remarks>
-public partial class NewServerView : UserControl
+public partial class NewServerView : UserControl, INewServerPanel
 {
     private readonly MinecraftVersionService _versions = new();
     private readonly ServerProvisioningService _provisioning = new();

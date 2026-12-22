@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Threading;
+using McServerLauncher.Views;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
@@ -69,7 +70,7 @@ public class Audit160LowsTests : IDisposable
         // that broke off opened the browser on the release without a word.
         await WithDialogsAsync(async dialogs =>
         {
-            var main = new MainViewModel(_dataDir);
+            var main = new MainViewModel(_dataDir) { Panels = new ServerPanels() };
             await main.Updates.ReportUpdateFailureAsync(new HttpRequestException("socket reset"));
 
             var said = Assert.Single(dialogs.Shown);
@@ -100,22 +101,22 @@ public class Audit160LowsTests : IDisposable
 
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
-            var main = new MainViewModel(_dataDir);
+            var main = new MainViewModel(_dataDir) { Panels = new ServerPanels() };
             main.SelectedServer = main.Servers[0];
-            main.ConfigureServerCommand.Execute(null);
-            var panel = main.ServerSettingsPanel!;
+            main.Detail.ConfigureServerCommand.Execute(null);
+            var panel = (ServerSettingsView)main.Detail.ServerSettingsPanel!;
 
             panel.Draft.Config.Name = "first edit";
-            Assert.False(main.CloseAlreadyHeld);
-            Assert.True(main.HoldCloseForUnsavedSettings());   // the first close is held
-            Assert.True(main.CloseAlreadyHeld);                // the second goes ahead
+            Assert.False(main.Detail.CloseAlreadyHeld);
+            Assert.True(main.Detail.HoldCloseForUnsavedSettings());   // the first close is held
+            Assert.True(main.Detail.CloseAlreadyHeld);                // the second goes ahead
 
             panel.Discard();
             panel.Draft.Config.Name = "second edit";
 
             // The window used to keep one flag for the whole run: from here on, closing lost this.
-            Assert.False(main.CloseAlreadyHeld);
-            Assert.True(main.HoldCloseForUnsavedSettings());
+            Assert.False(main.Detail.CloseAlreadyHeld);
+            Assert.True(main.Detail.HoldCloseForUnsavedSettings());
         });
     }
 
@@ -445,7 +446,7 @@ public class Audit160LowsTests : IDisposable
     {
         await WithDialogsAsync(dialogs =>
         {
-            var main = new MainViewModel(_dataDir);
+            var main = new MainViewModel(_dataDir) { Panels = new ServerPanels() };
             var showing = main.SelectedLanguage!;
             var other = main.Languages.First(l => l != showing);
 
@@ -621,7 +622,7 @@ public class Audit160LowsTests : IDisposable
     {
         await WithDialogsAsync(_ =>
         {
-            var main = new MainViewModel(_dataDir);
+            var main = new MainViewModel(_dataDir) { Panels = new ServerPanels() };
             main.Settings.SaveOverride = _ => throw DiskFull();
             var other = main.Languages.First(l => l != main.SelectedLanguage);
 

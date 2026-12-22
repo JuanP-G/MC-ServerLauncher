@@ -18,17 +18,26 @@ public class SectionBindingTests
         File.ReadAllText(Path.Combine(LocalizationTests.RepoRoot(), "McServerLauncher", "Views", file));
 
     /// <summary>
-    /// The plain property or command names bound with <c>{Binding Name}</c> in a piece of markup.
+    /// The property or command paths bound with <c>{Binding Name}</c> or <c>{Binding Child.Name}</c> in a
+    /// piece of markup. Ancestor bindings (<c>DataContext.</c>) are ViewBindingPathTests' to check.
     /// </summary>
     private static IEnumerable<string> Bound(string xaml) =>
-        Regex.Matches(xaml, @"\{Binding (!?)(\w+)[,}]").Select(m => m.Groups[2].Value).Distinct();
+        Regex.Matches(xaml, @"\{Binding (!?)([\w.]+)[,}]").Select(m => m.Groups[2].Value)
+            .Where(path => !path.StartsWith("DataContext.", StringComparison.Ordinal)).Distinct();
 
     private static void AssertAllExist(Type type, IEnumerable<string> names)
     {
         Assert.NotEmpty(names);
-        foreach (var name in names)
-            Assert.True(type.GetProperty(name) is not null,
-                $"{type.Name} no tiene '{name}', y la vista lo enlaza");
+        foreach (var path in names)
+        {
+            var at = type;
+            foreach (var step in path.Split('.'))
+            {
+                var property = at.GetProperty(step);
+                Assert.True(property is not null, $"{at.Name} has no '{step}', and the view binds '{path}'");
+                at = property!.PropertyType;
+            }
+        }
     }
 
     [Fact]
@@ -80,8 +89,12 @@ public class SectionBindingTests
     }
 
     [Fact]
-    public void AboutViewBindsToNamesThatExistOnTheMainViewModel() =>
-        AssertAllExist(typeof(MainViewModel), Bound(View("AboutView.axaml")));
+    public void AboutViewBindsToNamesThatExistOnTheMainViewModel()
+    {
+        var bound = Bound(View("AboutView.axaml")).ToList();
+        Assert.Contains("Updates.IsCheckingUpdates", bound);   // the paths are followed, not skipped
+        AssertAllExist(typeof(MainViewModel), bound);
+    }
 
     [Fact]
     public void TheRailBindsToNamesThatExistOnTheMainViewModel()

@@ -238,12 +238,12 @@
                         <!-- Create or add: one button, opening the new-server panel. The halo behind
                              and the shine on top are its periodic reminder (Motion.axaml); the dot
                              says there is an unfinished one waiting. -->
-                        <Panel Grid.Column="1" Classes="newserver" Classes.quiet="{Binding IsCreatingServer}"
+                        <Panel Grid.Column="1" Classes="newserver" Classes.quiet="{Binding Detail.IsCreatingServer}"
                                b:BeaconBehavior.IsEnabled="True"
                                VerticalAlignment="Center">
                             <Border Classes="halo" CornerRadius="8" Background="Transparent" IsHitTestVisible="False" />
-                            <Button Classes="newserver" Command="{Binding ShowNewServerCommand}"
-                                    ToolTip.Tip="{Binding NewServerTip}">
+                            <Button Classes="newserver" Command="{Binding Detail.ShowNewServerCommand}"
+                                    ToolTip.Tip="{Binding Detail.NewServerTip}">
                                 <StackPanel Orientation="Horizontal" Spacing="5">
                                     <ic:FluentIcon Icon="Add" FontSize="14" VerticalAlignment="Center" />
                                     <TextBlock Text="{loc:Loc New_Button}" VerticalAlignment="Center" />
@@ -259,7 +259,7 @@
                             </Border>
                             <Ellipse Width="8" Height="8" Fill="{StaticResource AccentSelected}"
                                      HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-3,0"
-                                     IsHitTestVisible="False" IsVisible="{Binding HasNewServerDraft}" />
+                                     IsHitTestVisible="False" IsVisible="{Binding Detail.HasNewServerDraft}" />
                         </Panel>
                     </Grid>
 
@@ -320,18 +320,18 @@
                 <TextBlock Text="{loc:Loc EmptyState}"
                            HorizontalAlignment="Center" VerticalAlignment="Center"
                            FontSize="16" Opacity="0.6"
-                           IsVisible="{Binding ShowEmptyState}" />
+                           IsVisible="{Binding Detail.ShowEmptyState}" />
 
                 <Grid DataContext="{Binding SelectedServer}"
                       RowDefinitions="Auto,Auto,Auto,*"
-                      IsVisible="{Binding DataContext.ShowServerDetail, RelativeSource={RelativeSource AncestorType=Window}}">
+                      IsVisible="{Binding DataContext.Detail.ShowServerDetail, RelativeSource={RelativeSource AncestorType=Window}}">
 
                     <!-- Header: name + control buttons -->
                     <Grid Grid.Row="0" Margin="0,0,0,12" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto">
                         <!-- Minecraft server-list style view (the same control the appearance editor previews with) -->
                         <views:ServerCardView Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center"
                                               IsEditable="True"
-                                              EditCommand="{Binding DataContext.EditAppearanceCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                              EditCommand="{Binding DataContext.Detail.EditAppearanceCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                               Icon="{Binding ServerIcon}"
                                               ServerName="{Binding Name}"
                                               TypeText="{Binding ServerTypeText}"
@@ -390,7 +390,7 @@
                                     </StackPanel>
                                 </Button>
                                 <Button ToolTip.Tip="{loc:Loc Tip_Configure}"
-                                        Command="{Binding DataContext.ConfigureServerCommand, RelativeSource={RelativeSource AncestorType=Window}}">
+                                        Command="{Binding DataContext.Detail.ConfigureServerCommand, RelativeSource={RelativeSource AncestorType=Window}}">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <ic:FluentIcon Icon="Settings" />
                                         <TextBlock Text="{loc:Loc Configure}" />
@@ -539,7 +539,7 @@
                             </Button>
                             <!-- Where a slow game is coming from: opens the network settings and runs it. -->
                             <Button Grid.Column="4" Margin="8,0,0,0" ToolTip.Tip="{loc:Loc Net_TestTip}"
-                                    Command="{Binding DataContext.TestConnectionCommand, RelativeSource={RelativeSource AncestorType=Window}}">
+                                    Command="{Binding DataContext.Detail.TestConnectionCommand, RelativeSource={RelativeSource AncestorType=Window}}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <ic:FluentIcon Icon="Pulse" />
                                     <TextBlock Text="{loc:Loc Net_TestButton}" />
@@ -847,10 +847,10 @@
                 </Grid>
 
                 <!-- New server: takes the detail area while one is being made or added. -->
-                <ContentControl Content="{Binding NewServerPanel}" IsVisible="{Binding IsCreatingServer}" Classes="fadein" />
+                <ContentControl Content="{Binding Detail.NewServerPanel}" IsVisible="{Binding Detail.IsCreatingServer}" Classes="fadein" />
 
                 <!-- The selected server's settings: take the detail area while they are open. -->
-                <ContentControl Content="{Binding ServerSettingsPanel}" IsVisible="{Binding IsEditingServer}" Classes="fadein" />
+                <ContentControl Content="{Binding Detail.ServerSettingsPanel}" IsVisible="{Binding Detail.IsEditingServer}" Classes="fadein" />
             </Panel>
             </Grid>
 
