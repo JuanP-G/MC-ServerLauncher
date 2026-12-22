@@ -822,9 +822,10 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
 
 ### Servicios de apoyo
 
-- **`ConnectionProbe`** — las mediciones de la prueba de conexión: un ping de estado de Minecraft, una
-  ida y vuelta TCP, una bajada y una subida cronometradas y la consulta SRV por DNS
-  sobre HTTPS. Ver *Prueba de conexión* más abajo.
+- **`ConnectionProbe`**, **`LineProbe`** y **`JavaAddress`** — las mediciones de la prueba de
+  conexión: el ping de estado de Minecraft, la ida y vuelta TCP y la bajada y subida cronometradas,
+  y la consulta SRV por DNS sobre HTTPS. Ver *Prueba de conexión* más abajo. `MinecraftWire` escribe
+  los paquetes, para el ping y para el despertar bajo demanda por igual.
 - **`AppSettingsService`** / **`ServerStorageService`** — los dos dueños del JSON de la app:
   `settings.json` y `servers.json`. Ambos pasan por `AtomicJsonFile` y ambos informan de qué pasó al
   cargar, para que un archivo corrupto salga a la superficie al arrancar en vez de convertirse en una
@@ -1338,7 +1339,7 @@ mano.
 ### Prueba de conexión
 La página de red de la configuración (y **Probar conexión** en la tarjeta de Playit del detalle, que
 la abre y la lanza) mide por separado cada tramo que cruzan los paquetes de un jugador, con
-`ConnectionProbe`, y `ConnectionTestViewModel` convierte los números en una frase por paso y un
+`ConnectionProbe`, `LineProbe` y `JavaAddress`, y `ConnectionTestViewModel` convierte los números en una frase por paso y un
 veredicto:
 
 - **el servidor solo** — un ping de lista de servidores (SLP) a `127.0.0.1`;
@@ -1348,7 +1349,7 @@ veredicto:
   `_minecraft._tcp` preguntado al DNS sobre HTTPS de Cloudflare, porque .NET no resuelve SRV. La dirección
   se parte como `host`, `host:puerto`, `[v6]:puerto` o una IPv6 sola, un puerto fuera de 1–65535 no es un
   puerto, una dirección sin nombre se salta la consulta, y una cadena de la respuesta no puede ser más
-  larga que el paquete que la trae (`ConnectionProbe.ReadString`);
+  larga que el paquete que la trae (`MinecraftWire.ReadString`);
 - **Bedrock** — con crossplay, una conexión TCP a la señalización NetherNet de Geyser en este equipo. No
   por el túnel: con túnel pero señalización integrada, Geyser no está preparado para él, así que el paso
   avisa en vez de aprobar. Con `signaling.mode: nxs` no escucha nada en local y el paso

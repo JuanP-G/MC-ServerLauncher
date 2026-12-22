@@ -140,21 +140,21 @@ public class WakeListenerLowsTests
         var stream = client.GetStream();
 
         using var handshake = new MemoryStream();
-        WakeOnDemandListener.WriteVarInt(handshake, 0x00);
-        WakeOnDemandListener.WriteVarInt(handshake, 767);
-        WakeOnDemandListener.WriteString(handshake, "localhost");
+        MinecraftWire.WriteVarInt(handshake, 0x00);
+        MinecraftWire.WriteVarInt(handshake, 767);
+        MinecraftWire.WriteString(handshake, "localhost");
         handshake.WriteByte((byte)(port >> 8));
         handshake.WriteByte((byte)(port & 0xFF));
-        WakeOnDemandListener.WriteVarInt(handshake, 2);   // login
+        MinecraftWire.WriteVarInt(handshake, 2);   // login
 
         using var login = new MemoryStream();
-        WakeOnDemandListener.WriteVarInt(login, 0x00);
-        WakeOnDemandListener.WriteString(login, player);
+        MinecraftWire.WriteVarInt(login, 0x00);
+        MinecraftWire.WriteString(login, player);
         login.Write(new byte[16]);
 
         foreach (var packet in new[] { handshake.ToArray(), login.ToArray() })
         {
-            WakeOnDemandListener.WriteVarInt(stream, packet.Length);
+            MinecraftWire.WriteVarInt(stream, packet.Length);
             stream.Write(packet);
         }
 

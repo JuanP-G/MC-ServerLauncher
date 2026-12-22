@@ -40,6 +40,10 @@ public class SingleDefinitionTests
         OnlyIn(@"\b(Tcp|Udp)\s*=\s*(6|17)\b", "WindowsFirewallService.cs");
 
     [Fact]
+    public void TheMinecraftPacketFormatIsWrittenByOnePieceOfCode() =>
+        OnlyIn(@"\bvoid Write(VarInt|String)\(Stream\b", "MinecraftWire.cs");
+
+    [Fact]
     public void TheHeapMarginsAreWrittenOnce() =>
         OnlyIn(@"(HeapFreeRatio|G1PeriodicGCInterval)=\d");
 

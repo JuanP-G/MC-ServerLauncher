@@ -792,9 +792,10 @@ are no hard-coded machine paths.
 
 ### Supporting services
 
-- **`ConnectionProbe`** — the measurements behind the connection test: a Minecraft status ping, a
-  TCP round trip, a timed download and upload, and the SRV lookup over DNS over
-  HTTPS. See *Connection test* below.
+- **`ConnectionProbe`**, **`LineProbe`** and **`JavaAddress`** — the measurements behind the
+  connection test: the Minecraft status ping, the TCP round trip and the timed download and upload,
+  and the SRV lookup over DNS over HTTPS. See *Connection test* below. `MinecraftWire` writes the
+  packets, for the ping and for wake-on-demand alike.
 - **`AppSettingsService`** / **`ServerStorageService`** — the two owners of the app's JSON:
   `settings.json` and `servers.json`. Both go through `AtomicJsonFile` and both report what happened
   on load, so a corrupt file is surfaced at startup instead of showing an empty server list. Both
@@ -1281,7 +1282,7 @@ uses, which is how 2.0 turned the Windows asset into the CLI. The update itself 
 ### Connection test
 The network page of a server's settings (and **Test connection** on the detail's Playit card, which
 opens it and runs it) measures each stretch a player's packets cross on its own, through
-`ConnectionProbe`, and `ConnectionTestViewModel` turns the numbers into a sentence per step and a
+`ConnectionProbe`, `LineProbe` and `JavaAddress`, and `ConnectionTestViewModel` turns the numbers into a sentence per step and a
 verdict:
 
 - **the server alone** — a server-list ping (SLP) to `127.0.0.1`;
@@ -1291,7 +1292,7 @@ verdict:
   record asked of Cloudflare's DNS over HTTPS, since .NET has no SRV lookup. The address is split as
   `host`, `host:port`, `[v6]:port` or a bare IPv6 address, a port outside 1–65535 is not a port, an
   address with no name skips the lookup, and a string inside the reply cannot be longer than the packet
-  that carries it (`ConnectionProbe.ReadString`);
+  that carries it (`MinecraftWire.ReadString`);
 - **Bedrock** — with crossplay on, a TCP connect to Geyser's NetherNet signalling on this machine. Not
   through the tunnel: with a tunnel but built-in signaling, Geyser is not set up for it, so the step warns
   instead of passing. With `signaling.mode: nxs` nothing listens

@@ -142,7 +142,7 @@ public sealed class WakeOnDemandListener : IDisposable
 
         if (request.Value.Id == 0x00)
         {
-            Send(stream, 0x00, w => WriteString(w,
+            Send(stream, 0x00, w => MinecraftWire.WriteString(w,
                 BuildStatusJson(status, protocol, Favicon(status.IconPath))));
 
             // The ping the client uses to draw a latency bar: echo its payload back unchanged.
@@ -163,7 +163,7 @@ public sealed class WakeOnDemandListener : IDisposable
         var waking = _onJoinAttempt?.Invoke(player) ?? false;
 
         var message = waking ? status.DisconnectMessage : status.RefusedMessage ?? status.DisconnectMessage;
-        Send(stream, 0x00, w => WriteString(w, JsonSerializer.Serialize(
+        Send(stream, 0x00, w => MinecraftWire.WriteString(w, JsonSerializer.Serialize(
             new Dictionary<string, object> { ["text"] = message })));
         stream.Flush();
     }
@@ -264,28 +264,16 @@ public sealed class WakeOnDemandListener : IDisposable
     private static void Send(Stream stream, int id, Action<Stream> writeBody)
     {
         using var payload = new MemoryStream();
-        WriteVarInt(payload, id);
+        MinecraftWire.WriteVarInt(payload, id);
         writeBody(payload);
 
         using var packet = new MemoryStream();
-        WriteVarInt(packet, (int)payload.Length);
+        MinecraftWire.WriteVarInt(packet, (int)payload.Length);
         payload.Position = 0;
         payload.CopyTo(packet);
 
         var bytes = packet.ToArray();
         stream.Write(bytes, 0, bytes.Length);
-    }
-
-    internal static void WriteVarInt(Stream stream, int value)
-    {
-        var v = (uint)value;
-        do
-        {
-            var b = (byte)(v & 0x7F);
-            v >>= 7;
-            if (v != 0) b |= 0x80;
-            stream.WriteByte(b);
-        } while (v != 0);
     }
 
     internal static int ReadVarInt(Stream stream) => TryReadVarInt(stream) ?? 0;
@@ -303,13 +291,6 @@ public sealed class WakeOnDemandListener : IDisposable
             if ((b & 0x80) == 0) return result;
         }
         return null;
-    }
-
-    internal static void WriteString(Stream stream, string value)
-    {
-        var bytes = Encoding.UTF8.GetBytes(value);
-        WriteVarInt(stream, bytes.Length);
-        stream.Write(bytes, 0, bytes.Length);
     }
 
     /// <summary>Reads a length-prefixed UTF-8 string, refusing to allocate for a bogus length.</summary>

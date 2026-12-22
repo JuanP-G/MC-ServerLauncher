@@ -288,18 +288,18 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
     {
         InternetStep.Set(StepState.Running, Localizer.Get("Net_StepInternet"), Localizer.Get("Net_Measuring"));
         var internet = await ConnectionProbe.SampleAsync(
-            c => ConnectionProbe.TcpRoundTripAsync(ConnectionProbe.LatencyHost, 443, Wait, c),
+            c => LineProbe.TcpRoundTripAsync(LineProbe.LatencyHost, 443, Wait, c),
             Samples, TimeSpan.FromMilliseconds(100), Live(InternetStep), ct);
         Rows.Add(ProbeRow.From(Localizer.Get("Net_RowInternet"), internet));
 
         if (internet.AnyReply)
         {
             InternetStep.Detail = Localizer.Get("Net_MeasuringDown");
-            run.Down = await ConnectionProbe.DownloadAsync(25_000_000, TimeSpan.FromSeconds(6), ct);
+            run.Down = await LineProbe.DownloadAsync(25_000_000, TimeSpan.FromSeconds(6), ct);
             DownloadText = Mbps(run.Down);
             InternetStep.Badge = "↓ " + DownloadText;
             InternetStep.Detail = Localizer.Get("Net_MeasuringUp");
-            run.Up = await ConnectionProbe.UploadAsync(10_000_000, TimeSpan.FromSeconds(6), ct);
+            run.Up = await LineProbe.UploadAsync(10_000_000, TimeSpan.FromSeconds(6), ct);
             UploadText = Mbps(run.Up);
             PeakText = Bytes(run.Up.PeakBytesPerSecond) + "/s";
         }
@@ -322,7 +322,7 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
         }
 
         TunnelStep.Set(StepState.Running, Localizer.Get("Net_StepTunnel"), Localizer.Get("Net_Measuring"));
-        var (host, publicPort) = await ConnectionProbe.ResolveJavaAsync(address, ct);
+        var (host, publicPort) = await JavaAddress.ResolveJavaAsync(address, ct);
         run.Addresses.Add($"{Localizer.Get("Net_RowTunnel")}: {address} → {host}:{publicPort}");
 
         // The server's own protocol number: Playit's edge refuses the -1 status tools send.
@@ -366,7 +366,7 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
         run.Addresses.Add($"{Localizer.Get("Net_RowBedrock")}: 127.0.0.1:{port}");
 
         var local = await ConnectionProbe.SampleAsync(
-            c => ConnectionProbe.TcpRoundTripAsync("127.0.0.1", port, Wait, c),
+            c => LineProbe.TcpRoundTripAsync("127.0.0.1", port, Wait, c),
             Samples, Gap, Live(BedrockStep), ct);
         var (state, key) = JudgeBedrock(local.AnyReply,
             hasTunnel: !string.IsNullOrWhiteSpace(_server.BedrockHost), signaling);

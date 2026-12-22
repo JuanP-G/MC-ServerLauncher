@@ -71,17 +71,17 @@ public class WakeAfterAbortedStartTests : IDisposable
         var stream = client.GetStream();
 
         using var handshake = new MemoryStream();
-        WakeOnDemandListener.WriteVarInt(handshake, 0x00);
-        WakeOnDemandListener.WriteVarInt(handshake, 767);
-        WakeOnDemandListener.WriteString(handshake, "localhost");
+        MinecraftWire.WriteVarInt(handshake, 0x00);
+        MinecraftWire.WriteVarInt(handshake, 767);
+        MinecraftWire.WriteString(handshake, "localhost");
         handshake.WriteByte((byte)(port >> 8));
         handshake.WriteByte((byte)(port & 0xFF));
-        WakeOnDemandListener.WriteVarInt(handshake, 2);
+        MinecraftWire.WriteVarInt(handshake, 2);
         Frame(stream, handshake.ToArray());
 
         using var login = new MemoryStream();
-        WakeOnDemandListener.WriteVarInt(login, 0x00);
-        WakeOnDemandListener.WriteString(login, "Alice");
+        MinecraftWire.WriteVarInt(login, 0x00);
+        MinecraftWire.WriteString(login, "Alice");
         Frame(stream, login.ToArray());
 
         WakeOnDemandListener.TryReadVarInt(stream);   // the disconnect: it answered, so it woke
@@ -89,7 +89,7 @@ public class WakeAfterAbortedStartTests : IDisposable
 
     private static void Frame(Stream stream, byte[] payload)
     {
-        WakeOnDemandListener.WriteVarInt(stream, payload.Length);
+        MinecraftWire.WriteVarInt(stream, payload.Length);
         stream.Write(payload, 0, payload.Length);
         stream.Flush();
     }
