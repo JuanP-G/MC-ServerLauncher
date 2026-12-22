@@ -176,6 +176,9 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>The Discord presence, on while the app is.</summary>
+    internal DiscordPresenceController Discord { get; }
+
     /// <summary>The settings screen, which saves as it goes.</summary>
     public SettingsViewModel Settings { get; }
 
@@ -293,6 +296,8 @@ public partial class MainViewModel : ObservableObject
         Tunnels = new TunnelsViewModel(Servers, _appSettings, _settings, () => Owner, ConfigureServerAsync);
         Settings = new SettingsViewModel(this, _appSettings, _settings, ApplyConsoleColours,
             ApplyWindowBehavior);
+        Discord = new DiscordPresenceController(_appSettings, _settings, () => Servers,
+            found => Settings.SetDiscordFound(found));
         News = new NewsViewModel(_appSettings,
             new NewsState(Path.Combine(dataDir ?? AppPaths.DataDir, "news-state.json")),
             UpdateNowCommand, () => _settings.Save(_appSettings), ShowNoticeSettings)
@@ -403,7 +408,7 @@ public partial class MainViewModel : ObservableObject
         _ = Task.Run(() => SelfUpdater.DeleteOldPackages(Path.GetTempPath(), DateTime.UtcNow));
         _updateTimer.Start();
         StartNews();
-        StartDiscordPresence();
+        Discord.Start();
     }
 
     /// <summary>
@@ -776,7 +781,7 @@ public partial class MainViewModel : ObservableObject
         if (stoppedEverything && !string.IsNullOrWhiteSpace(_appSettings.PlayitAgentSecretKey))
             _ = PlayitAgentRunner.Shared.StartAsync(_appSettings.PlayitAgentSecretKey);
 
-        if (stoppedEverything) StartDiscordPresence();
+        if (stoppedEverything) Discord.Start();
 
         AppUpdateCoordinator.DiscardFolder(updateDir);
     }
@@ -1315,7 +1320,7 @@ public partial class MainViewModel : ObservableObject
     /// </remarks>
     public async Task<bool> ShutdownAllAsync()
     {
-        await TryShutdownStep("Discord presence", StopDiscordPresenceAsync);
+        await TryShutdownStep("Discord presence", Discord.StopAsync);
         // Stop the embedded Playit agent along with the servers.
         await TryShutdownStep("Playit agent", () => Done(PlayitAgentRunner.Shared.Stop));
         await Task.WhenAll(Servers.ToList().Select(server =>

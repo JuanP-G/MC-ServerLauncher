@@ -243,7 +243,7 @@ public partial class SettingsViewModel : ObservableObject
             _settings.DiscordPresence = value;
             OnPropertyChanged();
             Persist();
-            _ = _main?.UpdateDiscordPresenceAsync();
+            _ = _main?.Discord.UpdateAsync();
         }
     }
 
