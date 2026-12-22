@@ -2,8 +2,8 @@ name: Memory agent
 
 # The memory agent (agent/) ships inside the app as a jar, so nothing downloads it and publishing needs
 # no JDK. That only works if the jar in the repository is exactly what its source builds to: a jar
-# nobody can rebuild is a binary nobody can review. This rebuilds it from source and fails if the bytes
-# differ from the committed jar and its recorded SHA-256.
+# nobody can rebuild is a binary nobody can review. This rebuilds it from source and fails unless the
+# bytes are those of the committed jar, of the copy inside the app and of its recorded SHA-256.
 #
 # The build is deterministic across JDKs (see agent/build.py), so the runner's own JDK 21 is enough.
 
@@ -33,10 +33,10 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Test the check
+        run: python3 -m unittest discover -s agent
+
       - name: Rebuild and compare
         run: |
           export JAVA_HOME="$JAVA_HOME_21_X64"
           python3 agent/build.py --check
-
-      - name: The copy inside the app is the same file
-        run: cmp agent/mcsl-agent.jar McServerLauncher/Resources/agent/mcsl-agent.jar
