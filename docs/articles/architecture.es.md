@@ -1180,7 +1180,9 @@ está en pantalla.
   el detalle en lugar de un diálogo: un clic en una tarjeta elige de dónde sale el servidor (hecho
   aquí, o una carpeta que ya tiene uno) y pasa a un único formulario en dos columnas. Lanza
   `Completed(NewServerResult)` o `Cancelled`, y `MainViewModel.FinishNewServerAsync` (con `NewServerSetup`) hace los mismos
-  pasos tras cualquiera de los dos orígenes. Elegir un servidor con el panel abierto enseña ese
+  pasos tras cualquiera de los dos orígenes. Lo que comprueba antes de escribir nada, y en qué orden, es
+  `NewServerChecks`; el panel lee sus controles, enseña lo que le devuelve y está repartido por tareas
+  (`NewServerView.Pack.cs`, `NewServerView.Existing.cs`). Elegir un servidor con el panel abierto enseña ese
   servidor y guarda el panel como borrador (`HasNewServerDraft`); una descarga ya empezada sigue y el
   servidor entra en la lista al terminar. La tarjeta de arriba de cada servidor (`ServerCardView`) es
   también la vista previa de la página **Apariencia** de su configuración (`AppearanceSection`), que

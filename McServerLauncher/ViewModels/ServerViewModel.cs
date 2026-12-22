@@ -274,7 +274,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             IsRunning: () => IsRunning,
             Say: OnConsoleLine,
             Save: () => ConfigChanged?.Invoke(),
-            ReloadMods: () => Mods.ReloadInstalled()));
+            ReloadMods: () => Mods!.ReloadInstalled()));    // Mods is built further down; this runs later
         _name = config.Name;
 
         WireConsoleAndProcess();
@@ -286,7 +286,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             Echo: command => OnConsoleLine("> " + command, ConsoleLineKind.Command),
             Say: OnConsoleLine,
             Notify: NotifyIf,
-            WorldTouched: () => BackupCoordinator.NoteWorldTouched(),
+            WorldTouched: () => BackupCoordinator!.NoteWorldTouched(),     // likewise
             CountChanged: UpdatePlayerCount));
         _idle = CreateIdleShutdown();
         Firewall = new FirewallNoticeViewModel(config, () => State, () => Crossplay.IsCrossplayOn, () => ConfigChanged?.Invoke());

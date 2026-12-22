@@ -1130,7 +1130,9 @@ of `MainWindow` and switched by `IsVisible` (`MainViewModel.Section`), so a sect
   detail area instead of a dialog: one click on a card picks where the server comes from (made here, or
   a folder that already holds one) and goes on to a single form in two columns. It raises
   `Completed(NewServerResult)` or `Cancelled`, and `MainViewModel.FinishNewServerAsync` (and `NewServerSetup`) runs the same
-  steps after either origin. Picking a server while the panel is open shows that server and keeps the
+  steps after either origin. What it checks before writing anything, and in which order, is
+  `NewServerChecks`; the panel reads its controls, shows what comes back and is split by task
+  (`NewServerView.Pack.cs`, `NewServerView.Existing.cs`). Picking a server while the panel is open shows that server and keeps the
   panel as a draft (`HasNewServerDraft`); a download already started goes on and the server joins the
   list when it ends. The card at the top of a server (`ServerCardView`) is also the preview on
   the **Appearance** page of its settings (`AppearanceSection`), which edits the image, the name and
