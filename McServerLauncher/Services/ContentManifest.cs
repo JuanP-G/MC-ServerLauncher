@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
-using System.Text.Json;
 using McServerLauncher.Models;
 
 namespace McServerLauncher.Services;
@@ -262,10 +261,10 @@ public static class ContentManifest
         var found = type switch
         {
             ServerType.Paper or ServerType.Purpur =>
-                FromPluginYml(zip, name) ?? FromFabric(zip, name) ?? FromModsToml(zip, name),
+                PluginManifestReader.Read(zip, name) ?? FabricManifestReader.Read(zip, name) ?? ModsTomlReader.Read(zip, name),
             ServerType.Forge or ServerType.NeoForge =>
-                FromModsToml(zip, name) ?? FromFabric(zip, name) ?? FromPluginYml(zip, name),
-            _ => FromFabric(zip, name) ?? FromPluginYml(zip, name) ?? FromModsToml(zip, name)
+                ModsTomlReader.Read(zip, name) ?? FabricManifestReader.Read(zip, name) ?? PluginManifestReader.Read(zip, name),
+            _ => FabricManifestReader.Read(zip, name) ?? PluginManifestReader.Read(zip, name) ?? ModsTomlReader.Read(zip, name)
         };
 
         return found ?? Manifest.Empty(name);
@@ -371,300 +370,20 @@ public static class ContentManifest
     public static string FolderOf(ServerConfig config) =>
         Path.Combine(config.FolderPath, ServerTypeCatalog.ContentFolder(config.Type));
 
-    // --- Fabric: fabric.mod.json ---
-
-    private static Manifest? FromFabric(ZipArchive zip, string fileName)
-    {
-        var entry = zip.GetEntry("fabric.mod.json");
-        if (entry is null) return null;
-
-        using var stream = ZipEntryReader.Open(entry);
-        using var doc = JsonDocument.Parse(stream);
-        var root = doc.RootElement;
-
-        var provides = new List<string>();
-        var ownId = root.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String
-            ? id.GetString()
-            : null;
-        if (ownId is not null) provides.Add(ownId);
-
-        var display = root.TryGetProperty("name", out var named) && named.ValueKind == JsonValueKind.String
-            ? named.GetString()
-            : null;
-
-        // "provides" is how a mod says it also answers to another id — a fork standing in for the
-        // original, or one jar carrying what used to be several. Ignoring it invents missing
-        // dependencies for mods that are in fact perfectly satisfied.
-        if (root.TryGetProperty("provides", out var alias) && alias.ValueKind == JsonValueKind.Array)
-            provides.AddRange(alias.EnumerateArray()
-                .Where(v => v.ValueKind == JsonValueKind.String)
-                .Select(v => v.GetString()!));
-
-        // "depends" only. "recommends" and "suggests" are the author's advice, and blocking a start
-        // over advice would make the check something people turn off.
-        var requires = new List<string>();
-        if (root.TryGetProperty("depends", out var depends) && depends.ValueKind == JsonValueKind.Object)
-            requires.AddRange(depends.EnumerateObject().Select(p => p.Name));
-
-        var references = new List<string>(requires);
-        foreach (var advice in new[] { "recommends", "suggests" })
-            if (root.TryGetProperty(advice, out var block) && block.ValueKind == JsonValueKind.Object)
-                references.AddRange(block.EnumerateObject().Select(p => p.Name));
-
-        // "environment" is Fabric's own word for the side. The entrypoints are deliberately not
-        // consulted as well: a jar with both a client and a server entrypoint is a jar that runs on
-        // both, which is what the absence of an "environment" already says.
-        var side = root.TryGetProperty("environment", out var env) && env.ValueKind == JsonValueKind.String
-            ? env.GetString() switch
-            {
-                "*" => ContentSide.Both,
-                "client" => ContentSide.Client,
-                "server" => ContentSide.Server,
-                _ => ContentSide.Unspecified
-            }
-            : ContentSide.Unspecified;
-
-        return Build(fileName, provides, requires) with
-        {
-            Side = side,
-            FromFabricJson = true,
-            Id = Clean(ownId),
-            Name = Clean(display),
-            References = CleanList(references)
-        };
-    }
-
-    // --- Bukkit, Paper, Purpur: plugin.yml ---
-
-    private static Manifest? FromPluginYml(ZipArchive zip, string fileName)
-    {
-        var entry = zip.GetEntry("plugin.yml") ?? zip.GetEntry("paper-plugin.yml");
-        if (entry is null) return null;
-
-        using var reader = new StreamReader(ZipEntryReader.Open(entry));
-        var text = reader.ReadToEnd();
-
-        var provides = new List<string>();
-        var name = ScalarValue(text, "name");
-        if (name is not null) provides.Add(name);
-
-        // "provides" exists in plugin.yml too, and means the same thing it does in Fabric.
-        provides.AddRange(ListValue(text, "provides"));
-
-        // "depend" blocks loading; "softdepend" only asks to be loaded later if present, so a
-        // missing one is not a failure and must not stop a start.
-        //
-        // Server by definition, and the one side that needs no parsing to know: a Bukkit plugin
-        // runs in the server and there is no client half of the platform for it to run in.
-        var depend = ListValue(text, "depend");
-        var references = depend
-            .Concat(ListValue(text, "softdepend"))
-            .Concat(PaperPluginDependencies(text));
-
-        return Build(fileName, provides, depend) with
-        {
-            Side = ContentSide.Server,
-            Id = Clean(name),
-            Name = Clean(name),
-            References = CleanList(references)
-        };
-    }
-
-    /// <summary>
-    /// The plugins named in a <c>paper-plugin.yml</c>'s <c>dependencies:</c> block.
-    /// </summary>
-    /// <remarks>
-    /// Paper's own format nests them two levels down, under <c>server:</c> and <c>bootstrap:</c>,
-    /// each name a key with its options beneath it:
-    /// <code>
-    /// dependencies:
-    ///   server:
-    ///     Vault:
-    ///       load: BEFORE
-    ///       required: false
-    /// </code>
-    /// The levels are told apart by indentation alone — the first one seen is the section, the next
-    /// deeper one the names, anything deeper still their options — since no YAML library is used here.
-    /// Every name counts, required or not: this feeds <see cref="Manifest.References"/>.
-    /// </remarks>
-    private static IEnumerable<string> PaperPluginDependencies(string yaml)
-    {
-        var lines = yaml.Split('\n').Select(l => l.TrimEnd('\r')).ToList();
-        var start = lines.FindIndex(l => l.StartsWith("dependencies:", StringComparison.OrdinalIgnoreCase));
-        if (start < 0) yield break;
-
-        int? sectionIndent = null, nameIndent = null;
-        for (var i = start + 1; i < lines.Count; i++)
-        {
-            var line = lines[i];
-            if (line.Trim().Length == 0 || line.TrimStart().StartsWith('#')) continue;
-            if (!char.IsWhiteSpace(line[0])) yield break;   // the block is over
-
-            var indent = line.Length - line.TrimStart().Length;
-            sectionIndent ??= indent;
-            if (indent <= sectionIndent) { nameIndent = null; continue; }   // server:, bootstrap:
-            nameIndent ??= indent;
-            if (indent != nameIndent) continue;                               // load:, required:
-
-            var key = line.Trim();
-            var colon = key.IndexOf(':');
-            if (colon > 0) yield return key[..colon].Trim().Trim('"', '\'');
-        }
-    }
-
-    // --- Forge and NeoForge: mods.toml ---
-
-    private static Manifest? FromModsToml(ZipArchive zip, string fileName)
-    {
-        var entry = zip.GetEntry("META-INF/neoforge.mods.toml") ?? zip.GetEntry("META-INF/mods.toml");
-        if (entry is null) return null;
-
-        using var reader = new StreamReader(ZipEntryReader.Open(entry));
-        var scan = new ModsTomlScan();
-        foreach (var raw in reader.ReadToEnd().Split('\n')) scan.Feed(raw.Trim());
-        scan.Finish();
-
-        return Build(fileName, scan.Provides, scan.Requires) with
-        {
-            Side = scan.Side,
-            Id = Clean(scan.OwnId),
-            Name = Clean(scan.DisplayName),
-            References = CleanList(scan.References)
-        };
-    }
-
-    /// <summary>
-    /// A tiny state machine over the two table headers of a mods.toml that matter, fed one trimmed
-    /// line at a time. Everything else is skipped, including values spanning lines, which none of
-    /// the keys read here ever do.
-    /// </summary>
-    private sealed class ModsTomlScan
-    {
-        public readonly List<string> Provides = new();
-        public readonly List<string> Requires = new();
-        public readonly List<string> References = new();
-        public ContentSide Side = ContentSide.Unspecified;
-
-        /// <summary>The first [[mods]] entry is the jar itself; any further ones are mods it also carries.</summary>
-        public string? OwnId;
-        public string? DisplayName;
-
-        private bool _inMods;
-        private bool _inDependency;
-        private string? _dependencyId;
-        private bool _dependencyRequired = true;   // both formats default a dependency to mandatory
-        private bool _dependencyRefused;           // NeoForge's "incompatible" and "discouraged"
-        private bool _dependencyClientOnly;        // needed by the player's game, not by a server
-        private bool _platformForClient;           // the game or the loader is asked for on the client
-        private bool _platformForOthers;           // ... or anywhere else
-
-        /// <summary>Reads one line: a table header moves the state, a key inside a table is taken.</summary>
-        public void Feed(string line)
-        {
-            if (line.Length == 0 || line.StartsWith('#')) return;
-
-            if (line.StartsWith('['))
-            {
-                FlushDependency();
-                _inMods = line.StartsWith("[[mods]]", StringComparison.OrdinalIgnoreCase);
-                _inDependency = line.StartsWith("[[dependencies.", StringComparison.OrdinalIgnoreCase);
-                return;
-            }
-
-            if (_inMods) ReadModKey(line);
-            if (_inDependency) ReadDependencyKey(line);
-            if (!_inMods && !_inDependency && TomlBool(line, "clientSideOnly") == true)
-                Side = ContentSide.Client;
-        }
-
-        /// <summary>Closes the dependency still open when the file ends.</summary>
-        /// <remarks>
-        /// Many client mods say what they are only here: the game and the loader they depend on are
-        /// asked for on the client side and nowhere else.
-        /// </remarks>
-        public void Finish()
-        {
-            FlushDependency();
-            if (Side == ContentSide.Unspecified && _platformForClient && !_platformForOthers)
-                Side = ContentSide.Client;
-        }
-
-        private void ReadModKey(string line)
-        {
-            if (TomlKey(line, "modId") is { } own)
-            {
-                Provides.Add(own);
-                OwnId ??= own;
-            }
-
-            if (DisplayName is null && TomlKey(line, "displayName") is { } shown) DisplayName = shown;
-
-            // Only inside [[mods]]. "side" appears in [[dependencies.x]] as well, where it means
-            // which side that dependency is needed on — read there, a mod that merely requires a
-            // server-side library would be filed as server-side itself.
-            //
-            // displayTest is not read, on purpose. It controls the version handshake, not where the
-            // mod loads; it correlates with being server-side without ever asserting it, and acting
-            // on a correlation is the one mistake this function cannot afford to make.
-            if (TomlKey(line, "side") is { } declared)
-                Side = declared.ToUpperInvariant() switch
-                {
-                    "CLIENT" => ContentSide.Client,
-                    "SERVER" => ContentSide.Server,
-                    "BOTH" => ContentSide.Both,
-                    _ => ContentSide.Unspecified
-                };
-        }
-
-        private void ReadDependencyKey(string line)
-        {
-            if (TomlKey(line, "modId") is { } needed) _dependencyId = needed;
-            if (TomlKey(line, "side") is { } side)
-                _dependencyClientOnly = side.Equals("CLIENT", StringComparison.OrdinalIgnoreCase);
-
-            // NeoForge writes type = "required"; older Forge writes mandatory = true. Both appear
-            // in the wild, and a jar built for either has to be read correctly by the same code.
-            if (TomlKey(line, "type") is { } type)
-            {
-                _dependencyRequired = type.Equals("required", StringComparison.OrdinalIgnoreCase);
-                _dependencyRefused = type.Equals("incompatible", StringComparison.OrdinalIgnoreCase)
-                                     || type.Equals("discouraged", StringComparison.OrdinalIgnoreCase);
-            }
-            else if (TomlBool(line, "mandatory") is { } mandatory)
-                _dependencyRequired = mandatory;
-        }
-
-        private void FlushDependency()
-        {
-            if (_dependencyId is { Length: > 0 } && _dependencyRequired && !_dependencyClientOnly)
-                Requires.Add(_dependencyId);
-            if (_dependencyId is { Length: > 0 } && !_dependencyRefused) References.Add(_dependencyId);
-            if (_dependencyId?.ToLowerInvariant() is "minecraft" or "forge" or "neoforge")
-            {
-                if (_dependencyClientOnly) _platformForClient = true;
-                else _platformForOthers = true;
-            }
-            _dependencyId = null;
-            _dependencyRequired = true;
-            _dependencyRefused = false;
-            _dependencyClientOnly = false;
-        }
-    }
-
     // --- Shared ---
 
     /// <summary>Trimmed, without blanks or repeats.</summary>
-    private static IReadOnlyList<string> CleanList(IEnumerable<string> values) =>
+    internal static IReadOnlyList<string> CleanList(IEnumerable<string> values) =>
         values.Select(v => v.Trim())
             .Where(v => v.Length > 0)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
     /// <summary>A trimmed value, or null when there is nothing left of it.</summary>
-    private static string? Clean(string? value) =>
+    internal static string? Clean(string? value) =>
         value?.Trim() is { Length: > 0 } trimmed ? trimmed : null;
 
-    private static Manifest Build(string fileName, IEnumerable<string> provides, IEnumerable<string> requires)
+    internal static Manifest Build(string fileName, IEnumerable<string> provides, IEnumerable<string> requires)
     {
         var offered = provides
             .Select(p => p.Trim())
@@ -681,99 +400,5 @@ public static class ContentManifest
             .ToList();
 
         return new Manifest(fileName, offered, needed);
-    }
-
-    /// <summary>A <c>key: value</c> at the top level of a YAML document.</summary>
-    /// <remarks>
-    /// Top level only, on purpose. <c>name</c> also appears inside <c>commands:</c> and
-    /// <c>permissions:</c> blocks, and taking the first match anywhere in the file would read a
-    /// command's name as the plugin's. Indentation is the only thing separating them.
-    /// </remarks>
-    private static string? ScalarValue(string yaml, string key)
-    {
-        foreach (var raw in yaml.Split('\n'))
-        {
-            var line = raw.TrimEnd('\r');
-            if (line.Length == 0 || char.IsWhiteSpace(line[0]) || line.StartsWith('#')) continue;
-            if (!line.StartsWith(key + ":", StringComparison.OrdinalIgnoreCase)) continue;
-
-            var value = line[(key.Length + 1)..].Trim().Trim('"', '\'');
-            return value.Length > 0 ? value : null;
-        }
-        return null;
-    }
-
-    /// <summary>
-    /// A top-level YAML list, written either inline or as indented dashes.
-    /// </summary>
-    /// <remarks>
-    /// Both spellings are equally common in real plugin.yml files — <c>depend: [Vault]</c> and a
-    /// block of <c>- Vault</c> lines under <c>depend:</c> — so reading only one of them would miss
-    /// half the plugins for no reason a user could ever guess.
-    /// </remarks>
-    private static IReadOnlyList<string> ListValue(string yaml, string key)
-    {
-        var found = new List<string>();
-        var lines = yaml.Split('\n');
-
-        for (var i = 0; i < lines.Length; i++)
-        {
-            var line = lines[i].TrimEnd('\r');
-            if (line.Length == 0 || char.IsWhiteSpace(line[0]) || line.StartsWith('#')) continue;
-            if (!line.StartsWith(key + ":", StringComparison.OrdinalIgnoreCase)) continue;
-
-            var inline = line[(key.Length + 1)..].Trim();
-            if (inline.StartsWith('[') && inline.EndsWith(']'))
-            {
-                found.AddRange(inline[1..^1]
-                    .Split(',')
-                    .Select(p => p.Trim().Trim('"', '\''))
-                    .Where(p => p.Length > 0));
-                break;
-            }
-
-            // A block list: indented "- item" lines until something stops being indented.
-            for (var j = i + 1; j < lines.Length; j++)
-            {
-                var item = lines[j].TrimEnd('\r');
-                if (item.Trim().Length == 0) continue;
-                if (!char.IsWhiteSpace(item[0])) break;
-
-                var trimmed = item.Trim();
-                if (!trimmed.StartsWith('-')) break;
-
-                var value = trimmed[1..].Trim().Trim('"', '\'');
-                if (value.Length > 0) found.Add(value);
-            }
-            break;
-        }
-
-        return found;
-    }
-
-    /// <summary>A quoted TOML string value for a key, or null.</summary>
-    private static string? TomlKey(string line, string key)
-    {
-        var value = TomlRawValue(line, key);
-        if (value is null) return null;
-
-        value = value.Trim().Trim('"', '\'');
-        return value.Length > 0 ? value : null;
-    }
-
-    /// <summary>A TOML boolean value for a key, or null.</summary>
-    private static bool? TomlBool(string line, string key) =>
-        bool.TryParse(TomlRawValue(line, key)?.Trim(), out var parsed) ? parsed : null;
-
-    private static string? TomlRawValue(string line, string key)
-    {
-        var eq = line.IndexOf('=');
-        if (eq < 0) return null;
-        if (!line[..eq].Trim().Equals(key, StringComparison.OrdinalIgnoreCase)) return null;
-
-        // Trailing comments are legal TOML and common in generated mods.toml files.
-        var value = line[(eq + 1)..];
-        var hash = value.IndexOf('#');
-        return hash >= 0 ? value[..hash] : value;
     }
 }

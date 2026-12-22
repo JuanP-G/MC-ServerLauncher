@@ -609,7 +609,8 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   y no contra Modrinth el día que se ejecuta la prueba.
 - **`ContentManifest` / `ContentDependencyCheck`** — leen lo que cada jar declara de sí mismo (lo que ofrece y
   lo que necesita) y dicen qué falta. Tres formatos: `fabric.mod.json`, `plugin.yml` de Bukkit y el `mods.toml`
-  de Forge/NeoForge, sin librería de YAML ni de TOML — solo hacen falta unas listas de nombres, y lo que no se
+  de Forge/NeoForge (un lector por formato: `FabricManifestReader`, `PluginManifestReader` y
+  `ModsTomlReader`), sin librería de YAML ni de TOML — solo hacen falta unas listas de nombres, y lo que no se
   entienda cuenta como «no declara nada». **Un jar universal se lee en el formato
   de su servidor**: ViaVersion lleva `plugin.yml` y `fabric.mod.json`, así que Paper y Purpur leen el primero,
   Fabric el segundo y Forge/NeoForge el `mods.toml`, y si falta el suyo se lee lo que haya.

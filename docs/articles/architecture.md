@@ -592,7 +592,8 @@ are no hard-coded machine paths.
   the test runs.
 - **`ContentManifest` / `ContentDependencyCheck`** — read what each jar declares about itself (what it provides
   and what it needs) and report what is missing. Three formats: `fabric.mod.json`, Bukkit's `plugin.yml` and
-  Forge/NeoForge's `mods.toml`, with no YAML or TOML library — only lists of names are needed, and anything not
+  Forge/NeoForge's `mods.toml` (one reader each: `FabricManifestReader`, `PluginManifestReader`,
+  `ModsTomlReader`), with no YAML or TOML library — only lists of names are needed, and anything not
   understood counts as "declares nothing". **A universal jar is read in its server's
   format**: ViaVersion carries both `plugin.yml` and `fabric.mod.json`, so Paper and Purpur read the first,
   Fabric the second and Forge/NeoForge `mods.toml`, falling back to whatever else the jar has.
