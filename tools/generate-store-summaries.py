@@ -20,15 +20,14 @@ import argparse
 import json
 import os
 import sys
-import time
-import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "store-catalog"))
 import catalog_lib as lib  # noqa: E402
 from store_summaries_data import SUMMARIES  # noqa: E402
-LANGS = ("es", "en", "de", "fr", "pt")
+# The catalogue's languages, with Spanish first: the order the generated file is written in.
+LANGS = ("es",) + tuple(lang for lang in lib.LANGS if lang != "es")
 
 OUTPUT = os.path.join(
     HERE, "..",
@@ -36,16 +35,9 @@ OUTPUT = os.path.join(
 
 
 def fetch_projects(slugs):
-    """Resolves slugs to Modrinth projects, 100 at a time (the API's bulk endpoint)."""
-    found = {}
-    for start in range(0, len(slugs), 100):
-        batch = slugs[start:start + 100]
-        url = f"{lib.MODRINTH}/projects?ids=" + urllib.parse.quote(json.dumps(batch))
-        # Retries, then raises: a batch with no answer is not a batch of projects that are gone.
-        for project in lib.http_json(url):
-            found[project["slug"]] = project
-        time.sleep(0.2)  # stay well inside Modrinth's rate limit
-    return found
+    """Resolves slugs to Modrinth projects. The bulk endpoint takes a slug where it takes an id."""
+    # Retries, then raises: a batch with no answer is not a batch of projects that are gone.
+    return {project["slug"]: project for project in lib.fetch_projects(slugs).values()}
 
 
 def validate(slug, texts):
