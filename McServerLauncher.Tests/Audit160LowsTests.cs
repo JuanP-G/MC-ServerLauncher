@@ -566,7 +566,7 @@ public class Audit160LowsTests : IDisposable
 
             // French counts octets; the unit used to be English whatever the language.
             Assert.Equal("5 Mo", ByteSize.Format(5L * 1024 * 1024));
-            Assert.Equal("2 h 3 min 4 s", ServerViewModel.FormatUptime(new TimeSpan(2, 3, 4)));
+            Assert.Equal("2 h 3 min 4 s", ServerResourcesViewModel.FormatUptime(new TimeSpan(2, 3, 4)));
         }
         finally
         {

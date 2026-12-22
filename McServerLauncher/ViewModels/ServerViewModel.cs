@@ -24,7 +24,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
 
     private readonly ServerProcessManager _process = new();
     private readonly PlayitAgentRunner _agent = PlayitAgentRunner.Shared;
-    private readonly ProcessStatsService _stats = new();
     private readonly ServerPropertiesService _properties = new();
     private readonly PortService _ports = new();
     private readonly JavaService _java = new();
@@ -153,15 +152,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     private string _statusText = Localizer.Get("Status_Stopped");
 
     [ObservableProperty]
-    private string _cpuText = "—";
-
-    [ObservableProperty]
-    private string _ramText = "—";
-
-    [ObservableProperty]
-    private string _uptimeText = "—";
-
-    [ObservableProperty]
     private string _portText = "—";
 
     /// <summary>How long until the empty server stops itself, or null when nothing is counting.</summary>
@@ -176,17 +166,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     public bool HasIdleCountdown => IdleCountdownText is not null;
 
     partial void OnIdleCountdownTextChanged(string? value) => OnPropertyChanged(nameof(HasIdleCountdown));
-
-    // --- CPU/RAM history for the mini charts (2 s sampling → 150 samples ≈ last 5 minutes) ---
-    private const int MaxStatSamples = 150;
-    private readonly List<double> _cpuHistory = new();
-    private readonly List<double> _ramHistory = new();
-
-    [ObservableProperty]
-    private IReadOnlyList<double>? _cpuSeries;
-
-    [ObservableProperty]
-    private IReadOnlyList<double>? _ramSeries;
 
     // --- Minecraft server-list style view ---
 
@@ -204,6 +183,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
 
     /// <summary>What the folder takes on disk.</summary>
     public ServerDiskViewModel Disk { get; }
+
+    /// <summary>The memory and speed of the run: what it starts with, what it uses and how it copes.</summary>
+    public ServerResourcesViewModel Resources { get; }
 
     /// <summary>The connection test on the network page, kept with its last result.</summary>
     public ConnectionTestViewModel ConnectionTest => _connectionTest ??= new ConnectionTestViewModel(this);
@@ -238,7 +220,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     private string _playerCountText = "0/20";
 
     // Colors per state (status text/dot and the card's signal bars).
-    private static readonly IBrush BrushGreen = Frozen(NotificationPalette.DefaultSuccess);
+    internal static readonly IBrush BrushGreen = Frozen(NotificationPalette.DefaultSuccess);
     internal static readonly IBrush BrushAmber = Frozen(NotificationPalette.DefaultWarning);
     internal static readonly IBrush BrushRed = Frozen(NotificationPalette.DefaultError);
     internal static readonly IBrush BrushGray = Frozen(ReachabilitySignal.OffColour);
@@ -320,7 +302,15 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
 
         BackupCoordinator = new BackupCoordinator(this, new WorldBackupService());
         BackupCoordinator.RestoringChanged += () => RunOnUi(OnRestoringChanged);
-        InitPerformance();
+        Resources = new ServerResourcesViewModel(config, _properties, _java, BackupCoordinator, new ResourcesHost(
+            State: () => State,
+            CurrentProcess: () => _process.CurrentProcess,
+            StartedAtUtc: () => _process.StartedAtUtc,
+            SendToConsole: command => _process.SendCommand(command),
+            Say: OnConsoleLine,
+            Save: () => ConfigChanged?.Invoke(),
+            PlayersOnline: () => Players.ConnectedPlayers.Count,
+            RestartWithoutAgent: () => { if (CanStart) _ = StartInternalAsync(isAutoRestart: true); }));
         Disk = new ServerDiskViewModel(config, BackupCoordinator);
 
         RefreshFromDisk();
@@ -443,6 +433,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
 
         foreach (var name in row.ServerProperties)
             OnPropertyChanged(name);
+        foreach (var name in row.ResourcesProperties)
+            Resources.Announce(name);
         foreach (var name in row.CrossplayProperties)
             Crossplay.Announce(name);
         foreach (var name in row.FirewallProperties)
@@ -517,14 +509,14 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         // Before the throttle below, on purpose: the whole point of stopping an empty server is to
         // stop it while nobody is watching, which is exactly when the window is in the tray.
         _idle.Check();
-        ProbePerformance();
+        Resources.ProbePerformance();
 
         // Also before the throttle: a PC short of memory is the case where the window is most likely
         // to be in the tray, and a check every hundred seconds instead of ten would come too late.
-        AdjustAgent();
+        Resources.AdjustAgent();
 
         if (MainWindowHidden && ++_hiddenStatsTicks % 10 != 0) return;
-        UpdateStats();
+        Resources.UpdateStats();
     }
 
     /// <summary>
@@ -649,10 +641,10 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
 
         if (state == ServerState.Running)
         {
-            _stats.Reset();
+            Resources.ResetSampling();
             _statsTimer.Start();
             _wake.ServerReady();   // the time a woken server waits for its player runs from here
-            BeginPerformanceWatch();
+            Resources.BeginPerformanceWatch();
             _lastRunningAtUtc = DateTime.UtcNow;
 
             // The interval starts now: the pre-start backup already covers the world as it is.
@@ -665,20 +657,16 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         {
             _statsTimer.Stop();
             _autoBackupTimer.Stop();
-            EndPerformanceWatch();
+            Resources.EndPerformanceWatch();
             MemoryBudget.Release(Config.Id);
 
             // From Stopping, the app or the console asked for it; from anything else, it ended by itself.
-            _memoryFinish = FinishMemoryRunAsync(previous == ServerState.Stopping ? SessionEnd.Stopped : SessionEnd.Crashed);
+            Resources.FinishRun(previous == ServerState.Stopping ? SessionEnd.Stopped : SessionEnd.Crashed);
 
             // Explicitly, not just by waiting for the next check: see IdleShutdownController.Reset.
             _idle.Reset();
 
-            CpuText = RamText = UptimeText = "—";
-            _cpuHistory.Clear();
-            _ramHistory.Clear();
-            CpuSeries = null;
-            RamSeries = null;
+            Resources.ClearFigures();
             Players.ConnectedPlayers.Clear();
             Players.SnapshotOnline();
             Players.History.OnServerStopped();
@@ -735,7 +723,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     {
         // First of all: the answer to the speed probe is not for the console, nor the log on disk,
         // nor the player history, so nothing below may see it.
-        if (SwallowProbeAnswer(line)) return;
+        if (Resources.SwallowProbeAnswer(line)) return;
         // Nor the answer to the console's own question for its commands (see Completion).
         if (Console.SwallowHelpAnswer(line)) return;
 
@@ -756,10 +744,10 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         // from being driven by whatever somebody types.
         if (kind == ConsoleLineKind.Chat) return;
 
-        WatchForOutOfMemory(line);
-        WatchForLag(line);
-        WatchForAgentError(line);
-        WatchForWindow(line);
+        Resources.WatchForOutOfMemory(line);
+        Resources.WatchForLag(line);
+        Resources.WatchForAgentError(line);
+        Resources.WatchForWindow(line);
 
         // The server's own answer to "seed": remembered in case the world's files cannot be read.
         if (source == ConsoleSource.Stdout && WorldSeed.FromConsoleLine(line) is { } seed)
@@ -975,7 +963,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             if (!await PassPreflightAsync(isAutoRestart))
                 return;
 
-            var plan = await DecideMemoryAsync();
+            var plan = await Resources.DecideMemoryAsync();
 
             await LaunchAsync(plan, shutdowns);
             Backups.RefreshIfLoaded();
@@ -1091,20 +1079,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     }
 
     /// <summary>
-    /// The memory this run gets. Decided in the background because it asks the Java what it is,
-    /// which also leaves the version remembered for the one Start asks when building the command
-    /// line, instead of starting a JVM on the UI thread.
-    /// </summary>
-    private async Task<MemoryPlan> DecideMemoryAsync()
-    {
-        await _memoryFinish;
-        var (plan, notes) = await Task.Run(PlanMemory);
-        foreach (var note in notes) OnConsoleLine(note);
-        MemoryPlan = plan;
-        return plan;
-    }
-
-    /// <summary>
     /// Backs up the world right before touching it again, and launches the JVM.
     /// </summary>
     /// <remarks>
@@ -1120,7 +1094,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         {
             if (shutdowns != _shutdowns) return;
             MemoryBudget.Reserve(Config.Id, plan.CeilingMb);
-            BeginMemoryRun(plan);
+            Resources.BeginMemoryRun(plan);
             try
             {
                 _process.Start(Config, plan.Flags);
@@ -1128,7 +1102,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             catch
             {
                 MemoryBudget.Release(Config.Id);
-                AbandonMemoryRun();
+                Resources.AbandonMemoryRun();
                 throw;
             }
         });
@@ -1150,7 +1124,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         try
         {
             // A start that dies over the memory agent is the agent's doing, not a crash to count.
-            if (TryRecoverFromAgentFailure()) return;
+            if (Resources.TryRecoverFromAgentFailure()) return;
 
             var reason = _crashReports.FindRecentCrashReason(Config.FolderPath, _process.StartedAtUtc);
             var codeText = exitCode?.ToString() ?? "?";
@@ -1285,7 +1259,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     /// <summary>A command typed in the console's box, on its way to the server.</summary>
     private void Submit(string cmd)
     {
-        DisarmProbe();   // what they asked for must reach them, not the probe
+        Resources.DisarmProbe();   // what they asked for must reach them, not the probe
         OnConsoleLine("> " + cmd, ConsoleLineKind.Command);
         _process.SendCommand(cmd);
         if (WorldCommand.Touches(cmd)) BackupCoordinator.NoteWorldTouched();   // a /fill, with nobody on
@@ -1341,40 +1315,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
 
     private void UpdatePlayerCount() => PlayerCountText = $"{Players.ConnectedPlayers.Count}/{_maxPlayers}";
 
-    private void UpdateStats()
-    {
-        var sample = _stats.Sample(_process.CurrentProcess,
-            Config.Type == ServerType.Horizon ? HorizonSetup.EngineProcessName : null);
-        if (sample is null)
-        {
-            CpuText = RamText = UptimeText = "—";
-            return;
-        }
-
-        // The memory only this server holds, not the working set Task Manager shows (see ProcessMemory).
-        var ramMb = MemoryReadout.OwnMb(sample, _memTracker?.Collector ?? GcCollector.Unknown);
-        _memTracker?.AddSample(sample.PrivateMb, Players.ConnectedPlayers.Count);
-        PumpGcLog();
-        FeedPerformance(sample);
-
-        CpuText = $"{sample.CpuPercent:0.#} %";
-        RamText = ByteSize.Megabytes(ramMb);
-        UptimeText = FormatUptime(sample.Uptime);
-
-        // Feed the mini charts; snapshots because the Sparkline control re-renders per assignment.
-        _cpuHistory.Add(sample.CpuPercent);
-        _ramHistory.Add(ramMb);
-        if (_cpuHistory.Count > MaxStatSamples) _cpuHistory.RemoveAt(0);
-        if (_ramHistory.Count > MaxStatSamples) _ramHistory.RemoveAt(0);
-        CpuSeries = _cpuHistory.ToArray();
-        RamSeries = _ramHistory.ToArray();
-    }
-
-    internal static string FormatUptime(TimeSpan t) =>
-        t.TotalHours >= 1
-            ? Localizer.Format("Uptime_HmsFmt", (int)t.TotalHours, t.Minutes, t.Seconds)
-            : Localizer.Format("Uptime_MsFmt", t.Minutes, t.Seconds);
-
     /// <summary>
     /// The mirror of <see cref="Activate"/>: stops watching, and stops the server if it is running.
     /// Does NOT touch the Playit service, which keeps running in the background.
@@ -1406,7 +1346,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         // closing, so the Stopped event may never run to note it.
         Func<Task>? stop = _process.IsRunning ? () => _process.StopAsync(StopTimeout) : null;
         await BackupCoordinator.ShutdownAsync(stop);
-        await FinishMemoryRunAsync(SessionEnd.AppClosed);  // the Stopped event may never get to run
+        await Resources.FinishMemoryRunAsync(SessionEnd.AppClosed);  // the Stopped event may never get to run
     }
 
     /// <summary>

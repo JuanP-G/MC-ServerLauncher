@@ -1114,8 +1114,8 @@
           "tech": "DecideMemoryAsync()",
           "simple": {"en": "Decides the memory", "es": "Calcula la memoria"},
           "ref": {
-            "path": "McServerLauncher/ViewModels/ServerViewModel.cs",
-            "needle": "private async Task<MemoryPlan> DecideMemoryAsync"
+            "path": "McServerLauncher/ViewModels/ServerResourcesViewModel.Memory.cs",
+            "needle": "internal async Task<MemoryPlan> DecideMemoryAsync"
           },
           "data": {"en": "Returns MemoryPlan { Flags, CeilingMb }", "es": "Devuelve MemoryPlan { Flags, CeilingMb }"}
         },
@@ -1222,7 +1222,7 @@
           "kind": "ret",
           "tech": "PropertyChanged",
           "simple": {"en": "The screen updates by itself", "es": "La pantalla se actualiza sola"},
-          "ref": {"path": "McServerLauncher/ViewModels/ServerViewModel.cs", "needle": "MemoryPlan = plan;"},
+          "ref": {"path": "McServerLauncher/ViewModels/ServerResourcesViewModel.Memory.cs", "needle": "MemoryPlan = plan;"},
           "data": {
             "en": "Avalonia binding on the observable properties",
             "es": "Binding de Avalonia sobre las propiedades observables"

@@ -97,6 +97,9 @@ public static class ServerConfigEffects
         ConfigEffect Effects,
         string? NothingShowsIt = null)
     {
+        /// <summary>Properties of <see cref="ServerResourcesViewModel"/> to announce.</summary>
+        public string[] ResourcesProperties { get; init; } = Array.Empty<string>();
+
         /// <summary>Properties of <see cref="CrossplayViewModel"/> to announce.</summary>
         public string[] CrossplayProperties { get; init; } = Array.Empty<string>();
 
@@ -136,11 +139,7 @@ public static class ServerConfigEffects
             {
                 nameof(ServerViewModel.IsModded),
                 nameof(ServerViewModel.ServerTypeText),
-                nameof(ServerViewModel.ServerTypeBrush),
-                // A native server has no memory to size, so it has no notice about it, and its RAM
-                // card explains no Java line.
-                nameof(ServerViewModel.ShowMemoryNotice),
-                nameof(ServerViewModel.RamTipText)
+                nameof(ServerViewModel.ServerTypeBrush)
             },
             new[]
             {
@@ -159,7 +158,16 @@ public static class ServerConfigEffects
             // The content folder is named after the family, and converting between families
             // archives the old one, so the installed list is about a directory that has moved.
             ConfigEffect.RescanContent | ConfigEffect.RebuildTags | ConfigEffect.CloseDetails
-            | ConfigEffect.ReSearchStore),
+            | ConfigEffect.ReSearchStore)
+        {
+            // A native server has no memory to size, so it has no notice about it, and its RAM
+            // card explains no Java line.
+            ResourcesProperties = new[]
+            {
+                nameof(ServerResourcesViewModel.ShowMemoryNotice),
+                nameof(ServerResourcesViewModel.RamTipText)
+            }
+        },
 
         new(nameof(ServerConfig.GameVersion),
             new[] { nameof(ServerViewModel.GameVersionText) },
@@ -185,15 +193,23 @@ public static class ServerConfigEffects
         Unshown(nameof(ServerConfig.JavaPath),
             "Resolved again on every start, and shown only on the settings' Performance page."),
         // The migration notice: whether it shows, and the numbers its way back to Manual names.
-        new(nameof(ServerConfig.MemoryMode), new[] { nameof(ServerViewModel.ShowMemoryNotice) }, None,
-            ConfigEffect.None),
-        new(nameof(ServerConfig.MinRamGb), new[] { nameof(ServerViewModel.MemoryNoticeManualText) }, None,
-            ConfigEffect.None),
-        new(nameof(ServerConfig.MaxRamGb), new[] { nameof(ServerViewModel.MemoryNoticeManualText) }, None,
-            ConfigEffect.None),
+        new(nameof(ServerConfig.MemoryMode), None, None, ConfigEffect.None)
+        {
+            ResourcesProperties = new[] { nameof(ServerResourcesViewModel.ShowMemoryNotice) }
+        },
+        new(nameof(ServerConfig.MinRamGb), None, None, ConfigEffect.None)
+        {
+            ResourcesProperties = new[] { nameof(ServerResourcesViewModel.MemoryNoticeManualText) }
+        },
+        new(nameof(ServerConfig.MaxRamGb), None, None, ConfigEffect.None)
+        {
+            ResourcesProperties = new[] { nameof(ServerResourcesViewModel.MemoryNoticeManualText) }
+        },
         // Arguments that size the memory themselves make the server Manual, and the notice goes.
-        new(nameof(ServerConfig.ExtraJvmArgs), new[] { nameof(ServerViewModel.ShowMemoryNotice) }, None,
-            ConfigEffect.None),
+        new(nameof(ServerConfig.ExtraJvmArgs), None, None, ConfigEffect.None)
+        {
+            ResourcesProperties = new[] { nameof(ServerResourcesViewModel.ShowMemoryNotice) }
+        },
 
         // The signal bars warn about a server published without a tunnel, and the addresses shown
         // are the tunnel's, or "only on this network" without one.
@@ -276,6 +292,7 @@ public static class ServerConfigEffects
         All.SelectMany(r => r.ModsProperties).Distinct().ToArray(),
         All.Aggregate(ConfigEffect.None, (all, r) => all | r.Effects))
     {
+        ResourcesProperties = All.SelectMany(r => r.ResourcesProperties).Distinct().ToArray(),
         CrossplayProperties = All.SelectMany(r => r.CrossplayProperties).Distinct().ToArray(),
         FirewallProperties = All.SelectMany(r => r.FirewallProperties).Distinct().ToArray()
     };

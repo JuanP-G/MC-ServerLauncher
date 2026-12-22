@@ -56,6 +56,7 @@ public class ServerConfigEffectsTests
         {
             var feedsSomething = row.ServerProperties.Length > 0
                                  || row.ModsProperties.Length > 0
+                                 || row.ResourcesProperties.Length > 0
                                  || row.CrossplayProperties.Length > 0
                                  || row.FirewallProperties.Length > 0
                                  || row.Effects != ConfigEffect.None;
@@ -86,6 +87,10 @@ public class ServerConfigEffectsTests
                 Assert.True(typeof(ServerModsViewModel).GetProperty(name) is not null,
                     $"{row.ConfigProperty} announces ServerModsViewModel.{name}, which does not exist.");
 
+            foreach (var name in row.ResourcesProperties)
+                Assert.True(typeof(ServerResourcesViewModel).GetProperty(name) is not null,
+                    $"{row.ConfigProperty} announces ServerResourcesViewModel.{name}, which does not exist.");
+
             foreach (var name in row.CrossplayProperties)
                 Assert.True(typeof(CrossplayViewModel).GetProperty(name) is not null,
                     $"{row.ConfigProperty} announces CrossplayViewModel.{name}, which does not exist.");
@@ -110,6 +115,9 @@ public class ServerConfigEffectsTests
         Assert.Equal(
             ServerConfigEffects.All.SelectMany(r => r.ModsProperties).Distinct().OrderBy(n => n),
             all.ModsProperties.OrderBy(n => n));
+        Assert.Equal(
+            ServerConfigEffects.All.SelectMany(r => r.ResourcesProperties).Distinct().OrderBy(n => n),
+            all.ResourcesProperties.OrderBy(n => n));
         Assert.Equal(
             ServerConfigEffects.All.SelectMany(r => r.CrossplayProperties).Distinct().OrderBy(n => n),
             all.CrossplayProperties.OrderBy(n => n));
