@@ -293,12 +293,12 @@ public class Audit160LowsTests : IDisposable
         await Dispatcher.UIThread.InvokeAsync(async () =>
         {
             server = new ServerViewModel(Config("fresh"));
-            await MainViewModel.SetUpStepAsync(server, () =>
+            await NewServerSetup.SetUpStepAsync(server, () =>
             {
                 ran.Add("crossplay");
                 throw new HttpRequestException("socket reset");
             });
-            await MainViewModel.SetUpStepAsync(server, () =>
+            await NewServerSetup.SetUpStepAsync(server, () =>
             {
                 ran.Add("multi-version");
                 return Task.CompletedTask;
@@ -317,8 +317,8 @@ public class Audit160LowsTests : IDisposable
     public void EverySetupStepOfANewServerRunsOnItsOwn()
     {
         var source = File.ReadAllText(Path.Combine(
-            LocalizationTests.RepoRoot(), "McServerLauncher", "ViewModels", "MainViewModel.cs"));
-        var start = source.IndexOf("private async Task FinishNewServerAsync", StringComparison.Ordinal);
+            LocalizationTests.RepoRoot(), "McServerLauncher", "ViewModels", "NewServerSetup.cs"));
+        var start = source.IndexOf("internal static async Task RunAsync", StringComparison.Ordinal);
         var end = source.IndexOf("// First launch", start, StringComparison.Ordinal);
         var body = source[start..end];
 

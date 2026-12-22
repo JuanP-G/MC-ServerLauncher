@@ -1583,7 +1583,7 @@
           "kind": "call",
           "tech": {"en": "tunnel, crossplay, start", "es": "túnel, crossplay, arranque"},
           "simple": {"en": "Does the extras you ticked", "es": "Hace los extras que marcaste"},
-          "ref": {"path": "McServerLauncher/ViewModels/MainViewModel.cs", "needle": "vm.StartCommand.Execute(null);"},
+          "ref": {"path": "McServerLauncher/ViewModels/NewServerSetup.cs", "needle": "vm.StartCommand.Execute(null);"},
           "data": {
             "en": "In this order: Playit tunnel, crossplay, multi-version, mod content for Bedrock and first start.",
             "es": "En este orden: túnel de Playit, crossplay, multiversión, contenido de mods para Bedrock y primer arranque."
