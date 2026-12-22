@@ -232,9 +232,14 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 > (`MissingDependenciesViewModel`) son view models propios a los que el XAML llega por la ruta; la
 > lista de instalados, actualizar, instalar y la página de detalles se quedan en
 > `ServerModsViewModel`.
-> - **Lo que queda en las vistas de la ventana.** `MainViewModel` le pasa la actualización a
-> `AppUpdateCoordinator` y lo que deja un servidor quitado a `RemovedServerLeftovers`; lo que
-> queda es el estado propio de la ventana (secciones, paneles, lista de servidores). Las copias
+> - **Lo que queda en las vistas de la ventana.** `MainViewModel` conserva las secciones, la lista
+> de servidores, añadir y quitar servidores y el apagado. A su lado: `Detail`
+> (`DetailAreaViewModel`: el panel de nuevo servidor, los ajustes de un servidor y las reglas para
+> salir de ellos), `Updates` (`AppUpdateViewModel`, sobre `AppUpdateCoordinator`), `NewsFeed`
+> (`NewsFeedWatcher`), `Discord` (`DiscordPresenceController`) y `NewServerSetup`; lo que deja un
+> servidor quitado va a `RemovedServerLeftovers`. Ningún view model construye un panel: `Detail`
+> se lo pide a `IServerPanels`, que le da la ventana, y solo conoce cada uno por `INewServerPanel`
+> e `IServerSettingsPanel`. Las copias
 > automáticas las decide `BackupCoordinator.ClockTick` y el muestreo del proceso es
 > `ProcessStatsService`; `ServerViewModel` conserva los temporizadores, y
 > `ServerResourcesViewModel` las cifras que enlaza la pantalla.
@@ -1174,7 +1179,7 @@ está en pantalla.
 - **Servidores** es la lista y el detalle del servidor elegido. **«+ Nuevo»** abre `NewServerView` en
   el detalle en lugar de un diálogo: un clic en una tarjeta elige de dónde sale el servidor (hecho
   aquí, o una carpeta que ya tiene uno) y pasa a un único formulario en dos columnas. Lanza
-  `Completed(NewServerResult)` o `Cancelled`, y `MainViewModel.FinishNewServerAsync` hace los mismos
+  `Completed(NewServerResult)` o `Cancelled`, y `MainViewModel.FinishNewServerAsync` (con `NewServerSetup`) hace los mismos
   pasos tras cualquiera de los dos orígenes. Elegir un servidor con el panel abierto enseña ese
   servidor y guarda el panel como borrador (`HasNewServerDraft`); una descarga ya empezada sigue y el
   servidor entra en la lista al terminar. La tarjeta de arriba de cada servidor (`ServerCardView`) es
@@ -1389,7 +1394,7 @@ datos medidos. El registro SRV solo se consulta para la dirección del túnel de
 lo seguiría el propio juego.
 
 ### Actualización in-app + novedades
-Al arrancar, `MainViewModel.CheckForUpdatesAsync` pide a `UpdateService` la release más nueva y el
+Al arrancar, `AppUpdateViewModel.CheckForUpdatesAsync` pide a `UpdateService` la release más nueva y el
 asset de esta plataforma. El botón **Actualizar** (`UpdateNowCommand`) lo descarga, lo verifica
 contra el `SHA256SUMS.txt` de la release **y** contra la firma de quien publica (`UpdateSignature`, ver
 [Actualizaciones firmadas](signing.es.md)), detiene los servidores y se lo pasa a `SelfUpdater`.
@@ -1407,7 +1412,7 @@ la página. La comprobación periódica se salta su vuelta mientras una actualiz
 instala, así que nunca escribe su oferta encima del progreso del aviso.
 
 **Una actualización se puede cancelar mientras descarga.** El aviso cambia *Actualizar* por *Cancelar* en
-cuanto empieza a bajar el paquete (`MainViewModel.CanCancelUpdate`); el botón cancela el token que entra
+cuanto empieza a bajar el paquete (`AppUpdateViewModel.CanCancelUpdate`); el botón cancela el token que entra
 en `AppUpdateCoordinator.DownloadAndVerifyAsync`, así que la descarga se detiene, la carpeta se borra y el
 aviso vuelve como estaba, sin diálogo y sin abrir la página de la release (eso es para los fallos).
 Cancelar desaparece en el punto sin retorno, justo antes de que se empiecen a cerrar los servidores para
@@ -1481,19 +1486,20 @@ tiene el formato y la receta para publicar; esto es cómo está montado en la ap
   a *Resuelta* vuelve a contar), para cuál es la banda (el aviso urgente más reciente que sigue en marcha y
   no se cerró) y a cuáles se debe una notificación. **`NewsState`** recuerda lo leído, lo cerrado y lo
   anunciado en `news-state.json`.
-- **`MainViewModel.News.cs`** es el pegamento que necesita el resto de la ventana. `StartNews`, que llama
-  `Activate` y nunca el constructor, mira el archivo una vez y luego cada 5 minutos con un
+- **`NewsFeedWatcher`** es el pegamento que necesita el resto de la ventana. `Start`, que llama
+  `MainViewModel.Activate` y nunca el constructor, mira el archivo una vez y luego cada 5 minutos con un
   `DispatcherTimer` (y, con una copia de más de 2 minutos, al abrir la sección o al volver la ventana al
   frente mediante `OnWindowActivated`; el propio temporizador se salta una mirada justo después de otra); con **Mostrar anuncios**
   apagado no hay temporizador ni petición. Para quién es un aviso se calcula **aquí y no se envía nunca**:
   saber si el equipo usa túneles necesita `PlayitConnection`, que vive en `Views/`, así que se calcula en
-  el view model y se le pasa al tablón como un valor simple. También es dueño de la banda
-  (`ShowNewsBand`, en `MainWindow.axaml`) y de la notificación (`NotifyNewsOnce`): una vez por aviso y
+  el vigilante y se le pasa al tablón como un valor simple. La banda
+  (`ShowNewsBand`, en `MainWindow.axaml`) se queda en `MainViewModel`, dueño de la sección de la que
+  depende; del vigilante es la notificación (`NotifyNewsOnce`): una vez por aviso y
   estado, dado por tratado aunque no salga ningún toast, así uno que el usuario eligió no recibir o que
   la banda ya dijo no aparece luego.
 - **Pruebas**: nunca tocan la red ni la carpeta de datos: `NewsFeedServiceTests` usa un manejador falso y
   un reloj inyectado, `NewsFeedWiringTests` ejecuta un `MainViewModel` real sobre una carpeta temporal con
-  `StartNews()` en lugar de `Activate()`, y el toast y la comprobación «usa túneles» son costuras.
+  `NewsFeed.Start()` en lugar de `Activate()`, y el toast y la comprobación «usa túneles» son costuras.
 
 ### Copias del mundo (backups)
 `WorldBackupService` zipea el mundo de un servidor en `<servidor>/backups/` a demanda y de forma

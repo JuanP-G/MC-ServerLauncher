@@ -227,9 +227,13 @@ The project (`McServerLauncher/`) is organized by responsibility:
 > (`ModpackExportViewModel`), `PlayerPack` (`PlayerPackViewModel`) and `MissingLibraries`
 > (`MissingDependenciesViewModel`) are view models of their own that the XAML reaches by path;
 > the installed list, updating, installing and the details page stay in `ServerModsViewModel`.
-> - **What is left in the shell views.** `MainViewModel` hands the update to `AppUpdateCoordinator`
-> and what a removed server leaves behind to `RemovedServerLeftovers`; what stays is the
-> window's own state (sections, panels, the server list). Automatic backups are decided by
+> - **What is left in the shell views.** `MainViewModel` keeps the sections, the server list,
+> adding and removing servers and shutting down. Beside it: `Detail` (`DetailAreaViewModel`: the
+> new-server panel, a server's settings and the rules for leaving them), `Updates`
+> (`AppUpdateViewModel`, over `AppUpdateCoordinator`), `NewsFeed` (`NewsFeedWatcher`), `Discord`
+> (`DiscordPresenceController`) and `NewServerSetup`; what a removed server leaves behind goes to
+> `RemovedServerLeftovers`. No view model builds a panel: `Detail` asks `IServerPanels`, which the
+> window hands in, and knows each one only through `INewServerPanel` and `IServerSettingsPanel`. Automatic backups are decided by
 > `BackupCoordinator.ClockTick`, and the process sampling is `ProcessStatsService`;
 > `ServerViewModel` keeps the timers, and `ServerResourcesViewModel` the figures the screen binds to.
 > - **Services used by more than one screen.** `ServerProvisioningService` (create a server or adopt
@@ -1125,7 +1129,7 @@ of `MainWindow` and switched by `IsVisible` (`MainViewModel.Section`), so a sect
 - **Servers** is the list and the selected server's detail. **"+ New"** opens `NewServerView` in the
   detail area instead of a dialog: one click on a card picks where the server comes from (made here, or
   a folder that already holds one) and goes on to a single form in two columns. It raises
-  `Completed(NewServerResult)` or `Cancelled`, and `MainViewModel.FinishNewServerAsync` runs the same
+  `Completed(NewServerResult)` or `Cancelled`, and `MainViewModel.FinishNewServerAsync` (and `NewServerSetup`) runs the same
   steps after either origin. Picking a server while the panel is open shows that server and keeps the
   panel as a draft (`HasNewServerDraft`); a download already started goes on and the server joins the
   list when it ends. The card at the top of a server (`ServerCardView`) is also the preview on
@@ -1331,7 +1335,7 @@ direction also stops after 6 seconds), with no check for a metered connection. T
 up for the server's tunnel address, and is followed as the game itself would follow it.
 
 ### In-app update + what's-new
-On startup `MainViewModel.CheckForUpdatesAsync` asks `UpdateService` for the newest release and the
+On startup `AppUpdateViewModel.CheckForUpdatesAsync` asks `UpdateService` for the newest release and the
 asset for this platform. The **Update** button (`UpdateNowCommand`) downloads it, verifies it against
 the release's `SHA256SUMS.txt` **and** the publisher's signature (`UpdateSignature`, see
 [Signed updates](signing.md)), stops the servers and hands it to `SelfUpdater`.
@@ -1348,7 +1352,7 @@ off, a full disk, an installer that would not start) first puts the banner back,
 downloading or installing, so it never writes its offer over the banner's progress.
 
 **An update can be cancelled while it downloads.** The banner swaps *Update* for *Cancel* once the
-package starts to download (`MainViewModel.CanCancelUpdate`); the button cancels the token that goes
+package starts to download (`AppUpdateViewModel.CanCancelUpdate`); the button cancels the token that goes
 into `AppUpdateCoordinator.DownloadAndVerifyAsync`, so the transfer stops, the folder is deleted and the
 banner comes back as it was, with no dialog and without opening the release page (that is for failures).
 Cancel disappears at the point of no return, right before the servers start closing for the swap.
@@ -1418,19 +1422,20 @@ format and the publishing recipe; this is how the app is put together.
   becomes *Resolved* counts again), which one the strip is for (the newest urgent one going on that was not
   closed) and which ones are owed a notification. **`NewsState`** remembers what was read, closed and
   announced, in `news-state.json`.
-- **`MainViewModel.News.cs`** is the glue that needs the rest of the window. `StartNews`, called from
-  `Activate` and never from the constructor, looks at the file once and then every 5 minutes with a
+- **`NewsFeedWatcher`** is the glue that needs the rest of the window. `Start`, called from
+  `MainViewModel.Activate` and never from the constructor, looks at the file once and then every 5 minutes with a
   `DispatcherTimer` (and, with a copy older than 2 minutes, when the section is opened or the window comes
   back to the front through `OnWindowActivated`; the timer itself skips a look right after one); with **Show
   announcements** off there is no timer and no request. Who a notice is for is worked out **here and never
   sent**: whether the machine uses tunnels needs `PlayitConnection`, which lives in `Views/`, so it is
-  computed in the view model and handed to the board as a plain value. It also owns the strip
-  (`ShowNewsBand`, in `MainWindow.axaml`) and the notification (`NotifyNewsOnce`): once per notice and
+  computed there and handed to the board as a plain value. The strip
+  (`ShowNewsBand`, in `MainWindow.axaml`) stays on `MainViewModel`, which owns the section it depends on;
+  the watcher owns the notification (`NotifyNewsOnce`): once per notice and
   status, recorded as handled even when no toast comes of it, so one the user chose not to get or that
   the strip already said does not turn up later.
 - **Tests** never touch the network or the data folder: `NewsFeedServiceTests` uses a fake handler and an
   injected clock, `NewsFeedWiringTests` runs a real `MainViewModel` over a temporary folder with
-  `StartNews()` in place of `Activate()`, and the toast and the check "uses tunnels" are seams.
+  `NewsFeed.Start()` in place of `Activate()`, and the toast and the check "uses tunnels" are seams.
 
 ### World backups
 `WorldBackupService` zips a server's world into `<server>/backups/` on demand and automatically:
