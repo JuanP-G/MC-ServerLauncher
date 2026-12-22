@@ -14,8 +14,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # Allow only one concurrent deployment, but let an in-progress Pages deployment finish
 # (cancelling it mid-way is what causes intermittent "Deployment failed, try again later").
@@ -26,8 +24,11 @@ concurrency:
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
@@ -89,7 +90,12 @@ jobs:
 
   deploy:
     needs: build
+    # Only this job may publish. The one above restores and runs third-party tools.
+    permissions:
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

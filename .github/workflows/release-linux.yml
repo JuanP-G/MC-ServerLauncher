@@ -18,6 +18,7 @@ permissions:
 jobs:
   appimage:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       TAG: ${{ github.event.release.tag_name || github.event.inputs.tag }}
     steps:
@@ -34,6 +35,7 @@ jobs:
       # release has to be built from it.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           ref: refs/tags/${{ env.TAG }}
 
       - name: Setup .NET
