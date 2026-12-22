@@ -38,7 +38,7 @@ public class LeftOpenAndQuotedTests : IDisposable
     [Fact]
     public async Task StoppingTheAgentLetsGoOfItsProcess()
     {
-        using var runner = new PlayitAgentRunner();
+        using var runner = new PlayitAgentRunner(_dir);
         var agent = Sleeper();
         runner.StartProcess(agent, "key", () => { });
 
@@ -50,7 +50,7 @@ public class LeftOpenAndQuotedTests : IDisposable
     [Fact]
     public async Task ReconnectingWithAnotherKeyLetsGoOfTheOldProcess()
     {
-        using var runner = new PlayitAgentRunner();
+        using var runner = new PlayitAgentRunner(_dir);
         var agent = Sleeper();
         runner.StartProcess(agent, "old key", () => { });
 

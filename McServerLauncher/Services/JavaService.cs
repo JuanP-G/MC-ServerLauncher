@@ -142,6 +142,12 @@ public partial class JavaService
         (long Length, DateTime Written, JavaRuntime Runtime)>
         Versions = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// How long a Java has to say its version. Past it the answer is "unknown" and is not remembered.
+    /// A test that is not about the deadline gives it more: a busy machine can take longer than this.
+    /// </summary>
+    internal TimeSpan VersionDeadline { get; set; } = TimeSpan.FromSeconds(5);
+
     /// <summary>The major version (8, 17, 21, 25...) of a Java executable. 0 on failure.</summary>
     public int GetMajorVersion(string javaExe) => GetRuntime(javaExe).Major;
 
@@ -166,7 +172,7 @@ public partial class JavaService
             return known.Runtime;
 
         // It prints to standard error; both streams are read, under a deadline that holds.
-        var result = ProcessRunner.Run(javaExe, ["-version"], TimeSpan.FromSeconds(5));
+        var result = ProcessRunner.Run(javaExe, ["-version"], VersionDeadline);
         var runtime = ParseRuntime(result.Error + result.Output);
         if (file is not null && runtime.Major > 0)
             Versions[file.FullName] = (file.Length, file.LastWriteTimeUtc, runtime);
