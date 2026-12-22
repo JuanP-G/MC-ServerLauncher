@@ -50,9 +50,13 @@ merged yet, ask the maintainer before rewriting it (it needs a force push).
 - **MVVM, strictly layered:** logic goes in `Services/` (UI-free, small focused classes), bindable
   state/commands in `ViewModels/` (`ObservableObject`/`RelayCommand`, no Avalonia controls), and only
   thin code-behind in `Views/`. Models are plain data in `Models/`.
+- **`LayerTests` enforces the direction** (`Views` → `ViewModels` → `Services` → `Models`, with
+  `Localization` under all of them). Do not add an entry to its list of debts to make it pass: move the
+  code. Take an entry off in the same commit that fixes it.
 - Views are **Avalonia XAML** (`.axaml` + `.axaml.cs`). Dialogs are plain `Window`s — there is no
   `ui:FluentWindow` (that was the old WPF-UI stack; the app migrated off WPF).
-- Value converters live in `ViewModels/`; there is no `Converters/` folder. Attached behaviors are in
+- A new value converter goes in `Converters/`; the older ones are still in `ViewModels/`, on
+  `LayerTests`' list of debts. Attached behaviors are in
   `Behaviors/`, custom controls in `Controls/`, and the styles more than one view needs in
   `Styles/Shared.axaml` (included from `App.axaml`) rather than inside a view's own `<Window.Styles>`.
 - **Colour decisions are split in two**, and new ones follow the same shape: the data (hex strings)

@@ -93,5 +93,7 @@ The GitHub release is written from the same file, so the app and GitHub say the 
   goes through `AtomicDownload.PathIn(folder, name, ".jar")`.
 - A test must not touch the data of whoever runs it: give the class a temporary folder, and never swap a
   static folder inside a test, because the others run in parallel (`TestDataFolders`).
+- The layers only point inwards (`Views` → `ViewModels` → `Services` → `Models`) and `LayerTests`
+  enforces it: move the code, never add an entry to its list of debts.
 - A new convention or workflow goes into `docs/articles/contributing.md`, `contributing.es.md`,
   `.github/copilot-instructions.md` **and this file**.
