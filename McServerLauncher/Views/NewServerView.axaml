@@ -3,6 +3,7 @@
              xmlns:loc="using:McServerLauncher.Localization"
              xmlns:ic="using:FluentIcons.Avalonia"
              xmlns:views="using:McServerLauncher.Views"
+             xmlns:controls="using:McServerLauncher.Controls"
              x:Class="McServerLauncher.Views.NewServerView">
 
     <!-- A new server, inside the app: first where it comes from (made here, or a folder that already
@@ -89,7 +90,7 @@
         </Style>
     </UserControl.Styles>
 
-    <Grid RowDefinitions="Auto,*,Auto,Auto">
+    <Grid RowDefinitions="Auto,*,Auto,Auto,Auto">
 
         <!-- Header: the title and which step this is -->
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,16">
@@ -394,8 +395,11 @@
             </Grid>
         </Border>
 
+        <!-- What the form is refused for, or asks before going on: here, not in a window of its own -->
+        <controls:NoticeStrip Grid.Row="3" x:Name="NoticeBar" Classes="bottom" Margin="0,8,0,0" />
+
         <!-- The button bar: fixed at the bottom, set off by a line, with large buttons -->
-        <Border Grid.Row="3" Margin="0,12,0,0" Padding="0,14,0,0" BorderThickness="0,1,0,0"
+        <Border Grid.Row="4" Margin="0,12,0,0" Padding="0,14,0,0" BorderThickness="0,1,0,0"
                 BorderBrush="{StaticResource SurfaceEdge}">
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <Button x:Name="BackButton" Classes="bar" IsVisible="False" Click="Back_Click">

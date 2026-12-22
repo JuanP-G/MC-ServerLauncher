@@ -187,8 +187,7 @@ public partial class NewServerView
         }
         finally
         {
-            FormPanel.IsEnabled = !_busy;
-            UpdateEula();
+            ApplyEnabled();
         }
     }
 
@@ -252,8 +251,8 @@ public partial class NewServerView
         catch (Exception ex)
         {
             AppendLog(Localizer.Format("Msg_ErrorFmt", ErrorMessages.Describe(ex)));
-            await Warn(Localizer.Format("Msg_CreateServerError", ErrorMessages.Describe(ex)));
             SetBusy(false);
+            Warn(Localizer.Format("Msg_CreateServerError", ErrorMessages.Describe(ex)));
         }
     }
 

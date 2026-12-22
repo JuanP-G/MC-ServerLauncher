@@ -164,26 +164,9 @@
             </Grid>
         </Border>
 
-        <!-- What went less than well while connecting Playit: the same strip, so it can be read at
-             leisure from any section instead of stopping the person with a window. -->
-        <Border Grid.Row="2" Classes="fadein" Background="{StaticResource GroundPopup}"
-                BorderBrush="{StaticResource SurfaceEdge}" BorderThickness="0,0,0,1" Padding="14,8"
-                IsVisible="{Binding PlayitNotice.IsShown}">
-            <Grid ColumnDefinitions="Auto,*,Auto">
-                <Border Grid.Column="0" Classes="ring warn" Margin="0,0,12,0">
-                    <ic:FluentIcon Icon="Warning" FontSize="16" Foreground="{StaticResource SemanticWarn}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                </Border>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="{loc:Loc Pk_Title}" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding PlayitNotice.Text}" Classes="desc" Margin="0" TextWrapping="Wrap" />
-                </StackPanel>
-                <Button Grid.Column="2" Background="Transparent" Margin="8,0,0,0"
-                        Command="{Binding PlayitNotice.DismissCommand}" ToolTip.Tip="{loc:Loc Tip_Hide}">
-                    <ic:FluentIcon Icon="Dismiss" />
-                </Button>
-            </Grid>
-        </Border>
+        <!-- What went less than well while connecting Playit: a strip, so it can be read at leisure from
+             any section instead of stopping the person with a window. -->
+        <controls:NoticeStrip Grid.Row="2" Classes="top" Title="{loc:Loc Pk_Title}" DataContext="{Binding PlayitNotice}" />
 
         <Grid Grid.Row="3" ColumnDefinitions="72,*">
 

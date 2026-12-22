@@ -64,6 +64,23 @@
                 <Setter Property="BoxShadow" Value="0 0 0 8 #0058A6FF" />
             </KeyFrame>
         </Animation>
+        <!-- A notice strip coming out of its own edge: up from below, down from above. -->
+        <Animation x:Key="SlideUpIn" x:SetterTargetType="Control" Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Backward">
+            <KeyFrame Cue="0%">
+                <Setter Property="TranslateTransform.Y" Value="64" />
+            </KeyFrame>
+            <KeyFrame Cue="100%">
+                <Setter Property="TranslateTransform.Y" Value="0" />
+            </KeyFrame>
+        </Animation>
+        <Animation x:Key="SlideDownIn" x:SetterTargetType="Control" Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Backward">
+            <KeyFrame Cue="0%">
+                <Setter Property="TranslateTransform.Y" Value="-64" />
+            </KeyFrame>
+            <KeyFrame Cue="100%">
+                <Setter Property="TranslateTransform.Y" Value="0" />
+            </KeyFrame>
+        </Animation>
         <Animation x:Key="ShortFadeIn" x:SetterTargetType="Control" Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Backward">
             <KeyFrame Cue="0%">
                 <Setter Property="Opacity" Value="0" />
@@ -312,6 +329,18 @@
             <StaticResource ResourceKey="ShortFadeIn" />
         </Style.Animations>
     </Style>
+    <!-- ===================== NOTICE STRIPS ===================== -->
+    <Style Selector="controls|NoticeStrip.bottom[IsVisible=True] Border.notice-body">
+        <Style.Animations>
+            <StaticResource ResourceKey="SlideUpIn" />
+        </Style.Animations>
+    </Style>
+    <Style Selector="controls|NoticeStrip.top[IsVisible=True] Border.notice-body">
+        <Style.Animations>
+            <StaticResource ResourceKey="SlideDownIn" />
+        </Style.Animations>
+    </Style>
+
     <!-- ===================== NOVEDADES =====================
          The block behind the entry being read glides from row to row, the line under the
          two tabs of an article slides from one to the other. -->

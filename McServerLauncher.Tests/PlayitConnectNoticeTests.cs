@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using McServerLauncher.Localization;
 using McServerLauncher.ViewModels;
 using McServerLauncher.Views;
@@ -22,20 +21,19 @@ public class PlayitConnectNoticeTests
     [Fact]
     public void TheStripShowsWhileThereIsSomethingToSay()
     {
-        var strip = new PlayitNoticeViewModel();
+        var strip = new NoticeViewModel();
         var changed = new List<string?>();
         strip.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
-        strip.Show(["one", "two"]);
+        strip.Say("one");
         Assert.True(strip.IsShown);
-        Assert.Equal("one" + Environment.NewLine + "two", strip.Text);
-        Assert.Contains(nameof(PlayitNoticeViewModel.IsShown), changed);
+        Assert.Contains(nameof(NoticeViewModel.IsShown), changed);
 
         strip.DismissCommand.Execute(null);
         Assert.False(strip.IsShown);
 
-        strip.Show(["again"]);
-        strip.Show([]);             // the next attempt went well, or the account was disconnected
+        strip.Say("again");
+        strip.Say("");              // the next attempt went well, or the account was disconnected
         Assert.False(strip.IsShown);
     }
 
@@ -44,10 +42,9 @@ public class PlayitConnectNoticeTests
     {
         var window = File.ReadAllText(Path.Combine(LocalizationTests.RepoRoot(),
             "McServerLauncher", "Views", "MainWindow.axaml"));
-        var names = Regex.Matches(window, @"\{Binding PlayitNotice\.(\w+)\}").Select(m => m.Groups[1].Value).ToList();
 
-        Assert.Equal(["IsShown", "Text", "DismissCommand"], names);
-        Assert.All(names, name => Assert.NotNull(typeof(PlayitNoticeViewModel).GetProperty(name)));
+        Assert.Contains("<controls:NoticeStrip Grid.Row=\"2\"", window);
+        Assert.Contains("DataContext=\"{Binding PlayitNotice}\"", window);
         Assert.NotNull(typeof(MainViewModel).GetProperty("PlayitNotice"));
     }
 

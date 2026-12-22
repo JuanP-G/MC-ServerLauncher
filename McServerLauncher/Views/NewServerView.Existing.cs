@@ -236,11 +236,11 @@ public partial class NewServerView
         var check = NewServerChecks.CheckExisting(form, found, port, _usedPorts, _registeredFolders, _ports.IsPortInUse);
         if (check.Refusal is { } refusal)
         {
-            await Warn(refusal);
+            Warn(refusal);
             return;
         }
         if (check.Question is { } question
-            && !await MessageBox.ConfirmAsync(question, Localizer.Get("New_Title"), Owner))
+            && !await AskAsync(question, "New_Title", "New_AddAnyway"))
             return;
 
         await AdoptAsync(form, found, port);
@@ -267,8 +267,8 @@ public partial class NewServerView
         catch (Exception ex)
         {
             AppendLog(Localizer.Format("Msg_ErrorFmt", ErrorMessages.Describe(ex)));
-            await Warn(Localizer.Format("Msg_ErrorFmt", ErrorMessages.Describe(ex)));
             SetBusy(false);
+            Warn(Localizer.Format("Msg_ErrorFmt", ErrorMessages.Describe(ex)));
         }
     }
 }

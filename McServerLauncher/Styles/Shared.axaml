@@ -1,5 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:McServerLauncher.Controls">
 
     <!-- The styles more than one view needs, in one place.
 
@@ -50,6 +51,17 @@
     </Style>
     <Style Selector="Border.ring.ok">
         <Setter Property="BorderBrush" Value="{StaticResource SemanticOkRing}" />
+    </Style>
+
+    <!-- A notice strip (Controls/NoticeStrip): a card where it sits among other things, or with the class
+         "top" a band across the whole window. -->
+    <Style Selector="controls|NoticeStrip Border.notice-body">
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="controls|NoticeStrip.top Border.notice-body">
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="CornerRadius" Value="0" />
     </Style>
 
     <!-- The band: one line under the server's header, for something worth knowing that must not take

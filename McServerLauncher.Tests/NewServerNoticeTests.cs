@@ -3,6 +3,7 @@ using System.Net.Sockets;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
+using Avalonia.Threading;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
@@ -12,7 +13,7 @@ namespace McServerLauncher.Tests;
 
 /// <summary>
 /// What the new-server panel says when Create or Add is pressed on a form it will not act on, and in
-/// which order it checks. The questions are all answered "no", so nothing is ever created.
+/// which order it checks; and how a question in its strip is answered. None of it opens a window.
 /// </summary>
 [Collection("avalonia")]
 public sealed class NewServerNoticeTests : IDisposable
@@ -31,22 +32,43 @@ public sealed class NewServerNoticeTests : IDisposable
     private static T Named<T>(Control root, string name) where T : Control =>
         root.GetLogicalDescendants().OfType<T>().First(c => c.Name == name);
 
-    /// <summary>Presses a button and returns what each dialog it opened said, closing them as "no".</summary>
+    /// <summary>
+    /// No versions from Mojang: with none, answering "yes" has no Java to prepare and stays on this
+    /// computer.
+    /// </summary>
+    private static NewServerView Offline(NewServerView view)
+    {
+        view.VersionList = () => Task.FromResult((string.Empty, new List<MinecraftVersion>()));
+        return view;
+    }
+
+    private static void Click(NewServerView view, string button)
+    {
+        Named<Button>(view, button).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    /// <summary>Presses a button, returns what the strip then says and answers any question "no".</summary>
     private static List<string> Press(NewServerView view, string button)
     {
-        var said = new List<string>();
+        var windows = new List<Window>();
         using var watch = Window.WindowOpenedEvent.AddClassHandler<Window>((window, _) =>
         {
-            said.Add(window.GetLogicalDescendants().OfType<TextBlock>().First().Text!);
-            window.Close();
+            windows.Add(window);
+            window.Close();   // a message box left open would block the rest of the run
         });
-        Named<Button>(view, button).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Click(view, button);
+
+        Assert.Empty(windows);
+        List<string> said = view.Notice.IsShown ? [view.Notice.Text] : [];
+        if (view.Notice.IsQuestion) view.Notice.Dismiss();
+        Dispatcher.UIThread.RunJobs();
         return said;
     }
 
     private static NewServerView Creating(string name, string parent, int[]? used = null)
     {
-        var view = new NewServerView(used);
+        var view = Offline(new NewServerView(used));
         view.ChooseCreate();
         // A native type has no Minecraft version to pick, so nothing here waits for the version list.
         Named<ServerTypePicker>(view, "TypePicker").SelectedType = ServerType.Pumpkin;
@@ -132,7 +154,7 @@ public sealed class NewServerNoticeTests : IDisposable
 
     private NewServerView Adopting(string folder, ServerDetection found, int[]? used = null, string[]? registered = null)
     {
-        var view = new NewServerView(used, registered);
+        var view = Offline(new NewServerView(used, registered));
         view.ChooseAdd();
         view.ShowDetection(folder, found);
         Named<CheckBox>(view, "EulaCheck").IsChecked = true;
@@ -161,12 +183,19 @@ public sealed class NewServerNoticeTests : IDisposable
             Assert.Equal([Localizer.Format("Msg_PortAssigned", 25565)], Press(view, "AddButton"));
         });
 
+    /// <summary>A server's folder with a '!' in its name, which Bukkit software refuses.</summary>
+    private string AwkwardFolder()
+    {
+        var awkward = Directory.CreateDirectory(Path.Combine(_folder, "Hola!")).FullName;
+        File.WriteAllText(Path.Combine(awkward, "server.jar"), "jar");
+        return awkward;
+    }
+
     [Fact]
     public void AnAdoptedFolderWithAnAwkwardNameIsAskedAbout()
     {
-        // Bukkit software refuses '!' anywhere in the path: a warning here, not a refusal.
-        var awkward = Directory.CreateDirectory(Path.Combine(_folder, "Hola!")).FullName;
-        File.WriteAllText(Path.Combine(awkward, "server.jar"), "jar");
+        // A warning here, not a refusal.
+        var awkward = AwkwardFolder();
 
         _ui.Run(() =>
         {
@@ -179,4 +208,135 @@ public sealed class NewServerNoticeTests : IDisposable
             Assert.False(done);
         });
     }
+
+    /// <summary>A panel that has just asked about <see cref="AwkwardFolder"/>.</summary>
+    private NewServerView Asked(Action<NewServerView>? before = null)
+    {
+        var view = Adopting(AwkwardFolder(), AServer());
+        before?.Invoke(view);
+        Click(view, "AddButton");
+        Assert.True(view.Notice.IsQuestion);
+        return view;
+    }
+
+    [Fact]
+    public void YesTakesTheFolderOver() =>
+        _ui.Run(() =>
+        {
+            NewServerResult? made = null;
+            var view = Asked(v => v.Completed += result => made = result);
+            Assert.Equal(Localizer.Get("New_AddAnyway"), view.Notice.YesText);
+            Assert.Equal(Localizer.Get("New_ChooseOtherFolder"), view.Notice.NoText);
+
+            view.Notice.YesCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.NotNull(made);
+            Assert.Equal("java", made.Config.JavaPath);
+            Assert.False(view.Notice.IsShown);
+        });
+
+    [Fact]
+    public void AQuestionShutsTheFormUntilItIsAnswered() =>
+        _ui.Run(() =>
+        {
+            var view = Asked();
+            var form = Named<Grid>(view, "FormPanel");
+            var add = Named<Button>(view, "AddButton");
+            var question = view.Notice.Text;
+
+            Assert.False(form.IsEnabled);
+            Assert.False(add.IsEnabled);
+            Assert.True(Named<Button>(view, "CancelButton").IsEnabled);
+
+            Click(view, "AddButton");   // a second press, as from the keyboard, asks nothing new
+            Assert.Equal(question, view.Notice.Text);
+
+            view.Notice.DismissCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(form.IsEnabled);
+            Assert.True(add.IsEnabled);
+        });
+
+    [Theory]
+    [InlineData("CancelButton")]
+    [InlineData("BackButton")]
+    public void CancelAndBackAnswerTheQuestionFirstAndGoNoFurther(string button) =>
+        _ui.Run(() =>
+        {
+            var left = false;
+            var view = Asked(v => v.Cancelled += () => left = true);
+            var details = Named<Grid>(view, "FormPanel");
+
+            Click(view, button);
+
+            Assert.False(view.Notice.IsShown);
+            Assert.False(left);
+            Assert.True(details.IsEnabled);
+            Assert.True(Named<Button>(view, "AddButton").IsVisible);   // still on the details
+        });
+
+    [Fact]
+    public void ThePanelGoingAwayAnswersNo() =>
+        _ui.Run(() =>
+        {
+            var view = Adopting(AwkwardFolder(), AServer());
+            var done = false;
+            view.Completed += _ => done = true;
+            AvaloniaFixture.WithoutIcons(view);
+            var window = new Window { Content = view };
+            window.Show();
+            Click(view, "AddButton");
+            Assert.True(view.Notice.IsQuestion);
+
+            window.Content = null;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(view.Notice.IsShown);
+            Assert.False(done);
+            window.Close();
+        });
+
+    /// <summary>A folder whose new port cannot be written: a folder sits where the file would go.</summary>
+    private NewServerView Failing(out List<string> offScreen)
+    {
+        File.WriteAllText(Path.Combine(_folder, "server.jar"), "jar");
+        Directory.CreateDirectory(Path.Combine(_folder, "server.properties"));
+        var view = Adopting(_folder, AServer());
+        Named<NumericUpDown>(view, "PortBox").Value = FreePort();
+        var told = offScreen = [];
+        view.TellOffScreen = told.Add;
+        return view;
+    }
+
+    [Fact]
+    public void AFailureLeavesTheFormUsableAndSaysWhatHappened() =>
+        _ui.Run(() =>
+        {
+            var view = Failing(out var offScreen);
+
+            Click(view, "AddButton");
+
+            Assert.True(view.Notice.IsShown);
+            Assert.False(view.Notice.IsQuestion);
+            Assert.True(Named<Grid>(view, "FormPanel").IsEnabled);
+            Assert.True(Named<Button>(view, "AddButton").IsEnabled);
+            Assert.Empty(offScreen);
+        });
+
+    [Fact]
+    public void AFailureWhileThePanelIsPutAwayIsAlsoSaidOutsideIt() =>
+        _ui.Run(() =>
+        {
+            var view = Failing(out var offScreen);
+            AvaloniaFixture.WithoutIcons(view);
+            var host = new Panel { Children = { view }, IsVisible = false };
+            var window = new Window { Content = host };
+            window.Show();
+
+            Click(view, "AddButton");
+
+            Assert.Equal(view.Notice.Text, Assert.Single(offScreen));
+            window.Close();
+        });
 }

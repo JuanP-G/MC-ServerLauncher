@@ -1185,7 +1185,9 @@ está en pantalla.
   `Completed(NewServerResult)` o `Cancelled`, y `MainViewModel.FinishNewServerAsync` (con `NewServerSetup`) hace los mismos
   pasos tras cualquiera de los dos orígenes. Lo que comprueba antes de escribir nada, y en qué orden, es
   `NewServerChecks`; el panel lee sus controles, enseña lo que le devuelve y está repartido por tareas
-  (`NewServerView.Pack.cs`, `NewServerView.Existing.cs`). Elegir un servidor con el panel abierto enseña ese
+  (`NewServerView.Pack.cs`, `NewServerView.Existing.cs`). Un rechazo o una pregunta no son una ventana:
+  salen en una franja encima de los botones (`NoticeStrip`, que pinta un `NoticeViewModel` al que el
+  panel espera), con el formulario cerrado mientras una pregunta aguarda respuesta. Elegir un servidor con el panel abierto enseña ese
   servidor y guarda el panel como borrador (`HasNewServerDraft`); una descarga ya empezada sigue y el
   servidor entra en la lista al terminar. La tarjeta de arriba de cada servidor (`ServerCardView`) es
   también la vista previa de la página **Apariencia** de su configuración (`AppearanceSection`), que
@@ -1300,8 +1302,8 @@ La primera vez que el usuario conecta Playit, `MainViewModel.EnsurePlayitAgentAs
 diálogo de código de configuración (abre `playit.gg/l/setup-third-party` solo al pulsar), canjea el
 código pegado con `PlayitPartnerService.CreateAgentAsync` por una clave secreta de agente por
 usuario y la guarda cifrada. Si la clave no se pudo cifrar, o la cuenta supera su límite de agentes,
-se dice en una franja en lo alto de la ventana (`PlayitNoticeViewModel`) que no detiene nada, no en un
-diálogo. Al crear un servidor (o con el botón "Crear túnel"), `MainViewModel`
+se dice en una franja en lo alto de la ventana (`NoticeStrip`, la misma que usa el panel de nuevo
+servidor) que no detiene nada, no en un diálogo. Al crear un servidor (o con el botón "Crear túnel"), `MainViewModel`
 llama a `PlayitApiService.EnsureMinecraftTunnelAsync` con esa clave. La dirección pública la detecta
 periódicamente `ServerTunnelViewModel` con `GetTunnelAsync`, emparejando por puerto local **y
 protocolo**: un servidor con crossplay tiene dos túneles, así que toda búsqueda pasa por

@@ -50,6 +50,19 @@ public partial class NewServerView : UserControl, INewServerPanel
     private bool _versionsRequested;
     private bool _busy;
 
+    /// <summary>Where the list of Minecraft versions comes from; a test must not ask Mojang.</summary>
+    internal Func<Task<(string LatestRelease, List<MinecraftVersion> Versions)>> VersionList { get; set; }
+
+    /// <summary>What the strip above the buttons says or asks.</summary>
+    private readonly NoticeViewModel _notice = new();
+
+    internal NoticeViewModel Notice => _notice;
+
+    /// <summary>Says a failure that happened while the panel was put away.</summary>
+    internal Action<string> TellOffScreen { get; set; } = message =>
+        ToastService.Shared.Notify(Localizer.Get("New_Title"), string.Empty, message,
+            FluentIcons.Common.Icon.Warning, NotificationLevel.Warning, NotificationPreferences.Global);
+
     /// <summary>Ports already used by other registered servers (to avoid conflicts).</summary>
     private readonly HashSet<int> _usedPorts;
 
@@ -81,6 +94,7 @@ public partial class NewServerView : UserControl, INewServerPanel
     {
         InitializeComponent();
         Detect = folder => _detection.Detect(folder);
+        VersionList = () => _versions.GetVersionsAsync();
         _usedPorts = new HashSet<int>(usedPorts ?? Enumerable.Empty<int>());
         _usedBedrockPorts = (usedBedrockPorts ?? Enumerable.Empty<int>()).ToList();
         _registeredFolders = (registeredFolders ?? Enumerable.Empty<string>()).ToList();
@@ -120,6 +134,11 @@ public partial class NewServerView : UserControl, INewServerPanel
         PackPicker.Chosen += OnPackChosen;
         PackVersionCombo.SelectionChanged += (_, _) => PackVersion_Changed();
         FilesStep.Finished += OnFilesFinished;
+        NoticeBar.DataContext = _notice;
+        _notice.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(NoticeViewModel.IsQuestion)) ApplyEnabled();
+        };
         UpdateTypeDependentOptions();
         ShowStep();
     }
@@ -176,7 +195,7 @@ public partial class NewServerView : UserControl, INewServerPanel
 
     private void Back_Click(object? sender, RoutedEventArgs e)
     {
-        if (_busy) return;
+        if (_busy || AnswerNoIfAsking()) return;
         // From the details of a pack, back to the list of packs; from the list, back to the origin.
         _onPick = _onDetails && _pack is not null;
         _onDetails = false;
@@ -221,7 +240,7 @@ public partial class NewServerView : UserControl, INewServerPanel
     private void UpdateEula()
     {
         EulaPanel.IsVisible = EulaNeeded;
-        CreateButton.IsEnabled = AddButton.IsEnabled = EulaAllowsGoingOn && !_busy;
+        CreateButton.IsEnabled = AddButton.IsEnabled = EulaAllowsGoingOn && !_busy && !_notice.IsQuestion;
     }
 
     /// <summary>True when the EULA is not in the way: not needed, or ticked.</summary>
@@ -243,7 +262,7 @@ public partial class NewServerView : UserControl, INewServerPanel
 
     private void Cancel_Click(object? sender, RoutedEventArgs e)
     {
-        if (_busy) return;
+        if (_busy || AnswerNoIfAsking()) return;
         Cancelled?.Invoke();
     }
 
@@ -288,7 +307,7 @@ public partial class NewServerView : UserControl, INewServerPanel
         _versionsRequested = true;
         try
         {
-            var (latest, list) = await _versions.GetVersionsAsync();
+            var (latest, list) = await VersionList();
             _latestRelease = latest;
             _allVersions = list;
             PopulateVersions();
@@ -380,7 +399,8 @@ public partial class NewServerView : UserControl, INewServerPanel
     {
         // The button is already shut until the box is ticked; this is the same rule, said again
         // where the files are written.
-        if (!EulaAllowsGoingOn) return;
+        if (!EulaAllowsGoingOn || _notice.IsQuestion) return;
+        _notice.Dismiss();
 
         if (IsExistingMode)
         {
@@ -419,8 +439,8 @@ public partial class NewServerView : UserControl, INewServerPanel
         catch (Exception ex)
         {
             AppendLog(Localizer.Format("Msg_ErrorFmt", ErrorMessages.Describe(ex)));
-            await Warn(Localizer.Format("Msg_CreateServerError", ErrorMessages.Describe(ex)));
             SetBusy(false);
+            Warn(Localizer.Format("Msg_CreateServerError", ErrorMessages.Describe(ex)));
         }
     }
 
@@ -431,9 +451,9 @@ public partial class NewServerView : UserControl, INewServerPanel
     private async Task<NewServerPlan?> ReadNewServerPlanAsync()
     {
         var check = NewServerChecks.CheckNew(ReadFields(), _usedPorts, _usedBedrockPorts, _ports.IsPortInUse);
-        if (check.Refusal is { } refusal) { await Warn(refusal); return null; }
+        if (check.Refusal is { } refusal) { Warn(refusal); return null; }
         if (check.Question is { } question
-            && !await MessageBox.ConfirmAsync(question, Localizer.Get("Title_FolderExists"), Owner))
+            && !await AskAsync(question, "Title_FolderExists", "New_UseThisFolder"))
             return null;
 
         return check.Plan;
@@ -521,13 +541,28 @@ public partial class NewServerView : UserControl, INewServerPanel
     private void SetBusy(bool busy)
     {
         _busy = busy;
-        FormPanel.IsEnabled = !busy;
-        EulaPanel.IsEnabled = !busy;
-        UpdateEula();
+        ApplyEnabled();
         BackButton.IsEnabled = !busy;
         CancelButton.IsEnabled = !busy;
         ProgressBox.IsVisible = busy;
         Spinner.IsIndeterminate = busy;
+    }
+
+    /// <summary>The form is shut while the server is being made and while a question waits.</summary>
+    private void ApplyEnabled()
+    {
+        var open = !_busy && !_notice.IsQuestion;
+        FormPanel.IsEnabled = open;
+        EulaPanel.IsEnabled = open;
+        UpdateEula();
+    }
+
+    /// <summary>Back and Cancel, with a question waiting, answer it "no" and go no further.</summary>
+    private bool AnswerNoIfAsking()
+    {
+        var asking = _notice.IsQuestion;
+        _notice.Dismiss();
+        return asking;
     }
 
     private void AppendLog(string line) => _log.Append(line);
@@ -535,9 +570,17 @@ public partial class NewServerView : UserControl, INewServerPanel
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         _log.Stop();
+        _notice.Dismiss();
         base.OnDetachedFromVisualTree(e);
     }
 
-    private Task Warn(string message) =>
-        MessageBox.ShowAsync(message, Localizer.Get("New_Title"), Owner);
+    private void Warn(string message)
+    {
+        _notice.Say(message, Localizer.Get("New_Title"));
+        if (!IsEffectivelyVisible) TellOffScreen(message);
+    }
+
+    private Task<bool> AskAsync(string question, string titleKey, string yesKey) =>
+        _notice.AskAsync(question, Localizer.Get(titleKey), Localizer.Get(yesKey),
+            Localizer.Get("New_ChooseOtherFolder"));
 }

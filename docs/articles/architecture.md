@@ -1135,7 +1135,9 @@ of `MainWindow` and switched by `IsVisible` (`MainViewModel.Section`), so a sect
   `Completed(NewServerResult)` or `Cancelled`, and `MainViewModel.FinishNewServerAsync` (and `NewServerSetup`) runs the same
   steps after either origin. What it checks before writing anything, and in which order, is
   `NewServerChecks`; the panel reads its controls, shows what comes back and is split by task
-  (`NewServerView.Pack.cs`, `NewServerView.Existing.cs`). Picking a server while the panel is open shows that server and keeps the
+  (`NewServerView.Pack.cs`, `NewServerView.Existing.cs`). A refusal or a question is not a window: it
+  comes up in a strip above the buttons (`NoticeStrip` drawing a `NoticeViewModel`, which the panel
+  awaits), with the form shut while a question waits. Picking a server while the panel is open shows that server and keeps the
   panel as a draft (`HasNewServerDraft`); a download already started goes on and the server joins the
   list when it ends. The card at the top of a server (`ServerCardView`) is also the preview on
   the **Appearance** page of its settings (`AppearanceSection`), which edits the image, the name and
@@ -1246,7 +1248,7 @@ First time the user connects Playit, `MainViewModel.EnsurePlayitAgentAsync` show
 dialog (opens `playit.gg/l/setup-third-party` only on a click), exchanges the pasted code via
 `PlayitPartnerService.CreateAgentAsync` for a per-user agent secret key, and stores it encrypted. A key
 that could not be encrypted, or an account over its agent limit, is said in a strip at the top of the
-window (`PlayitNoticeViewModel`) that stops nothing, not in a dialog.
+window (`NoticeStrip`, the one the new-server panel uses too) that stops nothing, not in a dialog.
 When creating a server (or via the "Create tunnel" button), `MainViewModel` calls
 `PlayitApiService.EnsureMinecraftTunnelAsync` with that key. The public address is detected
 periodically by `ServerTunnelViewModel` via `GetTunnelAsync`, matching by local port **and
