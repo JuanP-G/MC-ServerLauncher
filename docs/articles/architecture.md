@@ -1241,7 +1241,9 @@ agent follows the same reasoning on Windows ARM and uses the x64 build.
 ### Playit tunnel
 First time the user connects Playit, `MainViewModel.EnsurePlayitAgentAsync` shows the setup-code
 dialog (opens `playit.gg/l/setup-third-party` only on a click), exchanges the pasted code via
-`PlayitPartnerService.CreateAgentAsync` for a per-user agent secret key, and stores it encrypted.
+`PlayitPartnerService.CreateAgentAsync` for a per-user agent secret key, and stores it encrypted. A key
+that could not be encrypted, or an account over its agent limit, is said in a strip at the top of the
+window (`PlayitNoticeViewModel`) that stops nothing, not in a dialog.
 When creating a server (or via the "Create tunnel" button), `MainViewModel` calls
 `PlayitApiService.EnsureMinecraftTunnelAsync` with that key. The public address is detected
 periodically by `ServerTunnelViewModel` via `GetTunnelAsync`, matching by local port **and

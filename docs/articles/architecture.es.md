@@ -1296,7 +1296,9 @@ razonamiento en Windows ARM y usa la build x64.
 La primera vez que el usuario conecta Playit, `MainViewModel.EnsurePlayitAgentAsync` muestra el
 diálogo de código de configuración (abre `playit.gg/l/setup-third-party` solo al pulsar), canjea el
 código pegado con `PlayitPartnerService.CreateAgentAsync` por una clave secreta de agente por
-usuario y la guarda cifrada. Al crear un servidor (o con el botón "Crear túnel"), `MainViewModel`
+usuario y la guarda cifrada. Si la clave no se pudo cifrar, o la cuenta supera su límite de agentes,
+se dice en una franja en lo alto de la ventana (`PlayitNoticeViewModel`) que no detiene nada, no en un
+diálogo. Al crear un servidor (o con el botón "Crear túnel"), `MainViewModel`
 llama a `PlayitApiService.EnsureMinecraftTunnelAsync` con esa clave. La dirección pública la detecta
 periódicamente `ServerTunnelViewModel` con `GetTunnelAsync`, emparejando por puerto local **y
 protocolo**: un servidor con crossplay tiene dos túneles, así que toda búsqueda pasa por
