@@ -780,7 +780,7 @@ public partial class TunnelsViewModel : ObservableObject
             case TunnelSuggestionKind.CreateJava:
                 if (NoRoomFor(udp: false)) break;
                 if (server is not null && WritableKey() is { } javaKey)
-                    await ChangeAsync(_ => server.CreateTunnelAsync(javaKey));
+                    await ChangeAsync(_ => server.Tunnel.CreateTunnelAsync(javaKey));
                 break;
 
             case TunnelSuggestionKind.CreateBedrock:

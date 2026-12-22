@@ -309,7 +309,7 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
     /// <summary>The Java tunnel: pings the public address the way a player's game would.</summary>
     private async Task TestJavaTunnelAsync(RunState run, CancellationToken ct)
     {
-        var address = _server.Config.PlayitEnabled ? _server.TunnelAddress : null;
+        var address = _server.Config.PlayitEnabled ? _server.Tunnel.TunnelAddress : null;
         if (string.IsNullOrWhiteSpace(address))
         {
             TunnelStep.Set(StepState.Skipped, Localizer.Get("Net_NoTunnel"), Localizer.Get("Net_NoTunnelDetail"));

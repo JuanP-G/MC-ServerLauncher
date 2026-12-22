@@ -23,10 +23,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
 {
 
     private readonly ServerProcessManager _process = new();
-    private readonly PlayitManager _playit = PlayitManager.Shared;
     private readonly PlayitAgentRunner _agent = PlayitAgentRunner.Shared;
-    private readonly Action<PlayitState> _onPlayitStateChanged;
-    private readonly Action<AgentRunState> _onAgentStateChanged;
     private readonly ProcessStatsService _stats = new();
     private readonly ServerPropertiesService _properties = new();
     private readonly PortService _ports = new();
@@ -47,8 +44,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     /// <summary>The checks, and the offers to fix them, that come before the JVM is launched.</summary>
     private readonly StartPreflight _preflight;
 
-    /// <summary>Finds the public address of this server's Playit tunnel, and makes the tunnel.</summary>
-    private readonly TunnelAddressTracker _tunnel;
     private readonly DispatcherTimer _playitTimer;
     private readonly DispatcherTimer _autoBackupTimer;
 
@@ -123,11 +118,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     private int _hiddenStatsTicks;
     private int _hiddenPlayitTicks;
 
-    // Whose the server's tunnel is and whether it is switched off, from the last lookup.
-    private TunnelOwner _tunnelOwner;
-    private bool _tunnelDisabled;
-    private string? _tunnelBlocked;
-
     /// <summary>The player limit the card shows, from <c>server.properties</c>.</summary>
     private int _maxPlayers = 20;
 
@@ -147,6 +137,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     /// <summary>Geyser, the Bedrock address and the plugins for other versions.</summary>
     public CrossplayViewModel Crossplay { get; }
 
+    /// <summary>The Playit tunnel: its state, its address and the signal bars on the card.</summary>
+    public ServerTunnelViewModel Tunnel { get; }
+
     /// <summary>Who is on, the op, ban and whitelist lists, and everyone who has been.</summary>
     public ServerPlayersViewModel Players { get; }
 
@@ -155,40 +148,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
 
     [ObservableProperty]
     private ServerState _state = ServerState.Stopped;
-
-    [ObservableProperty]
-    private PlayitState _playitState = PlayitState.Stopped;
-
-    [ObservableProperty]
-    private string _playitStatusText = Localizer.Get("Playit_Checking");
-
-    [ObservableProperty]
-    private string? _tunnelAddress;
-
-    /// <summary>How far along the public address is. Drives the line under the Playit row.</summary>
-    [ObservableProperty]
-    private TunnelAddressState _tunnelState = TunnelAddressState.Waiting;
-
-    partial void OnTunnelStateChanged(TunnelAddressState value) =>
-        OnPropertyChanged(nameof(TunnelStateText));
-
-    /// <summary>One line saying what is happening, so the box is never blank without a reason.</summary>
-    public string TunnelStateText => Localizer.Get(
-        // A tunnel Playit is not serving has no address to wait for: say why instead.
-        PlayitStatus.BlockedKey(_tunnelBlocked) ??
-        (TunnelState == TunnelAddressState.Ready
-            ? PlayitStatus.ProblemKey(_tunnelOwner, _tunnelDisabled, _agent.State, _playit.State)
-            : null)
-        ?? TunnelAddressStates.KeyFor(TunnelState));
-
-    private void SetTunnel(PlayitTunnel? tunnel)
-    {
-        _tunnelOwner = tunnel?.Owner ?? TunnelOwner.Unknown;
-        _tunnelBlocked = tunnel?.Blocked;
-        _tunnelDisabled = (tunnel?.Disabled ?? false) || (tunnel?.IsRefused ?? false);
-        if (_tunnelOwner == TunnelOwner.Installed) _playit.RefreshState();
-        RefreshPlayit();
-    }
 
     [ObservableProperty]
     private string _statusText = Localizer.Get("Status_Stopped");
@@ -280,24 +239,14 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
 
     // Colors per state (status text/dot and the card's signal bars).
     private static readonly IBrush BrushGreen = Frozen(NotificationPalette.DefaultSuccess);
-    private static readonly IBrush BrushSignalGreen = Frozen(ReachabilitySignal.ReachableColour);
-    private static readonly IBrush BrushAmber = Frozen(NotificationPalette.DefaultWarning);
-    private static readonly IBrush BrushRed = Frozen(NotificationPalette.DefaultError);
-    private static readonly IBrush BrushGray = Frozen(ReachabilitySignal.OffColour);
+    internal static readonly IBrush BrushAmber = Frozen(NotificationPalette.DefaultWarning);
+    internal static readonly IBrush BrushRed = Frozen(NotificationPalette.DefaultError);
+    internal static readonly IBrush BrushGray = Frozen(ReachabilitySignal.OffColour);
 
     [ObservableProperty]
     private IBrush _statusBrush = BrushRed;
 
-    [ObservableProperty]
-    private IBrush _signalBrush = BrushGray;
-
-    [ObservableProperty]
-    private string _signalHint = Localizer.Get("Signal_Off");
-
-    [ObservableProperty]
-    private bool _showTunnelWarning;
-
-    private static IBrush Frozen(string hex) => new ImmutableSolidColorBrush(Color.Parse(hex));
+    internal static IBrush Frozen(string hex) => new ImmutableSolidColorBrush(Color.Parse(hex));
 
     /// <summary>Raised when something persistable about the server changes (to save).</summary>
     public event Action? ConfigChanged;
@@ -333,6 +282,11 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             Submit: Submit,
             Ask: line => _process.SendCommand(line),
             Players: CompletionContextNow));
+        Tunnel = new ServerTunnelViewModel(config, _properties, _playitApi, new ServerTunnelHost(
+            Name: () => Name,
+            State: () => State,
+            Say: OnConsoleLine,
+            Save: () => ConfigChanged?.Invoke()));
         Crossplay = new CrossplayViewModel(config, _playitApi, new CrossplayHost(
             Name: () => Name,
             IsRunning: () => IsRunning,
@@ -340,16 +294,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             Save: () => ConfigChanged?.Invoke(),
             ReloadMods: () => Mods.ReloadInstalled()));
         _name = config.Name;
-        _tunnelAddress = config.TunnelAddress;
 
         WireConsoleAndProcess();
-        // Keep a reference to the handler: the manager is shared, so it must be unsubscribed
-        // in ShutdownAsync or replaced view models would leak.
-        // Both the legacy system service (PlayitManager) and our embedded agent (PlayitAgentRunner)
-        // can drive the tunnel; the panel reflects whichever is in play (see PlayitStatus.Effective).
-        _onPlayitStateChanged = _ => RunOnUi(RefreshPlayit);
-        _onAgentStateChanged = _ => RunOnUi(RefreshPlayit);
-
         _wake = CreateWakeOnDemand(config);
         Players = new ServerPlayersViewModel(config, _properties, _whitelist, _players, new PlayersHost(
             IsRunning: () => IsRunning,
@@ -360,7 +306,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             Notify: NotifyIf,
             WorldTouched: () => BackupCoordinator.NoteWorldTouched(),
             CountChanged: UpdatePlayerCount));
-        _tunnel = CreateTunnelTracker(config);
         _idle = CreateIdleShutdown();
         Firewall = new FirewallNoticeViewModel(config, () => State, () => Crossplay.IsCrossplayOn, () => ConfigChanged?.Invoke());
 
@@ -410,15 +355,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             // isAutoRestart: nobody is sitting in front of the app to answer a dialog.
             StartServer: () => _ = StartInternalAsync(isAutoRestart: true),
             RunOnUi: RunOnUi), _properties, _whitelist, _players);
-
-    private TunnelAddressTracker CreateTunnelTracker(ServerConfig config) =>
-        new(config, _properties, _playitApi, new TunnelHost(
-            State: () => TunnelState,
-            SetState: state => TunnelState = state,
-            SetAddress: address => TunnelAddress = address,
-            Say: line => OnConsoleLine(line),
-            RunOnUi: RunOnUi,
-            SetTunnel: SetTunnel));
 
     private IdleShutdownController CreateIdleShutdown() =>
         new(new IdleHost(
@@ -503,7 +439,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         // Mirrors first: these two are bindable properties of their own that hold a copy of the
         // config's value, and the rest of the row may depend on them being current.
         if (row.Effects.HasFlag(ConfigEffect.MirrorName)) Name = Config.Name;
-        if (row.Effects.HasFlag(ConfigEffect.MirrorTunnelAddress)) TunnelAddress = Config.TunnelAddress;
+        if (row.Effects.HasFlag(ConfigEffect.MirrorTunnelAddress)) Tunnel.TunnelAddress = Config.TunnelAddress;
 
         foreach (var name in row.ServerProperties)
             OnPropertyChanged(name);
@@ -514,7 +450,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
 
         if (row.Effects.HasFlag(ConfigEffect.RereadPort)) RefreshPort();
         if (row.Effects.HasFlag(ConfigEffect.RereadInfo)) RefreshInfo();
-        if (row.Effects.HasFlag(ConfigEffect.RefreshSignal)) UpdateSignal();
+        if (row.Effects.HasFlag(ConfigEffect.RefreshSignal)) Tunnel.UpdateSignal();
         // The listener holds a real socket on the server's port, so switching it on has to open one
         // now. It used to wait for the next stop, i.e. until the server had been run once. Through
         // FollowPortChange so that a running server is left alone: its ports are already busy, and
@@ -525,7 +461,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         if (row.Effects.HasFlag(ConfigEffect.RecheckFirewall)) _ = Firewall.RefreshFirewallNoticeAsync();
         if (row.Effects.HasFlag(ConfigEffect.RefreshTunnels))
         {
-            _ = _tunnel.RefreshAsync();
+            _ = Tunnel.RefreshAsync();
             _ = Crossplay.RefreshBedrockAddressAsync();
         }
 
@@ -548,16 +484,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         if (_active) return;
         _active = true;
 
-        _playit.StateChanged += _onPlayitStateChanged;
-        _agent.StateChanged += _onAgentStateChanged;
-
         _playitTimer.Start();
-        _playit.RefreshState();
-        // Sync directly: the shared manager/agent may already know the state (another view model
-        // refreshed it before we subscribed), in which case no change event will fire.
-        RefreshPlayit();
-
-        _ = _tunnel.RefreshAsync();
+        Tunnel.Activate();
 
         // Crossplay is a remembered setting, so it gets checked rather than assumed: the tunnel's
         // public port can change, and Geyser has to be re-pointed at it or the server quietly stops
@@ -619,52 +547,13 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     {
         if (MainWindowHidden && ++_hiddenPlayitTicks % 10 != 0) return;
 
-        // The system's own Playit service only matters when the app's agent is not the one in use:
-        // asking it otherwise meant a systemctl every three seconds, per server, for an answer the
-        // panel then ignored.
-        if (!_agent.HasSecret || _tunnelOwner == TunnelOwner.Installed)
-            _playit.RefreshState();
+        Tunnel.RefreshSystemState();
         // Every ~30 s (10 ticks of 3 s; ~5 min while in the tray) refresh the tunnel address.
         if (++_playitTickCounter % 10 == 0)
         {
-            _ = _tunnel.RefreshAsync();
+            _ = Tunnel.RefreshAsync();
             _ = Crossplay.RefreshBedrockAddressAsync();   // no-op unless this server does crossplay
         }
-    }
-
-    /// <summary>Recomputes the tunnel status/signal from whichever data-plane is in play.</summary>
-    private void RefreshPlayit()
-    {
-        PlayitState = PlayitStatus.Effective(_tunnelOwner, _tunnelDisabled,
-            _agent.HasSecret, _agent.State, _playit.State);
-        // The wording follows the same agent the state does.
-        var appAgent = _tunnelOwner switch
-        {
-            TunnelOwner.App => true,
-            TunnelOwner.Installed => false,
-            _ => _agent.HasSecret
-        };
-        PlayitStatusText = _tunnelDisabled
-            ? Localizer.Get("Playit_TunnelDisabled")
-            : PlayitStatus.Text(appAgent, _agent.State, PlayitState, _playit.IsInstalled);
-        OnPropertyChanged(nameof(TunnelStateText));
-        UpdateSignal();
-    }
-
-    /// <summary>Shows how reachable the server is: see <see cref="ReachabilitySignal"/>.</summary>
-    private void UpdateSignal()
-    {
-        var signal = ReachabilitySignal.For(State, Config.PlayitEnabled, PlayitState);
-
-        SignalBrush = signal.Kind switch
-        {
-            SignalKind.Transition => BrushAmber,
-            SignalKind.Off => BrushGray,
-            SignalKind.NoTunnel => BrushRed,
-            _ => BrushSignalGreen
-        };
-        SignalHint = Localizer.Get(signal.HintKey);
-        ShowTunnelWarning = signal.ShowTunnelWarning;
     }
 
     public bool IsRunning => State is ServerState.Running or ServerState.Starting or ServerState.Stopping;
@@ -756,7 +645,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         var previous = State;
         State = state;
         ShowStatus();
-        UpdateSignal();
+        Tunnel.UpdateSignal();
 
         if (state == ServerState.Running)
         {
@@ -1412,36 +1301,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     /// <summary>Re-reads this server's tunnel addresses now, instead of waiting for the 30 s timer.</summary>
     public async Task RefreshTunnelInfoAsync()
     {
-        await _tunnel.RefreshAsync();
+        await Tunnel.RefreshAsync();
         await Crossplay.RefreshBedrockAddressAsync();   // no-op unless this server does crossplay
     }
-
-    [RelayCommand(CanExecute = nameof(HasTunnelAddress))]
-    private async Task CopyTunnelAddress()
-    {
-        if (string.IsNullOrEmpty(TunnelAddress)) return;
-        if (AppWindows.Main?.Clipboard is { } cb)
-            await cb.SetTextAsync(TunnelAddress);
-    }
-
-    private bool HasTunnelAddress => !string.IsNullOrEmpty(TunnelAddress);
-
-    partial void OnTunnelAddressChanged(string? value)
-    {
-        var normalized = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-        if (Config.TunnelAddress != normalized)
-        {
-            Config.TunnelAddress = normalized;
-            ConfigChanged?.Invoke();
-        }
-        CopyTunnelAddressCommand.NotifyCanExecuteChanged();
-    }
-
-    /// <summary>
-    /// Creates (if it doesn't exist) the Playit tunnel for this server's port, using the write
-    /// key. Messages are shown in the server's console.
-    /// </summary>
-    public Task CreateTunnelAsync(string writeKey) => _tunnel.CreateAsync(writeKey, Name);
 
     private void RefreshPort()
     {
@@ -1527,8 +1389,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         if (_active)
         {
             _active = false;
-            _playit.StateChanged -= _onPlayitStateChanged; // the manager is shared and outlives us
-            _agent.StateChanged -= _onAgentStateChanged;   // the agent runner is shared too
+            Tunnel.Deactivate();   // the manager and the agent are shared and outlive us
         }
 
         _statsTimer.Stop();

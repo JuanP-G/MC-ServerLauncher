@@ -958,7 +958,7 @@ public partial class MainViewModel : ObservableObject
             {
                 playitKey = await EnsurePlayitAgentAsync();
                 if (playitKey is not null)
-                    await vm.CreateTunnelAsync(playitKey);
+                    await vm.Tunnel.CreateTunnelAsync(playitKey);
             });
         }
 
