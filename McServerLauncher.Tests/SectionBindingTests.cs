@@ -147,7 +147,7 @@ public class SectionBindingTests
         var xaml = View("MainWindow.axaml");
         var start = xaml.IndexOf("IsVisible=\"{Binding ShowNewsBand}\"", StringComparison.Ordinal);
         Assert.True(start > 0, "la banda de avisos ya no está en la ventana principal");
-        var end = xaml.IndexOf("<Grid Grid.Row=\"2\"", start, StringComparison.Ordinal);
+        var end = xaml.IndexOf("<!-- What went less than well", start, StringComparison.Ordinal);
         var strip = xaml[start..end];
 
         var names = System.Text.RegularExpressions.Regex.Matches(strip, @"\{Binding News\.(\w+)\}")

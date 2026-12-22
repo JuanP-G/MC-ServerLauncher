@@ -44,14 +44,17 @@ public partial class TunnelsViewModel : ObservableObject
     private readonly AppSettingsService _settingsService;
     private readonly Func<Window?> _owner;
     private readonly Func<ServerViewModel, Task> _configure;
+    private readonly Action<IReadOnlyList<string>> _tell;
     private readonly PlayitApiService _api = new();
     private readonly ServerPropertiesService _props = new();
     private bool _busy;
     private bool _refreshAgain;   // asked while one was running: one more follows
 
     public TunnelsViewModel(ObservableCollection<ServerViewModel> servers, AppSettings appSettings,
-        AppSettingsService settingsService, Func<Window?> owner, Func<ServerViewModel, Task> configure)
+        AppSettingsService settingsService, Func<Window?> owner, Func<ServerViewModel, Task> configure,
+        Action<IReadOnlyList<string>> tell)
     {
+        _tell = tell;
         _servers = servers;
         _appSettings = appSettings;
         _settingsService = settingsService;
@@ -270,7 +273,7 @@ public partial class TunnelsViewModel : ObservableObject
     private async Task Connect()
     {
         if (_owner() is not { } owner) return;
-        await PlayitConnection.ConnectAsync(owner, _appSettings, _settingsService);
+        await PlayitConnection.ConnectAsync(owner, _appSettings, _settingsService, _tell);
         _hasReading = false;   // a new code has not been tried yet
         _noticesReadUtc = DateTime.MinValue;
         RaiseAccount();
@@ -281,6 +284,7 @@ public partial class TunnelsViewModel : ObservableObject
     private void Disconnect()
     {
         PlayitConnection.Disconnect(_appSettings, _settingsService);
+        _tell([]);   // what was said about that connection no longer applies
         Rows.Clear();
         Suggestions.Clear();
         _statuses.Clear();

@@ -127,6 +127,9 @@ public partial class MainViewModel : ObservableObject
     /// </summary>
     public TunnelsViewModel Tunnels { get; }
 
+    /// <summary>The strip that says what went less than well while connecting Playit.</summary>
+    public PlayitNoticeViewModel PlayitNotice { get; } = new();
+
     [RelayCommand]
     private void ShowServers() => Section = AppSection.Servers;
 
@@ -224,7 +227,8 @@ public partial class MainViewModel : ObservableObject
 
         Load();
         _appSettings = _settings.Load();
-        Tunnels = new TunnelsViewModel(Servers, _appSettings, _settings, () => Owner, server => Detail.ConfigureServerAsync(server));
+        Tunnels = new TunnelsViewModel(Servers, _appSettings, _settings, () => Owner, server => Detail.ConfigureServerAsync(server),
+            PlayitNotice.Show);
         Settings = new SettingsViewModel(this, _appSettings, _settings, ApplyConsoleColours,
             ApplyWindowBehavior);
         Discord = new DiscordPresenceController(_appSettings, _settings, () => Servers,
@@ -548,7 +552,7 @@ public partial class MainViewModel : ObservableObject
         if (Owner is null) return null;
         // Returns the stored connection if there is one, or runs the "Connect to Playit" flow (paste
         // a setup code) right here — so clicking "Create tunnel" while not connected just works.
-        return await PlayitConnection.EnsureAsync(Owner, _appSettings, _settings);
+        return await PlayitConnection.EnsureAsync(Owner, _appSettings, _settings, PlayitNotice.Show);
     }
 
     /// <summary>The Bedrock ports every server except <paramref name="except"/> already holds.</summary>

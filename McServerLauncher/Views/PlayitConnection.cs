@@ -72,15 +72,19 @@ public static class PlayitConnection
     /// null if the user cancels.
     /// </summary>
     public static async Task<string?> EnsureAsync(Window owner, AppSettings settings,
-        AppSettingsService service)
-        => Credential(settings) ?? await ConnectAsync(owner, settings, service);
+        AppSettingsService service, Action<IReadOnlyList<string>> tell)
+        => Credential(settings) ?? await ConnectAsync(owner, settings, service, tell);
 
     /// <summary>
     /// Shows the setup-code dialog, stores the result (encrypted) and wires it. Returns the
     /// credential, or null if cancelled.
     /// </summary>
+    /// <remarks>
+    /// <c>tell</c> receives what is worth saying about a connection that did work, without holding
+    /// anything up; nothing to say clears what an earlier attempt said.
+    /// </remarks>
     public static async Task<string?> ConnectAsync(Window owner, AppSettings settings,
-        AppSettingsService service)
+        AppSettingsService service, Action<IReadOnlyList<string>> tell)
     {
         var dialog = new PlayitApiKeyDialog();
         if (!await dialog.ShowDialog<bool>(owner))
@@ -104,15 +108,20 @@ public static class PlayitConnection
         if (!string.IsNullOrWhiteSpace(settings.PlayitAgentSecretKey))
             _ = PlayitAgentRunner.Shared.StartAsync(settings.PlayitAgentSecretKey);
 
-        // If the secret couldn't be encrypted, Save refused to persist it (never plaintext on disk):
-        // it still works this session but will be asked for again next time.
-        if (service.LastSaveCouldNotProtectKey)
-            await MessageBox.ShowAsync(Localizer.Get("Msg_PlayitKeyNotProtected"), Localizer.Get("Pk_Title"),
-                owner);
-        if (dialog.AgentOverLimit)
-            await MessageBox.ShowAsync(Localizer.Get("Msg_AgentOverLimit"), Localizer.Get("Pk_Title"), owner);
-
+        tell(Notes(service.LastSaveCouldNotProtectKey, dialog.AgentOverLimit));
         return Credential(settings);
+    }
+
+    /// <summary>What to say about a connection that worked but not entirely.</summary>
+    /// <param name="keyNotProtected">The secret could not be encrypted, so Save refused to persist it
+    /// (never plaintext on disk): it works this session and will be asked for again.</param>
+    /// <param name="overLimit">The account holds as many agents as it allows.</param>
+    internal static IReadOnlyList<string> Notes(bool keyNotProtected, bool overLimit)
+    {
+        var notes = new List<string>();
+        if (keyNotProtected) notes.Add(Localizer.Get("Msg_PlayitKeyNotProtected"));
+        if (overLimit) notes.Add(Localizer.Get("Msg_AgentOverLimit"));
+        return notes;
     }
 
     /// <summary>
