@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Text;
 
 namespace McServerLauncher.Tests;
@@ -56,24 +55,9 @@ public class ScriptSafetyTests : IDisposable
             $"try {{ & '{full}' {target} -Passphrase 'top-secret' }} catch {{ Write-Output \"failed: $_\" }}; " +
             "Write-Output \"left=[$env:MCSL_KEY_PASS]\"";
 
-        var output = PowerShell(command);
+        var output = WindowsPowerShell.Run(command);
 
         Assert.Contains("failed:", output);
         Assert.Contains("left=[]", output);
-    }
-
-    private static string PowerShell(string command)
-    {
-        var info = new ProcessStartInfo("powershell.exe")
-        {
-            ArgumentList = { "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", command },
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-        };
-        using var process = Process.Start(info)!;
-        var output = process.StandardOutput.ReadToEnd() + process.StandardError.ReadToEnd();
-        Assert.True(process.WaitForExit(60_000));
-        return output;
     }
 }

@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Security.Cryptography;
 
 namespace McServerLauncher.Tests;
@@ -128,21 +127,6 @@ public class SignReleaseScriptTests : IDisposable
             $"& '{signing}\\sign-release.ps1' -Tag v9.9.9 -Passphrase '{Password}' }} " +
             "catch { Write-Output \"failed: $_\" }";
 
-        var info = new ProcessStartInfo("powershell.exe")
-        {
-            ArgumentList = { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", command },
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-        };
-        using var process = Process.Start(info)!;
-        var reading = process.StandardOutput.ReadToEndAsync();
-        var errors = process.StandardError.ReadToEndAsync();
-        if (!process.WaitForExit(90_000))
-        {
-            process.Kill(entireProcessTree: true);
-            Assert.Fail("sign-release.ps1 did not finish");
-        }
-        return reading.Result + errors.Result;
+        return WindowsPowerShell.Run(command);
     }
 }

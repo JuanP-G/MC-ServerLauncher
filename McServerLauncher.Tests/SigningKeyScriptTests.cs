@@ -1,4 +1,3 @@
-using System.Diagnostics;
 
 namespace McServerLauncher.Tests;
 
@@ -98,27 +97,8 @@ public class SigningKeyScriptTests : IDisposable
     private static string Script(string name) =>
         Path.Combine(LocalizationTests.RepoRoot(), "tools", "signing", name);
 
-    private string Run(string command)
-    {
-        var info = new ProcessStartInfo("powershell.exe")
-        {
-            ArgumentList =
-            {
-                // Non-interactive: a script that asks for something fails instead of waiting for ever.
-                "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command",
-                // Never the maintainer's own key folder.
-                $"$env:MCSL_SIGNING_DIR='{_root}'; try {{ {command} }} catch {{ Write-Output \"failed: $_\" }}; " +
-                "Write-Output \"left=[$env:MCSL_KEY_PASS$env:MCSL_NEW_PASS]\"",
-            },
-            RedirectStandardInput = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-        };
-        using var process = Process.Start(info)!;
-        process.StandardInput.Close();
-        var output = process.StandardOutput.ReadToEnd() + process.StandardError.ReadToEnd();
-        Assert.True(process.WaitForExit(60_000));
-        return output;
-    }
+    private string Run(string command) => WindowsPowerShell.Run(
+        // Never the maintainer's own key folder.
+        $"$env:MCSL_SIGNING_DIR='{_root}'; try {{ {command} }} catch {{ Write-Output \"failed: $_\" }}; " +
+        "Write-Output \"left=[$env:MCSL_KEY_PASS$env:MCSL_NEW_PASS]\"");
 }
