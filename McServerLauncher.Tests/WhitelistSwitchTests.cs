@@ -65,8 +65,8 @@ public class WhitelistSwitchTests(AvaloniaFixture ui) : IDisposable
     }
 
     private static Task Run(ServerViewModel server, string method) =>
-        (Task)typeof(ServerViewModel).GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance)!
-            .Invoke(server, [])!;
+        (Task)typeof(ServerPlayersViewModel).GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance)!
+            .Invoke(server.Players, [])!;
 
     [Fact]
     public async Task TheSwitchTurnsItOffAndKeepsTheNames()
@@ -78,26 +78,26 @@ public class WhitelistSwitchTests(AvaloniaFixture ui) : IDisposable
         await Run(server, "ToggleWhitelist");
 
         Assert.Equal("false", WhiteList());
-        Assert.False(server.WhitelistEnabled);
+        Assert.False(server.Players.WhitelistEnabled);
         Assert.Equal(new[] { "Steve" }, new WhitelistService().ReadNames(_folder));
 
         await Run(server, "ToggleWhitelist");
 
         Assert.Equal("true", WhiteList());
-        Assert.True(server.WhitelistEnabled);
+        Assert.True(server.Players.WhitelistEnabled);
     }
 
     [Fact]
     public async Task AddingSomebodyTurnsItOn()
     {
         var server = Server("white-list=false\nonline-mode=false\n");
-        server.NewWhitelistName = "Alex";
+        server.Players.NewWhitelistName = "Alex";
 
         await Run(server, "AddToWhitelist");
 
         Assert.Equal("true", WhiteList());
-        Assert.True(server.WhitelistEnabled);
-        Assert.Contains("Alex", server.WhitelistPlayers);
+        Assert.True(server.Players.WhitelistEnabled);
+        Assert.Contains("Alex", server.Players.WhitelistPlayers);
     }
 
     /// <summary>
@@ -108,7 +108,7 @@ public class WhitelistSwitchTests(AvaloniaFixture ui) : IDisposable
     public async Task OnlineModeThatIsNotTrueMeansOffline()
     {
         var server = Server("white-list=false\nonline-mode=yes\n");
-        server.NewWhitelistName = "Alex";
+        server.Players.NewWhitelistName = "Alex";
 
         await Run(server, "AddToWhitelist");
 

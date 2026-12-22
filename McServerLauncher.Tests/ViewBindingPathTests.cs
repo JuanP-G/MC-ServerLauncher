@@ -31,7 +31,7 @@ public class ViewBindingPathTests
         NoMisses("MainWindow.axaml", typeof(MainViewModel), atLeast: 100);
 
     [Theory]
-    [InlineData("PlayersTabView.axaml", typeof(ServerViewModel))]
+    [InlineData("PlayersTabView.axaml", typeof(ServerPlayersViewModel))]
     [InlineData("ServerModsView.axaml", typeof(ServerModsViewModel))]
     [InlineData("ServerBackupsView.axaml", typeof(ServerBackupsViewModel))]
     [InlineData("TunnelsView.axaml", typeof(TunnelsViewModel))]

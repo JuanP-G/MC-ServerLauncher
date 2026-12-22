@@ -801,7 +801,7 @@
                         </TabItem>
 
                         <TabItem Header="{loc:Loc Players}">
-                            <views:PlayersTabView />
+                            <views:PlayersTabView DataContext="{Binding Players}" />
                         </TabItem>
 
                         <TabItem IsVisible="{Binding IsModded}">

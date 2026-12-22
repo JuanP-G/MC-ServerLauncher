@@ -264,7 +264,7 @@ public partial class ServerViewModel
         var total = SystemMemory.TotalMb();
         var free = SystemMemory.AvailableMb();
         var share = total > 0 && free > 0 ? (double)free / total : -1;
-        var next = MemoryAgentPolicy.Decide(_margins, share, ConnectedPlayers.Count);
+        var next = MemoryAgentPolicy.Decide(_margins, share, Players.ConnectedPlayers.Count);
         if (next == _margins) return;
 
         try

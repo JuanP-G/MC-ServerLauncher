@@ -26,7 +26,7 @@ public partial class PlayersTabView : UserControl
 
     private void Ensure()
     {
-        if (IsLoaded && DataContext is ServerViewModel server)
-            server.History.EnsureLoaded();
+        if (IsLoaded && DataContext is ServerPlayersViewModel players)
+            players.History.EnsureLoaded();
     }
 }

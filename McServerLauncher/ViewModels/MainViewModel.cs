@@ -182,7 +182,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>The player-history settings changed: every server's recorder follows them now.</summary>
     internal void OnHistorySettingsChanged()
     {
-        foreach (var server in Servers) server.History.OnSettingsChanged();
+        foreach (var server in Servers) server.Players.History.OnSettingsChanged();
     }
 
     [RelayCommand]
@@ -1098,7 +1098,7 @@ public partial class MainViewModel : ObservableObject
 
         // Forgetting a server's players happens the moment it is confirmed, not on Save, so the
         // Players tab would otherwise go on listing people whose history is no longer there.
-        panel.HistoryCleared += () => server.History.Refresh();
+        panel.HistoryCleared += () => server.Players.History.Refresh();
         return panel;
     }
 
@@ -1138,7 +1138,7 @@ public partial class MainViewModel : ObservableObject
         server.Name = server.Config.Name;
         Save();
         server.RefreshFromDisk();
-        await server.FollowSavedPropertiesAsync(saved.PropertyChanges);
+        await server.Players.FollowSavedPropertiesAsync(saved.PropertyChanges);
         if (server.Name != saved.OldName) _ = Tunnels.RenameTunnelsForServerAsync(server, saved.OldName);
         if (saved.BedrockPortChanged) _ = server.RefreshTunnelInfoAsync();
         if (saved.JavaPortChanged)
