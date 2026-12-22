@@ -9,12 +9,7 @@ public class InstallerScriptTests
     [Fact]
     public void TheInstallerRecordsItsFilesInsteadOfClearingTheFolder()
     {
-        var folder = new DirectoryInfo(AppContext.BaseDirectory);
-        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "McServerLauncher.sln")))
-            folder = folder.Parent;
-        Assert.NotNull(folder);
-
-        var lines = File.ReadAllLines(Path.Combine(folder.FullName, "installer", "MC-ServerLauncher.iss"))
+        var lines = File.ReadAllLines(Path.Combine(RepositoryRoot(), "installer", "MC-ServerLauncher.iss"))
             .Select(line => line.Trim())
             .ToList();
 
@@ -26,5 +21,32 @@ public class InstallerScriptTests
         Assert.NotEmpty(files);
         Assert.All(files, line => Assert.Contains("AfterInstall: RememberFile", line));
         Assert.DoesNotContain("[InstallDelete]", lines, StringComparer.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Inno Setup reads <c>{{</c> as one brace and leaves <c>}}</c> as two, so the key it registers ends in
+    /// two closing braces. The winget manifests said one, and a moderator caught it.
+    /// </summary>
+    [Fact]
+    public void EveryWingetManifestNamesTheKeyTheInstallerRegisters()
+    {
+        var root = RepositoryRoot();
+        var appId = File.ReadAllLines(Path.Combine(root, "installer", "MC-ServerLauncher.iss"))
+            .Single(line => line.StartsWith("AppId=", StringComparison.Ordinal))["AppId=".Length..];
+        var productCode = appId.Trim().Replace("{{", "{") + "_is1";
+
+        var manifests = Directory.GetFiles(
+            Path.Combine(root, "installer", "winget"), "*.installer.yaml", SearchOption.AllDirectories);
+        Assert.NotEmpty(manifests);
+        Assert.All(manifests, path => Assert.Contains($"ProductCode: '{productCode}'", File.ReadAllText(path)));
+    }
+
+    private static string RepositoryRoot()
+    {
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "McServerLauncher.sln")))
+            folder = folder.Parent;
+        Assert.NotNull(folder);
+        return folder.FullName;
     }
 }
