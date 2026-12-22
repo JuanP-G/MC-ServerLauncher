@@ -179,6 +179,14 @@ public static class ReleaseNotesParser
             }
         }
 
+        var layout = OptionalString(e, "mediaLayout", path) switch
+        {
+            null or "gallery" => ReleaseMediaLayout.Gallery,
+            "showcase" => ReleaseMediaLayout.Showcase,
+            "side" => ReleaseMediaLayout.Side,
+            _ => throw new InvalidDataException($"{path}.mediaLayout: gallery, showcase or side"),
+        };
+
         var changes = new List<CodeChange>();
         if (e.TryGetProperty("changes", out var changeArray))
         {
@@ -218,7 +226,7 @@ public static class ReleaseNotesParser
             if (change.Pr is { } n && !prs.Contains(n)) prs.Add(n);
 
         return new ReleaseNote(id, kind, areas, Text(e, "title", path), Text(e, "summary", path), audience, sections,
-            steps, callout, media, changes, prs);
+            steps, callout, media, changes, prs, layout);
     }
 
     private static string FileName(string name, string path)

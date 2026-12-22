@@ -44,6 +44,7 @@ pequeñas pueden compartir nota.
 | `callout` | no | Un recuadro final, `note` o `important`. Solo si la persona tiene que hacer algo o andar con cuidado; «no hay que hacer nada» no merece recuadro. |
 | `audience` | no | A quién va dirigida: `{ serverType, tunnel }`. Todo campo puesto debe coincidir; sin audiencia es para todos. |
 | `media` | no | Imágenes: `image`, `gif` o `compare` (un antes y un después con una barra que se arrastra). |
+| `mediaLayout` | no | Cómo se colocan las imágenes: `gallery` (la de por defecto), `showcase` o `side`. Ver *Imágenes*. |
 | `changes` | no | La parte técnica, abajo. |
 | `prs` | no | Números de pull request. Los que nombra un cambio se añaden solos. |
 
@@ -75,6 +76,17 @@ pull request con su lista de archivos cambiados.
 
 Las entradas de `media` nombran archivos por su nombre simple (sin carpetas). Un `compare` tiene `file`
 (antes) y `after` (después). Todas llevan `caption`: es lo que lee un lector de pantalla.
+
+Cada nota elige su estilo con `mediaLayout`:
+
+| Valor | Lo que ve quien lee | Va bien para |
+| --- | --- | --- |
+| `gallery` | Imágenes enmarcadas con su pie, dos por fila cuando caben. Un `compare` ocupa la fila entera. | Casi todas las notas. |
+| `showcase` | Una imagen grande y miniaturas debajo para cambiarla. | Varias capturas de la misma pantalla. |
+| `side` | El resumen y luego cada sección con una imagen al lado, alternando de lado; en una ventana estrecha la imagen va debajo de su texto. Las imágenes que se quedan sin texto, y todo `compare`, van después como galería. | Un recorrido, una imagen por sección. |
+
+Una imagen nunca se dibuja más grande de como se hizo, ni más alta que 420 unidades: captúrala al tamaño
+al que se deba leer. Quien lee puede ampliar cualquiera dentro de la app.
 
 ### Dónde se leen las notas
 

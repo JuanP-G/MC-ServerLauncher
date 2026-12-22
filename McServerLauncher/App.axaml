@@ -83,6 +83,8 @@
         <SolidColorBrush x:Key="GroundWell" Color="#1A1A1A" />
         <SolidColorBrush x:Key="GroundPopup" Color="#1E1E1E" />
         <SolidColorBrush x:Key="GroundImage" Color="#22000000" />
+        <!-- What darkens the screen behind an enlarged picture. -->
+        <SolidColorBrush x:Key="GroundShade" Color="#E6000000" />
         <SolidColorBrush x:Key="ScrimHover" Color="#99000000" />
         <SolidColorBrush x:Key="TextOnPopup" Color="#DDDDDD" />
 

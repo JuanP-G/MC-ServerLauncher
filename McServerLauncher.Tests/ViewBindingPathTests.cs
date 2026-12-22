@@ -37,6 +37,8 @@ public class ViewBindingPathTests
     [InlineData("TunnelsView.axaml", typeof(TunnelsViewModel))]
     [InlineData("NewsView.axaml", typeof(NewsViewModel))]
     [InlineData("SettingsView.axaml", typeof(SettingsViewModel))]
+    [InlineData("NewsMediaCard.axaml", typeof(NewsMediaViewModel))]
+    [InlineData("NewsLightbox.axaml", typeof(NewsMediaViewModel))]
     [InlineData("AboutView.axaml", typeof(MainViewModel))]
     public void EachViewBindsOnlyToWhatItsViewModelHas(string file, Type root) => NoMisses(file, root);
 

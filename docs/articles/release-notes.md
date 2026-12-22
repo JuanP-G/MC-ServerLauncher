@@ -43,6 +43,7 @@ A release is a list of **notes**, one per change worth explaining. Small fixes c
 | `callout` | no | A closing box, `note` or `important`. Only when the reader has to do or watch out for something; "nothing to do" is not worth a box. |
 | `audience` | no | Who it is for: `{ serverType, tunnel }`. Any field set must match; no audience means everybody. |
 | `media` | no | Pictures: `image`, `gif`, or `compare` (a before and an after with a bar to drag). |
+| `mediaLayout` | no | How the pictures are laid out: `gallery` (the default), `showcase` or `side`. See *Pictures*. |
 | `changes` | no | The technical part, below. |
 | `prs` | no | Pull request numbers. Those named by a change are added automatically. |
 
@@ -74,6 +75,17 @@ list of changed files.
 
 `media` entries name files by plain name (no folders). A `compare` has `file` (before) and `after`.
 Give every picture a `caption`: it is what a screen reader reads.
+
+Each note picks its layout with `mediaLayout`:
+
+| Value | What the reader sees | Good for |
+| --- | --- | --- |
+| `gallery` | Framed pictures with their captions, two to a row when they fit. A `compare` takes a whole row. | Most notes. |
+| `showcase` | One large picture and thumbnails under it to change which. | Several screenshots of the same screen. |
+| `side` | The summary and then each section with a picture beside it, on alternating sides; in a narrow window the picture goes under its text. Pictures with no text left to go with, and every `compare`, follow as a gallery. | A walk through, one picture per section. |
+
+A picture is never drawn larger than it was made, nor taller than 420 units: capture it at the size it
+should be read at. The reader can enlarge any of them inside the app.
 
 ### Where the notes are read
 

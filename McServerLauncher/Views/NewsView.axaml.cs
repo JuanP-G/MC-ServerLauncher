@@ -10,8 +10,8 @@ using McServerLauncher.ViewModels;
 namespace McServerLauncher.Views;
 
 /// <summary>
-/// Novedades. What it shows is in <see cref="NewsViewModel"/>; this only moves the block that marks
-/// the entry being read, so that it slides from one row to the next.
+/// Novedades. What it shows is in <see cref="NewsViewModel"/>; this moves the block that marks the
+/// entry being read, so that it slides from one row to the next, and enlarges a picture of an article.
 /// </summary>
 public partial class NewsView : UserControl
 {
@@ -24,6 +24,11 @@ public partial class NewsView : UserControl
         DataContextChanged += (_, _) => Follow();
         // A row that changes size (a title that wraps once the window narrows) moves the block with it.
         ListHost.SizeChanged += (_, _) => Place(animate: false);
+
+        AddHandler(NewsMediaCard.EnlargeEvent, (_, e) =>
+        {
+            if (e.Source is Control { DataContext: NewsMediaViewModel media } card) Lightbox.Open(media, card);
+        });
     }
 
     private void Follow()
@@ -46,7 +51,9 @@ public partial class NewsView : UserControl
 
     private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(NewsViewModel.Selected)) Place(animate: _placed);
+        if (e.PropertyName != nameof(NewsViewModel.Selected)) return;
+        Lightbox.Close();
+        Place(animate: _placed);
     }
 
     // Filtering rebuilds the rows: the block jumps to where the selected one is now.

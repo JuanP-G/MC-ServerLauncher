@@ -21,6 +21,19 @@ public enum ReleaseMediaKind
     Compare,
 }
 
+/// <summary>How the pictures of a note are laid out. The writer of the note picks it.</summary>
+public enum ReleaseMediaLayout
+{
+    /// <summary>Framed cards with their captions, side by side when there is room. The default.</summary>
+    Gallery,
+
+    /// <summary>One large picture, with thumbnails under it to change which.</summary>
+    Showcase,
+
+    /// <summary>Each picture beside a piece of the text, on alternating sides.</summary>
+    Side,
+}
+
 /// <summary>Whether a file of the change is new or was already there.</summary>
 public enum CodeChangeStatus { New, Modified }
 
@@ -97,7 +110,8 @@ public sealed record ReleaseNote(
     ReleaseCallout? Callout,
     IReadOnlyList<ReleaseMedia> Media,
     IReadOnlyList<CodeChange> Changes,
-    IReadOnlyList<int> Prs);
+    IReadOnlyList<int> Prs,
+    ReleaseMediaLayout MediaLayout = ReleaseMediaLayout.Gallery);
 
 /// <summary>Everything a release says about itself.</summary>
 /// <param name="Version">The release.</param>

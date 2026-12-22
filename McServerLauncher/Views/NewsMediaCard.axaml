@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:McServerLauncher.Localization"
+             xmlns:ic="using:FluentIcons.Avalonia"
+             xmlns:ctl="using:McServerLauncher.Controls"
+             x:Class="McServerLauncher.Views.NewsMediaCard"
+             x:CompileBindings="False">
+
+    <UserControl.Styles>
+        <Style Selector="Border.media">
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{StaticResource SurfaceEdgeStrong}" />
+            <Setter Property="Background" Value="{StaticResource GroundWell}" />
+            <Setter Property="ClipToBounds" Value="True" />
+        </Style>
+        <Style Selector="Button.enlarge">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="7,6" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- DataContext: NewsMediaViewModel. One picture of an article in its frame, with its caption under
+         it. The frame is never wider than the picture was made, so it is not blown up on a large screen. -->
+    <Border Classes="media" MaxWidth="{Binding FrameWidth}" IsVisible="{Binding HasImage}">
+        <DockPanel>
+            <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="10,5,5,5">
+                <TextBlock Text="{Binding Caption}" Classes="desc" Margin="0" TextWrapping="Wrap"
+                           VerticalAlignment="Center" />
+                <Button x:Name="EnlargeButton" Grid.Column="1" Classes="enlarge" ToolTip.Tip="{loc:Loc News_Enlarge}"
+                        AutomationProperties.Name="{loc:Loc News_Enlarge}">
+                    <ic:SymbolIcon Symbol="FullScreenMaximize" FontSize="15" />
+                </Button>
+            </Grid>
+            <Panel VerticalAlignment="Center">
+                <!-- A click on a picture enlarges it too; on a comparison it moves the bar. -->
+                <Image x:Name="Still" Source="{Binding First}" Stretch="Uniform" IsVisible="{Binding IsSingle}"
+                       Cursor="Hand" />
+                <ctl:AnimatedPicture x:Name="Animation" Frames="{Binding Frames}" Stretch="Uniform"
+                                     IsVisible="{Binding IsGif}" Cursor="Hand" />
+                <ctl:BeforeAfterView Before="{Binding First}" After="{Binding Second}" Margin="8,8,8,0"
+                                     Position="{Binding Position, Mode=TwoWay}" IsVisible="{Binding IsCompare}" />
+            </Panel>
+        </DockPanel>
+    </Border>
+</UserControl>

@@ -1148,7 +1148,7 @@ of `MainWindow` and switched by `IsVisible` (`MainViewModel.Section`), so a sect
   version); on the right, the article of the chosen entry. A version's notes are a structured file,
   `Resources/Releases/X.Y.Z.json` (see [Release notes](release-notes.md)), read by
   `ReleaseNotesParser` through `ReleaseNotesCatalog`; `NewsEntries`, pure, turns notes and notices into
-  the rows, the filters and what concerns the user's servers. `GifFrames` plays an article's pictures.
+  the rows, the filters and what concerns the user's servers. `GifFrames` reads an article's animations. Each picture is a `NewsMediaCard`, laid out by the note's `mediaLayout` (`GalleryPanel`, `SidePanel` or thumbnails), and `NewsLightbox` enlarges one inside the section.
   `NewsBoard` decides, as a pure function, what is listed and what is unread; `NewsState` remembers what
   has been read in its own file, `news-state.json`, and not in the settings. While something is unread
   the rail wears a mark (`Views/NewsBadge`: a number, a dot, a dot that pulses, or nothing — chosen in
