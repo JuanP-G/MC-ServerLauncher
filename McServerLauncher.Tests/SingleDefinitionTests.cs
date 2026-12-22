@@ -112,4 +112,27 @@ public class SingleDefinitionTests
     public void TheSettingsReachTheStaticHoldersThroughOneDoor() =>
         OnlyIn(@"\b(NotificationPreferences\.Global|PlayerHistoryPreferences\.Current|MemoryPreferences\.\w+)\s*=[^=]",
             "AppPreferences.cs");
+
+    private static string Style(string name) => File.ReadAllText(
+        Path.Combine(LocalizationTests.RepoRoot(), "McServerLauncher", "Styles", name));
+
+    [Fact]
+    public void AListOfLeftOutButtonsIsWrittenOncePerStyleFile()
+    {
+        foreach (var name in new[] { "Shared.axaml", "Motion.axaml" })
+            Assert.Single(Regex.Matches(Style(name), @"Selector=""Button(:not\(\.\w+\))+"));
+    }
+
+    [Fact]
+    public void NoAnimationIsWrittenTwice()
+    {
+        // The name of a shared one and what it applies to aside, no two may say the same.
+        var bodies = Regex.Matches(Style("Motion.axaml"), @"<Animation\s.*?</Animation>", RegexOptions.Singleline)
+            .Select(m => Regex.Replace(m.Value, @"x:\w+=""\w+""", ""))
+            .Select(a => Regex.Replace(a, @"\s+", ""))
+            .ToList();
+
+        Assert.NotEmpty(bodies);
+        Assert.Equal(bodies.Count, bodies.Distinct().Count());
+    }
 }

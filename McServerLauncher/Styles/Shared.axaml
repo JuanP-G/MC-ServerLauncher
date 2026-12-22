@@ -133,14 +133,14 @@
     <Style Selector="Button:not(.accent):not(.rail):not(.rowaction):not(.page):not(.newserver):not(.origin):not(.statelook)">
         <Setter Property="Background" Value="{StaticResource ButtonRest}" />
         <Setter Property="BorderBrush" Value="{StaticResource ButtonEdge}" />
-    </Style>
-    <Style Selector="Button:not(.accent):not(.rail):not(.rowaction):not(.page):not(.newserver):not(.origin):not(.statelook):pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{StaticResource ButtonHover}" />
-        <Setter Property="BorderBrush" Value="{StaticResource ButtonLiftEdge}" />
-    </Style>
-    <Style Selector="Button:not(.accent):not(.rail):not(.rowaction):not(.page):not(.newserver):not(.origin):not(.statelook):pressed /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{StaticResource ButtonPressed}" />
-        <Setter Property="BorderBrush" Value="{StaticResource ButtonLiftEdge}" />
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource ButtonHover}" />
+            <Setter Property="BorderBrush" Value="{StaticResource ButtonLiftEdge}" />
+        </Style>
+        <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource ButtonPressed}" />
+            <Setter Property="BorderBrush" Value="{StaticResource ButtonLiftEdge}" />
+        </Style>
     </Style>
 
     <!-- A thin "working on it" line along an edge, such as the bottom of a card: Fluent's own
