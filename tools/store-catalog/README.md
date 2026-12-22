@@ -27,6 +27,9 @@ against the English, and what it does not trust is left out.
 The glossary is not part of the pipeline id: bump `PIPELINE_REVISION` (`catalog_lib.py`) if the
 entries already made should be written again after changing it.
 
+The author's text is data: the model is told so, and a sentence with a web address or an invite is
+thrown away whatever the checker says.
+
 ## Setting it up
 
 1. Create a Cloudflare API token with the **Workers AI** permission (Read is enough) and note the
@@ -48,9 +51,13 @@ check against the real service.
 ## When something fails
 
 A project that fails is skipped and counted, keeps the entry it had and is asked about again on the next
-run; a reply that cannot be read is such a failure. After ten in a row the run stops. If Modrinth stops
+run; a reply that cannot be read is such a failure. After ten new ones in a row the run stops; those
+that failed the time before are listed in `meta.json` and do not count again. If Modrinth stops
 answering, the run stops there. Either way what was already made is saved and the run ends well, so the workflow
 publishes it; a run that broke before making anything ends with an error.
+
+Entries are forgotten only when Modrinth no longer has the project, and never when its answer fails or
+is missing more than a twentieth of the catalogue.
 
 ## Comparing ways of writing the summaries
 
