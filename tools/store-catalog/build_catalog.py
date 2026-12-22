@@ -137,6 +137,112 @@ def candidates(limit, versions):
     return ordered
 
 
+class Run:
+    """What one build has done so far, and why it stopped if it did."""
+
+    def __init__(self, failing):
+        self.done = self.skipped = self.failed = self.in_a_row = 0
+        self.failing = failing          # the projects whose last try failed
+        self.present = set()            # the projects Modrinth has answered with in this run
+        self.stopped = None
+        self.broken = False             # stopped because something is wrong, not because the day's allowance is spent
+
+    def stop(self, why, broken=False):
+        self.stopped, self.broken = why, broken
+
+    def succeeded(self, pid):
+        self.done += 1
+        self.in_a_row = 0
+        self.failing.discard(pid)
+
+    def current(self, pid):
+        self.skipped += 1
+        self.failing.discard(pid)
+
+    def failure(self, pid, name, err):
+        if isinstance(err, lib.ApiError) and err.out_of_budget:
+            self.stop("the account's free allowance is spent")
+            return
+        self.failed += 1
+        # One that failed last time too says nothing new about the service: counted again,
+        # ten of them would end every run before it reached anything added after them.
+        if pid not in self.failing:
+            self.in_a_row += 1
+            self.failing.add(pid)
+        print(f"  ! {name}: {type(err).__name__}: {err}", file=sys.stderr)
+        # In a row: a long run meets the odd bad reply, which is not a reason to end it.
+        if self.in_a_row >= 10:
+            self.stop("too many failures in a row", broken=True)
+
+
+def passes_gate(models, topics, previous, pipeline, gate):
+    """Measures a pipeline that has changed before it publishes anything."""
+    print(f"Pipeline {previous or '(none)'} -> {pipeline}: measuring it before it publishes anything.")
+    import evaluate
+    if evaluate.run(models, topics, gate=gate):
+        return True
+    print("Below the gate: the catalogue was not touched.")
+    return False
+
+
+def make_entry(run, models, catalog, pid, kind, project, topics, pipeline, with_summary):
+    """Brings one project's entry up to date. False when it already was and nothing was done."""
+    try:
+        fingerprint = lib.fingerprint(lib.describe(project, kind), pipeline)
+        existing = catalog["projects"].get(pid)
+        if existing and existing.get("h") == fingerprint:
+            run.current(pid)
+            return False
+        if not models.neurons.has_room():
+            run.stop("the day's budget is spent")
+            return True
+        catalog["projects"][pid] = lib.entry_for(models, project, kind, topics, pipeline,
+                                                 with_summary=with_summary)
+        run.succeeded(pid)
+    except Exception as err:    # one odd project or reply must not cost the whole run
+        run.failure(pid, project.get("slug", pid), err)
+    return True
+
+
+def make_entries(run, models, catalog, queue, topics, pipeline, args):
+    """Goes through the queue until it ends or something stops the run, saving every 25 made."""
+    for start in range(0, len(queue), 50):
+        chunk = queue[start:start + 50]
+        try:
+            projects = lib.fetch_projects([pid for pid, _ in chunk])
+        except Exception as err:    # whatever it is, what was made so far still has to be published
+            print(f"  ! Modrinth: {type(err).__name__}: {err}", file=sys.stderr)
+            run.stop("Modrinth did not answer", broken=True)
+            return
+        run.present.update(projects)
+        for pid, kind in chunk:
+            project = projects.get(pid)
+            if project is None:
+                continue
+            worked = make_entry(run, models, catalog, pid, kind, project, topics, pipeline,
+                                with_summary=not args.no_summaries)
+            if run.stopped:
+                return
+            if worked and run.done and run.done % 25 == 0:
+                save_catalog(args.out, catalog, pipeline, failing=run.failing)
+                print(f"  {run.done} done, ~{models.neurons.spent:.0f} neurons")
+
+
+def finish(run, models, catalog, pipeline, out):
+    """Forgets what is gone, saves, says what happened and returns the exit code."""
+    if run.broken:      # the run may end well: GitHub still has to flag it
+        print(f"::warning::Stopped early: {run.stopped}")
+    forgotten = 0 if run.broken else forget_gone(catalog, run.present)
+    if forgotten:
+        print(f"Forgotten: {forgotten} that Modrinth no longer has")
+    run.failing &= set(catalog["projects"]) | run.present
+    counts = save_catalog(out, catalog, pipeline, changed=run.done > 0 or forgotten > 0, failing=run.failing)
+    print(f"Done: {run.done} made, {run.skipped} already current, {run.failed} failed"
+          f"{', stopped because ' + run.stopped if run.stopped else ''}. ~{models.neurons.spent:.0f} neurons. {counts}")
+    # With something made, end well so that it gets published. With nothing, let the failure show.
+    return 1 if run.broken and not run.done else 0
+
+
 def build(args):
     models = lib.Models(args.text_model, args.budget)
     if not models.configured:
@@ -148,85 +254,17 @@ def build(args):
     pipeline = lib.pipeline_id(args.text_model, topics)
     catalog = load_catalog(args.out)
     previous = catalog.get("pipeline")
-
-    if previous != pipeline and not args.skip_gate:
-        print(f"Pipeline {previous or '(none)'} -> {pipeline}: measuring it before it publishes anything.")
-        import evaluate
-        passed = evaluate.run(models, topics, gate=args.gate)
-        if not passed:
-            print("Below the gate: the catalogue was not touched.")
-            return 1
+    if previous != pipeline and not args.skip_gate and not passes_gate(models, topics, previous, pipeline, args.gate):
+        return 1
 
     versions = args.versions.split(",") if args.versions else lib.recent_release_versions(3)
     queue = candidates(args.limit, versions)
     print(f"{len(queue)} candidate projects for {', '.join(versions)}; "
           f"{len(catalog['projects'])} already in the catalogue.")
 
-    done = skipped = failed = in_a_row = 0
-    failing = load_failing(args.out)
-    present = set()     # the projects Modrinth has answered with in this run
-    stopped = None
-    broken = False      # stopped because something is wrong, not because the day's allowance is spent
-    for start in range(0, len(queue), 50):
-        chunk = queue[start:start + 50]
-        try:
-            projects = lib.fetch_projects([pid for pid, _ in chunk])
-        except Exception as err:    # whatever it is, what was made so far still has to be published
-            print(f"  ! Modrinth: {type(err).__name__}: {err}", file=sys.stderr)
-            stopped, broken = "Modrinth did not answer", True
-            break
-        present.update(projects)
-        for pid, kind in chunk:
-            project = projects.get(pid)
-            if project is None:
-                continue
-            try:
-                fingerprint = lib.fingerprint(lib.describe(project, kind), pipeline)
-                existing = catalog["projects"].get(pid)
-                if existing and existing.get("h") == fingerprint:
-                    skipped += 1
-                    failing.discard(pid)
-                    continue
-                if not models.neurons.has_room():
-                    stopped = "the day's budget is spent"
-                    break
-                catalog["projects"][pid] = lib.entry_for(models, project, kind, topics, pipeline,
-                                                         with_summary=not args.no_summaries)
-                done += 1
-                in_a_row = 0
-                failing.discard(pid)
-            except Exception as err:    # one odd project or reply must not cost the whole run
-                if isinstance(err, lib.ApiError) and err.out_of_budget:
-                    stopped = "the account's free allowance is spent"
-                    break
-                failed += 1
-                # One that failed last time too says nothing new about the service: counted again,
-                # ten of them would end every run before it reached anything added after them.
-                if pid not in failing:
-                    in_a_row += 1
-                    failing.add(pid)
-                print(f"  ! {project.get('slug', pid)}: {type(err).__name__}: {err}", file=sys.stderr)
-                # In a row: a long run meets the odd bad reply, which is not a reason to end it.
-                if in_a_row >= 10:
-                    stopped, broken = "too many failures in a row", True
-                    break
-            if done and done % 25 == 0:
-                save_catalog(args.out, catalog, pipeline, failing=failing)
-                print(f"  {done} done, ~{models.neurons.spent:.0f} neurons")
-        if stopped:
-            break
-
-    if broken:      # the run may end well: GitHub still has to flag it
-        print(f"::warning::Stopped early: {stopped}")
-    forgotten = 0 if broken else forget_gone(catalog, present)
-    if forgotten:
-        print(f"Forgotten: {forgotten} that Modrinth no longer has")
-    failing &= set(catalog["projects"]) | present
-    counts = save_catalog(args.out, catalog, pipeline, changed=done > 0 or forgotten > 0, failing=failing)
-    print(f"Done: {done} made, {skipped} already current, {failed} failed"
-          f"{', stopped because ' + stopped if stopped else ''}. ~{models.neurons.spent:.0f} neurons. {counts}")
-    # With something made, end well so that it gets published. With nothing, let the failure show.
-    return 1 if broken and not done else 0
+    run = Run(load_failing(args.out))
+    make_entries(run, models, catalog, queue, topics, pipeline, args)
+    return finish(run, models, catalog, pipeline, args.out)
 
 
 def probe(args):
