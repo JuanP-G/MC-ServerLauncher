@@ -68,6 +68,13 @@ public class SingleDefinitionTests
     }
 
     [Fact]
+    public void ServerFoldersAreDeletedByOnePieceOfCode() =>
+        OnlyIn(@"EnumerateDirectories\((RootDirectory|Root)\)", "PerServerFolders.cs");
+
+    [Fact]
+    public void ACacheIsPrunedByOnePieceOfCode() => OnlyIn(@"\bvoid PruneOnce\(", "DiskCache.cs");
+
+    [Fact]
     public void TheDistanceDefaultsAreWrittenOnce()
     {
         OnlyIn(@"""(view|simulation)-distance"",\s*10\b");

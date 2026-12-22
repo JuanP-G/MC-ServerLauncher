@@ -1,8 +1,6 @@
 using System.Collections.Concurrent;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -34,16 +32,15 @@ public sealed class StoreCache
     /// <summary>Disk entries older than this are deleted; they are worthless even as a fallback.</summary>
     private static readonly TimeSpan MaxDiskAge = TimeSpan.FromDays(30);
 
-    private readonly string _dir;
+    private readonly DiskCache _disk;
     private readonly ConcurrentDictionary<string, Entry> _memory = new();
     private readonly ConcurrentDictionary<string, Task> _inFlight = new();
-    private int _pruned;
 
     private sealed record Entry(object? Value, DateTime StoredUtc);
 
     public StoreCache(string? cacheDir = null)
     {
-        _dir = cacheDir ?? AppPaths.In("cache", "store");
+        _disk = new DiskCache(cacheDir ?? AppPaths.In("cache", "store"), ".json", MaxDiskAge);
     }
 
     /// <summary>
@@ -168,7 +165,7 @@ public sealed class StoreCache
     {
         try
         {
-            var path = PathFor(key);
+            var path = _disk.PathFor(key);
             if (!File.Exists(path)) return (null, default);
 
             var storedUtc = File.GetLastWriteTimeUtc(path);
@@ -185,43 +182,16 @@ public sealed class StoreCache
 
     private void WriteDisk<T>(string key, T value)
     {
+        byte[] bytes;
         try
         {
-            PruneOnce();
-            Directory.CreateDirectory(_dir);
-            // Write via a temporary file so a crash mid-write can't leave a half-written entry
-            // that would then be read back as corrupt JSON.
-            var path = PathFor(key);
-            var tmp = path + ".tmp";
-            File.WriteAllText(tmp, JsonSerializer.Serialize(value, JsonOptions));
-            File.Move(tmp, path, overwrite: true);
+            bytes = JsonSerializer.SerializeToUtf8Bytes(value, JsonOptions);
         }
         catch
         {
-            // The cache is an optimisation: a read-only or full disk must never break browsing.
+            // As below: not being able to keep it must never break browsing.
+            return;
         }
-    }
-
-    /// <summary>Hashes the key so a slug from the API can never escape the cache folder.</summary>
-    private string PathFor(string key)
-    {
-        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key)));
-        return Path.Combine(_dir, hash + ".json");
-    }
-
-    private void PruneOnce()
-    {
-        if (Interlocked.Exchange(ref _pruned, 1) != 0) return;
-        try
-        {
-            if (!Directory.Exists(_dir)) return;
-            var cutoff = DateTime.UtcNow - MaxDiskAge;
-            foreach (var file in Directory.EnumerateFiles(_dir))
-            {
-                try { if (File.GetLastWriteTimeUtc(file) < cutoff) File.Delete(file); }
-                catch { /* in use or gone: skip */ }
-            }
-        }
-        catch { /* best-effort */ }
+        _disk.Write(key, bytes);
     }
 }

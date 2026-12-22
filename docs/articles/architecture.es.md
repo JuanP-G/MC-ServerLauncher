@@ -264,9 +264,13 @@ Los datos se guardan **por usuario** en `%APPDATA%\McServerLauncher\`
   el dispatcher la app lo apunta y sigue, porque cerrarse dejaría sin vigilar los servidores que arrancó.
 - `cache\images\` y `cache\store\` — las cachés en disco de la tienda: iconos y capturas de la
   galería (`ImageCache`, se podan a los 30 días) y las respuestas de la API (`StoreCache`). Ambas son
-  prescindibles; borrarlas cuesta unas cuantas peticiones y nada más.
+  prescindibles; borrarlas cuesta unas cuantas peticiones y nada más. Su mitad de disco es una sola
+  clase (`DiskCache`): nombres a partir de un resumen de la clave, escritura de una vez y poda por
+  antigüedad.
 - `content\<serverId>\ledger.json` — lo que el panel de limpieza recuerda de los mods de cada servidor:
-  cuándo se apagó cada uno, quién necesitaba cada librería y los «Ahora no» (`ContentLedger`).
+  cuándo se apagó cada uno, quién necesitaba cada librería y los «Ahora no» (`ContentLedger`). Esto,
+  `memory\` y `players\` guardan una carpeta por servidor a través de `PerServerFolders`, el único
+  sitio que borra las carpetas de los servidores que ya no están.
 - `playit-agent\` — el binario oficial `playitd` de Playit, descargado una vez y fijado a la versión
   que registra la app (`PlayitAgentRunner`).
 - `instance.lock` — el bloqueo exclusivo de archivo que mantiene la app en una sola copia por usuario

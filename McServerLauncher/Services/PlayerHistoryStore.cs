@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.IO;
 using System.Text;
 using System.Text.Json;
@@ -80,29 +79,18 @@ public static class PlayerHistoryPreferences
 /// </remarks>
 public sealed class PlayerHistoryStore : IDisposable
 {
+    private static readonly PerServerFolders<PlayerHistoryStore> Folders = new("players");
+
     /// <summary>Where every server's history lives.</summary>
-    public static string RootDirectory { get; set; } = AppPaths.In("players");
-
-    private static readonly ConcurrentDictionary<string,
-        PlayerHistoryStore> Open = new(StringComparer.Ordinal);
-
-    private static readonly object OpenGate = new();
+    public static string RootDirectory { get => Folders.Root; set => Folders.Root = value; }
 
     /// <summary>The store for a server, shared by everything that asks for it.</summary>
     public static PlayerHistoryStore For(string serverId) =>
         For(serverId, directory => new PlayerHistoryStore(directory));
 
     /// <summary>As <see cref="For(string)"/>, saying how one is built: for the test.</summary>
-    /// <remarks>
-    /// Under a lock: <c>GetOrAdd</c> alone may build two for one server when two threads ask at once,
-    /// and the one thrown away keeps its timer running and writing to the same files.
-    /// </remarks>
-    internal static PlayerHistoryStore For(string serverId, Func<string, PlayerHistoryStore> open)
-    {
-        if (Open.TryGetValue(serverId, out var store)) return store;
-        lock (OpenGate)
-            return Open.GetOrAdd(serverId, id => open(Path.Combine(RootDirectory, id)));
-    }
+    internal static PlayerHistoryStore For(string serverId, Func<string, PlayerHistoryStore> open) =>
+        Folders.For(serverId, open);
 
     /// <summary>Whether a store has been opened for this server, which is a thing tests check.</summary>
     /// <remarks>
@@ -110,7 +98,7 @@ public sealed class PlayerHistoryStore : IDisposable
     /// only want to look at a server — showing how much it takes on disk, say — must not do it.
     /// Nothing outside a test has any business asking.
     /// </remarks>
-    internal static bool IsOpen(string serverId) => Open.ContainsKey(serverId);
+    internal static bool IsOpen(string serverId) => Folders.IsOpen(serverId);
 
     /// <summary>The players kept per server; a tenth more may pile up before they are trimmed.</summary>
     public const int DefaultMaxPlayers = 2000;
@@ -516,7 +504,7 @@ public sealed class PlayerHistoryStore : IDisposable
     /// <summary>Writes every open store's index. Called when the app exits.</summary>
     public static void FlushAll()
     {
-        foreach (var store in Open.Values) store.Flush();
+        foreach (var store in Folders.Opened) store.Flush();
     }
 
     /// <summary>How much every server's history takes on disk, in bytes.</summary>
@@ -531,7 +519,7 @@ public sealed class PlayerHistoryStore : IDisposable
     /// them. Deliberately static: merely looking at a size must not create a store, and so a folder,
     /// for a server whose history nobody has ever opened.
     /// </remarks>
-    public static long SizeOf(string serverId) => BytesIn(Path.Combine(RootDirectory, serverId));
+    public static long SizeOf(string serverId) => BytesIn(Folders.PathOf(serverId));
 
     /// <summary>How much this store's own folder takes on disk, in bytes.</summary>
     public long DirectorySize() => BytesIn(_directory);
@@ -554,15 +542,8 @@ public sealed class PlayerHistoryStore : IDisposable
     /// <summary>Forgets every player of every server.</summary>
     public static void ClearEverything()
     {
-        foreach (var store in Open.Values) store.ClearAll();
-        try
-        {
-            if (!Directory.Exists(RootDirectory)) return;
-            foreach (var dir in Directory.EnumerateDirectories(RootDirectory))
-                if (!Open.ContainsKey(Path.GetFileName(dir)))
-                    Directory.Delete(dir, recursive: true);
-        }
-        catch { /* best-effort */ }
+        foreach (var store in Folders.Opened) store.ClearAll();
+        Folders.DeleteNotOpen();
     }
 
     /// <summary>
@@ -572,21 +553,14 @@ public sealed class PlayerHistoryStore : IDisposable
     /// </summary>
     public static void PruneOrphans(IEnumerable<string> liveServerIds, DateTime utcNow, int retentionDays)
     {
-        try
-        {
-            if (!Directory.Exists(RootDirectory)) return;
-            var live = liveServerIds.ToHashSet(StringComparer.Ordinal);
-            var cutoff = utcNow - TimeSpan.FromDays(retentionDays);
-            foreach (var dir in Directory.EnumerateDirectories(RootDirectory))
-            {
-                if (live.Contains(Path.GetFileName(dir))) continue;
-                var newest = new DirectoryInfo(dir).EnumerateFiles("*", SearchOption.AllDirectories)
-                    .Select(f => f.LastWriteTimeUtc).DefaultIfEmpty(DateTime.MinValue).Max();
-                if (newest < cutoff) Directory.Delete(dir, recursive: true);
-            }
-        }
-        catch { /* best-effort */ }
+        var cutoff = utcNow - TimeSpan.FromDays(retentionDays);
+        Folders.DeleteOrphans(liveServerIds, folder => LastWrittenUtc(folder) < cutoff);
     }
+
+    /// <summary>When anything in the folder was last written; the earliest possible when it holds nothing.</summary>
+    private static DateTime LastWrittenUtc(string folder) =>
+        new DirectoryInfo(folder).EnumerateFiles("*", SearchOption.AllDirectories)
+            .Select(f => f.LastWriteTimeUtc).DefaultIfEmpty(DateTime.MinValue).Max();
 
     // --- Helpers ---
 

@@ -256,9 +256,12 @@ and macOS):
   writes it down and carries on, since closing would leave every server it started running unwatched.
 - `cache\images\` and `cache\store\` — the store's disk caches: project icons and gallery
   screenshots (`ImageCache`, pruned after 30 days) and the API responses (`StoreCache`). Both are
-  disposable; deleting them costs a few requests and nothing else.
+  disposable; deleting them costs a few requests and nothing else. Their disk half is one class
+  (`DiskCache`): file names from a hash of the key, written whole, pruned by age.
 - `content\<serverId>\ledger.json` — what the clean-up panel remembers about each server's mods: when
-  each was switched off, who last needed each library, and the "Not now"s (`ContentLedger`).
+  each was switched off, who last needed each library, and the "Not now"s (`ContentLedger`). This,
+  `memory\` and `players\` keep one folder per server through `PerServerFolders`, the one place that
+  deletes the folders of servers that are gone.
 - `playit-agent\` — Playit's official `playitd` binary, downloaded once and pinned to the version
   the app registers (`PlayitAgentRunner`).
 - `instance.lock` — the exclusive file lock that keeps the app to one running copy per user
