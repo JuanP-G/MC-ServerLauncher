@@ -608,7 +608,7 @@
                                                  them worth watching and not only searching with: "Errors 3" is visible
                                                  without pressing anything. In a WrapPanel so that narrowing the window
                                                  wraps them instead of pushing the search box off screen. -->
-                                            <ItemsControl Grid.Column="1" ItemsSource="{Binding ConsoleKinds}" Margin="12,0,8,0"
+                                            <ItemsControl Grid.Column="1" ItemsSource="{Binding Console.ConsoleKinds}" Margin="12,0,8,0"
                                                           VerticalAlignment="Center">
                                                 <ItemsControl.ItemsPanel>
                                                     <ItemsPanelTemplate>
@@ -637,13 +637,13 @@
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
                                             <TextBox Grid.Column="2" Width="200" Margin="0,0,8,0" Padding="8,4"
-                                                     Text="{Binding ConsoleFilter, Mode=TwoWay}"
+                                                     Text="{Binding Console.ConsoleFilter, Mode=TwoWay}"
                                                      PlaceholderText="{loc:Loc Console_FilterPlaceholder}" />
                                             <Button Grid.Column="3" Margin="0,0,8,0" Padding="8,2" VerticalAlignment="Center"
-                                                    Command="{Binding ShowAllConsoleKindsCommand}"
-                                                    IsVisible="{Binding IsConsoleFiltered}"
+                                                    Command="{Binding Console.ShowAllConsoleKindsCommand}"
+                                                    IsVisible="{Binding Console.IsConsoleFiltered}"
                                                     Content="{loc:Loc Console_ShowAll}" />
-                                            <Button Grid.Column="4" Command="{Binding ClearConsoleCommand}" Padding="8,2" VerticalAlignment="Center">
+                                            <Button Grid.Column="4" Command="{Binding Console.ClearConsoleCommand}" Padding="8,2" VerticalAlignment="Center">
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <ic:FluentIcon Icon="Eraser" />
                                                     <TextBlock Text="{loc:Loc Clear}" />
@@ -651,7 +651,7 @@
                                             </Button>
                                         </Grid>
                                         <ListBox Grid.Row="1" x:Name="ConsoleList" Classes="console"
-                                                 ItemsSource="{Binding VisibleConsoleLines}"
+                                                 ItemsSource="{Binding Console.VisibleConsoleLines}"
                                                  b:AutoScrollBehavior.AutoScroll="True"
                                                  FontFamily="{StaticResource MonoFont}"
                                                  FontSize="12" Background="{StaticResource GroundPopup}" BorderThickness="0"
@@ -676,7 +676,7 @@
                                                         <TextBlock.Inlines>
                                                             <MultiBinding Converter="{x:Static vm:ConsoleHighlightConverter.Instance}">
                                                                 <Binding Path="Text" />
-                                                                <Binding Path="DataContext.ConsoleFilter"
+                                                                <Binding Path="DataContext.Console.ConsoleFilter"
                                                                          RelativeSource="{RelativeSource AncestorType=ListBox}" />
                                                             </MultiBinding>
                                                         </TextBlock.Inlines>
@@ -693,32 +693,32 @@
                                      keys to the view model). Monospaced, so the greyed rest lines up with the text. -->
                                 <Grid Grid.Row="1" Margin="0,12,0,0" ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto">
                                     <Panel Grid.Column="0" Margin="0,0,8,0">
-                                        <TextBox x:Name="CommandBox" Text="{Binding CommandText}"
+                                        <TextBox x:Name="CommandBox" Text="{Binding Console.CommandText}"
                                                  FontFamily="{StaticResource MonoFont}"
                                                  PlaceholderText="{loc:Loc Command_Placeholder}">
                                             <TextBox.KeyBindings>
-                                                <KeyBinding Gesture="Enter" Command="{Binding SendCommandCommand}" />
+                                                <KeyBinding Gesture="Enter" Command="{Binding Console.SendCommandCommand}" />
                                             </TextBox.KeyBindings>
                                         </TextBox>
                                         <TextBlock x:Name="CommandGhostText" IsHitTestVisible="False"
                                                    FontFamily="{StaticResource MonoFont}" VerticalAlignment="Center"
-                                                   IsVisible="{Binding HasCommandGhost}">
-                                            <Run Text="{Binding CommandText}" Foreground="Transparent" /><Run
-                                                 Text="{Binding CommandGhost}" Foreground="{StaticResource McListText}" />
+                                                   IsVisible="{Binding Console.HasCommandGhost}">
+                                            <Run Text="{Binding Console.CommandText}" Foreground="Transparent" /><Run
+                                                 Text="{Binding Console.CommandGhost}" Foreground="{StaticResource McListText}" />
                                         </TextBlock>
                                         <Popup x:Name="SuggestionsPopup" PlacementTarget="{Binding #CommandBox}"
                                                Placement="TopEdgeAlignedLeft" VerticalOffset="-4"
                                                IsLightDismissEnabled="False" Focusable="False">
                                             <Popup.IsOpen>
                                                 <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                                    <Binding Path="HasSuggestions" />
+                                                    <Binding Path="Console.HasSuggestions" />
                                                     <Binding Path="IsKeyboardFocusWithin" ElementName="CommandBox" />
                                                 </MultiBinding>
                                             </Popup.IsOpen>
                                             <Border Background="{StaticResource GroundPopup}" BorderBrush="{StaticResource SurfaceEdgeStrong}"
                                                     BorderThickness="1" CornerRadius="6" Width="460" MaxHeight="260" Padding="4">
                                                 <ScrollViewer x:Name="SuggestionsScroll" VerticalScrollBarVisibility="Auto">
-                                                    <ItemsControl x:Name="SuggestionsList" ItemsSource="{Binding CommandSuggestions}">
+                                                    <ItemsControl x:Name="SuggestionsList" ItemsSource="{Binding Console.CommandSuggestions}">
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate>
                                                                 <Border Classes="suggestion" Classes.selected="{Binding IsSelected}"
@@ -743,15 +743,15 @@
                                     <!-- The usage of what is being typed; the word that goes next stands out. -->
                                     <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Margin="2,5,0,0" FontSize="12"
                                                FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource McListText}"
-                                               TextTrimming="CharacterEllipsis" IsVisible="{Binding HasUsage}">
-                                        <Run Text="{Binding UsageBefore}" /><Run Text="{Binding UsageCurrent}"
+                                               TextTrimming="CharacterEllipsis" IsVisible="{Binding Console.HasUsage}">
+                                        <Run Text="{Binding Console.UsageBefore}" /><Run Text="{Binding Console.UsageCurrent}"
                                              Foreground="{StaticResource SemanticWarn}" FontWeight="SemiBold" /><Run
-                                             Text="{Binding UsageAfter}" />
+                                             Text="{Binding Console.UsageAfter}" />
                                     </TextBlock>
 
                                     <!-- Command help -->
                                     <ToggleButton Grid.Column="1" x:Name="CommandHelpToggle" Margin="0,0,8,0"
-                                                  IsChecked="{Binding IsCommandHelpOpen, Mode=TwoWay}"
+                                                  IsChecked="{Binding Console.IsCommandHelpOpen, Mode=TwoWay}"
                                                   ToolTip.Tip="{loc:Loc Tip_Commands}" Padding="10,0">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <ic:FluentIcon Icon="QuestionCircle" />
@@ -760,7 +760,7 @@
                                     </ToggleButton>
 
                                     <Popup PlacementTarget="{Binding #CommandHelpToggle}" Placement="Top"
-                                           IsOpen="{Binding IsCommandHelpOpen, Mode=TwoWay}" IsLightDismissEnabled="True"
+                                           IsOpen="{Binding Console.IsCommandHelpOpen, Mode=TwoWay}" IsLightDismissEnabled="True"
                                            HorizontalOffset="0" VerticalOffset="-6">
                                         <Border Background="{StaticResource GroundPopup}" BorderBrush="{StaticResource SurfaceEdgeStrong}" BorderThickness="1"
                                                 CornerRadius="8" Width="460" MaxHeight="380" Padding="6">
@@ -768,12 +768,12 @@
                                                 <TextBlock Grid.Row="0" Margin="8,6,8,8" Opacity="0.8" TextWrapping="Wrap"
                                                            Text="{loc:Loc Cmd_HelpIntro}" />
                                                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                                                    <ItemsControl ItemsSource="{Binding CommandHelp}">
+                                                    <ItemsControl ItemsSource="{Binding Console.CommandHelp}">
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate>
                                                                 <Button HorizontalContentAlignment="Stretch" HorizontalAlignment="Stretch" Margin="2"
                                                                         Background="Transparent" BorderThickness="0" Padding="8,6"
-                                                                        Command="{Binding DataContext.UseCommandCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                        Command="{Binding DataContext.Console.UseCommandCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                                         CommandParameter="{Binding}">
                                                                     <StackPanel>
                                                                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
@@ -790,7 +790,7 @@
                                         </Border>
                                     </Popup>
 
-                                    <Button Grid.Column="2" Classes="accent" Command="{Binding SendCommandCommand}">
+                                    <Button Grid.Column="2" Classes="accent" Command="{Binding Console.SendCommandCommand}">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <ic:FluentIcon Icon="Send" />
                                             <TextBlock Text="{loc:Loc Send}" />

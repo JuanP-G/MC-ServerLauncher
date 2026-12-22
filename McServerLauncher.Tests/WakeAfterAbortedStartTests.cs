@@ -58,7 +58,7 @@ public class WakeAfterAbortedStartTests : IDisposable
     private List<string> Lines(ServerViewModel server)
     {
         var lines = new List<string>();
-        _ui.Run(() => lines.AddRange(server.ConsoleLines.Select(l => l.Text)));
+        _ui.Run(() => lines.AddRange(server.Console.ConsoleLines.Select(l => l.Text)));
         return lines;
     }
 

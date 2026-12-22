@@ -308,7 +308,7 @@ public class Audit160LowsTests : IDisposable
 
         // The first failure used to skip everything after it, the first start too, without a word.
         Assert.Equal(["crossplay", "multi-version"], ran);
-        Dispatcher.UIThread.Invoke(() => Assert.Contains(server!.ConsoleLines, line =>
+        Dispatcher.UIThread.Invoke(() => Assert.Contains(server!.Console.ConsoleLines, line =>
             line.Text.EndsWith(Localizer.Format("Msg_NewServerStepFailedFmt", Localizer.Get("Err_NoConnection")),
                 StringComparison.Ordinal)));
     }

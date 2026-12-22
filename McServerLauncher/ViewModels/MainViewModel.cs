@@ -468,7 +468,7 @@ public partial class MainViewModel : ObservableObject
         ConsolePreferences.PlayersColor = _appSettings.ConsolePlayersColor;
 
         foreach (var server in Servers)
-            server.RefreshConsoleColours();
+            server.Console.RefreshConsoleColours();
     }
 
     /// <summary>Pushes the saved minimize/close preferences to the app-wide state the window reads.</summary>

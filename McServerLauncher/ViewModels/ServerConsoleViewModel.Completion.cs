@@ -38,7 +38,7 @@ public sealed partial class SuggestionItem(string text, string detail) : Observa
 /// The keys are the view's (it routes Tab, the arrows and Escape here); what they do is here.
 /// </para>
 /// </remarks>
-public partial class ServerViewModel
+public sealed partial class ServerConsoleViewModel
 {
     private readonly CommandCatalog _commands = CommandCatalog.BuiltIn();
     private readonly CommandHelpProbe _helpProbe = new();
@@ -87,7 +87,7 @@ public partial class ServerViewModel
         AskForCommandsIfNeeded(text);
 
         _completion = text == _dismissedFor ? Completion.None
-            : CommandCompleter.Complete(text, _commands, CompletionContextNow());
+            : CommandCompleter.Complete(text, _commands, _host.Players());
         if (_completion.DetailWanted is { } command) AskForDetail(command);
 
         CommandSuggestions.Clear();
@@ -169,11 +169,6 @@ public partial class ServerViewModel
         OnPropertyChanged(nameof(HasUsage));
     }
 
-    private CompletionContext CompletionContextNow() => new(
-        ConnectedPlayers.ToList(),
-        KnownPlayers.Concat(WhitelistPlayers).Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
-        OpPlayers.ToList());
-
     // Built on first use, not in a static initialiser: SharedCommandHelp lives in another file of this
     // partial class, and the order in which two files' static fields start is not defined.
     private static Dictionary<string, string>? _helpDescriptions;
@@ -213,7 +208,7 @@ public partial class ServerViewModel
     /// <summary>The first keystroke of a run asks the server for its commands; never more than once a run.</summary>
     private void AskForCommandsIfNeeded(string text)
     {
-        if (text.Length == 0 || IsNative || State != ServerState.Running) return;
+        if (text.Length == 0 || !_host.CanBeAsked()) return;
         if (_helpProbe.Expire(DateTime.UtcNow) is { } stale) ApplyHelpAnswer(stale);
         if (!_askedThisRun.Add("")) return;
         SendProbe(null);
@@ -222,7 +217,7 @@ public partial class ServerViewModel
     /// <summary>Asks for a command's branches, once a run, after the list itself has come back.</summary>
     private void AskForDetail(string command)
     {
-        if (IsNative || State != ServerState.Running || !_commands.FromServer) return;
+        if (!_host.CanBeAsked() || !_commands.FromServer) return;
         if (!_askedThisRun.Add(command)) return;
         SendProbe(command);
     }
@@ -234,15 +229,15 @@ public partial class ServerViewModel
             _askedThisRun.Remove(topic ?? "");   // one is still open: ask again on a later keystroke
             return;
         }
-        foreach (var line in lines) _process.SendCommand(line);
+        foreach (var line in lines) _host.Ask(line);
     }
 
     /// <summary>Offers a console line to the open question. True when it was part of the answer.</summary>
-    private bool SwallowHelpAnswer(string line)
+    internal bool SwallowHelpAnswer(string line)
     {
         if (!_helpProbe.IsAsking) return false;
         var swallowed = _helpProbe.TryConsume(line, DateTime.UtcNow, out var answer);
-        if (answer is { } a) RunOnUi(() => ApplyHelpAnswer(a));
+        if (answer is { } a) ServerViewModel.RunOnUi(() => ApplyHelpAnswer(a));
         return swallowed;
     }
 
@@ -254,5 +249,5 @@ public partial class ServerViewModel
     }
 
     /// <summary>A new run asks again: mods or plugins may have changed while it was stopped.</summary>
-    private void ResetCompletionForNewRun() => _askedThisRun.Clear();
+    internal void ResetCompletionForNewRun() => _askedThisRun.Clear();
 }

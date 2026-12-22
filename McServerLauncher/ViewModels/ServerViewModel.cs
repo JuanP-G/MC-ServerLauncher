@@ -157,40 +157,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
     public ServerConfig Config { get; }
 
-    /// <summary>The lines of the console, what is shown after the filters, and how they arrive.</summary>
-    private readonly ConsoleBuffer _console = new();
-
-    /// <summary>Lines of the embedded console (server stdout/stderr + the launcher's own).</summary>
-    public BulkObservableCollection<ConsoleLine> ConsoleLines => _console.Lines;
-
-    /// <summary>
-    /// The lines currently shown in the console UI: all of <see cref="ConsoleLines"/> when nothing
-    /// is filtered, or the matching subset (kept in order, updated incrementally as new lines
-    /// arrive) while a search is typed or a category is switched off.
-    /// </summary>
-    public BulkObservableCollection<ConsoleLine> VisibleConsoleLines => _console.Visible;
-
-    [ObservableProperty]
-    private string _consoleFilter = string.Empty;
-
-    partial void OnConsoleFilterChanged(string value) => _console.Filter = value;
-
-    /// <summary>One switch per kind of line, in the order they appear along the top of the console.</summary>
-    public IReadOnlyList<ConsoleKindFilter> ConsoleKinds => _console.Kinds;
-
-    /// <summary>True while anything at all is being hidden, so the UI can offer to undo it.</summary>
-    public bool IsConsoleFiltered => _console.IsFiltered;
-
-    /// <summary>Switches every category back on and clears the search.</summary>
-    [RelayCommand]
-    private void ShowAllConsoleKinds()
-    {
-        _console.ShowAllKinds();
-        ConsoleFilter = string.Empty;
-    }
-
-    /// <summary>Repaints the console and its switches after the colours change in the settings.</summary>
-    public void RefreshConsoleColours() => _console.RefreshColours();
+    /// <summary>The console: its lines and filters, the command box and what completes it.</summary>
+    public ServerConsoleViewModel Console { get; }
 
     [ObservableProperty]
     private string _name;
@@ -231,42 +199,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         if (_tunnelOwner == TunnelOwner.Installed) _playit.RefreshState();
         RefreshPlayit();
     }
-
-    [ObservableProperty]
-    private string _commandText = string.Empty;
-
-    [ObservableProperty]
-    private bool _isCommandHelpOpen;
-
-    /// <summary>Common commands with their explanation (for the console help).</summary>
-    public IReadOnlyList<CommandHelp> CommandHelp => SharedCommandHelp;
-
-    /// <summary>Builds a localized help entry from a resx key pair (Cmd_X_Title / Cmd_X_Desc).</summary>
-    private static CommandHelp Cmd(string insert, string key) =>
-        new(insert, Localizer.Get(key + "_Title"), Localizer.Get(key + "_Desc"));
-
-    private static readonly IReadOnlyList<CommandHelp> SharedCommandHelp = new List<CommandHelp>
-    {
-        Cmd("say ", "Cmd_Say"),
-        Cmd("list", "Cmd_List"),
-        Cmd("op ", "Cmd_Op"),
-        Cmd("deop ", "Cmd_Deop"),
-        Cmd("kick ", "Cmd_Kick"),
-        Cmd("ban ", "Cmd_Ban"),
-        Cmd("pardon ", "Cmd_Pardon"),
-        Cmd("whitelist add ", "Cmd_WlAdd"),
-        Cmd("whitelist remove ", "Cmd_WlRemove"),
-        Cmd("gamemode ", "Cmd_Gamemode"),
-        Cmd("tp ", "Cmd_Tp"),
-        Cmd("give ", "Cmd_Give"),
-        Cmd("time set ", "Cmd_TimeSet"),
-        Cmd("weather ", "Cmd_Weather"),
-        Cmd("difficulty ", "Cmd_Difficulty"),
-        Cmd("gamerule ", "Cmd_Gamerule"),
-        Cmd("seed", "Cmd_Seed"),
-        Cmd("save-all", "Cmd_SaveAll"),
-        Cmd("stop", "Cmd_Stop"),
-    };
 
     [ObservableProperty]
     private string _statusText = Localizer.Get("Status_Stopped");
@@ -440,6 +372,14 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     public ServerViewModel(ServerConfig config)
     {
         Config = config;
+        // First: from here on anything may have something to say in it.
+        Console = new ServerConsoleViewModel(new ConsoleHost(
+            Name: () => Name,
+            IsRunning: () => IsRunning,
+            CanBeAsked: () => !IsNative && State == ServerState.Running,
+            Submit: Submit,
+            Ask: line => _process.SendCommand(line),
+            Players: CompletionContextNow));
         _name = config.Name;
         _tunnelAddress = config.TunnelAddress;
 
@@ -488,8 +428,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     /// <summary>Hooks the console buffer and the server process to this view model.</summary>
     private void WireConsoleAndProcess()
     {
-        _console.Rebuilt += () => OnPropertyChanged(nameof(IsConsoleFiltered));
-        _console.Flushed += OnConsoleFlushed;
+        Console.Flushed += OnConsoleFlushed;
 
         _process.OutputReceived += OnServerLine;
         _process.StateChanged += OnServerStateChanged;
@@ -901,7 +840,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         }
         else if (state == ServerState.Starting)
         {
-            ResetCompletionForNewRun();
+            Console.ResetCompletionForNewRun();
             _floodgatePrefix = null;   // re-read: the owner may have changed it while it was stopped
             ConnectedPlayers.Clear();
             SnapshotOnline();
@@ -919,7 +858,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         StartCommand.NotifyCanExecuteChanged();
         StopCommand.NotifyCanExecuteChanged();
         RestartCommand.NotifyCanExecuteChanged();
-        SendCommandCommand.NotifyCanExecuteChanged();
+        Console.SendCommandCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>
@@ -943,7 +882,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         // nor the player history, so nothing below may see it.
         if (SwallowProbeAnswer(line)) return;
         // Nor the answer to the console's own question for its commands (see Completion).
-        if (SwallowHelpAnswer(line)) return;
+        if (Console.SwallowHelpAnswer(line)) return;
 
         // Only standard output's own previous line: standard error arrives on another thread, and
         // a JVM warning landing between two lines of the mod list must not decide what they are.
@@ -1028,12 +967,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
     private void OnConsoleLine(string text, ConsoleLineKind kind)
     {
-        // Off the UI thread on purpose (this is often called from a background thread): file I/O
-        // shouldn't block RunOnUi's dispatch of the in-memory console update. The file keeps the
-        // plain text — the kind is a way of looking at the console, not part of the record.
-        ConsoleLogService.Shared.Log(Name, text);
-
-        _console.Enqueue(new ConsoleLine(text, kind));
+        Console.Add(text, kind);
     }
 
     /// <summary>What reacts to the content of the lines that just went on screen.</summary>
@@ -1533,33 +1467,19 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         await StartInternalAsync(isAutoRestart: false);
     }
 
-    private bool CanSend => IsRunning && !string.IsNullOrWhiteSpace(CommandText);
+    /// <summary>Who the command box can offer by name.</summary>
+    private CompletionContext CompletionContextNow() => new(
+        ConnectedPlayers.ToList(),
+        KnownPlayers.Concat(WhitelistPlayers).Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
+        OpPlayers.ToList());
 
-    [RelayCommand(CanExecute = nameof(CanSend))]
-    private void SendCommand()
+    /// <summary>A command typed in the console's box, on its way to the server.</summary>
+    private void Submit(string cmd)
     {
-        var cmd = ServerCommandPipe.OneLine(CommandText).Trim();   // what the console shows is what is sent
-        if (cmd.Length == 0) return;
         DisarmProbe();   // what they asked for must reach them, not the probe
         OnConsoleLine("> " + cmd, ConsoleLineKind.Command);
         _process.SendCommand(cmd);
         if (WorldCommand.Touches(cmd)) BackupCoordinator.NoteWorldTouched();   // a /fill, with nobody on
-        CommandText = string.Empty;
-    }
-
-    partial void OnCommandTextChanged(string value)
-    {
-        SendCommandCommand.NotifyCanExecuteChanged();
-        UpdateCompletion();
-    }
-
-    /// <summary>Puts the chosen help command into the box (ready to complete and send).</summary>
-    [RelayCommand]
-    private void UseCommand(CommandHelp? item)
-    {
-        if (item is null) return;
-        CommandText = item.Insert;
-        IsCommandHelpOpen = false;
     }
 
     /// <summary>Writes a line the launcher itself says into this server's console.</summary>
@@ -1596,9 +1516,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         }
         CopyTunnelAddressCommand.NotifyCanExecuteChanged();
     }
-
-    [RelayCommand]
-    private void ClearConsole() => _console.Clear();
 
     /// <summary>
     /// Creates (if it doesn't exist) the Playit tunnel for this server's port, using the write

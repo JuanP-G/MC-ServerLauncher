@@ -11,38 +11,38 @@ namespace McServerLauncher.Views;
 
 /// <summary>
 /// The keys of the console's completion, and the greyed rest drawn over the box. What the keys do
-/// is the view model's (<see cref="ServerViewModel.AcceptSuggestion"/> and its neighbours); this
+/// is the view model's (<see cref="ServerConsoleViewModel.AcceptSuggestion"/> and its neighbours); this
 /// only gets the keys to it and keeps the drawing in step with the box.
 /// </summary>
 public partial class MainWindow
 {
-    private ServerViewModel? _completionServer;
+    private ServerConsoleViewModel? _completionConsole;
 
     private void InitCommandCompletion()
     {
         // Tunnel, not bubble: Tab never reaches a TextBox's own handlers, focus navigation takes it
         // first, and the arrows would move the caret before anything here saw them.
         CommandBox.AddHandler(KeyDownEvent, OnCommandKeyDown, RoutingStrategies.Tunnel);
-        CommandBox.DataContextChanged += (_, _) => FollowCompletionServer(CommandBox.DataContext as ServerViewModel);
+        CommandBox.DataContextChanged += (_, _) => FollowCompletionConsole((CommandBox.DataContext as ServerViewModel)?.Console);
         CommandBox.PropertyChanged += (_, e) =>
         {
             if (e.Property == TextBox.CaretIndexProperty || e.Property == BoundsProperty) PlaceGhost();
         };
         CommandBox.TemplateApplied += (_, _) => Dispatcher.UIThread.Post(PlaceGhost);
-        FollowCompletionServer(CommandBox.DataContext as ServerViewModel);
+        FollowCompletionConsole((CommandBox.DataContext as ServerViewModel)?.Console);
     }
 
-    private void FollowCompletionServer(ServerViewModel? server)
+    private void FollowCompletionConsole(ServerConsoleViewModel? console)
     {
-        if (ReferenceEquals(server, _completionServer)) return;
-        if (_completionServer is not null) _completionServer.CommandCompleted -= OnCommandCompleted;
-        _completionServer = server;
-        if (server is not null) server.CommandCompleted += OnCommandCompleted;
+        if (ReferenceEquals(console, _completionConsole)) return;
+        if (_completionConsole is not null) _completionConsole.CommandCompleted -= OnCommandCompleted;
+        _completionConsole = console;
+        if (console is not null) console.CommandCompleted += OnCommandCompleted;
     }
 
     private void OnCommandKeyDown(object? sender, KeyEventArgs e)
     {
-        if (CommandBox.DataContext is not ServerViewModel vm) return;
+        if (CommandBox.DataContext is not ServerViewModel { Console: var vm }) return;
         switch (e.Key)
         {
             case Key.Tab when e.KeyModifiers == KeyModifiers.None:
@@ -77,11 +77,11 @@ public partial class MainWindow
 
     private void Suggestion_Tapped(object? sender, TappedEventArgs e)
     {
-        if (sender is Control { DataContext: SuggestionItem item } && CommandBox.DataContext is ServerViewModel vm)
+        if (sender is Control { DataContext: SuggestionItem item } && CommandBox.DataContext is ServerViewModel { Console: var vm })
             vm.PickSuggestion(item);
     }
 
-    private void KeepSelectedInView(ServerViewModel vm)
+    private void KeepSelectedInView(ServerConsoleViewModel vm)
     {
         var index = vm.SelectedSuggestion;
         Dispatcher.UIThread.Post(() =>
