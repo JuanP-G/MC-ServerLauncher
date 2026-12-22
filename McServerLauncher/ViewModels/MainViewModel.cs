@@ -367,7 +367,7 @@ public partial class MainViewModel : ObservableObject
 
         // Make the per-user Playit agent key (if the user already connected) the credential for all
         // Playit API reads/writes this session.
-        PlayitApiService.SetAgentKey(_appSettings.PlayitAgentSecretKey);
+        PlayitKeys.SetAgentKey(_appSettings.PlayitAgentSecretKey);
 
         // If already connected, run the embedded Playit agent so tunnels forward traffic (downloads
         // it once; nothing for the user to install).

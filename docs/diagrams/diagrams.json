@@ -1876,11 +1876,11 @@
           "from": "svc",
           "to": "svc",
           "kind": "call",
-          "tech": "InvalidateTunnelCache()",
+          "tech": "PlayitTunnelCache.Invalidate()",
           "simple": {"en": "Forgets the old list", "es": "Olvida la lista antigua"},
           "ref": {
             "path": "McServerLauncher/Services/PlayitApiService.cs",
-            "needle": "InvalidateTunnelCache(); // so the next address"
+            "needle": "PlayitTunnelCache.Invalidate(); // so the next address"
           }
         },
         {

@@ -59,7 +59,7 @@ public static class PlayitConnection
         }
 
         Add(SourceKind.AppAgent, settings.PlayitAgentSecretKey);
-        Add(SourceKind.InstalledAgent, (installedKey ?? (() => new PlayitApiService().ReadSecretKey()))());
+        Add(SourceKind.InstalledAgent, (installedKey ?? PlayitKeys.ReadSecretKey)());
         Add(SourceKind.SavedKey, settings.PlayitApiKey);
         return found;
     }
@@ -96,7 +96,7 @@ public static class PlayitConnection
             settings.PlayitApiKey = dialog.LegacyWriteKey;
         }
         service.Save(settings);
-        PlayitApiService.SetAgentKey(settings.PlayitAgentSecretKey); // no-op for the legacy path
+        PlayitKeys.SetAgentKey(settings.PlayitAgentSecretKey); // no-op for the legacy path
 
         // Start the embedded Playit agent so the user's tunnels actually forward traffic (the app
         // downloads and runs it; nothing to install). Only for the partner agent key, not a legacy
@@ -124,7 +124,7 @@ public static class PlayitConnection
         settings.PlayitAgentId = null;
         settings.PlayitApiKey = null;
         service.Save(settings);
-        PlayitApiService.SetAgentKey(null);
+        PlayitKeys.SetAgentKey(null);
         PlayitAgentRunner.Shared.Stop();
     }
 }

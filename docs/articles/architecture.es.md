@@ -374,11 +374,15 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   (`PlayitProxyWorkerTests` comprueba ambas cosas); el compromiso se argumenta en
   `playit-proxy/README.md` y está en `SECURITY.md`. Sus tests (`playit-proxy/worker.test.mjs`) se ejecutan dentro de la suite de .NET. El
   variant_id/versión son públicos y van incrustados. `PlayitApiService` usa la clave
-  por usuario devuelta (como `agent-key`, fijada con `SetAgentKey`) para listar/crear/eliminar
+  por usuario devuelta (como `agent-key`, fijada con `PlayitKeys.SetAgentKey`) para listar/crear/eliminar
   túneles — con reserva al `playit.toml` heredado o a una clave de escritura pegada. `PlayitManager`
   consulta/arranca/detiene el servicio de fondo (Windows/systemd) y, si no lo hay, reconoce un Playit que
   el usuario abrió a mano (a ese nunca lo arranca ni lo detiene). `PlayitConnection` es el flujo
   compartido de conectar/desconectar que usan los botones de túnel y la sección Túneles.
+  El cliente de la API está en piezas: `PlayitApiService` tiene un método por cada cosa que se le pide a
+  Playit, `PlayitReplies` lee las respuestas, `PlayitTransport` manda una petición con una clave sea como
+  sea que haya que presentarla, `PlayitKeys` guarda las claves que hay en este equipo y
+  `PlayitTunnelCache` es la lista de túneles que comparten todos durante unos segundos.
 - **`PortService`** — comprueba qué puertos TCP están en uso, encuentra uno libre y (vía P/Invoke)
   localiza el PID que escucha en un puerto para liberar un servidor colgado (en Windows en la tabla IPv4 y
   luego en la IPv6, porque un servidor en `[::]` solo está en la segunda).

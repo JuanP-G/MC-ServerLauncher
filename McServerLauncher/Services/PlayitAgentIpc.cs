@@ -245,7 +245,7 @@ public static class PlayitAgentIpc
         Items(Child(state, "pending_tunnels"))
             .Select(p => new AgentPendingTunnel(Text(p, "id") ?? "", Text(p, "status_msg") ?? "")).ToList(),
         // The same reading as the notices the API gives, link check included: it opens a browser.
-        PlayitApiService.ParseNotices(state));
+        PlayitReplies.ParseNotices(state));
 
     private static IEnumerable<JsonElement> Items(JsonElement array) =>
         array.ValueKind == JsonValueKind.Array

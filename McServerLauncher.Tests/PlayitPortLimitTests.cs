@@ -9,7 +9,7 @@ public class PlayitPortLimitTests
     private static AccountPorts Parse(string json)
     {
         using var doc = JsonDocument.Parse(json);
-        return PlayitApiService.ParsePorts(doc.RootElement);
+        return PlayitReplies.ParsePorts(doc.RootElement);
     }
 
     private const string Reply = """
@@ -42,7 +42,7 @@ public class PlayitPortLimitTests
         PlayitTunnel[] running =
             [new("ok", "a", 25565, "a.example", null), new("over", "b", 25566, null, null)];
 
-        var all = PlayitApiService.WithBlocked(running, Parse(Reply));
+        var all = PlayitReplies.WithBlocked(running, Parse(Reply));
 
         Assert.Equal(["ok", "over", "wait"], all.Select(t => t.Id));
         Assert.Equal([null, "over-port-limit", "pending"], all.Select(t => t.Blocked));
@@ -71,7 +71,7 @@ public class PlayitPortLimitTests
               "origin":{"type":"agent","data":{"agent_name":"Home PC","local_port":25565}}}]}
             """);
 
-        var all = PlayitApiService.WithBlocked([new("ok", "a", 25565, "a.example", null)], ports);
+        var all = PlayitReplies.WithBlocked([new("ok", "a", 25565, "a.example", null)], ports);
 
         Assert.Equal("Home PC", Assert.Single(all).AgentName);
     }
@@ -90,7 +90,7 @@ public class PlayitPortLimitTests
                "origin":{"type":"agent","data":{"agent_id":"other","local_port":25568}}}]}
             """);
 
-        var all = PlayitApiService.WithBlocked(
+        var all = PlayitReplies.WithBlocked(
             [new("kept", "Old", 25565, null, null, Disabled: true), new("gone", "x", 25566, "g.example", null)],
             ports, "me");
 

@@ -18,16 +18,16 @@ public class PlayitNoticeTests
     [Fact]
     public void RunData_CarriesTheAccountStatus()
     {
-        var data = PlayitApiService.ParseRunData(Json("""{"agent_id":"a","account_status":"email-not-verified"}"""));
+        var data = PlayitReplies.ParseRunData(Json("""{"agent_id":"a","account_status":"email-not-verified"}"""));
 
         Assert.Equal("email-not-verified", data.AccountStatus);
-        Assert.Equal("", PlayitApiService.ParseRunData(Json("""{"agent_id":"a"}""")).AccountStatus);
+        Assert.Equal("", PlayitReplies.ParseRunData(Json("""{"agent_id":"a"}""")).AccountStatus);
     }
 
     [Fact]
     public void TheListsExpiryNotice_ReachesTheTunnel()
     {
-        var ports = PlayitApiService.ParsePorts(Json("""
+        var ports = PlayitReplies.ParsePorts(Json("""
             {"tunnels":[
               {"id":"t1","alloc":{"status":"allocated","data":{}},
                "origin":{"data":{"local_port":25565,"agent_id":"a"}},
@@ -36,7 +36,7 @@ public class PlayitNoticeTests
             ]}
             """));
 
-        var tunnel = Assert.Single(PlayitApiService.WithBlocked([], ports, "a"));
+        var tunnel = Assert.Single(PlayitReplies.WithBlocked([], ports, "a"));
         Assert.NotNull(tunnel.Expiry);
         Assert.Equal(new DateTimeOffset(2026, 12, 20, 10, 0, 0, TimeSpan.Zero), tunnel.Expiry!.RemoveAt);
         Assert.Equal("requires-premium", tunnel.Expiry.Reason);
@@ -46,7 +46,7 @@ public class PlayitNoticeTests
     [Fact]
     public void TheList_SaysWhetherATunnelIsSwitchedOff()
     {
-        var ports = PlayitApiService.ParsePorts(Json("""
+        var ports = PlayitReplies.ParsePorts(Json("""
             {"tunnels":[
               {"id":"off","active":false,"alloc":{"status":"allocated","data":{}},"origin":{"data":{"local_port":1,"agent_id":"a"}}},
               {"id":"on","active":true,"alloc":{"status":"allocated","data":{}},"origin":{"data":{"local_port":2,"agent_id":"a"}}}
@@ -55,7 +55,7 @@ public class PlayitNoticeTests
         // The run data still says the second one is off: the list is newer.
         var running = new List<PlayitTunnel> { new("on", "", 2, null, null, Disabled: true) };
 
-        var tunnels = PlayitApiService.WithBlocked(running, ports, "a");
+        var tunnels = PlayitReplies.WithBlocked(running, ports, "a");
 
         Assert.True(tunnels.Single(t => t.Id == "off").Disabled);
         Assert.False(tunnels.Single(t => t.Id == "on").Disabled);
@@ -68,7 +68,7 @@ public class PlayitNoticeTests
     [Fact]
     public void Notices_KeepTheirMessageAndOnlyPlayitsLinks()
     {
-        var notices = PlayitApiService.ParseNotices(Json("""
+        var notices = PlayitReplies.ParseNotices(Json("""
             {"notices":[
               {"priority":"x","message":"Verify your email","resolve_link":"https://playit.gg/account"},
               {"message":"Elsewhere","resolve_link":"https://example.com/"},
@@ -91,7 +91,7 @@ public class PlayitNoticeTests
     [InlineData("/account")]
     [InlineData(null)]
     public void ALinkThatIsNotAPlayitPage_IsNotFollowed(string? link) =>
-        Assert.Null(PlayitApiService.PlayitLink(link));
+        Assert.Null(PlayitReplies.PlayitLink(link));
 
     [Fact]
     public void ExpiryText_SaysOnlyWhatIsStillToCome()

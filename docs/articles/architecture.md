@@ -362,12 +362,16 @@ are no hard-coded machine paths.
   (`PlayitProxyWorkerTests` checks both); the trade-off is argued in `playit-proxy/README.md` and
   listed in `SECURITY.md`. Its tests (`playit-proxy/worker.test.mjs`) run inside the .NET suite.
   The variant_id/version are public and baked in. `PlayitApiService` then uses the returned
-  per-user key (as `agent-key`, set app-wide via `SetAgentKey`) to list/create/delete tunnels —
+  per-user key (as `agent-key`, set app-wide via `PlayitKeys.SetAgentKey`) to list/create/delete tunnels —
   falling back to a legacy `playit.toml` secret
   or pasted write key otherwise. `PlayitManager` queries/starts/stops the background Windows/systemd
   service and, when there is none, notices a Playit the user started by hand (it never starts or stops
   that one). `PlayitConnection` is the shared connect/disconnect flow used by the tunnel buttons and
   the Tunnels section.
+  The API client is in pieces: `PlayitApiService` has one method per thing asked of Playit,
+  `PlayitReplies` reads the answers, `PlayitTransport` sends a request with a key however it has to be
+  presented, `PlayitKeys` holds the keys this machine has, and `PlayitTunnelCache` is the tunnel list
+  everyone shares for a few seconds.
 - **`PortService`** — checks which TCP ports are in use, finds a free one, and (via P/Invoke) finds
   the PID listening on a port so a stuck server can be freed (on Windows in the IPv4 table and then the
   IPv6 one, since a server on `[::]` is only in the second).

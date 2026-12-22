@@ -645,7 +645,7 @@ public partial class TunnelsViewModel : ObservableObject
             // The one thing synced without asking: each server's remembered address follows what the
             // account says. The servers already do this every 30 s; doing it now means a change made
             // here shows up on the server card straight away instead of up to half a minute later.
-            PlayitApiService.InvalidateTunnelCache();
+            PlayitTunnelCache.Invalidate();
             foreach (var server in _servers) _ = server.RefreshTunnelInfoAsync();
         }
         catch (Exception ex)

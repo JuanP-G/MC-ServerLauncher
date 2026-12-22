@@ -125,13 +125,14 @@ public class PlayitTunnelTests
         // once. Saying so in a comment did not stop the address lookup being written without it,
         // so the promise is checked against the file instead: any new "LocalPort ==" outside Match
         // is a second definition, and second definitions are how this bug got here.
-        var source = File.ReadAllText(Path.Combine(
-            LocalizationTests.RepoRoot(), "McServerLauncher", "Services", "PlayitApiService.cs"));
+        var files = Directory.GetFiles(Path.Combine(
+            LocalizationTests.RepoRoot(), "McServerLauncher", "Services"), "Playit*.cs");
+        Assert.Contains(files, f => Path.GetFileName(f) == "PlayitApiService.cs");
 
-        var occurrences = source.Split("LocalPort ==").Length - 1;
+        var occurrences = files.Sum(f => File.ReadAllText(f).Split("LocalPort ==").Length - 1);
 
         Assert.True(occurrences == 1,
-            $"«LocalPort ==» aparece {occurrences} veces en PlayitApiService.cs: la comparación " +
+            $"«LocalPort ==» aparece {occurrences} veces en los Services/Playit*.cs: la comparación " +
             "vive en Match y los demás la llaman, no la repiten.");
     }
 
@@ -169,7 +170,7 @@ public class PlayitTunnelTests
         {
             elapsed += seconds;
             var now = start.AddSeconds(elapsed);
-            if (PlayitApiService.ShouldFetchTunnels(fresh: false, lastFetch, now))
+            if (PlayitTunnelCache.ShouldFetchTunnels(fresh: false, lastFetch, now))
             {
                 reachedTheApi++;
                 lastFetch = now;
@@ -191,7 +192,7 @@ public class PlayitTunnelTests
         {
             elapsed += seconds;
             var now = start.AddSeconds(elapsed);
-            if (PlayitApiService.ShouldFetchTunnels(fresh: true, lastFetch, now))
+            if (PlayitTunnelCache.ShouldFetchTunnels(fresh: true, lastFetch, now))
             {
                 reachedTheApi++;
                 lastFetch = now;
@@ -210,7 +211,7 @@ public class PlayitTunnelTests
         var asked = false;
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            PlayitApiService.FetchFromEveryKeyAsync(PlayitApiService.DistinctKeys(null, "  "), _ =>
+            PlayitTunnelCache.FetchFromEveryKeyAsync(PlayitKeys.Distinct(null, "  "), _ =>
             {
                 asked = true;
                 return Task.FromResult(new List<PlayitTunnel>());
@@ -223,7 +224,7 @@ public class PlayitTunnelTests
     public async Task WithAKeyTheAccountIsActuallyAsked()
     {
         string? usedKey = null;
-        var tunnels = await PlayitApiService.FetchFromEveryKeyAsync(["clave"], key =>
+        var tunnels = await PlayitTunnelCache.FetchFromEveryKeyAsync(["clave"], key =>
         {
             usedKey = key;
             return Task.FromResult(new List<PlayitTunnel>
@@ -244,10 +245,10 @@ public class PlayitTunnelTests
         var now = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
         var fetchedAt = now.AddSeconds(-5);
 
-        Assert.False(PlayitApiService.ShouldFetchTunnels(fresh: false, fetchedAt, now));
+        Assert.False(PlayitTunnelCache.ShouldFetchTunnels(fresh: false, fetchedAt, now));
 
         // And that it still expires, or a tunnel deleted elsewhere would linger on screen.
-        Assert.True(PlayitApiService.ShouldFetchTunnels(
-            fresh: false, now - PlayitApiService.TunnelCacheTtl, now));
+        Assert.True(PlayitTunnelCache.ShouldFetchTunnels(
+            fresh: false, now - PlayitTunnelCache.TunnelCacheTtl, now));
     }
 }

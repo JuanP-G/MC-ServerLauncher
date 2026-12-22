@@ -9,7 +9,7 @@ public class PlayitRunDataTests
     private static AgentRunData Parse(string json)
     {
         using var doc = JsonDocument.Parse(json);
-        return PlayitApiService.ParseRunData(doc.RootElement);
+        return PlayitReplies.ParseRunData(doc.RootElement);
     }
 
     [Fact]
