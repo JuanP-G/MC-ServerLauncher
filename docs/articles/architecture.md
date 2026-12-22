@@ -79,7 +79,8 @@ The project (`McServerLauncher/`) is organized by responsibility:
 | `Styles/` | `Shared.axaml`: the styles more than one view needs (`Border.card`, `Border.tile`, the stat text, the secondary buttons…), and `Motion.axaml`: all of the app's motion. Both included from `App.axaml`. |
 | `Resources/` | `Strings*.resx` (translations), `app.ico`, and the store's two data files (`store-tags.json`, `store-summaries.json`). |
 
-> **Value converters live in `ViewModels/`** — there is no `Converters/` folder. There are six:
+> **The six value converters are still in `ViewModels/`**, listed by `LayerTests` as debts; a new one
+> goes in `Converters/`. The six:
 > `BoolOpacityConverter`, `HexBrushConverter` (a hex string from the settings into a brush),
 > `ConsoleBrushConverter` and `ConsoleHighlightConverter` (the colour of a console line and the
 > marking of what was searched for), `NoticeBrushConverter` (the install banner's background) and

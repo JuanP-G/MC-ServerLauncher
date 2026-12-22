@@ -80,8 +80,8 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 | `Styles/` | `Shared.axaml`: los estilos que necesita más de una vista (`Border.card`, `Border.tile`, el texto de las estadísticas, los botones secundarios…), y `Motion.axaml`: todo el movimiento de la app. Los dos se incluyen desde `App.axaml`. |
 | `Resources/` | `Strings*.resx` (traducciones), `app.ico` y los dos archivos de datos de la tienda (`store-tags.json`, `store-summaries.json`). |
 
-> **Los conversores de valores viven en `ViewModels/`** — no existe una carpeta `Converters/`. Son
-> seis: `BoolOpacityConverter`, `HexBrushConverter` (de un hex de los ajustes a un brush),
+> **Los seis conversores de valores siguen en `ViewModels/`**, anotados como deuda en `LayerTests`;
+> uno nuevo va en `Converters/`. Son: `BoolOpacityConverter`, `HexBrushConverter` (de un hex de los ajustes a un brush),
 > `ConsoleBrushConverter` y `ConsoleHighlightConverter` (el color de una línea de consola y el
 > resaltado de lo buscado), `NoticeBrushConverter` (el fondo del aviso de instalación) y
 > `WholeNumberConverter` (un ajuste `int` hacia un `NumericUpDown`, cuyo valor es un `decimal?` que es
