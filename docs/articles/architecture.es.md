@@ -72,7 +72,7 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 |---|---|
 | `Models/` | Datos puros: configuración persistida (`ServerConfig`), ajustes (`AppSettings`), enums (`ServerState`, `PlayitState`). Dos subcarpetas guardan las formas que vienen de fuera: `Modrinth/` (lo que devuelve la API) y `Store/` (lo que enseña la tienda, independientemente de su origen). |
 | `Services/` | Toda la lógica sin interfaz: procesos, archivos, red, Java, Playit, puertos, etc. Cada servicio es una clase pequeña y centrada. |
-| `ViewModels/` | El estado y los comandos a los que se enlaza la interfaz (`MainViewModel`, `ServerViewModel`, uno por panel: `ServerModsViewModel`, `ServerBackupsViewModel`, `ModDetailsViewModel`, y uno por sección de la ventana: `TunnelsViewModel`, `SettingsViewModel`). Estado enlazable y `RelayCommand`s, no controles de Avalonia. |
+| `ViewModels/` | El estado y los comandos a los que se enlaza la interfaz (`MainViewModel`, `ServerViewModel` y uno por zona de su página, uno por panel: `ServerModsViewModel`, `ServerBackupsViewModel`, `ModDetailsViewModel`, y uno por sección de la ventana: `TunnelsViewModel`, `SettingsViewModel`). Estado enlazable y `RelayCommand`s, no controles de Avalonia. |
 | `Views/` | Las ventanas, los diálogos y las secciones de la ventana principal en `.axaml` (XAML de Avalonia), y su code-behind ligero. |
 | `Localization/` | El sistema de traducción (`Localizer` + la extensión de marcado `{loc:Loc}`). |
 | `Behaviors/` | Comportamientos adjuntos: `AutoScrollBehavior` (la consola sigue la última línea mientras se esté abajo del todo), `ResetScrollBehavior` (una lista vuelve arriba cuando su contenido se *sustituye*, no cuando se añade), las dos sobre `ItemsSourceWatcher` (los cambios de la colección que muestre la lista en cada momento), el color del MOTD en `MinecraftMotd` y el Markdown en `MarkdownBody`. |
@@ -89,7 +89,7 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 >
 > **Los view models pequeños** cuelgan de esos: `PlayerHistoryViewModel` (anota lo que hacen los
 > jugadores desde la consola del servidor y muestra a todos los que han pasado por él, con su ficha;
-> lo construye `ServerViewModel` como `History`), `TunnelRowViewModel` y `TunnelSuggestionViewModel`
+> lo construye `ServerPlayersViewModel` como `History`), `TunnelRowViewModel` y `TunnelSuggestionViewModel`
 > (una línea de la tabla de Túneles y de su panel de «cosas que puedo arreglar»),
 > `CleanupSuggestionViewModel` (una fila del panel de limpieza), `ConnectionStepViewModel` y `ProbeRow`
 > (un tramo de la prueba de conexión y una fila de su tabla técnica), `ConsoleKindFilter` (un tipo de
@@ -130,8 +130,8 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 > él mismo de sus cambios.
 
 > **Una sola tabla dice qué alimenta cada campo de la config.** `ServerConfigEffects` tiene una fila
-> por propiedad de `ServerConfig`: qué propiedades de `ServerViewModel` y `ServerModsViewModel` hay
-> que anunciar, y qué hay que rehacer que una notificación no sabe expresar —releer el puerto,
+> por propiedad de `ServerConfig`: qué propiedades de `ServerViewModel` y de sus view models de mods,
+> recursos y crossplay hay que anunciar, y qué hay que rehacer que una notificación no sabe expresar —releer el puerto,
 > reescanear la carpeta de contenido, cerrar la ficha de la tienda, volver a buscar, reabrir el
 > listener de despertar, recargar los backups—. `ServerViewModel` se suscribe una vez a
 > `Config.PropertyChanged` y aplica la fila, en el hilo de interfaz (el crossplay escribe el puerto
@@ -205,9 +205,17 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 >   cuentas).
 > - **Cómo hablan con el view model.** Cada una recibe un pequeño *host*: un record de delegados
 >   (`IdleHost`, `WakeHost`, `PreflightHost`, `TunnelHost`) o, en `PlayerAdmin`, `IPlayerAdminHost`,
->   que `ServerViewModel` implementa de forma explícita. Ninguna conoce Avalonia, así que cada una
+>   que `ServerPlayersViewModel` implementa de forma explícita. Ninguna conoce Avalonia, así que cada una
 >   se prueba sola con un host falso y, donde importa el tiempo, un reloj inyectado
 >   (`IdleShutdownControllerTests`, `StartPreflightTests`, `PlayerAdminTests`…).
+> - **Un view model por zona de la página del servidor.** `Disk` (`ServerDiskViewModel`),
+> `Firewall` (`FirewallNoticeViewModel`), `Console` (`ServerConsoleViewModel`), `Crossplay`
+> (`CrossplayViewModel`), `Players` (`ServerPlayersViewModel`), `Tunnel` (`ServerTunnelViewModel`)
+> y `Resources` (`ServerResourcesViewModel`: memoria, CPU y velocidad) son propiedades de
+> `ServerViewModel` a las que el XAML llega por la ruta (`{Binding Tunnel.TunnelAddress}`). Cada
+> uno le pregunta a su servidor solo por medio de su propio record de host; en `ServerViewModel`
+> queda lo que el servidor es y su vida: arrancar, parar, reiniciar y lo que pasa cuando cambia
+> el estado.
 > - **Mods.** `ServerModsViewModel` guarda lo que enlaza la pestaña y reparte cada tarea en una
 > clase propia: `InstalledContentIndex` (qué es cada archivo instalado, una respuesta por SHA-1
 > compartida por todas), `ModDependencyInstaller` (buscar e instalar lo que un mod necesita),
@@ -228,8 +236,8 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 > `AppUpdateCoordinator` y lo que deja un servidor quitado a `RemovedServerLeftovers`; lo que
 > queda es el estado propio de la ventana (secciones, paneles, lista de servidores). Las copias
 > automáticas las decide `BackupCoordinator.ClockTick` y el muestreo del proceso es
-> `ProcessStatsService`; lo que conserva `ServerViewModel` de ellos es el temporizador y los
-> textos que enlaza la pantalla.
+> `ProcessStatsService`; `ServerViewModel` conserva los temporizadores, y
+> `ServerResourcesViewModel` las cifras que enlaza la pantalla.
 > - **Servicios que usa más de una pantalla.** `ServerProvisioningService` (crear un servidor o
 >   adoptar una carpeta: el panel de nuevo servidor solo lee su formulario), `LoaderChangeService`
 >   (convertir un servidor a otro cargador; si la instalación falla, devuelve los mods que apartó) y `AppUpdateCoordinator` (descargar, verificar y dejar
@@ -400,7 +408,7 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
 - **`ServerDiskUsageService`** — lo que ocupa la carpeta de un servidor, y qué parte es el mundo
   (`level-name` y sus hermanas de Bukkit), las copias, los mods o plugins y los registros. Un recorrido por
   carpeta de primer nivel, fuera del hilo de la interfaz, por longitud de archivo (se puede leer aunque el
-  servidor los tenga abiertos), sin seguir enlaces ni uniones. `ServerViewModel.Disk` mide al seleccionar el
+  servidor los tenga abiertos), sin seguir enlaces ni uniones. `ServerDiskViewModel` mide al seleccionar el
   servidor, al pararse, al acabar una copia o una restauración y cuando se pide, nunca en el tic de las
   estadísticas, y nunca un servidor que nadie ha mirado.
 - **`CommandCatalog`**, **`CommandUsage`**, **`CommandCompleter`**, **`CommandHelpProbe`** — el
@@ -414,7 +422,7 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   pista de sintaxis diga qué va ahí. La consulta sigue el patrón de la sonda de velocidad: escribe `help` y
   luego un comando inexistente como marca de final, se queda solo con las líneas con forma de ayuda hasta la
   respuesta a esa marca (o un tiempo límite) y deja pasar todo lo demás (entradas, chat). De Bukkit se leen
-  el nombre y la descripción de sus líneas `/nombre: descripción`. `ServerViewModel.Completion` guarda la
+  el nombre y la descripción de sus líneas `/nombre: descripción`. `ServerConsoleViewModel.Completion` guarda la
   lista, la selección y el resto en gris; `MainWindow.Completion` lleva Tab, las flechas y Escape hasta él
   en la fase de túnel, antes de que la navegación del foco se quede con Tab.
 - **`ByteSize`** y **`AppWindows`** — una sola forma de escribir un tamaño en disco (potencias de 1024; las
@@ -992,7 +1000,7 @@ El mapa de arriba muestra las decisiones; el diagrama de secuencia de abajo, qu�
 ### Memoria: automática o manual
 Cada servidor tiene un `MemoryMode`. **Automática** (la de serie) deja que la app dimensione el heap;
 **Manual** pasa `-Xms{MinRamGb}G -Xmx{MaxRamGb}G` igual que siempre. La decisión es `MemoryProfile.Plan`,
-una función pura, y `ServerViewModel.PlanMemory` reúne lo que necesita antes de cada arranque.
+una función pura, y `ServerResourcesViewModel.PlanMemory` reúne lo que necesita antes de cada arranque.
 
 - **Por qué.** Un `-Xms`/`-Xmx` fijo compromete todo lo que el heap llegó a ocupar y se lo queda: medido
   con bots en la 26.2, un servidor vacío se quedaba en 3,5-4,7 GB. Con un heap inicial pequeño, el GC
@@ -1139,7 +1147,7 @@ pestañas.
   un salto de reloj (el PC despertando) y se ignora; CPU al 90 % durante 2 minutos es Saturado y al 75 %
   durante 3 Justo; quedarse sin memoria es Saturado al momento. La memoria se juzga con el log de GC mediante
   `MemoryPressure` (ver *Memoria: automática o manual*), nunca con el working set, y por sí sola solo da Justo.
-- **La tarjeta y la banda.** `ServerViewModel.Performance.cs` alimenta al monitor con la misma muestra que
+- **La tarjeta y la banda.** `ServerResourcesViewModel.Performance.cs` alimenta al monitor con la misma muestra que
   alimenta las tarjetas de CPU y RAM (muestrear dos veces estropearía la cifra de CPU). La tarjeta muestra los
   TPS cuando se pueden medir y una palabra (Bien, Justo, Saturado) si no; la banda es una línea de 26 px con
   puntos suspensivos, ámbar o roja, que se cierra hasta el siguiente arranque.
@@ -1283,7 +1291,7 @@ diálogo de código de configuración (abre `playit.gg/l/setup-third-party` solo
 código pegado con `PlayitPartnerService.CreateAgentAsync` por una clave secreta de agente por
 usuario y la guarda cifrada. Al crear un servidor (o con el botón "Crear túnel"), `MainViewModel`
 llama a `PlayitApiService.EnsureMinecraftTunnelAsync` con esa clave. La dirección pública la detecta
-periódicamente `ServerViewModel` con `GetTunnelAsync`, emparejando por puerto local **y
+periódicamente `ServerTunnelViewModel` con `GetTunnelAsync`, emparejando por puerto local **y
 protocolo**: un servidor con crossplay tiene dos túneles, así que toda búsqueda pasa por
 `PlayitApiService.Match`, la única definición de «el mismo túnel». La lista de túneles se comparte
 entre servidores tras una caché de 25 segundos para que N servidores no hagan N llamadas; la ráfaga
@@ -1716,7 +1724,7 @@ jugadores no se saben de antemano. Solo se crea cuando el usuario pulsa el botó
 mismo botón la quita.
 
 La tarjeta solo ofrece el botón; el launcher también avisa cuando importa. Una **franja** de una línea en
-la página del servidor (`ServerViewModel.Firewall.cs`) aparece solo cuando el firewall de verdad dejaría
+la página del servidor (`FirewallNoticeViewModel`) aparece solo cuando el firewall de verdad dejaría
 fuera a los jugadores de Bedrock. El launcher no puede ver un paquete descartado, así que
 `FirewallDiagnosis` lo deduce: por cada red a la que está conectado el equipo (las redes conectadas del
 Network List Manager, traducidas a su perfil), si ese perfil tiene el firewall activo y descarta el tráfico
@@ -1842,7 +1850,7 @@ Los tres puertos se sueltan a la vez antes de arrancar el servidor (`WakeOnDeman
 Geyser encontraría el suyo ocupado; el de UDP espera a su hilo de recepción, porque el puerto no está
 libre hasta que este lo suelta. Mientras duerme, el programa que escucha en el puerto de Bedrock por
 TCP *y* por UDP es el lanzador, y eso es lo que pregunta ahora la comprobación del Firewall de Windows
-(`ServerViewModel.FirewallOwners`). No cubre: el descubrimiento en la red local ni lo que enseña el
+(`FirewallNoticeViewModel.FirewallOwners`). No cubre: el descubrimiento en la red local ni lo que enseña el
 cliente ante un rechazo, porque ninguno de los dos protocolos define un mensaje.
 
 Un jugador de Java al que otro servidor manda aquí con `/transfer` (desde la 1.20.5) llega con el
