@@ -23,10 +23,10 @@ public sealed partial class ModpackExportViewModel : ObservableObject
     {
         _config = config;
         _exporter = exporter;
-        _pickDestination = pickDestination ?? AskWhereToSave;
+        _pickDestination = pickDestination ?? AskWhereToSaveAsync;
     }
 
-    private static async Task<string?> AskWhereToSave(string suggestedName)
+    private static async Task<string?> AskWhereToSaveAsync(string suggestedName)
     {
         if (AppWindows.Main is not { } top) return null;
 

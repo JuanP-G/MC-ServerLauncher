@@ -12,14 +12,16 @@ namespace McServerLauncher.Services;
 /// Takes no lock: <see cref="PlayerHistoryStore"/> calls it under its own, which is what keeps an
 /// append, a rewrite and a delete of the same file from crossing.
 /// </remarks>
-internal sealed class PlayerEventLog(string directory)
+internal sealed class PlayerEventLog
 {
     internal static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
 
-    private readonly string _folder = Path.Combine(directory, "events");
+    private readonly string _folder;
 
     // Set while writes are failing, so a full disk is logged once rather than at every chat line.
     private bool _failing;
+
+    public PlayerEventLog(string directory) => _folder = Path.Combine(directory, "events");
 
     private string PathOf(string key) => Path.Combine(_folder, key + ".jsonl");
 

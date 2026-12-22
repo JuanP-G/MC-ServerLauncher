@@ -853,6 +853,8 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   lista de servidores vacía. Los dos aceptan una carpeta de datos opcional, y `MainViewModel` acepta
   otra y se la pasa a ambos: sin eso, una prueba que se acerque a cualquiera de los dos archivos lee
   y reescribe el de verdad de quien la esté ejecutando.
+- **`AppPreferences`** — entrega los ajustes guardados a los contenedores estáticos que lee el código
+  que no tiene view model, al arrancar y cuando la pantalla de Ajustes cambia uno.
 - **`AtomicDownload`** / **`AtomicTextFile`** — la misma garantía para los otros dos tipos de
   escritura. Una descarga aterriza en `<destino>.part` y se verifica ahí, así que una interrumpida no
   puede sustituir un archivo que funcionaba por la mitad de otro; un archivo de configuración que es

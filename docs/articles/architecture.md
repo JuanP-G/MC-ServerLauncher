@@ -821,6 +821,8 @@ are no hard-coded machine paths.
   on load, so a corrupt file is surfaced at startup instead of showing an empty server list. Both
   take an optional data folder, and `MainViewModel` takes one too and hands it to both: without it a
   test that goes near either file reads and rewrites the real one belonging to whoever ran it.
+- **`AppPreferences`** — hands the saved settings to the static holders that code without a view model
+  reads, at start-up and when the Settings screen changes one.
 - **`AtomicDownload`** / **`AtomicTextFile`** — the same guarantee for the other two kinds of write.
   A download lands in `<dest>.part` and is verified there, so an interrupted one can never replace a
   working file with half of one; a config file the app owns is written only when it actually changed,
