@@ -206,7 +206,7 @@ Each of these is here because breaking it shipped a bug that no test caught at t
   model and hand it back to each new row.
 - **A JVM option the app adds is gated by the Java version.** An option the JVM does not recognise
   stops it from starting at all, which is worse than any warning it was meant to silence. See
-  `ServerProcessManager.ImpliedJvmFlags`, and never override what the user put in their extra arguments.
+  `JavaServerArguments.ImpliedJvmFlags`, and never override what the user put in their extra arguments.
   The same goes for the memory flags and for `-javaagent`: `MemoryProfile` gives each only to the Java
   that knows it, `GcLogging` only when its folder could be made, and `MemoryAgent` only when its jar is
   in place and this Java has not refused it before.

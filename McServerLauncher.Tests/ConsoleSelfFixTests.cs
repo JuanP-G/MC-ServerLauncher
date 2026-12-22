@@ -33,8 +33,8 @@ public class ConsoleSelfFixTests : IDisposable
     {
         // The warning says a future release will block the call instead of warning about it — the
         // server would stop working on a Java update with no change of its own.
-        Assert.Contains("--enable-native-access=ALL-UNNAMED", ServerProcessManager.ImpliedJvmFlags(22, null));
-        Assert.Contains("--enable-native-access=ALL-UNNAMED", ServerProcessManager.ImpliedJvmFlags(25, null));
+        Assert.Contains("--enable-native-access=ALL-UNNAMED", JavaServerArguments.ImpliedJvmFlags(22, null));
+        Assert.Contains("--enable-native-access=ALL-UNNAMED", JavaServerArguments.ImpliedJvmFlags(25, null));
     }
 
     [Theory]
@@ -46,13 +46,13 @@ public class ConsoleSelfFixTests : IDisposable
     {
         // An option a JVM does not recognise stops it from starting at all — a far worse outcome than
         // any warning. So nothing is added where the flag is not known to be understood.
-        Assert.Empty(ServerProcessManager.ImpliedJvmFlags(major, null));
+        Assert.Empty(JavaServerArguments.ImpliedJvmFlags(major, null));
     }
 
     [Fact]
     public void TheUsersOwnSettingStands()
     {
-        Assert.Empty(ServerProcessManager.ImpliedJvmFlags(25, "--enable-native-access=com.example"));
+        Assert.Empty(JavaServerArguments.ImpliedJvmFlags(25, "--enable-native-access=com.example"));
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public class ConsoleSelfFixTests : IDisposable
     {
         var config = new ServerConfig { JarFile = "fabric-server.jar", MinRamGb = 4, MaxRamGb = 6 };
 
-        var args = ServerProcessManager.BuildJavaArguments(config, javaMajor: 25);
+        var args = JavaServerArguments.BuildJavaArguments(config, javaMajor: 25);
 
         Assert.Equal("-Xms4G -Xmx6G --enable-native-access=ALL-UNNAMED " +
             "-Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.stderr.encoding=UTF-8 " +
@@ -72,7 +72,7 @@ public class ConsoleSelfFixTests : IDisposable
     {
         // Its accepted values are changing release by release; one a later JVM refuses would stop the
         // server starting over what is, today, a cosmetic warning about a library's code.
-        Assert.DoesNotContain(ServerProcessManager.ImpliedJvmFlags(25, null),
+        Assert.DoesNotContain(JavaServerArguments.ImpliedJvmFlags(25, null),
             f => f.Contains("sun-misc-unsafe", StringComparison.Ordinal));
     }
 
@@ -85,7 +85,7 @@ public class ConsoleSelfFixTests : IDisposable
     [InlineData(0)]
     public void JavaIsAlwaysAskedToWriteTheConsoleInUtf8(int major)
     {
-        var args = ServerProcessManager.BuildJavaArgumentList(new ServerConfig(), major);
+        var args = JavaServerArguments.BuildJavaArgumentList(new ServerConfig(), major);
 
         Assert.Contains("-Dstdout.encoding=UTF-8", args);
         Assert.Contains("-Dstderr.encoding=UTF-8", args);
@@ -96,7 +96,7 @@ public class ConsoleSelfFixTests : IDisposable
     [Fact]
     public void AnEncodingTheUserSetIsNotOverridden()
     {
-        var flags = ServerProcessManager.ConsoleEncodingFlags("-Dstdout.encoding=windows-1251");
+        var flags = JavaServerArguments.ConsoleEncodingFlags("-Dstdout.encoding=windows-1251");
 
         Assert.DoesNotContain("-Dstdout.encoding=UTF-8", flags);
         Assert.Contains("-Dstderr.encoding=UTF-8", flags);

@@ -569,6 +569,7 @@
       "java": {
         "files": [
           "McServerLauncher/Services/ServerProcessManager.cs",
+          "McServerLauncher/Services/JavaServerArguments.cs",
           "McServerLauncher/Services/JavaService.cs",
           "McServerLauncher/Services/JavaCommandLine.cs",
           "McServerLauncher/Services/PumpkinConsole.cs"

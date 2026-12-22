@@ -292,7 +292,9 @@ are no hard-coded machine paths.
   that is frozen and not reading used to freeze the window with it, because the write happened on the caller's
   thread. The stop's deadline covers that write too, so a server that no longer reads is still killed.
   A Java server counts as `Running` only on its own `Done (…s)!` message, anchored to the start of the
-  line's message (`IsReadyLine`), and the move from `Starting` takes the same lock as a stop.
+  line's message (`IsReadyLine`), and the move from `Starting` takes the same lock as a stop. What a Java
+  server is started with is `JavaServerArguments`, and its input is a `ServerCommandPipe`; the manager keeps
+  the process, its state and its events.
 - **Who disposes what.** Shutting down is not the end: after a failed update the app comes back with the same
   view models, so `ShutdownAsync` / `Shutdown()` stop work but release nothing. Disposal happens on the one
   terminal path, `MainViewModel.ForgetServerAsync` → `ServerViewModel.Dispose()`, which lets go of the
@@ -653,7 +655,7 @@ are no hard-coded machine paths.
   (`SystemChatPrefixTests`). On top of that, `ServerViewModel` reacts to nothing in a line classified as chat except
   recording it in the history, and only listens for Paper's path refusal before the server is running.
   `ConsoleSpoofingTests` holds each of those lines down.
-- **`BlueMapConsent`** and `ServerProcessManager.ImpliedJvmFlags` — the two start-up warnings the app
+- **`BlueMapConsent`** and `JavaServerArguments.ImpliedJvmFlags` — the two start-up warnings the app
   answers itself, because they are its to answer. From Java 22 it adds `--enable-native-access=ALL-UNNAMED`
   to the command line it builds: JNA-based mods trigger a warning that says a future Java will *block* the
   call, and an unrecognised option would stop an older JVM from starting, hence the version gate.
@@ -922,7 +924,7 @@ otherwise lets go of the wake-on-demand listener first (it holds the server's po
    line is the memory flags, the flags the app adds itself (`ImpliedJvmFlags`), the server's
    `ExtraJvmArgs` and the jar (or a modern Forge/NeoForge args file); the extra arguments come after
    the app's, so the user's own values win. Every server also starts with `-Djava.awt.headless=true`
-   (`ServerProcessManager.NoWindowFlags`) unless the extra arguments already set it, so a mod that wants
+   (`JavaServerArguments.NoWindowFlags`) unless the extra arguments already set it, so a mod that wants
    a window fails with a message instead of waiting for an answer nobody can see. A start still getting ready when the app begins closing
    does not launch at all.
 

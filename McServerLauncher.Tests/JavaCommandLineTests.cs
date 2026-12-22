@@ -48,7 +48,7 @@ public class JavaCommandLineTests
     {
         var config = new ServerConfig { JarFile = "my \"special\" server.jar", MinRamGb = 1, MaxRamGb = 2 };
 
-        var args = ServerProcessManager.BuildJavaArgumentList(config, javaMajor: 21);
+        var args = JavaServerArguments.BuildJavaArgumentList(config, javaMajor: 21);
 
         var jar = args.IndexOf("-jar");
         Assert.Equal("my \"special\" server.jar", args[jar + 1]);
@@ -67,7 +67,7 @@ public class JavaCommandLineTests
             ExtraJvmArgs = "-Dmotd=\"hello there\" -XX:+UseZGC"
         };
 
-        var args = ServerProcessManager.BuildJavaArgumentList(config, javaMajor: 21);
+        var args = JavaServerArguments.BuildJavaArgumentList(config, javaMajor: 21);
 
         Assert.Contains("-Dmotd=hello there", args);
         Assert.True(args.IndexOf("-XX:+UseZGC") < args.IndexOf("-jar"));
@@ -78,7 +78,7 @@ public class JavaCommandLineTests
     {
         var config = new ServerConfig { JarFile = "my server.jar", MinRamGb = 1, MaxRamGb = 2 };
 
-        var line = ServerProcessManager.BuildJavaArguments(config, javaMajor: 21);
+        var line = JavaServerArguments.BuildJavaArguments(config, javaMajor: 21);
 
         Assert.EndsWith("-jar \"my server.jar\" nogui", line);
     }

@@ -218,7 +218,7 @@ Cada una está aquí porque saltársela publicó un fallo que ninguna prueba pil
   se le devuelve a cada fila nueva.
 - **Una opción de la JVM que añade la app va condicionada a la versión de Java.** Una opción que la
   JVM no reconoce le impide arrancar, que es peor que cualquier aviso que se quisiera callar. Ver
-  `ServerProcessManager.ImpliedJvmFlags`, y nunca por encima de lo que el usuario puso en sus
+  `JavaServerArguments.ImpliedJvmFlags`, y nunca por encima de lo que el usuario puso en sus
   argumentos extra. Lo mismo vale para los flags de memoria y para `-javaagent`: `MemoryProfile` da cada
   uno solo a la Java que lo conoce, `GcLogging` solo si se pudo crear su carpeta y `MemoryAgent` solo si
   su jar está en su sitio y esa Java no lo ha rechazado antes.

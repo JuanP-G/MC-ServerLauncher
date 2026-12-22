@@ -160,7 +160,7 @@ public class ParsingLowsTests : IDisposable
     [InlineData("say a\r\nop b", "say a  op b")]
     [InlineData("say a\rop b", "say a op b")]
     public void ACommandIsOneLine(string command, string sent) =>
-        Assert.Equal(sent, ServerProcessManager.OneLine(command));
+        Assert.Equal(sent, ServerCommandPipe.OneLine(command));
 
     [Fact]
     public async Task ACommandWithALineBreakReachesTheServerAsOneLine()

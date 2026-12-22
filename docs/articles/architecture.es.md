@@ -303,7 +303,9 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   congelada que no lee congelaba con ella la ventana, porque la escritura ocurría en el hilo de quien llamaba.
   El plazo de la parada cubre también esa escritura, así que un servidor que ya no lee se mata igualmente. Un
   servidor Java cuenta como `Running` solo con su propio mensaje `Done (…s)!`, anclado al principio del mensaje
-  de la línea (`IsReadyLine`), y el paso desde `Starting` toma el mismo candado que una parada.
+  de la línea (`IsReadyLine`), y el paso desde `Starting` toma el mismo candado que una parada. Con qué se
+  arranca un servidor Java lo dice `JavaServerArguments`, y su entrada es un `ServerCommandPipe`; el gestor
+  se queda con el proceso, su estado y sus eventos.
 - **Quién libera qué.** Cerrar no es el final: tras una actualización fallida la app vuelve con los mismos
   view models, así que `ShutdownAsync` / `Shutdown()` paran el trabajo pero no sueltan nada. La liberación
   ocurre en el único camino terminal, `MainViewModel.ForgetServerAsync` → `ServerViewModel.Dispose()`, que
@@ -675,7 +677,7 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   a nada de una línea clasificada como chat salvo para guardarla en el historial, y solo escucha el rechazo
   de ruta de Paper mientras el servidor aún no está en marcha. `ConsoleSpoofingTests` fija cada una de esas
   líneas.
-- **`BlueMapConsent`** y `ServerProcessManager.ImpliedJvmFlags` — los dos avisos de arranque que la app
+- **`BlueMapConsent`** y `JavaServerArguments.ImpliedJvmFlags` — los dos avisos de arranque que la app
   resuelve ella misma, porque le tocan a ella. Desde Java 22 añade `--enable-native-access=ALL-UNNAMED` a la
   línea de comandos que construye: los mods que usan JNA provocan un aviso que dice que un Java futuro
   *bloqueará* la llamada, y una opción desconocida impediría arrancar a una JVM antigua, de ahí el corte por
@@ -959,7 +961,7 @@ primero suelta el listener del encendido bajo demanda (tiene el puerto del servi
    (`ImpliedJvmFlags`), los `ExtraJvmArgs` del servidor y el jar (o el fichero de argumentos de
    Forge/NeoForge modernos); los argumentos extra van detrás de los de la app, así que los valores del
    usuario ganan. Todos los servidores arrancan además con `-Djava.awt.headless=true`
-   (`ServerProcessManager.NoWindowFlags`) salvo que los argumentos extra ya lo fijen, de modo que un mod
+   (`JavaServerArguments.NoWindowFlags`) salvo que los argumentos extra ya lo fijen, de modo que un mod
    que quiere abrir una ventana falla con un mensaje en vez de esperar una respuesta que nadie ve. Un arranque que aún se preparaba cuando la app empieza a cerrarse ya no lanza nada.
 
 Todo ello puede durar minutos con un mundo grande que copiar, y el estado sigue siendo Detenido mientras
