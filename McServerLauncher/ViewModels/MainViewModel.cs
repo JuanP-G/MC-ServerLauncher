@@ -1366,7 +1366,7 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowEmptyState));
 
         // What it takes on disk is measured when someone looks, not for every server at launch.
-        if (newValue is not null) _ = newValue.MeasureDiskAsync();
+        if (newValue is not null) _ = newValue.Disk.MeasureDiskAsync();
 
         // Picking another server leaves the settings that are open — unless something on them is
         // unsaved, and then the list goes back to the server they belong to. Posted, because the

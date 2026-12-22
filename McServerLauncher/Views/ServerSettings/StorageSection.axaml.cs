@@ -12,7 +12,7 @@ namespace McServerLauncher.Views.ServerSettings;
 
 /// <summary>What the server takes on disk, by part, with the way to its folder.</summary>
 /// <remarks>
-/// Reads the server's own measurement (<see cref="ServerViewModel.DiskUsage"/>) rather than the
+/// Reads the server's own measurement (<see cref="ServerDiskViewModel.DiskUsage"/>) rather than the
 /// draft: none of it is a setting. Opening the page measures again, since whoever opens it wants the
 /// number as it is now.
 /// </remarks>
@@ -30,16 +30,16 @@ public partial class StorageSection : UserControl, IServerSettingsSection
         DataContext = server;
         AttachedToVisualTree += (_, _) =>
         {
-            _server.PropertyChanged += OnServerChanged;
+            _server.Disk.PropertyChanged += OnDiskChanged;
             FillBar();
-            _ = _server.MeasureDiskAsync();
+            _ = _server.Disk.MeasureDiskAsync();
         };
-        DetachedFromVisualTree += (_, _) => _server.PropertyChanged -= OnServerChanged;
+        DetachedFromVisualTree += (_, _) => _server.Disk.PropertyChanged -= OnDiskChanged;
     }
 
-    private void OnServerChanged(object? sender, PropertyChangedEventArgs e)
+    private void OnDiskChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(ServerViewModel.DiskUsage)) FillBar();
+        if (e.PropertyName == nameof(ServerDiskViewModel.DiskUsage)) FillBar();
     }
 
     /// <summary>One piece per part, as wide as its share, in the colour of its row below.</summary>
@@ -49,11 +49,11 @@ public partial class StorageSection : UserControl, IServerSettingsSection
         Bar.Children.Clear();
         var parts = new (double Share, string Brush)[]
         {
-            (_server.DiskWorldShare, "SemanticOk"),
-            (_server.DiskBackupsShare, "SemanticInfo"),
-            (_server.DiskContentShare, "SemanticWarn"),
-            (_server.DiskLogsShare, "SemanticDanger"),
-            (_server.DiskOtherShare, "McListText"),
+            (_server.Disk.DiskWorldShare, "SemanticOk"),
+            (_server.Disk.DiskBackupsShare, "SemanticInfo"),
+            (_server.Disk.DiskContentShare, "SemanticWarn"),
+            (_server.Disk.DiskLogsShare, "SemanticDanger"),
+            (_server.Disk.DiskOtherShare, "McListText"),
         };
         foreach (var (share, brush) in parts)
         {

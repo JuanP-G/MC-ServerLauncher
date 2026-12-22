@@ -5,7 +5,7 @@
              x:Class="McServerLauncher.Views.ServerSettings.StorageSection"
              x:CompileBindings="False">
 
-    <!-- What the server's folder takes on disk, and of what. DataContext: the ServerViewModel, not the
+    <!-- What the server's folder takes on disk, and of what. DataContext: the ServerViewModel (its Disk), not the
          draft: nothing here is a setting, so nothing here is ever unsaved. -->
     <UserControl.Styles>
         <Style Selector="Border.swatch">
@@ -32,7 +32,7 @@
         <StackPanel>
             <DockPanel Classes="setting">
                 <StackPanel Classes="ctl" Orientation="Horizontal" Spacing="8">
-                    <Button Command="{Binding MeasureDiskCommand}">
+                    <Button Command="{Binding Disk.MeasureDiskCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <ic:FluentIcon Icon="ArrowClockwise" />
                             <TextBlock Text="{loc:Loc Disk_Measure}" />
@@ -46,14 +46,14 @@
                     </Button>
                 </StackPanel>
                 <StackPanel>
-                    <TextBlock Text="{Binding DiskTotalText}" FontSize="22" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding DiskMeasuredText}" Classes="desc" />
+                    <TextBlock Text="{Binding Disk.DiskTotalText}" FontSize="22" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Disk.DiskMeasuredText}" Classes="desc" />
                     <TextBlock Text="{Binding Config.FolderPath}" Classes="desc" TextTrimming="CharacterEllipsis"
                                ToolTip.Tip="{Binding Config.FolderPath}" />
                 </StackPanel>
             </DockPanel>
 
-            <StackPanel IsVisible="{Binding HasDiskUsage}" Margin="0,12,0,0">
+            <StackPanel IsVisible="{Binding Disk.HasDiskUsage}" Margin="0,12,0,0">
                 <!-- One bar, a piece per part, each as wide as its share: filled from the code. -->
                 <Border Height="10" CornerRadius="5" ClipToBounds="True" Background="{StaticResource SurfaceChip}">
                     <Grid x:Name="Bar" />
@@ -63,28 +63,28 @@
                       Margin="0,10,0,0" RowSpacing="6">
                     <Border Grid.Row="0" Classes="swatch" Background="{StaticResource SemanticOk}" />
                     <TextBlock Grid.Row="0" Grid.Column="1" Text="{loc:Loc Disk_WorldLong}" TextWrapping="Wrap" />
-                    <TextBlock Grid.Row="0" Grid.Column="2" Classes="size" Text="{Binding DiskWorldText}" />
-                    <TextBlock Grid.Row="0" Grid.Column="3" Classes="pct" Text="{Binding DiskWorldPercent}" />
+                    <TextBlock Grid.Row="0" Grid.Column="2" Classes="size" Text="{Binding Disk.DiskWorldText}" />
+                    <TextBlock Grid.Row="0" Grid.Column="3" Classes="pct" Text="{Binding Disk.DiskWorldPercent}" />
 
                     <Border Grid.Row="1" Classes="swatch" Background="{StaticResource SemanticInfo}" />
-                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DiskBackupsLabel}" TextWrapping="Wrap" />
-                    <TextBlock Grid.Row="1" Grid.Column="2" Classes="size" Text="{Binding DiskBackupsText}" />
-                    <TextBlock Grid.Row="1" Grid.Column="3" Classes="pct" Text="{Binding DiskBackupsPercent}" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Disk.DiskBackupsLabel}" TextWrapping="Wrap" />
+                    <TextBlock Grid.Row="1" Grid.Column="2" Classes="size" Text="{Binding Disk.DiskBackupsText}" />
+                    <TextBlock Grid.Row="1" Grid.Column="3" Classes="pct" Text="{Binding Disk.DiskBackupsPercent}" />
 
                     <Border Grid.Row="2" Classes="swatch" Background="{StaticResource SemanticWarn}" />
-                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding DiskContentLabel}" TextWrapping="Wrap" />
-                    <TextBlock Grid.Row="2" Grid.Column="2" Classes="size" Text="{Binding DiskContentText}" />
-                    <TextBlock Grid.Row="2" Grid.Column="3" Classes="pct" Text="{Binding DiskContentPercent}" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Disk.DiskContentLabel}" TextWrapping="Wrap" />
+                    <TextBlock Grid.Row="2" Grid.Column="2" Classes="size" Text="{Binding Disk.DiskContentText}" />
+                    <TextBlock Grid.Row="2" Grid.Column="3" Classes="pct" Text="{Binding Disk.DiskContentPercent}" />
 
                     <Border Grid.Row="3" Classes="swatch" Background="{StaticResource SemanticDanger}" />
                     <TextBlock Grid.Row="3" Grid.Column="1" Text="{loc:Loc Disk_LogsLong}" TextWrapping="Wrap" />
-                    <TextBlock Grid.Row="3" Grid.Column="2" Classes="size" Text="{Binding DiskLogsText}" />
-                    <TextBlock Grid.Row="3" Grid.Column="3" Classes="pct" Text="{Binding DiskLogsPercent}" />
+                    <TextBlock Grid.Row="3" Grid.Column="2" Classes="size" Text="{Binding Disk.DiskLogsText}" />
+                    <TextBlock Grid.Row="3" Grid.Column="3" Classes="pct" Text="{Binding Disk.DiskLogsPercent}" />
 
                     <Border Grid.Row="4" Classes="swatch" Background="{StaticResource McListText}" />
                     <TextBlock Grid.Row="4" Grid.Column="1" Text="{loc:Loc Disk_OtherLong}" TextWrapping="Wrap" />
-                    <TextBlock Grid.Row="4" Grid.Column="2" Classes="size" Text="{Binding DiskOtherText}" />
-                    <TextBlock Grid.Row="4" Grid.Column="3" Classes="pct" Text="{Binding DiskOtherPercent}" />
+                    <TextBlock Grid.Row="4" Grid.Column="2" Classes="size" Text="{Binding Disk.DiskOtherText}" />
+                    <TextBlock Grid.Row="4" Grid.Column="3" Classes="pct" Text="{Binding Disk.DiskOtherPercent}" />
                 </Grid>
             </StackPanel>
         </StackPanel>

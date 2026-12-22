@@ -318,6 +318,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
     public ServerBackupsViewModel Backups { get; }
 
+    /// <summary>What the folder takes on disk.</summary>
+    public ServerDiskViewModel Disk { get; }
+
     /// <summary>The connection test on the network page, kept with its last result.</summary>
     public ConnectionTestViewModel ConnectionTest => _connectionTest ??= new ConnectionTestViewModel(this);
 
@@ -462,7 +465,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         BackupCoordinator = new BackupCoordinator(this, new WorldBackupService());
         BackupCoordinator.RestoringChanged += () => RunOnUi(OnRestoringChanged);
         InitPerformance();
-        InitDisk();
+        Disk = new ServerDiskViewModel(config, BackupCoordinator);
 
         // Before RefreshFromDisk, which refreshes the player lists and with them this.
         History = new PlayerHistoryViewModel(this);
@@ -888,7 +891,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             // However it stopped — a crash, "stop" typed in the console. A stop the app asked for
             // notes the world itself, holding it; this one waits until nothing else is reading it.
             BackupCoordinator.ServerStopped();
-            RemeasureDiskIfShown();   // logs closed, the world saved
+            Disk.RemeasureIfShown();   // logs closed, the world saved
         }
         else if (state == ServerState.Starting)
         {
@@ -1778,7 +1781,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         // Here and not in ShutdownAsync: the constructor subscribes, and a server that was only
         // shut down must go on following its config.
         Config.PropertyChanged -= OnConfigPropertyChanged;
-        _diskCts?.Cancel();
+        Disk.CancelMeasurement();
         _wake.Dispose();
         _process.Dispose();
         BackupCoordinator.Dispose();
@@ -1807,7 +1810,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     void IBackupHost.SendToConsole(string command) => _process.SendCommand(command);
     void IBackupHost.Say(string line) => OnConsoleLine(line);
 
-    private static void RunOnUi(Action action)
+    internal static void RunOnUi(Action action)
     {
         if (Dispatcher.UIThread.CheckAccess())
             action();
