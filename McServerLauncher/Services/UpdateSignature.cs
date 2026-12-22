@@ -76,17 +76,29 @@ public static class UpdateSignature
     /// crash here would be a way to skip the check by feeding it garbage.
     /// </remarks>
     public static bool Verify(string packagePath, string version, string fileName,
+        string? signatureBase64, IEnumerable<string>? keys = null) =>
+        VerifiedSha256(packagePath, version, fileName, signatureBase64, keys) is not null;
+
+    /// <summary>
+    /// Like <see cref="Verify"/>, but answers with the SHA-256 the signature turned out to cover, or
+    /// null when it is not valid.
+    /// </summary>
+    /// <remarks>
+    /// Whoever checks the package again later, at the point of use, has to compare it with this and
+    /// not with the release's checksum file, which is not signed.
+    /// </remarks>
+    public static string? VerifiedSha256(string packagePath, string version, string fileName,
         string? signatureBase64, IEnumerable<string>? keys = null)
     {
-        if (string.IsNullOrWhiteSpace(version) || string.IsNullOrWhiteSpace(fileName)) return false;
-        if (!TryDecode(signatureBase64, out var signature)) return false;
+        if (string.IsNullOrWhiteSpace(version) || string.IsNullOrWhiteSpace(fileName)) return null;
+        if (!TryDecode(signatureBase64, out var signature)) return null;
 
         string hash;
         using (var stream = File.OpenRead(packagePath))
             hash = Convert.ToHexString(SHA256.HashData(stream));
         var message = SignedMessage(version.Trim(), Path.GetFileName(fileName), hash);
 
-        return VerifyMessage(message, signature, keys);
+        return VerifyMessage(message, signature, keys) ? hash : null;
     }
 
     /// <summary>First line of the message a notices file is signed with (see <see cref="NewsMessage"/>).</summary>

@@ -1331,7 +1331,7 @@ Cancel disappears at the point of no return, right before the servers start clos
 **The package is checked again at the point of use.** It sits in the temporary folder between the
 moment it is verified and the moment it runs, and a program already running as this user could swap
 it for one that then runs with the rights the installer asks for. So `AppUpdateCoordinator` hands on a
-`VerifiedPackage` (the path *and* the SHA-256 it matched), and each platform checks once more:
+`VerifiedPackage` (the path *and* the SHA-256 the signature covers), and each platform checks once more:
 
 - **Windows** — no script is written next to the installer any more. `SelfUpdater` starts a second
   copy of the app (`--apply-update <pid> <sha256> <installer>`, handled by `UpdateHelper` at the top of
@@ -1342,7 +1342,9 @@ it for one that then runs with the rights the installer asks for. So `AppUpdateC
   If anything is off (another file, the user declining the prompt) it starts the app again.
 - **Linux** — the copy that is about to replace the AppImage is hashed, not the original.
 - **macOS** — not repeated: the script runs as the user and replaces an app the user can already
-  replace, so a swapped file gains no privilege.
+  replace, so a swapped file gains no privilege. The script runs once the app has exited, so it always
+  leaves an app open: an image that does not mount drops the package and reopens the one there was, and a
+  copy that fails puts the old bundle back.
 
 **What the Windows installer does with the folder.** The user chooses it and it can hold things that are not the
 app's, so it is never cleared (`installer/MC-ServerLauncher.iss`, no `[InstallDelete]`). Each install records in
@@ -1794,7 +1796,9 @@ one closed question — which of the app's topics is this about? — and a small
 sentence in English and then, in a second request that carries Minecraft's own names
 (`tools/store-catalog/glossary.json`), for its translations into the other four languages. The decision
 model checks them (is anything unsupported by the text, is each translation the same sentence), and a
-reply that cannot be read leaves the old entry in place. It never calls from the app: a daily workflow on the free
+reply that cannot be read leaves the old entry in place. The author's text is hostile input: only its
+start is read, the writer is told it is data, and a sentence with a web address or an invite is dropped.
+Projects Modrinth no longer has are dropped from the catalogue. It never calls from the app: a daily workflow on the free
 Workers AI allowance publishes `store-catalog.json.gz` on the `catalog` branch, and
 `StoreCatalogService` downloads it at most once a day, with its ETag, to `cache\store-catalog.json.gz`.
 It is the same kind of request as the update check — anonymous, read-only, nothing about the user or

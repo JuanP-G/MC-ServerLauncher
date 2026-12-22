@@ -48,6 +48,8 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Test the pipeline
         run: python -m unittest discover -s tools/store-catalog
@@ -74,6 +76,9 @@ jobs:
 
       - name: Publish as a single commit
         working-directory: catalog-data
+        env:
+          # The checkout keeps no token: only this step, which runs nothing but git, is given one.
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -90,5 +95,6 @@ jobs:
             git checkout --orphan catalog-next
             git commit -m "catalog: $(date -u +%F)"
             git branch -M catalog
+            gh auth setup-git
             git push --force origin catalog
           fi

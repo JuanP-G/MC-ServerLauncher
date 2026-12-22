@@ -10,7 +10,8 @@ and entries in a fixed order, is.
 Usage: python agent/build.py [--javac PATH] [--check]
 
   --javac PATH   the javac to use (default: $JAVA_HOME/bin/javac, then javac on the PATH)
-  --check        build into a temporary folder and fail if the result differs from the committed jar
+  --check        build into a temporary folder and fail unless the result is, byte for byte, the
+                 committed jar, the copy inside the app and what the .sha256 records
 """
 import argparse
 import hashlib
@@ -88,9 +89,16 @@ def main():
     if args.check:
         with tempfile.TemporaryDirectory() as tmp:
             built = build(javac, os.path.join(tmp, 'mcsl-agent.jar'))
-        committed = open(SHA, encoding='ascii').read().split()[0].strip()
-        if built != committed:
-            sys.exit(f'the agent no longer builds to the committed jar:\n  built     {built}\n  committed {committed}')
+        with open(SHA, encoding='ascii') as f:
+            committed = {os.path.relpath(SHA, ROOT): f.read().split()[0]}
+        # The jars themselves, not only the recorded hash: two jars replaced together would still
+        # be equal to each other, and the hash would still be the one of a clean build.
+        for jar in (JAR, EMBEDDED):
+            with open(jar, 'rb') as f:
+                committed[os.path.relpath(jar, ROOT)] = hashlib.sha256(f.read()).hexdigest()
+        different = [f'  {name}: {digest}' for name, digest in committed.items() if digest != built]
+        if different:
+            sys.exit('\n'.join([f'the agent builds to {built}, but:'] + different))
         print('mcsl-agent.jar is reproducible:', built)
         return
 

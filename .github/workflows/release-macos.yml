@@ -23,6 +23,7 @@ permissions:
 jobs:
   dmg:
     runs-on: macos-latest
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -47,6 +48,7 @@ jobs:
       # release has to be built from it.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           ref: refs/tags/${{ env.TAG }}
 
       - name: Setup .NET

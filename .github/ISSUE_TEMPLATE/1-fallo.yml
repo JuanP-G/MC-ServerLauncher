@@ -30,7 +30,7 @@ body:
     attributes:
       label: Versión de la app
       description: Si abriste este formulario desde la app, ya viene puesta. Si no, está en Acerca de.
-      placeholder: "1.21.6"
+      placeholder: "X.Y.Z"
     validations:
       required: false
 
