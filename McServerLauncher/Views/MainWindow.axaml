@@ -107,7 +107,7 @@
         <!-- A dark strip like the toasts: the icon in a ring is the one touch of colour, so it reads
              as a notice without being the loudest thing on screen. -->
         <Border Grid.Row="0" Background="{StaticResource GroundPopup}" BorderBrush="{StaticResource SurfaceEdge}"
-                BorderThickness="0,0,0,1" Padding="14,8" IsVisible="{Binding UpdateAvailable}">
+                BorderThickness="0,0,0,1" Padding="14,8" IsVisible="{Binding Updates.UpdateAvailable}">
             <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                 <Border Grid.Column="0" Width="30" Height="30" CornerRadius="15" BorderThickness="1.5"
                         BorderBrush="{StaticResource SemanticInfoRing}" VerticalAlignment="Center"
@@ -115,18 +115,18 @@
                     <ic:FluentIcon Icon="ArrowDownload" FontSize="15" Foreground="{StaticResource SemanticInfo}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
-                <TextBlock Grid.Column="1" Text="{Binding UpdateText}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding Updates.UpdateText}" VerticalAlignment="Center" />
                 <!-- One slot, two buttons: Update while nothing is running, Cancel while the package
                      downloads and is checked. Cancel goes when the app starts closing the servers
                      for the swap, because from there it cannot be taken back. -->
                 <Panel Grid.Column="2" Margin="0,0,8,0">
-                    <Button Content="{loc:Loc Update_Now}" Command="{Binding UpdateNowCommand}"
-                            IsVisible="{Binding !CanCancelUpdate}" />
-                    <Button Content="{loc:Loc Cancel}" Command="{Binding CancelUpdateCommand}"
-                            IsVisible="{Binding CanCancelUpdate}" />
+                    <Button Content="{loc:Loc Update_Now}" Command="{Binding Updates.UpdateNowCommand}"
+                            IsVisible="{Binding !Updates.CanCancelUpdate}" />
+                    <Button Content="{loc:Loc Cancel}" Command="{Binding Updates.CancelUpdateCommand}"
+                            IsVisible="{Binding Updates.CanCancelUpdate}" />
                 </Panel>
                 <Button Grid.Column="3" Background="Transparent"
-                        Command="{Binding DismissUpdateCommand}" ToolTip.Tip="{loc:Loc Tip_Hide}">
+                        Command="{Binding Updates.DismissUpdateCommand}" ToolTip.Tip="{loc:Loc Tip_Hide}">
                     <ic:FluentIcon Icon="Dismiss" />
                 </Button>
             </Grid>

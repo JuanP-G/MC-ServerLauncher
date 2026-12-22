@@ -319,7 +319,7 @@ public partial class SettingsViewModel : ObservableObject
             _settings.ReceiveBetas = value;
             OnPropertyChanged();
             Persist();
-            _main?.OnReceiveBetasChanged();
+            _main?.Updates.OnReceiveBetasChanged();
         }
     }
 

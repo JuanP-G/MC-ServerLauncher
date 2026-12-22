@@ -2156,7 +2156,7 @@
           "kind": "call",
           "tech": {"en": "Update now", "es": "Actualizar ahora"},
           "simple": {"en": "You accept the update", "es": "Aceptas actualizar"},
-          "ref": {"path": "McServerLauncher/ViewModels/MainViewModel.cs", "needle": "await _updates.DownloadAndVerifyAsync"}
+          "ref": {"path": "McServerLauncher/ViewModels/AppUpdateViewModel.cs", "needle": "await _updates.DownloadAndVerifyAsync"}
         },
         {
           "from": "vm",
@@ -2240,9 +2240,9 @@
           "tech": "ShutdownAllAsync()",
           "simple": {"en": "Stops your servers", "es": "Para tus servidores"},
           "ref": {
-            "path": "McServerLauncher/ViewModels/MainViewModel.cs",
+            "path": "McServerLauncher/ViewModels/AppUpdateViewModel.cs",
             "after": "await _updates.DownloadAndVerifyAsync",
-            "needle": "await ShutdownAllAsync();"
+            "needle": "await _host.ShutdownAll();"
           },
           "data": {"en": "From here it can no longer be cancelled", "es": "A partir de aquí ya no se puede cancelar"}
         },

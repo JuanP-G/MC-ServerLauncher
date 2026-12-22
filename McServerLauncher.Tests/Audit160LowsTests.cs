@@ -70,7 +70,7 @@ public class Audit160LowsTests : IDisposable
         await WithDialogsAsync(async dialogs =>
         {
             var main = new MainViewModel(_dataDir);
-            await main.ReportUpdateFailureAsync(new HttpRequestException("socket reset"));
+            await main.Updates.ReportUpdateFailureAsync(new HttpRequestException("socket reset"));
 
             var said = Assert.Single(dialogs.Shown);
             Assert.Equal(Localizer.Get("Err_NoConnection"), said);
@@ -81,7 +81,7 @@ public class Audit160LowsTests : IDisposable
     public void UpdateNowHasNoCatchThatSkipsTheExplanation()
     {
         var source = File.ReadAllText(Path.Combine(
-            LocalizationTests.RepoRoot(), "McServerLauncher", "ViewModels", "MainViewModel.cs"));
+            LocalizationTests.RepoRoot(), "McServerLauncher", "ViewModels", "AppUpdateViewModel.cs"));
         var start = source.IndexOf("private async Task UpdateNow()", StringComparison.Ordinal);
         var end = source.IndexOf("private void ShowUpdatePhase", start, StringComparison.Ordinal);
         var body = source[start..end];
@@ -463,7 +463,7 @@ public class Audit160LowsTests : IDisposable
     public void ThePeriodicUpdateCheckLeavesAnUpdateInProgressAlone()
     {
         var source = File.ReadAllText(Path.Combine(
-            LocalizationTests.RepoRoot(), "McServerLauncher", "ViewModels", "MainViewModel.cs"));
+            LocalizationTests.RepoRoot(), "McServerLauncher", "ViewModels", "AppUpdateViewModel.cs"));
         var start = source.IndexOf("private async Task CheckForUpdatesAsync", StringComparison.Ordinal);
         var firstAwait = source.IndexOf("await ", start, StringComparison.Ordinal);
 

@@ -139,8 +139,8 @@ public class UpdateCheckLookTests
             LocalizationTests.RepoRoot(), "McServerLauncher", "Views", "AboutView.axaml")), @"\s+", " ");
 
         Assert.DoesNotMatch(@"<ProgressBar [^>]*Width=""20""", xaml);
-        Assert.Matches(@"<Panel Classes=""spinner""[^>]*IsVisible=""\{Binding IsCheckingUpdates\}""", xaml);
-        Assert.Matches(@"<ProgressBar Classes=""edgeload""[^>]*IsVisible=""\{Binding IsCheckingUpdates\}""", xaml);
+        Assert.Matches(@"<Panel Classes=""spinner""[^>]*IsVisible=""\{Binding Updates\.IsCheckingUpdates\}""", xaml);
+        Assert.Matches(@"<ProgressBar Classes=""edgeload""[^>]*IsVisible=""\{Binding Updates\.IsCheckingUpdates\}""", xaml);
         Assert.Contains("Panel.spinner[IsVisible=True]", File.ReadAllText(Path.Combine(
             LocalizationTests.RepoRoot(), "McServerLauncher", "Styles", "Motion.axaml")));
     }

@@ -96,7 +96,7 @@ public class ViewBindingPathTests
     public void AnAncestorBindingReadsTheContextOfThatAncestor()
     {
         var xaml = $"<Window {Ns}><ListBox ItemsSource=\"{{Binding Servers}}\"><ListBox.ItemTemplate><DataTemplate>" +
-                   "<Button Command=\"{Binding DataContext.UpdateNowCommand, RelativeSource={RelativeSource AncestorType=Window}}\"/>" +
+                   "<Button Command=\"{Binding DataContext.Updates.UpdateNowCommand, RelativeSource={RelativeSource AncestorType=Window}}\"/>" +
                    "<Button Command=\"{Binding DataContext.Nope, RelativeSource={RelativeSource AncestorType=Window}}\"/>" +
                    "</DataTemplate></ListBox.ItemTemplate></ListBox></Window>";
         var misses = XamlBindingChecker.Check(xaml, typeof(MainViewModel));
