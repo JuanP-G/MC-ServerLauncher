@@ -154,7 +154,7 @@ public class BackupOfARunningWorldTests : IDisposable
     {
         Directory.CreateDirectory(Backups);
         var leftover = Path.Combine(Backups,
-            "world-20260101-000000--stop.zip" + WorldBackupService.PartialSuffix);
+            "world-20260101-000000--stop.zip" + WorldZipWriter.PartialSuffix);
         File.WriteAllText(leftover, "half a zip");
         var service = new WorldBackupService();
 

@@ -98,7 +98,7 @@ public class BukkitDimensionBackupTests : IDisposable
         var zip = Path.Combine(_server, "old.zip");
         ZipFile.CreateFromDirectory(source, zip);
 
-        WorldBackupService.ReplaceWorld(World, zip);
+        WorldRestorer.ReplaceWorld(World, zip);
 
         Assert.Equal("overworld long ago", File.ReadAllText(Path.Combine(World, "level.dat")));
         Assert.Equal("nether today", File.ReadAllText(NetherRegion));
@@ -115,7 +115,7 @@ public class BukkitDimensionBackupTests : IDisposable
         // Something occupies the name the End is moved aside to, after the world and the Nether
         // have already been swapped.
         File.WriteAllText(End + ".replaced", "in the way");
-        Assert.ThrowsAny<IOException>(() => WorldBackupService.ReplaceWorld(World, zip!));
+        Assert.ThrowsAny<IOException>(() => WorldRestorer.ReplaceWorld(World, zip!));
 
         Assert.Equal("overworld later", File.ReadAllText(Path.Combine(World, "level.dat")));
         Assert.Equal("nether later", File.ReadAllText(NetherRegion));
@@ -142,8 +142,8 @@ public class BukkitDimensionBackupTests : IDisposable
         var before = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
             Path.GetFullPath(World) + "\n" + string.Join("\n", lines))));
 
-        Assert.Equal(before, WorldBackupService.Fingerprint(World,
-            WorldBackupService.DimensionsBeside(_server, "world")));
+        Assert.Equal(before, BackupStateFile.Fingerprint(World,
+            WorldLayout.DimensionsBeside(_server, "world")));
     }
 
     public void Dispose()

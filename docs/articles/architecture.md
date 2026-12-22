@@ -691,7 +691,9 @@ are no hard-coded machine paths.
   it back for the Minecraft-style view.)
 - **`WorldBackupService`** — creates and restores zip backups of a server's world folder
   (`<server>/backups/`) — with the Nether and the End a Bukkit server keeps beside it — pruning old
-  ones past the retention.
+  ones past the retention. It decides when and what; `WorldLayout` knows where the world is,
+  `WorldZipWriter` writes the zip, `WorldRestorer` puts one back and `BackupStateFile` remembers what
+  the last one was a copy of.
 - **`BackupCoordinator`** — the order in which backups, restores and the JVM starting and stopping
   touch the world; see *World backups* below. Talks to its server through `IBackupHost`, so the
   protocol is tested without Avalonia (`BackupCoordinatorTests`).
@@ -1432,7 +1434,7 @@ in its place.
 
 Vanilla and the modded loaders keep every dimension inside the world folder. **Paper and Purpur**, like
 every Bukkit server, keep the Nether and the End beside it, in `<world>_nether` and `<world>_the_end`,
-and those used to be left out of every backup. `WorldBackupService.DimensionsBeside` finds them on disk
+and those used to be left out of every backup. `WorldLayout.DimensionsBeside` finds them on disk
 (not by server type: a server converted away from Paper still has them), and they go into the zip
 under a reserved folder, `.mcserverlauncher-dimensions/_nether|_the_end/`, with the world itself
 still at the root — so every older zip restores exactly as before, and leaves the dimensions on disk
@@ -1456,13 +1458,13 @@ when the Java path or the jar name needs it. A backup skipped because the
 `level-name` folder is missing while another world is there says so in the console.
 
 Which folder that is comes from `level-name`, a value in a file the app did not write, so
-`WorldBackupService.WorldFolderFor` only accepts one that resolves **strictly inside the server's
+`WorldLayout.WorldFolderFor` only accepts one that resolves **strictly inside the server's
 folder and outside `backups/`** (`worlds/survival` is fine). With `level-name=.` a restore used to
 delete the whole server, the zip it was about to read included; `..` or an absolute path reached
 outside it. A restore with such a value refuses before touching anything, and a backup says why in
 the console and is skipped rather than keeping the server from starting (`BackupLevelNameTests`).
 
-The swap itself is all or nothing (`WorldBackupService.ReplaceWorld`): the zip is unpacked beside the
+The swap itself is all or nothing (`WorldRestorer.ReplaceWorld`): the zip is unpacked beside the
 world as `<world>.restoring`, and only a complete copy takes its place, by renaming. It used to delete
 the world first and unpack into the empty folder, so a damaged zip or a full disk left half a world.
 The world and its sibling dimensions are swapped as one unit: if one cannot be put in place, every one

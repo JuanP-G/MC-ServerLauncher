@@ -717,6 +717,8 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   así que el protocolo se prueba sin Avalonia (`BackupCoordinatorTests`).
 - **`WorldBackupService`** — crea y restaura copias zip del mundo del servidor (`<servidor>/backups/`),
   con el Nether y el End que un servidor Bukkit guarda al lado, podando las antiguas según la retención.
+  Él decide cuándo y qué; `WorldLayout` sabe dónde está el mundo, `WorldZipWriter` escribe el zip,
+  `WorldRestorer` devuelve uno a su sitio y `BackupStateFile` recuerda de qué era copia el último.
 - **`LiveWorldBackup`** / **`SaveConfirmation`** / **`BackupSchedule`** — copiar un mundo en el que
   todavía se está jugando: pausar el guardado, reconocer el volcado y decidir cuándo toca
 - **`CrashReportService`** — lee `crash-reports/*.txt` para extraer la línea `Description:` y mostrar
@@ -1496,7 +1498,7 @@ parado, porque borra la carpeta del mundo y desempaqueta otra en su lugar.
 Vanilla y los cargadores de mods guardan todas las dimensiones dentro de la carpeta del mundo. **Paper y
 Purpur**, como todo servidor Bukkit, guardan el Nether y el End al lado, en `<mundo>_nether` y
 `<mundo>_the_end`, y esas carpetas se quedaban fuera de todas las copias.
-`WorldBackupService.DimensionsBeside` las encuentra en disco (no por el tipo de servidor: uno convertido
+`WorldLayout.DimensionsBeside` las encuentra en disco (no por el tipo de servidor: uno convertido
 desde Paper las sigue teniendo) y entran en el zip bajo una carpeta reservada,
 `.mcserverlauncher-dimensions/_nether|_the_end/`, con el mundo en la raíz como siempre: cualquier zip
 anterior se restaura igual que antes y no toca las dimensiones que haya en disco
@@ -1522,13 +1524,13 @@ escapes `\uXXXX` que el servidor puede guardar, el MOTD de un servidor nuevo se 
 que se salta porque falta la carpeta de `level-name` habiendo otro mundo lo dice en la consola.
 
 Qué carpeta es esa lo dice `level-name`, un valor de un archivo que la app no escribió, así que
-`WorldBackupService.WorldFolderFor` solo acepta una que quede **estrictamente dentro de la carpeta del
+`WorldLayout.WorldFolderFor` solo acepta una que quede **estrictamente dentro de la carpeta del
 servidor y fuera de `backups/`** (`worlds/survival` vale). Con `level-name=.` restaurar borraba el
 servidor entero, incluido el zip que iba a leer; `..` o una ruta absoluta llegaban fuera de él. Con un
 valor así, restaurar se niega antes de tocar nada, y la copia lo dice en la consola y se salta en vez de
 impedir que el servidor arranque (`BackupLevelNameTests`).
 
-El cambio en sí es todo o nada (`WorldBackupService.ReplaceWorld`): el zip se desempaqueta junto al
+El cambio en sí es todo o nada (`WorldRestorer.ReplaceWorld`): el zip se desempaqueta junto al
 mundo como `<mundo>.restoring`, y solo una copia completa ocupa su lugar, renombrando. Antes se borraba
 el mundo primero y se desempaquetaba en la carpeta vacía, así que un zip dañado o un disco lleno dejaban
 medio mundo. El mundo y sus dimensiones hermanas se cambian como una sola unidad: si una no se puede
