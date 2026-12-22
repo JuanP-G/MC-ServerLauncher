@@ -51,7 +51,7 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
         Steps.Add(LocalStep);
         Steps.Add(InternetStep);
         Steps.Add(TunnelStep);
-        if (server.IsCrossplayOn) Steps.Add(BedrockStep);
+        if (server.Crossplay.IsCrossplayOn) Steps.Add(BedrockStep);
         Reset();
     }
 
@@ -240,8 +240,8 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
     private RunState BeginRun()
     {
         // Crossplay may have been switched on or off since the last run.
-        if (_server.IsCrossplayOn && !Steps.Contains(BedrockStep)) Steps.Add(BedrockStep);
-        if (!_server.IsCrossplayOn) Steps.Remove(BedrockStep);
+        if (_server.Crossplay.IsCrossplayOn && !Steps.Contains(BedrockStep)) Steps.Add(BedrockStep);
+        if (!_server.Crossplay.IsCrossplayOn) Steps.Remove(BedrockStep);
 
         IsTesting = true;
         Reset();
@@ -369,7 +369,7 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
             c => LineProbe.TcpRoundTripAsync("127.0.0.1", port, Wait, c),
             Samples, Gap, Live(BedrockStep), ct);
         var (state, key) = JudgeBedrock(local.AnyReply,
-            hasTunnel: !string.IsNullOrWhiteSpace(_server.BedrockHost), signaling);
+            hasTunnel: !string.IsNullOrWhiteSpace(_server.Crossplay.BedrockHost), signaling);
         BedrockStep.Set(state, Localizer.Get(key), Localizer.Get(key + "Detail"),
             local.AnyReply ? $"TCP {port}" : Localizer.Get("Net_NoAnswer"));
         Rows.Add(ProbeRow.From(Localizer.Get("Net_RowBedrock"), local));

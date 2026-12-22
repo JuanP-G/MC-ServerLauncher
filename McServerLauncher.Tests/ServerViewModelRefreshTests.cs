@@ -217,17 +217,18 @@ public class ServerViewModelRefreshTests : IDisposable
 
         WithServer(config, server =>
         {
-            Assert.True(server.IsCrossplayOn);
-            Assert.Equal("19132", server.BedrockLocalPortText);
+            Assert.True(server.Crossplay.IsCrossplayOn);
+            Assert.Equal("19132", server.Crossplay.BedrockLocalPortText);
 
-            var seen = Watch(server);
+            var seen = new List<string?>();
+            server.Crossplay.PropertyChanged += (_, e) => seen.Add(e.PropertyName);
             config.CrossplayEnabled = false;
             config.BedrockPort = 19140;
 
-            Assert.False(server.IsCrossplayOn);
-            Assert.Equal("19140", server.BedrockLocalPortText);
-            Assert.Contains(nameof(server.IsCrossplayOn), seen);
-            Assert.Contains(nameof(server.BedrockLocalPortText), seen);
+            Assert.False(server.Crossplay.IsCrossplayOn);
+            Assert.Equal("19140", server.Crossplay.BedrockLocalPortText);
+            Assert.Contains(nameof(server.Crossplay.IsCrossplayOn), seen);
+            Assert.Contains(nameof(server.Crossplay.BedrockLocalPortText), seen);
         });
     }
 

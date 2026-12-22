@@ -591,12 +591,12 @@ public class Audit160LowsTests : IDisposable
             config.BedrockPort = 19132;
             config.PlayitEnabled = true;
             var server = new ServerViewModel(config);
-            Assert.Equal(BedrockAddressState.Waiting, server.BedrockState);
+            Assert.Equal(BedrockAddressState.Waiting, server.Crossplay.BedrockState);
 
             config.PlayitEnabled = false;
 
             // Without a tunnel there is no address to wait for; it kept waiting until the next poll.
-            Assert.Equal(BedrockAddressState.LocalOnly, server.BedrockState);
+            Assert.Equal(BedrockAddressState.LocalOnly, server.Crossplay.BedrockState);
         });
     }
 

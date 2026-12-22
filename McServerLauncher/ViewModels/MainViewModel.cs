@@ -869,7 +869,7 @@ public partial class MainViewModel : ObservableObject
     {
         var vm = new ServerViewModel(config);
         vm.ConfigChanged += Save;
-        vm.BedrockPortsInUse = () => BedrockPortsOf(vm);
+        vm.Crossplay.BedrockPortsInUse = () => BedrockPortsOf(vm);
         vm.BedrockPortOwners = () =>
             CrossplayService.BedrockPortOwners(Servers.Select(s => s.Config), vm.Config);
         Servers.Add(vm);
@@ -966,19 +966,19 @@ public partial class MainViewModel : ObservableObject
         // step obtains, and the Bedrock tunnel is a second one alongside the Java one.
         if (result.Config.CrossplayEnabled)
         {
-            await SetUpStepAsync(vm, () => vm.SetUpCrossplayAsync(playitKey));
+            await SetUpStepAsync(vm, () => vm.Crossplay.SetUpCrossplayAsync(playitKey));
             Save();
         }
 
         if (result.Config.MultiVersionEnabled)
         {
-            await SetUpStepAsync(vm, vm.SetUpMultiVersionAsync);
+            await SetUpStepAsync(vm, vm.Crossplay.SetUpMultiVersionAsync);
             Save();
         }
 
         if (result.Config.BedrockModContentEnabled)
         {
-            await SetUpStepAsync(vm, vm.SetUpBedrockModContentAsync);
+            await SetUpStepAsync(vm, vm.Crossplay.SetUpBedrockModContentAsync);
             Save();
         }
 
@@ -1153,7 +1153,7 @@ public partial class MainViewModel : ObservableObject
         if (saved.CrossplayTurnedOn)
         {
             var key = server.Config.PlayitEnabled ? await EnsurePlayitAgentAsync() : null;
-            await server.SetUpCrossplayAsync(key);
+            await server.Crossplay.SetUpCrossplayAsync(key);
             Save();
         }
 
@@ -1161,18 +1161,18 @@ public partial class MainViewModel : ObservableObject
         {
             var key = server.Config.PlayitEnabled && server.Config.BedrockNetherNet
                 ? await EnsurePlayitAgentAsync() : null;
-            await server.ApplyNetherNetAsync(key);
+            await server.Crossplay.ApplyNetherNetAsync(key);
         }
 
         if (saved.MultiVersionTurnedOn)
         {
-            await server.SetUpMultiVersionAsync();
+            await server.Crossplay.SetUpMultiVersionAsync();
             Save();
         }
 
         if (saved.ModContentTurnedOn)
         {
-            await server.SetUpBedrockModContentAsync();
+            await server.Crossplay.SetUpBedrockModContentAsync();
             Save();
         }
     }

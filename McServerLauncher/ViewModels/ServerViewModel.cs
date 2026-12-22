@@ -160,6 +160,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     /// <summary>The console: its lines and filters, the command box and what completes it.</summary>
     public ServerConsoleViewModel Console { get; }
 
+    /// <summary>Geyser, the Bedrock address and the plugins for other versions.</summary>
+    public CrossplayViewModel Crossplay { get; }
+
     [ObservableProperty]
     private string _name;
 
@@ -339,19 +342,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     public event Action? ConfigChanged;
 
     /// <summary>
-    /// The Bedrock ports the other servers have already been given.
-    /// </summary>
-    /// <remarks>
-    /// Supplied by <c>MainViewModel</c>, which is the only thing that knows the other servers exist.
-    /// It matters because the free-port search asks the operating system which UDP ports are
-    /// <em>bound right now</em>: set crossplay up on two stopped servers and both are handed 19132,
-    /// and the collision only shows up later as the second Geyser failing to bind.
-    /// </remarks>
-    public Func<IEnumerable<int>>? BedrockPortsInUse { get; set; }
-
-    /// <summary>
     /// The same ports, each with the name of the server that holds it. Supplied by
-    /// <c>MainViewModel</c> for the same reason as <see cref="BedrockPortsInUse"/>.
+    /// <c>MainViewModel</c> for the same reason as <see cref="CrossplayViewModel.BedrockPortsInUse"/>.
     /// </summary>
     public Func<IReadOnlyDictionary<int, string>>? BedrockPortOwners { get; set; }
 
@@ -380,6 +372,12 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             Submit: Submit,
             Ask: line => _process.SendCommand(line),
             Players: CompletionContextNow));
+        Crossplay = new CrossplayViewModel(config, _playitApi, new CrossplayHost(
+            Name: () => Name,
+            IsRunning: () => IsRunning,
+            Say: OnConsoleLine,
+            Save: () => ConfigChanged?.Invoke(),
+            ReloadMods: () => Mods.ReloadInstalled()));
         _name = config.Name;
         _tunnelAddress = config.TunnelAddress;
 
@@ -395,7 +393,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         _admin = new PlayerAdmin(this, _properties, _whitelist, _players);
         _tunnel = CreateTunnelTracker(config);
         _idle = CreateIdleShutdown();
-        Firewall = new FirewallNoticeViewModel(config, () => State, () => IsCrossplayOn, () => ConfigChanged?.Invoke());
+        Firewall = new FirewallNoticeViewModel(config, () => State, () => Crossplay.IsCrossplayOn, () => ConfigChanged?.Invoke());
 
         _statsTimer = NewTimer(TimeSpan.FromSeconds(2), (_, _) => OnStatsTimerTick());
         // The Playit service runs in the background; we poll its state periodically, and the
@@ -543,6 +541,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
         foreach (var name in row.ServerProperties)
             OnPropertyChanged(name);
+        foreach (var name in row.CrossplayProperties)
+            Crossplay.Announce(name);
         foreach (var name in row.FirewallProperties)
             Firewall.Announce(name);
 
@@ -560,7 +560,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         if (row.Effects.HasFlag(ConfigEffect.RefreshTunnels))
         {
             _ = _tunnel.RefreshAsync();
-            _ = RefreshBedrockAddressAsync();
+            _ = Crossplay.RefreshBedrockAddressAsync();
         }
 
         if (row.ModsProperties.Length > 0 || row.Effects != ConfigEffect.None)
@@ -596,7 +596,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         // Crossplay is a remembered setting, so it gets checked rather than assumed: the tunnel's
         // public port can change, and Geyser has to be re-pointed at it or the server quietly stops
         // being reachable from Bedrock.
-        _ = RefreshBedrockAddressAsync();
+        _ = Crossplay.RefreshBedrockAddressAsync();
         _ = Firewall.RefreshFirewallNoticeAsync();
 
         // Also here, not only on the transition to Stopped: opening the app finds every server
@@ -662,7 +662,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         if (++_playitTickCounter % 10 == 0)
         {
             _ = _tunnel.RefreshAsync();
-            _ = RefreshBedrockAddressAsync();   // no-op unless this server does crossplay
+            _ = Crossplay.RefreshBedrockAddressAsync();   // no-op unless this server does crossplay
         }
     }
 
@@ -1243,7 +1243,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
         // Correct a Geyser config the app wrote before it knew better. Cheap, and it is the
         // only thing that fixes a server already sitting on the wrong authentication.
-        if (Config.CrossplayEnabled && _crossplay.RepairConfig(Config) is { } repaired)
+        if (Config.CrossplayEnabled && Crossplay.RepairConfig() is { } repaired)
             OnConsoleLine(repaired);
 
         // Before the dependency check, which should see the versions the server is about to run with.
@@ -1493,7 +1493,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     public async Task RefreshTunnelInfoAsync()
     {
         await _tunnel.RefreshAsync();
-        await RefreshBedrockAddressAsync();   // no-op unless this server does crossplay
+        await Crossplay.RefreshBedrockAddressAsync();   // no-op unless this server does crossplay
     }
 
     [RelayCommand(CanExecute = nameof(HasTunnelAddress))]

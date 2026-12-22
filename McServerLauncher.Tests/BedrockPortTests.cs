@@ -220,9 +220,9 @@ public class BedrockPortTests
 
         // The bug in one line: the local port and the explanation used to hang off
         // HasBedrockAddress, which only a completed tunnel lookup can set.
-        Assert.Contains("IsVisible=\"{Binding IsCrossplayOn}\"", block);
-        Assert.Contains("{Binding BedrockLocalPortText}", block);
-        Assert.Contains("{Binding BedrockStateText}", block);
+        Assert.Contains("IsVisible=\"{Binding Crossplay.IsCrossplayOn}\"", block);
+        Assert.Contains("{Binding Crossplay.BedrockLocalPortText}", block);
+        Assert.Contains("{Binding Crossplay.BedrockStateText}", block);
     }
 
     [Fact]
@@ -247,7 +247,7 @@ public class BedrockPortTests
             "MainWindow.axaml");
         var xaml = File.ReadAllText(view);
 
-        var start = xaml.IndexOf("IsVisible=\"{Binding IsCrossplayOn}\"", StringComparison.Ordinal);
+        var start = xaml.IndexOf("IsVisible=\"{Binding Crossplay.IsCrossplayOn}\"", StringComparison.Ordinal);
         Assert.True(start >= 0, "el panel local de Bedrock ya no está en MainWindow.axaml");
 
         // Back to the opening tag, forward to the end of that Grid.

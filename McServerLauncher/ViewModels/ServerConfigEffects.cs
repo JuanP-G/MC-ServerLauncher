@@ -97,6 +97,9 @@ public static class ServerConfigEffects
         ConfigEffect Effects,
         string? NothingShowsIt = null)
     {
+        /// <summary>Properties of <see cref="CrossplayViewModel"/> to announce.</summary>
+        public string[] CrossplayProperties { get; init; } = Array.Empty<string>();
+
         /// <summary>Properties of <see cref="FirewallNoticeViewModel"/> to announce.</summary>
         public string[] FirewallProperties { get; init; } = Array.Empty<string>();
     }
@@ -224,9 +227,10 @@ public static class ServerConfigEffects
         // switching it on and moving the port have to open or move a socket, for the same reason as
         // WakeOnDemand above.
         new(nameof(ServerConfig.CrossplayEnabled),
-            new[] { nameof(ServerViewModel.IsCrossplayOn) }, None,
+            None, None,
             ConfigEffect.RestartWakeListener | ConfigEffect.RecheckFirewall)
         {
+            CrossplayProperties = new[] { nameof(CrossplayViewModel.IsCrossplayOn) },
             FirewallProperties = new[] { nameof(FirewallNoticeViewModel.ShowFirewallNotice) }
         },
 
@@ -238,8 +242,11 @@ public static class ServerConfigEffects
             "Same: the ViaVersion jars are visible in the Mods tab on their own."),
 
         new(nameof(ServerConfig.BedrockPort),
-            new[] { nameof(ServerViewModel.BedrockLocalPortText) }, None,
-            ConfigEffect.RestartWakeListener | ConfigEffect.RecheckFirewall),
+            None, None,
+            ConfigEffect.RestartWakeListener | ConfigEffect.RecheckFirewall)
+        {
+            CrossplayProperties = new[] { nameof(CrossplayViewModel.BedrockLocalPortText) }
+        },
 
         // The notice stays away for the problem that was dismissed, and comes back for another.
         new(nameof(ServerConfig.FirewallNoticeDismissed), None, None, ConfigEffect.None)
@@ -269,6 +276,7 @@ public static class ServerConfigEffects
         All.SelectMany(r => r.ModsProperties).Distinct().ToArray(),
         All.Aggregate(ConfigEffect.None, (all, r) => all | r.Effects))
     {
+        CrossplayProperties = All.SelectMany(r => r.CrossplayProperties).Distinct().ToArray(),
         FirewallProperties = All.SelectMany(r => r.FirewallProperties).Distinct().ToArray()
     };
 }

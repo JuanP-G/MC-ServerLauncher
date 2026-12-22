@@ -764,7 +764,7 @@ public partial class TunnelsViewModel : ObservableObject
                 // The Bedrock port lives in servers.json and Geyser's config, not in server.properties,
                 // and any free port will do: nothing about it is the owner's choice to make here.
                 if (server is not null)
-                    await ChangeAsync(_ => server.MoveBedrockPortAsync(WritableKey()));
+                    await ChangeAsync(_ => server.Crossplay.MoveBedrockPortAsync(WritableKey()));
                 break;
 
             case TunnelSuggestionKind.SharedPort:
@@ -786,7 +786,7 @@ public partial class TunnelsViewModel : ObservableObject
             case TunnelSuggestionKind.CreateBedrock:
                 if (NoRoomFor(udp: true)) break;
                 if (server is not null && WritableKey() is { } bedrockKey)
-                    await ChangeAsync(_ => server.CreateBedrockTunnelAsync(bedrockKey));
+                    await ChangeAsync(_ => server.Crossplay.CreateBedrockTunnelAsync(bedrockKey));
                 break;
 
         }
