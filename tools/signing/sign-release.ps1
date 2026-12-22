@@ -48,7 +48,7 @@ $wanted = @($builtBy.Keys)
 function Get-BuildLogs {
     param([string]$Workflow)
     $runs = (Invoke-Gh run list --workflow $Workflow --repo $Repo --limit 30 `
-        --json databaseId,headBranch,event,conclusion) -join "`n" | ConvertFrom-Json
+        --json "databaseId,headBranch,event,conclusion") -join "`n" | ConvertFrom-Json
     foreach ($run in $runs) {
         $ours = ($run.event -eq "release" -and $run.headBranch -eq $Tag) -or
                 ($run.event -eq "workflow_dispatch" -and $run.headBranch -eq "main")

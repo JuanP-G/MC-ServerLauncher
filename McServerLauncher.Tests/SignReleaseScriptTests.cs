@@ -36,6 +36,9 @@ public class SignReleaseScriptTests : IDisposable
 
         File.WriteAllText(Path.Combine(_root, "gh.ps1"), """
             $root = $PSScriptRoot
+            # The real gh is a program: a list such as an unquoted a,b reaches it as separate words,
+            # which it refuses. A script would take it whole, so refuse it here too.
+            if ($args | Where-Object { $_ -is [array] }) { exit 1 }
             if ($args[0] -eq 'release' -and $args[1] -eq 'view') {
                 $names = Get-ChildItem "$root\assets" | ForEach-Object { @{ name = $_.Name } }
                 @{ assets = @($names) } | ConvertTo-Json -Depth 3
@@ -73,11 +76,12 @@ public class SignReleaseScriptTests : IDisposable
 
     [Theory]
     // A package swapped in the release after it was built: the log has the other two only.
-    [InlineData("release", "v9.9.9", "v9.9.9", 2)]
+    [InlineData("release", "v9.9.9", "v9.9.9", 2, "no es el que")]
     // Built by a run of another branch, or of another version.
-    [InlineData("workflow_dispatch", "someones-branch", "v9.9.9", 3)]
-    [InlineData("workflow_dispatch", "main", "v9.9.8", 3)]
-    public void APackageNoRunOfThisVersionBuiltIsNotSigned(string event_, string branch, string logTag, int logged)
+    [InlineData("workflow_dispatch", "someones-branch", "v9.9.9", 3, "Faltan en la release")]
+    [InlineData("workflow_dispatch", "main", "v9.9.8", 3, "Faltan en la release")]
+    public void APackageNoRunOfThisVersionBuiltIsNotSigned(string event_, string branch, string logTag,
+        int logged, string why)
     {
         if (!OperatingSystem.IsWindows()) return;
         Run(event_, branch, logTag, Packages.Take(logged).ToArray());
@@ -86,7 +90,7 @@ public class SignReleaseScriptTests : IDisposable
         var output = Sign(patience: false);
 
         Assert.False(File.Exists(Uploaded), output);
-        Assert.Contains("failed:", output);
+        Assert.Contains(why, output);
     }
 
     [Fact]
@@ -98,7 +102,7 @@ public class SignReleaseScriptTests : IDisposable
 
         var output = Sign();
 
-        Assert.Contains("failed:", output);
+        Assert.Contains("failed: gh release upload", output);
         Assert.DoesNotContain("Firmas subidas", output);
     }
 
