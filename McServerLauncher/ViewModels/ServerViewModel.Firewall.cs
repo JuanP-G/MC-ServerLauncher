@@ -108,7 +108,7 @@ public partial class ServerViewModel
         try
         {
             return path is not null && File.Exists(path)
-                   && GeyserConfigService.UsesPlayitSignaling(File.ReadAllText(path));
+                   && GeyserConfigService.UsesPlayitSignaling(AtomicTextFile.Read(path));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
