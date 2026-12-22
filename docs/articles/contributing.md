@@ -224,7 +224,7 @@ Each of these is here because breaking it shipped a bug that no test caught at t
   taken. The player history wrote to disk on that thread with nothing around it, so a full disk or a
   file held by an antivirus killed the app. Whatever a console line feeds that is not the console
   itself (history, statistics, notifications) survives its own failures and says so once in the log
-  (`PlayerHistoryStore.TryAppend`, `PlayerHistoryViewModel.OnServerLine`).
+  (`PlayerEventLog.TryAppend`, `PlayerHistoryViewModel.OnServerLine`).
 - **A name rule has two readers: the log and the keyboard.** What the server prints can contain names the
   owner could never type: Floodgate logs a Bedrock player as `.Steve`, and a rule written for Java names
   dropped them from the player list, so a server with only Bedrock players looked empty and the idle

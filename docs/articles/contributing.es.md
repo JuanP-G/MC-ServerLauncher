@@ -238,7 +238,7 @@ Cada una está aquí porque saltársela publicó un fallo que ninguna prueba pil
   puerto ocupado. El historial de jugadores escribía en disco en ese hilo sin nada alrededor, así que un
   disco lleno o un archivo retenido por un antivirus mataba la app. Todo lo que alimenta una línea de la
   consola y no es la consola misma (historial, estadísticas, avisos) sobrevive a sus propios fallos y lo
-  dice una sola vez en el registro (`PlayerHistoryStore.TryAppend`, `PlayerHistoryViewModel.OnServerLine`).
+  dice una sola vez en el registro (`PlayerEventLog.TryAppend`, `PlayerHistoryViewModel.OnServerLine`).
 - **Una regla de nombres tiene dos lectores: el log y el teclado.** Lo que imprime el servidor puede traer
   nombres que el dueño nunca podría teclear: Floodgate registra a un jugador de Bedrock como `.Steve`, y
   una regla escrita para nombres de Java lo sacaba de la lista, así que un servidor con solo jugadores de

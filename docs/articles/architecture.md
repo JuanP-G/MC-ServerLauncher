@@ -425,7 +425,7 @@ are no hard-coded machine paths.
   character Windows refuses in a file name, `*`, as `%2a` (`FileKey`). The store lives in
   `%APPDATA%\McServerLauncher\players\<serverId>\`, outside the server folder so it neither travels with the
   world nor fills its backups: `index.json` with one summary per player, and `events/<name>.jsonl` appended
-  to and compacted in one go when it passes the limit by a quarter. Limits are `PlayerHistorySettings`
+  to and compacted in one go when it passes the limit by a quarter (`PlayerEventLog`, under the store's lock). Limits are `PlayerHistorySettings`
   (clamped, since settings.json is editable); old events, long-gone players and the history of removed
   servers are pruned at start-up. The store is opened only when something needs it, never by building a
   view model and not even by asking how much it takes on disk (`SizeOf` reads the folder without opening

@@ -438,7 +438,7 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   (`FileKey`). Se guarda en `%APPDATA%\McServerLauncher\players\<idServidor>\`, fuera de la
   carpeta del servidor para no viajar con el mundo ni llenar sus copias: `index.json` con un resumen por
   jugador, y `events/<nombre>.jsonl`, al que solo se añade y que se compacta de una vez cuando pasa el límite
-  en una cuarta parte. Los límites son `PlayerHistorySettings` (acotados, porque settings.json se puede
+  en una cuarta parte (`PlayerEventLog`, bajo el candado del almacén). Los límites son `PlayerHistorySettings` (acotados, porque settings.json se puede
   editar); al arrancar se borran los eventos viejos, los jugadores que hace mucho que no vienen y el historial
   de servidores quitados. El almacén solo se abre cuando algo lo necesita, nunca al construir un view model
   y ni siquiera al preguntar cuánto ocupa (`SizeOf` lee la carpeta sin abrir nada), así que las pruebas no

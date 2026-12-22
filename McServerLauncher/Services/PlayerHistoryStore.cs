@@ -1,55 +1,7 @@
-using System.IO;
-using System.Text;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using McServerLauncher.Models;
 
 namespace McServerLauncher.Services;
-
-/// <summary>What the history knows about one player, all in one place.</summary>
-/// <remarks>Times are UTC. Mutable because it is the index's own storage, not a message.</remarks>
-public sealed class PlayerRecord
-{
-    public string Name { get; set; } = "";
-    public string? Uuid { get; set; }
-    public DateTime? FirstSeen { get; set; }
-    public DateTime? LastJoin { get; set; }
-    public DateTime? LastLeave { get; set; }
-
-    /// <summary>When the session in progress started; null when the player is not on the server.</summary>
-    public DateTime? OpenSince { get; set; }
-
-    /// <summary>The newest event recorded for this player.</summary>
-    public DateTime? LastEventAt { get; set; }
-
-    public int Sessions { get; set; }
-    public long SecondsPlayed { get; set; }
-    public int Messages { get; set; }
-
-    /// <summary>Lines in the events file, so it can be compacted without being counted each time.</summary>
-    public int EventCount { get; set; }
-
-    /// <summary>The last time this player was seen: leaving, joining, or doing anything at all.</summary>
-    [JsonIgnore]
-    public DateTime? LastSeen => Max(Max(LastLeave, LastJoin), LastEventAt);
-
-    internal static DateTime? Max(DateTime? a, DateTime? b) =>
-        a is null ? b : b is null ? a : (a > b ? a : b);
-
-    public PlayerRecord Copy() => (PlayerRecord)MemberwiseClone();
-}
-
-/// <summary>One event as it is stored and shown.</summary>
-public sealed record StoredEvent(DateTime At, PlayerEventKind Kind, string? Text);
-
-/// <summary>
-/// The app-wide history settings, set from AppSettings at startup and by the settings dialog.
-/// </summary>
-/// <remarks>The same shape as <see cref="ConsolePreferences"/>, for the same reason.</remarks>
-public static class PlayerHistoryPreferences
-{
-    public static PlayerHistorySettings Current { get; set; } = new();
-}
 
 /// <summary>
 /// One server's player history: who came, when, for how long, and what they did and said.
@@ -62,7 +14,7 @@ public static class PlayerHistoryPreferences
 /// object per line.
 /// </para>
 /// <para>
-/// <strong>Kept small on purpose.</strong> Events files are only ever appended to, and compacted in
+/// <strong>Kept small on purpose.</strong> Events files (<see cref="PlayerEventLog"/>) are only ever appended to, and compacted in
 /// one go when they pass the per-player limit by a quarter — the same trick the console uses to
 /// avoid rewriting on every line. Old events and long-gone players are dropped at start-up. The IP
 /// address the server logs at every login is never read, so it cannot be stored.
@@ -106,6 +58,7 @@ public sealed class PlayerHistoryStore : IDisposable
     private readonly int _maxPlayers;
     private readonly object _lock = new();
     private readonly string _directory;
+    private readonly PlayerEventLog _events;
     private readonly Func<PlayerHistorySettings> _settings;
     private readonly Func<DateTime> _utcNow;
     private readonly Timer _saveTimer;
@@ -120,6 +73,7 @@ public sealed class PlayerHistoryStore : IDisposable
     {
         _maxPlayers = maxPlayers;
         _directory = directory;
+        _events = new PlayerEventLog(directory);
         _settings = settings ?? (() => PlayerHistoryPreferences.Current.Clamped());
         _utcNow = utcNow ?? (() => DateTime.UtcNow);
         _index = LoadIndex();
@@ -127,7 +81,6 @@ public sealed class PlayerHistoryStore : IDisposable
     }
 
     private string IndexPath => Path.Combine(_directory, "index.json");
-    private string EventsPath(string key) => Path.Combine(_directory, "events", key + ".jsonl");
 
     // --- Recording ---
 
@@ -145,57 +98,25 @@ public sealed class PlayerHistoryStore : IDisposable
 
             var key = Key(e.Player);
             var text = e.Text is { Length: > MaxText } longText ? longText[..MaxText] : e.Text;
-            var line = Serialize(atUtc, e.Kind, text);
+            var line = PlayerEventLog.Serialize(atUtc, e.Kind, text);
 
             if (_importSeen is not null)
             {
                 if (!_importSeen.TryGetValue(key, out var seen))
-                    _importSeen[key] = seen = ReadLines(key).ToHashSet(StringComparer.Ordinal);
+                    _importSeen[key] = seen = _events.Lines(key).ToHashSet(StringComparer.Ordinal);
                 if (!seen.Add(line)) return;
             }
 
             var rec = GetOrAdd(key, e.Player);
-            Apply(rec, e.Kind, atUtc);
+            rec.Apply(e.Kind, atUtc);
             _dirty = true;   // the summary changed even if the event line below cannot be written
             DeleteEventsOf(TrimPlayers(keep: key, slack: _maxPlayers / 10));
 
-            if (!TryAppend(key, line)) return;
+            if (!_events.TryAppend(key, line)) return;
             rec.EventCount++;
             if (rec.EventCount > settings.MaxEventsPerPlayer * 5 / 4) Compact(key, rec,
                 settings.MaxEventsPerPlayer, null);
         }
-    }
-
-    // Set while writes are failing, so a full disk is logged once rather than at every chat line.
-    private bool _failing;
-
-    /// <summary>Appends one event line. A refused write is survived, never thrown.</summary>
-    /// <remarks>
-    /// This runs on the server process's output thread, and an exception nobody catches there ends
-    /// the whole launcher while the Java process goes on holding the port. A disk that is full, a file
-    /// an antivirus has open, a read-only folder: the history loses an event, the server does not.
-    /// </remarks>
-    private bool TryAppend(string key, string line)
-    {
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(EventsPath(key))!);
-            File.AppendAllText(EventsPath(key), line + "\n", Utf8);
-            _failing = false;
-            return true;
-        }
-        catch (Exception ex)
-        {
-            NoteWriteFailure(ex);
-            return false;
-        }
-    }
-
-    private void NoteWriteFailure(Exception ex)
-    {
-        if (_failing) return;
-        _failing = true;
-        Safe.Note("Players", "the player history could not be written, carrying on without it", ex);
     }
 
     /// <summary>
@@ -231,46 +152,11 @@ public sealed class PlayerHistoryStore : IDisposable
             foreach (var (key, rec) in _index.Players.Where(p => p.Value.OpenSince is not null).ToList())
             {
                 if (only is not null && !only.Contains(key)) continue;
-                var end = atUtc ?? rec.LastEventAt ?? rec.OpenSince!.Value;
-                AddPlayed(rec, rec.OpenSince!.Value, end);
-                rec.LastLeave = PlayerRecord.Max(rec.LastLeave, end);
-                rec.OpenSince = null;
+                rec.CloseSession(atUtc);
                 _dirty = true;
             }
         }
         Flush();
-    }
-
-    private static void Apply(PlayerRecord rec, PlayerEventKind kind, DateTime at)
-    {
-        if (rec.FirstSeen is null || at < rec.FirstSeen) rec.FirstSeen = at;
-
-        switch (kind)
-        {
-            case PlayerEventKind.Join:
-                // A join with a session still open means the leave was never seen (a crash, a log cut
-                // short). Count it up to the last thing that player did, not up to now.
-                if (rec.OpenSince is { } open) AddPlayed(rec, open, rec.LastEventAt ?? open);
-                rec.OpenSince = at;
-                rec.Sessions++;
-                rec.LastJoin = PlayerRecord.Max(rec.LastJoin, at);
-                break;
-            case PlayerEventKind.Leave:
-                if (rec.OpenSince is { } start) AddPlayed(rec, start, at);
-                rec.OpenSince = null;
-                rec.LastLeave = PlayerRecord.Max(rec.LastLeave, at);
-                break;
-            case PlayerEventKind.Chat:
-                rec.Messages++;
-                break;
-        }
-
-        rec.LastEventAt = PlayerRecord.Max(rec.LastEventAt, at);
-    }
-
-    private static void AddPlayed(PlayerRecord rec, DateTime from, DateTime to)
-    {
-        if (to > from) rec.SecondsPlayed += (long)(to - from).TotalSeconds;
     }
 
     // --- Importing old logs ---
@@ -324,9 +210,7 @@ public sealed class PlayerHistoryStore : IDisposable
         if (!IsName(player)) return Array.Empty<StoredEvent>();
         lock (_lock)
         {
-            return ReadLines(Key(player))
-                .Select(Deserialize)
-                .OfType<StoredEvent>()
+            return _events.Read(Key(player))
                 .OrderByDescending(e => e.At)
                 .ToList();
         }
@@ -342,7 +226,7 @@ public sealed class PlayerHistoryStore : IDisposable
         {
             var key = Key(player);
             _index.Players.Remove(key);
-            FileCleanup.TryDelete(EventsPath(key));
+            _events.Delete(key);
             _dirty = true;
         }
         Flush();
@@ -354,12 +238,7 @@ public sealed class PlayerHistoryStore : IDisposable
         lock (_lock)
         {
             _index = new Index { Imported = true };
-            try
-            {
-                var events = Path.Combine(_directory, "events");
-                if (Directory.Exists(events)) Directory.Delete(events, recursive: true);
-            }
-            catch { /* a file in use: whatever is left is dropped by the next prune */ }
+            _events.DeleteAll();
             _dirty = true;
         }
         Flush();
@@ -382,7 +261,7 @@ public sealed class PlayerHistoryStore : IDisposable
                 if ((rec.LastSeen ?? rec.FirstSeen ?? DateTime.MinValue) < cutoff && rec.OpenSince is null)
                 {
                     _index.Players.Remove(key);
-                    FileCleanup.TryDelete(EventsPath(key));
+                    _events.Delete(key);
                     _dirty = true;
                     continue;
                 }
@@ -435,41 +314,18 @@ public sealed class PlayerHistoryStore : IDisposable
             lock (_lock)
             {
                 // Back since it was forgotten: the file is theirs again.
-                if (!_index.Players.ContainsKey(key)) FileCleanup.TryDelete(EventsPath(key));
+                if (!_index.Players.ContainsKey(key)) _events.Delete(key);
             }
         }
     }
 
-    /// <summary>
-    /// Rewrites a player's events keeping the newest <paramref name="max"/>, none older than the cutoff.
-    /// </summary>
+    /// <summary>Compacts a player's events and keeps the count of them. Under <see cref="_lock"/>.</summary>
     private void Compact(string key, PlayerRecord rec, int max, DateTime? cutoff)
     {
-        var lines = ReadLines(key).ToList();
-        var kept = lines
-            .Select(l => (Line: l, Event: Deserialize(l)))
-            .Where(x => x.Event is not null && (cutoff is null || x.Event.At >= cutoff))
-            .OrderBy(x => x.Event!.At)
-            .Select(x => x.Line)
-            .ToList();
-        if (kept.Count > max) kept = kept.Skip(kept.Count - max).ToList();
-
-        if (kept.Count != lines.Count)
-        {
-            try
-            {
-                if (kept.Count == 0) FileCleanup.TryDelete(EventsPath(key));
-                else File.WriteAllText(EventsPath(key), string.Join("\n", kept) + "\n", Utf8);
-            }
-            catch (Exception ex)
-            {
-                // Same reason as in TryAppend. The count stays as it was, so the next record tries again.
-                NoteWriteFailure(ex);
-                return;
-            }
-            _dirty = true;
-        }
-        rec.EventCount = kept.Count;
+        // A refused rewrite leaves the count as it was, so the next record tries again.
+        if (_events.Compact(key, max, cutoff) is not { } result) return;
+        if (result.Rewritten) _dirty = true;
+        rec.EventCount = result.Count;
     }
 
     // --- Disk ---
@@ -484,7 +340,7 @@ public sealed class PlayerHistoryStore : IDisposable
             {
                 Directory.CreateDirectory(_directory);
                 var tmp = IndexPath + ".tmp";
-                File.WriteAllText(tmp, JsonSerializer.Serialize(_index, IndexJson), Utf8);
+                File.WriteAllText(tmp, JsonSerializer.Serialize(_index, IndexJson), PlayerEventLog.Utf8);
                 File.Move(tmp, IndexPath, overwrite: true);
                 _dirty = false;
             }
@@ -566,8 +422,6 @@ public sealed class PlayerHistoryStore : IDisposable
 
     private const int MaxText = 256;   // Minecraft's own chat limit
 
-    private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
-
     private static readonly JsonSerializerOptions IndexJson = new() { WriteIndented = false };
 
     private sealed class Index
@@ -575,68 +429,6 @@ public sealed class PlayerHistoryStore : IDisposable
         public int Version { get; set; } = 1;
         public bool Imported { get; set; }
         public Dictionary<string, PlayerRecord> Players { get; set; } = new(StringComparer.Ordinal);
-    }
-
-    private sealed record Line(
-        [property: JsonPropertyName("t")] long T,
-        [property: JsonPropertyName("k")] string K,
-        [property: JsonPropertyName("m")][property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? M);
-
-    private static readonly JsonSerializerOptions LineJson = new()
-    {
-        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
-    };
-
-    private static string Serialize(DateTime atUtc, PlayerEventKind kind, string? text) =>
-        JsonSerializer.Serialize(new Line(new DateTimeOffset(DateTime.SpecifyKind(atUtc, DateTimeKind.Utc))
-            .ToUnixTimeSeconds(),
-            KindName(kind), text), LineJson);
-
-    private static StoredEvent? Deserialize(string line)
-    {
-        try
-        {
-            var l = JsonSerializer.Deserialize<Line>(line, LineJson);
-            if (l is null || KindOf(l.K) is not { } kind) return null;
-            return new StoredEvent(DateTimeOffset.FromUnixTimeSeconds(l.T).UtcDateTime, kind, l.M);
-        }
-        catch
-        {
-            return null;   // a line cut short by a crash is skipped, not fatal
-        }
-    }
-
-    private static string KindName(PlayerEventKind kind) => kind switch
-    {
-        PlayerEventKind.Join => "join",
-        PlayerEventKind.Leave => "leave",
-        PlayerEventKind.Chat => "chat",
-        PlayerEventKind.Death => "death",
-        _ => "adv"
-    };
-
-    private static PlayerEventKind? KindOf(string name) => name switch
-    {
-        "join" => PlayerEventKind.Join,
-        "leave" => PlayerEventKind.Leave,
-        "chat" => PlayerEventKind.Chat,
-        "death" => PlayerEventKind.Death,
-        "adv" => PlayerEventKind.Advancement,
-        _ => null
-    };
-
-    private IEnumerable<string> ReadLines(string key)
-    {
-        var path = EventsPath(key);
-        if (!File.Exists(path)) return Array.Empty<string>();
-        try
-        {
-            return File.ReadAllLines(path, Utf8).Where(l => l.Length > 0).ToList();
-        }
-        catch
-        {
-            return Array.Empty<string>();
-        }
     }
 
     private PlayerRecord GetOrAdd(string key, string name)
@@ -652,7 +444,7 @@ public sealed class PlayerHistoryStore : IDisposable
         try
         {
             if (File.Exists(IndexPath) &&
-                JsonSerializer.Deserialize<Index>(File.ReadAllText(IndexPath, Utf8), IndexJson) is { } loaded)
+                JsonSerializer.Deserialize<Index>(File.ReadAllText(IndexPath, PlayerEventLog.Utf8), IndexJson) is { } loaded)
             {
                 loaded.Players = new Dictionary<string, PlayerRecord>(loaded.Players, StringComparer.Ordinal);
                 return loaded;
