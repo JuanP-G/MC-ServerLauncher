@@ -56,6 +56,7 @@ public class ServerConfigEffectsTests
         {
             var feedsSomething = row.ServerProperties.Length > 0
                                  || row.ModsProperties.Length > 0
+                                 || row.FirewallProperties.Length > 0
                                  || row.Effects != ConfigEffect.None;
 
             Assert.True(feedsSomething == (row.NothingShowsIt is null),
@@ -83,6 +84,10 @@ public class ServerConfigEffectsTests
             foreach (var name in row.ModsProperties)
                 Assert.True(typeof(ServerModsViewModel).GetProperty(name) is not null,
                     $"{row.ConfigProperty} announces ServerModsViewModel.{name}, which does not exist.");
+
+            foreach (var name in row.FirewallProperties)
+                Assert.True(typeof(FirewallNoticeViewModel).GetProperty(name) is not null,
+                    $"{row.ConfigProperty} announces FirewallNoticeViewModel.{name}, which does not exist.");
         }
     }
 
@@ -100,6 +105,9 @@ public class ServerConfigEffectsTests
         Assert.Equal(
             ServerConfigEffects.All.SelectMany(r => r.ModsProperties).Distinct().OrderBy(n => n),
             all.ModsProperties.OrderBy(n => n));
+        Assert.Equal(
+            ServerConfigEffects.All.SelectMany(r => r.FirewallProperties).Distinct().OrderBy(n => n),
+            all.FirewallProperties.OrderBy(n => n));
 
         foreach (var row in ServerConfigEffects.All)
             Assert.True(all.Effects.HasFlag(row.Effects),

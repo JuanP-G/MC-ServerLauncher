@@ -95,7 +95,11 @@ public static class ServerConfigEffects
         string[] ServerProperties,
         string[] ModsProperties,
         ConfigEffect Effects,
-        string? NothingShowsIt = null);
+        string? NothingShowsIt = null)
+    {
+        /// <summary>Properties of <see cref="FirewallNoticeViewModel"/> to announce.</summary>
+        public string[] FirewallProperties { get; init; } = Array.Empty<string>();
+    }
 
     private static readonly string[] None = Array.Empty<string>();
 
@@ -220,8 +224,11 @@ public static class ServerConfigEffects
         // switching it on and moving the port have to open or move a socket, for the same reason as
         // WakeOnDemand above.
         new(nameof(ServerConfig.CrossplayEnabled),
-            new[] { nameof(ServerViewModel.IsCrossplayOn), nameof(ServerViewModel.ShowFirewallNotice) }, None,
-            ConfigEffect.RestartWakeListener | ConfigEffect.RecheckFirewall),
+            new[] { nameof(ServerViewModel.IsCrossplayOn) }, None,
+            ConfigEffect.RestartWakeListener | ConfigEffect.RecheckFirewall)
+        {
+            FirewallProperties = new[] { nameof(FirewallNoticeViewModel.ShowFirewallNotice) }
+        },
 
         Unshown(nameof(ServerConfig.BedrockNetherNet),
             "only the settings page shows it; saving applies it"),
@@ -235,8 +242,10 @@ public static class ServerConfigEffects
             ConfigEffect.RestartWakeListener | ConfigEffect.RecheckFirewall),
 
         // The notice stays away for the problem that was dismissed, and comes back for another.
-        new(nameof(ServerConfig.FirewallNoticeDismissed),
-            new[] { nameof(ServerViewModel.ShowFirewallNotice) }, None, ConfigEffect.None),
+        new(nameof(ServerConfig.FirewallNoticeDismissed), None, None, ConfigEffect.None)
+        {
+            FirewallProperties = new[] { nameof(FirewallNoticeViewModel.ShowFirewallNotice) }
+        },
 
         Unshown(nameof(ServerConfig.UseCustomNotifications),
             "Read at the moment a notification would be raised."),
@@ -258,5 +267,8 @@ public static class ServerConfigEffects
         "*",
         All.SelectMany(r => r.ServerProperties).Distinct().ToArray(),
         All.SelectMany(r => r.ModsProperties).Distinct().ToArray(),
-        All.Aggregate(ConfigEffect.None, (all, r) => all | r.Effects));
+        All.Aggregate(ConfigEffect.None, (all, r) => all | r.Effects))
+    {
+        FirewallProperties = All.SelectMany(r => r.FirewallProperties).Distinct().ToArray()
+    };
 }

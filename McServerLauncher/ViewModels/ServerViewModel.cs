@@ -318,6 +318,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
     public ServerBackupsViewModel Backups { get; }
 
+    /// <summary>The Windows Firewall notice about the Bedrock port.</summary>
+    public FirewallNoticeViewModel Firewall { get; }
+
     /// <summary>What the folder takes on disk.</summary>
     public ServerDiskViewModel Disk { get; }
 
@@ -452,6 +455,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         _admin = new PlayerAdmin(this, _properties, _whitelist, _players);
         _tunnel = CreateTunnelTracker(config);
         _idle = CreateIdleShutdown();
+        Firewall = new FirewallNoticeViewModel(config, () => State, () => IsCrossplayOn, () => ConfigChanged?.Invoke());
 
         _statsTimer = NewTimer(TimeSpan.FromSeconds(2), (_, _) => OnStatsTimerTick());
         // The Playit service runs in the background; we poll its state periodically, and the
@@ -600,6 +604,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
         foreach (var name in row.ServerProperties)
             OnPropertyChanged(name);
+        foreach (var name in row.FirewallProperties)
+            Firewall.Announce(name);
 
         if (row.Effects.HasFlag(ConfigEffect.RereadPort)) RefreshPort();
         if (row.Effects.HasFlag(ConfigEffect.RereadInfo)) RefreshInfo();
@@ -611,7 +617,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         // port are switched on and moved while the server runs, the usual way to set them up).
         if (row.Effects.HasFlag(ConfigEffect.RestartWakeListener)) FollowPortChange();
         if (row.Effects.HasFlag(ConfigEffect.ReloadBackups)) Backups.RefreshIfLoaded();
-        if (row.Effects.HasFlag(ConfigEffect.RecheckFirewall)) _ = RefreshFirewallNoticeAsync();
+        if (row.Effects.HasFlag(ConfigEffect.RecheckFirewall)) _ = Firewall.RefreshFirewallNoticeAsync();
         if (row.Effects.HasFlag(ConfigEffect.RefreshTunnels))
         {
             _ = _tunnel.RefreshAsync();
@@ -652,7 +658,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         // public port can change, and Geyser has to be re-pointed at it or the server quietly stops
         // being reachable from Bedrock.
         _ = RefreshBedrockAddressAsync();
-        _ = RefreshFirewallNoticeAsync();
+        _ = Firewall.RefreshFirewallNoticeAsync();
 
         // Also here, not only on the transition to Stopped: opening the app finds every server
         // already stopped and fires no state change, so waiting for one would mean wake-on-demand
@@ -859,7 +865,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             BackupCoordinator.ClockStarted(DateTime.UtcNow);
             _autoBackupTimer.Start();
 
-            _ = RecheckFirewallAfterStartAsync();   // once Geyser listens
+            _ = Firewall.RecheckFirewallAfterStartAsync();   // once Geyser listens
         }
         else if (state == ServerState.Stopped)
         {
@@ -885,7 +891,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             UpdatePlayerCount();
             RefreshPlayers(); // the files (ops/banned/whitelist) may have changed
             _wake.Start();
-            _ = RefreshFirewallNoticeAsync();   // the sleeping listener is the launcher's, not Java's
+            _ = Firewall.RefreshFirewallNoticeAsync();   // the sleeping listener is the launcher's, not Java's
             _admin.ServerStopped();   // the next start reads the file as it is
 
             // However it stopped — a crash, "stop" typed in the console. A stop the app asked for
