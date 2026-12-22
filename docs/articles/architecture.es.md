@@ -252,9 +252,10 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 >   «¿pueden entrar?».
 > - **Ayudas compartidas.** `AppPaths` (las carpetas de datos), `AppHttp` (el único sitio donde se crea un
 >   `HttpClient`), `FileCleanup` (borrar sin lanzar) y `FileModes` (hacer ejecutable un archivo).
-> - **Diálogos.** El código que tiene que preguntar pasa por `Dialogs.Current` (`IDialogService`),
->   que en la app es `MessageBox` y en las pruebas un doble. Sigue siendo una ventana modal, como
->   antes; no se ha añadido nada que se abra fuera de la app.
+> - **Diálogos.** Un view model que tiene que hacer una pregunta, pedir dónde guardar un zip o qué
+>   hacer con las dependencias que faltan pasa por `IDialogService` (`Dialogs.Current` si no le dan
+>   otro), que en la app abre las ventanas de verdad y en las pruebas es un doble. Ningún view model
+>   construye una vista ni un diálogo; una prueba lo comprueba.
 >
 > Los métodos largos que quedaban se partieron igual, en pasos con nombre que se leen a un solo nivel
 > (`ConnectionTestViewModel.RunAsync`, `PlayitAgentRunner.StartAsync`,

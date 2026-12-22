@@ -362,14 +362,21 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         _ => string.Empty
     };
 
+    private readonly IDialogService? _dialogs;
+
+    /// <summary>The dialogs this was given, or whatever the app uses at the moment of asking.</summary>
+    private IDialogService Dialog => _dialogs ?? Dialogs.Current;
+
     public ServerModsViewModel(ServerConfig config) : this(config, new ModrinthService())
     {
     }
 
     /// <param name="config">The server this tab belongs to.</param>
     /// <param name="store">The one store everything in the panel asks; the tests hand it a fake.</param>
-    internal ServerModsViewModel(ServerConfig config, ModrinthService store)
+    /// <param name="dialogs">What to ask the user through; the app's own when not given.</param>
+    internal ServerModsViewModel(ServerConfig config, ModrinthService store, IDialogService? dialogs = null)
     {
+        _dialogs = dialogs;
         _config = config;
         _modrinthService = store;
         _pendingUpdates = new PendingUpdateStore(config);
@@ -383,7 +390,7 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         _installer = new ModInstaller(config, _modrinthService, _index, _dependencyInstaller, JarsInUse);
         _cleanupScanner = new CleanupScanner(config, _modrinthService, _index, () => Ledger);
         Export = new ModpackExportViewModel(config,
-            new ModpackExporter(config, _index, _modrinthService, () => HowToPlaySteps));
+            new ModpackExporter(config, _index, _modrinthService, () => HowToPlaySteps), dialogs: dialogs);
         PlayerPack = new PlayerPackViewModel(config, Notice);
         MissingLibraries = new MissingDependenciesViewModel(_dependencyInstaller,
             message => UpdateStatus = message, RefreshInstalledMods);
@@ -685,7 +692,7 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
 
         // Asked first, like deleting a backup: the file is gone for good, not to the recycle bin,
         // and the button sits one row from the switch that only disables a mod.
-        if (!await Dialogs.Current.ConfirmAsync(
+        if (!await Dialog.ConfirmAsync(
                 Localizer.Format("Mods_ConfirmDeleteFmt", mod.FileName), ContentTabTitle))
             return;
 
@@ -696,7 +703,7 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             // Typically the file is locked because the server is running.
-            await Dialogs.Current.ShowAsync(
+            await Dialog.ShowAsync(
                 Localizer.Format("Msg_ModDeleteError",
                     ErrorMessages.Describe(ex)), ContentTabTitle);
         }

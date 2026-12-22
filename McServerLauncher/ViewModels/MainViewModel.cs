@@ -625,8 +625,7 @@ public partial class MainViewModel : ObservableObject
         // leaves an orphan tunnel on the account that nothing will ever clean up.
         var bedrockPort = CrossplayService.EffectiveBedrockPort(server.Config);
 
-        if (Owner is null) return;
-        if (await RequiredPanels.AskToDeleteAsync(Owner, server.Name, folder) is not { } choice)
+        if (await RequiredPanels.AskToDeleteAsync(server.Name, folder) is not { } choice)
             return;
 
         var name = server.Name;

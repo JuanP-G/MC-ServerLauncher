@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using McServerLauncher.Localization;
 using McServerLauncher.Services;
+using McServerLauncher.ViewModels;
 
 namespace McServerLauncher.Views;
 
@@ -11,19 +12,6 @@ namespace McServerLauncher.Views;
 /// <param name="Id">The id or plugin name that is missing.</param>
 /// <param name="NeededByText">A ready-made line naming the jars waiting on it.</param>
 public record MissingDependencyRow(string Id, string NeededByText);
-
-/// <summary>What the user decided about a server whose content is missing something.</summary>
-public enum MissingDependenciesChoice
-{
-    /// <summary>Do not start. The default for anything unexpected, including closing the window.</summary>
-    Cancel,
-
-    /// <summary>Fetch what is missing, then start.</summary>
-    InstallAndStart,
-
-    /// <summary>Start as things are.</summary>
-    StartAnyway
-}
 
 /// <summary>
 /// Shown before starting a server whose mods or plugins are waiting on something that is not there.

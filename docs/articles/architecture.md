@@ -244,9 +244,10 @@ The project (`McServerLauncher/`) is organized by responsibility:
 >   the pure answers to "what does the tunnel look like" and "can people reach this".
 > - **Small shared helpers.** `AppPaths` (the data folders), `AppHttp` (the one place an
 >   `HttpClient` is made), `FileCleanup` (delete without throwing) and `FileModes` (make a file executable).
-> - **Dialogs.** Code that has to ask a question goes through `Dialogs.Current`
->   (`IDialogService`), which is `MessageBox` in the app and a fake in tests. It is still a modal
->   window, as before; nothing was added that opens outside the app.
+> - **Dialogs.** A view model that has to ask a question, the save path of a zip or what to do about
+>   missing dependencies goes through `IDialogService` (`Dialogs.Current` unless one is handed to it),
+>   which opens the real windows in the app and is a fake in tests. No view model makes a view or a
+>   dialog; a test says so.
 >
 > The longer methods that remained were split the same way — into named steps that each read at one
 > level (`ConnectionTestViewModel.RunAsync`, `PlayitAgentRunner.StartAsync`,

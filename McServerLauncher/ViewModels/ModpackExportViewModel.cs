@@ -1,4 +1,3 @@
-using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using McServerLauncher.Localization;
@@ -18,27 +17,20 @@ public sealed partial class ModpackExportViewModel : ObservableObject
     /// <summary>Asks where to save, given a suggested file name. Null when the user backs out.</summary>
     private readonly Func<string, Task<string?>> _pickDestination;
 
+    private readonly IDialogService? _dialogs;
+
+    /// <summary>The dialogs this was given, or whatever the app uses at the moment of asking.</summary>
+    private IDialogService Dialog => _dialogs ?? Dialogs.Current;
+
     internal ModpackExportViewModel(ServerConfig config, ModpackExporter exporter,
-        Func<string, Task<string?>>? pickDestination = null)
+        Func<string, Task<string?>>? pickDestination = null,
+        IDialogService? dialogs = null)
     {
         _config = config;
+        _dialogs = dialogs;
         _exporter = exporter;
-        _pickDestination = pickDestination ?? AskWhereToSaveAsync;
-    }
-
-    private static async Task<string?> AskWhereToSaveAsync(string suggestedName)
-    {
-        if (AppWindows.Main is not { } top) return null;
-
-        var file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
-        {
-            Title = Localizer.Get("Export_Modpack"),
-            DefaultExtension = "zip",
-            SuggestedFileName = suggestedName,
-            FileTypeChoices = new[] { new FilePickerFileType("ZIP Archive") { Patterns = new[] { "*.zip" } } }
-        });
-
-        return file?.Path.LocalPath;
+        _pickDestination = pickDestination
+            ?? (name => Dialog.PickZipDestinationAsync(Localizer.Get("Export_Modpack"), name));
     }
 
     /// <summary>Asks where to put the pack, and builds it there.</summary>
@@ -67,7 +59,7 @@ public sealed partial class ModpackExportViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            await Dialogs.Current.ShowAsync(
+            await Dialog.ShowAsync(
                 Localizer.Format("Msg_ExportError",
                     ErrorMessages.Describe(ex)), Localizer.Get("Export_Modpack"));
         }
@@ -137,7 +129,7 @@ public sealed partial class ModpackExportViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            await Dialogs.Current.ShowAsync(
+            await Dialog.ShowAsync(
                 Localizer.Format("Msg_ExportError",
                     ErrorMessages.Describe(ex)), Localizer.Get("Export_Modpack"));
         }

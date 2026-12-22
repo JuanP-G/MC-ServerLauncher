@@ -1,4 +1,3 @@
-using Avalonia.Controls;
 using McServerLauncher.Views;
 using McServerLauncher.Views.ServerSettings;
 
@@ -18,7 +17,7 @@ internal interface IServerPanels
         IEnumerable<int> usedBedrockPorts);
 
     /// <summary>Asks before a server is removed; null when the answer is to keep it.</summary>
-    Task<DeleteServerChoice?> AskToDeleteAsync(Window owner, string serverName, string folder);
+    Task<DeleteServerChoice?> AskToDeleteAsync(string serverName, string folder);
 
     /// <summary>A server's settings, open on a page.</summary>
     IServerSettingsPanel Settings(ServerViewModel server, ServerSettingsPage page, PortOwners portOwners);

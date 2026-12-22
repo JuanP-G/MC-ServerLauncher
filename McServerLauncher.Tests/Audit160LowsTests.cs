@@ -17,6 +17,13 @@ public class Audit160LowsTests : IDisposable
 {
     private sealed class RecordingDialogs : IDialogService
     {
+        public Task<string?> PickZipDestinationAsync(string title, string suggestedName) =>
+            Task.FromResult<string?>(null);
+
+        public Task<MissingDependenciesChoice> AskMissingDependenciesAsync(string serverName,
+            IReadOnlyList<ContentDependencyCheck.Missing> missing) =>
+            Task.FromResult(MissingDependenciesChoice.Cancel);
+
         public List<string> Shown { get; } = [];
 
         public Task ShowAsync(string message, string title, Window? owner = null)
