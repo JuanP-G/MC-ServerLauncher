@@ -23,8 +23,9 @@ public partial class WorldSection : UserControl, IServerSettingsSection
         InitializeComponent();
         _draft = draft;
         _bindings = new PropertyBindings(draft);
-        _bindings.Number(ViewDistanceBox, "view-distance", 10);
-        _bindings.Number(SimulationDistanceBox, "simulation-distance", 10);
+        _bindings.Number(ViewDistanceBox, "view-distance", ServerPropertiesService.DefaultViewDistance);
+        _bindings.Number(SimulationDistanceBox, "simulation-distance",
+            ServerPropertiesService.DefaultSimulationDistance);
         _bindings.Toggle(GenerateStructuresToggle, "generate-structures", true);
         Reload();
     }

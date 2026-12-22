@@ -147,8 +147,7 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>The version running, as its release calls it.</summary>
     public string VersionText =>
-        Changelog.Format(System.Reflection.Assembly.GetExecutingAssembly().GetName().Version
-            ?? new Version(0, 0));
+        Changelog.Format(Changelog.Running());
 
     /// <summary>"Version 1.12.1 · MIT", under the name in About.</summary>
     public string VersionLineText => Localizer.Format("About_VersionFmt", VersionText);
@@ -305,18 +304,9 @@ public partial class MainViewModel : ObservableObject
                 .ToList(),
         };
 
-        // Make the saved notification preferences the app-wide defaults for this session.
-        NotificationPreferences.Global = _appSettings.Notifications;
-        // Unread settings do not say how long the history is kept, so nothing of it is dropped.
-        PlayerHistoryPreferences.Current = _settings.LastLoadOutcome == AtomicJsonFile.LoadOutcome.Unreadable
-            ? new PlayerHistorySettings
-            {
-                RetentionDays = PlayerHistorySettings.MaxDays,
-                MaxEventsPerPlayer = PlayerHistorySettings.MaxEvents
-            }
-            : _appSettings.PlayerHistory.Clamped();
-        MemoryPreferences.DedicatedMachine = _appSettings.DedicatedServerMachine;
-        MemoryPreferences.AgentEnabled = _appSettings.MemoryAgentEnabled;
+        // Make the saved preferences the app-wide ones for this session.
+        AppPreferences.Publish(_appSettings,
+            unreadable: _settings.LastLoadOutcome == AtomicJsonFile.LoadOutcome.Unreadable);
         ApplyConsoleColours();
         ApplyWindowBehavior();
 
@@ -576,8 +566,7 @@ public partial class MainViewModel : ObservableObject
         if (IsUpdating) return;
         if (manual) UpdateCheckState = UpdateCheckState.Checking;
 
-        var current = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version
-            ?? new Version(0, 0);
+        var current = Changelog.Running();
         var (state, info) = await UpdateCheck.RunAsync(
             () => new UpdateService().CheckAsync(current, _appSettings.ReceiveBetas));
 

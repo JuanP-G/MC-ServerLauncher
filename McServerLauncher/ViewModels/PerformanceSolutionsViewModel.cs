@@ -142,8 +142,10 @@ public sealed partial class PerformanceSolutionsViewModel : ObservableObject, ID
     {
         var config = _host.Config;
         var props = _host.ReadProperties();
-        var sim = IntOf(props, "simulation-distance");
-        var view = IntOf(props, "view-distance");
+        var sim = ServerPropertiesService.GetInt(props, "simulation-distance",
+            ServerPropertiesService.DefaultSimulationDistance);
+        var view = ServerPropertiesService.GetInt(props, "view-distance",
+            ServerPropertiesService.DefaultViewDistance);
         var (paperView, paperSim) = ServerTypeCatalog.IsPluginBased(config.Type)
             ? PaperDistanceOverride.Read(config.FolderPath)
             : (false, false);
@@ -171,9 +173,6 @@ public sealed partial class PerformanceSolutionsViewModel : ObservableObject, ID
         if (ServerTypeCatalog.HasContent(config.Type))
             _ = LoadContentAsync(status, advice.Any(a => a.Kind == AdviceKind.InstallSpark));
     }
-
-    private static int IntOf(IReadOnlyDictionary<string, string> props, string key) =>
-        props.TryGetValue(key, out var v) && int.TryParse(v, out var n) ? n : 10;
 
     private SolutionRow DistanceRow(string key, Advice advice, bool overriddenByPaper, string titleKey,
         string detailKey)

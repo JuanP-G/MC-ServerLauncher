@@ -66,4 +66,43 @@ public class SingleDefinitionTests
         Assert.Null(ConsoleLineClassifier.MessageBody("no prefix here"));
         Assert.Null(ConsoleLineClassifier.MessageBody("no prefix here"));
     }
+
+    [Fact]
+    public void TheDistanceDefaultsAreWrittenOnce()
+    {
+        OnlyIn(@"""(view|simulation)-distance"",\s*10\b");
+        OnlyIn(@"\?\s*n\s*:\s*10\b");
+    }
+
+    [Theory]
+    [InlineData("12", 12)]
+    [InlineData("-3", -3)]
+    [InlineData("", 7)]
+    [InlineData("far", 7)]
+    [InlineData(null, 7)]
+    public void ANumberOfServerPropertiesFallsBackWhenItIsNotOne(string? raw, int expected)
+    {
+        var props = new Dictionary<string, string>();
+        if (raw is not null) props["view-distance"] = raw;
+
+        Assert.Equal(expected, ServerPropertiesService.GetInt(props, "view-distance", 7));
+    }
+
+    [Fact]
+    public void RereadingPortAndInfoIsOneCall()
+    {
+        var path = Path.Combine(LocalizationTests.RepoRoot(), "McServerLauncher", "ViewModels", "ServerViewModel.cs");
+        var pairs = Regex.Matches(File.ReadAllText(path), @"RefreshPort\(\);\s+RefreshInfo\(\);");
+
+        Assert.Single(pairs);
+    }
+
+    [Fact]
+    public void TheRunningVersionIsReadFromTheAssemblyOnce() =>
+        OnlyIn(@"GetName\(\)\.Version", "Changelog.cs", "CrashLog.cs");
+
+    [Fact]
+    public void TheSettingsReachTheStaticHoldersThroughOneDoor() =>
+        OnlyIn(@"\b(NotificationPreferences\.Global|PlayerHistoryPreferences\.Current|MemoryPreferences\.\w+)\s*=[^=]",
+            "AppPreferences.cs");
 }

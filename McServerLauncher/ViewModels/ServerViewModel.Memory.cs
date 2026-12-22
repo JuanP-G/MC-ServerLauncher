@@ -173,16 +173,15 @@ public partial class ServerViewModel
         _agentTicks = 0;
         _memTracker = new MemorySessionTracker(new MemorySessionStart(
             DateTime.UtcNow, plan.Mode, plan.CeilingMb, _runJavaMajor, _runModCount,
-            Distance(props, "view-distance"), Distance(props, "simulation-distance")));
+            ServerPropertiesService.GetInt(props, "view-distance", ServerPropertiesService.DefaultViewDistance),
+            ServerPropertiesService.GetInt(props, "simulation-distance",
+                ServerPropertiesService.DefaultSimulationDistance)));
         _gcTail = plan.Flags.Any(f => f.StartsWith("-Xlog:gc:file=", StringComparison.Ordinal))
             ? new GcLogTail(GcLogging.LogPath(Config.FolderPath))
             : null;
         _gcPump = Task.CompletedTask;
         _gcLogFailureNoted = false;
     }
-
-    private static int Distance(IReadOnlyDictionary<string, string> props, string key) =>
-        props.TryGetValue(key, out var v) && int.TryParse(v, out var n) ? n : 10;
 
     /// <summary>Gives up on a run whose process never started.</summary>
     private void AbandonMemoryRun()

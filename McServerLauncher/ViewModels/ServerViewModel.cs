@@ -464,11 +464,10 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         InitPerformance();
         InitDisk();
 
-        // Before RefreshInfo, which refreshes the player lists and with them this.
+        // Before RefreshFromDisk, which refreshes the player lists and with them this.
         History = new PlayerHistoryViewModel(this);
 
-        RefreshPort();
-        RefreshInfo();
+        RefreshFromDisk();
         Mods = new ServerModsViewModel(config) { IsServerRunning = () => IsRunning };
 
         _preflight = CreatePreflight(config);
@@ -1215,12 +1214,11 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
         try
         {
-            // Before RefreshPort and the busy-port check below: while the server sleeps we are the
+            // Before rereading the port and the busy-port check below: while the server sleeps we are the
             // ones holding its port, and the check would offer to kill our own process.
             _wake.Stop();
 
-            RefreshPort();
-            RefreshInfo();
+            RefreshFromDisk();
 
             if (!await PassPreflightAsync(isAutoRestart))
                 return;

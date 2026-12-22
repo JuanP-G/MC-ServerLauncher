@@ -14,6 +14,12 @@ public class ServerPropertiesService
     /// <summary>The player limit when <c>server.properties</c> sets none: Minecraft's own.</summary>
     public const int DefaultMaxPlayers = 20;
 
+    /// <summary>The <c>view-distance</c> when <c>server.properties</c> sets none: Minecraft's own.</summary>
+    public const int DefaultViewDistance = 10;
+
+    /// <summary>The <c>simulation-distance</c> when <c>server.properties</c> sets none: Minecraft's own.</summary>
+    public const int DefaultSimulationDistance = 10;
+
     /// <summary>
     /// Reads server.properties and returns a key→value dictionary.
     /// Returns empty if the file does not exist.
@@ -73,6 +79,10 @@ public class ServerPropertiesService
     /// <summary>One true/false key of <paramref name="props"/>, see <see cref="ParseBool"/>.</summary>
     public static bool GetBool(IReadOnlyDictionary<string, string> props, string key, bool fallback) =>
         ParseBool(props.TryGetValue(key, out var raw) ? raw : null, fallback);
+
+    /// <summary>One whole number of <paramref name="props"/>, or <paramref name="fallback"/> when the key is absent or is not one.</summary>
+    public static int GetInt(IReadOnlyDictionary<string, string> props, string key, int fallback) =>
+        props.TryGetValue(key, out var raw) && int.TryParse(raw, out var number) ? number : fallback;
 
     /// <summary>The key the world folder's name is kept under.</summary>
     public const string LevelNameKey = "level-name";
