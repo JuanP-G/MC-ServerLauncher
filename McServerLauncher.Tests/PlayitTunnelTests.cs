@@ -17,7 +17,7 @@ public class PlayitTunnelTests
     [Fact]
     public void JavaIsTcp()
     {
-        var (type, port) = PlayitApiService.Wire(PlayitApiService.TunnelEdition.Java);
+        var (type, port) = PlayitApiService.Wire(TunnelEdition.Java);
 
         Assert.Equal("minecraft-java", type);
         Assert.Equal("tcp", port);
@@ -26,7 +26,7 @@ public class PlayitTunnelTests
     [Fact]
     public void BedrockIsUdp()
     {
-        var (type, port) = PlayitApiService.Wire(PlayitApiService.TunnelEdition.Bedrock);
+        var (type, port) = PlayitApiService.Wire(TunnelEdition.Bedrock);
 
         Assert.Equal("nethernet", type);
         Assert.Equal("udp", port);
@@ -36,8 +36,8 @@ public class PlayitTunnelTests
     public void TheTwoEditionsAreNotTheSameTunnel()
     {
         // A copy-paste that left Bedrock on "tcp" would produce a tunnel that carries nothing.
-        Assert.NotEqual(PlayitApiService.Wire(PlayitApiService.TunnelEdition.Java),
-                        PlayitApiService.Wire(PlayitApiService.TunnelEdition.Bedrock));
+        Assert.NotEqual(PlayitApiService.Wire(TunnelEdition.Java),
+                        PlayitApiService.Wire(TunnelEdition.Bedrock));
     }
 
     // --- telling the two apart once they exist ---
@@ -45,8 +45,8 @@ public class PlayitTunnelTests
     [Fact]
     public void AUdpTunnelIsRecognisedAsTheBedrockOne()
     {
-        var java = new PlayitApiService.PlayitTunnel("1", "srv", 25565, "a.example", null, "tcp", 51000);
-        var bedrock = new PlayitApiService.PlayitTunnel("2", "srv", 19132, "a.example", null, "udp", 51001);
+        var java = new PlayitTunnel("1", "srv", 25565, "a.example", null, "tcp", 51000);
+        var bedrock = new PlayitTunnel("2", "srv", 19132, "a.example", null, "udp", 51001);
 
         Assert.False(java.IsUdp);
         Assert.True(bedrock.IsUdp);
@@ -57,7 +57,7 @@ public class PlayitTunnelTests
     {
         // The API's casing is not ours to depend on, and getting this wrong would make the app
         // think a crossplay server had no Bedrock tunnel and create a second one every start.
-        var tunnel = new PlayitApiService.PlayitTunnel("1", "srv", 19132, "a.example", null, "UDP", 51001);
+        var tunnel = new PlayitTunnel("1", "srv", 19132, "a.example", null, "UDP", 51001);
 
         Assert.True(tunnel.IsUdp);
     }
@@ -68,7 +68,7 @@ public class PlayitTunnelTests
         // Deleting used to match on the port alone while the lookup matched on port and protocol,
         // so removing a crossplay server could delete a tunnel of the account that merely shared
         // the number. Both go through one definition now, and deleting a tunnel is not undoable.
-        var tunnels = new List<PlayitApiService.PlayitTunnel>
+        var tunnels = new List<PlayitTunnel>
         {
             new("1", "otro", 19132, "a.example", null, "tcp", 51000),
             new("2", "mio",  19132, "b.example", null, "udp", 51001),
@@ -84,7 +84,7 @@ public class PlayitTunnelTests
     [Fact]
     public void ACustomDomainWinsOverTheAssignedOne()
     {
-        var tunnel = new PlayitApiService.PlayitTunnel(
+        var tunnel = new PlayitTunnel(
             "1", "srv", 19132, "auto.playit.gg", "mio.example.com", "udp", 51001);
 
         Assert.Equal("mio.example.com", tunnel.Address);
@@ -95,7 +95,7 @@ public class PlayitTunnelTests
     {
         // Proto and PublicPort are optional so nothing that built a PlayitTunnel before has to
         // change; the default has to be the Java one, which is what every existing tunnel is.
-        var tunnel = new PlayitApiService.PlayitTunnel("1", "srv", 25565, "a.example", null);
+        var tunnel = new PlayitTunnel("1", "srv", 25565, "a.example", null);
 
         Assert.False(tunnel.IsUdp);
         Assert.Equal("tcp", tunnel.Proto);
@@ -109,7 +109,7 @@ public class PlayitTunnelTests
         // coincide, so the box labelled Java could hand the player the Bedrock address: a
         // plausible-looking answer that simply does not connect, and nothing on screen to suggest
         // which of the two you were reading.
-        var tunnels = new List<PlayitApiService.PlayitTunnel>
+        var tunnels = new List<PlayitTunnel>
         {
             new("1", "srv (Bedrock)", 25565, "bedrock.example", null, "udp", 51001),
             new("2", "srv",           25565, "java.example",    null, "tcp", 51000),
@@ -213,7 +213,7 @@ public class PlayitTunnelTests
             PlayitApiService.FetchFromEveryKeyAsync(PlayitApiService.DistinctKeys(null, "  "), _ =>
             {
                 asked = true;
-                return Task.FromResult(new List<PlayitApiService.PlayitTunnel>());
+                return Task.FromResult(new List<PlayitTunnel>());
             }));
 
         Assert.False(asked);
@@ -226,7 +226,7 @@ public class PlayitTunnelTests
         var tunnels = await PlayitApiService.FetchFromEveryKeyAsync(["clave"], key =>
         {
             usedKey = key;
-            return Task.FromResult(new List<PlayitApiService.PlayitTunnel>
+            return Task.FromResult(new List<PlayitTunnel>
             {
                 new("1", "srv", 19132, "a.example", null, "udp", 51001)
             });

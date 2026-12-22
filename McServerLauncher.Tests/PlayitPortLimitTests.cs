@@ -6,7 +6,7 @@ namespace McServerLauncher.Tests;
 /// <summary>The port limits and unserved tunnels read from <c>/tunnels/list</c>.</summary>
 public class PlayitPortLimitTests
 {
-    private static PlayitApiService.AccountPorts Parse(string json)
+    private static AccountPorts Parse(string json)
     {
         using var doc = JsonDocument.Parse(json);
         return PlayitApiService.ParsePorts(doc.RootElement);
@@ -32,14 +32,14 @@ public class PlayitPortLimitTests
 
         Assert.True(ports.Tcp.IsFull);
         Assert.False(ports.Udp.IsFull);
-        Assert.Equal(["over-port-limit", PlayitApiService.PendingReason], ports.Blocked.Select(t => t.Blocked));
+        Assert.Equal(["over-port-limit", PlayitTunnel.PendingReason], ports.Blocked.Select(t => t.Blocked));
         Assert.Equal([25566, 19132], ports.Blocked.Select(t => t.LocalPort));
     }
 
     [Fact]
     public void UnservedTunnelsJoinTheRunDataWithoutRepeating()
     {
-        PlayitApiService.PlayitTunnel[] running =
+        PlayitTunnel[] running =
             [new("ok", "a", 25565, "a.example", null), new("over", "b", 25566, null, null)];
 
         var all = PlayitApiService.WithBlocked(running, Parse(Reply));
@@ -49,7 +49,7 @@ public class PlayitPortLimitTests
     }
 
     [Theory]
-    [InlineData(3, PlayitApiService.PendingReason, false)]
+    [InlineData(3, PlayitTunnel.PendingReason, false)]
     [InlineData(7, "over-port-limit", true)]
     public void PendingOnlyMeansRefusedWhenTheAccountIsOverItsLimit(int desired, string reason, bool refused)
     {

@@ -127,7 +127,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     private int _hiddenPlayitTicks;
 
     // Whose the server's tunnel is and whether it is switched off, from the last lookup.
-    private PlayitApiService.TunnelOwner _tunnelOwner;
+    private TunnelOwner _tunnelOwner;
     private bool _tunnelDisabled;
     private string? _tunnelBlocked;
 
@@ -223,12 +223,12 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             : null)
         ?? TunnelAddressStates.KeyFor(TunnelState));
 
-    private void SetTunnel(PlayitApiService.PlayitTunnel? tunnel)
+    private void SetTunnel(PlayitTunnel? tunnel)
     {
-        _tunnelOwner = tunnel?.Owner ?? PlayitApiService.TunnelOwner.Unknown;
+        _tunnelOwner = tunnel?.Owner ?? TunnelOwner.Unknown;
         _tunnelBlocked = tunnel?.Blocked;
         _tunnelDisabled = (tunnel?.Disabled ?? false) || (tunnel?.IsRefused ?? false);
-        if (_tunnelOwner == PlayitApiService.TunnelOwner.Installed) _playit.RefreshState();
+        if (_tunnelOwner == TunnelOwner.Installed) _playit.RefreshState();
         RefreshPlayit();
     }
 
@@ -708,7 +708,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         // The system's own Playit service only matters when the app's agent is not the one in use:
         // asking it otherwise meant a systemctl every three seconds, per server, for an answer the
         // panel then ignored.
-        if (!_agent.HasSecret || _tunnelOwner == PlayitApiService.TunnelOwner.Installed)
+        if (!_agent.HasSecret || _tunnelOwner == TunnelOwner.Installed)
             _playit.RefreshState();
         // Every ~30 s (10 ticks of 3 s; ~5 min while in the tray) refresh the tunnel address.
         if (++_playitTickCounter % 10 == 0)
@@ -726,8 +726,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         // The wording follows the same agent the state does.
         var appAgent = _tunnelOwner switch
         {
-            PlayitApiService.TunnelOwner.App => true,
-            PlayitApiService.TunnelOwner.Installed => false,
+            TunnelOwner.App => true,
+            TunnelOwner.Installed => false,
             _ => _agent.HasSecret
         };
         PlayitStatusText = _tunnelDisabled

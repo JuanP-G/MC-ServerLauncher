@@ -1,4 +1,3 @@
-using static McServerLauncher.Services.PlayitApiService;
 
 namespace McServerLauncher.Services;
 

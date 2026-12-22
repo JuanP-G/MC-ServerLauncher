@@ -104,46 +104,6 @@ public class PlayitApiService
             "playit.toml"),
     };
 
-    /// <summary>One tunnel as the agent reports it.</summary>
-    /// <remarks>
-    /// <c>Proto</c> is "tcp" or "udp": a crossplay server has one of each, because Java is TCP and
-    /// Bedrock is UDP. <c>PublicPort</c> is the port players actually connect through, which is
-    /// never the local one — Bedrock clients have to be given it by hand, and Geyser needs it for
-    /// its <c>broadcast-port</c> setting.
-    /// </remarks>
-    public record PlayitTunnel(
-        string Id, string Name, int LocalPort, string? AssignedDomain, string? CustomDomain,
-        string Proto = "tcp", int PublicPort = 0, string AgentId = "", bool Disabled = false,
-        TunnelOwner Owner = TunnelOwner.Unknown, string? Blocked = null, string AgentName = "",
-        string Type = "")
-    {
-        /// <summary>What Playit announced it will do to this tunnel, or null.</summary>
-        public ExpireNotice? Expiry { get; init; }
-
-        /// <summary>A tunnel for Bedrock 26.60 and later. Its token is never kept on this record.</summary>
-        public bool IsNetherNet => Type is NetherNetType or "nethernet-with-signaling";
-
-        /// <summary>
-        /// The old RakNet Bedrock tunnel. Current clients cannot join through it, so it is never taken
-        /// for a server's Bedrock tunnel, although it shares its port and protocol with the new one.
-        /// </summary>
-        public bool IsLegacyBedrock => Type == "minecraft-bedrock";
-
-        /// <summary>True when Playit refuses to serve it. One still waiting for its address is not.</summary>
-        public bool IsRefused => Blocked is not null && Blocked != PendingReason;
-
-        public string? Address => string.IsNullOrEmpty(CustomDomain) ? AssignedDomain : CustomDomain;
-
-        /// <summary>True for the Bedrock half of a crossplay server.</summary>
-        public bool IsUdp => string.Equals(Proto, "udp", StringComparison.OrdinalIgnoreCase);
-    }
-
-    /// <summary>The tunnel type the app creates for Bedrock.</summary>
-    public const string NetherNetType = "nethernet";
-
-    /// <summary>The port Bedrock players type with a NetherNet tunnel, whatever port the tunnel shows.</summary>
-    public const int NetherNetPlayerPort = 19132;
-
     /// <summary>
     /// The token Geyser needs for a NetherNet tunnel, or null. A secret: it goes into Geyser's config and
     /// nowhere else.
@@ -178,67 +138,6 @@ public class PlayitApiService
 
         return null;
     }
-
-    /// <summary>Which of the two agents on this machine a tunnel belongs to.</summary>
-    public enum TunnelOwner
-    {
-        Unknown,
-        /// <summary>The agent the app runs itself (setup code).</summary>
-        App,
-        /// <summary>The Playit the user installed.</summary>
-        Installed
-    }
-
-    /// <summary>A tunnel Playit has accepted but not allocated yet. It has no local port to match on.</summary>
-    public record PendingTunnel(string Id, string Name, string Proto, bool Disabled);
-
-    /// <summary>What one agent reports: its id, its tunnels and the ones still being allocated.</summary>
-    public record AgentRunData(string AgentId, List<PlayitTunnel> Tunnels, List<PendingTunnel> Pending)
-    {
-        /// <summary>Playit's word for the state of the account as this agent sees it; "" when unsaid.</summary>
-        public string AccountStatus { get; init; } = "";
-    }
-
-    /// <summary>Playit's announcement that it will switch a tunnel off and later remove it.</summary>
-    public record ExpireNotice(DateTimeOffset DisableAt, DateTimeOffset RemoveAt, string Reason);
-
-    /// <summary>How many public ports of one protocol the account has, uses and is asking for.</summary>
-    public record PortUsage(int Allowed, int Claimed, int Desired)
-    {
-        /// <summary>The ports in use or asked for: what playit.gg shows against the limit.</summary>
-        public int Wanted => Math.Max(Claimed, Desired);
-
-        /// <summary>Whether one more port would not fit. An unknown limit (0) never counts as full.</summary>
-        public bool IsFull => Allowed > 0 && Wanted >= Allowed;
-    }
-
-    /// <summary>
-    /// What <c>/tunnels/list</c> adds to the run data: the account's port limits, and the tunnels of
-    /// this agent that Playit is not serving, with its reason.
-    /// </summary>
-    public record AccountPorts(PortUsage Tcp, PortUsage Udp, List<PlayitTunnel> Blocked)
-    {
-        /// <summary>The name of the agent behind each tunnel the list showed, by tunnel id.</summary>
-        public Dictionary<string, string> AgentNames { get; init; } = new();
-
-        /// <summary>
-        /// Whether each tunnel of the list is switched on, by id. A tunnel switched off by hand stays
-        /// allocated, with no reason, so this is what says it; the run data lags behind.
-        /// </summary>
-        public Dictionary<string, bool> Active { get; init; } = new();
-
-        /// <summary>The expiry notices the list carried, by tunnel id.</summary>
-        public Dictionary<string, ExpireNotice> Expiries { get; init; } = new();
-
-        /// <summary>
-        /// Every tunnel of the list, or null when the reply had none to read. It follows creations,
-        /// deletions and new addresses sooner than the run data does.
-        /// </summary>
-        public List<PlayitTunnel>? Listed { get; init; }
-    }
-
-    /// <summary>The reason given to a tunnel Playit has not allocated and has said nothing about.</summary>
-    public const string PendingReason = "pending";
 
     /// <summary>Reads the <c>data</c> of a <c>/tunnels/list</c> reply. Internal so a test can pin it.</summary>
     internal static AccountPorts ParsePorts(JsonElement data)
@@ -298,7 +197,7 @@ public class PlayitApiService
                         AgentName: agentName, Type: Text(t, "tunnel_type") ?? ""));
                 }
                 var reason = Text(Child(alloc, "data"), "reason") ?? Text(t, "disabled_reason");
-                if (reason is null && status is "pending" or "disabled") reason = PendingReason;
+                if (reason is null && status is "pending" or "disabled") reason = PlayitTunnel.PendingReason;
                 if (reason is null && Child(t, "agent_over_limit").ValueKind == JsonValueKind.True)
                     reason = "over-port-limit";
                 if (reason is null) continue;
@@ -308,7 +207,7 @@ public class PlayitApiService
                 // Waiting while the account asks for more than it has is not going to end by itself.
                 var asking = string.Equals(Text(t, "port_type"), "udp", StringComparison.OrdinalIgnoreCase)
                     ? udp : tcp;
-                if (reason == PendingReason && asking.Allowed > 0 && asking.Desired > asking.Allowed)
+                if (reason == PlayitTunnel.PendingReason && asking.Allowed > 0 && asking.Desired > asking.Allowed)
                     reason = "over-port-limit";
 
                 blocked.Add(new PlayitTunnel(
@@ -847,25 +746,12 @@ public class PlayitApiService
         }
     }
 
-    /// <summary>Which edition a tunnel carries: they are different protocols, not a preference.</summary>
-    /// <remarks>
-    /// Java is TCP and Bedrock is UDP (NetherNet), so a crossplay server genuinely needs two tunnels — a TCP
-    /// tunnel carries no Bedrock traffic at all. The identifiers below are playit's own, taken from
-    /// their agent's source rather than guessed; a wrong one creates a tunnel that looks fine in
-    /// their dashboard and silently carries nothing.
-    /// </remarks>
-    public enum TunnelEdition
-    {
-        Java,
-        Bedrock
-    }
-
     /// <summary>
     /// The pair playit's API expects for an edition. Internal so it can be pinned by a test.
     /// </summary>
     internal static (string Type, string Port) Wire(TunnelEdition edition) => edition switch
     {
-        TunnelEdition.Bedrock => (NetherNetType, "udp"),
+        TunnelEdition.Bedrock => (PlayitTunnel.NetherNetType, "udp"),
         _ => ("minecraft-java", "tcp")
     };
 
@@ -1069,9 +955,6 @@ public class PlayitApiService
         await PostWithAuthFallbackAsync("/tunnels/enable", key, EnableBody(tunnelId, enabled), ct);
         InvalidateTunnelCache();
     }
-
-    /// <summary>A message Playit has for the account, with the page that settles it when it gave one.</summary>
-    public record PlayitNotice(string Message, string? Link);
 
     /// <summary>
     /// Playit's messages as this key is told them, or null when it will not say. Only the newer run

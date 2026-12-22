@@ -1,6 +1,6 @@
 using McServerLauncher.Models;
 using McServerLauncher.Services;
-using Owner = McServerLauncher.Services.PlayitApiService.TunnelOwner;
+using Owner = McServerLauncher.Services.TunnelOwner;
 
 namespace McServerLauncher.Tests;
 

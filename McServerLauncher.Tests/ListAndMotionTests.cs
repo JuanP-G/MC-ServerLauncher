@@ -4,7 +4,6 @@ using Avalonia.Controls;
 using Avalonia.VisualTree;
 using McServerLauncher.Services;
 using McServerLauncher.ViewModels;
-using static McServerLauncher.Services.PlayitApiService;
 
 namespace McServerLauncher.Tests;
 
@@ -505,7 +504,7 @@ public class SecondaryButtonTests
 /// <summary>Reading the account with every key at once still credits each tunnel as before.</summary>
 public class TunnelReadingMergeTests
 {
-    private static PlayitApiService.PlayitTunnel T(string id) => new(id, id, 25565, id + ".ply.gg", null, "tcp", 30000);
+    private static PlayitTunnel T(string id) => new(id, id, 25565, id + ".ply.gg", null, "tcp", 30000);
     private static McServerLauncher.Views.PlayitConnection.Source S(McServerLauncher.Views.PlayitConnection.SourceKind kind, string key) => new(kind, key);
 
     [Fact]

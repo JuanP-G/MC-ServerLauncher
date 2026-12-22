@@ -72,7 +72,7 @@ public static class PlayitAgentIpc
     /// <param name="Notices">Playit's messages for the account, links checked as the API's are.</param>
     public sealed record AgentReport(string Version, string AgentId, string AccountStatus, string? LoginLink,
         IReadOnlyList<AgentTunnel> Tunnels, IReadOnlyList<AgentPendingTunnel> Pending,
-        IReadOnlyList<PlayitApiService.PlayitNotice> Notices);
+        IReadOnlyList<PlayitNotice> Notices);
 
     /// <summary>One tunnel this agent serves.</summary>
     /// <param name="Id">Its id at Playit.</param>

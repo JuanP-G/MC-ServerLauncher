@@ -235,7 +235,7 @@ public partial class TunnelsViewModel : ObservableObject
     }
 
     /// <summary>Public so what the screen looks like can be checked without an account to ask.</summary>
-    public void ShowNotices(IEnumerable<PlayitApiService.PlayitNotice> notices)
+    public void ShowNotices(IEnumerable<PlayitNotice> notices)
     {
         Notices.Clear();
         // Both agents are told what concerns the whole account.
@@ -400,7 +400,7 @@ public partial class TunnelsViewModel : ObservableObject
 
     /// <summary>What reading the account with every way in came back with.</summary>
     private sealed record Reading(
-        List<PlayitApiService.PlayitTunnel> Tunnels, Dictionary<string, string> KeyFor,
+        List<PlayitTunnel> Tunnels, Dictionary<string, string> KeyFor,
         List<string> WorkingKeys, HashSet<PlayitConnection.SourceKind> Refused, Exception? Error);
 
     /// <summary>
@@ -422,7 +422,7 @@ public partial class TunnelsViewModel : ObservableObject
     private async Task<Reading> ReadAsync()
     {
         var sources = Sources().ToList();
-        PlayitApiService.AccountPorts? latest = null;
+        AccountPorts? latest = null;
         var statuses = new string[sources.Count];
         var answers = await Task.WhenAll(sources.Select(async (source, index) =>
         {
@@ -431,7 +431,7 @@ public partial class TunnelsViewModel : ObservableObject
                 var (tunnels, ports, status) = await _api.GetAgentTunnelsAsync(source.Key);
                 statuses[index] = status;
                 if (ports is not null) latest = ports;   // the limits are the account's, whoever asks
-                return ((List<PlayitApiService.PlayitTunnel>?)tunnels, (Exception?)null);
+                return ((List<PlayitTunnel>?)tunnels, (Exception?)null);
             }
             catch (Exception ex) { return (null, ex); }
         }));
@@ -451,10 +451,10 @@ public partial class TunnelsViewModel : ObservableObject
     /// and the key that read it first is the one to change it with.
     /// </remarks>
     private static Reading Merge(
-        IReadOnlyList<(PlayitConnection.Source Source, List<PlayitApiService.PlayitTunnel>? Tunnels,
+        IReadOnlyList<(PlayitConnection.Source Source, List<PlayitTunnel>? Tunnels,
             Exception? Error)> answers)
     {
-        var tunnels = new List<PlayitApiService.PlayitTunnel>();
+        var tunnels = new List<PlayitTunnel>();
         var keyFor = new Dictionary<string, string>();
         var working = new List<string>();
         var refused = new HashSet<PlayitConnection.SourceKind>();
@@ -489,22 +489,22 @@ public partial class TunnelsViewModel : ObservableObject
         _ => "Pa_Saved_Name",
     };
 
-    private static PlayitApiService.TunnelOwner OwnerOf(PlayitConnection.SourceKind kind) => kind switch
+    private static TunnelOwner OwnerOf(PlayitConnection.SourceKind kind) => kind switch
     {
-        PlayitConnection.SourceKind.AppAgent => PlayitApiService.TunnelOwner.App,
-        PlayitConnection.SourceKind.InstalledAgent => PlayitApiService.TunnelOwner.Installed,
-        _ => PlayitApiService.TunnelOwner.Unknown,
+        PlayitConnection.SourceKind.AppAgent => TunnelOwner.App,
+        PlayitConnection.SourceKind.InstalledAgent => TunnelOwner.Installed,
+        _ => TunnelOwner.Unknown,
     };
 
     /// <summary>For tests: whose each merged tunnel is.</summary>
-    internal static List<PlayitApiService.TunnelOwner> OwnersForTest(
-        IReadOnlyList<(PlayitConnection.Source Source, List<PlayitApiService.PlayitTunnel>? Tunnels,
+    internal static List<TunnelOwner> OwnersForTest(
+        IReadOnlyList<(PlayitConnection.Source Source, List<PlayitTunnel>? Tunnels,
             Exception? Error)> answers) => Merge(answers).Tunnels.Select(t => t.Owner).ToList();
 
     /// <summary>For tests: <see cref="Merge"/> reduced to what it decides.</summary>
     internal static (List<string> TunnelIds, Dictionary<string, string> KeyFor, List<string> Working,
         Exception? Error) MergeForTest(
-        IReadOnlyList<(PlayitConnection.Source Source, List<PlayitApiService.PlayitTunnel>? Tunnels,
+        IReadOnlyList<(PlayitConnection.Source Source, List<PlayitTunnel>? Tunnels,
             Exception? Error)> answers)
     {
         var r = Merge(answers);
@@ -514,7 +514,7 @@ public partial class TunnelsViewModel : ObservableObject
     /// <summary>The account's port limits, from the last reading that said.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PortsText), nameof(HasPorts), nameof(PortsBrush), nameof(OfferPremium))]
-    private PlayitApiService.AccountPorts? _ports;
+    private AccountPorts? _ports;
 
     public bool HasPorts => Ports is { Tcp.Allowed: > 0 };
 

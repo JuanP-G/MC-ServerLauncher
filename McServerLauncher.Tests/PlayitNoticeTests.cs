@@ -53,7 +53,7 @@ public class PlayitNoticeTests
             ]}
             """));
         // The run data still says the second one is off: the list is newer.
-        var running = new List<PlayitApiService.PlayitTunnel> { new("on", "", 2, null, null, Disabled: true) };
+        var running = new List<PlayitTunnel> { new("on", "", 2, null, null, Disabled: true) };
 
         var tunnels = PlayitApiService.WithBlocked(running, ports, "a");
 
@@ -78,8 +78,8 @@ public class PlayitNoticeTests
             """));
 
         Assert.Equal(
-            [new PlayitApiService.PlayitNotice("Verify your email", "https://playit.gg/account"),
-             new PlayitApiService.PlayitNotice("Elsewhere", null)], notices);
+            [new PlayitNotice("Verify your email", "https://playit.gg/account"),
+             new PlayitNotice("Elsewhere", null)], notices);
     }
 
     [Theory]
@@ -96,7 +96,7 @@ public class PlayitNoticeTests
     [Fact]
     public void ExpiryText_SaysOnlyWhatIsStillToCome()
     {
-        var notice = new PlayitApiService.ExpireNotice(
+        var notice = new ExpireNotice(
             new DateTimeOffset(2026, 12, 10, 10, 0, 0, TimeSpan.Zero),
             new DateTimeOffset(2026, 12, 20, 10, 0, 0, TimeSpan.Zero), "over-port-limit");
         var disable = notice.DisableAt.ToLocalTime().ToString("g");

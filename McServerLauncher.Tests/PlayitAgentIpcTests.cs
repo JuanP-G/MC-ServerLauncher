@@ -113,7 +113,7 @@ public class PlayitAgentIpcTests
     {
         var notices = Assert.IsType<LifecycleEvent>(Read(RunningLine)).Lifecycle.Report!.Notices;
 
-        Assert.Equal(new PlayitApiService.PlayitNotice("Your email is not verified.",
+        Assert.Equal(new PlayitNotice("Your email is not verified.",
             "https://playit.gg/account/settings"), notices[0]);
         Assert.Null(notices[1].Link);
     }

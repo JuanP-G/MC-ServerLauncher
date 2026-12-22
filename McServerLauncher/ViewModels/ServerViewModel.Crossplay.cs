@@ -291,7 +291,7 @@ public partial class ServerViewModel
 
             var created = await _playitApi.EnsureMinecraftTunnelAsync(
                 playitKey, BedrockTunnelName, Config.BedrockPort,
-                PlayitApiService.TunnelEdition.Bedrock);
+                TunnelEdition.Bedrock);
 
             if (created)
             {
@@ -342,7 +342,7 @@ public partial class ServerViewModel
     /// the two ways to be wrong.
     /// </para>
     /// </remarks>
-    private bool IsOurBedrockTunnel(PlayitApiService.PlayitTunnel tunnel, bool portIsOnRecord) =>
+    private bool IsOurBedrockTunnel(PlayitTunnel tunnel, bool portIsOnRecord) =>
         portIsOnRecord || string.Equals(tunnel.Name, BedrockTunnelName, StringComparison.Ordinal);
 
     /// <summary>The server's Bedrock tunnel, matched on both the local port and the protocol.</summary>
@@ -350,7 +350,7 @@ public partial class ServerViewModel
     /// On protocol too, not just the port: a crossplay server has two tunnels, and matching on the
     /// number alone would pick the Java one whenever the two local ports happened to coincide.
     /// </remarks>
-    private Task<PlayitApiService.PlayitTunnel?> FindBedrockTunnelAsync(bool fresh = false) =>
+    private Task<PlayitTunnel?> FindBedrockTunnelAsync(bool fresh = false) =>
         _playitApi.GetTunnelAsync(Config.BedrockPort, udp: true, fresh);
 
     /// <summary>

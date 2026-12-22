@@ -61,20 +61,20 @@ public static class PlayitStatus
     /// Whether the data plane of one tunnel is up: the agent that owns it decides, not whichever one
     /// the app happens to use. A tunnel that is switched off is down whatever its agent does.
     /// </summary>
-    public static PlayitState Effective(PlayitApiService.TunnelOwner owner, bool disabled,
+    public static PlayitState Effective(TunnelOwner owner, bool disabled,
         bool agentHasSecret, AgentRunState agent, PlayitState system)
     {
         if (disabled) return PlayitState.Stopped;
         return owner switch
         {
-            PlayitApiService.TunnelOwner.App => Effective(true, agent, system),
-            PlayitApiService.TunnelOwner.Installed => system,
+            TunnelOwner.App => Effective(true, agent, system),
+            TunnelOwner.Installed => system,
             _ => Effective(agentHasSecret, agent, system)
         };
     }
 
     /// <summary>What to say about a tunnel Playit has announced it will switch off or remove.</summary>
-    public static string ExpiryText(PlayitApiService.ExpireNotice notice, DateTimeOffset now)
+    public static string ExpiryText(ExpireNotice notice, DateTimeOffset now)
     {
         static string Day(DateTimeOffset at) => at.ToLocalTime().ToString("g");
 
@@ -96,7 +96,7 @@ public static class PlayitStatus
         null => null,
         "over-port-limit" => "Tun_Block_OverLimit",
         "requires-premium" => "Tun_Block_Premium",
-        PlayitApiService.PendingReason => "Tun_Block_Pending",
+        PlayitTunnel.PendingReason => "Tun_Block_Pending",
         _ => "Tun_Block_Other",
     };
 
@@ -104,13 +104,13 @@ public static class PlayitStatus
     /// The resource key of what stops this tunnel from carrying players, or null when nothing does
     /// (or its agent is on its way up).
     /// </summary>
-    public static string? ProblemKey(PlayitApiService.TunnelOwner owner, bool disabled,
+    public static string? ProblemKey(TunnelOwner owner, bool disabled,
         AgentRunState agent, PlayitState system) =>
         disabled ? "Tunnel_StateDisabled"
-        : owner == PlayitApiService.TunnelOwner.App
+        : owner == TunnelOwner.App
             && agent is not (AgentRunState.Running or AgentRunState.Starting or AgentRunState.Downloading)
             ? "Tunnel_StateAppAgentOff"
-        : owner == PlayitApiService.TunnelOwner.Installed
+        : owner == TunnelOwner.Installed
             && system is not (PlayitState.Running or PlayitState.Starting)
             ? "Tunnel_StateInstalledOff"
         : null;
