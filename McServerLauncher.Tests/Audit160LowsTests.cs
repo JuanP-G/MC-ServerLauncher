@@ -533,7 +533,7 @@ public class Audit160LowsTests : IDisposable
         // 158 letters, then an emoji (two chars) across the cut at 159.
         var text = new string('a', 158) + "\U0001F525" + " and the rest of the notice";
 
-        var shortened = MainViewModel.Shorten(text, 160);
+        var shortened = NewsFeedWatcher.Shorten(text, 160);
 
         // The cut used to keep the emoji's first half, which Windows draws as a box.
         Assert.Equal(new string('a', 158) + "…", shortened);

@@ -122,12 +122,34 @@ public partial class MainViewModel : ObservableObject
         if (newValue == AppSection.News)
         {
             News.Opened();
-            OnNewsSectionOpened();
+            NewsFeed.OnSectionOpened();
         }
     }
 
     /// <summary>The app's own updates: the banner and the lines in About.</summary>
     public AppUpdateViewModel Updates { get; }
+
+    /// <summary>The looking at the signed notices file.</summary>
+    internal NewsFeedWatcher NewsFeed { get; }
+
+    /// <summary>
+    /// Whether the strip of an urgent notice is on screen now: there is a notice going on that the user
+    /// has not closed, and the place they chose for the strip is the one they are in.
+    /// </summary>
+    public bool ShowNewsBand => News.HasBand && _appSettings.NewsStrip switch
+    {
+        NewsStripStyle.Everywhere => true,
+        NewsStripStyle.TunnelsOnly => IsTunnelsSection,
+        _ => false,
+    };
+
+    /// <summary>A setting of the announcements moved: what the section shows follows it, and so does the looking.</summary>
+    internal void OnNewsSettingsChanged()
+    {
+        News.OnSettingsChanged();
+        OnPropertyChanged(nameof(ShowNewsBand));
+        NewsFeed.ApplySetting();
+    }
 
     /// <summary>The Discord presence, on while the app is.</summary>
     internal DiscordPresenceController Discord { get; }
@@ -233,7 +255,6 @@ public partial class MainViewModel : ObservableObject
     /// </remarks>
     public MainViewModel(string? dataDir = null, NewsFeedService? newsFeed = null)
     {
-        _newsFeed = newsFeed ?? new NewsFeedService(dataDir is null ? null : Path.Combine(dataDir, "cache"));
         _storage = new ServerStorageService(dataDir);
         _settings = new AppSettingsService(dataDir);
 
@@ -251,6 +272,9 @@ public partial class MainViewModel : ObservableObject
             ShutdownAll: ShutdownAllAsync,
             ResumeAfterShutdown: ResumeAfterFailedUpdate,
             ReacquireInstance: () => ReacquireInstance()));
+        NewsFeed = new NewsFeedWatcher(_appSettings,
+            newsFeed ?? new NewsFeedService(dataDir is null ? null : Path.Combine(dataDir, "cache")),
+            new NewsWatcherHost(News: () => News!, StripShowing: () => ShowNewsBand, Servers: () => Servers));
         News = new NewsViewModel(_appSettings,
             new NewsState(Path.Combine(dataDir ?? AppPaths.DataDir, "news-state.json")),
             Updates.UpdateNowCommand, () => _settings.Save(_appSettings), ShowNoticeSettings)
@@ -275,9 +299,6 @@ public partial class MainViewModel : ObservableObject
         _runningLanguage = SelectedLanguage.Code;
         _languageReady = true;
 
-        // The same for the notices file, started (or not, with announcements off) in Activate.
-        _newsTimer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher.UIThread) { Interval = NewsCheckInterval };
-        _newsTimer.Tick += (_, _) => _ = CheckNewsAsync(NewsTickAge);
         News.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(NewsViewModel.HasBand)) OnPropertyChanged(nameof(ShowNewsBand));
@@ -353,12 +374,9 @@ public partial class MainViewModel : ObservableObject
         Updates.Activate();
         _ = Tunnels.PrefetchAsync();
         _ = Task.Run(() => SelfUpdater.DeleteOldPackages(Path.GetTempPath(), DateTime.UtcNow));
-        StartNews();
+        NewsFeed.Start();
         Discord.Start();
     }
-
-    private readonly NewsFeedService _newsFeed;
-    private readonly DispatcherTimer _newsTimer;
 
     partial void OnSelectedLanguageChanged(LanguageOption? value)
     {

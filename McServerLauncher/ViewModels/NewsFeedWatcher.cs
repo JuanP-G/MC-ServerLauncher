@@ -7,24 +7,51 @@ using McServerLauncher.Views;
 
 namespace McServerLauncher.ViewModels;
 
+/// <summary>What the notices need from the window.</summary>
+/// <param name="News">The section's view model, which lists what the file says.</param>
+/// <param name="StripShowing">Whether the strip under the title bar is on screen.</param>
+/// <param name="Servers">The servers on the list: one that uses a tunnel makes tunnel notices this machine's.</param>
+internal sealed record NewsWatcherHost(
+    Func<NewsViewModel> News,
+    Func<bool> StripShowing,
+    Func<IEnumerable<ServerViewModel>> Servers);
+
 /// <summary>
 /// The signed notices file, from the window's point of view: when it is looked at, who it is read
-/// for, the strip under the title bar and the notification an urgent notice may raise.
+/// for, and the notification an urgent notice may raise.
 /// </summary>
 /// <remarks>
 /// <para>
 /// What is downloaded, checked and kept is <see cref="NewsFeedService"/>; what is listed and what
 /// counts as unread is <see cref="NewsBoard"/>; this is only the glue that needs the rest of the
-/// window (the tunnels, the section on screen, the toasts).
+/// window (the tunnels, the strip on screen, the toasts).
 /// </para>
 /// <para>
-/// Nothing here reaches the network before <see cref="Activate"/>, and nothing does at all while
+/// Nothing here reaches the network before <see cref="Start"/>, and nothing does at all while
 /// "Show announcements" is off: no timer, no request. The request carries no version, language or
 /// identifier; which notices are for this machine is worked out below, on this side.
 /// </para>
 /// </remarks>
-public partial class MainViewModel
+public sealed class NewsFeedWatcher
 {
+    private readonly AppSettings _appSettings;
+    private readonly NewsWatcherHost _host;
+    private readonly NewsFeedService _newsFeed;
+    private readonly DispatcherTimer _newsTimer;
+
+    internal NewsFeedWatcher(AppSettings appSettings, NewsFeedService newsFeed, NewsWatcherHost host)
+    {
+        _appSettings = appSettings;
+        _newsFeed = newsFeed;
+        _host = host;
+
+        // Started (or not, with announcements off) in Start.
+        _newsTimer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher.UIThread) { Interval = NewsCheckInterval };
+        _newsTimer.Tick += (_, _) => _ = CheckNewsAsync(NewsTickAge);
+    }
+
+    private NewsViewModel News => _host.News();
+
     /// <summary>
     /// How often the file is looked at while the app stays open. A look that finds nothing new is a
     /// 304 with no body (the file's ETag), a few hundred bytes, so five minutes is cheap and an urgent
@@ -58,44 +85,25 @@ public partial class MainViewModel
         (heading, source, message, icon, level) =>
             ToastService.Shared.Notify(heading, source, message, icon, level, NotificationPreferences.Global);
 
-    /// <summary>True once <see cref="StartNews"/> has run: nothing about the notices reaches the network before.</summary>
+    /// <summary>True once <see cref="Start"/> has run: nothing about the notices reaches the network before.</summary>
     private bool _newsStarted;
 
     /// <summary>
-    /// Whether the strip of an urgent notice is on screen now: there is a notice going on that the user
-    /// has not closed, and the place they chose for the strip is the one they are in.
+    /// Starts the looking at the notices file (when announcements are on). Called when the window is
+    /// up, never from a constructor.
     /// </summary>
-    public bool ShowNewsBand => News.HasBand && _appSettings.NewsStrip switch
-    {
-        NewsStripStyle.Everywhere => true,
-        NewsStripStyle.TunnelsOnly => IsTunnelsSection,
-        _ => false,
-    };
-
-    /// <summary>
-    /// Starts the looking at the notices file (when announcements are on). Called from
-    /// <see cref="Activate"/>, never from the constructor.
-    /// </summary>
-    internal void StartNews()
+    internal void Start()
     {
         if (_newsStarted) return;
         _newsStarted = true;
-        ApplyNewsFeedSetting();
-    }
-
-    /// <summary>A setting of the announcements moved: what the section shows follows it, and so does the looking.</summary>
-    internal void OnNewsSettingsChanged()
-    {
-        News.OnSettingsChanged();
-        OnPropertyChanged(nameof(ShowNewsBand));
-        ApplyNewsFeedSetting();
+        ApplySetting();
     }
 
     /// <summary>
     /// Switches the looking on or off to match "Show announcements". Called when the window is up and
-    /// every time the switch moves; before <see cref="StartNews"/> it does nothing.
+    /// every time the switch moves; before <see cref="Start"/> it does nothing.
     /// </summary>
-    private void ApplyNewsFeedSetting()
+    internal void ApplySetting()
     {
         if (!_newsStarted) return;
 
@@ -122,7 +130,7 @@ public partial class MainViewModel
     }
 
     /// <summary>The section was opened: the list is worked out again and the file looked at if it is not recent.</summary>
-    private void OnNewsSectionOpened()
+    internal void OnSectionOpened()
     {
         if (!_newsStarted || !_appSettings.ShowAnnouncements) return;
         ApplyNewsFeed();
@@ -173,7 +181,7 @@ public partial class MainViewModel
     /// about an outage is for whoever depends on the service, up or down.
     /// </summary>
     private bool UsesTunnels() => UsesTunnelsOverride?.Invoke()
-        ?? (PlayitConnection.Sources(_appSettings).Count > 0 || Servers.Any(s => s.Config.PlayitEnabled));
+        ?? (PlayitConnection.Sources(_appSettings).Count > 0 || _host.Servers().Any(s => s.Config.PlayitEnabled));
 
     /// <summary>
     /// Raises a desktop notification for each urgent notice that is new (and for an incident the user was
@@ -200,7 +208,7 @@ public partial class MainViewModel
 
             if (!_appSettings.NewsToast || !NotificationPreferences.Global.Enabled) continue;
 
-            var stripSaysIt = ShowNewsBand && !row.Resolved && News.BandKey == row.Key;
+            var stripSaysIt = _host.StripShowing() && !row.Resolved && News.BandKey == row.Key;
             if (stripSaysIt && !WindowInactive()) continue;
 
             var (icon, level) = row.Resolved ? (FluentIcons.Common.Icon.CheckmarkCircle, NotificationLevel.Success)
