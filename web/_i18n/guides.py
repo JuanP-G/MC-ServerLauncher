@@ -359,7 +359,13 @@ def cut_chrome(landing):
             fail("no se encontró el enlace a la hoja de estilos en la landing: ¿ha cambiado su estructura?")
         return m.group(0)
 
+    discord = re.search(r'href="(https://discord\.gg/[^"]+)">(<svg.*?</svg>)', landing)
+    if discord is None:
+        fail("no se encontró el enlace a Discord del pie en la landing: ¿ha cambiado su estructura?")
+
     return {
+        "discord_url": discord.group(1),
+        "discord_icon": discord.group(2),
         "css": stylesheet_link(),
         "noscript": between("<noscript>", "</noscript>", "el bloque noscript", True),
         "top": between("<body>", "<main>", "la cabecera")[len("<body>"):],
@@ -372,18 +378,9 @@ def fix_assets(text, up):
     return re.sub(r'"(?:\.\./)?assets/', '"%sassets/' % up, text)
 
 
-def build_page(gid, g, code, ui, guides, chrome):
-    ui_lang = ui[code]
-    content = g[code]
-    slug = g["slug"][code]
-    path = guide_path(code, slug)
-    url = "%s/%s" % (BASE_URL, path)
-    up = up_prefix(path)
-    home = rel(path, landing_path(code))
-    r = lambda t: resolve_links(t, code, gid, guides, path)
-
-    # Barra: marca y secciones de la landing apuntan a la landing; descargas y FAQ son de la guía.
-    top = chrome["top"]
+def localized_top(top, g, path, home):
+    """La barra de la landing, vista desde una guía."""
+    # Marca y secciones de la landing apuntan a la landing; descargas y FAQ son de la guía.
     top = top.replace('href="#inicio"', 'href="%s"' % home)
     for anchor in ("caracteristicas", "como-funciona"):
         top = top.replace('href="#%s"' % anchor, 'href="%s#%s"' % (home, anchor))
@@ -392,22 +389,35 @@ def build_page(gid, g, code, ui, guides, chrome):
         target = m.group(3).split("-")[0].lower()
         return '<a href="%s"%s hreflang="%s"' % (
             rel(path, guide_path(target, g["slug"][target])), m.group(2), m.group(3))
-    top = re.sub(r'<a href="([^"]*)"([^>]*?) hreflang="([\w-]+)"', lang_href, top)
+    return re.sub(r'<a href="([^"]*)"([^>]*?) hreflang="([\w-]+)"', lang_href, top)
 
-    downloads = re.sub(r'data-goatcounter-click="(descarga-\w+|historial-releases)"',
-                       r'data-goatcounter-click="guia-%s-\1"' % gid, chrome["downloads"])
 
+def localized_downloads(downloads, gid):
+    """La sección de descargas, contando los clics como de esta guía."""
+    return re.sub(r'data-goatcounter-click="(descarga-\w+|historial-releases)"',
+                  r'data-goatcounter-click="guia-%s-\1"' % gid, downloads)
+
+
+def alternate_links(g):
     alternates = "\n".join(
         '<link rel="alternate" hreflang="%s" href="%s/%s">' % (HREFLANG.get(c, c), BASE_URL, guide_path(c, g["slug"][c]))
         for c in LANGS)
     alternates += '\n<link rel="alternate" hreflang="x-default" href="%s/%s">' % (
         BASE_URL, guide_path("es", g["slug"]["es"]))
+    return alternates
 
+
+def page_head(gid, g, code, ui_lang, guides, path):
+    """Desde el doctype hasta los datos estructurados; las hojas de estilo van detrás."""
+    content = g[code]
+    url = "%s/%s" % (BASE_URL, path)
+    up = up_prefix(path)
+    alternates = alternate_links(g)
     og_image = "%s/assets/og/%s.jpg" % (BASE_URL, code)
     ld = "\n".join(json_ld(d) for d in structured_data(gid, g, code, ui_lang, guides, url, path))
     desc = esc(content["description"])
 
-    head = """<!doctype html>
+    return """<!doctype html>
 <html lang="%(lang)s">
 <head>
 <meta charset="utf-8">
@@ -453,14 +463,15 @@ def build_page(gid, g, code, ui, guides, chrome):
        "alternates": alternates, "up": up, "locale": LOCALES[code], "manifest": manifest_name(code), "h1": esc(content["h1"]),
        "og": og_image, "pub": g["published"], "mod": g["modified"], "ld": ld}
 
-    # La hoja de la landing y, después, la de las guías: el orden es el de la cascada.
-    css = fix_assets(chrome["css"], up) + '\n<link rel="stylesheet" href="%sassets/guide.css">' % up
 
-    # Cabecera de la guía: ruta de navegación, titular, entradilla, fecha y botón de descarga.
+def guide_header(gid, g, code, ui_lang, guides, path, home):
+    """Cabecera de la guía (ruta de navegación, titular, entradilla, fecha y botón) y su cuerpo."""
+    content = g[code]
+    r = lambda t: resolve_links(t, code, gid, guides, path)
     meta = "%s · %s" % (ui_lang["updated"].format(date=format_date(g["modified"], ui_lang)),
                         ui_lang["read"].format(n=g["minutes"]))
     cta_attrs = 'data-goatcounter-click="guia-%s-cta" data-goatcounter-title="Guía %s: descargar"' % (gid, gid)
-    header = """<main>
+    return """<main>
   <section class="guide-head">
     <div class="wrap">
       <nav class="crumbs" aria-label="%(crumbs)s">
@@ -489,10 +500,13 @@ def build_page(gid, g, code, ui, guides, chrome):
        "cta": esc(content["cta"]),
        "body": render_blocks(content["blocks"], ui_lang, code, gid, guides, path)}
 
+
+def faq_section(gid, content, code, ui_lang, guides, path):
+    r = lambda t: resolve_links(t, code, gid, guides, path)
     faq = "\n".join(
         '        <details><summary>%s</summary><p>%s</p></details>' % (r(q["q"]), r(q["a"]))
         for q in content["faq"])
-    faq_section = """
+    return """
   <section class="guide-faq" id="faqs">
     <div class="wrap center">
       <span class="eyebrow">%s</span>
@@ -504,7 +518,10 @@ def build_page(gid, g, code, ui, guides, chrome):
   </section>
 """ % (esc(ui_lang["faq_eyebrow"]), esc(ui_lang["faq_title"]), faq)
 
-    # Otras guías: enlaces entre guías, que es lo que hace de ellas una red y no páginas sueltas.
+
+def more_section(gid, code, ui_lang, guides, path):
+    """Otras guías: enlaces entre guías, que es lo que hace de ellas una red y no páginas sueltas."""
+    up = up_prefix(path)
     cards = []
     for oid, og in guides.items():
         if oid == gid:
@@ -527,18 +544,37 @@ def build_page(gid, g, code, ui, guides, chrome):
     </div>
   </section>
 """ % (esc(ui_lang["more_eyebrow"]), esc(ui_lang["more_title"]), "\n        ".join(cards))
-    more = fix_assets(more, up)
-    help_ = """
+    return fix_assets(more, up)
+
+
+def help_section(ui_lang, chrome):
+    return """
   <section class="guide-help">
     <div class="wrap">
       <p>%s</p>
-      <a class="btn-mc" data-goatcounter-click="guia-discord" data-goatcounter-title="Guía: Discord" href="https://discord.gg/zS6u7CPxh8"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.3 4.6A15 15 0 0012.6 3.4l-.5 1a13.800 13.800 0 00-4.200 0l-.5-1A15 15 0 003.700 4.600C1.400 8 0.800 11.300 1.100 14.600a15 15 0 004.500 2.300l1-1.600c-.6-.2-1.100-.5-1.600-.9l.4-.3a10.700 10.700 0 009.200 0l.4.300c-.5.400-1 .7-1.600.9l1 1.600a15 15 0 004.500-2.300c.4-3.800-.6-7.100-2.600-10zM7.200 12.600c-.9 0-1.600-.8-1.600-1.800s.7-1.800 1.600-1.800 1.600.8 1.600 1.800-.7 1.800-1.600 1.800zm5.600 0c-.9 0-1.600-.8-1.600-1.800s.7-1.800 1.600-1.800 1.600.8 1.600 1.800-.7 1.800-1.600 1.800z"/></svg>Discord</a>
+      <a class="btn-mc" data-goatcounter-click="guia-discord" data-goatcounter-title="Guía: Discord" href="%s">%sDiscord</a>
     </div>
   </section>
-""" % esc(ui_lang["discord_help"])
+""" % (esc(ui_lang["discord_help"]), chrome["discord_url"], chrome["discord_icon"])
 
-    page = (head + css + "\n" + chrome["noscript"] + "\n\n</head>\n<body>\n" + fix_assets(top, up)
-            + header + faq_section + more + "\n" + fix_assets(downloads, up) + help_ + "\n</main>\n\n"
+
+def build_page(gid, g, code, ui, guides, chrome):
+    ui_lang = ui[code]
+    path = guide_path(code, g["slug"][code])
+    up = up_prefix(path)
+    home = rel(path, landing_path(code))
+
+    top = localized_top(chrome["top"], g, path, home)
+    downloads = localized_downloads(chrome["downloads"], gid)
+    # La hoja de la landing y, después, la de las guías: el orden es el de la cascada.
+    css = fix_assets(chrome["css"], up) + '\n<link rel="stylesheet" href="%sassets/guide.css">' % up
+
+    page = (page_head(gid, g, code, ui_lang, guides, path) + css + "\n" + chrome["noscript"]
+            + "\n\n</head>\n<body>\n" + fix_assets(top, up)
+            + guide_header(gid, g, code, ui_lang, guides, path, home)
+            + faq_section(gid, g[code], code, ui_lang, guides, path)
+            + more_section(gid, code, ui_lang, guides, path)
+            + "\n" + fix_assets(downloads, up) + help_section(ui_lang, chrome) + "\n</main>\n\n"
             + fix_assets(chrome["tail"], up))
     return path, page
 
