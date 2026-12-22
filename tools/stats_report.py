@@ -44,7 +44,8 @@ def totals_on(downloads, day):
         return None
     result = defaultdict(int)
     for r in downloads:
-        if r["date"] == snapshots[-1]:
+        # Las firmas se guardaron como descargas durante un tiempo: esas filas no cuentan.
+        if r["date"] == snapshots[-1] and not r["asset"].endswith((".sig", ".sig2")):
             result[system_of(r["asset"])] += int(r["downloads"])
     return result
 

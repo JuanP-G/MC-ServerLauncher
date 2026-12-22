@@ -47,7 +47,39 @@ def load_catalog(folder):
     return {"version": 1, "projects": {}}
 
 
-def save_catalog(folder, catalog, pipeline, changed=True):
+def load_failing(folder):
+    """The projects whose last try failed."""
+    path = os.path.join(folder, META)
+    if not os.path.exists(path):
+        return set()
+    with open(path, encoding="utf-8") as handle:
+        return set(json.load(handle).get("failing", []))
+
+
+def forget_gone(catalog, present):
+    """Drops the entries of projects Modrinth no longer has, and returns how many.
+
+    Only an answer that came back whole counts: a failed request, or one missing an implausible part
+    of the catalogue, drops nothing. Leaving the most downloaded is not being gone.
+    """
+    unseen = sorted(set(catalog["projects"]) - present)
+    if not unseen:
+        return 0
+    try:
+        found = lib.fetch_projects(unseen)
+    except Exception as err:
+        print(f"  ! Modrinth, checking what is gone: {type(err).__name__}: {err}", file=sys.stderr)
+        return 0
+    gone = [pid for pid in unseen if pid not in found]
+    if len(gone) > max(25, len(catalog["projects"]) // 20):
+        print(f"::warning::{len(gone)} projects missing from Modrinth's answer: none was forgotten")
+        return 0
+    for pid in gone:
+        del catalog["projects"][pid]
+    return len(gone)
+
+
+def save_catalog(folder, catalog, pipeline, changed=True, failing=None):
     """Writes the three files.
 
     Sorted keys, no spaces in the gzip and a timestamp that only moves when something was made: a
@@ -76,6 +108,10 @@ def save_catalog(folder, catalog, pipeline, changed=True):
     meta_path = os.path.join(folder, META)
     meta = json.load(open(meta_path, encoding="utf-8")) if os.path.exists(meta_path) else {}
     meta.update({"pipeline": pipeline, "generated": catalog["generated"], **counts})
+    if failing is not None:
+        meta.pop("failing", None)
+        if failing:
+            meta["failing"] = sorted(failing)
     with open(meta_path, "w", encoding="utf-8", newline="\n") as handle:
         json.dump(meta, handle, indent=1, sort_keys=True)
         handle.write("\n")
@@ -127,6 +163,8 @@ def build(args):
           f"{len(catalog['projects'])} already in the catalogue.")
 
     done = skipped = failed = in_a_row = 0
+    failing = load_failing(args.out)
+    present = set()     # the projects Modrinth has answered with in this run
     stopped = None
     broken = False      # stopped because something is wrong, not because the day's allowance is spent
     for start in range(0, len(queue), 50):
@@ -137,6 +175,7 @@ def build(args):
             print(f"  ! Modrinth: {type(err).__name__}: {err}", file=sys.stderr)
             stopped, broken = "Modrinth did not answer", True
             break
+        present.update(projects)
         for pid, kind in chunk:
             project = projects.get(pid)
             if project is None:
@@ -146,6 +185,7 @@ def build(args):
                 existing = catalog["projects"].get(pid)
                 if existing and existing.get("h") == fingerprint:
                     skipped += 1
+                    failing.discard(pid)
                     continue
                 if not models.neurons.has_room():
                     stopped = "the day's budget is spent"
@@ -154,26 +194,35 @@ def build(args):
                                                          with_summary=not args.no_summaries)
                 done += 1
                 in_a_row = 0
+                failing.discard(pid)
             except Exception as err:    # one odd project or reply must not cost the whole run
                 if isinstance(err, lib.ApiError) and err.out_of_budget:
                     stopped = "the account's free allowance is spent"
                     break
                 failed += 1
-                in_a_row += 1
+                # One that failed last time too says nothing new about the service: counted again,
+                # ten of them would end every run before it reached anything added after them.
+                if pid not in failing:
+                    in_a_row += 1
+                    failing.add(pid)
                 print(f"  ! {project.get('slug', pid)}: {type(err).__name__}: {err}", file=sys.stderr)
                 # In a row: a long run meets the odd bad reply, which is not a reason to end it.
                 if in_a_row >= 10:
                     stopped, broken = "too many failures in a row", True
                     break
             if done and done % 25 == 0:
-                save_catalog(args.out, catalog, pipeline)
+                save_catalog(args.out, catalog, pipeline, failing=failing)
                 print(f"  {done} done, ~{models.neurons.spent:.0f} neurons")
         if stopped:
             break
 
     if broken:      # the run may end well: GitHub still has to flag it
         print(f"::warning::Stopped early: {stopped}")
-    counts = save_catalog(args.out, catalog, pipeline, changed=done > 0)
+    forgotten = 0 if broken else forget_gone(catalog, present)
+    if forgotten:
+        print(f"Forgotten: {forgotten} that Modrinth no longer has")
+    failing &= set(catalog["projects"]) | present
+    counts = save_catalog(args.out, catalog, pipeline, changed=done > 0 or forgotten > 0, failing=failing)
     print(f"Done: {done} made, {skipped} already current, {failed} failed"
           f"{', stopped because ' + stopped if stopped else ''}. ~{models.neurons.spent:.0f} neurons. {counts}")
     # With something made, end well so that it gets published. With nothing, let the failure show.
