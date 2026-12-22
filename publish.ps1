@@ -1,4 +1,4 @@
-# Publica la app (self-contained, sin que el usuario instale .NET) y genera el instalador.
+﻿# Publica la app (self-contained, sin que el usuario instale .NET) y genera el instalador.
 # Uso:  .\publish.ps1
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
