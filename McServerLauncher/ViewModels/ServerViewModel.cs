@@ -555,7 +555,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             Name: () => Name,
             Say: line => OnConsoleLine(line),
             ConfigChanged: () => ConfigChanged?.Invoke(),
-            InstallMissing: (ids, progress) => Mods.InstallMissingAsync(ids, progress),
+            InstallMissing: (ids, progress) => Mods.MissingLibraries.InstallMissingAsync(ids, progress),
             // Read when a start asks, not when the host is built: the owner is set after this exists.
             BedrockPortOwners: () => BedrockPortOwners?.Invoke()),
             _java, _ports, _properties);

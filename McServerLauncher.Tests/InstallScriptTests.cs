@@ -298,7 +298,7 @@ public class InstallScriptTests
             });
 
             var zipPath = Path.Combine(root, "pack.zip");
-            await mods.BuildModpackWithSidesAsync(
+            await mods.Export.BuildModpackWithSidesAsync(
                 zipPath,
                 new Dictionary<string, (ExportSelection.StoreSide, ExportSelection.StoreSide)>(),
                 includeEverything: false, loader: null, CancellationToken.None);
@@ -338,7 +338,7 @@ public class InstallScriptTests
             });
 
             var zipPath = Path.Combine(root, "pack.zip");
-            await mods.BuildModpackWithSidesAsync(
+            await mods.Export.BuildModpackWithSidesAsync(
                 zipPath,
                 new Dictionary<string, (ExportSelection.StoreSide, ExportSelection.StoreSide)>(),
                 includeEverything: false, loader: null, CancellationToken.None);

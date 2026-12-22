@@ -54,9 +54,9 @@ public partial class ServerModsViewModel
 
     /// <summary>Starts a check, unless nothing is showing a project.</summary>
     /// <param name="force">Start it anyway, for the moment the tab is first shown.</param>
-    private void RefreshInstallStates(bool force = false)
+    internal void RefreshInstallStates(bool force = false)
     {
-        if (!force && SearchResults.Count == 0 && Details is null) return;
+        if (!force && Search.SearchResults.Count == 0 && Details is null) return;
         _stateTask = CheckInstallStatesAsync();
     }
 
@@ -97,7 +97,7 @@ public partial class ServerModsViewModel
     /// <summary>Hands the current answers to the cards on screen and to the details page.</summary>
     private void ApplyInstallStates()
     {
-        foreach (var card in SearchResults)
+        foreach (var card in Search.SearchResults)
             card.ApplyState(StateOf(card.Id, card.IsClientOnly));
         Details?.RefreshState();
     }

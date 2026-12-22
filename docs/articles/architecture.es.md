@@ -218,7 +218,12 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 > un token en cada llamada y nunca lo guardan, porque `Shutdown()` cambia el del view model. La
 > tienda es `ModrinthService`, con los métodos `virtual` para que los tests pongan uno falso en su
 > lugar (`FakeModrinthStore`): instalar y actualizar, que no tenían ningún test, ahora los tienen
-> (`ModInstallerTests`, `ModUpdaterTests`, `StoreBrowserTests`).
+> (`ModInstallerTests`, `ModUpdaterTests`, `StoreBrowserTests`). Lo que enlaza la pestaña también
+> está repartido: `Search` (`StoreSearchViewModel`), `Notice` (`InstallNoticeViewModel`), `Export`
+> (`ModpackExportViewModel`), `PlayerPack` (`PlayerPackViewModel`) y `MissingLibraries`
+> (`MissingDependenciesViewModel`) son view models propios a los que el XAML llega por la ruta; la
+> lista de instalados, actualizar, instalar y la página de detalles se quedan en
+> `ServerModsViewModel`.
 > - **Lo que queda en las vistas de la ventana.** `MainViewModel` le pasa la actualización a
 > `AppUpdateCoordinator` y lo que deja un servidor quitado a `RemovedServerLeftovers`; lo que
 > queda es el estado propio de la ventana (secciones, paneles, lista de servidores). Las copias
@@ -1843,7 +1848,7 @@ arranque encuentra el mundo igual que en la última copia (ver *Copias del mundo
 [![Despertar un servidor dormido](../diagrams/img/wake-server.es.svg)](../diagrams/img/wake-server.es.svg)
 
 ### La tienda: búsqueda, etiquetas y lenguaje llano
-`ServerModsViewModel` (con `StoreBrowser`, que arma la consulta y sabe cuál respuesta es la vigente) pide a `ModrinthService` resultados ya filtrados por el cargador y la versión
+`StoreSearchViewModel` (con `StoreBrowser`, que arma la consulta y sabe cuál respuesta es la vigente) pide a `ModrinthService` resultados ya filtrados por el cargador y la versión
 del servidor — un resultado que el servidor no puede ejecutar es peor que ninguno, porque se instala
 y luego el servidor no levanta. Dónde funciona un proyecto *no* es un filtro oculto: la tienda lista
 también los mods solo de cliente (Sodium, MaLiLib, un minimapa — cerca de un tercio de los de Fabric
@@ -1949,7 +1954,7 @@ refresco general al cerrar el antiguo diálogo de editar fue el primer arreglo; 
 significaría que la app nunca ejerce el mecanismo que lo sustituyó.
 
 ### Darle la lista de mods a tus jugadores
-`ServerModsViewModel.ExportModpack` es el selector de archivos y nada más; `ModpackExporter.BuildAsync`
+`ModpackExportViewModel.ExportModpack` es el selector de archivos y nada más; `ModpackExporter.BuildAsync`
 (al que reenvía `BuildModpackAsync`) recibe una ruta, así que la parte que merece pruebas corre sin ventana. `ModpackWriter` monta el zip entrada
 a entrada, leyendo cada jar de donde ya está —antes montaba una copia del paquete entero bajo
 `%TEMP%`— y escribiendo cada archivo de texto con sus propios finales de línea. Lo monta en `<destino>.part` y lo

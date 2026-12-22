@@ -142,8 +142,8 @@ public class ServerViewModelRefreshTests : IDisposable
             Assert.Contains(nameof(server.GameVersionText), card);
             Assert.Equal("1.21.4", server.Mods.FilterVersionText);
             Assert.Contains(nameof(server.Mods.FilterVersionText), tab);
-            Assert.Contains("1.21.4", server.Mods.ActiveFilters.Select(f => f.Label));
-            Assert.DoesNotContain("1.21.1", server.Mods.ActiveFilters.Select(f => f.Label));
+            Assert.Contains("1.21.4", server.Mods.Search.ActiveFilters.Select(f => f.Label));
+            Assert.DoesNotContain("1.21.1", server.Mods.Search.ActiveFilters.Select(f => f.Label));
         });
     }
 

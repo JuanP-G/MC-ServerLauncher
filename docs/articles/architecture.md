@@ -214,7 +214,11 @@ The project (`McServerLauncher/`) is organized by responsibility:
 > call and never keep one, because `Shutdown()` replaces the view model's. The store itself is
 > `ModrinthService`, whose methods are `virtual` so the tests can put a fake in its place
 > (`FakeModrinthStore`): installing and updating, which had no test before, now have
-> (`ModInstallerTests`, `ModUpdaterTests`, `StoreBrowserTests`).
+> (`ModInstallerTests`, `ModUpdaterTests`, `StoreBrowserTests`). What the tab binds to is divided
+> too: `Search` (`StoreSearchViewModel`), `Notice` (`InstallNoticeViewModel`), `Export`
+> (`ModpackExportViewModel`), `PlayerPack` (`PlayerPackViewModel`) and `MissingLibraries`
+> (`MissingDependenciesViewModel`) are view models of their own that the XAML reaches by path;
+> the installed list, updating, installing and the details page stay in `ServerModsViewModel`.
 > - **What is left in the shell views.** `MainViewModel` hands the update to `AppUpdateCoordinator`
 > and what a removed server leaves behind to `RemovedServerLeftovers`; what stays is the
 > window's own state (sections, panels, the server list). Automatic backups are decided by
@@ -1758,7 +1762,7 @@ start finds the world still the last backup's (see *World backups*).
 [![Waking a sleeping server](../diagrams/img/wake-server.en.svg)](../diagrams/img/wake-server.en.svg)
 
 ### The store: search, tags and plain language
-`ServerModsViewModel` (through `StoreBrowser`, which builds the query and knows which answer is the current one) asks `ModrinthService` for results already filtered by the server's loader and
+`StoreSearchViewModel` (through `StoreBrowser`, which builds the query and knows which answer is the current one) asks `ModrinthService` for results already filtered by the server's loader and
 game version — a result the server cannot run is worse than no result, because it installs and then
 the server does not come up. Where a project runs is *not* a hidden filter: the store lists the
 client-only mods too (Sodium, MaLiLib, a minimap — about a third of Fabric's for 26.2, which an old
@@ -1856,7 +1860,7 @@ old edit dialog was the first fix; it is gone too, because leaving it would mean
 mechanism that replaced it.
 
 ### Handing the mod list to your players
-`ServerModsViewModel.ExportModpack` is the file picker and nothing else; `ModpackExporter.BuildAsync`
+`ModpackExportViewModel.ExportModpack` is the file picker and nothing else; `ModpackExporter.BuildAsync`
 (which `BuildModpackAsync` forwards to) takes a path, so the part worth testing runs without a window. `ModpackWriter` builds the zip entry by entry,
 reading each jar where it already sits — it used to assemble a copy of the whole pack under `%TEMP%`
 first — and writing each text file with its own line endings. It builds into `<dest>.part` and moves it over the

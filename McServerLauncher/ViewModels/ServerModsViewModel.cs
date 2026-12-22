@@ -1,20 +1,5 @@
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Diagnostics.CodeAnalysis;
-using System.IO;
-using System.Linq;
-using System.Net.Http;
-using System.Security.Cryptography;
-using System.Threading;
-using System.Threading.Tasks;
-using Avalonia;
-using Avalonia.Controls;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
-using Avalonia.Media.Immutable;
-using Avalonia.Platform.Storage;
-using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using McServerLauncher.Localization;
@@ -22,7 +7,6 @@ using McServerLauncher.Models;
 using McServerLauncher.Models.Modrinth;
 using McServerLauncher.Models.Store;
 using McServerLauncher.Services;
-using McServerLauncher.Views;
 
 namespace McServerLauncher.ViewModels;
 
@@ -53,6 +37,21 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
     private readonly ServerConfig _config;
     private readonly ModrinthService _modrinthService;
 
+    /// <summary>What the store is showing: the search, its filters and its results.</summary>
+    public StoreSearchViewModel Search { get; }
+
+    /// <summary>The banner that says what the last install did.</summary>
+    public InstallNoticeViewModel Notice { get; } = new();
+
+    /// <summary>The export for the players, and the notice it leaves.</summary>
+    public ModpackExportViewModel Export { get; }
+
+    /// <summary>The client-only mods added for the players.</summary>
+    public PlayerPackViewModel PlayerPack { get; }
+
+    /// <summary>The offer to install the libraries something here needs.</summary>
+    public MissingDependenciesViewModel MissingLibraries { get; }
+
     /// <summary>
     /// Finds and downloads the libraries the content needs; see <see cref="ModDependencyInstaller"/>.
     /// </summary>
@@ -63,9 +62,6 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
 
     /// <summary>Installs one project from the store; see <see cref="ModInstaller"/>.</summary>
     private readonly ModInstaller _installer;
-
-    /// <summary>Builds the zip a server's owner hands to their players.</summary>
-    private readonly ModpackExporter _exporter;
 
     /// <summary>What the store says each jar is, shared by the scans, the installs and the export.</summary>
     private readonly InstalledContentIndex _index;
@@ -121,95 +117,11 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(InstalledCountText));
     }
 
-    // --- The players' pack ---
-
-    /// <summary>
-    /// The client-only mods added for this server's players: Sodium, MaLiLib, a minimap. The server
-    /// never loads them (see <see cref="ClientPack"/>); the export puts them in the pack.
-    /// </summary>
-    public ObservableCollection<ModItem> ClientPackMods { get; } = new();
-
-    public bool HasClientPack => ClientPackMods.Count > 0;
-
-    /// <summary>"Players' pack (3)".</summary>
-    public string ClientPackTitleText => Localizer.Format("PlayerPack_TitleFmt",
-        ClientPackMods.Count);
-
-    private void RefreshClientPack()
-    {
-        ClientPackMods.Clear();
-        if (!IsPluginBased)
-            foreach (var file in ClientPack.Jars(_config))
-                ClientPackMods.Add(new ModItem(file, Path.GetFileName(file), isEnabled: true));
-
-        OnPropertyChanged(nameof(HasClientPack));
-        OnPropertyChanged(nameof(ClientPackTitleText));
-    }
-
-    /// <summary>
-    /// Takes a jar out of the pack. Not asked first, unlike deleting from the server: it is a copy of
-    /// something the store has, and adding it back is one click.
-    /// </summary>
-    [RelayCommand]
-    private void RemoveFromClientPack(ModItem? mod)
-    {
-        if (mod is null) return;
-        try { File.Delete(mod.FilePath); }
-        catch (Exception ex)
-        {
-            Notify(Localizer.Format("Msg_ModDeleteError", ErrorMessages.Describe(ex)),
-                failed: true);
-        }
-        RefreshClientPack();
-    }
-
-    // --- Marketplace State ---
-
-    [ObservableProperty]
-    private string _searchQuery = string.Empty;
-
-    [ObservableProperty]
-    private bool _isSearching;
-
-    [ObservableProperty]
-    private string _searchStatus = string.Empty;
-
-    // --- Which side of the game the results run on ---
-
-    /// <summary>
-    /// The three ways to cut the browser by where a project runs: everything, what can run on the
-    /// server, and the client-only mods that go in the players' pack.
-    /// </summary>
-    public IReadOnlyList<string> SideOptions { get; } = new[]
-    {
-        Localizer.Get("Side_All"),
-        Localizer.Get("Side_Server"),
-        Localizer.Get("Side_ClientOnly"),
-    };
-
-    /// <summary>Index into <see cref="SideOptions"/>. Everything by default: nothing is hidden.</summary>
-    [ObservableProperty]
-    private int _selectedSideIndex;
-
     /// <summary>
     /// Plugins have no client side, so the choice does not exist on a Paper server and the control
     /// is not drawn.
     /// </summary>
     public bool ShowsSideFilter => !IsPluginBased;
-
-    private StoreSideFilter SideFilter => IsPluginBased ? StoreSideFilter.ServerSide
-        : SelectedSideIndex switch
-        {
-            1 => StoreSideFilter.ServerSide,
-            2 => StoreSideFilter.ClientOnly,
-            _ => StoreSideFilter.All
-        };
-
-    partial void OnSelectedSideIndexChanged(int value)
-    {
-        RebuildActiveFilters();
-        if (_hasLoadedOnce) _ = LoadPageAsync(append: false, CancellationToken.None);
-    }
 
     // --- Installed mods update-check state ---
 
@@ -260,163 +172,8 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
     /// <summary>The update still waiting for this jar, or null.</summary>
     internal ModUpdateInfo? PendingUpdateFor(string filePath) => _pendingUpdates.For(filePath);
 
-    // --- Missing library mods ---
-    //
-    // Found by the same scan that looks for updates, because it already knows what every installed
-    // jar is. Kept as a list rather than a count so the offer to install them needs no second walk.
-
-    private IReadOnlyList<ModDependencyService.Needed> _missingDependencies =
-        Array.Empty<ModDependencyService.Needed>();
-
-    [ObservableProperty]
-    private string? _missingDependencyText;
-
-    [ObservableProperty]
-    private bool _isInstallingDependencies;
-
-    public bool HasMissingDependencies => _missingDependencies.Count > 0;
-
-    /// <summary>Sort options shown in the UI. Index 0 = relevance, 1 = downloads.</summary>
-    public IReadOnlyList<string> SortOptions { get; } = new[]
-    {
-        Localizer.Get("Sort_Relevance"),
-        Localizer.Get("Sort_Downloads"),
-    };
-
-    [ObservableProperty]
-    private int _selectedSortIndex;
-
-    [ObservableProperty]
-    private bool _canLoadMore;
-
-    private bool _hasLoadedOnce;
-
-    /// <summary>
-    /// Asks the store for pages and keeps track of which search counts; see <see cref="StoreBrowser"/>.
-    /// </summary>
-    private readonly StoreBrowser _browser;
-
     /// <summary>Works out what the clean-up panel lists; see <see cref="CleanupScanner"/>.</summary>
     private readonly CleanupScanner _cleanupScanner;
-
-    /// <summary>
-    /// The results, flat. Replaced in one go rather than emptied and refilled: a list that sits
-    /// empty across a network round trip makes the whole panel blink out and back.
-    /// </summary>
-    public BulkObservableCollection<ModrinthProjectViewModel> SearchResults { get; } = new();
-
-    // --- Browsing by category ---
-
-    /// <summary>
-    /// The category chips, built from the tag catalogue and filtered to what makes sense for this
-    /// kind of server. Tags that map to a Modrinth facet filter exactly; the rest fall back to a
-    /// search term.
-    /// </summary>
-    /// <remarks>
-    /// Rebuilt, not fixed at construction: converting a server between the two families changes
-    /// which catalogue it browses, and a Paper server offering "Adventure &amp; RPG" because it used
-    /// to be Fabric would search for something Modrinth has no plugins under.
-    /// </remarks>
-    public IReadOnlyList<StoreTagViewModel> BrowseTags { get; private set; }
-
-    /// <summary>
-    /// Categories Modrinth can filter on exactly. These stack: each adds its own facet group, and
-    /// Modrinth ANDs the groups.
-    /// </summary>
-    public IReadOnlyList<StoreTagViewModel> FacetTags { get; private set; }
-
-    /// <summary>
-    /// Categories Modrinth has no facet for, which can only contribute words to the query. Picking
-    /// a second one would blur the search instead of narrowing it, so they behave as a radio group.
-    /// </summary>
-    public IReadOnlyList<StoreTagViewModel> QueryTags { get; private set; }
-
-    /// <summary>The family the chips above were built for, so a conversion knows to rebuild them.</summary>
-    private bool _tagsAreForPlugins;
-
-    /// <summary>
-    /// The categories currently filtering the browse, in the order the user picked them. Shown as
-    /// removable chips, so a filter can never be selected but scrolled out of sight.
-    /// </summary>
-    public ObservableCollection<StoreTagViewModel> SelectedTags { get; } = new();
-
-    public bool HasSelectedTags => SelectedTags.Count > 0;
-
-    /// <summary>
-    /// Everything narrowing the results right now, as one row of chips: the server's own loader and
-    /// Minecraft version (always on, not removable) followed by the categories the user picked.
-    /// Putting them together answers "why am I seeing these results?" in one glance.
-    /// </summary>
-    public ObservableCollection<ActiveFilterViewModel> ActiveFilters { get; } = new();
-
-    private void RebuildActiveFilters()
-    {
-        ActiveFilters.Clear();
-        ActiveFilters.Add(new ActiveFilterViewModel(FilterTypeText, FilterTypeBrush, FilterTip));
-        ActiveFilters.Add(new ActiveFilterViewModel(FilterVersionText, VersionChipBrush, FilterTip));
-        // Only when it narrows the results: "everything" is the absence of a filter, not a chip.
-        if (ShowsSideFilter && SelectedSideIndex > 0)
-            ActiveFilters.Add(new ActiveFilterViewModel(SideOptions[SelectedSideIndex], VersionChipBrush,
-                SideOptions[SelectedSideIndex]));
-        foreach (var tag in SelectedTags)
-            ActiveFilters.Add(new ActiveFilterViewModel(tag));
-    }
-
-    private static readonly IBrush VersionChipBrush = new ImmutableSolidColorBrush(Color.Parse("#40FFFFFF"));
-
-    /// <summary>
-    /// Adds or removes a category from the filter.
-    /// <para>
-    /// Tags backed by a Modrinth facet stack: each one adds its own facet group, and groups are
-    /// ANDed, so picking two means "both", the same as Modrinth's own site. Tags with no facet
-    /// only have search words to offer, and concatenating several of those blurs the query instead
-    /// of narrowing it — so those behave like a radio button among themselves.
-    /// </para>
-    /// </summary>
-    [RelayCommand]
-    private void ToggleTag(StoreTagViewModel? tag)
-    {
-        if (tag is null) return;
-
-        if (SelectedTags.Contains(tag))
-        {
-            SelectedTags.Remove(tag);
-        }
-        else
-        {
-            if (tag.Definition.Facets.Count == 0)
-                foreach (var other in SelectedTags.Where(t => t.Definition.Facets.Count == 0).ToList())
-                    SelectedTags.Remove(other);
-            SelectedTags.Add(tag);
-        }
-
-        OnSelectionChanged();
-    }
-
-    /// <summary>Removes one category from the filter (the ✕ on its chip).</summary>
-    [RelayCommand]
-    private void RemoveTag(StoreTagViewModel? tag)
-    {
-        if (tag is null || !SelectedTags.Remove(tag)) return;
-        OnSelectionChanged();
-    }
-
-    [RelayCommand(CanExecute = nameof(HasSelectedTags))]
-    private void ClearFilters()
-    {
-        if (SelectedTags.Count == 0) return;
-        SelectedTags.Clear();
-        OnSelectionChanged();
-    }
-
-    private void OnSelectionChanged()
-    {
-        foreach (var chip in BrowseTags) chip.IsActive = SelectedTags.Contains(chip);
-        OnPropertyChanged(nameof(HasSelectedTags));
-        ClearFiltersCommand.NotifyCanExecuteChanged();
-        RebuildActiveFilters();
-        _ = LoadPageAsync(append: false, CancellationToken.None);
-    }
 
     /// <summary>
     /// Whether the installed panel is showing. Collapsing it is the cheapest way to give the
@@ -487,10 +244,9 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         _cleanupScan?.Cancel();
         _stateCheck?.Cancel();
 
-        _browser.CancelPending();
+        Search.CancelPending();
 
-        _noticeTimer?.Stop();
-        _noticeTimer = null;
+        Notice.StopTimer();
     }
 
     /// <summary>
@@ -625,25 +381,14 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         _updater = new ModUpdater(config, _modrinthService, _index, _pendingUpdates, CarryDisabledDate,
             JarsInUse);
         _installer = new ModInstaller(config, _modrinthService, _index, _dependencyInstaller, JarsInUse);
-        _browser = new StoreBrowser(config, _modrinthService);
         _cleanupScanner = new CleanupScanner(config, _modrinthService, _index, () => Ledger);
-        _exporter = new ModpackExporter(config, _index, _modrinthService, () => HowToPlaySteps);
-        BuildTags();
-        RebuildActiveFilters();
+        Export = new ModpackExportViewModel(config,
+            new ModpackExporter(config, _index, _modrinthService, () => HowToPlaySteps));
+        PlayerPack = new PlayerPackViewModel(config, Notice);
+        MissingLibraries = new MissingDependenciesViewModel(_dependencyInstaller,
+            message => UpdateStatus = message, RefreshInstalledMods);
+        Search = new StoreSearchViewModel(this, new StoreBrowser(config, _modrinthService));
         RefreshInstalledMods();
-    }
-
-    /// <summary>Builds the category chips for the family this server currently belongs to.</summary>
-    [MemberNotNull(nameof(BrowseTags), nameof(FacetTags), nameof(QueryTags))]
-    private void BuildTags()
-    {
-        _tagsAreForPlugins = IsPluginBased;
-        BrowseTags = StoreTagService.Shared.BrowseTags(ProjectTypeName)
-            .Select(t => new StoreTagViewModel(t))
-            .ToList();
-        // The two halves behave differently when several are picked, so the panel shows them apart.
-        FacetTags = BrowseTags.Where(t => t.Definition.Facets.Count > 0).ToList();
-        QueryTags = BrowseTags.Where(t => t.Definition.Facets.Count == 0).ToList();
     }
 
     /// <summary>
@@ -683,25 +428,14 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         // this no longer is: it resolved its versions against the old type and version.
         if (effects.HasFlag(ConfigEffect.CloseDetails)) CloseDetails();
 
-        // Guarded twice: the flag says a conversion could have changed the family, and the check
-        // says whether it did. Rebuilding for a Paper-to-Purpur move would drop the user's chosen
-        // categories for nothing.
-        if (effects.HasFlag(ConfigEffect.RebuildTags) && _tagsAreForPlugins != IsPluginBased)
-        {
-            SelectedTags.Clear();
-            BuildTags();
-            OnPropertyChanged(nameof(BrowseTags));
-            OnPropertyChanged(nameof(FacetTags));
-            OnPropertyChanged(nameof(QueryTags));
-            OnPropertyChanged(nameof(HasSelectedTags));
-            ClearFiltersCommand.NotifyCanExecuteChanged();
-        }
+        // The flag says a conversion could have changed the family; the search checks whether it did.
+        if (effects.HasFlag(ConfigEffect.RebuildTags)) Search.RebuildTagsIfTheFamilyChanged();
 
         foreach (var name in properties)
             OnPropertyChanged(name);
 
         // The chips spell out the type and the version, so they follow both.
-        RebuildActiveFilters();
+        Search.RebuildActiveFilters();
 
         // The content folder is named after the family, and converting between families archives
         // the old one, so the installed list is about a directory that has moved.
@@ -709,8 +443,7 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
 
         // Results already on screen were filtered by the old type and version. Leaving them would
         // offer mods that do not fit, under chips that now say something else.
-        if (effects.HasFlag(ConfigEffect.ReSearchStore) && _hasLoadedOnce)
-            _ = LoadPageAsync(append: false, CancellationToken.None);
+        if (effects.HasFlag(ConfigEffect.ReSearchStore)) Search.Reload();
     }
 
     /// <summary>
@@ -731,7 +464,7 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         InstalledMods.Clear();
         // Same scan, same staleness: the missing-library offer names jars found last time round,
         // and after a refresh those may be installed, deleted, or for the family this no longer is.
-        ClearMissingDependencies();
+        MissingLibraries.ClearMissingDependencies();
         var modsFolder = Path.Combine(_config.FolderPath, ContentFolder);
         if (Directory.Exists(modsFolder))
         {
@@ -765,7 +498,7 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
 
         // After the scan, so a search typed before a rescan still applies to what is there now.
         RebuildVisibleInstalled();
-        RefreshClientPack();
+        PlayerPack.Refresh();
 
         // Whatever changed the folder may have changed what can be cleaned up.
         RescanCleanup();
@@ -803,7 +536,8 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
             UpdateStatus = UpdateStatusText(couldAsk: true, check.Updates);
             NotifyPendingUpdatesChanged();
 
-            await ScanForMissingDependenciesAsync(check.Hashes, ct);
+            await MissingLibraries.ScanForMissingDependenciesAsync(check.Hashes,
+                InstalledMods.Select(m => m.FilePath).ToList(), ct);
         }
         catch (Exception ex)
         {
@@ -827,100 +561,6 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
     {
         CheckUpdatesCommand.NotifyCanExecuteChanged();
         UpdateAllCommand.NotifyCanExecuteChanged();
-    }
-
-    /// <summary>
-    /// Looks for library mods that the installed ones need and that nobody installed.
-    /// </summary>
-    /// <remarks>
-    /// Runs off the hashes the update check already computed, so it costs one extra request. It
-    /// exists for the servers that were built before the installer started pulling dependencies in:
-    /// those fail at start-up with the loader listing what is missing, and there is nothing in the
-    /// app that would otherwise say so.
-    /// </remarks>
-    private async Task ScanForMissingDependenciesAsync(IEnumerable<string> sha1Hashes, CancellationToken ct)
-    {
-        ClearMissingDependencies();
-        var plan = await _dependencyInstaller.FindMissingAsync(sha1Hashes,
-            InstalledMods.Select(m => m.FilePath).ToList(), ct);
-        if (plan is not null) ShowMissingDependencies(plan);
-    }
-
-    /// <summary>Puts a resolved plan on screen. Separated from the scan so it can be shown a plan.</summary>
-    internal void ShowMissingDependencies(ModDependencyService.Plan plan)
-    {
-        if (plan.Install.Count == 0)
-        {
-            ClearMissingDependencies();
-            return;
-        }
-
-        _missingDependencies = plan.Install;
-        MissingDependencyText = Localizer.Format("Msg_MissingDepsFoundFmt",
-            plan.Install.Count, string.Join(", ", plan.Install.Select(d => d.Label)));
-        OnPropertyChanged(nameof(HasMissingDependencies));
-    }
-
-    private void ClearMissingDependencies()
-    {
-        _missingDependencies = Array.Empty<ModDependencyService.Needed>();
-        MissingDependencyText = null;
-        OnPropertyChanged(nameof(HasMissingDependencies));
-    }
-
-    /// <summary>
-    /// Fetches the mods or plugins named by <paramref name="ids"/>, for the check before a start.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// The ids come from the jars, and a mod id is not a store id: <c>cristallib</c> is published on
-    /// Modrinth as <c>cristel-lib</c>, and there is no rule that maps one to the other. So anything
-    /// the store does not recognise is skipped rather than reported as an error — the caller checks
-    /// again afterwards and says what is still missing, which is the honest answer.
-    /// </para>
-    /// <para>
-    /// Progress goes to the caller's log rather than to this tab's status line: the user pressed
-    /// Start and is looking at the server's console, not at the Mods tab.
-    /// </para>
-    /// </remarks>
-    public async Task InstallMissingAsync(IEnumerable<string> ids, IProgress<string>? log = null,
-        CancellationToken ct = default)
-    {
-        if (!await _dependencyInstaller.InstallByIdAsync(ids, log, ct)) return;
-
-        // The list backs an ItemsControl, so it has to be rebuilt on the UI thread — and this is
-        // called from the start flow, which may be anywhere by the time the downloads finish.
-        if (Dispatcher.UIThread.CheckAccess()) RefreshInstalledMods();
-        else Dispatcher.UIThread.Post(RefreshInstalledMods);
-    }
-
-    /// <summary>Downloads the library mods the scan found missing.</summary>
-    [RelayCommand]
-    private async Task InstallMissingDependencies(CancellationToken ct)
-    {
-        if (_missingDependencies.Count == 0 || IsInstallingDependencies) return;
-
-        IsInstallingDependencies = true;
-        try
-        {
-            // Inline, not posted: the line below must not be overtaken by a late "downloading".
-            var (installed, rejected) = await _dependencyInstaller.InstallListedAsync(_missingDependencies,
-                new InlineProgress<string>(message => UpdateStatus = message), ct);
-
-            // What was left out is said after the count: it would otherwise be overwritten by it.
-            UpdateStatus = string.Join(" ",
-                rejected.Prepend(Localizer.Format("Msg_DepsInstalledFmt", installed)));
-            ClearMissingDependencies();
-            RefreshInstalledMods();
-        }
-        catch (Exception ex)
-        {
-            UpdateStatus = Localizer.Format("Msg_ModErrorFmt", ErrorMessages.Describe(ex));
-        }
-        finally
-        {
-            IsInstallingDependencies = false;
-        }
     }
 
     /// <summary>
@@ -1033,7 +673,7 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         {
             // Windows will not rename a jar the running server has open. Saying nothing made the
             // switch look broken: it flipped back on the refresh below with no reason given.
-            Notify(Localizer.Format("Msg_ModToggleFailedFmt", mod.FileName), failed: true);
+            Notice.Show(Localizer.Format("Msg_ModToggleFailedFmt", mod.FileName), failed: true);
         }
         RefreshInstalledMods();
     }
@@ -1063,119 +703,6 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         RefreshInstalledMods();
     }
 
-    /// <summary>Asks where to put the pack, and builds it there.</summary>
-    /// <remarks>
-    /// Everything except the file picker lives in <see cref="BuildModpackAsync"/>, which takes a
-    /// path and therefore runs without a window. What is left here is the dozen lines that cannot
-    /// be tested at all, rather than the whole export being untestable because it begins with a
-    /// dialog.
-    /// </remarks>
-    [RelayCommand]
-    private async Task ExportModpack()
-    {
-        var modsFolder = Path.Combine(_config.FolderPath, ContentFolder);
-        if (!Directory.Exists(modsFolder)) return;
-
-        var top = AppWindows.Main;
-        if (top == null) return;
-
-        var zipType = new FilePickerFileType("ZIP Archive") { Patterns = new[] { "*.zip" } };
-        var file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
-        {
-            Title = Localizer.Get("Export_Modpack"),
-            DefaultExtension = "zip",
-            SuggestedFileName = $"{_config.Name}-{ContentFolder}.zip",
-            FileTypeChoices = new[] { zipType }
-        });
-
-        if (file == null) return;
-
-        try
-        {
-            var result = await BuildModpackAsync(file.Path.LocalPath, includeEverything: false,
-                CancellationToken.None);
-            _lastExportPath = file.Path.LocalPath;
-            _lastExportLeftSomethingOut = result.Excluded.Count > 0;
-            ExportNotice = ModpackExporter.NoticeFor(result);
-        }
-        catch (Exception ex)
-        {
-            await Dialogs.Current.ShowAsync(
-                Localizer.Format("Msg_ExportError",
-                    ErrorMessages.Describe(ex)), Localizer.Get("Export_Modpack"));
-        }
-    }
-
-    /// <summary>
-    /// Builds the pack at <paramref name="destination"/>; see <see cref="ModpackExporter"/>.
-    /// </summary>
-    internal Task<ModpackResult> BuildModpackAsync(string destination, bool includeEverything,
-        CancellationToken ct) =>
-        _exporter.BuildAsync(destination, includeEverything, ct);
-
-    /// <summary>The half of the export that decides and writes, with the store's answers in hand.</summary>
-    internal Task<ModpackResult> BuildModpackWithSidesAsync(
-        string destination,
-        IReadOnlyDictionary<string,
-            (ExportSelection.StoreSide Client, ExportSelection.StoreSide Server)> storeSides,
-        bool includeEverything,
-        ClientLoaderInstall.Plan? loader,
-        CancellationToken ct) =>
-        _exporter.BuildWithSidesAsync(destination, storeSides, includeEverything, loader, ct);
-
-    // --- The notice the export leaves behind ---
-
-    /// <summary>What the last export did, shown under the installed list until dismissed.</summary>
-    /// <remarks>
-    /// Deliberately after the fact and not a dialog beforehand. A dialog charges a click to the
-    /// normal case — the one where the detection is right — in order to serve the rare one, and
-    /// per-mod checkboxes are precision nobody needs when including one jar too many costs a few
-    /// megabytes. Naming the excluded files is what makes this actionable instead of unsettling.
-    /// </remarks>
-    [ObservableProperty]
-    private string? _exportNotice;
-
-    public bool HasExportNotice => !string.IsNullOrEmpty(ExportNotice);
-
-    partial void OnExportNoticeChanged(string? value)
-    {
-        OnPropertyChanged(nameof(HasExportNotice));
-        IncludeExcludedAnywayCommand.NotifyCanExecuteChanged();
-    }
-
-    private string? _lastExportPath;
-    private bool _lastExportLeftSomethingOut;
-
-    /// <summary>True while there is something to put back, which is what the button hangs off.</summary>
-    public bool CanIncludeExcludedAnyway => _lastExportLeftSomethingOut && _lastExportPath is not null;
-
-    [RelayCommand]
-    private void DismissExportNotice() => ExportNotice = null;
-
-    /// <summary>Rebuilds the same pack with nothing left out, over the same file.</summary>
-    /// <remarks>
-    /// One click, no picker and no dialog. If a detection is wrong the cost of undoing it has to be
-    /// smaller than the cost of checking it was right.
-    /// </remarks>
-    [RelayCommand(CanExecute = nameof(CanIncludeExcludedAnyway))]
-    private async Task IncludeExcludedAnyway()
-    {
-        if (_lastExportPath is not { } path) return;
-
-        try
-        {
-            var result = await BuildModpackAsync(path, includeEverything: true, CancellationToken.None);
-            _lastExportLeftSomethingOut = false;
-            ExportNotice = ModpackExporter.NoticeFor(result);
-        }
-        catch (Exception ex)
-        {
-            await Dialogs.Current.ShowAsync(
-                Localizer.Format("Msg_ExportError",
-                    ErrorMessages.Describe(ex)), Localizer.Get("Export_Modpack"));
-        }
-    }
-
     /// <summary>Loads the first page of mods the first time the Mods tab is shown.</summary>
     public void EnsureLoaded()
     {
@@ -1191,159 +718,7 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         // Alongside the first search, so the first cards are already right when they appear.
         RefreshInstallStates(force: true);
 
-        if (_hasLoadedOnce) return;
-        _ = LoadPageAsync(append: false, CancellationToken.None);
-    }
-
-    [RelayCommand]
-    private Task Search(CancellationToken ct) => LoadPageAsync(append: false, ct);
-
-    [RelayCommand(CanExecute = nameof(CanLoadMore))]
-    private Task LoadMore(CancellationToken ct) => LoadPageAsync(append: true, ct);
-
-    partial void OnSelectedSortIndexChanged(int value)
-    {
-        if (_hasLoadedOnce) _ = LoadPageAsync(append: false, CancellationToken.None);
-    }
-
-    partial void OnCanLoadMoreChanged(bool value) => LoadMoreCommand.NotifyCanExecuteChanged();
-
-    /// <summary>
-    /// Loads a page of results for the current loader+version+query+sort. When <paramref name="append"/>
-    /// is false the list is reset (new search/sort); when true the next page is appended.
-    /// With an empty query Modrinth returns the top mods, so the browser works without searching.
-    /// </summary>
-    private async Task LoadPageAsync(bool append, CancellationToken ct)
-    {
-        if (!_browser.CanSearch)
-        {
-            SearchStatus = Localizer.Get("Msg_ModBrowserNeedsLoader");
-            SetResults(Array.Empty<ModrinthProjectViewModel>(), append: false);
-            CanLoadMore = false;
-            return;
-        }
-
-        IsSearching = true;
-        _hasLoadedOnce = true;
-
-        var result = await _browser.LoadAsync(SearchQuery, SelectedTags.Select(t => t.Definition).ToList(),
-            SelectedSortIndex, SideFilter, append, ct);
-        try
-        {
-            ShowSearchResult(result, append);
-        }
-        finally
-        {
-            // Only the search still in charge may clear the spinner.
-            if (result.StillInCharge) IsSearching = false;
-        }
-    }
-
-    /// <summary>Draws what a load found: the page, or the line that says why there is none.</summary>
-    private void ShowSearchResult(StoreBrowser.LoadResult result, bool append)
-    {
-        switch (result.Kind)
-        {
-            case StoreBrowser.Kind.Page:
-                var response = result.Response!;
-                SetResults(response.Hits.Select(hit => new ModrinthProjectViewModel(hit, this)), append);
-                RefreshInstallStates();
-                CanLoadMore = response.Hits.Count > 0 && SearchResults.Count < response.TotalHits;
-                SearchStatus = SearchResults.Count > 0
-                    ? Localizer.Format("Msg_ModsFoundFmt", response.TotalHits)
-                    : Localizer.Get("Msg_NoModsFound");
-                break;
-
-            case StoreBrowser.Kind.NoAnswer when !append:
-                // Keep whatever was on screen: an empty panel says less than the old results plus
-                // an explanation of why they didn't refresh.
-                SearchStatus = Localizer.Get("Msg_NoModsFound");
-                CanLoadMore = false;
-                break;
-
-            case StoreBrowser.Kind.Failed:
-                SearchStatus = Localizer.Format("Msg_ModErrorFmt", result.Error);
-                break;
-        }
-    }
-
-    /// <summary>
-    /// Puts a page of results on screen: appended for "load more", swapped in one operation for
-    /// everything else.
-    /// <para>
-    /// The swap matters. Emptying the list and refilling it after the response arrives leaves the
-    /// panel blank for the length of a network round trip, which reads as the view jumping. One
-    /// replacement means the old results stay put until the new ones are ready.
-    /// </para>
-    /// <para>
-    /// The two branches are also what drives the scroll position: a replacement raises a single
-    /// Reset, which <c>ResetScrollBehavior</c> takes as "these are different results" and sends the
-    /// list back to the top; appending raises Add, which leaves the user where they were reading.
-    /// </para>
-    /// </summary>
-    private void SetResults(IEnumerable<ModrinthProjectViewModel> page, bool append)
-    {
-        if (append) foreach (var item in page) SearchResults.Add(item);
-        else SearchResults.ReplaceAll(page);
-    }
-
-    // --- Install feedback ---
-    //
-    // Installing needs a surface of its own. SearchStatus is only drawn when the result list is
-    // EMPTY, which is precisely when you cannot be installing anything, and the details page never
-    // showed it at all — so a checksum that didn't match, a dropped connection or a jar locked by a
-    // running server all failed in complete silence.
-
-    /// <summary>What the last install said, shown as a banner over the store and the details page.</summary>
-    [ObservableProperty]
-    private string? _installNotice;
-
-    /// <summary>True when the notice reports a failure, which draws it in red rather than green.</summary>
-    [ObservableProperty]
-    private bool _installFailed;
-
-    public bool HasInstallNotice => !string.IsNullOrWhiteSpace(InstallNotice);
-
-    partial void OnInstallNoticeChanged(string? value) => OnPropertyChanged(nameof(HasInstallNotice));
-
-    /// <summary>Clears a success notice on its own; failures stay until read.</summary>
-    private DispatcherTimer? _noticeTimer;
-
-    [RelayCommand]
-    private void DismissInstallNotice()
-    {
-        _noticeTimer?.Stop();
-        InstallNotice = null;
-    }
-
-    /// <summary>
-    /// Shows <paramref name="message"/> in the install banner. A success disappears by itself after
-    /// a few seconds; a failure does not — an error nobody read is the bug this exists to fix.
-    /// </summary>
-    private void Notify(string message, bool failed, bool transient = false)
-    {
-        _noticeTimer?.Stop();
-        InstallFailed = failed;
-        InstallNotice = message;
-
-        if (failed || transient) return;
-
-        _noticeTimer ??= CreateNoticeTimer();
-        _noticeTimer.Start();
-    }
-
-    private DispatcherTimer CreateNoticeTimer()
-    {
-        var timer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher.UIThread)
-        {
-            Interval = TimeSpan.FromSeconds(6),
-        };
-        timer.Tick += (_, _) =>
-        {
-            timer.Stop();
-            if (!InstallFailed) InstallNotice = null;
-        };
-        return timer;
+        Search.LoadFirstPage();
     }
 
     /// <summary>
@@ -1405,7 +780,7 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         {
             // transient: progress, not an outcome — it must not time out while the download runs.
             var result = await _installer.InstallAsync(projectId, chosen, toPlayerPack,
-                new InlineProgress<string>(message => Notify(message, failed: false, transient: true)),
+                new InlineProgress<string>(message => Notice.Show(message, failed: false, transient: true)),
                 _lifetime.Token);
             return ShowInstallResult(result, toPlayerPack, isUpdate, isNewest: chosen is null || isUpdate);
         }
@@ -1422,15 +797,13 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
     public bool IsInstalling => _installs > 0;
 
     /// <summary>What the thin bar over the store shows: a search or an install under way.</summary>
-    public bool IsBusy => IsSearching || IsInstalling;
+    public bool IsBusy => Search.IsSearching || IsInstalling;
 
-    private void NotifyBusy()
+    internal void NotifyBusy()
     {
         OnPropertyChanged(nameof(IsInstalling));
         OnPropertyChanged(nameof(IsBusy));
     }
-
-    partial void OnIsSearchingChanged(bool value) => NotifyBusy();
 
     /// <summary>
     /// Puts what an install did in the banner, and brings the list up to date with the folder.
@@ -1442,20 +815,20 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         switch (result.Outcome)
         {
             case ModInstaller.Outcome.NoCompatibleVersion:
-                Notify(Localizer.Get("Msg_NoCompatibleVersion"), failed: true);
+                Notice.Show(Localizer.Get("Msg_NoCompatibleVersion"), failed: true);
                 return false;
 
             case ModInstaller.Outcome.InUse:
                 // An install, not an update: say which copy is in the way, not "before updating".
                 RefreshInstalledMods();
-                Notify(Localizer.Format("Msg_ContentInUseFmt", result.BlockingCopy), failed: true);
+                Notice.Show(Localizer.Format("Msg_ContentInUseFmt", result.BlockingCopy), failed: true);
                 return false;
 
             case ModInstaller.Outcome.Failed:
                 // The jar may already be in the folder (a dependency failed after it was written):
                 // the list has to show what is really there, not what it showed before the click.
                 RefreshInstalledMods();
-                Notify(Localizer.Format("Msg_InstallErrorFmt", result.Error), failed: true);
+                Notice.Show(Localizer.Format("Msg_InstallErrorFmt", result.Error), failed: true);
                 return false;
         }
 
@@ -1470,7 +843,7 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
         // mod is on disk — but it is the reason the server will not start, so it stays on screen
         // instead of fading away with the success message.
         if (result.UnresolvedLibraries is { Count: > 0 } unresolved)
-            Notify(Localizer.Format("Msg_DepUnresolvedFmt", string.Join(", ", unresolved)),
+            Notice.Show(Localizer.Format("Msg_DepUnresolvedFmt", string.Join(", ", unresolved)),
                 failed: true);
         else
         {
@@ -1485,7 +858,7 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
             var replaced = result.Removed?.Count > (isUpdate ? 1 : 0);
             if (replaced)
                 line += " " + Localizer.Format("Msg_ReplacedCopiesFmt", string.Join(", ", result.Removed!));
-            Notify(line, failed: false, transient: replaced);
+            Notice.Show(line, failed: false, transient: replaced);
         }
         return true;
     }

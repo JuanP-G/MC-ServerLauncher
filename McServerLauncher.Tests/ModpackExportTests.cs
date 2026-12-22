@@ -81,7 +81,7 @@ public class ModpackExportTests : IDisposable
         ServerModsViewModel mods,
         bool includeEverything = false,
         IReadOnlyDictionary<string, (Store Client, Store Server)>? sides = null) =>
-        mods.BuildModpackWithSidesAsync(
+        mods.Export.BuildModpackWithSidesAsync(
             Destination, sides ?? NoStore, includeEverything, loader: null, CancellationToken.None);
 
     private static string[] EntryNames(string zipPath)
@@ -412,7 +412,7 @@ public class ModpackExportTests : IDisposable
     {
         var button = Regex.Matches(Markup(), @"<Button\b[\s\S]*?>")
             .Select(m => m.Value)
-            .Single(v => v.Contains("{Binding ExportModpackCommand}", StringComparison.Ordinal));
+            .Single(v => v.Contains("{Binding Export.ExportModpackCommand}", StringComparison.Ordinal));
 
         Assert.Contains("IsVisible=\"{Binding !IsPluginBased}\"", button);
     }
@@ -423,18 +423,20 @@ public class ModpackExportTests : IDisposable
         // ServerModsView.axaml is x:CompileBindings="False": a mistyped name raises nothing, and a
         // notice that never appears looks exactly like an export that left nothing out.
         var panel = Markup();
-        var start = panel.IndexOf("{Binding HasExportNotice}", StringComparison.Ordinal);
+        var start = panel.IndexOf("{Binding Export.HasExportNotice}", StringComparison.Ordinal);
         Assert.True(start >= 0, "el aviso del export ya no está en ServerModsView.axaml");
 
         start = panel.LastIndexOf("<Border", start, StringComparison.Ordinal);
         var end = panel.IndexOf("</Border>", start, StringComparison.Ordinal);
 
-        var vm = typeof(ServerModsViewModel);
-        foreach (Match match in Regex.Matches(panel[start..end], @"\{Binding ([A-Za-z0-9_]+)\}"))
+        var vm = typeof(ModpackExportViewModel);
+        var bindings = Regex.Matches(panel[start..end], @"\{Binding Export\.([A-Za-z0-9_]+)\}");
+        Assert.NotEmpty(bindings);
+        foreach (Match match in bindings)
         {
             var name = match.Groups[1].Value;
             Assert.True(vm.GetProperty(name) is not null,
-                $"ServerModsViewModel no tiene ninguna propiedad «{name}», que ServerModsView.axaml enlaza");
+                $"ModpackExportViewModel no tiene ninguna propiedad «{name}», que ServerModsView.axaml enlaza");
         }
     }
 
