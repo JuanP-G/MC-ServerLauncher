@@ -49,10 +49,11 @@ foreach ($file in $Path) {
 
 if (-not $Passphrase) { $Passphrase = Read-SigningPassphrase }
 
-$env:MCSL_KEY_PASS = $Passphrase
 $work = Join-Path ([IO.Path]::GetTempPath()) ("mcsl-sign-" + [IO.Path]::GetRandomFileName())
-New-Item -ItemType Directory $work | Out-Null
 try {
+    # La contraseña, dentro del try: si algo falla desde aquí, el finally la quita de la sesión.
+    $env:MCSL_KEY_PASS = $Passphrase
+    New-Item -ItemType Directory $work | Out-Null
     foreach ($file in $Path) {
         $file = (Resolve-Path $file).Path
         $der = Join-Path $work "sig.der"
