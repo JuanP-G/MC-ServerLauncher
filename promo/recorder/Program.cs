@@ -292,7 +292,6 @@ void SceneCreate()
 
 TabItem Tab(int i) => (TabItem)rec.Find<TabControl>(t => t.Name == "ServerTabs").ContainerFromIndex(i)!;
 Button Rail(int i) => rec.Find<Grid>(g => g.Name == "RailItems").GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("rail")).ElementAt(i);
-System.Windows.Input.ICommand Cmd(object o, string name) => (System.Windows.Input.ICommand)o.GetType().GetProperty(name)!.GetValue(o)!;
 void Reset(ServerViewModel sel, int tab = 0)
 {
     stub.Panel = null; stub.Section = 0; stub.UpdateAvailable = false; rec.Overlay = null;
@@ -360,16 +359,18 @@ void SceneMods()
     rec.ClickOn(search);
     rec.Type("lithium");
     rec.Hold(300);
-    var searchCmd = Cmd(creative.Mods, "SearchCommand");
+    var searchCmd = creative.Mods.Search.SearchCommand;
     rec.ClickOn(rec.Find<Button>(b => b.Command == searchCmd));
     for (var k = 0; k < 120 && !ResultsReady(); k++) rec.Hold(250);
     rec.Hold(900);
-    rec.ClickOn(rec.Find<Button>(b => b.Content as string == L.Get("Install")));
+    rec.ClickOn(Installs().First());
     var folder = Path.Combine(creative.Config.FolderPath, "mods");
     for (var k = 0; k < 120 && !Directory.EnumerateFiles(folder, "*.jar").Any(); k++) rec.Hold(250);
     rec.Hold(2200);
     rec.End();
-    bool ResultsReady() => rec.All<Button>(b => b.Content as string == L.Get("Install")).Any();
+    bool ResultsReady() => Installs().Any();
+    IEnumerable<Button> Installs() => rec.All<Button>(b =>
+        b.IsEffectivelyVisible && b.FindAncestorOfType<InstallStateButton>() is not null);
 }
 
 void SceneBackups()
@@ -391,22 +392,22 @@ void SceneBackups()
     Zip("auto", today.AddHours(12.05), 181);
     Zip("start", today.AddHours(11.03), 180);
     Zip("stop", today.AddDays(-1).AddHours(22.6), 179);
-    Cmd(creative.Backups, "RefreshCommand").Execute(null);
+    creative.Backups.RefreshCommand.Execute(null);
     rec.Settle(800);
 
-    var backupNow = Cmd(creative.Backups, "BackupNowCommand");
+    var backupNow = creative.Backups.BackupNowCommand;
     rec.Begin(Path.Combine(outRoot, $"backups-{lang}"), new Point(800, 500));
     rec.Hold(1400);
     rec.ClickOn(rec.Find<Button>(b => b.Command == backupNow));
     for (var k = 0; k < 100 && creative.Backups.ManualCount == 0; k++) rec.Hold(100);
     rec.Hold(1800);
-    var manual = Cmd(creative.Backups, "ShowManualCommand");
+    var manual = creative.Backups.ShowManualCommand;
     rec.ClickOn(rec.Find<Avalonia.Controls.Primitives.ToggleButton>(b => b.Command == manual));
     rec.Hold(1500);
-    var all = Cmd(creative.Backups, "ShowAllCommand");
+    var all = creative.Backups.ShowAllCommand;
     rec.ClickOn(rec.Find<Avalonia.Controls.Primitives.ToggleButton>(b => b.Command == all));
     rec.Hold(1200);
-    var restoreCmd = Cmd(creative.Backups, "RestoreCommand");
+    var restoreCmd = creative.Backups.RestoreCommand;
     var restore = rec.All<Button>(b => b.Command == restoreCmd).FirstOrDefault();
     if (restore is not null) { rec.MoveTo(rec.Center(restore), 700); rec.Hold(1400); }
     rec.End();
