@@ -1,4 +1,4 @@
-namespace McServerLauncher.ViewModels;
+namespace McServerLauncher.Models;
 
 /// <summary>
 /// How far along the public Java address is for a server that uses a playit tunnel.

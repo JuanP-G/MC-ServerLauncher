@@ -52,7 +52,6 @@ public sealed partial class LayerTests
         "Services/ColorPalette.cs -> Avalonia",
         "Services/GifFrames.cs -> Avalonia",
         "Services/ImageCache.cs -> Avalonia",
-        "Services/TunnelAddressSync.cs -> ViewModels",
         "ViewModels/AppUpdateViewModel.cs -> Views",
         "ViewModels/DetailAreaViewModel.cs -> Views",
         "ViewModels/Dialogs.cs -> Avalonia",

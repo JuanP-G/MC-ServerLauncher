@@ -1,4 +1,4 @@
-namespace McServerLauncher.ViewModels;
+namespace McServerLauncher.Models;
 
 /// <summary>
 /// How far along the Bedrock address is for a server that has crossplay switched on.
