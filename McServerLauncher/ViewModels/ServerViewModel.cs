@@ -220,15 +220,13 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     private string _playerCountText = "0/20";
 
     // Colors per state (status text/dot and the card's signal bars).
-    internal static readonly IBrush BrushGreen = Frozen(NotificationPalette.DefaultSuccess);
-    internal static readonly IBrush BrushAmber = Frozen(NotificationPalette.DefaultWarning);
-    internal static readonly IBrush BrushRed = Frozen(NotificationPalette.DefaultError);
-    internal static readonly IBrush BrushGray = Frozen(ReachabilitySignal.OffColour);
+    internal static readonly IBrush BrushGreen = FixedBrush.Of(NotificationPalette.DefaultSuccess);
+    internal static readonly IBrush BrushAmber = FixedBrush.Of(NotificationPalette.DefaultWarning);
+    internal static readonly IBrush BrushRed = FixedBrush.Of(NotificationPalette.DefaultError);
+    internal static readonly IBrush BrushGray = FixedBrush.Of(ReachabilitySignal.OffColour);
 
     [ObservableProperty]
     private IBrush _statusBrush = BrushRed;
-
-    internal static IBrush Frozen(string hex) => new ImmutableSolidColorBrush(Color.Parse(hex));
 
     /// <summary>Raised when something persistable about the server changes (to save).</summary>
     public event Action? ConfigChanged;
@@ -301,7 +299,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         _autoBackupTimer = NewTimer(TimeSpan.FromMinutes(1), (_, _) => OnAutoBackupTick());
 
         BackupCoordinator = new BackupCoordinator(this, new WorldBackupService());
-        BackupCoordinator.RestoringChanged += () => RunOnUi(OnRestoringChanged);
+        BackupCoordinator.RestoringChanged += () => UiThread.Run(OnRestoringChanged);
         Resources = new ServerResourcesViewModel(config, _properties, _java, BackupCoordinator, new ResourcesHost(
             State: () => State,
             CurrentProcess: () => _process.CurrentProcess,
@@ -344,7 +342,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             Notify: NotifyIf,
             // isAutoRestart: nobody is sitting in front of the app to answer a dialog.
             StartServer: () => _ = StartInternalAsync(isAutoRestart: true),
-            RunOnUi: RunOnUi), _properties, _whitelist, _players);
+            RunOnUi: UiThread.Run), _properties, _whitelist, _players);
 
     private IdleShutdownController CreateIdleShutdown() =>
         new(new IdleHost(
@@ -418,7 +416,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     private void OnConfigPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName is not { } property) return;
-        if (ServerConfigEffects.For(property) is { } row) RunOnUi(() => ApplyConfigRow(row));
+        if (ServerConfigEffects.For(property) is { } row) UiThread.Run(() => ApplyConfigRow(row));
     }
 
     /// <summary>
@@ -632,7 +630,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         };
     }
 
-    private void OnServerStateChanged(ServerState state) => RunOnUi(() =>
+    private void OnServerStateChanged(ServerState state) => UiThread.Run(() =>
     {
         var previous = State;
         State = state;
@@ -751,7 +749,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
 
         // The server's own answer to "seed": remembered in case the world's files cannot be read.
         if (source == ConsoleSource.Stdout && WorldSeed.FromConsoleLine(line) is { } seed)
-            RunOnUi(() =>
+            UiThread.Run(() =>
             {
                 if (Config.LastKnownSeed == seed) return;
                 Config.LastKnownSeed = seed;
@@ -1113,7 +1111,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     /// streak has hit the limit (a run that stays healthy for <see cref="StabilityWindow"/> resets
     /// the streak, so a single occasional crash doesn't count against a persistently-crashing server).
     /// </summary>
-    private void OnUnexpectedExit(int? exitCode) => RunOnUi(() => _ = HandleUnexpectedExitAsync(exitCode));
+    private void OnUnexpectedExit(int? exitCode) => UiThread.Run(() => _ = HandleUnexpectedExitAsync(exitCode));
 
     internal async Task HandleUnexpectedExitAsync(int? exitCode)
     {
@@ -1270,7 +1268,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     /// For the tunnels screen, which acts on a server that is not the one on screen: its messages
     /// belong in that server's console, not in a dialog nobody asked for.
     /// </remarks>
-    public void LogLauncher(string line) => RunOnUi(() => OnConsoleLine(line));
+    public void LogLauncher(string line) => UiThread.Run(() => OnConsoleLine(line));
 
     /// <summary>Re-reads this server's tunnel addresses now, instead of waiting for the 30 s timer.</summary>
     public async Task RefreshTunnelInfoAsync()
@@ -1379,12 +1377,4 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     int IBackupHost.PlayersOnline => Players.ConnectedPlayers.Count;
     void IBackupHost.SendToConsole(string command) => _process.SendCommand(command);
     void IBackupHost.Say(string line) => OnConsoleLine(line);
-
-    internal static void RunOnUi(Action action)
-    {
-        if (Dispatcher.UIThread.CheckAccess())
-            action();
-        else
-            Dispatcher.UIThread.Post(action);
-    }
 }

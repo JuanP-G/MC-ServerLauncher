@@ -137,7 +137,7 @@ public sealed partial class CrossplayViewModel : ObservableObject
         finally
         {
             // Failed or not: an install that fails halfway can already have replaced one jar.
-            ServerViewModel.RunOnUi(_host.ReloadMods);
+            UiThread.Run(_host.ReloadMods);
         }
     }
 
@@ -173,7 +173,7 @@ public sealed partial class CrossplayViewModel : ObservableObject
         {
             // Same reason as crossplay: the panel read the folder before these jars existed — and
             // ViaVersion can be in place even when ViaBackwards failed.
-            ServerViewModel.RunOnUi(_host.ReloadMods);
+            UiThread.Run(_host.ReloadMods);
         }
     }
 
@@ -258,7 +258,7 @@ public sealed partial class CrossplayViewModel : ObservableObject
             // Geyser and Floodgate are mods like any other, and the Mods tab listed the folder
             // before they existed. Failed or not: a new Geyser can be in place, and the old one
             // gone, when Floodgate is what failed.
-            ServerViewModel.RunOnUi(_host.ReloadMods);
+            UiThread.Run(_host.ReloadMods);
         }
     }
 
@@ -403,7 +403,7 @@ public sealed partial class CrossplayViewModel : ObservableObject
         // Said once, as a state, instead of returning empty-handed every 30 seconds for ever.
         if (!Config.PlayitEnabled)
         {
-            ServerViewModel.RunOnUi(() => BedrockState = BedrockAddressState.LocalOnly);
+            UiThread.Run(() => BedrockState = BedrockAddressState.LocalOnly);
             return;
         }
 
@@ -413,13 +413,13 @@ public sealed partial class CrossplayViewModel : ObservableObject
             if (TunnelAddressSync.Bedrock(tunnels, Config.BedrockPort) is not { } found)
             {
                 // Could not ask: what is on screen stays, but it no longer stays silently.
-                ServerViewModel.RunOnUi(() => BedrockState = BedrockAddressState.Failed);
+                UiThread.Run(() => BedrockState = BedrockAddressState.Failed);
                 return;
             }
 
             // Cleared when there is no tunnel, not left as it was. After the port moved, what was left
             // was the old port's address — another server's tunnel — and the two cards showed one address.
-            ServerViewModel.RunOnUi(() =>
+            UiThread.Run(() =>
             {
                 BedrockHost = found.Host;
                 BedrockPortText = found.PublicPort;
@@ -442,7 +442,7 @@ public sealed partial class CrossplayViewModel : ObservableObject
         {
             // Best-effort, like the Java address: a failed lookup keeps whatever was shown — but it
             // no longer keeps it silently. An empty panel that never explains itself is the bug.
-            ServerViewModel.RunOnUi(() => BedrockState = BedrockAddressState.Failed);
+            UiThread.Run(() => BedrockState = BedrockAddressState.Failed);
         }
     }
 

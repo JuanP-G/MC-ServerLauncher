@@ -29,8 +29,8 @@ public sealed partial class ServerDiskViewModel : ObservableObject
     {
         _config = config;
         _backups = backups;
-        backups.CopyingChanged += copying => { if (!copying) ServerViewModel.RunOnUi(RemeasureIfShown); };
-        backups.RestoringChanged += () => ServerViewModel.RunOnUi(() =>
+        backups.CopyingChanged += copying => { if (!copying) UiThread.Run(RemeasureIfShown); };
+        backups.RestoringChanged += () => UiThread.Run(() =>
         {
             if (!_backups.IsRestoring) RemeasureIfShown();
         });
