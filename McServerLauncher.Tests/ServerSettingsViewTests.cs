@@ -515,15 +515,6 @@ public class ServerSettingsFlowTests : IDisposable
             Assert.Contains("renombrado", File.ReadAllText(Path.Combine(_dataDir, "servers.json")));
         });
 
-    private static int FreePort()
-    {
-        var probe = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
-        probe.Start();
-        var port = ((System.Net.IPEndPoint)probe.LocalEndpoint).Port;
-        probe.Stop();
-        return port;
-    }
-
     /// <summary>Whether something is listening on <paramref name="port"/>.</summary>
     /// <remarks>
     /// A blocking connect, on purpose. <c>ConnectAsync(...).Wait(2 s)</c> needs a thread of the pool to
@@ -549,7 +540,7 @@ public class ServerSettingsFlowTests : IDisposable
     {
         // The listener read the port once and kept it: after a change it went on answering on the
         // old one, and players knocking on the new one woke nothing until the server next stopped.
-        var (before, after) = (FreePort(), FreePort());
+        var (before, after) = (TestPorts.Next(), TestPorts.Next());
         File.WriteAllText(Path.Combine(_dataDir, "uno", "server.properties"), $"server-port={before}");
         MainViewModel? main = null;
 

@@ -21,15 +21,6 @@ public class NetherNetWakeListenerTests
         IconPath: null,
         DisconnectMessage: "encendiendo");
 
-    private static int FreePort()
-    {
-        var probe = new TcpListener(IPAddress.Loopback, 0);
-        probe.Start();
-        var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-        probe.Stop();
-        return port;
-    }
-
     /// <summary>One request, and everything the listener sends back until it closes.</summary>
     private static string Exchange(int port, string raw) => Exchange(port, Encoding.ASCII.GetBytes(raw));
 
@@ -64,7 +55,7 @@ public class NetherNetWakeListenerTests
     [Fact]
     public void TheCapabilityCheckGetsTheServersStatus()
     {
-        var port = FreePort();
+        var port = TestPorts.Next();
         using var listener = new NetherNetWakeListener();
         Assert.True(listener.Start(port, Status, () => { }));
 
@@ -96,7 +87,7 @@ public class NetherNetWakeListenerTests
     {
         // The client may send it only to draw the server. Waking on it would start the server, and
         // a backup in front of it, for people who are not even playing.
-        var port = FreePort();
+        var port = TestPorts.Next();
         var wakes = 0;
         using var listener = new NetherNetWakeListener();
         Assert.True(listener.Start(port, Status, () => Interlocked.Increment(ref wakes)));
@@ -109,7 +100,7 @@ public class NetherNetWakeListenerTests
     [Fact]
     public void AJoinWakesTheServerOnceAndIsRefused()
     {
-        var port = FreePort();
+        var port = TestPorts.Next();
         var wakes = 0;
         using var listener = new NetherNetWakeListener();
         Assert.True(listener.Start(port, Status, () => Interlocked.Increment(ref wakes)));
@@ -131,7 +122,7 @@ public class NetherNetWakeListenerTests
     [InlineData("DELETE /v1/join/123 HTTP/1.1\r\n\r\n")]
     public void OnlyARealJoinWakesTheServer(string raw)
     {
-        var port = FreePort();
+        var port = TestPorts.Next();
         var wakes = 0;
         using var listener = new NetherNetWakeListener();
         Assert.True(listener.Start(port, Status, () => Interlocked.Increment(ref wakes)));
@@ -145,7 +136,7 @@ public class NetherNetWakeListenerTests
     [Fact]
     public void AnIdOfAnAbsurdLengthDoesNotWake()
     {
-        var port = FreePort();
+        var port = TestPorts.Next();
         var wakes = 0;
         using var listener = new NetherNetWakeListener();
         Assert.True(listener.Start(port, Status, () => Interlocked.Increment(ref wakes)));
@@ -158,7 +149,7 @@ public class NetherNetWakeListenerTests
     [Fact]
     public void GarbageGetsNoAnswerAndWakesNothing()
     {
-        var port = FreePort();
+        var port = TestPorts.Next();
         var wakes = 0;
         using var listener = new NetherNetWakeListener();
         Assert.True(listener.Start(port, Status, () => Interlocked.Increment(ref wakes)));
@@ -177,7 +168,7 @@ public class NetherNetWakeListenerTests
     [Fact]
     public void ABadContentLengthIsRefused()
     {
-        var port = FreePort();
+        var port = TestPorts.Next();
         var wakes = 0;
         using var listener = new NetherNetWakeListener();
         Assert.True(listener.Start(port, Status, () => Interlocked.Increment(ref wakes)));
@@ -195,7 +186,7 @@ public class NetherNetWakeListenerTests
     {
         // The wake does not depend on the body, so a length no real offer reaches costs nothing:
         // the body is not read, and nothing is allocated for it.
-        var port = FreePort();
+        var port = TestPorts.Next();
         var wakes = 0;
         using var listener = new NetherNetWakeListener();
         Assert.True(listener.Start(port, Status, () => Interlocked.Increment(ref wakes)));
@@ -254,7 +245,7 @@ public class NetherNetWakeListenerTests
     [Fact]
     public async Task ASlowDripConnectionIsCutOffByTheDeadline()
     {
-        var port = FreePort();
+        var port = TestPorts.Next();
         using var listener = new NetherNetWakeListener { ConnectionDeadline = TimeSpan.FromSeconds(2) };
         Assert.True(listener.Start(port, Status, () => { }));
 
@@ -289,7 +280,7 @@ public class NetherNetWakeListenerTests
     {
         // The point of the whole design: once the server is starting, Geyser has to be able to open
         // its own signaling on this very port.
-        var port = FreePort();
+        var port = TestPorts.Next();
         var listener = new NetherNetWakeListener();
         Assert.True(listener.Start(port, Status, () => { }));
         Assert.True(listener.IsListening);
@@ -305,7 +296,7 @@ public class NetherNetWakeListenerTests
     [Fact]
     public void ABusyPortIsReportedNotThrown()
     {
-        var port = FreePort();
+        var port = TestPorts.Next();
         var taken = new TcpListener(IPAddress.Any, port);
         taken.Start();
         try
@@ -321,8 +312,8 @@ public class NetherNetWakeListenerTests
     [Fact]
     public void StartingAgainMovesTheListener()
     {
-        var first = FreePort();
-        var second = FreePort();
+        var first = TestPorts.Next();
+        var second = TestPorts.Next();
         using var listener = new NetherNetWakeListener();
 
         Assert.True(listener.Start(first, Status, () => { }));

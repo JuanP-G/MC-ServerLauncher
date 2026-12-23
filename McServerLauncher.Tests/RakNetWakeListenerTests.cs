@@ -65,12 +65,6 @@ public class RakNetWakeListenerTests : IDisposable
         return packet;
     }
 
-    private static int FreeUdpPort()
-    {
-        using var probe = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
-        return ((IPEndPoint)probe.Client.LocalEndPoint!).Port;
-    }
-
     private static string Advertisement(byte[] pong)
     {
         var length = BinaryPrimitives.ReadUInt16BigEndian(pong.AsSpan(33));
@@ -133,7 +127,7 @@ public class RakNetWakeListenerTests : IDisposable
     private static RakNetWakeListener Listening(Action onJoin, out int port)
     {
         var listener = new RakNetWakeListener();
-        port = FreeUdpPort();
+        port = TestPorts.Next();
         Assert.True(listener.Start(port, () => Status, onJoin));
         return listener;
     }
@@ -294,7 +288,7 @@ public class RakNetWakeListenerTests : IDisposable
     public void AWakeThatStopsTheListenerDoesNotHang()
     {
         var listener = new RakNetWakeListener();
-        var port = FreeUdpPort();
+        var port = TestPorts.Next();
         using var stopped = new ManualResetEventSlim();
         Assert.True(listener.Start(port, () => Status, () => { listener.Stop(); stopped.Set(); }));
 
@@ -308,11 +302,8 @@ public class RakNetWakeListenerTests : IDisposable
     [Fact]
     public void WithCrossplayARakNetJoinStartsTheServerAndStoppingFreesUdp()
     {
-        var probe = new TcpListener(IPAddress.Loopback, 0);
-        probe.Start();
-        var java = ((IPEndPoint)probe.LocalEndpoint).Port;
-        probe.Stop();
-        var bedrock = FreeUdpPort();
+        var java = TestPorts.Next();
+        var bedrock = TestPorts.Next();
         File.WriteAllText(Path.Combine(_folder, "server.properties"), $"server-port={java}\n");
 
         var starts = 0;

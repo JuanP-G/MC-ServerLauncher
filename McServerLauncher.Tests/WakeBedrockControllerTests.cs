@@ -24,15 +24,6 @@ public class WakeBedrockControllerTests : IDisposable
         try { Directory.Delete(_folder, recursive: true); } catch { /* the OS cleans the temp folder */ }
     }
 
-    private static int FreePort()
-    {
-        var probe = new TcpListener(IPAddress.Loopback, 0);
-        probe.Start();
-        var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-        probe.Stop();
-        return port;
-    }
-
     private WakeOnDemandController Controller(int javaPort, bool crossplay, int bedrockPort) =>
         Controller(javaPort, crossplay, bedrockPort, out _);
 
@@ -92,8 +83,8 @@ public class WakeBedrockControllerTests : IDisposable
     [Fact]
     public void WithCrossplayAJoinOnGeysersPortStartsTheServer()
     {
-        var java = FreePort();
-        var bedrock = FreePort();
+        var java = TestPorts.Next();
+        var bedrock = TestPorts.Next();
         using var controller = Controller(java, crossplay: true, bedrock);
 
         controller.Start();
@@ -109,8 +100,8 @@ public class WakeBedrockControllerTests : IDisposable
     [Fact]
     public void WithoutCrossplayGeysersPortIsLeftAlone()
     {
-        var java = FreePort();
-        var bedrock = FreePort();
+        var java = TestPorts.Next();
+        var bedrock = TestPorts.Next();
         using var controller = Controller(java, crossplay: false, bedrock);
 
         controller.Start();
@@ -124,8 +115,8 @@ public class WakeBedrockControllerTests : IDisposable
     {
         // Geyser opens its signaling on this port a few seconds into the start; with the app still
         // holding it, Bedrock would be refused for as long as the server is up.
-        var java = FreePort();
-        var bedrock = FreePort();
+        var java = TestPorts.Next();
+        var bedrock = TestPorts.Next();
         using var controller = Controller(java, crossplay: true, bedrock);
         controller.Start();
 
@@ -140,7 +131,7 @@ public class WakeBedrockControllerTests : IDisposable
     {
         // The Java listener already holds it; binding again would fail and put a "port taken" line
         // in the console about a port the app itself is holding.
-        var port = FreePort();
+        var port = TestPorts.Next();
         using var controller = Controller(port, crossplay: true, port);
 
         controller.Start();
@@ -151,8 +142,8 @@ public class WakeBedrockControllerTests : IDisposable
     [Fact]
     public void ABusyBedrockPortIsSaidAndJavaKeepsWorking()
     {
-        var java = FreePort();
-        var bedrock = FreePort();
+        var java = TestPorts.Next();
+        var bedrock = TestPorts.Next();
         var geyser = new TcpListener(IPAddress.Any, bedrock);   // a Geyser left running
         geyser.Start();
         try
@@ -171,8 +162,8 @@ public class WakeBedrockControllerTests : IDisposable
     [Fact]
     public void TurningWakeOnDemandOffLetsBothGo()
     {
-        var java = FreePort();
-        var bedrock = FreePort();
+        var java = TestPorts.Next();
+        var bedrock = TestPorts.Next();
         using var controller = Controller(java, crossplay: true, bedrock, out var config);
         controller.Start();
 

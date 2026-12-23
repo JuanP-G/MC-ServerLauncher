@@ -119,12 +119,7 @@ public class ConnectionProbeTests
     [Fact]
     public async Task NobodyListeningIsNoAnswer()
     {
-        using var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
-
-        Assert.Null(await ConnectionProbe.PingJavaAsync("127.0.0.1", port, TimeSpan.FromSeconds(2)));
+        Assert.Null(await ConnectionProbe.PingJavaAsync("127.0.0.1", TestPorts.Next(), TimeSpan.FromSeconds(2)));
     }
 
     /// <summary>Answers one status ping the way a Minecraft server does.</summary>

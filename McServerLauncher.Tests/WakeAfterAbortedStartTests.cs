@@ -33,7 +33,7 @@ public class WakeAfterAbortedStartTests : IDisposable
     [Fact]
     public async Task AnAbandonedWakeLeavesTheServerListening()
     {
-        var port = FreePort();
+        var port = TestPorts.Next();
         File.WriteAllText(Path.Combine(_folder, "server.properties"), $"server-port={port}\n");
         var config = new ServerConfig { Name = "survival", FolderPath = _folder, Type = ServerType.Paper };
 
@@ -114,15 +114,6 @@ public class WakeAfterAbortedStartTests : IDisposable
             await Task.Delay(100);
         }
         return condition();
-    }
-
-    private static int FreePort()
-    {
-        var probe = new TcpListener(IPAddress.Loopback, 0);
-        probe.Start();
-        var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-        probe.Stop();
-        return port;
     }
 
     public void Dispose()
