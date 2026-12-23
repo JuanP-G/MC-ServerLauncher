@@ -12,10 +12,12 @@ public sealed class ShellTests(AvaloniaFixture ui) : IDisposable
 {
     private readonly string _folder = Directory.CreateTempSubdirectory("mcsl-shell").FullName;
     private readonly IAppWindow _window = Shell.Window;
+    private readonly IPopups _popups = Shell.Popups;
 
     public void Dispose()
     {
         Shell.Window = _window;
+        Shell.Popups = _popups;
         try { Directory.Delete(_folder, recursive: true); }
         catch (IOException) { /* best-effort */ }
     }
@@ -26,13 +28,23 @@ public sealed class ShellTests(AvaloniaFixture ui) : IDisposable
         public List<string> Copied { get; } = [];
         public bool Exists => true;
         public bool IsHidden => false;
-        public bool IsInactive => false;
+        public bool IsInactive { get; init; }
 
         public Task<bool> CopyAsync(string text)
         {
             if (!ClipboardBusy) Copied.Add(text);
             return Task.FromResult(!ClipboardBusy);
         }
+    }
+
+    private sealed class FakePopups : IPopups
+    {
+        public List<(string Heading, string Source, NotificationLevel Level, bool Preview)> Shown { get; } = [];
+        public bool Allowed => true;
+
+        public void Notify(string heading, string source, string message, FluentIcons.Common.Icon icon,
+            NotificationLevel level, NotificationSettings colours, bool preview = false) =>
+            Shown.Add((heading, source, level, preview));
     }
 
     private ServerViewModel Server() => new(new ServerConfig { Name = "t", FolderPath = _folder });
@@ -87,4 +99,46 @@ public sealed class ShellTests(AvaloniaFixture ui) : IDisposable
 
         Assert.Equal(["friends.example.net"], window.Copied);
     });
+
+    [Fact]
+    public void TheTestButtonShowsEveryLevelEvenWhileTheSystemIsQuiet() => ui.Run(() =>
+    {
+        var popups = new FakePopups();
+        Shell.Popups = popups;
+        var settings = new SettingsViewModel(null, new AppSettings(), new AppSettingsService(_folder),
+            () => { }, () => { });
+
+        settings.TestNotificationCommand.Execute(null);
+
+        Assert.Equal(Enum.GetValues<NotificationLevel>(), popups.Shown.Select(p => p.Level));
+        Assert.All(popups.Shown, p => Assert.True(p.Preview));
+    });
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void APlayerJoiningPopsUpOnlyWhileNobodyIsLooking(bool inactive) => ui.Run(() =>
+    {
+        var popups = new FakePopups();
+        Shell.Popups = popups;
+        Shell.Window = new FakeWindow { IsInactive = inactive };
+        using var server = Server();
+
+        server.Players.TrackPlayers("[12:00:00] [Server thread/INFO]: Alex joined the game");
+
+        Assert.Equal(inactive ? ["t"] : [], popups.Shown.Select(p => p.Source));
+        Assert.All(popups.Shown, p => Assert.False(p.Preview));
+    });
+
+    [Fact]
+    public void NothingRealIsMadeByConnectingIt()
+    {
+        // It happens before there is a UI thread, and in the tests on whichever thread comes first.
+        var held = typeof(AppPopups).Assembly.GetTypes()
+            .Where(t => t == typeof(AppPopups) || t == typeof(AppDialogs) || t == typeof(AppMainWindow))
+            .SelectMany(t => t.GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static
+                | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public));
+
+        Assert.Empty(held);
+    }
 }

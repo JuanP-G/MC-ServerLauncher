@@ -242,9 +242,9 @@ The project (`McServerLauncher/`) is organized by responsibility:
 > - **Dialogs.** A view model that has to ask a question, the save path of a zip or what to do about
 >   missing dependencies goes through `IDialogService` (`Shell.Dialogs` unless one is handed to it),
 >   whose real windows are in `Views/AppDialogs` and which is a fake in tests. `Shell` is where the view
->   models find what takes a window: the dialogs and `IAppWindow` (is it hidden, is anybody looking, its
->   clipboard); `AppShell.Connect` fills it as the app starts. No view model makes
->   a view or a dialog; a test says so.
+>   models find what takes a window: the dialogs, `IAppWindow` (is it hidden, is anybody looking, its
+>   clipboard) and `IPopups` (the cards in the corner of the screen); `AppShell.Connect` fills it as the
+>   app starts. No view model makes a view or a dialog; a test says so.
 >
 > The longer methods that remained were split the same way — into named steps that each read at one
 > level (`ConnectionTestViewModel.RunAsync`, `PlayitAgentRunner.StartAsync`,

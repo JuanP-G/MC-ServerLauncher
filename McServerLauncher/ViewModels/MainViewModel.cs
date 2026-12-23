@@ -9,7 +9,6 @@ using CommunityToolkit.Mvvm.Input;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
-using McServerLauncher.Views;
 
 namespace McServerLauncher.ViewModels;
 
@@ -640,7 +639,7 @@ public partial class MainViewModel : ObservableObject
     }
 
     private static void SayRemoving(string server, string messageKey) =>
-        ToastService.Shared.Notify(Localizer.Get("Remove_Head"), server, Localizer.Get(messageKey),
+        Shell.Popups.Notify(Localizer.Get("Remove_Head"), server, Localizer.Get(messageKey),
             FluentIcons.Common.Icon.Delete, NotificationLevel.Info, NotificationPreferences.Global);
 
     /// <summary>Stops <paramref name="server"/>, takes it off the list and saves the list.</summary>

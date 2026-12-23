@@ -7,14 +7,8 @@ namespace McServerLauncher.Tests;
 /// models use services, services use models.
 /// </summary>
 /// <remarks>
-/// <para>
-/// <see cref="Owed"/> lists what breaks a rule today. It can only shrink: a new break fails, and so does
-/// an entry that is no longer true, so whoever removes one takes it off the list in the same commit.
-/// </para>
-/// <para>
 /// It reads the source and not the compiled app, because what one method body uses is not in the
 /// metadata reflection sees. Comments and strings are left out first.
-/// </para>
 /// </remarks>
 public sealed partial class LayerTests
 {
@@ -37,7 +31,7 @@ public sealed partial class LayerTests
 
     /// <summary>
     /// What a layer may not take from Avalonia. Below the view models, nothing; a view model may use its
-    /// colours and its dispatcher, but no control and no file picker.
+    /// colours and its dispatcher, but no control, clipboard or file picker.
     /// </summary>
     private static readonly Dictionary<string, Regex> ForbiddenAvalonia = new()
     {
@@ -49,27 +43,14 @@ public sealed partial class LayerTests
         ["ViewModels"] = ScreenAvalonia(),
     };
 
-    private static readonly string[] Owed =
-    [
-        "ViewModels/AppUpdateViewModel.cs -> Views",
-        "ViewModels/DiscordPresenceController.cs -> Views",
-        "ViewModels/MainViewModel.cs -> Views",
-        "ViewModels/NewsFeedWatcher.cs -> Views",
-        "ViewModels/ServerViewModel.cs -> Views",
-        "ViewModels/SettingsViewModel.cs -> Views",
-    ];
-
     [Fact]
     public void NoLayerReachesOutwards()
     {
         var found = Sources().SelectMany(Breaks).Order(StringComparer.Ordinal).ToList();
 
-        var added = found.Except(Owed).ToList();
-        var paid = Owed.Except(found).ToList();
-
-        Assert.True(added.Count == 0 && paid.Count == 0,
-            $"New breaks of the layers (move the code, do not add them to the list):\n  {string.Join("\n  ", added)}\n" +
-            $"No longer true (take them off the list):\n  {string.Join("\n  ", paid)}");
+        Assert.True(found.Count == 0,
+            "These reach outwards. Move the code, or put what it needs behind an interface in Shell:\n  " +
+            string.Join("\n  ", found));
     }
 
     [Fact]
@@ -154,7 +135,7 @@ public sealed partial class LayerTests
     [GeneratedRegex(@"\bAvalonia\b")]
     private static partial Regex AnyAvalonia();
 
-    [GeneratedRegex(@"\bAvalonia\.(?:Controls|Platform\.Storage)\b")]
+    [GeneratedRegex(@"\bAvalonia\.(?:Controls|Input|Platform\.Storage)\b")]
     private static partial Regex ScreenAvalonia();
 
     [GeneratedRegex(@"^\s*namespace\s+([\w.]+)", RegexOptions.Multiline)]

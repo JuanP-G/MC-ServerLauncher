@@ -17,6 +17,7 @@ public static class Shell
 {
     private static IDialogService? _dialogs;
     private static IAppWindow? _window;
+    private static IPopups? _popups;
 
     /// <summary>The questions and notices put to the user.</summary>
     public static IDialogService Dialogs
@@ -32,11 +33,19 @@ public static class Shell
         set => _window = value;
     }
 
+    /// <summary>The cards in the corner of the screen.</summary>
+    public static IPopups Popups
+    {
+        get => _popups ?? throw NotConnected(nameof(Popups));
+        set => _popups = value;
+    }
+
     /// <summary>Puts the real ones in.</summary>
-    public static void Connect(IDialogService dialogs, IAppWindow window)
+    public static void Connect(IDialogService dialogs, IAppWindow window, IPopups popups)
     {
         Dialogs = dialogs;
         Window = window;
+        Popups = popups;
     }
 
     private static InvalidOperationException NotConnected(string what) =>

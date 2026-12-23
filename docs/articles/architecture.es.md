@@ -248,12 +248,13 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 >   «¿pueden entrar?».
 > - **Ayudas compartidas.** `AppPaths` (las carpetas de datos), `AppHttp` (el único sitio donde se crea un
 >   `HttpClient`), `FileCleanup` (borrar sin lanzar) y `FileModes` (hacer ejecutable un archivo).
-> - **Diálogos.** Un view model que tiene que hacer una pregunta, pedir dónde guardar un zip o qué
->   hacer con las dependencias que faltan pasa por `IDialogService` (`Shell.Dialogs` si no le dan
->   otro), cuyas ventanas de verdad están en `Views/AppDialogs` y que en las pruebas es un doble. `Shell`
->   es donde los view models encuentran lo que necesita una ventana: los diálogos e `IAppWindow` (si está
->   oculta, si alguien la mira y su portapapeles); `AppShell.Connect` lo rellena al
->   arrancar la app. Ningún view model construye una vista ni un diálogo; una prueba lo comprueba.
+> - **Diálogos.** Un view model que tiene que hacer una pregunta, pedir dónde guardar un zip o qué hacer
+>   con las dependencias que faltan pasa por `IDialogService` (`Shell.Dialogs` si no le dan otro), cuyas
+>   ventanas de verdad están en `Views/AppDialogs` y que en las pruebas es un doble. `Shell` es donde
+>   los view models encuentran lo que necesita una ventana: los diálogos, `IAppWindow` (si está oculta,
+>   si alguien la mira y su portapapeles) e `IPopups` (las tarjetas de la esquina de la pantalla);
+>   `AppShell.Connect` lo rellena al arrancar la app. Ningún view model construye una vista ni un
+>   diálogo; una prueba lo comprueba.
 >
 > Los métodos largos que quedaban se partieron igual, en pasos con nombre que se leen a un solo nivel
 > (`ConnectionTestViewModel.RunAsync`, `PlayitAgentRunner.StartAsync`,

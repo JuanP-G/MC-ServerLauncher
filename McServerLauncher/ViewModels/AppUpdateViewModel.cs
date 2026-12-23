@@ -5,7 +5,6 @@ using CommunityToolkit.Mvvm.Input;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
-using McServerLauncher.Views;
 
 namespace McServerLauncher.ViewModels;
 
@@ -221,7 +220,7 @@ public sealed partial class AppUpdateViewModel : ObservableObject
         // server, so there is no kind to look up and no per-server override to consult. Info and a
         // download arrow, said here rather than left to the default, so adding a level later cannot
         // silently move it.
-        ToastService.Shared.Notify(Localizer.Get("Notif_Head_Update"), Localizer.Get("Notif_UpdateTitle"),
+        Shell.Popups.Notify(Localizer.Get("Notif_Head_Update"), Localizer.Get("Notif_UpdateTitle"),
             message, FluentIcons.Common.Icon.ArrowDownload, NotificationLevel.Info,
             NotificationPreferences.Global);
     }

@@ -152,10 +152,11 @@ de las veces y del nombre la otra mitad — casi siempre sale mejor arreglar el 
 - **Las flechas solo apuntan hacia dentro, y `LayerTests` lo obliga.** `Views` puede usar todo,
   `ViewModels` usa `Services` y lo que hay debajo, `Services` usa `Models`, y `Models` no usa nada salvo
   `Localization`. Un view model no toma controles ni selectores de archivos de Avalonia ni crea
-  ventanas; por debajo de los view models no hay Avalonia, salvo las imágenes y colores de `Imaging/`. Lo que incumplía esto al escribir la prueba
-  está en su lista, y la lista solo encoge: un incumplimiento nuevo falla, y también una entrada que ya
-  has arreglado y has dejado puesta. Una carpeta nueva de código hay que añadirla a la prueba diciendo
-  qué puede usar. Un convertidor va en `Converters/`, no en `ViewModels/`.
+  ventanas; por debajo de los view models no hay Avalonia, salvo las imágenes y colores de `Imaging/`.
+  No hay lista de excepciones: un view model que necesita una ventana la pide por una interfaz de
+  `Shell` (`Dialogs`, `Window`, `Popups`), cuya versión real está en `Views/` y se conecta en
+  `AppShell`. Una carpeta nueva de código hay que añadirla a la prueba diciendo qué puede usar. Un
+  convertidor va en `Converters/`, no en `ViewModels/`.
 - Una decisión de color se parte en dos: los hex en una clase sin interfaz de `Services/`, los brushes
   de Avalonia al lado en `ViewModels/` — `ConsoleColors`/`ConsolePalette`,
   `NotificationPalette`/`NotificationBrushes`, `ServerTypeCatalog`/`ServerTypeBrushes`. Un color que

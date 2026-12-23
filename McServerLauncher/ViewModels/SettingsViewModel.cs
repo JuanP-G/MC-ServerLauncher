@@ -6,7 +6,6 @@ using CommunityToolkit.Mvvm.Input;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
-using McServerLauncher.Views;
 
 namespace McServerLauncher.ViewModels;
 
@@ -584,7 +583,7 @@ public partial class SettingsViewModel : ObservableObject
         foreach (var level in Enum.GetValues<NotificationLevel>())
         {
             var sample = NotificationCatalog.All.FirstOrDefault(x => x.Level == level);
-            ToastService.Shared.Notify(
+            Shell.Popups.Notify(
                 Localizer.Get("Notif_Level" + level),
                 Localizer.Get("Notif_UpdateTitle"),
                 Localizer.Get("Notif_TestBody"),

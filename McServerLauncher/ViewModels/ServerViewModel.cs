@@ -10,7 +10,6 @@ using CommunityToolkit.Mvvm.Input;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
-using McServerLauncher.Views;
 
 namespace McServerLauncher.ViewModels;
 
@@ -890,7 +889,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         // The look comes from the kind, through the one table that holds it. Working it out here
         // would put a second opinion about what "crashed" means next to the first.
         var entry = NotificationCatalog.For(kind);
-        ToastService.Shared.Notify(Localizer.Get(NotificationCatalog.HeadingKey(kind)), Name, message,
+        Shell.Popups.Notify(Localizer.Get(NotificationCatalog.HeadingKey(kind)), Name, message,
             entry.Icon, entry.Level, NotificationPreferences.EffectiveFor(Config));
     }
 
