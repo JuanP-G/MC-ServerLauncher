@@ -275,6 +275,20 @@ public static partial class ConsoleLineClassifier
     /// </remarks>
     internal static string? MessageBody(string text)
     {
+        // Every detector asks this about the same line, one after another, and each call used to cut a
+        // new copy of it: about ten per line of console. The last answer is kept, per thread.
+        if (ReferenceEquals(text, LastLine)) return LastBody;
+
+        LastBody = CutPrefix(text);
+        LastLine = text;
+        return LastBody;
+    }
+
+    [ThreadStatic] private static string? LastLine;
+    [ThreadStatic] private static string? LastBody;
+
+    private static string? CutPrefix(string text)
+    {
         var i = text.IndexOf("]: ", StringComparison.Ordinal);
         if (i < 0) return null;
 

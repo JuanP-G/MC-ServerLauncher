@@ -97,7 +97,7 @@ public sealed partial class PerformanceSolutionsViewModel : ObservableObject, ID
         long? totalRamMb = null, long? availableRamMb = null)
     {
         _host = host;
-        Cause = status.Level == PerformanceLevel.Unknown ? "" : host.PerformanceBandText;
+        Cause = status.Level == PerformanceLevel.Unknown ? "" : host.Resources.PerformanceBandText;
         Build(status, totalRamMb ?? SystemMemory.TotalMb(), availableRamMb ?? SystemMemory.AvailableMb());
     }
 
@@ -142,14 +142,16 @@ public sealed partial class PerformanceSolutionsViewModel : ObservableObject, ID
     {
         var config = _host.Config;
         var props = _host.ReadProperties();
-        var sim = IntOf(props, "simulation-distance");
-        var view = IntOf(props, "view-distance");
+        var sim = ServerPropertiesService.GetInt(props, "simulation-distance",
+            ServerPropertiesService.DefaultSimulationDistance);
+        var view = ServerPropertiesService.GetInt(props, "view-distance",
+            ServerPropertiesService.DefaultViewDistance);
         var (paperView, paperSim) = ServerTypeCatalog.IsPluginBased(config.Type)
             ? PaperDistanceOverride.Read(config.FolderPath)
             : (false, false);
 
-        var inputs = new AdviceInputs(config.Type, sim, view, _host.CurrentCeilingMb(),
-            totalRamMb, availableRamMb, _host.CanMeasureSpeed, _host.SparkAvailable);
+        var inputs = new AdviceInputs(config.Type, sim, view, _host.Resources.CurrentCeilingMb(),
+            totalRamMb, availableRamMb, _host.Resources.CanMeasureSpeed, _host.Resources.SparkAvailable);
         var advice = PerformanceAdvice.For(status, inputs);
 
         foreach (var a in advice)
@@ -162,7 +164,7 @@ public sealed partial class PerformanceSolutionsViewModel : ObservableObject, ID
                 case AdviceKind.LowerViewDistance:
                     Settings.Add(DistanceRow("view-distance", a, paperView, "Sol_ViewFmt", "Sol_ViewDetail"));
                     break;
-                case AdviceKind.RaiseMemory when _host.CanRaiseMemory:
+                case AdviceKind.RaiseMemory when _host.Resources.CanRaiseMemory:
                     Settings.Add(MemoryRow(a));
                     break;
             }
@@ -171,9 +173,6 @@ public sealed partial class PerformanceSolutionsViewModel : ObservableObject, ID
         if (ServerTypeCatalog.HasContent(config.Type))
             _ = LoadContentAsync(status, advice.Any(a => a.Kind == AdviceKind.InstallSpark));
     }
-
-    private static int IntOf(IReadOnlyDictionary<string, string> props, string key) =>
-        props.TryGetValue(key, out var v) && int.TryParse(v, out var n) ? n : 10;
 
     private SolutionRow DistanceRow(string key, Advice advice, bool overriddenByPaper, string titleKey,
         string detailKey)
@@ -198,14 +197,14 @@ public sealed partial class PerformanceSolutionsViewModel : ObservableObject, ID
     {
         var from = ByteSize.Format((advice.From ?? 0) * 1024 * 1024);
         var to = ByteSize.Format((advice.To ?? 0) * 1024 * 1024);
-        var manual = _host.IsManualMemory;
+        var manual = _host.Resources.IsManualMemory;
         return new SolutionRow(
             Localizer.Format("Sol_RamFmt", from, to),
             Localizer.Get(manual ? "Sol_RamDetailManual" : "Sol_RamDetailAuto"),
             Localizer.Get("Sol_Apply"),
             () =>
             {
-                _host.RaiseMemory(advice.To ?? 0);
+                _host.Resources.RaiseMemory(advice.To ?? 0);
                 return Task.FromResult<string?>(Localizer.Get("Sol_AppliedRestart"));
             });
     }
@@ -232,7 +231,7 @@ public sealed partial class PerformanceSolutionsViewModel : ObservableObject, ID
         var mods = _host.Mods;
         var (ids, files) = mods.InstalledContent();
         var picks = PerformancePicks.Shared.Suggest(_host.Config.Type, status.Cause, ids, files,
-            sparkBundled: _host.SparkIsBundled, includeSpark);
+            sparkBundled: _host.Resources.SparkIsBundled, includeSpark);
 
         // Created at once, in their order, saying they are being checked: the page does not jump
         // when the answers come in, and a pick with no build for this server just disappears.

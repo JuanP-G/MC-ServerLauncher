@@ -183,7 +183,7 @@ something visual use the line icons in `docs/media/icons/`, as the README featur
   that fails when a second copy appears.
 - **State that must survive a rebuild lives outside what gets rebuilt** (pending mod updates are kept
   by `ServerModsViewModel`, not only on the rows it throws away after every update).
-- **JVM options the app adds are gated by the Java version** (`ServerProcessManager.ImpliedJvmFlags`):
+- **JVM options the app adds are gated by the Java version** (`JavaServerArguments.ImpliedJvmFlags`):
   an unrecognised option stops the JVM from starting. The same for the memory flags (`MemoryProfile`),
   the GC log (`GcLogging`) and `-javaagent` (`MemoryAgent`: only with its jar in place, and never again
   on a Java that refused it).

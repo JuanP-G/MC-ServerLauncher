@@ -1,7 +1,6 @@
 using McServerLauncher.Services;
 using McServerLauncher.ViewModels;
 using McServerLauncher.Views;
-using static McServerLauncher.Services.PlayitApiService;
 
 namespace McServerLauncher.Tests;
 

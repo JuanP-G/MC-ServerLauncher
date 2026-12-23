@@ -135,18 +135,18 @@ public class WakeListenerDeadlineTests
             var stream = client.GetStream();
 
             using var payload = new MemoryStream();
-            WakeOnDemandListener.WriteVarInt(payload, 0x00);
-            WakeOnDemandListener.WriteVarInt(payload, 767);
-            WakeOnDemandListener.WriteString(payload, "127.0.0.1");
+            MinecraftWire.WriteVarInt(payload, 0x00);
+            MinecraftWire.WriteVarInt(payload, 767);
+            MinecraftWire.WriteString(payload, "127.0.0.1");
             payload.WriteByte((byte)(port >> 8));
             payload.WriteByte((byte)(port & 0xFF));
-            WakeOnDemandListener.WriteVarInt(payload, 1);       // next state: status
+            MinecraftWire.WriteVarInt(payload, 1);       // next state: status
 
             var bytes = payload.ToArray();
-            WakeOnDemandListener.WriteVarInt(stream, bytes.Length);
+            MinecraftWire.WriteVarInt(stream, bytes.Length);
             stream.Write(bytes, 0, bytes.Length);
 
-            WakeOnDemandListener.WriteVarInt(stream, 1);        // status request: one byte of body
+            MinecraftWire.WriteVarInt(stream, 1);        // status request: one byte of body
             stream.WriteByte(0x00);
             stream.Flush();
 

@@ -569,6 +569,7 @@
       "java": {
         "files": [
           "McServerLauncher/Services/ServerProcessManager.cs",
+          "McServerLauncher/Services/JavaServerArguments.cs",
           "McServerLauncher/Services/JavaService.cs",
           "McServerLauncher/Services/JavaCommandLine.cs",
           "McServerLauncher/Services/PumpkinConsole.cs"
@@ -1113,8 +1114,8 @@
           "tech": "DecideMemoryAsync()",
           "simple": {"en": "Decides the memory", "es": "Calcula la memoria"},
           "ref": {
-            "path": "McServerLauncher/ViewModels/ServerViewModel.cs",
-            "needle": "private async Task<MemoryPlan> DecideMemoryAsync"
+            "path": "McServerLauncher/ViewModels/ServerResourcesViewModel.Memory.cs",
+            "needle": "internal async Task<MemoryPlan> DecideMemoryAsync"
           },
           "data": {"en": "Returns MemoryPlan { Flags, CeilingMb }", "es": "Devuelve MemoryPlan { Flags, CeilingMb }"}
         },
@@ -1221,7 +1222,7 @@
           "kind": "ret",
           "tech": "PropertyChanged",
           "simple": {"en": "The screen updates by itself", "es": "La pantalla se actualiza sola"},
-          "ref": {"path": "McServerLauncher/ViewModels/ServerViewModel.cs", "needle": "MemoryPlan = plan;"},
+          "ref": {"path": "McServerLauncher/ViewModels/ServerResourcesViewModel.Memory.cs", "needle": "MemoryPlan = plan;"},
           "data": {
             "en": "Avalonia binding on the observable properties",
             "es": "Binding de Avalonia sobre las propiedades observables"
@@ -1582,7 +1583,7 @@
           "kind": "call",
           "tech": {"en": "tunnel, crossplay, start", "es": "túnel, crossplay, arranque"},
           "simple": {"en": "Does the extras you ticked", "es": "Hace los extras que marcaste"},
-          "ref": {"path": "McServerLauncher/ViewModels/MainViewModel.cs", "needle": "vm.StartCommand.Execute(null);"},
+          "ref": {"path": "McServerLauncher/ViewModels/NewServerSetup.cs", "needle": "vm.StartCommand.Execute(null);"},
           "data": {
             "en": "In this order: Playit tunnel, crossplay, multi-version, mod content for Bedrock and first start.",
             "es": "En este orden: túnel de Playit, crossplay, multiversión, contenido de mods para Bedrock y primer arranque."
@@ -1875,11 +1876,11 @@
           "from": "svc",
           "to": "svc",
           "kind": "call",
-          "tech": "InvalidateTunnelCache()",
+          "tech": "PlayitTunnelCache.Invalidate()",
           "simple": {"en": "Forgets the old list", "es": "Olvida la lista antigua"},
           "ref": {
             "path": "McServerLauncher/Services/PlayitApiService.cs",
-            "needle": "InvalidateTunnelCache(); // so the next address"
+            "needle": "PlayitTunnelCache.Invalidate(); // so the next address"
           }
         },
         {
@@ -2155,7 +2156,7 @@
           "kind": "call",
           "tech": {"en": "Update now", "es": "Actualizar ahora"},
           "simple": {"en": "You accept the update", "es": "Aceptas actualizar"},
-          "ref": {"path": "McServerLauncher/ViewModels/MainViewModel.cs", "needle": "await _updates.DownloadAndVerifyAsync"}
+          "ref": {"path": "McServerLauncher/ViewModels/AppUpdateViewModel.cs", "needle": "await _updates.DownloadAndVerifyAsync"}
         },
         {
           "from": "vm",
@@ -2239,9 +2240,9 @@
           "tech": "ShutdownAllAsync()",
           "simple": {"en": "Stops your servers", "es": "Para tus servidores"},
           "ref": {
-            "path": "McServerLauncher/ViewModels/MainViewModel.cs",
+            "path": "McServerLauncher/ViewModels/AppUpdateViewModel.cs",
             "after": "await _updates.DownloadAndVerifyAsync",
-            "needle": "await ShutdownAllAsync();"
+            "needle": "await _host.ShutdownAll();"
           },
           "data": {"en": "From here it can no longer be cancelled", "es": "A partir de aquí ya no se puede cancelar"}
         },

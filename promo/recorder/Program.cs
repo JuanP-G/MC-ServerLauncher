@@ -76,21 +76,21 @@ void Run(ServerViewModel vm, string players, string cpu, string ram, string upti
     vm.State = ServerState.Running;
     vm.StatusText = L.Get("Status_Running");
     vm.StatusBrush = green;
-    vm.SignalBrush = green;
+    vm.Tunnel.SignalBrush = green;
     vm.PlayerCountText = players;
-    vm.CpuText = cpu; vm.RamText = ram; vm.UptimeText = uptime; vm.PortText = port;
+    vm.Resources.CpuText = cpu; vm.Resources.RamText = ram; vm.Resources.UptimeText = uptime; vm.PortText = port;
     var rnd = new Random(int.Parse(port));
-    vm.CpuSeries = Enumerable.Range(0, 40).Select(i => 9 + 6 * Math.Sin(i / 3.0) + rnd.NextDouble() * 4).ToList();
-    vm.RamSeries = Enumerable.Range(0, 40).Select(i => 2.6 + i * 0.02 + rnd.NextDouble() * 0.1).ToList();
-    vm.PlayitState = PlayitState.Running;
-    vm.PlayitStatusText = L.Get("Playit_Active");
+    vm.Resources.CpuSeries = Enumerable.Range(0, 40).Select(i => 9 + 6 * Math.Sin(i / 3.0) + rnd.NextDouble() * 4).ToList();
+    vm.Resources.RamSeries = Enumerable.Range(0, 40).Select(i => 2.6 + i * 0.02 + rnd.NextDouble() * 0.1).ToList();
+    vm.Tunnel.PlayitState = PlayitState.Running;
+    vm.Tunnel.PlayitStatusText = L.Get("Playit_Active");
     Notify(vm);
 }
 
 void Notify(ServerViewModel vm)
 {
-    foreach (var name in new[] { "StartCommand", "StopCommand", "RestartCommand", "SendCommandCommand" })
-        (typeof(ServerViewModel).GetProperty(name)?.GetValue(vm) as CommunityToolkit.Mvvm.Input.IRelayCommand)?.NotifyCanExecuteChanged();
+    foreach (var command in new[] { vm.StartCommand, vm.StopCommand, vm.RestartCommand, vm.Console.SendCommandCommand })
+        ((CommunityToolkit.Mvvm.Input.IRelayCommand)command).NotifyCanExecuteChanged();
 }
 
 void Console_(ServerViewModel vm, IEnumerable<string> lines, HashSet<string>? online = null)
@@ -102,10 +102,10 @@ void Console_(ServerViewModel vm, IEnumerable<string> lines, HashSet<string>? on
         if (raw.StartsWith("L|")) line = new ConsoleLine(raw[2..], ConsoleLineKind.Launcher);
         else if (raw.StartsWith("> ")) line = new ConsoleLine(raw, ConsoleLineKind.Command);
         else { var k = ConsoleLineClassifier.Classify(raw, ConsoleSource.Stdout, prev, online); prev = k; line = new ConsoleLine(raw, k); }
-        vm.ConsoleLines.Add(line);
-        vm.VisibleConsoleLines.Add(line);
+        vm.Console.ConsoleLines.Add(line);
+        vm.Console.VisibleConsoleLines.Add(line);
     }
-    ConsoleKindFilter.Recount(vm.ConsoleLines, vm.ConsoleKinds);
+    ConsoleKindFilter.Recount(vm.Console.ConsoleLines, vm.Console.ConsoleKinds);
 }
 
 string[] StartLog(string jar, string version, int port) => new[]
@@ -133,10 +133,10 @@ var modded = Make(T("Aventura con mods", "Modded adventure"), ServerType.NeoForg
 var skyblock = Make("Skyblock", ServerType.Purpur, "26.2", 25568, 16, "Skyblock", false);
 
 Run(survival, "3/20", "14 %", "3.4 GB", "1h 16m", "25565");
-foreach (var p in new[] { "Steve", "Alex", "Kai" }) survival.ConnectedPlayers.Add(p);
+foreach (var p in new[] { "Steve", "Alex", "Kai" }) survival.Players.ConnectedPlayers.Add(p);
 survival.PlayerCountText = "3/20";
-survival.TunnelAddress = "survival-friends.gl.joinmc.link";
-survival.TunnelState = TunnelAddressState.Ready;
+survival.Tunnel.TunnelAddress = "survival-friends.gl.joinmc.link";
+survival.Tunnel.TunnelState = TunnelAddressState.Ready;
 var online = new HashSet<string> { "Steve", "Alex", "Kai" };
 Console_(survival, StartLog("paper-26.2.jar", "26.2", 25565).Concat(new[]
 {
@@ -153,15 +153,15 @@ Console_(survival, StartLog("paper-26.2.jar", "26.2", 25565).Concat(new[]
 SeedHistory(survival);
 foreach (var (vm, addr) in new[] { (creative, "creative-builds.gl.joinmc.link"), (skyblock, "skyblock-island.gl.joinmc.link") })
 {
-    vm.PlayitState = PlayitState.Running;
-    vm.PlayitStatusText = L.Get("Playit_Active");
-    vm.TunnelAddress = addr;
-    vm.TunnelState = TunnelAddressState.Ready;
+    vm.Tunnel.PlayitState = PlayitState.Running;
+    vm.Tunnel.PlayitStatusText = L.Get("Playit_Active");
+    vm.Tunnel.TunnelAddress = addr;
+    vm.Tunnel.TunnelState = TunnelAddressState.Ready;
 }
 var stub = new Stub();
 foreach (var s in new[] { survival, creative, modded, skyblock }) stub.Servers.Add(s);
 stub.SelectedServer = survival;
-stub.Tunnels = new TunnelsViewModel(stub.Servers, Stub.DemoSettings, new AppSettingsService(), () => null, _ => Task.CompletedTask);
+stub.Tunnels = new TunnelsViewModel(stub.Servers, Stub.DemoSettings, new AppSettingsService(), () => null, _ => Task.CompletedTask, _ => { });
 typeof(SettingsViewModel).GetProperty("SaveOverride", BindingFlags.NonPublic | BindingFlags.Instance)!
     .SetValue(stub.Settings, (Action<AppSettings>)(_ => { }));
 
@@ -207,13 +207,13 @@ void SeedHistory(ServerViewModel vm)
         store.Record(new PlayerEvent(PlayerEventKind.Leave, who[k], null), start.AddMinutes(rnd.Next(25, 140)));
     }
     store.Flush();
-    vm.History.Refresh();
+    vm.Players.History.Refresh();
 }
 
 void DemoTunnels()
 {
-    PlayitApiService.PlayitTunnel Tn(string id, string name, int port, string? addr) => new(id, name, port, addr, null, "tcp", port);
-    var tunnels = new List<PlayitApiService.PlayitTunnel>
+    PlayitTunnel Tn(string id, string name, int port, string? addr) => new(id, name, port, addr, null, "tcp", port);
+    var tunnels = new List<PlayitTunnel>
     {
         Tn("t1", survivalName, 25565, "survival-friends.gl.joinmc.link"),
         Tn("t2", creative.Name, 25566, "creative-builds.gl.joinmc.link"),
@@ -270,7 +270,7 @@ void SceneCreate()
     foreach (var line in steps) { log.Text = (log.Text + line + "\n"); rec.Hold(450); }
     // The new server joins the list, selected, and starts.
     var events = Make(T("Eventos", "Events"), ServerType.Paper, "26.3", 25569, 20, T("Eventos", "Events"), false, world: true);
-    events.TunnelState = TunnelAddressState.Waiting;
+    events.Tunnel.TunnelState = TunnelAddressState.Waiting;
     stub.Panel = null;
     stub.Servers.Add(events);
     stub.SelectedServer = events;
@@ -283,8 +283,8 @@ void SceneCreate()
         rec.Hold(300);
     }
     Run(events, "0/20", "9 %", "1.8 GB", "0m 12s", "25569");
-    events.TunnelAddress = "events-season.gl.joinmc.link";
-    events.TunnelState = TunnelAddressState.Ready;
+    events.Tunnel.TunnelAddress = "events-season.gl.joinmc.link";
+    events.Tunnel.TunnelState = TunnelAddressState.Ready;
     rec.Hold(1800);
     rec.End();
 }
@@ -329,14 +329,14 @@ void SceneTour()
 void SceneInternet()
 {
     Reset(survival);
-    survival.TunnelAddress = null;
-    survival.TunnelState = TunnelAddressState.Waiting;
+    survival.Tunnel.TunnelAddress = null;
+    survival.Tunnel.TunnelState = TunnelAddressState.Waiting;
     rec.Begin(Path.Combine(outRoot, $"internet-{lang}"), new Point(900, 520));
     rec.Hold(1600);
-    survival.TunnelAddress = "survival-friends.gl.joinmc.link";
-    survival.TunnelState = TunnelAddressState.Ready;
+    survival.Tunnel.TunnelAddress = "survival-friends.gl.joinmc.link";
+    survival.Tunnel.TunnelState = TunnelAddressState.Ready;
     rec.Hold(900);
-    var copy = rec.Find<Button>(b => b.Command == survival.CopyTunnelAddressCommand);
+    var copy = rec.Find<Button>(b => b.Command == survival.Tunnel.CopyTunnelAddressCommand);
     rec.ClickOn(copy);
     rec.Hold(700);
     var copyAt = rec.Center(copy);
@@ -449,8 +449,8 @@ void SceneConsole()
 {
     // The console filling up live, then a chip and a search that marks the word inside the lines.
     Reset(survival);
-    survival.ConsoleLines.Clear(); survival.VisibleConsoleLines.Clear();
-    ConsoleKindFilter.Recount(survival.ConsoleLines, survival.ConsoleKinds);
+    survival.Console.ConsoleLines.Clear(); survival.Console.VisibleConsoleLines.Clear();
+    ConsoleKindFilter.Recount(survival.Console.ConsoleLines, survival.Console.ConsoleKinds);
     rec.Begin(Path.Combine(outRoot, $"console-{lang}"), new Point(1100, 700));
     var lines = StartLog("paper-26.2.jar", "26.2", 25565).Concat(new[]
     {
@@ -494,7 +494,7 @@ void ScenePlayers()
     Reset(survival, 1);
     rec.Begin(Path.Combine(outRoot, $"players-{lang}"), new Point(1000, 300));
     rec.Hold(900);
-    var open = rec.All<Button>(b => b.Command == survival.History.OpenCommand).FirstOrDefault();
+    var open = rec.All<Button>(b => b.Command == survival.Players.History.OpenCommand).FirstOrDefault();
     if (open is not null) rec.ClickOn(open);
     rec.Hold(2600);
     rec.End();
@@ -515,10 +515,10 @@ void SceneBedrock()
     stub.ServerSettingsPanel = null;
     survival.Config.CrossplayEnabled = true;
     survival.Config.BedrockPort = 19132;
-    TrySet(survival, "BedrockHost", "survival-friends.gl.at.ply.gg");
-    TrySet(survival, "BedrockPortText", "41267");
-    TrySet(survival, "BedrockState", BedrockAddressState.Ready);
-    Raise(survival, "IsCrossplayOn", "BedrockPortText", "BedrockLocalPortText", "BedrockStateText", "HasBedrockAddress");
+    TrySet(survival.Crossplay, "BedrockHost", "survival-friends.gl.at.ply.gg");
+    TrySet(survival.Crossplay, "BedrockPortText", "41267");
+    TrySet(survival.Crossplay, "BedrockState", BedrockAddressState.Ready);
+    Raise(survival.Crossplay, "IsCrossplayOn", "BedrockPortText", "BedrockLocalPortText", "BedrockStateText", "HasBedrockAddress");
     rec.Settle(200);
     rec.Hold(2200);
     rec.End();
@@ -527,11 +527,11 @@ void SceneBedrock()
 void SceneSleep()
 {
     survival.Config.CrossplayEnabled = false;
-    TrySet(survival, "BedrockHost", null);
-    Raise(survival, "IsCrossplayOn");
+    TrySet(survival.Crossplay, "BedrockHost", null);
+    Raise(survival.Crossplay, "IsCrossplayOn");
     // Nobody left: the countdown runs out, the server goes to sleep, someone joins and it wakes up.
     Reset(survival);
-    survival.ConnectedPlayers.Clear();
+    survival.Players.ConnectedPlayers.Clear();
     survival.PlayerCountText = "0/20";
     rec.Begin(Path.Combine(outRoot, $"sleep-{lang}"), new Point(1450, 700));
     for (var sLeft = 5; sLeft >= 1; sLeft--)
@@ -543,8 +543,8 @@ void SceneSleep()
     Console_(survival, new[] { "L|" + string.Format(L.Get("Msg_IdleShutdownFmt"), 10) });
     survival.State = ServerState.Stopped; survival.StatusText = L.Get("Status_Stopped");
     var red = (IBrush)typeof(ServerViewModel).GetField("BrushRed", BindingFlags.NonPublic | BindingFlags.Static)?.GetValue(null)!;
-    if (red is not null) { survival.StatusBrush = red; survival.SignalBrush = red; }
-    survival.CpuText = "—"; survival.RamText = "—"; survival.UptimeText = "—";
+    if (red is not null) { survival.StatusBrush = red; survival.Tunnel.SignalBrush = red; }
+    survival.Resources.CpuText = "—"; survival.Resources.RamText = "—"; survival.Resources.UptimeText = "—";
     Notify(survival);
     rec.Hold(1400);
     Console_(survival, new[] { "L|" + L.Get("Msg_WakeStarting") });
@@ -553,14 +553,14 @@ void SceneSleep()
     rec.Hold(900);
     Console_(survival, new[] { "[19:20:41 INFO]: Done (7.102s)! For help, type \"help\"", "[19:20:49 INFO]: Steve joined the game" });
     Run(survival, "1/20", "11 %", "2.9 GB", "0m 08s", "25565");
-    survival.ConnectedPlayers.Add("Steve");
+    survival.Players.ConnectedPlayers.Add("Steve");
     rec.Hold(1600);
     rec.End();
 }
 
 void TrySet(object o, string name, object? value)
 {
-    try { o.GetType().GetProperty(name)?.SetValue(o, value); } catch (Exception e) { Console.WriteLine($"set {name}: {e.Message}"); }
+    try { o.GetType().GetProperty(name)!.SetValue(o, value); } catch (Exception e) { Console.WriteLine($"set {name}: {e.Message}"); }
 }
 
 void Raise(object o, params string[] names)
@@ -737,6 +737,12 @@ class Stub : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
     void On(string n) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(n));
     static System.Windows.Input.ICommand C() => new CommunityToolkit.Mvvm.Input.RelayCommand(() => { });
+    // The window asks two parts of the main view model for these; here one object answers for them all.
+    public Stub Detail => this;
+    public Stub Updates => this;
+    // Nothing to say in either strip: without these the window would draw them empty.
+    public NoticeViewModel PlayitNotice { get; } = new();
+    public bool ShowNewsBand => false;
     public Action? OnNew, OnUpdate, OnServers, OnTunnels, OnSettings, OnAbout;
     public System.Windows.Input.ICommand ShowServersCommand => new CommunityToolkit.Mvvm.Input.RelayCommand(() => { Section = 0; OnServers?.Invoke(); });
     public System.Windows.Input.ICommand ShowTunnelsCommand => new CommunityToolkit.Mvvm.Input.RelayCommand(() => { Section = 1; OnTunnels?.Invoke(); });

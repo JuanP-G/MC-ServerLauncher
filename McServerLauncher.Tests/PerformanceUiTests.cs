@@ -35,8 +35,14 @@ public sealed class PerformanceUiTests(AvaloniaFixture ui) : IDisposable
         MemoryHistoryStore.RootDirectory = Path.Combine(_folder, "memory");
         return new ServerViewModel(new ServerConfig
         {
-            Name = "t", Id = Guid.NewGuid().ToString("N"), FolderPath = _folder, Type = type, GameVersion = "1.21.1",
-            MemoryMode = MemoryMode.Manual, MinRamGb = 2, MaxRamGb = 4
+            Name = "t",
+            Id = Guid.NewGuid().ToString("N"),
+            FolderPath = _folder,
+            Type = type,
+            GameVersion = "1.21.1",
+            MemoryMode = MemoryMode.Manual,
+            MinRamGb = 2,
+            MaxRamGb = 4
         });
     }
 
@@ -57,9 +63,17 @@ public sealed class PerformanceUiTests(AvaloniaFixture ui) : IDisposable
         Assert.True(bandStart > 0, "la banda de Rendimiento ya no está");
         var band = xaml[bandStart..xaml.IndexOf("</Border>", bandStart, StringComparison.Ordinal)];
 
-        foreach (var name in Regex.Matches(card + band, @"\{Binding (\w+)\}").Select(m => m.Groups[1].Value).Distinct())
-            Assert.True(typeof(ServerViewModel).GetProperty(name) is not null,
-                $"ServerViewModel no tiene una propiedad '{name}', y la tarjeta o la banda la enlaza");
+        var paths = Regex.Matches(card + band, @"\{Binding ([\w.]+)\}").Select(m => m.Groups[1].Value).Distinct().ToList();
+        Assert.Contains(paths, path => path.StartsWith("Resources.", StringComparison.Ordinal));
+        foreach (var path in paths)
+        {
+            // The band's buttons: one belongs to the server's page, the rest to its resources.
+            var (type, name) = path.Split('.') is ["Resources", var rest]
+                ? (typeof(ServerResourcesViewModel), rest)
+                : (typeof(ServerViewModel), path);
+            Assert.True(type.GetProperty(name) is not null,
+                $"{type.Name} no tiene una propiedad '{name}', y la tarjeta o la banda la enlaza");
+        }
     }
 
     [Fact]

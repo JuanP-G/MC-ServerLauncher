@@ -101,13 +101,13 @@
         </Style>
     </Window.Styles>
 
-    <Grid RowDefinitions="Auto,Auto,*">
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
 
         <!-- Update-available banner -->
         <!-- A dark strip like the toasts: the icon in a ring is the one touch of colour, so it reads
              as a notice without being the loudest thing on screen. -->
         <Border Grid.Row="0" Background="{StaticResource GroundPopup}" BorderBrush="{StaticResource SurfaceEdge}"
-                BorderThickness="0,0,0,1" Padding="14,8" IsVisible="{Binding UpdateAvailable}">
+                BorderThickness="0,0,0,1" Padding="14,8" IsVisible="{Binding Updates.UpdateAvailable}">
             <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                 <Border Grid.Column="0" Width="30" Height="30" CornerRadius="15" BorderThickness="1.5"
                         BorderBrush="{StaticResource SemanticInfoRing}" VerticalAlignment="Center"
@@ -115,18 +115,18 @@
                     <ic:FluentIcon Icon="ArrowDownload" FontSize="15" Foreground="{StaticResource SemanticInfo}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
-                <TextBlock Grid.Column="1" Text="{Binding UpdateText}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding Updates.UpdateText}" VerticalAlignment="Center" />
                 <!-- One slot, two buttons: Update while nothing is running, Cancel while the package
                      downloads and is checked. Cancel goes when the app starts closing the servers
                      for the swap, because from there it cannot be taken back. -->
                 <Panel Grid.Column="2" Margin="0,0,8,0">
-                    <Button Content="{loc:Loc Update_Now}" Command="{Binding UpdateNowCommand}"
-                            IsVisible="{Binding !CanCancelUpdate}" />
-                    <Button Content="{loc:Loc Cancel}" Command="{Binding CancelUpdateCommand}"
-                            IsVisible="{Binding CanCancelUpdate}" />
+                    <Button Content="{loc:Loc Update_Now}" Command="{Binding Updates.UpdateNowCommand}"
+                            IsVisible="{Binding !Updates.CanCancelUpdate}" />
+                    <Button Content="{loc:Loc Cancel}" Command="{Binding Updates.CancelUpdateCommand}"
+                            IsVisible="{Binding Updates.CanCancelUpdate}" />
                 </Panel>
                 <Button Grid.Column="3" Background="Transparent"
-                        Command="{Binding DismissUpdateCommand}" ToolTip.Tip="{loc:Loc Tip_Hide}">
+                        Command="{Binding Updates.DismissUpdateCommand}" ToolTip.Tip="{loc:Loc Tip_Hide}">
                     <ic:FluentIcon Icon="Dismiss" />
                 </Button>
             </Grid>
@@ -164,7 +164,11 @@
             </Grid>
         </Border>
 
-        <Grid Grid.Row="2" ColumnDefinitions="72,*">
+        <!-- What went less than well while connecting Playit: a strip, so it can be read at leisure from
+             any section instead of stopping the person with a window. -->
+        <controls:NoticeStrip Grid.Row="2" Classes="top" Title="{loc:Loc Pk_Title}" DataContext="{Binding PlayitNotice}" />
+
+        <Grid Grid.Row="3" ColumnDefinitions="72,*">
 
             <!-- Rail: which part of the app is on screen. One accent bar for the whole rail, sliding
                  to the section on screen (Controls/SelectionMarker, over the buttons in the same cell). -->
@@ -238,12 +242,12 @@
                         <!-- Create or add: one button, opening the new-server panel. The halo behind
                              and the shine on top are its periodic reminder (Motion.axaml); the dot
                              says there is an unfinished one waiting. -->
-                        <Panel Grid.Column="1" Classes="newserver" Classes.quiet="{Binding IsCreatingServer}"
+                        <Panel Grid.Column="1" Classes="newserver" Classes.quiet="{Binding Detail.IsCreatingServer}"
                                b:BeaconBehavior.IsEnabled="True"
                                VerticalAlignment="Center">
                             <Border Classes="halo" CornerRadius="8" Background="Transparent" IsHitTestVisible="False" />
-                            <Button Classes="newserver" Command="{Binding ShowNewServerCommand}"
-                                    ToolTip.Tip="{Binding NewServerTip}">
+                            <Button Classes="newserver" Command="{Binding Detail.ShowNewServerCommand}"
+                                    ToolTip.Tip="{Binding Detail.NewServerTip}">
                                 <StackPanel Orientation="Horizontal" Spacing="5">
                                     <ic:FluentIcon Icon="Add" FontSize="14" VerticalAlignment="Center" />
                                     <TextBlock Text="{loc:Loc New_Button}" VerticalAlignment="Center" />
@@ -259,7 +263,7 @@
                             </Border>
                             <Ellipse Width="8" Height="8" Fill="{StaticResource AccentSelected}"
                                      HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-3,0"
-                                     IsHitTestVisible="False" IsVisible="{Binding HasNewServerDraft}" />
+                                     IsHitTestVisible="False" IsVisible="{Binding Detail.HasNewServerDraft}" />
                         </Panel>
                     </Grid>
 
@@ -297,7 +301,7 @@
                                          here: they are the detail's "Configure", one way in for all of them. -->
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="2">
                                         <TextBlock Text="{Binding PlayerCountText}" FontSize="12"
-                                                   Foreground="{Binding SignalBrush}" VerticalAlignment="Center"
+                                                   Foreground="{Binding Tunnel.SignalBrush}" VerticalAlignment="Center"
                                                    Margin="6,0,4,0" IsVisible="{Binding IsRunning}" />
                                         <StackPanel Classes="rowactions" Orientation="Horizontal" Spacing="2">
                                             <Button Classes="rowaction danger"
@@ -320,18 +324,18 @@
                 <TextBlock Text="{loc:Loc EmptyState}"
                            HorizontalAlignment="Center" VerticalAlignment="Center"
                            FontSize="16" Opacity="0.6"
-                           IsVisible="{Binding ShowEmptyState}" />
+                           IsVisible="{Binding Detail.ShowEmptyState}" />
 
                 <Grid DataContext="{Binding SelectedServer}"
                       RowDefinitions="Auto,Auto,Auto,*"
-                      IsVisible="{Binding DataContext.ShowServerDetail, RelativeSource={RelativeSource AncestorType=Window}}">
+                      IsVisible="{Binding DataContext.Detail.ShowServerDetail, RelativeSource={RelativeSource AncestorType=Window}}">
 
                     <!-- Header: name + control buttons -->
                     <Grid Grid.Row="0" Margin="0,0,0,12" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto">
                         <!-- Minecraft server-list style view (the same control the appearance editor previews with) -->
                         <views:ServerCardView Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center"
                                               IsEditable="True"
-                                              EditCommand="{Binding DataContext.EditAppearanceCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                              EditCommand="{Binding DataContext.Detail.EditAppearanceCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                               Icon="{Binding ServerIcon}"
                                               ServerName="{Binding Name}"
                                               TypeText="{Binding ServerTypeText}"
@@ -339,8 +343,8 @@
                                               Version="{Binding GameVersionText}"
                                               Motd="{Binding MotdText}"
                                               PlayerCount="{Binding PlayerCountText}"
-                                              SignalBrush="{Binding SignalBrush}"
-                                              SignalHint="{Binding SignalHint}" />
+                                              SignalBrush="{Binding Tunnel.SignalBrush}"
+                                              SignalHint="{Binding Tunnel.SignalHint}" />
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <Border HorizontalAlignment="Right" Margin="0,0,0,8" CornerRadius="10" Padding="10,3" Background="{StaticResource SurfaceChip}">
@@ -363,11 +367,11 @@
                             <!-- What the server takes on disk, in the same quiet grey; the breakdown is
                                  in the tooltip and on the Storage page of its settings. -->
                             <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right"
-                                        Margin="0,-4,2,8" IsVisible="{Binding HasDiskUsage}"
-                                        Background="Transparent" ToolTip.Tip="{Binding DiskUsageTip}">
+                                        Margin="0,-4,2,8" IsVisible="{Binding Disk.HasDiskUsage}"
+                                        Background="Transparent" ToolTip.Tip="{Binding Disk.DiskUsageTip}">
                                 <ic:FluentIcon Icon="HardDrive" FontSize="13" Foreground="{StaticResource McListText}"
                                                VerticalAlignment="Center" />
-                                <TextBlock Text="{Binding DiskUsageText}" FontSize="12"
+                                <TextBlock Text="{Binding Disk.DiskUsageText}" FontSize="12"
                                            Foreground="{StaticResource McListText}" VerticalAlignment="Center" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
@@ -390,7 +394,7 @@
                                     </StackPanel>
                                 </Button>
                                 <Button ToolTip.Tip="{loc:Loc Tip_Configure}"
-                                        Command="{Binding DataContext.ConfigureServerCommand, RelativeSource={RelativeSource AncestorType=Window}}">
+                                        Command="{Binding DataContext.Detail.ConfigureServerCommand, RelativeSource={RelativeSource AncestorType=Window}}">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <ic:FluentIcon Icon="Settings" />
                                         <TextBlock Text="{loc:Loc Configure}" />
@@ -402,7 +406,7 @@
                         <!-- Warning: running but without a Playit tunnel -->
                         <Border Grid.Row="1" Grid.ColumnSpan="2" Margin="0,10,0,0" Padding="10,6"
                                 CornerRadius="6" Background="{StaticResource SemanticDangerPanel}" BorderBrush="{StaticResource SemanticDanger}" BorderThickness="1"
-                                IsVisible="{Binding ShowTunnelWarning}">
+                                IsVisible="{Binding Tunnel.ShowTunnelWarning}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <ic:FluentIcon Icon="Warning" Foreground="{StaticResource DangerIcon}" VerticalAlignment="Center" />
                                 <TextBlock Foreground="{StaticResource DangerText}" TextWrapping="Wrap" VerticalAlignment="Center"
@@ -413,31 +417,31 @@
                         <!-- One line: this server now sizes its memory by itself, with the way back. -->
                         <Border Grid.Row="2" Grid.ColumnSpan="2" Classes="band"
                                 Background="{StaticResource SemanticInfoPanel}" BorderBrush="{StaticResource SemanticInfo}"
-                                IsVisible="{Binding ShowMemoryNotice}">
+                                IsVisible="{Binding Resources.ShowMemoryNotice}">
                             <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                                 <ic:FluentIcon Grid.Column="0" Icon="Info" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="1" Text="{loc:Loc Mem_NoticeText}" TextTrimming="CharacterEllipsis"
                                            ToolTip.Tip="{loc:Loc Mem_NoticeTip}" />
                                 <Button Grid.Column="2" Margin="8,0,0,0" Content="{loc:Loc Mem_NoticeOk}"
-                                        Command="{Binding KeepAutomaticMemoryCommand}" />
-                                <Button Grid.Column="3" Margin="6,0,0,0" Content="{Binding MemoryNoticeManualText}"
-                                        Command="{Binding ReturnToManualMemoryCommand}" />
+                                        Command="{Binding Resources.KeepAutomaticMemoryCommand}" />
+                                <Button Grid.Column="3" Margin="6,0,0,0" Content="{Binding Resources.MemoryNoticeManualText}"
+                                        Command="{Binding Resources.ReturnToManualMemoryCommand}" />
                             </Grid>
                         </Border>
 
                         <!-- One line, only while something is wrong for a while: the server cannot keep
                              up. Amber when it is close, red when it is over. -->
                         <Border Grid.Row="3" Grid.ColumnSpan="2" Classes="band perf"
-                                Classes.severe="{Binding PerformanceBandIsSevere}"
-                                IsVisible="{Binding ShowPerformanceBand}">
+                                Classes.severe="{Binding Resources.PerformanceBandIsSevere}"
+                                IsVisible="{Binding Resources.ShowPerformanceBand}">
                             <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                                 <ic:FluentIcon Grid.Column="0" Icon="Warning" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="1" Text="{Binding PerformanceBandText}" TextWrapping="NoWrap"
+                                <TextBlock Grid.Column="1" Text="{Binding Resources.PerformanceBandText}" TextWrapping="NoWrap"
                                            TextTrimming="CharacterEllipsis"
-                                           ToolTip.Tip="{Binding PerformanceBandText}" />
+                                           ToolTip.Tip="{Binding Resources.PerformanceBandText}" />
                                 <Button Grid.Column="2" Margin="8,0,0,0" Content="{loc:Loc Perf_Solutions}"
                                         Command="{Binding ShowPerformanceSolutionsCommand}" />
-                                <Button Grid.Column="3" Margin="6,0,0,0" Command="{Binding DismissPerformanceBandCommand}"
+                                <Button Grid.Column="3" Margin="6,0,0,0" Command="{Binding Resources.DismissPerformanceBandCommand}"
                                         ToolTip.Tip="{loc:Loc Perf_DismissTip}">
                                     <ic:FluentIcon Icon="Dismiss" FontSize="12" />
                                 </Button>
@@ -448,18 +452,18 @@
                              network this computer is on: names it, and the way out. The check is the
                              launcher's deduction from the firewall's rules, so it can be waved off. -->
                         <Border Grid.Row="4" Grid.ColumnSpan="2" Classes="band perf"
-                                IsVisible="{Binding ShowFirewallNotice}">
+                                IsVisible="{Binding Firewall.ShowFirewallNotice}">
                             <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                                 <ic:FluentIcon Grid.Column="0" Icon="Warning" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="1" Text="{Binding FirewallNoticeText}" TextWrapping="NoWrap"
+                                <TextBlock Grid.Column="1" Text="{Binding Firewall.FirewallNoticeText}" TextWrapping="NoWrap"
                                            TextTrimming="CharacterEllipsis"
-                                           ToolTip.Tip="{Binding FirewallNoticeText}" />
-                                <Button Grid.Column="2" Margin="8,0,0,0" Content="{Binding FirewallFixLabel}"
-                                        IsEnabled="{Binding !FirewallBusy}"
-                                        Command="{Binding FixFirewallCommand}" />
+                                           ToolTip.Tip="{Binding Firewall.FirewallNoticeText}" />
+                                <Button Grid.Column="2" Margin="8,0,0,0" Content="{Binding Firewall.FirewallFixLabel}"
+                                        IsEnabled="{Binding !Firewall.FirewallBusy}"
+                                        Command="{Binding Firewall.FixFirewallCommand}" />
                                 <Button Grid.Column="3" Margin="6,0,0,0" Content="{loc:Loc Firewall_NoticeDismiss}"
                                         ToolTip.Tip="{loc:Loc Firewall_NoticeDismissTip}"
-                                        Command="{Binding DismissFirewallNoticeCommand}" />
+                                        Command="{Binding Firewall.DismissFirewallNoticeCommand}" />
                             </Grid>
                         </Border>
                     </Grid>
@@ -469,27 +473,27 @@
                         <Border Classes="card stat">
                             <StackPanel>
                                 <TextBlock Text="CPU" Classes="statLabel" />
-                                <TextBlock Text="{Binding CpuText}" Classes="statValue" />
+                                <TextBlock Text="{Binding Resources.CpuText}" Classes="statValue" />
                                 <controls:Sparkline Height="22" Margin="0,4,0,0"
-                                                    Values="{Binding CpuSeries}" MaxValue="100"
+                                                    Values="{Binding Resources.CpuSeries}" MaxValue="100"
                                                     Stroke="{StaticResource SemanticOk}" />
                             </StackPanel>
                         </Border>
-                        <Border Classes="card stat" ToolTip.Tip="{Binding RamTipText}">
+                        <Border Classes="card stat" ToolTip.Tip="{Binding Resources.RamTipText}">
                             <StackPanel>
                                 <TextBlock Text="RAM" Classes="statLabel" />
-                                <TextBlock Text="{Binding RamText}" Classes="statValue" />
-                                <TextBlock Text="{Binding RamDetailText}" Classes="statLabel"
-                                           IsVisible="{Binding HasRamDetail}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Resources.RamText}" Classes="statValue" />
+                                <TextBlock Text="{Binding Resources.RamDetailText}" Classes="statLabel"
+                                           IsVisible="{Binding Resources.HasRamDetail}" TextTrimming="CharacterEllipsis" />
                                 <controls:Sparkline Height="22" Margin="0,4,0,0"
-                                                    Values="{Binding RamSeries}"
+                                                    Values="{Binding Resources.RamSeries}"
                                                     Stroke="{StaticResource SparklineRam}" />
                             </StackPanel>
                         </Border>
                         <Border Classes="card stat">
                             <StackPanel>
                                 <TextBlock Text="{loc:Loc Uptime}" Classes="statLabel" />
-                                <TextBlock Text="{Binding UptimeText}" Classes="statValue" />
+                                <TextBlock Text="{Binding Resources.UptimeText}" Classes="statValue" />
                             </StackPanel>
                         </Border>
                         <Border Classes="card stat">
@@ -498,13 +502,13 @@
                                 <TextBlock Text="{Binding PortText}" Classes="statValue" />
                             </StackPanel>
                         </Border>
-                        <Border Classes="card stat" ToolTip.Tip="{Binding PerformanceTip}">
+                        <Border Classes="card stat" ToolTip.Tip="{Binding Resources.PerformanceTip}">
                             <StackPanel>
                                 <TextBlock Text="{loc:Loc Perf_Label}" Classes="statLabel" />
-                                <TextBlock Text="{Binding PerformanceText}" Classes="statValue"
-                                           Foreground="{Binding PerformanceBrush}" />
-                                <TextBlock Text="{Binding PerformanceSubText}" Classes="statLabel"
-                                           IsVisible="{Binding HasPerformanceSubText}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Resources.PerformanceText}" Classes="statValue"
+                                           Foreground="{Binding Resources.PerformanceBrush}" />
+                                <TextBlock Text="{Binding Resources.PerformanceSubText}" Classes="statLabel"
+                                           IsVisible="{Binding Resources.HasPerformanceSubText}" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
                     </UniformGrid>
@@ -516,15 +520,15 @@
                         <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
                             <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                 <TextBlock Text="Playit.gg" FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding PlayitStatusText}" FontSize="12" Opacity="0.7" />
+                                <TextBlock Text="{Binding Tunnel.PlayitStatusText}" FontSize="12" Opacity="0.7" />
                             </StackPanel>
                             <!-- Read-only: this is what playit assigned, not a preference. Typing
                                  over it used to be allowed and never did anything useful — the
                                  tunnel keeps its name whatever the box says, and the next refresh
                                  overwrote whatever had been typed. -->
-                            <TextBox Grid.Column="1" Margin="16,0" Text="{Binding TunnelAddress}" IsReadOnly="True"
+                            <TextBox Grid.Column="1" Margin="16,0" Text="{Binding Tunnel.TunnelAddress}" IsReadOnly="True"
                                      PlaceholderText="{loc:Loc Tunnel_Placeholder}" VerticalAlignment="Center" />
-                            <Button Grid.Column="2" Command="{Binding CopyTunnelAddressCommand}" Margin="0,0,8,0">
+                            <Button Grid.Column="2" Command="{Binding Tunnel.CopyTunnelAddressCommand}" Margin="0,0,8,0">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <ic:FluentIcon Icon="Copy" />
                                     <TextBlock Text="{loc:Loc Copy}" />
@@ -539,7 +543,7 @@
                             </Button>
                             <!-- Where a slow game is coming from: opens the network settings and runs it. -->
                             <Button Grid.Column="4" Margin="8,0,0,0" ToolTip.Tip="{loc:Loc Net_TestTip}"
-                                    Command="{Binding DataContext.TestConnectionCommand, RelativeSource={RelativeSource AncestorType=Window}}">
+                                    Command="{Binding DataContext.Detail.TestConnectionCommand, RelativeSource={RelativeSource AncestorType=Window}}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <ic:FluentIcon Icon="Pulse" />
                                     <TextBlock Text="{loc:Loc Net_TestButton}" />
@@ -550,21 +554,21 @@
                              saying too, and a line that only appears when something is wrong is a
                              line nobody reads until it is too late. -->
                         <TextBlock FontSize="11" Opacity="0.75" TextWrapping="Wrap" Margin="4,6,4,0"
-                                   Text="{Binding TunnelStateText}" />
+                                   Text="{Binding Tunnel.TunnelStateText}" />
                         <!-- Bedrock: host and port in separate boxes, because that is how the
                              Bedrock client asks for them. There is no SRV record for Bedrock, so
                              pasting "host:port" into its address field simply fails. -->
                         <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" Margin="0,10,0,0"
-                              IsVisible="{Binding HasBedrockAddress}">
+                              IsVisible="{Binding Crossplay.HasBedrockAddress}">
                             <TextBlock Grid.Column="0" VerticalAlignment="Center" FontWeight="SemiBold"
                                        Text="{loc:Loc Crossplay_BedrockAddress}" />
                             <TextBox Grid.Column="1" Margin="16,0,8,0" IsReadOnly="True"
-                                     Text="{Binding BedrockHost}" VerticalAlignment="Center" />
+                                     Text="{Binding Crossplay.BedrockHost}" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="2" VerticalAlignment="Center" Margin="0,0,8,0"
                                        Opacity="0.7" Text="{loc:Loc Crossplay_BedrockPort}" />
                             <TextBox Grid.Column="3" Width="90" Margin="0,0,8,0" IsReadOnly="True"
-                                     Text="{Binding BedrockPortText}" VerticalAlignment="Center" />
-                            <Button Grid.Column="4" Command="{Binding CopyBedrockAddressCommand}">
+                                     Text="{Binding Crossplay.BedrockPortText}" VerticalAlignment="Center" />
+                            <Button Grid.Column="4" Command="{Binding Crossplay.CopyBedrockAddressCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <ic:FluentIcon Icon="Copy" />
                                     <TextBlock Text="{loc:Loc Copy}" />
@@ -577,16 +581,16 @@
                              it says why there is no public address yet, instead of leaving the
                              whole block invisible and the server looking broken. -->
                         <Grid ColumnDefinitions="Auto,Auto,*" Margin="0,10,0,0"
-                              IsVisible="{Binding IsCrossplayOn}">
+                              IsVisible="{Binding Crossplay.IsCrossplayOn}">
                             <TextBlock Grid.Column="0" VerticalAlignment="Center" Opacity="0.7"
                                        Text="{loc:Loc Crossplay_LocalPort}" />
                             <TextBox Grid.Column="1" Width="90" Margin="8,0,0,0" IsReadOnly="True"
-                                     Text="{Binding BedrockLocalPortText}" VerticalAlignment="Center" />
+                                     Text="{Binding Crossplay.BedrockLocalPortText}" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="2" VerticalAlignment="Center" Margin="12,0,0,0"
                                        FontSize="11" Opacity="0.75" TextWrapping="Wrap"
-                                       Text="{Binding BedrockStateText}" />
+                                       Text="{Binding Crossplay.BedrockStateText}" />
                         </Grid>
-                        <TextBlock IsVisible="{Binding HasBedrockAddress}" FontSize="11" Opacity="0.55"
+                        <TextBlock IsVisible="{Binding Crossplay.HasBedrockAddress}" FontSize="11" Opacity="0.55"
                                    TextWrapping="Wrap" Margin="4,4,4,0"
                                    Text="{loc:Loc Crossplay_BedrockHint}" />
                       </StackPanel>
@@ -608,7 +612,7 @@
                                                  them worth watching and not only searching with: "Errors 3" is visible
                                                  without pressing anything. In a WrapPanel so that narrowing the window
                                                  wraps them instead of pushing the search box off screen. -->
-                                            <ItemsControl Grid.Column="1" ItemsSource="{Binding ConsoleKinds}" Margin="12,0,8,0"
+                                            <ItemsControl Grid.Column="1" ItemsSource="{Binding Console.ConsoleKinds}" Margin="12,0,8,0"
                                                           VerticalAlignment="Center">
                                                 <ItemsControl.ItemsPanel>
                                                     <ItemsPanelTemplate>
@@ -637,13 +641,13 @@
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
                                             <TextBox Grid.Column="2" Width="200" Margin="0,0,8,0" Padding="8,4"
-                                                     Text="{Binding ConsoleFilter, Mode=TwoWay}"
+                                                     Text="{Binding Console.ConsoleFilter, Mode=TwoWay}"
                                                      PlaceholderText="{loc:Loc Console_FilterPlaceholder}" />
                                             <Button Grid.Column="3" Margin="0,0,8,0" Padding="8,2" VerticalAlignment="Center"
-                                                    Command="{Binding ShowAllConsoleKindsCommand}"
-                                                    IsVisible="{Binding IsConsoleFiltered}"
+                                                    Command="{Binding Console.ShowAllConsoleKindsCommand}"
+                                                    IsVisible="{Binding Console.IsConsoleFiltered}"
                                                     Content="{loc:Loc Console_ShowAll}" />
-                                            <Button Grid.Column="4" Command="{Binding ClearConsoleCommand}" Padding="8,2" VerticalAlignment="Center">
+                                            <Button Grid.Column="4" Command="{Binding Console.ClearConsoleCommand}" Padding="8,2" VerticalAlignment="Center">
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <ic:FluentIcon Icon="Eraser" />
                                                     <TextBlock Text="{loc:Loc Clear}" />
@@ -651,7 +655,7 @@
                                             </Button>
                                         </Grid>
                                         <ListBox Grid.Row="1" x:Name="ConsoleList" Classes="console"
-                                                 ItemsSource="{Binding VisibleConsoleLines}"
+                                                 ItemsSource="{Binding Console.VisibleConsoleLines}"
                                                  b:AutoScrollBehavior.AutoScroll="True"
                                                  FontFamily="{StaticResource MonoFont}"
                                                  FontSize="12" Background="{StaticResource GroundPopup}" BorderThickness="0"
@@ -676,7 +680,7 @@
                                                         <TextBlock.Inlines>
                                                             <MultiBinding Converter="{x:Static vm:ConsoleHighlightConverter.Instance}">
                                                                 <Binding Path="Text" />
-                                                                <Binding Path="DataContext.ConsoleFilter"
+                                                                <Binding Path="DataContext.Console.ConsoleFilter"
                                                                          RelativeSource="{RelativeSource AncestorType=ListBox}" />
                                                             </MultiBinding>
                                                         </TextBlock.Inlines>
@@ -693,32 +697,32 @@
                                      keys to the view model). Monospaced, so the greyed rest lines up with the text. -->
                                 <Grid Grid.Row="1" Margin="0,12,0,0" ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto">
                                     <Panel Grid.Column="0" Margin="0,0,8,0">
-                                        <TextBox x:Name="CommandBox" Text="{Binding CommandText}"
+                                        <TextBox x:Name="CommandBox" Text="{Binding Console.CommandText}"
                                                  FontFamily="{StaticResource MonoFont}"
                                                  PlaceholderText="{loc:Loc Command_Placeholder}">
                                             <TextBox.KeyBindings>
-                                                <KeyBinding Gesture="Enter" Command="{Binding SendCommandCommand}" />
+                                                <KeyBinding Gesture="Enter" Command="{Binding Console.SendCommandCommand}" />
                                             </TextBox.KeyBindings>
                                         </TextBox>
                                         <TextBlock x:Name="CommandGhostText" IsHitTestVisible="False"
                                                    FontFamily="{StaticResource MonoFont}" VerticalAlignment="Center"
-                                                   IsVisible="{Binding HasCommandGhost}">
-                                            <Run Text="{Binding CommandText}" Foreground="Transparent" /><Run
-                                                 Text="{Binding CommandGhost}" Foreground="{StaticResource McListText}" />
+                                                   IsVisible="{Binding Console.HasCommandGhost}">
+                                            <Run Text="{Binding Console.CommandText}" Foreground="Transparent" /><Run
+                                                 Text="{Binding Console.CommandGhost}" Foreground="{StaticResource McListText}" />
                                         </TextBlock>
                                         <Popup x:Name="SuggestionsPopup" PlacementTarget="{Binding #CommandBox}"
                                                Placement="TopEdgeAlignedLeft" VerticalOffset="-4"
                                                IsLightDismissEnabled="False" Focusable="False">
                                             <Popup.IsOpen>
                                                 <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                                    <Binding Path="HasSuggestions" />
+                                                    <Binding Path="Console.HasSuggestions" />
                                                     <Binding Path="IsKeyboardFocusWithin" ElementName="CommandBox" />
                                                 </MultiBinding>
                                             </Popup.IsOpen>
                                             <Border Background="{StaticResource GroundPopup}" BorderBrush="{StaticResource SurfaceEdgeStrong}"
                                                     BorderThickness="1" CornerRadius="6" Width="460" MaxHeight="260" Padding="4">
                                                 <ScrollViewer x:Name="SuggestionsScroll" VerticalScrollBarVisibility="Auto">
-                                                    <ItemsControl x:Name="SuggestionsList" ItemsSource="{Binding CommandSuggestions}">
+                                                    <ItemsControl x:Name="SuggestionsList" ItemsSource="{Binding Console.CommandSuggestions}">
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate>
                                                                 <Border Classes="suggestion" Classes.selected="{Binding IsSelected}"
@@ -743,15 +747,15 @@
                                     <!-- The usage of what is being typed; the word that goes next stands out. -->
                                     <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Margin="2,5,0,0" FontSize="12"
                                                FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource McListText}"
-                                               TextTrimming="CharacterEllipsis" IsVisible="{Binding HasUsage}">
-                                        <Run Text="{Binding UsageBefore}" /><Run Text="{Binding UsageCurrent}"
+                                               TextTrimming="CharacterEllipsis" IsVisible="{Binding Console.HasUsage}">
+                                        <Run Text="{Binding Console.UsageBefore}" /><Run Text="{Binding Console.UsageCurrent}"
                                              Foreground="{StaticResource SemanticWarn}" FontWeight="SemiBold" /><Run
-                                             Text="{Binding UsageAfter}" />
+                                             Text="{Binding Console.UsageAfter}" />
                                     </TextBlock>
 
                                     <!-- Command help -->
                                     <ToggleButton Grid.Column="1" x:Name="CommandHelpToggle" Margin="0,0,8,0"
-                                                  IsChecked="{Binding IsCommandHelpOpen, Mode=TwoWay}"
+                                                  IsChecked="{Binding Console.IsCommandHelpOpen, Mode=TwoWay}"
                                                   ToolTip.Tip="{loc:Loc Tip_Commands}" Padding="10,0">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <ic:FluentIcon Icon="QuestionCircle" />
@@ -760,7 +764,7 @@
                                     </ToggleButton>
 
                                     <Popup PlacementTarget="{Binding #CommandHelpToggle}" Placement="Top"
-                                           IsOpen="{Binding IsCommandHelpOpen, Mode=TwoWay}" IsLightDismissEnabled="True"
+                                           IsOpen="{Binding Console.IsCommandHelpOpen, Mode=TwoWay}" IsLightDismissEnabled="True"
                                            HorizontalOffset="0" VerticalOffset="-6">
                                         <Border Background="{StaticResource GroundPopup}" BorderBrush="{StaticResource SurfaceEdgeStrong}" BorderThickness="1"
                                                 CornerRadius="8" Width="460" MaxHeight="380" Padding="6">
@@ -768,12 +772,12 @@
                                                 <TextBlock Grid.Row="0" Margin="8,6,8,8" Opacity="0.8" TextWrapping="Wrap"
                                                            Text="{loc:Loc Cmd_HelpIntro}" />
                                                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                                                    <ItemsControl ItemsSource="{Binding CommandHelp}">
+                                                    <ItemsControl ItemsSource="{Binding Console.CommandHelp}">
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate>
                                                                 <Button HorizontalContentAlignment="Stretch" HorizontalAlignment="Stretch" Margin="2"
                                                                         Background="Transparent" BorderThickness="0" Padding="8,6"
-                                                                        Command="{Binding DataContext.UseCommandCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                        Command="{Binding DataContext.Console.UseCommandCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                                         CommandParameter="{Binding}">
                                                                     <StackPanel>
                                                                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
@@ -790,7 +794,7 @@
                                         </Border>
                                     </Popup>
 
-                                    <Button Grid.Column="2" Classes="accent" Command="{Binding SendCommandCommand}">
+                                    <Button Grid.Column="2" Classes="accent" Command="{Binding Console.SendCommandCommand}">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <ic:FluentIcon Icon="Send" />
                                             <TextBlock Text="{loc:Loc Send}" />
@@ -801,7 +805,7 @@
                         </TabItem>
 
                         <TabItem Header="{loc:Loc Players}">
-                            <views:PlayersTabView />
+                            <views:PlayersTabView DataContext="{Binding Players}" />
                         </TabItem>
 
                         <TabItem IsVisible="{Binding IsModded}">
@@ -847,10 +851,10 @@
                 </Grid>
 
                 <!-- New server: takes the detail area while one is being made or added. -->
-                <ContentControl Content="{Binding NewServerPanel}" IsVisible="{Binding IsCreatingServer}" Classes="fadein" />
+                <ContentControl Content="{Binding Detail.NewServerPanel}" IsVisible="{Binding Detail.IsCreatingServer}" Classes="fadein" />
 
                 <!-- The selected server's settings: take the detail area while they are open. -->
-                <ContentControl Content="{Binding ServerSettingsPanel}" IsVisible="{Binding IsEditingServer}" Classes="fadein" />
+                <ContentControl Content="{Binding Detail.ServerSettingsPanel}" IsVisible="{Binding Detail.IsEditingServer}" Classes="fadein" />
             </Panel>
             </Grid>
 

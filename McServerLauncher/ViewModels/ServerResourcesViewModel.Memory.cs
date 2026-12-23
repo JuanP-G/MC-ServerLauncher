@@ -8,15 +8,15 @@ using McServerLauncher.Services;
 namespace McServerLauncher.ViewModels;
 
 /// <summary>
-/// The memory half of <see cref="ServerViewModel"/>: what the server starts with, and the notice a
-/// server moved to Automatic mode by the update shows.
+/// The memory half: what the server starts with, and the notice a server moved to Automatic mode by
+/// the update shows.
 /// </summary>
 /// <remarks>
 /// The decision itself is <see cref="MemoryProfile.Plan"/>, which is pure. This part gathers what it
 /// needs, which means starting a JVM to ask what it is and whether it takes the flags, so it runs off
 /// the UI thread, and it keeps the budget in step with the process.
 /// </remarks>
-public partial class ServerViewModel
+public sealed partial class ServerResourcesViewModel
 {
     /// <summary>What the current, or last, run started with. Null before the first start.</summary>
     public MemoryPlan? MemoryPlan { get; private set; }
@@ -29,14 +29,14 @@ public partial class ServerViewModel
         Localizer.Format("Mem_NoticeManualFmt", Config.MinRamGb, Config.MaxRamGb);
 
     /// <summary>What the RAM card explains on hover. A native server has no Java line under the figure.</summary>
-    public string RamTipText => Localizer.Get(IsNative ? "Mem_RamTipNative" : "Mem_RamTip");
+    public string RamTipText => Localizer.Get(ServerTypeCatalog.IsNative(Config.Type) ? "Mem_RamTipNative" : "Mem_RamTip");
 
     /// <summary>Stays Automatic, which is a choice now, so the notice goes.</summary>
     [RelayCommand]
     private void KeepAutomaticMemory()
     {
         Config.MemoryMode = MemoryMode.Automatic;
-        ConfigChanged?.Invoke();
+        _host.Save();
     }
 
     /// <summary>Goes back to the two numbers the server had, from its next start.</summary>
@@ -44,7 +44,7 @@ public partial class ServerViewModel
     private void ReturnToManualMemory()
     {
         Config.MemoryMode = MemoryMode.Manual;
-        ConfigChanged?.Invoke();
+        _host.Save();
     }
 
     /// <summary>
@@ -162,7 +162,7 @@ public partial class ServerViewModel
     public bool HasRamDetail => RamDetailText.Length > 0;
 
     /// <summary>Starts measuring the run that is about to launch.</summary>
-    private void BeginMemoryRun(MemoryPlan plan)
+    internal void BeginMemoryRun(MemoryPlan plan)
     {
         var props = _properties.Read(Config.PropertiesPath);
         _sawOutOfMemory = false;
@@ -173,7 +173,9 @@ public partial class ServerViewModel
         _agentTicks = 0;
         _memTracker = new MemorySessionTracker(new MemorySessionStart(
             DateTime.UtcNow, plan.Mode, plan.CeilingMb, _runJavaMajor, _runModCount,
-            Distance(props, "view-distance"), Distance(props, "simulation-distance")));
+            ServerPropertiesService.GetInt(props, "view-distance", ServerPropertiesService.DefaultViewDistance),
+            ServerPropertiesService.GetInt(props, "simulation-distance",
+                ServerPropertiesService.DefaultSimulationDistance)));
         _gcTail = plan.Flags.Any(f => f.StartsWith("-Xlog:gc:file=", StringComparison.Ordinal))
             ? new GcLogTail(GcLogging.LogPath(Config.FolderPath))
             : null;
@@ -181,11 +183,8 @@ public partial class ServerViewModel
         _gcLogFailureNoted = false;
     }
 
-    private static int Distance(IReadOnlyDictionary<string, string> props, string key) =>
-        props.TryGetValue(key, out var v) && int.TryParse(v, out var n) ? n : 10;
-
     /// <summary>Gives up on a run whose process never started.</summary>
-    private void AbandonMemoryRun()
+    internal void AbandonMemoryRun()
     {
         _memTracker = null;
         _gcTail = null;
@@ -258,14 +257,14 @@ public partial class ServerViewModel
     /// Holds the heap tighter while the machine is short of memory, and lets it go once it is not.
     /// The app decides here; the agent in the server only carries out what the control file says.
     /// </summary>
-    private void AdjustAgent()
+    internal void AdjustAgent()
     {
         if (!_agentRun || ++_agentTicks % AgentEveryTicks != 0) return;
 
         var total = SystemMemory.TotalMb();
         var free = SystemMemory.AvailableMb();
         var share = total > 0 && free > 0 ? (double)free / total : -1;
-        var next = MemoryAgentPolicy.Decide(_margins, share, ConnectedPlayers.Count);
+        var next = MemoryAgentPolicy.Decide(_margins, share, _host.PlayersOnline());
         if (next == _margins) return;
 
         try
@@ -277,27 +276,27 @@ public partial class ServerViewModel
             return;   // tried again at the next check
         }
         _margins = next;
-        OnConsoleLine(Localizer.Get(next == HeapMargins.Tight ? "Msg_AgentTight" : "Msg_AgentRelaxed"));
+        _host.Say(Localizer.Get(next == HeapMargins.Tight ? "Msg_AgentTight" : "Msg_AgentRelaxed"));
     }
 
     /// <summary>
     /// If the server died at its start over the agent, notes the pair of this Java and this agent so no
     /// start uses it again, and starts the server without it. True when that is what happened.
     /// </summary>
-    private bool TryRecoverFromAgentFailure()
+    internal bool TryRecoverFromAgentFailure()
     {
-        if (!_agentRun || !_sawAgentLoadError || DateTime.UtcNow - _process.StartedAtUtc > MemoryAgent.StartupWindow)
+        if (!_agentRun || !_sawAgentLoadError || DateTime.UtcNow - _host.StartedAtUtc() > MemoryAgent.StartupWindow)
             return false;
 
         MemoryAgent.RecordFailure(_runJavaMajorForAgent, MemoryAgent.EmbeddedHash);
         _agentRun = false;
-        OnConsoleLine(Localizer.Get("Msg_AgentFailed"));
-        if (CanStart) _ = StartInternalAsync(isAutoRestart: true);
+        _host.Say(Localizer.Get("Msg_AgentFailed"));
+        _host.RestartWithoutAgent();
         return true;
     }
 
     /// <summary>Notes a console line that says the JVM could not load the agent.</summary>
-    private void WatchForAgentError(string line)
+    internal void WatchForAgentError(string line)
     {
         if (_agentRun && MemoryAgent.IsLoadError(line)) _sawAgentLoadError = true;
     }
@@ -305,26 +304,26 @@ public partial class ServerViewModel
     private bool _saidNoWindows;
 
     /// <summary>Says why, once a run, when a mod fails because it wanted to open a window.</summary>
-    private void WatchForWindow(string line)
+    internal void WatchForWindow(string line)
     {
         if (_saidNoWindows || !line.Contains("java.awt.HeadlessException", StringComparison.Ordinal)) return;
         _saidNoWindows = true;
-        RunOnUi(() => OnConsoleLine(Localizer.Get("Msg_ModWantedWindow")));
+        ServerViewModel.RunOnUi(() => _host.Say(Localizer.Get("Msg_ModWantedWindow")));
     }
 
     /// <summary>Notes a console line that says the server ran out of memory.</summary>
-    private void WatchForOutOfMemory(string line)
+    internal void WatchForOutOfMemory(string line)
     {
         if (!line.Contains("java.lang.OutOfMemoryError", StringComparison.Ordinal)) return;
         _sawOutOfMemory = true;
-        RunOnUi(_perf.OutOfMemory);
+        ServerViewModel.RunOnUi(_perf.OutOfMemory);
     }
 
     /// <summary>
     /// Ends the run being measured: reads what the log still has, and keeps the run in the history
     /// if it taught anything. Safe to call twice; the second call finds nothing to do.
     /// </summary>
-    private async Task FinishMemoryRunAsync(SessionEnd end)
+    internal async Task FinishMemoryRunAsync(SessionEnd end)
     {
         if (_memTracker is not { } tracker) return;
         var tail = _gcTail;
@@ -350,4 +349,21 @@ public partial class ServerViewModel
             // What the history keeps is for tuning; failing to write it is not worth a message.
         }
     }
+
+    /// <summary>
+    /// The memory this run gets. Decided in the background because it asks the Java what it is,
+    /// which also leaves the version remembered for the one Start asks when building the command
+    /// line, instead of starting a JVM on the UI thread.
+    /// </summary>
+    internal async Task<MemoryPlan> DecideMemoryAsync()
+    {
+        await _memoryFinish;
+        var (plan, notes) = await Task.Run(PlanMemory);
+        foreach (var note in notes) _host.Say(note);
+        MemoryPlan = plan;
+        return plan;
+    }
+
+    /// <summary>Starts writing the run that just ended into the history; the next start waits for it.</summary>
+    internal void FinishRun(SessionEnd end) => _memoryFinish = FinishMemoryRunAsync(end);
 }

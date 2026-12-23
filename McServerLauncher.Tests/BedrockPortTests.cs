@@ -220,9 +220,9 @@ public class BedrockPortTests
 
         // The bug in one line: the local port and the explanation used to hang off
         // HasBedrockAddress, which only a completed tunnel lookup can set.
-        Assert.Contains("IsVisible=\"{Binding IsCrossplayOn}\"", block);
-        Assert.Contains("{Binding BedrockLocalPortText}", block);
-        Assert.Contains("{Binding BedrockStateText}", block);
+        Assert.Contains("IsVisible=\"{Binding Crossplay.IsCrossplayOn}\"", block);
+        Assert.Contains("{Binding Crossplay.BedrockLocalPortText}", block);
+        Assert.Contains("{Binding Crossplay.BedrockStateText}", block);
     }
 
     [Fact]
@@ -230,14 +230,16 @@ public class BedrockPortTests
     {
         // MainWindow.axaml is x:CompileBindings="False": a mistyped name raises nothing and the
         // panel simply stays empty, which is indistinguishable from the bug being unfixed.
-        var names = Regex.Matches(BedrockPanelMarkup(), @"\{Binding ([A-Za-z0-9_]+)\}")
+        var names = Regex.Matches(BedrockPanelMarkup(), @"\{Binding Crossplay\.([A-Za-z0-9_]+)\}")
             .Select(m => m.Groups[1].Value)
-            .Distinct();
+            .Distinct()
+            .ToList();
+        Assert.NotEmpty(names);   // or a moved path would leave nothing to check
 
-        var vm = typeof(ServerViewModel);
+        var vm = typeof(CrossplayViewModel);
         foreach (var name in names)
             Assert.True(vm.GetProperty(name, BindingFlags.Public | BindingFlags.Instance) is not null,
-                $"ServerViewModel no tiene ninguna propiedad «{name}», que MainWindow.axaml enlaza");
+                $"CrossplayViewModel no tiene ninguna propiedad «{name}», que MainWindow.axaml enlaza");
     }
 
     /// <summary>The block of XAML that shows the local port and the state.</summary>
@@ -247,7 +249,7 @@ public class BedrockPortTests
             "MainWindow.axaml");
         var xaml = File.ReadAllText(view);
 
-        var start = xaml.IndexOf("IsVisible=\"{Binding IsCrossplayOn}\"", StringComparison.Ordinal);
+        var start = xaml.IndexOf("IsVisible=\"{Binding Crossplay.IsCrossplayOn}\"", StringComparison.Ordinal);
         Assert.True(start >= 0, "el panel local de Bedrock ya no está en MainWindow.axaml");
 
         // Back to the opening tag, forward to the end of that Grid.

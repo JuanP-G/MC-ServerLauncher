@@ -17,7 +17,7 @@ public sealed record TunnelHost(
     Action<string?> SetAddress,
     Action<string> Say,
     Action<Action> RunOnUi,
-    Action<PlayitApiService.PlayitTunnel?>? SetTunnel = null);
+    Action<PlayitTunnel?>? SetTunnel = null);
 
 /// <summary>
 /// Finds out, and keeps up to date, the public address a server's Playit tunnel has — and makes the

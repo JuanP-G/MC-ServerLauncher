@@ -24,7 +24,7 @@ public class WakeProtocolTests
     public void VarIntSurvivesARoundTrip(int value)
     {
         using var buffer = new MemoryStream();
-        WakeOnDemandListener.WriteVarInt(buffer, value);
+        MinecraftWire.WriteVarInt(buffer, value);
         buffer.Position = 0;
 
         Assert.Equal(value, WakeOnDemandListener.ReadVarInt(buffer));
@@ -34,7 +34,7 @@ public class WakeProtocolTests
     public void StringsKeepTheirAccents()
     {
         using var buffer = new MemoryStream();
-        WakeOnDemandListener.WriteString(buffer, "Servidor de Ñoño");
+        MinecraftWire.WriteString(buffer, "Servidor de Ñoño");
         buffer.Position = 0;
 
         Assert.Equal("Servidor de Ñoño", WakeOnDemandListener.ReadString(buffer));
@@ -64,7 +64,7 @@ public class WakeProtocolTests
         // A length prefix claiming far more than any real field, with no payload behind it. The
         // answer must be an empty string, not a 2 GB allocation attempt.
         using var buffer = new MemoryStream();
-        WakeOnDemandListener.WriteVarInt(buffer, int.MaxValue);
+        MinecraftWire.WriteVarInt(buffer, int.MaxValue);
         buffer.Position = 0;
 
         Assert.Equal(string.Empty, WakeOnDemandListener.ReadString(buffer));

@@ -1,0 +1,108 @@
+namespace McServerLauncher.Services;
+
+/// <summary>
+/// The keys this machine can talk to Playit with: the agent the app runs itself (set from the
+/// settings) and the one the user installed, read from its <c>playit.toml</c>.
+/// </summary>
+public static class PlayitKeys
+{
+    // App-wide per-user agent secret key from the partner setup-code flow. When set, it is the
+    // credential used for all Playit API calls (reads and writes), superseding playit.toml.
+    private static string? AgentKey;
+
+    /// <summary>
+    /// Sets (or clears) the per-user agent secret key used for all Playit API auth. Called once at
+    /// startup from settings and again after the setup-code flow mints a new key. Drops the shared
+    /// tunnel cache so the next refresh uses the new credential.
+    /// </summary>
+    public static void SetAgentKey(string? agentSecretKey)
+    {
+        lock (SecretLock) { AgentKey = string.IsNullOrWhiteSpace(agentSecretKey) ? null : agentSecretKey; }
+        PlayitTunnelCache.Invalidate();
+    }
+
+    /// <summary>The key of the agent the app runs itself, or null.</summary>
+    internal static string? App
+    {
+        get { lock (SecretLock) { return AgentKey; } }
+    }
+
+    private static readonly string[] TomlPaths =
+    {
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "playit_gg",
+            "playit.toml"),
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "playit_gg",
+            "playit.toml"),
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "playit_gg",
+            "playit.toml"),
+    };
+
+    // Every ServerViewModel used to re-read playit.toml from disk on each tunnel refresh; the key
+    // almost never changes (only when the user re-installs the agent), so a short TTL removes the
+    // repeated file I/O while still picking up a new install quickly.
+    private static readonly object SecretLock = new();
+    private static string? CachedSecret;
+    private static DateTime SecretReadAtUtc = DateTime.MinValue;
+    private static readonly TimeSpan SecretTtl = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// Reads the (read-only) secret_key from playit.toml (cached ~30 s). Null if not found.
+    /// </summary>
+    public static string? ReadSecretKey()
+    {
+        lock (SecretLock)
+        {
+            if (DateTime.UtcNow - SecretReadAtUtc < SecretTtl)
+                return CachedSecret;
+        }
+
+        var value = ReadSecretKeyUncached();
+        lock (SecretLock)
+        {
+            CachedSecret = value;
+            SecretReadAtUtc = DateTime.UtcNow;
+        }
+        return value;
+    }
+
+    private static string? ReadSecretKeyUncached()
+    {
+        foreach (var path in TomlPaths)
+        {
+            try
+            {
+                if (!File.Exists(path)) continue;
+                foreach (var line in File.ReadAllLines(path))
+                {
+                    var t = line.Trim();
+                    if (!t.StartsWith("secret_key", StringComparison.OrdinalIgnoreCase)) continue;
+                    var idx = t.IndexOf('=');
+                    if (idx > 0) return t[(idx + 1)..].Trim().Trim('"');
+                }
+            }
+            catch { /* try the next path */ }
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Every key this machine can read the account with: the app's own agent and the one the user
+    /// installed, without repeats.
+    /// </summary>
+    /// <remarks>
+    /// <c>/agents/rundata</c> answers for one agent only, so a tunnel made on the other agent is not
+    /// in it. The tunnels screen has always asked both; the server cards and the tunnel creation asked
+    /// only one (the app's agent when it is connected), so a server whose tunnel sat on the other
+    /// agent showed "no tunnel" and had a second one made for it on every start.
+    /// </remarks>
+    public static IReadOnlyList<string> Known()
+    {
+        string? app;
+        lock (SecretLock) { app = AgentKey; }
+        return Distinct(app, ReadSecretKey());
+    }
+
+    /// <summary>The keys that are not blank, each once, in the order given.</summary>
+    internal static IReadOnlyList<string> Distinct(params string?[] keys) =>
+        keys.Where(k => !string.IsNullOrWhiteSpace(k)).Select(k => k!).Distinct().ToList();
+}

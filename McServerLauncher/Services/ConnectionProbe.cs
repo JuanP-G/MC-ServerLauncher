@@ -1,11 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Globalization;
-using System.IO;
-using System.Net;
-using System.Net.Http;
 using System.Net.Sockets;
-using System.Text;
 using System.Text.Json;
 
 namespace McServerLauncher.Services;
@@ -44,26 +39,17 @@ public sealed record LatencyStats(IReadOnlyList<double> Samples, int Sent)
 public sealed record SlpReply(double LatencyMs, int Protocol, string? Version, int Online, int Max,
     bool PlayersKnown = true);
 
-/// <summary>How fast bytes went one way.</summary>
-/// <param name="Mbps">Megabits per second, over the whole transfer.</param>
-/// <param name="PeakBytesPerSecond">The best quarter of a second, in bytes per second.</param>
-/// <param name="Bytes">How many bytes went, in all.</param>
-/// <param name="Elapsed">How long they took.</param>
-public sealed record Throughput(double Mbps, double PeakBytesPerSecond, long Bytes, TimeSpan Elapsed)
-{
-    public static readonly Throughput None = new(0, 0, 0, TimeSpan.Zero);
-}
-
 /// <summary>
-/// The measurements behind the connection test: a Minecraft status ping, a
-/// bare TCP round trip, and a download and an upload to time the line.
+/// The Minecraft status ping behind the connection test and the idle shutdown, and the sampling of
+/// whatever is measured more than once.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Each tells apart one stretch of the way a player's packets travel. The status ping to
-/// <c>127.0.0.1</c> is the server alone; the TCP round trip to Cloudflare is this machine's internet;
-/// the status ping to the tunnel's public address goes out to Playit and back in through the agent,
-/// which is the path a player's packets take. Comparing them says where the time goes.
+/// The connection test tells apart each stretch of the way a player's packets travel. The status ping
+/// to <c>127.0.0.1</c> is the server alone; the TCP round trip to Cloudflare (<see cref="LineProbe"/>)
+/// is this machine's internet; the status ping to the tunnel's public address
+/// (<see cref="JavaAddress"/> finds its port) goes out to Playit and back in through the agent, which
+/// is the path a player's packets take. Comparing them says where the time goes.
 /// </para>
 /// <para>
 /// The status ping is the one the game's server list sends (handshake with next state 1, status
@@ -71,18 +57,9 @@ public sealed record Throughput(double Mbps, double PeakBytesPerSecond, long Byt
 /// whatever its type. Only the echo is timed — the connection and the status JSON are not, as the
 /// game itself does.
 /// </para>
-/// <para>
-/// The speed test uses Cloudflare's public endpoints (<c>speed.cloudflare.com</c>, the ones its own
-/// web test calls). No account and no key; what is sent up is random bytes.
-/// </para>
 /// </remarks>
 public static class ConnectionProbe
 {
-    public const string SpeedHost = "speed.cloudflare.com";
-    public const string LatencyHost = "1.1.1.1";
-
-    private static readonly HttpClient Http = AppHttp.Create(Timeout.InfiniteTimeSpan);
-
     // ---------------------------------------------------------------- sampling
 
     /// <summary>Runs <paramref name="probe"/> <paramref name="count"/> times, a little apart.</summary>
@@ -143,27 +120,27 @@ public static class ConnectionProbe
             // Handshake: the protocol (see above), the address and port as typed, next state 1
             // (status). Then the status request.
             var handshake = new MemoryStream();
-            WriteVarInt(handshake, 0x00);
-            WriteVarInt(handshake, protocol);
-            WriteString(handshake, host);
+            MinecraftWire.WriteVarInt(handshake, 0x00);
+            MinecraftWire.WriteVarInt(handshake, protocol);
+            MinecraftWire.WriteString(handshake, host);
             var portBytes = new byte[2];
             BinaryPrimitives.WriteUInt16BigEndian(portBytes, (ushort)port);
             handshake.Write(portBytes);
-            WriteVarInt(handshake, 1);
-            await WritePacketAsync(stream, handshake.ToArray(), cts.Token);
-            await WritePacketAsync(stream, [0x00], cts.Token);
+            MinecraftWire.WriteVarInt(handshake, 1);
+            await MinecraftWire.WritePacketAsync(stream, handshake.ToArray(), cts.Token);
+            await MinecraftWire.WritePacketAsync(stream, [0x00], cts.Token);
 
-            var status = await ReadPacketAsync(stream, cts.Token);
+            var status = await MinecraftWire.ReadPacketAsync(stream, cts.Token);
             var reader = new MemoryStream(status);
-            if (ReadVarInt(reader) != 0x00) return null;
-            var json = ReadString(reader);
+            if (MinecraftWire.ReadVarInt(reader) != 0x00) return null;
+            var json = MinecraftWire.ReadString(reader);
 
             var ping = new byte[9];
             ping[0] = 0x01;
             BinaryPrimitives.WriteInt64BigEndian(ping.AsSpan(1), Environment.TickCount64);
             var watch = Stopwatch.StartNew();
-            await WritePacketAsync(stream, ping, cts.Token);
-            await ReadPacketAsync(stream, cts.Token);
+            await MinecraftWire.WritePacketAsync(stream, ping, cts.Token);
+            await MinecraftWire.ReadPacketAsync(stream, cts.Token);
             var ms = watch.Elapsed.TotalMilliseconds;
 
             var (spoken, version, online, max, known) = ReadStatus(json);
@@ -244,319 +221,5 @@ public static class ConnectionProbe
         {
             return (0, null, 0, 0, false);
         }
-    }
-
-    /// <summary>
-    /// Where a Java address really points: <c>host:port</c> as written, or the
-    /// <c>_minecraft._tcp</c> SRV record, which is how Playit's domains carry their port.
-    /// </summary>
-    /// <remarks>
-    /// .NET has no SRV lookup of its own, so it is asked of Cloudflare's DNS over HTTPS — the same
-    /// provider the speed test already talks to. Without an answer the game's default port is what
-    /// a client would try, so it is what is tried here.
-    /// </remarks>
-    public static async Task<(string Host, int Port)> ResolveJavaAsync(string address,
-        CancellationToken ct = default)
-    {
-        var text = address.Trim();
-
-        // Not an address at all: it is tried as it is, and fails like any host that does not exist,
-        // rather than testing a port nobody wrote.
-        if (!TrySplitAddress(text, out var host, out var written)) return (text, 25565);
-        if (written is { } port) return (host, port);
-
-        // An address with no name has no SRV record either.
-        if (IPAddress.TryParse(host, out _)) return (host, 25565);
-
-        try
-        {
-            using var request = new HttpRequestMessage(HttpMethod.Get,
-                "https://cloudflare-dns.com/dns-query" +
-                $"?name=_minecraft._tcp.{Uri.EscapeDataString(host)}&type=SRV");
-            request.Headers.Accept.ParseAdd("application/dns-json");
-            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            cts.CancelAfter(TimeSpan.FromSeconds(5));
-            using var response = await Http.SendAsync(request,
-                HttpCompletionOption.ResponseHeadersRead, cts.Token);
-            var json = await AppHttp.ReadCappedStringAsync(response.Content, AppHttp.MaxApiBytes, cts.Token);
-            if (ParseSrv(json) is { } srv) return srv;
-        }
-        catch (Exception) when (!ct.IsCancellationRequested)
-        {
-            // No answer is no SRV record: fall through to the default port.
-        }
-        return (host, 25565);
-    }
-
-    /// <summary>
-    /// Splits <c>host</c>, <c>host:port</c>, <c>[v6]</c>, <c>[v6]:port</c> or a bare IPv6 address (which
-    /// has no port: its colons are part of it). False when what follows a colon is not a port.
-    /// </summary>
-    internal static bool TrySplitAddress(string text, out string host, out int? port)
-    {
-        host = text;
-        port = null;
-        if (text.Length == 0) return false;
-
-        if (text[0] == '[')
-        {
-            var close = text.IndexOf(']');
-            if (close < 0) return false;
-            host = text[1..close];
-            var rest = text[(close + 1)..];
-            if (rest.Length == 0) return host.Length > 0;
-            return rest[0] == ':' && TryPort(rest[1..], out port) && host.Length > 0;
-        }
-
-        var colons = text.Count(ch => ch == ':');
-        if (colons == 0) return true;
-        if (colons > 1) return IPAddress.TryParse(text, out _);   // a bare IPv6 address
-
-        var at = text.IndexOf(':');
-        host = text[..at];
-        return host.Length > 0 && TryPort(text[(at + 1)..], out port);
-    }
-
-    private static bool TryPort(string text, out int? port)
-    {
-        port = null;
-        if (!int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var value)
-            || value is < 1 or > 65535) return false;
-        port = value;
-        return true;
-    }
-
-    /// <summary>The target of the first SRV answer in a DNS-over-HTTPS JSON reply.</summary>
-    internal static (string Host, int Port)? ParseSrv(string json)
-    {
-        try
-        {
-            using var doc = JsonDocument.Parse(json);
-            if (!doc.RootElement.TryGetProperty("Answer", out var answers)) return null;
-            foreach (var answer in answers.EnumerateArray())
-            {
-                if (!answer.TryGetProperty("type", out var type) || type.GetInt32() != 33) continue;
-                // "priority weight port target."
-                var parts = answer.GetProperty("data")
-                    .GetString()?.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                if (parts is { Length: 4 } && TryPort(parts[2], out var port))
-                    return (parts[3].TrimEnd('.'), port!.Value);
-            }
-        }
-        catch (Exception) { /* not the reply expected */ }
-        return null;
-    }
-
-    // ---------------------------------------------------------------- the line
-
-    /// <summary>How long a TCP connection takes to open: one round trip, and nothing else.</summary>
-    public static async Task<double?> TcpRoundTripAsync(string host, int port, TimeSpan timeout,
-        CancellationToken ct = default)
-    {
-        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        cts.CancelAfter(timeout);
-        try
-        {
-            using var client = new TcpClient { NoDelay = true };
-            var watch = Stopwatch.StartNew();
-            await client.ConnectAsync(host, port, cts.Token);
-            return watch.Elapsed.TotalMilliseconds;
-        }
-        catch (Exception) when (!ct.IsCancellationRequested)
-        {
-            return null;
-        }
-    }
-
-    /// <summary>Downloads up to <paramref name="bytes"/>, for at most <paramref name="limit"/>.</summary>
-    public static async Task<Throughput> DownloadAsync(long bytes, TimeSpan limit,
-        CancellationToken ct = default)
-    {
-        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        cts.CancelAfter(limit);
-        var meter = new Meter();
-        try
-        {
-            using var response = await Http.GetAsync($"https://{SpeedHost}/__down?bytes={bytes}",
-                HttpCompletionOption.ResponseHeadersRead, cts.Token);
-            response.EnsureSuccessStatusCode();
-            await using var body = await response.Content.ReadAsStreamAsync(cts.Token);
-            var buffer = new byte[64 * 1024];
-            meter.Start();
-            int read;
-            while ((read = await body.ReadAsync(buffer, cts.Token)) > 0) meter.Add(read);
-        }
-        catch (Exception) when (!ct.IsCancellationRequested)
-        {
-            // The time ran out, or the line failed: what arrived until then is the measurement,
-            // and nothing at all reads as none.
-        }
-        return meter.Result();
-    }
-
-    /// <summary>
-    /// Uploads up to <paramref name="bytes"/> of random data, for at most <paramref name="limit"/>.
-    /// </summary>
-    public static async Task<Throughput> UploadAsync(long bytes, TimeSpan limit,
-        CancellationToken ct = default)
-    {
-        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        cts.CancelAfter(limit);
-        var meter = new Meter();
-        try
-        {
-            using var content = new MeteredContent(bytes, meter);
-            using var response = await Http.PostAsync($"https://{SpeedHost}/__up", content, cts.Token);
-        }
-        catch (Exception) when (!ct.IsCancellationRequested)
-        {
-            // The time ran out, or the line failed: what went up until then is the measurement.
-        }
-        return meter.Result();
-    }
-
-    /// <summary>Counts bytes as they go, and remembers the best quarter of a second.</summary>
-    private sealed class Meter
-    {
-        private readonly Stopwatch _watch = new();
-        private long _windowStartBytes;
-        private TimeSpan _windowStart;
-        private double _peak;
-
-        public long Bytes { get; private set; }
-
-        public void Start()
-        {
-            if (!_watch.IsRunning) _watch.Start();
-        }
-
-        public void Add(int count)
-        {
-            Start();
-            Bytes += count;
-            var now = _watch.Elapsed;
-            var span = now - _windowStart;
-            if (span < TimeSpan.FromMilliseconds(250)) return;
-            _peak = Math.Max(_peak, (Bytes - _windowStartBytes) / span.TotalSeconds);
-            (_windowStart, _windowStartBytes) = (now, Bytes);
-        }
-
-        public Throughput Result()
-        {
-            var elapsed = _watch.Elapsed;
-            if (Bytes == 0 || elapsed <= TimeSpan.Zero) return Throughput.None;
-            var average = Bytes / elapsed.TotalSeconds;
-            return new Throughput(average * 8 / 1_000_000, Math.Max(_peak, average), Bytes, elapsed);
-        }
-    }
-
-    /// <summary>A body of random bytes that reports each chunk to the meter as it is sent.</summary>
-    private sealed class MeteredContent(long length, Meter meter) : HttpContent
-    {
-        protected override async Task SerializeToStreamAsync(Stream stream,
-            System.Net.TransportContext? context)
-        {
-            var chunk = new byte[64 * 1024];
-            Random.Shared.NextBytes(chunk);
-            meter.Start();
-            for (long sent = 0; sent < length;)
-            {
-                var n = (int)Math.Min(chunk.Length, length - sent);
-                await stream.WriteAsync(chunk.AsMemory(0, n));
-                sent += n;
-                meter.Add(n);
-            }
-        }
-
-        protected override bool TryComputeLength(out long len)
-        {
-            len = length;
-            return true;
-        }
-    }
-
-    // ---------------------------------------------------------------- wire format
-
-    private static async Task WritePacketAsync(Stream stream, byte[] payload, CancellationToken ct)
-    {
-        var framed = new MemoryStream();
-        WriteVarInt(framed, payload.Length);
-        framed.Write(payload);
-        await stream.WriteAsync(framed.ToArray(), ct);
-    }
-
-    // The protocol frames a packet's length in three bytes at most (2^21). A server claiming more is
-    // not a Minecraft server, and its number must not decide how much memory is allocated.
-    private const int MaxPacketBytes = 1 << 21;
-
-    private static async Task<byte[]> ReadPacketAsync(Stream stream, CancellationToken ct)
-    {
-        var length = await ReadVarIntAsync(stream, ct);
-        if (length is < 0 or > MaxPacketBytes) throw new InvalidDataException("packet length");
-        var buffer = new byte[length];
-        await stream.ReadExactlyAsync(buffer, ct);
-        return buffer;
-    }
-
-    internal static void WriteVarInt(Stream stream, int value)
-    {
-        var v = (uint)value;
-        do
-        {
-            var b = (byte)(v & 0x7f);
-            v >>= 7;
-            if (v != 0) b |= 0x80;
-            stream.WriteByte(b);
-        } while (v != 0);
-    }
-
-    internal static int ReadVarInt(Stream stream)
-    {
-        int value = 0, shift = 0;
-        while (true)
-        {
-            var b = stream.ReadByte();
-            if (b < 0) throw new EndOfStreamException();
-            value |= (b & 0x7f) << shift;
-            if ((b & 0x80) == 0) return value;
-            shift += 7;
-            if (shift > 35) throw new InvalidDataException("varint");
-        }
-    }
-
-    private static async Task<int> ReadVarIntAsync(Stream stream, CancellationToken ct)
-    {
-        int value = 0, shift = 0;
-        var one = new byte[1];
-        while (true)
-        {
-            await stream.ReadExactlyAsync(one, ct);
-            value |= (one[0] & 0x7f) << shift;
-            if ((one[0] & 0x80) == 0) return value;
-            shift += 7;
-            if (shift > 35) throw new InvalidDataException("varint");
-        }
-    }
-
-    private static void WriteString(Stream stream, string text)
-    {
-        var bytes = Encoding.UTF8.GetBytes(text);
-        WriteVarInt(stream, bytes.Length);
-        stream.Write(bytes);
-    }
-
-    /// <summary>A string from a packet already read whole: its length cannot be more than is left.</summary>
-    /// <remarks>
-    /// The packet is capped at 2 MiB, but the length inside it is the server's word, and a hostile one
-    /// could declare two gigabytes and have them allocated before the first byte was missed.
-    /// </remarks>
-    internal static string ReadString(Stream stream)
-    {
-        var length = ReadVarInt(stream);
-        if (length < 0 || length > stream.Length - stream.Position)
-            throw new InvalidDataException("string length");
-        var buffer = new byte[length];
-        stream.ReadExactly(buffer);
-        return Encoding.UTF8.GetString(buffer);
     }
 }

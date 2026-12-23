@@ -403,6 +403,9 @@
   <data name="Msg_PortAssigned" xml:space="preserve"><value>A porta {0} já está atribuída a outro servidor registado. Escolhe uma porta diferente (o botão sugere uma livre).</value></data>
   <data name="Msg_PortInUseOther" xml:space="preserve"><value>A porta {0} já está em uso por outra aplicação. Escolhe uma porta diferente.</value></data>
   <data name="Title_FolderExists" xml:space="preserve"><value>Pasta existente</value></data>
+  <data name="New_UseThisFolder" xml:space="preserve"><value>Usar esta pasta</value></data>
+  <data name="New_AddAnyway" xml:space="preserve"><value>Adicionar mesmo assim</value></data>
+  <data name="New_ChooseOtherFolder" xml:space="preserve"><value>Escolher outra pasta</value></data>
   <data name="Msg_FolderExists" xml:space="preserve"><value>A pasta já existe e não está vazia: {0}. Usar mesmo assim?</value></data>
   <data name="Msg_Resolving" xml:space="preserve"><value>A resolver o download do Minecraft {0}...</value></data>
   <data name="Msg_CheckingJava" xml:space="preserve"><value>A verificar Java (Minecraft {0} precisa de Java {1})...</value></data>

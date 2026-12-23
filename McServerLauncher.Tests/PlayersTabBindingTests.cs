@@ -81,8 +81,8 @@ public class PlayersTabBindingTests
     /// <remarks>
     /// It became worth checking all of it when the tab moved out of MainWindow.axaml into its own
     /// view: there is no longer any need to cut a card out of a nine-hundred-line file to know what
-    /// the context is. Outside an item template the context is the server; inside one it is a row,
-    /// except for the reaches back up through <c>DataContext.</c>, which are the server again.
+    /// the context is. Outside an item template the context is the server's players; inside one it is a row,
+    /// except for the reaches back up through <c>DataContext.</c>, which are those again.
     /// </remarks>
     [Fact]
     public void EveryNameThePlayersTabBindsToExists()
@@ -92,13 +92,13 @@ public class PlayersTabBindingTests
         Assert.NotEmpty(templates);
 
         foreach (var name in BoundNames(Outside(view, templates)))
-            AssertResolves(typeof(ServerViewModel), name, "the Players tab");
+            AssertResolves(typeof(ServerPlayersViewModel), name, "the Players tab");
 
         foreach (var template in templates)
             foreach (var name in BoundNames(template))
             {
                 if (name.StartsWith("DataContext.", StringComparison.Ordinal))
-                    AssertResolves(typeof(ServerViewModel), name["DataContext.".Length..],
+                    AssertResolves(typeof(ServerPlayersViewModel), name["DataContext.".Length..],
                         "a row of the Players tab");
                 else if (template.Contains("History.OpenCommand", StringComparison.Ordinal))
                     AssertResolves(typeof(PlayerRowViewModel), name, "a row of the player list");
@@ -113,8 +113,8 @@ public class PlayersTabBindingTests
         var view = View("PlayersTabView.axaml");
         Assert.Contains("IsVisible=\"{Binding History.HasDetails}\"", view);
         Assert.Contains("IsVisible=\"{Binding !History.HasDetails}\"", view);
-        AssertResolves(typeof(ServerViewModel), "History.HasDetails", "the Players tab");
-        AssertResolves(typeof(ServerViewModel), "History.Details", "the Players tab");
+        AssertResolves(typeof(ServerPlayersViewModel), "History.HasDetails", "the Players tab");
+        AssertResolves(typeof(ServerPlayersViewModel), "History.Details", "the Players tab");
     }
 
     /// <summary>

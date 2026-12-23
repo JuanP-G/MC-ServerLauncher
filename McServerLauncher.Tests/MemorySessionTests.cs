@@ -8,6 +8,7 @@ namespace McServerLauncher.Tests;
 /// What a run's measurements become: the peak and the p95 of what stayed alive, the time spent
 /// collecting, and the runs the history keeps.
 /// </summary>
+[Collection(PerServerFolderTests.Collection)]   // it moves the static root folder
 public sealed class MemorySessionTests : IDisposable
 {
     private const long MB = 1024 * 1024;

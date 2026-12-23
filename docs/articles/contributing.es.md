@@ -223,7 +223,7 @@ Cada una está aquí porque saltársela publicó un fallo que ninguna prueba pil
   se le devuelve a cada fila nueva.
 - **Una opción de la JVM que añade la app va condicionada a la versión de Java.** Una opción que la
   JVM no reconoce le impide arrancar, que es peor que cualquier aviso que se quisiera callar. Ver
-  `ServerProcessManager.ImpliedJvmFlags`, y nunca por encima de lo que el usuario puso en sus
+  `JavaServerArguments.ImpliedJvmFlags`, y nunca por encima de lo que el usuario puso en sus
   argumentos extra. Lo mismo vale para los flags de memoria y para `-javaagent`: `MemoryProfile` da cada
   uno solo a la Java que lo conoce, `GcLogging` solo si se pudo crear su carpeta y `MemoryAgent` solo si
   su jar está en su sitio y esa Java no lo ha rechazado antes.
@@ -243,7 +243,7 @@ Cada una está aquí porque saltársela publicó un fallo que ninguna prueba pil
   puerto ocupado. El historial de jugadores escribía en disco en ese hilo sin nada alrededor, así que un
   disco lleno o un archivo retenido por un antivirus mataba la app. Todo lo que alimenta una línea de la
   consola y no es la consola misma (historial, estadísticas, avisos) sobrevive a sus propios fallos y lo
-  dice una sola vez en el registro (`PlayerHistoryStore.TryAppend`, `PlayerHistoryViewModel.OnServerLine`).
+  dice una sola vez en el registro (`PlayerEventLog.TryAppend`, `PlayerHistoryViewModel.OnServerLine`).
 - **Una regla de nombres tiene dos lectores: el log y el teclado.** Lo que imprime el servidor puede traer
   nombres que el dueño nunca podría teclear: Floodgate registra a un jugador de Bedrock como `.Steve`, y
   una regla escrita para nombres de Java lo sacaba de la lista, así que un servidor con solo jugadores de
@@ -251,7 +251,7 @@ Cada una está aquí porque saltársela publicó un fallo que ninguna prueba pil
   `PlayerNames.IsOnServer`; todo lo que crea un perfil o una ruta a partir de texto tecleado sigue en
   `PlayerNames.IsValid`. El punto es solo el valor por defecto de Floodgate: el dueño puede cambiar
   `username-prefix`, así que `IsOnServer` recibe el prefijo del propio servidor
-  (`FloodgateConfig.ReadUsernamePrefix`, que guarda `ServerViewModel.FloodgatePrefix`), y cada detector
+  (`FloodgateConfig.ReadUsernamePrefix`, que guarda `ServerPlayersViewModel.FloodgatePrefix`), y cada detector
   que lee un nombre lo lleva como último argumento: pásalo, y no dejes el valor por defecto en código
   que sabe qué servidor está leyendo. Un prefijo solo se acepta si está hecho de
   `PlayerNames.PrefixCharacters`, elegidos por lo que no pueden hacer en un comando, en una ruta o en

@@ -333,8 +333,8 @@ public class MrpackTests : IDisposable
     [Fact]
     public void The_server_opens_no_windows_unless_the_user_asked_for_them()
     {
-        Assert.Equal(["-Djava.awt.headless=true"], ServerProcessManager.NoWindowFlags(null));
-        Assert.Empty(ServerProcessManager.NoWindowFlags("-Djava.awt.headless=false"));
+        Assert.Equal(["-Djava.awt.headless=true"], JavaServerArguments.NoWindowFlags(null));
+        Assert.Empty(JavaServerArguments.NoWindowFlags("-Djava.awt.headless=false"));
     }
 
     // --- Helpers ---

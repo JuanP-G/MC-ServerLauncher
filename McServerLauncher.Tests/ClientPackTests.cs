@@ -128,7 +128,7 @@ public class ClientPackTests : IDisposable
         Write(ClientPack.FolderOf(config), "sodium.jar");
         var mods = new ServerModsViewModel(config);
 
-        var result = await mods.BuildModpackWithSidesAsync(Destination, NoStore, false, null,
+        var result = await mods.Export.BuildModpackWithSidesAsync(Destination, NoStore, false, null,
             CancellationToken.None);
 
         // Under mods/ like the rest, so the player's script has nothing new to learn.
@@ -145,7 +145,7 @@ public class ClientPackTests : IDisposable
         Write(ClientPack.FolderOf(config), "odd.jar", fabricEnvironment: "server");
         var mods = new ServerModsViewModel(config);
 
-        var result = await mods.BuildModpackWithSidesAsync(Destination, NoStore, false, null,
+        var result = await mods.Export.BuildModpackWithSidesAsync(Destination, NoStore, false, null,
             CancellationToken.None);
 
         Assert.Contains("mods/odd.jar", EntryNames(Destination));
@@ -162,7 +162,7 @@ public class ClientPackTests : IDisposable
         Write(ClientPack.FolderOf(config), "shared.jar");
         var mods = new ServerModsViewModel(config);
 
-        await mods.BuildModpackWithSidesAsync(Destination, NoStore, false, null, CancellationToken.None);
+        await mods.Export.BuildModpackWithSidesAsync(Destination, NoStore, false, null, CancellationToken.None);
 
         Assert.Single(EntryNames(Destination));
     }
@@ -174,7 +174,7 @@ public class ClientPackTests : IDisposable
         Write(Path.Combine(config.FolderPath, "mods"), "lithium.jar");
         var mods = new ServerModsViewModel(config);
 
-        await mods.BuildModpackWithSidesAsync(Destination, NoStore, false, null, CancellationToken.None);
+        await mods.Export.BuildModpackWithSidesAsync(Destination, NoStore, false, null, CancellationToken.None);
 
         Assert.Equal(new[] { "mods/lithium.jar" }, EntryNames(Destination));
     }
@@ -187,7 +187,7 @@ public class ClientPackTests : IDisposable
         Write(ClientPack.FolderOf(config), "sodium.jar");
         var mods = new ServerModsViewModel(config);
 
-        await mods.BuildModpackWithSidesAsync(Destination, NoStore, true, null, CancellationToken.None);
+        await mods.Export.BuildModpackWithSidesAsync(Destination, NoStore, true, null, CancellationToken.None);
 
         using var zip = ZipFile.OpenRead(Destination);
         var jars = zip.Entries.Select(e => e.FullName).Where(n => n.EndsWith(".jar")).ToArray();

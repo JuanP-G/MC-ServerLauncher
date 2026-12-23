@@ -220,6 +220,18 @@ def apply_csp(html, versions, csp=CSP):
     return html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + tag, 1)
 
 
+def copy_flags(error_page, landing):
+    """Las banderas del selector de idioma de la 404 son las de la portada, no una copia a mano."""
+    flags = dict((code, svg) for svg, code in re.findall(
+        r'(<svg viewBox="0 0 16 11"[^>]*>(?:(?!</svg>).)*</svg>)<b aria-hidden="true">(\w\w)</b>', landing))
+    pattern = re.compile(r'(<button type="button" data-set="(\w\w)"[^>]*>)<svg.*?</svg>')
+    page, count = pattern.subn(lambda m: m.group(1) + flags.get(m.group(2).upper(), ""), error_page)
+    if count == 0 or count != len(flags) or "" in (flags.get(code.upper(), "")
+                                                  for _, code in pattern.findall(error_page)):
+        sys.exit("ERROR: las banderas de la 404 y las de la portada no se corresponden")
+    return page
+
+
 def apply_csp_everywhere():
     """Todas las páginas generadas, la landing española incluida; se ejecuta la última."""
     count = 0
@@ -231,7 +243,8 @@ def apply_csp_everywhere():
         count += 1
     # La página de error vive en la raíz y se llama 404.html (así la sirven Vercel y GitHub Pages).
     error_page = ROOT / "404.html"
-    error_page.write_text(apply_csp(error_page.read_text(encoding="utf-8"), versions, CSP_404), encoding="utf-8")
+    page = copy_flags(error_page.read_text(encoding="utf-8"), SOURCE.read_text(encoding="utf-8"))
+    error_page.write_text(apply_csp(page, versions, CSP_404), encoding="utf-8")
     count += 1
     print("Content-Security-Policy y versión de los archivos -> %d páginas" % count)
 

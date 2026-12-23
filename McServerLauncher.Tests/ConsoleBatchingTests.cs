@@ -64,7 +64,7 @@ public class ConsoleBatchingTests(AvaloniaFixture ui)
         ui.Run(() =>
         {
             server = new ServerViewModel(new ServerConfig { Name = "survival", FolderPath = folder });
-            server.ConsoleLines.CollectionChanged += (_, e) =>
+            server.Console.ConsoleLines.CollectionChanged += (_, e) =>
             {
                 if (e.Action == NotifyCollectionChangedAction.Add) adds++;
             };
@@ -84,9 +84,9 @@ public class ConsoleBatchingTests(AvaloniaFixture ui)
         ui.Run(() =>
         {
             Assert.Equal(1, adds);
-            Assert.Equal(500, server!.ConsoleLines.Count);
-            Assert.EndsWith("line 0", server.ConsoleLines[0].Text);
-            Assert.EndsWith("line 499", server.ConsoleLines[^1].Text);
+            Assert.Equal(500, server!.Console.ConsoleLines.Count);
+            Assert.EndsWith("line 0", server.Console.ConsoleLines[0].Text);
+            Assert.EndsWith("line 499", server.Console.ConsoleLines[^1].Text);
         });
 
         try { Directory.Delete(folder, recursive: true); } catch { /* best-effort */ }
@@ -102,7 +102,7 @@ public class ConsoleBatchingTests(AvaloniaFixture ui)
         {
             var server = new ServerViewModel(new ServerConfig { Name = "survival", FolderPath = folder });
             server.LogLauncher("hello");
-            Assert.Equal("hello", Assert.Single(server.ConsoleLines).Text);   // no pump needed
+            Assert.Equal("hello", Assert.Single(server.Console.ConsoleLines).Text);   // no pump needed
         });
 
         try { Directory.Delete(folder, recursive: true); } catch { /* best-effort */ }

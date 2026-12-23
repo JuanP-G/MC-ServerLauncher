@@ -3,6 +3,7 @@
              xmlns:loc="using:McServerLauncher.Localization"
              xmlns:ic="using:FluentIcons.Avalonia"
              xmlns:views="using:McServerLauncher.Views"
+             xmlns:controls="using:McServerLauncher.Controls"
              x:Class="McServerLauncher.Views.NewServerView">
 
     <!-- A new server, inside the app: first where it comes from (made here, or a folder that already
@@ -89,7 +90,7 @@
         </Style>
     </UserControl.Styles>
 
-    <Grid RowDefinitions="Auto,*,Auto,Auto">
+    <Grid RowDefinitions="Auto,*,Auto,Auto,Auto">
 
         <!-- Header: the title and which step this is -->
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,16">
@@ -394,10 +395,13 @@
             </Grid>
         </Border>
 
+        <!-- What the form is refused for, or asks before going on: here, not in a window of its own -->
+        <controls:NoticeStrip Grid.Row="3" x:Name="NoticeBar" Classes="bottom" Margin="0,8,0,0" />
+
         <!-- The button bar: fixed at the bottom, set off by a line, with large buttons -->
-        <Border Grid.Row="3" Margin="0,12,0,0" Padding="0,14,0,0" BorderThickness="0,1,0,0"
+        <Border Grid.Row="4" Margin="0,12,0,0" Padding="0,14,0,0" BorderThickness="0,1,0,0"
                 BorderBrush="{StaticResource SurfaceEdge}">
-            <Grid ColumnDefinitions="Auto,*,Auto">
+            <controls:ButtonBar RowSpacing="12">
                 <Button x:Name="BackButton" Classes="bar" IsVisible="False" Click="Back_Click">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <ic:FluentIcon Icon="ArrowLeft" FontSize="16" VerticalAlignment="Center" />
@@ -405,9 +409,8 @@
                     </StackPanel>
                 </Button>
                 <!-- Beside the button it unlocks: accepting the EULA is the user's to do, not the app's. -->
-                <StackPanel Grid.Column="1" x:Name="EulaPanel" Orientation="Horizontal" Spacing="2"
-                            HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,16,0"
-                            IsVisible="False">
+                <StackPanel x:Name="EulaPanel" Orientation="Horizontal" Spacing="2"
+                            VerticalAlignment="Center" Margin="12,0,16,0" IsVisible="False">
                     <CheckBox x:Name="EulaCheck" Content="{loc:Loc Eula_Accept}"
                               IsCheckedChanged="EulaCheck_Changed" />
                     <Button Background="Transparent" Padding="4,2" VerticalAlignment="Center"
@@ -415,7 +418,7 @@
                         <ic:FluentIcon Icon="Open" FontSize="14" />
                     </Button>
                 </StackPanel>
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="10">
                     <Button x:Name="CancelButton" Classes="bar" Content="{loc:Loc Cancel}" Click="Cancel_Click" />
                     <Button x:Name="CreateButton" Classes="bar accent" IsVisible="False" Click="Create_Click">
                         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -430,7 +433,7 @@
                         </StackPanel>
                     </Button>
                 </StackPanel>
-            </Grid>
+            </controls:ButtonBar>
         </Border>
     </Grid>
 </UserControl>

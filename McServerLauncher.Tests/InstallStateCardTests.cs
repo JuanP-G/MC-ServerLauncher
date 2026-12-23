@@ -83,7 +83,7 @@ public class InstallStateCardTests : IDisposable
             ClientSide = clientOnly ? "required" : "optional",
             ServerSide = clientOnly ? "unsupported" : "optional",
         }, panel);
-        panel.SearchResults.Add(card);
+        panel.Search.SearchResults.Add(card);
         return card;
     }
 
@@ -151,7 +151,7 @@ public class InstallStateCardTests : IDisposable
             Directory.GetFiles(Mods).Select(Path.GetFileName).ToArray());
         Assert.Equal(new[] { newer.Files[0].Url }, _store.Downloaded);
         Assert.True(card.IsInstalled);
-        Assert.Equal(Localizer.Get("Msg_ModUpdated"), panel.InstallNotice);
+        Assert.Equal(Localizer.Get("Msg_ModUpdated"), panel.Notice.InstallNotice);
     }
 
     [Fact]

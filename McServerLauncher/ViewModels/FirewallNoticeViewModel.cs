@@ -21,15 +21,33 @@ namespace McServerLauncher.ViewModels;
 /// time to listen, and when crossplay or the port change. A server that runs without listening yet is
 /// never blamed on the firewall.
 /// </remarks>
-public partial class ServerViewModel
+public sealed partial class FirewallNoticeViewModel : ObservableObject
 {
     private static readonly TimeSpan[] FirewallRechecks = [TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(60)];
 
     private FirewallFinding _firewallFinding = FirewallFinding.Nothing;
     private int _firewallChecks;
 
+    private readonly ServerConfig _config;
+    private readonly Func<ServerState> _state;
+    private readonly Func<bool> _isCrossplayOn;
+    private readonly Action _save;
+
+    /// <param name="config">The server the notice is about.</param>
+    /// <param name="state">What the server is doing now: who owns the port depends on it.</param>
+    /// <param name="isCrossplayOn">Without crossplay there is no Bedrock port to be turned away from.</param>
+    /// <param name="save">Writes the server list, after the config has changed here.</param>
+    internal FirewallNoticeViewModel(ServerConfig config, Func<ServerState> state, Func<bool> isCrossplayOn,
+        Action save)
+    {
+        _config = config;
+        _state = state;
+        _isCrossplayOn = isCrossplayOn;
+        _save = save;
+    }
+
     /// <summary>The firewall, readable and changeable. Replaceable so a test need not touch Windows'.</summary>
-    internal WindowsFirewallService Firewall { get; set; } = new();
+    internal WindowsFirewallService Service { get; set; } = new();
 
     /// <summary>True while Windows' confirmation prompt is open on the notice's account.</summary>
     [ObservableProperty]
@@ -48,9 +66,9 @@ public partial class ServerViewModel
     /// the owner already said they do not mind.
     /// </summary>
     public bool ShowFirewallNotice =>
-        IsCrossplayOn
+        _isCrossplayOn()
         && _firewallFinding.Cause != FirewallCause.None
-        && _firewallFinding.Signature != (Config.FirewallNoticeDismissed ?? "");
+        && _firewallFinding.Signature != (_config.FirewallNoticeDismissed ?? "");
 
     /// <summary>What is wrong, naming the networks and the port, then how the last attempt went if it failed.</summary>
     public string FirewallNoticeText
@@ -59,7 +77,7 @@ public partial class ServerViewModel
         {
             if (_firewallFinding.Cause == FirewallCause.None) return "";
             var networks = string.Join(", ", _firewallFinding.Networks);
-            var port = CrossplayService.EffectiveBedrockPort(Config) ?? Config.BedrockPort;
+            var port = CrossplayService.EffectiveBedrockPort(_config) ?? _config.BedrockPort;
             var text = _firewallFinding.Cause == FirewallCause.Blocked
                 ? Localizer.Format("Firewall_NoticeBlockedFmt", networks, port,
                     string.Join(", ", _firewallFinding.BlockingRules))
@@ -67,6 +85,9 @@ public partial class ServerViewModel
             return FirewallFixNote.Length == 0 ? text : text + " " + FirewallFixNote;
         }
     }
+
+    /// <summary>Says that <paramref name="name"/> may read differently: a field of the config moved.</summary>
+    internal void Announce(string name) => OnPropertyChanged(name);
 
     /// <summary>The button: create the permission when nothing allows the port, open Windows' console when a rule blocks it.</summary>
     public string FirewallFixLabel =>
@@ -76,15 +97,15 @@ public partial class ServerViewModel
     /// <summary>Looks at the firewall again and updates the notice. Safe to call from anywhere on the UI thread.</summary>
     internal async Task RefreshFirewallNoticeAsync()
     {
-        var port = CrossplayService.EffectiveBedrockPort(Config);
-        if (!WindowsFirewallService.IsSupported || !IsCrossplayOn || port is not { } p)
+        var port = CrossplayService.EffectiveBedrockPort(_config);
+        if (!WindowsFirewallService.IsSupported || !_isCrossplayOn() || port is not { } p)
         {
             SetFirewallFinding(FirewallFinding.Nothing);
             return;
         }
 
         // Starting and stopping change who owns the port from one moment to the next: wait for the end.
-        var state = State;
+        var state = _state();
         if (state is ServerState.Starting or ServerState.Stopping) return;
 
         var owners = FirewallOwners(state);
@@ -93,7 +114,7 @@ public partial class ServerViewModel
             // Up but not answering on the port yet: Geyser is still starting, not the firewall's doing.
             state == ServerState.Running && !WindowsFirewallService.IsListening(p)
                 ? FirewallFinding.Nothing
-                : Firewall.Diagnose(p, owners, publicOnly: HasPlayitNetherNetTunnel()));
+                : Service.Diagnose(p, owners, publicOnly: HasPlayitNetherNetTunnel()));
 
         if (check == _firewallChecks) SetFirewallFinding(finding);   // a newer check already answered
     }
@@ -104,7 +125,7 @@ public partial class ServerViewModel
     /// </summary>
     private bool HasPlayitNetherNetTunnel()
     {
-        var path = GeyserConfigService.ConfigPath(Config.FolderPath, Config.Type);
+        var path = GeyserConfigService.ConfigPath(_config.FolderPath, _config.Type);
         try
         {
             return path is not null && File.Exists(path)
@@ -123,8 +144,8 @@ public partial class ServerViewModel
     private List<FirewallOwner> FirewallOwners(ServerState state)
     {
         var owners = new List<FirewallOwner>();
-        if (FirewallDiagnosis.Resolve(Config.JavaPath) is { } java) owners.Add(new FirewallOwner(java, NeedsUdp: true));
-        if (state == ServerState.Stopped && Config.WakeOnDemand && Environment.ProcessPath is { } self)
+        if (FirewallDiagnosis.Resolve(_config.JavaPath) is { } java) owners.Add(new FirewallOwner(java, NeedsUdp: true));
+        if (state == ServerState.Stopped && _config.WakeOnDemand && Environment.ProcessPath is { } self)
             owners.Add(new FirewallOwner(self, NeedsUdp: true));   // RakNetWakeListener answers on UDP
         return owners;
     }
@@ -139,12 +160,12 @@ public partial class ServerViewModel
     }
 
     /// <summary>After a start: Geyser needs a moment before it listens, and the first look would only see "not yet".</summary>
-    private async Task RecheckFirewallAfterStartAsync()
+    internal async Task RecheckFirewallAfterStartAsync()
     {
         foreach (var wait in FirewallRechecks)
         {
             await Task.Delay(wait);
-            if (State != ServerState.Running) return;
+            if (_state() != ServerState.Running) return;
             await RefreshFirewallNoticeAsync();
         }
     }
@@ -161,13 +182,13 @@ public partial class ServerViewModel
             WindowsFirewallService.OpenConsole();
             return;
         }
-        if (CrossplayService.EffectiveBedrockPort(Config) is not { } port) return;
+        if (CrossplayService.EffectiveBedrockPort(_config) is not { } port) return;
 
         FirewallBusy = true;
         FirewallFixNote = "";
         try
         {
-            var outcome = await Firewall.AllowAsync(port);
+            var outcome = await Service.AllowAsync(port);
             if (outcome == FirewallOutcome.Cancelled) FirewallFixNote = Localizer.Get("Firewall_Cancelled");
             else if (outcome == FirewallOutcome.Failed) FirewallFixNote = Localizer.Get("Firewall_Failed");
         }
@@ -182,8 +203,8 @@ public partial class ServerViewModel
     [RelayCommand]
     private void DismissFirewallNotice()
     {
-        Config.FirewallNoticeDismissed = _firewallFinding.Signature;
-        ConfigChanged?.Invoke();
+        _config.FirewallNoticeDismissed = _firewallFinding.Signature;
+        _save();
         OnPropertyChanged(nameof(ShowFirewallNotice));
     }
 }

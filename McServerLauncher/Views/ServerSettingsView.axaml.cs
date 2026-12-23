@@ -36,7 +36,7 @@ namespace McServerLauncher.Views;
 /// on that same bar.
 /// </para>
 /// </remarks>
-public partial class ServerSettingsView : UserControl
+public partial class ServerSettingsView : UserControl, IServerSettingsPanel
 {
     /// <summary>Below this width the index turns into a strip of chips above the page.</summary>
     private const double NarrowWidth = 640;
@@ -51,7 +51,7 @@ public partial class ServerSettingsView : UserControl
     /// True once a close of the window has put these unsaved settings on screen, until they are
     /// saved or thrown away. A second close then goes ahead; new unsaved settings are held again.
     /// </summary>
-    internal bool CloseHeld { get; private set; }
+    public bool CloseHeld { get; private set; }
     private bool _wasRunning;
     private string? _problem;
 
@@ -224,7 +224,7 @@ public partial class ServerSettingsView : UserControl
         && loader is LoaderSection { IsBusy: true };
 
     /// <summary>Holds a close of the window once for these unsaved settings, and says so.</summary>
-    internal void HoldClose()
+    public void HoldClose()
     {
         CloseHeld = true;
         Nudge();
@@ -354,7 +354,7 @@ public partial class ServerSettingsView : UserControl
     }
 
     /// <summary>Says on the bar that something after the save itself went wrong.</summary>
-    internal void ReportProblem(string text) => ShowBarProblem(text);
+    public void ReportProblem(string text) => ShowBarProblem(text);
 
     private void Save_Click(object? sender, RoutedEventArgs e) => Save();
 

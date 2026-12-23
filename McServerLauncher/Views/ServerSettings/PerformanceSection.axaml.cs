@@ -131,7 +131,7 @@ public partial class PerformanceSection : UserControl, IServerSettingsSection
         var plan = MemoryProfile.Plan(new MemoryInputs(config, JavaService.JavaRuntime.Unknown, mods,
             SystemMemory.TotalMb(), MemoryBudget.ReservedByOthersMb(config.Id), MemoryPreferences.DedicatedMachine));
         return Localizer.Format("Mem_PlanNowFmt", ByteSize.Format(plan.CeilingMb * 1024 * 1024),
-            ServerViewModel.ReasonText(plan.Reason, mods));
+            ServerResourcesViewModel.ReasonText(plan.Reason, mods));
     }
 
     /// <inheritdoc />

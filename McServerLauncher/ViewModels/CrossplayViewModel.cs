@@ -10,27 +10,59 @@ using CommunityToolkit.Mvvm.Input;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
-using McServerLauncher.Views;
 
 namespace McServerLauncher.ViewModels;
 
+/// <summary>What a server's crossplay needs from the server it belongs to.</summary>
+/// <param name="Name">The server's name, which its Bedrock tunnel is called after.</param>
+/// <param name="IsRunning">Whether a change now has to wait for a restart.</param>
+/// <param name="Say">Writes a line in the server's console.</param>
+/// <param name="Save">The config changed and has to be written down.</param>
+/// <param name="ReloadMods">The jars on disk may have changed.</param>
+internal sealed record CrossplayHost(
+    Func<string> Name,
+    Func<bool> IsRunning,
+    Action<string> Say,
+    Action Save,
+    Action ReloadMods);
+
 /// <summary>
-/// The crossplay half of <see cref="ServerViewModel"/>: Geyser, the Bedrock tunnel and the address.
+/// What lets other players than this server's own kind in: Geyser, its Bedrock tunnel and address,
+/// and the plugins that let other versions join.
 /// </summary>
-/// <remarks>
-/// Split out because the file had reached two thousand lines carrying the process, the console, the
-/// players, the ports, the tunnels, crossplay, the backups, Java and the notifications. This is the
-/// part that has grown most and is likeliest to grow again, and it is a closed subject: everything
-/// here is about one question, and nothing outside it needs any of these members.
-///
-/// A move, not a rewrite. The class was already partial, so not one instruction changed — which is
-/// what makes it safe to do at all, and why the whole test suite must give the identical result.
-/// </remarks>
-public partial class ServerViewModel
+public sealed partial class CrossplayViewModel : ObservableObject
 {
+    private readonly CrossplayHost _host;
+    private readonly PlayitApiService _playitApi;
     private readonly MultiVersionService _multiVersion = new();
     private readonly HydraulicService _hydraulic = new();
     private readonly CrossplayService _crossplay = new();
+
+    internal CrossplayViewModel(ServerConfig config, PlayitApiService playitApi, CrossplayHost host)
+    {
+        Config = config;
+        _playitApi = playitApi;
+        _host = host;
+    }
+
+    private ServerConfig Config { get; }
+
+    /// <summary>
+    /// The Bedrock ports the other servers have already been given.
+    /// </summary>
+    /// <remarks>
+    /// Supplied by <c>MainViewModel</c>, which is the only thing that knows the other servers exist.
+    /// It matters because the free-port search asks the operating system which UDP ports are
+    /// <em>bound right now</em>: set crossplay up on two stopped servers and both are handed 19132,
+    /// and the collision only shows up later as the second Geyser failing to bind.
+    /// </remarks>
+    public Func<IEnumerable<int>>? BedrockPortsInUse { get; set; }
+
+    /// <summary>Raises the change of one property: the config's effects table says which.</summary>
+    internal void Announce(string name) => OnPropertyChanged(name);
+
+    /// <summary>Puts right a Geyser config the app wrote before it knew better; what it changed, or null.</summary>
+    internal string? RepairConfig() => _crossplay.RepairConfig(Config);
 
     /// <summary>The Bedrock host and port, shown separately. Null when there is no Bedrock tunnel.</summary>
     [ObservableProperty]
@@ -83,29 +115,29 @@ public partial class ServerViewModel
     {
         if (!HydraulicService.CanEnable(Config.Type))
         {
-            OnConsoleLine(Localizer.Format("Msg_HydraulicUnsupportedFmt", Config.Type));
+            _host.Say(Localizer.Format("Msg_HydraulicUnsupportedFmt", Config.Type));
             return;
         }
 
         try
         {
-            await _hydraulic.InstallAsync(Config, new Progress<string>(OnConsoleLine));
+            await _hydraulic.InstallAsync(Config, new Progress<string>(_host.Say));
 
             Config.BedrockModContentEnabled = true;
-            ConfigChanged?.Invoke();
+            _host.Save();
         }
         catch (Exception ex)
         {
             // Persisted like the success path. Recording the failure only in memory meant the app
             // offered to install it again next time while servers.json still claimed it was there.
             Config.BedrockModContentEnabled = false;
-            ConfigChanged?.Invoke();
-            OnConsoleLine(Localizer.Format("Msg_ErrorFmt", ErrorMessages.Describe(ex)));
+            _host.Save();
+            _host.Say(Localizer.Format("Msg_ErrorFmt", ErrorMessages.Describe(ex)));
         }
         finally
         {
             // Failed or not: an install that fails halfway can already have replaced one jar.
-            RunOnUi(Mods.ReloadInstalled);
+            ServerViewModel.RunOnUi(_host.ReloadMods);
         }
     }
 
@@ -119,29 +151,29 @@ public partial class ServerViewModel
     {
         if (!MultiVersionService.CanEnable(Config.Type))
         {
-            OnConsoleLine(Localizer.Format("Msg_MultiVersionUnsupportedFmt", Config.Type));
+            _host.Say(Localizer.Format("Msg_MultiVersionUnsupportedFmt", Config.Type));
             return;
         }
 
         try
         {
-            await _multiVersion.InstallAsync(Config, new Progress<string>(OnConsoleLine));
+            await _multiVersion.InstallAsync(Config, new Progress<string>(_host.Say));
 
             Config.MultiVersionEnabled = true;
-            ConfigChanged?.Invoke();
+            _host.Save();
         }
         catch (Exception ex)
         {
             // Same as above: the failure has to survive the run that produced it.
             Config.MultiVersionEnabled = false;   // it did not happen; do not claim that it did
-            ConfigChanged?.Invoke();
-            OnConsoleLine(Localizer.Format("Msg_ErrorFmt", ErrorMessages.Describe(ex)));
+            _host.Save();
+            _host.Say(Localizer.Format("Msg_ErrorFmt", ErrorMessages.Describe(ex)));
         }
         finally
         {
             // Same reason as crossplay: the panel read the folder before these jars existed — and
             // ViaVersion can be in place even when ViaBackwards failed.
-            RunOnUi(Mods.ReloadInstalled);
+            ServerViewModel.RunOnUi(_host.ReloadMods);
         }
     }
 
@@ -157,11 +189,11 @@ public partial class ServerViewModel
     {
         if (!CrossplayService.CanEnable(Config.Type))
         {
-            OnConsoleLine(Localizer.Format("Msg_CrossplayUnsupportedFmt", Config.Type));
+            _host.Say(Localizer.Format("Msg_CrossplayUnsupportedFmt", Config.Type));
             return;
         }
 
-        var log = new Progress<string>(OnConsoleLine);
+        var log = new Progress<string>(_host.Say);
 
         // Whether this server already had a port written down before today. If it did, a tunnel
         // sitting on it is ours no matter what it is called — which is what keeps renaming the
@@ -177,7 +209,7 @@ public partial class ServerViewModel
             // and a port that was chosen but never written down is worse than one never chosen: a
             // tunnel may already exist on it while servers.json still says 0, so the next crossplay
             // server is handed the same port and adopts this one's tunnel.
-            ConfigChanged?.Invoke();
+            _host.Save();
 
             await _crossplay.InstallAsync(Config, log);
 
@@ -189,27 +221,27 @@ public partial class ServerViewModel
             // that run and every run afterwards, with no way back except switching crossplay off
             // and on again — which is exactly the "it never appears" report.
             Config.CrossplayEnabled = true;
-            ConfigChanged?.Invoke();
+            _host.Save();
 
             int? publicPort = null;
             if (!Config.BedrockNetherNet && Config.PlayitEnabled)
-                OnConsoleLine(Localizer.Get("Msg_NetherNetOff"));
+                _host.Say(Localizer.Get("Msg_NetherNetOff"));
             else if (Config.PlayitEnabled && !string.IsNullOrEmpty(playitKey))
             {
                 // A tunnel that cannot be made (no free port) must not leave Geyser half set up.
                 try { publicPort = await EnsureBedrockTunnelAsync(playitKey!, portWasAlreadyOurs); }
                 catch (UserFacingException ex)
                 {
-                    OnConsoleLine(Localizer.Format("Msg_TunnelCreateError", ErrorMessages.Describe(ex)));
+                    _host.Say(Localizer.Format("Msg_TunnelCreateError", ErrorMessages.Describe(ex)));
                 }
             }
             else
-                OnConsoleLine(Localizer.Get("Msg_CrossplayNoTunnel"));
+                _host.Say(Localizer.Get("Msg_CrossplayNoTunnel"));
 
             _crossplay.WriteConfig(Config, publicPort);
 
-            OnConsoleLine(Localizer.Get("Msg_CrossplayReady"));
-            ConfigChanged?.Invoke();
+            _host.Say(Localizer.Get("Msg_CrossplayReady"));
+            _host.Save();
 
             // The tunnel was created seconds ago and playit usually has not published its domain
             // and public port yet, so one lookup here almost always comes back empty. Waiting for
@@ -219,14 +251,14 @@ public partial class ServerViewModel
         }
         catch (Exception ex)
         {
-            OnConsoleLine(Localizer.Format("Msg_ErrorFmt", ErrorMessages.Describe(ex)));
+            _host.Say(Localizer.Format("Msg_ErrorFmt", ErrorMessages.Describe(ex)));
         }
         finally
         {
             // Geyser and Floodgate are mods like any other, and the Mods tab listed the folder
             // before they existed. Failed or not: a new Geyser can be in place, and the old one
             // gone, when Floodgate is what failed.
-            RunOnUi(Mods.ReloadInstalled);
+            ServerViewModel.RunOnUi(_host.ReloadMods);
         }
     }
 
@@ -239,7 +271,7 @@ public partial class ServerViewModel
             try { accountPorts = await _playitApi.GetUdpTunnelPortsAsync(); }
             catch { /* reported below, the same as not being able to ask */ }
 
-            if (accountPorts is null) OnConsoleLine(Localizer.Get("Msg_TunnelPortsUnknown"));
+            if (accountPorts is null) _host.Say(Localizer.Get("Msg_TunnelPortsUnknown"));
         }
 
         return _crossplay.PickBedrockPort(
@@ -266,7 +298,7 @@ public partial class ServerViewModel
     }
 
     /// <summary>The name this server's Bedrock tunnel is created under, and recognised by.</summary>
-    private string BedrockTunnelName => Name + " (Bedrock)";
+    private string BedrockTunnelName => _host.Name() + " (Bedrock)";
 
     /// <summary>
     /// Creates the Bedrock (UDP) tunnel if it isn't there, and returns its public port.
@@ -281,42 +313,42 @@ public partial class ServerViewModel
     /// </remarks>
     private async Task<int?> EnsureBedrockTunnelAsync(string playitKey, bool portWasAlreadyOurs)
     {
-        var log = new Progress<string>(OnConsoleLine);
+        var log = new Progress<string>(_host.Say);
 
         // Two attempts, not a loop: if the port picked to get away from a foreign tunnel is also
         // taken, something is wrong that another round will not fix.
         for (var attempt = 0; attempt < 2; attempt++)
         {
-            OnConsoleLine(Localizer.Format("Msg_CrossplayTunnelFmt", Config.BedrockPort));
+            _host.Say(Localizer.Format("Msg_CrossplayTunnelFmt", Config.BedrockPort));
 
             var created = await _playitApi.EnsureMinecraftTunnelAsync(
                 playitKey, BedrockTunnelName, Config.BedrockPort,
-                PlayitApiService.TunnelEdition.Bedrock);
+                TunnelEdition.Bedrock);
 
             if (created)
             {
-                OnConsoleLine(Localizer.Get("Msg_TunnelCreated"));
+                _host.Say(Localizer.Get("Msg_TunnelCreated"));
                 break;
             }
 
             var existing = await FindBedrockTunnelAsync();
             if (existing is null || IsOurBedrockTunnel(existing, portWasAlreadyOurs && attempt == 0))
             {
-                OnConsoleLine(Localizer.Format("Msg_TunnelExists", Config.BedrockPort));
+                _host.Say(Localizer.Format("Msg_TunnelExists", Config.BedrockPort));
                 break;
             }
 
             if (attempt > 0)
             {
-                OnConsoleLine(Localizer.Format("Msg_TunnelForeignFmt",
+                _host.Say(Localizer.Format("Msg_TunnelForeignFmt",
                     Config.BedrockPort, existing.Name));
                 break;
             }
 
-            OnConsoleLine(Localizer.Format("Msg_TunnelForeignMovingFmt",
+            _host.Say(Localizer.Format("Msg_TunnelForeignMovingFmt",
                 Config.BedrockPort, existing.Name));
             Config.BedrockPort = await PickBedrockPortAsync(log);
-            ConfigChanged?.Invoke();
+            _host.Save();
         }
 
         var tunnel = await FindBedrockTunnelAsync();
@@ -342,7 +374,7 @@ public partial class ServerViewModel
     /// the two ways to be wrong.
     /// </para>
     /// </remarks>
-    private bool IsOurBedrockTunnel(PlayitApiService.PlayitTunnel tunnel, bool portIsOnRecord) =>
+    private bool IsOurBedrockTunnel(PlayitTunnel tunnel, bool portIsOnRecord) =>
         portIsOnRecord || string.Equals(tunnel.Name, BedrockTunnelName, StringComparison.Ordinal);
 
     /// <summary>The server's Bedrock tunnel, matched on both the local port and the protocol.</summary>
@@ -350,7 +382,7 @@ public partial class ServerViewModel
     /// On protocol too, not just the port: a crossplay server has two tunnels, and matching on the
     /// number alone would pick the Java one whenever the two local ports happened to coincide.
     /// </remarks>
-    private Task<PlayitApiService.PlayitTunnel?> FindBedrockTunnelAsync(bool fresh = false) =>
+    private Task<PlayitTunnel?> FindBedrockTunnelAsync(bool fresh = false) =>
         _playitApi.GetTunnelAsync(Config.BedrockPort, udp: true, fresh);
 
     /// <summary>
@@ -363,7 +395,7 @@ public partial class ServerViewModel
     /// joinable from Bedrock with nothing to explain why.
     /// </remarks>
     /// <param name="fresh">Skips the shared tunnel cache; used by the burst after a tunnel is made.</param>
-    private async Task RefreshBedrockAddressAsync(bool fresh = false)
+    internal async Task RefreshBedrockAddressAsync(bool fresh = false)
     {
         if (!Config.CrossplayEnabled || Config.BedrockPort <= 0) return;
 
@@ -371,7 +403,7 @@ public partial class ServerViewModel
         // Said once, as a state, instead of returning empty-handed every 30 seconds for ever.
         if (!Config.PlayitEnabled)
         {
-            RunOnUi(() => BedrockState = BedrockAddressState.LocalOnly);
+            ServerViewModel.RunOnUi(() => BedrockState = BedrockAddressState.LocalOnly);
             return;
         }
 
@@ -381,13 +413,13 @@ public partial class ServerViewModel
             if (TunnelAddressSync.Bedrock(tunnels, Config.BedrockPort) is not { } found)
             {
                 // Could not ask: what is on screen stays, but it no longer stays silently.
-                RunOnUi(() => BedrockState = BedrockAddressState.Failed);
+                ServerViewModel.RunOnUi(() => BedrockState = BedrockAddressState.Failed);
                 return;
             }
 
             // Cleared when there is no tunnel, not left as it was. After the port moved, what was left
             // was the old port's address — another server's tunnel — and the two cards showed one address.
-            RunOnUi(() =>
+            ServerViewModel.RunOnUi(() =>
             {
                 BedrockHost = found.Host;
                 BedrockPortText = found.PublicPort;
@@ -410,7 +442,7 @@ public partial class ServerViewModel
         {
             // Best-effort, like the Java address: a failed lookup keeps whatever was shown — but it
             // no longer keeps it silently. An empty panel that never explains itself is the bug.
-            RunOnUi(() => BedrockState = BedrockAddressState.Failed);
+            ServerViewModel.RunOnUi(() => BedrockState = BedrockAddressState.Failed);
         }
     }
 
@@ -430,7 +462,7 @@ public partial class ServerViewModel
 
         if (await _playitApi.TryGetNetherNetTokenAsync(tunnelId) is not { } token)
         {
-            if (!_netherNetTokenMissingSaid) OnConsoleLine(Localizer.Get("Msg_NetherNetNoToken"));
+            if (!_netherNetTokenMissingSaid) _host.Say(Localizer.Get("Msg_NetherNetNoToken"));
             _netherNetTokenMissingSaid = true;
             return;
         }
@@ -441,8 +473,8 @@ public partial class ServerViewModel
         _crossplay.WriteConfig(Config, null, token);
         _netherNetTunnelId = tunnelId;
         _netherNetTokenMissingSaid = false;
-        OnConsoleLine(Localizer.Get("Msg_NetherNetReady"));
-        if (IsRunning) OnConsoleLine(Localizer.Get("Msg_BedrockRestartToApply"));
+        _host.Say(Localizer.Get("Msg_NetherNetReady"));
+        if (_host.IsRunning()) _host.Say(Localizer.Get("Msg_BedrockRestartToApply"));
     }
 
     /// <summary>
@@ -458,7 +490,7 @@ public partial class ServerViewModel
             if (!Config.BedrockNetherNet)
             {
                 _crossplay.ClearNetherNet(Config);
-                if (IsRunning) OnConsoleLine(Localizer.Get("Msg_BedrockRestartToApply"));
+                if (_host.IsRunning()) _host.Say(Localizer.Get("Msg_BedrockRestartToApply"));
             }
             else if (!string.IsNullOrEmpty(playitKey))
             {
@@ -467,13 +499,13 @@ public partial class ServerViewModel
                 return;
             }
             else
-                OnConsoleLine(Localizer.Get("Msg_CrossplayNoTunnel"));
+                _host.Say(Localizer.Get("Msg_CrossplayNoTunnel"));
 
             await RefreshBedrockAddressAsync(fresh: true);
         }
         catch (Exception ex)
         {
-            OnConsoleLine(Localizer.Format("Msg_ErrorFmt", ErrorMessages.Describe(ex)));
+            _host.Say(Localizer.Format("Msg_ErrorFmt", ErrorMessages.Describe(ex)));
         }
     }
 
@@ -515,7 +547,7 @@ public partial class ServerViewModel
         }
         catch (Exception ex)
         {
-            OnConsoleLine(Localizer.Format("Msg_TunnelCreateError", ErrorMessages.Describe(ex)));
+            _host.Say(Localizer.Format("Msg_TunnelCreateError", ErrorMessages.Describe(ex)));
         }
     }
 
@@ -536,7 +568,7 @@ public partial class ServerViewModel
     {
         if (!Config.CrossplayEnabled) return;
 
-        var log = new Progress<string>(OnConsoleLine);
+        var log = new Progress<string>(_host.Say);
         var old = CrossplayService.EffectiveBedrockPort(Config) ?? CrossplayService.DefaultBedrockPort;
 
         try
@@ -544,16 +576,16 @@ public partial class ServerViewModel
             var next = await PickBedrockPortAsync(log);
             if (next == old)
             {
-                OnConsoleLine(Localizer.Format("Msg_BedrockAlreadyFreeFmt", old));
+                _host.Say(Localizer.Format("Msg_BedrockAlreadyFreeFmt", old));
                 return;
             }
 
             // Written down first, as in the setup: a port chosen but not saved is the one the next
             // server would be handed as free.
             Config.BedrockPort = next;   // the config announces it; the panel follows
-            ConfigChanged?.Invoke();
+            _host.Save();
             _crossplay.WriteConfig(Config, null);
-            OnConsoleLine(Localizer.Format("Msg_BedrockMovedFmt", old, next));
+            _host.Say(Localizer.Format("Msg_BedrockMovedFmt", old, next));
 
             if (Config.BedrockNetherNet && Config.PlayitEnabled && !string.IsNullOrEmpty(playitKey))
             {
@@ -562,17 +594,17 @@ public partial class ServerViewModel
             }
             else if (Config.BedrockNetherNet && Config.PlayitEnabled)
             {
-                OnConsoleLine(Localizer.Format("Msg_BedrockNeedTunnelFmt", next));
+                _host.Say(Localizer.Format("Msg_BedrockNeedTunnelFmt", next));
             }
 
             // Geyser reads its port when it starts; a running server keeps the old one until then.
-            if (IsRunning) OnConsoleLine(Localizer.Get("Msg_BedrockRestartToApply"));
+            if (_host.IsRunning()) _host.Say(Localizer.Get("Msg_BedrockRestartToApply"));
 
             await RefreshBedrockAddressAsync();
         }
         catch (Exception ex)
         {
-            OnConsoleLine(Localizer.Format("Msg_BedrockMoveFailedFmt",
+            _host.Say(Localizer.Format("Msg_BedrockMoveFailedFmt",
                 ErrorMessages.Describe(ex)));
         }
     }

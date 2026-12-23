@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 
@@ -57,35 +56,17 @@ public sealed class ContentLedger
 /// </remarks>
 public sealed class ContentLedgerStore
 {
+    private static readonly PerServerFolders<ContentLedgerStore> Folders = new("content");
+
     /// <summary>Where every server's ledger lives. Settable so tests can point it at a temp folder.</summary>
-    public static string RootDirectory { get; set; } = AppPaths.In("content");
+    public static string RootDirectory { get => Folders.Root; set => Folders.Root = value; }
 
-    private static readonly ConcurrentDictionary<string,
-        ContentLedgerStore> Open = new(StringComparer.Ordinal);
-
-    /// <summary>
-    /// Deletes the ledgers of servers that are no longer in the app. A removed server's id is never
-    /// reused — adding it back gives it a new one — so its dates would only pile up for ever.
-    /// </summary>
-    public static void PruneOrphans(IEnumerable<string> liveServerIds)
-    {
-        try
-        {
-            if (!Directory.Exists(RootDirectory)) return;
-            var live = liveServerIds.ToHashSet(StringComparer.Ordinal);
-            foreach (var dir in Directory.EnumerateDirectories(RootDirectory))
-            {
-                if (live.Contains(Path.GetFileName(dir))) continue;
-                Open.TryRemove(dir, out _);
-                Directory.Delete(dir, recursive: true);
-            }
-        }
-        catch { /* best-effort: what is left is cleared next time */ }
-    }
+    /// <summary>Deletes the ledgers, and their dates, of servers that are no longer in the app.</summary>
+    public static void PruneOrphans(IEnumerable<string> liveServerIds) => Folders.DeleteOrphans(liveServerIds);
 
     /// <summary>The store for a server, shared by everything that asks for it.</summary>
     public static ContentLedgerStore For(string serverId) =>
-        Open.GetOrAdd(Path.Combine(RootDirectory, serverId), dir => new ContentLedgerStore(dir));
+        Folders.For(serverId, dir => new ContentLedgerStore(dir));
 
     private readonly string _path;
     private readonly bool _readOnly;   // the file could not be opened: never write over it

@@ -10,6 +10,87 @@
          its section. Living only here is what lets it be reviewed at a glance, and a test checks that
          no view declares motion of its own. -->
 
+    <!-- The animations that two styles share. A style animation only starts when its selector
+         starts to match, so what must play again takes turns between two classes, one style each.
+         Written once here: merged into one "a, b" selector they would stay matched from one turn to
+         the next, and play only the first time. Cues are whole numbers (see "+ NEW"). -->
+    <Styles.Resources>
+        <Animation x:Key="NewServerShine" x:SetterTargetType="Border" Duration="0:0:2">
+            <KeyFrame Cue="0%">
+                <Setter Property="TranslateTransform.X" Value="-40" />
+            </KeyFrame>
+            <KeyFrame Cue="10%">
+                <Setter Property="TranslateTransform.X" Value="-32" />
+            </KeyFrame>
+            <KeyFrame Cue="20%">
+                <Setter Property="TranslateTransform.X" Value="-8" />
+            </KeyFrame>
+            <KeyFrame Cue="30%">
+                <Setter Property="TranslateTransform.X" Value="40" />
+            </KeyFrame>
+            <KeyFrame Cue="40%">
+                <Setter Property="TranslateTransform.X" Value="100" />
+            </KeyFrame>
+            <KeyFrame Cue="50%">
+                <Setter Property="TranslateTransform.X" Value="130" />
+            </KeyFrame>
+            <KeyFrame Cue="100%">
+                <Setter Property="TranslateTransform.X" Value="130" />
+            </KeyFrame>
+        </Animation>
+        <Animation x:Key="NewServerHalo" x:SetterTargetType="Border" Duration="0:0:2">
+            <KeyFrame Cue="0%">
+                <Setter Property="BoxShadow" Value="0 0 0 0 #0058A6FF" />
+            </KeyFrame>
+            <KeyFrame Cue="49%">
+                <Setter Property="BoxShadow" Value="0 0 0 0 #0058A6FF" />
+            </KeyFrame>
+            <KeyFrame Cue="50%">
+                <Setter Property="BoxShadow" Value="0 0 0 0 #9958A6FF" />
+            </KeyFrame>
+            <KeyFrame Cue="60%">
+                <Setter Property="BoxShadow" Value="0 0 0 4.5 #6658A6FF" />
+            </KeyFrame>
+            <KeyFrame Cue="70%">
+                <Setter Property="BoxShadow" Value="0 0 0 6.5 #3858A6FF" />
+            </KeyFrame>
+            <KeyFrame Cue="80%">
+                <Setter Property="BoxShadow" Value="0 0 0 7.5 #1858A6FF" />
+            </KeyFrame>
+            <KeyFrame Cue="90%">
+                <Setter Property="BoxShadow" Value="0 0 0 7.9 #0858A6FF" />
+            </KeyFrame>
+            <KeyFrame Cue="100%">
+                <Setter Property="BoxShadow" Value="0 0 0 8 #0058A6FF" />
+            </KeyFrame>
+        </Animation>
+        <!-- A notice strip coming out of its own edge: up from below, down from above. -->
+        <Animation x:Key="SlideUpIn" x:SetterTargetType="Control" Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Backward">
+            <KeyFrame Cue="0%">
+                <Setter Property="TranslateTransform.Y" Value="64" />
+            </KeyFrame>
+            <KeyFrame Cue="100%">
+                <Setter Property="TranslateTransform.Y" Value="0" />
+            </KeyFrame>
+        </Animation>
+        <Animation x:Key="SlideDownIn" x:SetterTargetType="Control" Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Backward">
+            <KeyFrame Cue="0%">
+                <Setter Property="TranslateTransform.Y" Value="-64" />
+            </KeyFrame>
+            <KeyFrame Cue="100%">
+                <Setter Property="TranslateTransform.Y" Value="0" />
+            </KeyFrame>
+        </Animation>
+        <Animation x:Key="ShortFadeIn" x:SetterTargetType="Control" Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Backward">
+            <KeyFrame Cue="0%">
+                <Setter Property="Opacity" Value="0" />
+            </KeyFrame>
+            <KeyFrame Cue="100%">
+                <Setter Property="Opacity" Value="1" />
+            </KeyFrame>
+        </Animation>
+    </Styles.Resources>
+
     <!-- ===================== BUTTONS =====================
          The background changes smoothly under the pointer, and a pressed button sinks a little. -->
     <Style Selector="Button /template/ ContentPresenter#PART_ContentPresenter">
@@ -31,7 +112,9 @@
     </Style>
     <!-- The secondary buttons rise 1 px under the pointer (their look is in Styles/Shared.axaml).
          Not the ones living in a list or a bar, where a jump knocks the whole row out of line, nor
-         "+ New", whose shine and halo are fixed to it. -->
+         "+ New", whose shine and halo are fixed to it.
+         Shorter on purpose than the list in Shared.axaml: the new-server cards and the store's state
+         buttons have a look of their own and still rise. -->
     <Style Selector="Button:not(.accent):not(.rail):not(.rowaction):not(.page):not(.newserver):pointerover">
         <Setter Property="RenderTransform" Value="translateY(-1px)" />
     </Style>
@@ -92,116 +175,22 @@
          quickly and fades slowly. A test keeps decimals from coming back. -->
     <Style Selector="Panel.newserver.beacon-a:not(:pointerover) Border.shine">
         <Style.Animations>
-            <Animation Duration="0:0:2">
-                <KeyFrame Cue="0%">
-                    <Setter Property="TranslateTransform.X" Value="-40" />
-                </KeyFrame>
-                <KeyFrame Cue="10%">
-                    <Setter Property="TranslateTransform.X" Value="-32" />
-                </KeyFrame>
-                <KeyFrame Cue="20%">
-                    <Setter Property="TranslateTransform.X" Value="-8" />
-                </KeyFrame>
-                <KeyFrame Cue="30%">
-                    <Setter Property="TranslateTransform.X" Value="40" />
-                </KeyFrame>
-                <KeyFrame Cue="40%">
-                    <Setter Property="TranslateTransform.X" Value="100" />
-                </KeyFrame>
-                <KeyFrame Cue="50%">
-                    <Setter Property="TranslateTransform.X" Value="130" />
-                </KeyFrame>
-                <KeyFrame Cue="100%">
-                    <Setter Property="TranslateTransform.X" Value="130" />
-                </KeyFrame>
-            </Animation>
+            <StaticResource ResourceKey="NewServerShine" />
         </Style.Animations>
     </Style>
     <Style Selector="Panel.newserver.beacon-a:not(:pointerover) Border.halo">
         <Style.Animations>
-            <Animation Duration="0:0:2">
-                <KeyFrame Cue="0%">
-                    <Setter Property="BoxShadow" Value="0 0 0 0 #0058A6FF" />
-                </KeyFrame>
-                <KeyFrame Cue="49%">
-                    <Setter Property="BoxShadow" Value="0 0 0 0 #0058A6FF" />
-                </KeyFrame>
-                <KeyFrame Cue="50%">
-                    <Setter Property="BoxShadow" Value="0 0 0 0 #9958A6FF" />
-                </KeyFrame>
-                <KeyFrame Cue="60%">
-                    <Setter Property="BoxShadow" Value="0 0 0 4.5 #6658A6FF" />
-                </KeyFrame>
-                <KeyFrame Cue="70%">
-                    <Setter Property="BoxShadow" Value="0 0 0 6.5 #3858A6FF" />
-                </KeyFrame>
-                <KeyFrame Cue="80%">
-                    <Setter Property="BoxShadow" Value="0 0 0 7.5 #1858A6FF" />
-                </KeyFrame>
-                <KeyFrame Cue="90%">
-                    <Setter Property="BoxShadow" Value="0 0 0 7.9 #0858A6FF" />
-                </KeyFrame>
-                <KeyFrame Cue="100%">
-                    <Setter Property="BoxShadow" Value="0 0 0 8 #0058A6FF" />
-                </KeyFrame>
-            </Animation>
+            <StaticResource ResourceKey="NewServerHalo" />
         </Style.Animations>
     </Style>
     <Style Selector="Panel.newserver.beacon-b:not(:pointerover) Border.shine">
         <Style.Animations>
-            <Animation Duration="0:0:2">
-                <KeyFrame Cue="0%">
-                    <Setter Property="TranslateTransform.X" Value="-40" />
-                </KeyFrame>
-                <KeyFrame Cue="10%">
-                    <Setter Property="TranslateTransform.X" Value="-32" />
-                </KeyFrame>
-                <KeyFrame Cue="20%">
-                    <Setter Property="TranslateTransform.X" Value="-8" />
-                </KeyFrame>
-                <KeyFrame Cue="30%">
-                    <Setter Property="TranslateTransform.X" Value="40" />
-                </KeyFrame>
-                <KeyFrame Cue="40%">
-                    <Setter Property="TranslateTransform.X" Value="100" />
-                </KeyFrame>
-                <KeyFrame Cue="50%">
-                    <Setter Property="TranslateTransform.X" Value="130" />
-                </KeyFrame>
-                <KeyFrame Cue="100%">
-                    <Setter Property="TranslateTransform.X" Value="130" />
-                </KeyFrame>
-            </Animation>
+            <StaticResource ResourceKey="NewServerShine" />
         </Style.Animations>
     </Style>
     <Style Selector="Panel.newserver.beacon-b:not(:pointerover) Border.halo">
         <Style.Animations>
-            <Animation Duration="0:0:2">
-                <KeyFrame Cue="0%">
-                    <Setter Property="BoxShadow" Value="0 0 0 0 #0058A6FF" />
-                </KeyFrame>
-                <KeyFrame Cue="49%">
-                    <Setter Property="BoxShadow" Value="0 0 0 0 #0058A6FF" />
-                </KeyFrame>
-                <KeyFrame Cue="50%">
-                    <Setter Property="BoxShadow" Value="0 0 0 0 #9958A6FF" />
-                </KeyFrame>
-                <KeyFrame Cue="60%">
-                    <Setter Property="BoxShadow" Value="0 0 0 4.5 #6658A6FF" />
-                </KeyFrame>
-                <KeyFrame Cue="70%">
-                    <Setter Property="BoxShadow" Value="0 0 0 6.5 #3858A6FF" />
-                </KeyFrame>
-                <KeyFrame Cue="80%">
-                    <Setter Property="BoxShadow" Value="0 0 0 7.5 #1858A6FF" />
-                </KeyFrame>
-                <KeyFrame Cue="90%">
-                    <Setter Property="BoxShadow" Value="0 0 0 7.9 #0858A6FF" />
-                </KeyFrame>
-                <KeyFrame Cue="100%">
-                    <Setter Property="BoxShadow" Value="0 0 0 8 #0058A6FF" />
-                </KeyFrame>
-            </Animation>
+            <StaticResource ResourceKey="NewServerHalo" />
         </Style.Animations>
     </Style>
 
@@ -234,26 +223,12 @@
          match: with one, it would only be seen the first time. -->
     <Style Selector="ContentPresenter.pagein-a">
         <Style.Animations>
-            <Animation Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Backward">
-                <KeyFrame Cue="0%">
-                    <Setter Property="Opacity" Value="0" />
-                </KeyFrame>
-                <KeyFrame Cue="100%">
-                    <Setter Property="Opacity" Value="1" />
-                </KeyFrame>
-            </Animation>
+            <StaticResource ResourceKey="ShortFadeIn" />
         </Style.Animations>
     </Style>
     <Style Selector="ContentPresenter.pagein-b">
         <Style.Animations>
-            <Animation Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Backward">
-                <KeyFrame Cue="0%">
-                    <Setter Property="Opacity" Value="0" />
-                </KeyFrame>
-                <KeyFrame Cue="100%">
-                    <Setter Property="Opacity" Value="1" />
-                </KeyFrame>
-            </Animation>
+            <StaticResource ResourceKey="ShortFadeIn" />
         </Style.Animations>
     </Style>
 
@@ -351,16 +326,21 @@
          appearance and not only the first. -->
     <Style Selector=":is(Control).fadein[IsVisible=True]">
         <Style.Animations>
-            <Animation Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Backward">
-                <KeyFrame Cue="0%">
-                    <Setter Property="Opacity" Value="0" />
-                </KeyFrame>
-                <KeyFrame Cue="100%">
-                    <Setter Property="Opacity" Value="1" />
-                </KeyFrame>
-            </Animation>
+            <StaticResource ResourceKey="ShortFadeIn" />
         </Style.Animations>
     </Style>
+    <!-- ===================== NOTICE STRIPS ===================== -->
+    <Style Selector="controls|NoticeStrip.bottom[IsVisible=True] Border.notice-body">
+        <Style.Animations>
+            <StaticResource ResourceKey="SlideUpIn" />
+        </Style.Animations>
+    </Style>
+    <Style Selector="controls|NoticeStrip.top[IsVisible=True] Border.notice-body">
+        <Style.Animations>
+            <StaticResource ResourceKey="SlideDownIn" />
+        </Style.Animations>
+    </Style>
+
     <!-- ===================== NOVEDADES =====================
          The block behind the entry being read glides from row to row, the line under the
          two tabs of an article slides from one to the other. -->

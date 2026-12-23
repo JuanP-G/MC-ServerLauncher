@@ -449,6 +449,9 @@
   <data name="Msg_PortAssigned" xml:space="preserve"><value>El puerto {0} ya está asignado a otro servidor registrado. Elige un puerto distinto (el botón te sugiere uno libre).</value></data>
   <data name="Msg_PortInUseOther" xml:space="preserve"><value>El puerto {0} ya está en uso por otra aplicación del sistema. Elige un puerto distinto.</value></data>
   <data name="Title_FolderExists" xml:space="preserve"><value>Carpeta existente</value></data>
+  <data name="New_UseThisFolder" xml:space="preserve"><value>Usar esta carpeta</value></data>
+  <data name="New_AddAnyway" xml:space="preserve"><value>Añadir igualmente</value></data>
+  <data name="New_ChooseOtherFolder" xml:space="preserve"><value>Elegir otra carpeta</value></data>
   <data name="Msg_FolderExists" xml:space="preserve"><value>La carpeta ya existe y no está vacía: {0}. ¿Usarla de todas formas?</value></data>
   <data name="Msg_Resolving" xml:space="preserve"><value>Resolviendo la descarga de Minecraft {0}...</value></data>
   <data name="Msg_CheckingJava" xml:space="preserve"><value>Comprobando Java (Minecraft {0} necesita Java {1})...</value></data>

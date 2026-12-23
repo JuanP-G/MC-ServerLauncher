@@ -2,8 +2,6 @@ using System.Collections.Concurrent;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
-using System.Security.Cryptography;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
@@ -60,12 +58,10 @@ public static class ImageCache
     private static readonly ConcurrentDictionary<string, Entry> Memory = new();
     private static readonly ConcurrentDictionary<string, Task<Bitmap?>> InFlight = new();
 
-    private static readonly string CacheDir = AppPaths.In("cache", "images");
-
     /// <summary>Disk entries older than this are pruned; icons change, and space is not free.</summary>
     private static readonly TimeSpan MaxDiskAge = TimeSpan.FromDays(30);
 
-    private static int Pruned;
+    private static readonly DiskCache Disk = new(AppPaths.In("cache", "images"), ".img", MaxDiskAge);
 
     private sealed record Entry(Bitmap Bitmap, DateTime StoredUtc, long Bytes);
 
@@ -115,7 +111,7 @@ public static class ImageCache
 
     private static async Task<Bitmap?> LoadAsync(string url, string key, int maxBytes, int maxWidth)
     {
-        var path = PathFor(url);
+        var path = Disk.PathFor(url);
 
         // Disk first: a cached icon decodes in well under a millisecond and costs no request.
         var bytes = ReadDisk(path);
@@ -123,7 +119,7 @@ public static class ImageCache
         {
             bytes = await DownloadAsync(url, maxBytes);
             if (bytes is null) return null;
-            WriteDisk(path, bytes);
+            Disk.Write(url, bytes);
         }
 
         var bitmap = Decode(bytes, maxWidth);
@@ -236,30 +232,6 @@ public static class ImageCache
         }
     }
 
-    private static void WriteDisk(string path, byte[] bytes)
-    {
-        try
-        {
-            PruneOnce();
-            Directory.CreateDirectory(CacheDir);
-            // Its own name: an icon and a gallery picture of one address can be written at once.
-            var tmp = path + "." + Path.GetRandomFileName() + ".tmp";
-            File.WriteAllBytes(tmp, bytes);
-            File.Move(tmp, path, overwrite: true);
-        }
-        catch
-        {
-            // The cache is an optimisation: a read-only or full disk must never break the gallery.
-        }
-    }
-
-    /// <summary>Hashes the URL, so a remote path can never decide where a file is written.</summary>
-    private static string PathFor(string url)
-    {
-        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(url)));
-        return Path.Combine(CacheDir, hash + ".img");
-    }
-
     private static void TrimMemory()
     {
         // Evicted bitmaps are not disposed on purpose: a view may still be drawing one.
@@ -291,21 +263,5 @@ public static class ImageCache
             left--;
             total -= entry.Bytes;
         }
-    }
-
-    private static void PruneOnce()
-    {
-        if (Interlocked.Exchange(ref Pruned, 1) != 0) return;
-        try
-        {
-            if (!Directory.Exists(CacheDir)) return;
-            var cutoff = DateTime.UtcNow - MaxDiskAge;
-            foreach (var file in Directory.EnumerateFiles(CacheDir))
-            {
-                try { if (File.GetLastWriteTimeUtc(file) < cutoff) File.Delete(file); }
-                catch { /* in use or gone: skip */ }
-            }
-        }
-        catch { /* best-effort */ }
     }
 }

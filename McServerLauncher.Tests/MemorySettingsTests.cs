@@ -130,18 +130,18 @@ public class MemorySettingsTests(AvaloniaFixture ui) : IDisposable
             var config = Server();
             var vm = new ServerViewModel(config);
             var announced = new List<string?>();
-            ((INotifyPropertyChanged)vm).PropertyChanged += (_, e) => announced.Add(e.PropertyName);
+            ((INotifyPropertyChanged)vm.Resources).PropertyChanged += (_, e) => announced.Add(e.PropertyName);
 
-            Assert.True(vm.ShowMemoryNotice);
-            Assert.Contains("2", vm.MemoryNoticeManualText);
-            Assert.Contains("6", vm.MemoryNoticeManualText);
+            Assert.True(vm.Resources.ShowMemoryNotice);
+            Assert.Contains("2", vm.Resources.MemoryNoticeManualText);
+            Assert.Contains("6", vm.Resources.MemoryNoticeManualText);
 
-            vm.ReturnToManualMemoryCommand.Execute(null);
+            vm.Resources.ReturnToManualMemoryCommand.Execute(null);
             AvaloniaFixture.Pump();
 
             Assert.Equal(MemoryMode.Manual, config.MemoryMode);
-            Assert.False(vm.ShowMemoryNotice);
-            Assert.Contains(nameof(ServerViewModel.ShowMemoryNotice), announced);
+            Assert.False(vm.Resources.ShowMemoryNotice);
+            Assert.Contains(nameof(ServerResourcesViewModel.ShowMemoryNotice), announced);
         });
 
     public void Dispose()

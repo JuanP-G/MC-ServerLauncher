@@ -1,4 +1,6 @@
 using Avalonia.Controls;
+using Avalonia.Platform.Storage;
+using McServerLauncher.Services;
 using McServerLauncher.Views;
 
 namespace McServerLauncher.ViewModels;
@@ -19,6 +21,26 @@ public interface IDialogService
 
     /// <summary>Asks a yes/no question. True when the user accepts.</summary>
     Task<bool> ConfirmAsync(string message, string title, Window? owner = null);
+
+    /// <summary>Asks where to save a zip file. Null when the user gives up.</summary>
+    Task<string?> PickZipDestinationAsync(string title, string suggestedName);
+
+    /// <summary>Asks what to do about a server whose mods or plugins lack something they need.</summary>
+    Task<MissingDependenciesChoice> AskMissingDependenciesAsync(string serverName,
+        IReadOnlyList<ContentDependencyCheck.Missing> missing);
+}
+
+/// <summary>What the user decided about a server whose content is missing something.</summary>
+public enum MissingDependenciesChoice
+{
+    /// <summary>Do not start. The default for anything unexpected, including closing the window.</summary>
+    Cancel,
+
+    /// <summary>Fetch what is missing, then start.</summary>
+    InstallAndStart,
+
+    /// <summary>Start as things are.</summary>
+    StartAnyway
 }
 
 /// <summary>The dialog service the app uses, replaceable for tests.</summary>
@@ -38,5 +60,36 @@ public static class Dialogs
 
         public Task<bool> ConfirmAsync(string message, string title, Window? owner = null) =>
             MessageBox.ConfirmAsync(message, title, owner);
+
+        public async Task<string?> PickZipDestinationAsync(string title, string suggestedName)
+        {
+            if (AppWindows.Main is not { } top) return null;
+
+            var file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = title,
+                DefaultExtension = "zip",
+                SuggestedFileName = suggestedName,
+                FileTypeChoices = new[] { new FilePickerFileType("ZIP Archive") { Patterns = new[] { "*.zip" } } }
+            });
+
+            return file?.Path.LocalPath;
+        }
+
+        public async Task<MissingDependenciesChoice> AskMissingDependenciesAsync(string serverName,
+            IReadOnlyList<ContentDependencyCheck.Missing> missing)
+        {
+            if (AppWindows.Main is not { } owner)
+            {
+                // No window to own it means no way to show it. Treated as "start anyway" rather than
+                // "cancel": the user pressed Start, and swallowing that because of a missing owner
+                // would look exactly like the button not working.
+                return MissingDependenciesChoice.StartAnyway;
+            }
+
+            var dialog = new MissingDependenciesDialog(serverName, missing);
+            await dialog.ShowDialog(owner);
+            return dialog.Choice;
+        }
     }
 }

@@ -9,15 +9,15 @@ using McServerLauncher.Services;
 namespace McServerLauncher.ViewModels;
 
 /// <summary>
-/// The performance half of <see cref="ServerViewModel"/>: the card that says how a running server is
-/// coping, and the one-line band that appears when it is not.
+/// The performance half: the card that says how a running server is coping, and the one-line band
+/// that appears when it is not.
 /// </summary>
 /// <remarks>
 /// The judging is <see cref="PerformanceMonitor"/>, which is pure; the asking is
-/// <see cref="PerformanceProbe"/>. This part feeds them from the places the view model already
-/// looks: the console, the stats timer, the backups and the memory measurements.
+/// <see cref="PerformanceProbe"/>. This part feeds them from the places the server already looks:
+/// the console, the stats timer, the backups and the memory measurements.
 /// </remarks>
-public partial class ServerViewModel
+public sealed partial class ServerResourcesViewModel
 {
     private readonly PerformanceMonitor _perf = new();
     private PerformanceProbe? _probe;
@@ -41,7 +41,7 @@ public partial class ServerViewModel
 
     /// <summary>The colour of the figure: green, amber or red.</summary>
     [ObservableProperty]
-    private IBrush _performanceBrush = BrushGray;
+    private IBrush _performanceBrush = ServerViewModel.BrushGray;
 
     /// <summary>What the card's tooltip says.</summary>
     [ObservableProperty]
@@ -62,12 +62,12 @@ public partial class ServerViewModel
     /// <summary>True when there is a line under the figure.</summary>
     public bool HasPerformanceSubText => PerformanceSubText.Length > 0;
 
-    private void InitPerformance()
+    private void InitPerformance(BackupCoordinator backups)
     {
         PerformanceTip = Localizer.Get("Perf_Tip");
 
         // Lag during a copy of the world is the copy's, so nothing is judged for its duration.
-        BackupCoordinator.CopyingChanged += copying => RunOnUi(() =>
+        backups.CopyingChanged += copying => ServerViewModel.RunOnUi(() =>
         {
             if (copying) _perf.BackupStarted();
             else _perf.BackupEnded(DateTime.UtcNow);
@@ -75,7 +75,7 @@ public partial class ServerViewModel
     }
 
     /// <summary>The server finished starting: begins measuring, and judging after the grace period.</summary>
-    private void BeginPerformanceWatch()
+    internal void BeginPerformanceWatch()
     {
         var now = DateTime.UtcNow;
         _perf.Ready(now, CurrentCeilingMb());
@@ -87,13 +87,13 @@ public partial class ServerViewModel
     }
 
     /// <summary>The server stopped.</summary>
-    private void EndPerformanceWatch()
+    internal void EndPerformanceWatch()
     {
         _perf.Stopped();
         _probe = null;
         PerformanceText = "—";
         PerformanceSubText = "";
-        PerformanceBrush = BrushGray;
+        PerformanceBrush = ServerViewModel.BrushGray;
         ShowPerformanceBand = false;
     }
 
@@ -129,22 +129,22 @@ public partial class ServerViewModel
     /// work down with the window in the tray: a server nobody is watching is exactly the one whose
     /// trouble the owner will want to hear about when they come back.
     /// </summary>
-    private void ProbePerformance()
+    internal void ProbePerformance()
     {
-        if (_probe is not { } probe || State != ServerState.Running) return;
+        if (_probe is not { } probe || _host.State() != ServerState.Running) return;
         if (++_probeTicks % ProbeEveryTicks != ProbeAtTick) return;
 
         var now = DateTime.UtcNow;
         if (!_perf.CanAsk(now)) return;
-        if (probe.Ask(now, settling: !_perf.IsJudging(now)) is { } command) _process.SendCommand(command);
+        if (probe.Ask(now, settling: !_perf.IsJudging(now)) is { } command) _host.SendToConsole(command);
     }
 
     /// <summary>Offers a console line to the probe. True when it was the answer and must not be shown.</summary>
-    private bool SwallowProbeAnswer(string line)
+    internal bool SwallowProbeAnswer(string line)
     {
         if (_probe is not { } probe) return false;
         if (!probe.TryConsume(line, DateTime.UtcNow, out var reading)) return false;
-        if (reading is not null) RunOnUi(() => OnTickReading(reading));
+        if (reading is not null) ServerViewModel.RunOnUi(() => OnTickReading(reading));
         return true;
     }
 
@@ -159,43 +159,14 @@ public partial class ServerViewModel
     private TickReading? _lastReading;
 
     /// <summary>Notes the server's own "Can't keep up!" warning.</summary>
-    private void WatchForLag(string line)
+    internal void WatchForLag(string line)
     {
         if (!line.Contains("keep up", StringComparison.Ordinal)) return;
         var parsed = PerformanceParsers.Parse(line);
         if (parsed.Kind != PerfLineKind.LagWarning) return;
         var behind = TimeSpan.FromMilliseconds(parsed.Numbers[0]);
-        RunOnUi(() => _perf.AddLagWarning(DateTime.UtcNow, behind));
+        ServerViewModel.RunOnUi(() => _perf.AddLagWarning(DateTime.UtcNow, behind));
     }
-
-    // --- The solutions page ---
-
-    /// <summary>The page that replaces the tabs, or null while the tabs show.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowingSolutions), nameof(ShowingTabs))]
-    private PerformanceSolutionsViewModel? _solutions;
-
-    public bool ShowingSolutions => Solutions is not null;
-    public bool ShowingTabs => Solutions is null;
-
-    [RelayCommand]
-    private void ShowPerformanceSolutions()
-    {
-        Solutions?.Dispose();
-        Solutions = new PerformanceSolutionsViewModel(this, _perf.Evaluate(DateTime.UtcNow));
-    }
-
-    /// <summary>Back to the tabs.</summary>
-    internal void CloseSolutions()
-    {
-        Solutions?.Dispose();
-        Solutions = null;
-    }
-
-    internal IReadOnlyDictionary<string, string> ReadProperties() => _properties.Read(Config.PropertiesPath);
-
-    internal void WriteProperties(IDictionary<string, string> changes) =>
-        _properties.Update(Config.PropertiesPath, changes);
 
     /// <summary>The heap ceiling the server runs with, or would: the last start's, else the saved maximum.</summary>
     internal long CurrentCeilingMb() => MemoryPlan?.CeilingMb ?? Config.MaxRamGb * 1024L;
@@ -214,7 +185,7 @@ public partial class ServerViewModel
         if (IsManualMemory)
         {
             Config.MaxRamGb = (int)Math.Ceiling(toMb / 1024.0);
-            ConfigChanged?.Invoke();
+            _host.Save();
         }
         else
         {
@@ -235,7 +206,7 @@ public partial class ServerViewModel
         : PerformanceProbe.Candidates(Config.Type, Config.GameVersion, SparkInstalled()).Count > 0;
 
     /// <summary>What the owner typed arrives next in the console; the probe stops waiting for its own answer.</summary>
-    private void DisarmProbe() => _probe?.Disarm();
+    internal void DisarmProbe() => _probe?.Disarm();
 
     [RelayCommand]
     private void DismissPerformanceBand()
@@ -246,7 +217,7 @@ public partial class ServerViewModel
 
     private void ApplyPerformance(DateTime now)
     {
-        if (State != ServerState.Running) return;
+        if (_host.State() != ServerState.Running) return;
         var status = _perf.Evaluate(now);
         if (status.MemoryReason != MemoryPressureReason.None) _memTracker?.NotePressure();
         var reading = _lastReading;
@@ -254,10 +225,10 @@ public partial class ServerViewModel
 
         PerformanceBrush = status.Level switch
         {
-            PerformanceLevel.Good => BrushGreen,
-            PerformanceLevel.Tight => BrushAmber,
-            PerformanceLevel.Saturated => BrushRed,
-            _ => BrushGray
+            PerformanceLevel.Good => ServerViewModel.BrushGreen,
+            PerformanceLevel.Tight => ServerViewModel.BrushAmber,
+            PerformanceLevel.Saturated => ServerViewModel.BrushRed,
+            _ => ServerViewModel.BrushGray
         };
 
         var word = status.Level switch
@@ -343,4 +314,7 @@ public partial class ServerViewModel
         PerformanceCause.Memory => MemoryCauseText(status),
         _ => ""
     };
+
+    /// <summary>How the server is coping right now.</summary>
+    internal PerformanceStatus Evaluate() => _perf.Evaluate(DateTime.UtcNow);
 }

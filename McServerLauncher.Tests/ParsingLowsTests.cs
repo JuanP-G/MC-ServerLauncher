@@ -96,7 +96,7 @@ public class ParsingLowsTests : IDisposable
     [InlineData("2001:db8::1", "2001:db8::1", null)]   // all of it is the address
     public void AnAddressIsSplitWhereThePortIs(string text, string host, int? port)
     {
-        Assert.True(ConnectionProbe.TrySplitAddress(text, out var gotHost, out var gotPort));
+        Assert.True(JavaAddress.TrySplitAddress(text, out var gotHost, out var gotPort));
         Assert.Equal(host, gotHost);
         Assert.Equal(port, gotPort);
     }
@@ -113,18 +113,18 @@ public class ParsingLowsTests : IDisposable
     [InlineData("a:b:c")]
     [InlineData("")]
     public void WhatFollowsAColonThatIsNotAPortIsNotAnAddress(string text) =>
-        Assert.False(ConnectionProbe.TrySplitAddress(text, out _, out _));
+        Assert.False(JavaAddress.TrySplitAddress(text, out _, out _));
 
     [Theory]
     [InlineData("2001:db8::1", "2001:db8::1", 25565)]
     [InlineData("[::1]:25570", "::1", 25570)]
     [InlineData("host:70000", "host:70000", 25565)]   // not tried as another port
     public async Task TheTunnelAddressIsResolvedWithoutAskingDnsForWhatIsNoName(string text, string host, int port) =>
-        Assert.Equal((host, port), await ConnectionProbe.ResolveJavaAsync(text));
+        Assert.Equal((host, port), await JavaAddress.ResolveJavaAsync(text));
 
     [Fact]
     public void AnSrvAnswerWithAPortThatIsNoPortIsNotFollowed() =>
-        Assert.Null(ConnectionProbe.ParseSrv(
+        Assert.Null(JavaAddress.ParseSrv(
             """{"Answer":[{"type":33,"data":"0 5 70000 host.example.net."}]}"""));
 
     // --- A string whose length is a lie ---
@@ -133,11 +133,11 @@ public class ParsingLowsTests : IDisposable
     public void AStringLongerThanThePacketIsRefusedBeforeAnythingIsAllocated()
     {
         using var packet = new MemoryStream();
-        ConnectionProbe.WriteVarInt(packet, int.MaxValue);
+        MinecraftWire.WriteVarInt(packet, int.MaxValue);
         packet.Write(new byte[] { 1, 2, 3 });
         packet.Position = 0;
 
-        Assert.Throws<InvalidDataException>(() => ConnectionProbe.ReadString(packet));
+        Assert.Throws<InvalidDataException>(() => MinecraftWire.ReadString(packet));
     }
 
     [Fact]
@@ -145,11 +145,11 @@ public class ParsingLowsTests : IDisposable
     {
         using var packet = new MemoryStream();
         var text = Encoding.UTF8.GetBytes("hola");
-        ConnectionProbe.WriteVarInt(packet, text.Length);
+        MinecraftWire.WriteVarInt(packet, text.Length);
         packet.Write(text);
         packet.Position = 0;
 
-        Assert.Equal("hola", ConnectionProbe.ReadString(packet));
+        Assert.Equal("hola", MinecraftWire.ReadString(packet));
     }
 
     // --- A command with a line break ---
@@ -160,7 +160,7 @@ public class ParsingLowsTests : IDisposable
     [InlineData("say a\r\nop b", "say a  op b")]
     [InlineData("say a\rop b", "say a op b")]
     public void ACommandIsOneLine(string command, string sent) =>
-        Assert.Equal(sent, ServerProcessManager.OneLine(command));
+        Assert.Equal(sent, ServerCommandPipe.OneLine(command));
 
     [Fact]
     public async Task ACommandWithALineBreakReachesTheServerAsOneLine()

@@ -16,6 +16,7 @@ namespace McServerLauncher.Tests;
 /// against a comment promising it.
 /// </para>
 /// </remarks>
+[Collection(PerServerFolderTests.Collection)]   // it moves the static root folder
 public class PlayerHistoryTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), "mcl-history-" + Guid.NewGuid()

@@ -161,7 +161,13 @@ public class BedrockPortSettingTests(AvaloniaFixture ui) : IDisposable
 
     public void Dispose()
     {
-        if (Directory.Exists(_folder)) Directory.Delete(_folder, recursive: true);
+        // Saving a Bedrock port makes the app look at the firewall again, which reads Geyser's
+        // config.yml on a background thread: the file may still be open for a moment.
+        try
+        {
+            if (Directory.Exists(_folder)) Directory.Delete(_folder, recursive: true);
+        }
+        catch (IOException) { /* best-effort */ }
     }
 
     private ServerConfig Server(bool crossplay)

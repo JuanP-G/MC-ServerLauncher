@@ -89,7 +89,7 @@ public partial class TunnelRowViewModel : ObservableObject
     public bool IsDown => DownKey is not null;
 
     // Playit has not published it yet: worth saying, not a fault.
-    private bool IsWaiting => _row.Tunnel.Blocked == PlayitApiService.PendingReason;
+    private bool IsWaiting => _row.Tunnel.Blocked == PlayitTunnel.PendingReason;
 
     /// <summary>Playit has announced it will switch this tunnel off or remove it.</summary>
     public bool IsExpiring => _row.Tunnel.Expiry is not null;

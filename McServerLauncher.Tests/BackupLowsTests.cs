@@ -12,6 +12,13 @@ public class BackupLowsTests(AvaloniaFixture ui) : IDisposable
 {
     private sealed class AcceptingDialogs : IDialogService
     {
+        public Task<string?> PickZipDestinationAsync(string title, string suggestedName) =>
+            Task.FromResult<string?>(null);
+
+        public Task<MissingDependenciesChoice> AskMissingDependenciesAsync(string serverName,
+            IReadOnlyList<ContentDependencyCheck.Missing> missing) =>
+            Task.FromResult(MissingDependenciesChoice.Cancel);
+
         public Task ShowAsync(string message, string title, Window? owner = null) => Task.CompletedTask;
         public Task<bool> ConfirmAsync(string message, string title, Window? owner = null) =>
             Task.FromResult(true);

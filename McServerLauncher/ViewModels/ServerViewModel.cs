@@ -19,15 +19,11 @@ namespace McServerLauncher.ViewModels;
 /// Represents a server in the UI: its configuration, live state, embedded
 /// console, command sending and Playit integration.
 /// </summary>
-public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPlayerAdminHost, IDisposable
+public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDisposable
 {
 
     private readonly ServerProcessManager _process = new();
-    private readonly PlayitManager _playit = PlayitManager.Shared;
     private readonly PlayitAgentRunner _agent = PlayitAgentRunner.Shared;
-    private readonly Action<PlayitState> _onPlayitStateChanged;
-    private readonly Action<AgentRunState> _onAgentStateChanged;
-    private readonly ProcessStatsService _stats = new();
     private readonly ServerPropertiesService _properties = new();
     private readonly PortService _ports = new();
     private readonly JavaService _java = new();
@@ -47,11 +43,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     /// <summary>The checks, and the offers to fix them, that come before the JVM is launched.</summary>
     private readonly StartPreflight _preflight;
 
-    /// <summary>What an owner can do to the players: op, ban, kick, whitelist.</summary>
-    private readonly PlayerAdmin _admin;
-
-    /// <summary>Finds the public address of this server's Playit tunnel, and makes the tunnel.</summary>
-    private readonly TunnelAddressTracker _tunnel;
     private readonly DispatcherTimer _playitTimer;
     private readonly DispatcherTimer _autoBackupTimer;
 
@@ -126,11 +117,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     private int _hiddenStatsTicks;
     private int _hiddenPlayitTicks;
 
-    // Whose the server's tunnel is and whether it is switched off, from the last lookup.
-    private PlayitApiService.TunnelOwner _tunnelOwner;
-    private bool _tunnelDisabled;
-    private string? _tunnelBlocked;
-
     /// <summary>The player limit the card shows, from <c>server.properties</c>.</summary>
     private int _maxPlayers = 20;
 
@@ -142,55 +128,19 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     /// </summary>
     private ConsoleLineKind? _lastStdoutKind;
 
-    /// <summary>
-    /// Who is connected, as a copy the console classifier can read from the process's thread.
-    /// </summary>
-    /// <remarks>
-    /// The classifier runs where the line arrives, off the UI thread, and <see cref="ConnectedPlayers"/>
-    /// belongs to the UI thread. It only needs the names to tell a player's <c>/say</c> from a plugin
-    /// logging under its own name, so an immutable copy swapped in on every join and leave is enough.
-    /// </remarks>
-    private volatile IReadOnlySet<string> _onlineNames = new HashSet<string>();
-
-    /// <summary>The cache of <see cref="FloodgatePrefix"/>.</summary>
-    private volatile string? _floodgatePrefix;
-
     public ServerConfig Config { get; }
 
-    /// <summary>The lines of the console, what is shown after the filters, and how they arrive.</summary>
-    private readonly ConsoleBuffer _console = new();
+    /// <summary>The console: its lines and filters, the command box and what completes it.</summary>
+    public ServerConsoleViewModel Console { get; }
 
-    /// <summary>Lines of the embedded console (server stdout/stderr + the launcher's own).</summary>
-    public BulkObservableCollection<ConsoleLine> ConsoleLines => _console.Lines;
+    /// <summary>Geyser, the Bedrock address and the plugins for other versions.</summary>
+    public CrossplayViewModel Crossplay { get; }
 
-    /// <summary>
-    /// The lines currently shown in the console UI: all of <see cref="ConsoleLines"/> when nothing
-    /// is filtered, or the matching subset (kept in order, updated incrementally as new lines
-    /// arrive) while a search is typed or a category is switched off.
-    /// </summary>
-    public BulkObservableCollection<ConsoleLine> VisibleConsoleLines => _console.Visible;
+    /// <summary>The Playit tunnel: its state, its address and the signal bars on the card.</summary>
+    public ServerTunnelViewModel Tunnel { get; }
 
-    [ObservableProperty]
-    private string _consoleFilter = string.Empty;
-
-    partial void OnConsoleFilterChanged(string value) => _console.Filter = value;
-
-    /// <summary>One switch per kind of line, in the order they appear along the top of the console.</summary>
-    public IReadOnlyList<ConsoleKindFilter> ConsoleKinds => _console.Kinds;
-
-    /// <summary>True while anything at all is being hidden, so the UI can offer to undo it.</summary>
-    public bool IsConsoleFiltered => _console.IsFiltered;
-
-    /// <summary>Switches every category back on and clears the search.</summary>
-    [RelayCommand]
-    private void ShowAllConsoleKinds()
-    {
-        _console.ShowAllKinds();
-        ConsoleFilter = string.Empty;
-    }
-
-    /// <summary>Repaints the console and its switches after the colours change in the settings.</summary>
-    public void RefreshConsoleColours() => _console.RefreshColours();
+    /// <summary>Who is on, the op, ban and whitelist lists, and everyone who has been.</summary>
+    public ServerPlayersViewModel Players { get; }
 
     [ObservableProperty]
     private string _name;
@@ -199,86 +149,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     private ServerState _state = ServerState.Stopped;
 
     [ObservableProperty]
-    private PlayitState _playitState = PlayitState.Stopped;
-
-    [ObservableProperty]
-    private string _playitStatusText = Localizer.Get("Playit_Checking");
-
-    [ObservableProperty]
-    private string? _tunnelAddress;
-
-    /// <summary>How far along the public address is. Drives the line under the Playit row.</summary>
-    [ObservableProperty]
-    private TunnelAddressState _tunnelState = TunnelAddressState.Waiting;
-
-    partial void OnTunnelStateChanged(TunnelAddressState value) =>
-        OnPropertyChanged(nameof(TunnelStateText));
-
-    /// <summary>One line saying what is happening, so the box is never blank without a reason.</summary>
-    public string TunnelStateText => Localizer.Get(
-        // A tunnel Playit is not serving has no address to wait for: say why instead.
-        PlayitStatus.BlockedKey(_tunnelBlocked) ??
-        (TunnelState == TunnelAddressState.Ready
-            ? PlayitStatus.ProblemKey(_tunnelOwner, _tunnelDisabled, _agent.State, _playit.State)
-            : null)
-        ?? TunnelAddressStates.KeyFor(TunnelState));
-
-    private void SetTunnel(PlayitApiService.PlayitTunnel? tunnel)
-    {
-        _tunnelOwner = tunnel?.Owner ?? PlayitApiService.TunnelOwner.Unknown;
-        _tunnelBlocked = tunnel?.Blocked;
-        _tunnelDisabled = (tunnel?.Disabled ?? false) || (tunnel?.IsRefused ?? false);
-        if (_tunnelOwner == PlayitApiService.TunnelOwner.Installed) _playit.RefreshState();
-        RefreshPlayit();
-    }
-
-    [ObservableProperty]
-    private string _commandText = string.Empty;
-
-    [ObservableProperty]
-    private bool _isCommandHelpOpen;
-
-    /// <summary>Common commands with their explanation (for the console help).</summary>
-    public IReadOnlyList<CommandHelp> CommandHelp => SharedCommandHelp;
-
-    /// <summary>Builds a localized help entry from a resx key pair (Cmd_X_Title / Cmd_X_Desc).</summary>
-    private static CommandHelp Cmd(string insert, string key) =>
-        new(insert, Localizer.Get(key + "_Title"), Localizer.Get(key + "_Desc"));
-
-    private static readonly IReadOnlyList<CommandHelp> SharedCommandHelp = new List<CommandHelp>
-    {
-        Cmd("say ", "Cmd_Say"),
-        Cmd("list", "Cmd_List"),
-        Cmd("op ", "Cmd_Op"),
-        Cmd("deop ", "Cmd_Deop"),
-        Cmd("kick ", "Cmd_Kick"),
-        Cmd("ban ", "Cmd_Ban"),
-        Cmd("pardon ", "Cmd_Pardon"),
-        Cmd("whitelist add ", "Cmd_WlAdd"),
-        Cmd("whitelist remove ", "Cmd_WlRemove"),
-        Cmd("gamemode ", "Cmd_Gamemode"),
-        Cmd("tp ", "Cmd_Tp"),
-        Cmd("give ", "Cmd_Give"),
-        Cmd("time set ", "Cmd_TimeSet"),
-        Cmd("weather ", "Cmd_Weather"),
-        Cmd("difficulty ", "Cmd_Difficulty"),
-        Cmd("gamerule ", "Cmd_Gamerule"),
-        Cmd("seed", "Cmd_Seed"),
-        Cmd("save-all", "Cmd_SaveAll"),
-        Cmd("stop", "Cmd_Stop"),
-    };
-
-    [ObservableProperty]
     private string _statusText = Localizer.Get("Status_Stopped");
-
-    [ObservableProperty]
-    private string _cpuText = "—";
-
-    [ObservableProperty]
-    private string _ramText = "—";
-
-    [ObservableProperty]
-    private string _uptimeText = "—";
 
     [ObservableProperty]
     private string _portText = "—";
@@ -296,17 +167,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
     partial void OnIdleCountdownTextChanged(string? value) => OnPropertyChanged(nameof(HasIdleCountdown));
 
-    // --- CPU/RAM history for the mini charts (2 s sampling → 150 samples ≈ last 5 minutes) ---
-    private const int MaxStatSamples = 150;
-    private readonly List<double> _cpuHistory = new();
-    private readonly List<double> _ramHistory = new();
-
-    [ObservableProperty]
-    private IReadOnlyList<double>? _cpuSeries;
-
-    [ObservableProperty]
-    private IReadOnlyList<double>? _ramSeries;
-
     // --- Minecraft server-list style view ---
 
     [ObservableProperty]
@@ -318,13 +178,19 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
     public ServerBackupsViewModel Backups { get; }
 
+    /// <summary>The Windows Firewall notice about the Bedrock port.</summary>
+    public FirewallNoticeViewModel Firewall { get; }
+
+    /// <summary>What the folder takes on disk.</summary>
+    public ServerDiskViewModel Disk { get; }
+
+    /// <summary>The memory and speed of the run: what it starts with, what it uses and how it copes.</summary>
+    public ServerResourcesViewModel Resources { get; }
+
     /// <summary>The connection test on the network page, kept with its last result.</summary>
     public ConnectionTestViewModel ConnectionTest => _connectionTest ??= new ConnectionTestViewModel(this);
 
     private ConnectionTestViewModel? _connectionTest;
-
-    /// <summary>Everyone who has been on this server, and each one's profile.</summary>
-    public PlayerHistoryViewModel History { get; }
 
     public bool IsModded => ServerTypeCatalog.HasContent(Config.Type);
 
@@ -353,67 +219,23 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     [ObservableProperty]
     private string _playerCountText = "0/20";
 
-    /// <summary>Players connected right now (live, read from the console).</summary>
-    public BulkObservableCollection<string> ConnectedPlayers { get; } = new();
-
-    /// <summary>Operators (ops.json).</summary>
-    public BulkObservableCollection<string> OpPlayers { get; } = new();
-
-    /// <summary>Banned players (banned-players.json).</summary>
-    public BulkObservableCollection<string> BannedPlayers { get; } = new();
-
-    /// <summary>Players who have ever joined (usercache.json).</summary>
-    public BulkObservableCollection<string> KnownPlayers { get; } = new();
-
-    // --- Whitelist ---
-
-    /// <summary>Players currently in the whitelist (names).</summary>
-    public BulkObservableCollection<string> WhitelistPlayers { get; } = new();
-
-    [ObservableProperty]
-    private bool _whitelistEnabled;
-
-    [ObservableProperty]
-    private string _newWhitelistName = string.Empty;
-
     // Colors per state (status text/dot and the card's signal bars).
-    private static readonly IBrush BrushGreen = Frozen(NotificationPalette.DefaultSuccess);
-    private static readonly IBrush BrushSignalGreen = Frozen(ReachabilitySignal.ReachableColour);
-    private static readonly IBrush BrushAmber = Frozen(NotificationPalette.DefaultWarning);
-    private static readonly IBrush BrushRed = Frozen(NotificationPalette.DefaultError);
-    private static readonly IBrush BrushGray = Frozen(ReachabilitySignal.OffColour);
+    internal static readonly IBrush BrushGreen = Frozen(NotificationPalette.DefaultSuccess);
+    internal static readonly IBrush BrushAmber = Frozen(NotificationPalette.DefaultWarning);
+    internal static readonly IBrush BrushRed = Frozen(NotificationPalette.DefaultError);
+    internal static readonly IBrush BrushGray = Frozen(ReachabilitySignal.OffColour);
 
     [ObservableProperty]
     private IBrush _statusBrush = BrushRed;
 
-    [ObservableProperty]
-    private IBrush _signalBrush = BrushGray;
-
-    [ObservableProperty]
-    private string _signalHint = Localizer.Get("Signal_Off");
-
-    [ObservableProperty]
-    private bool _showTunnelWarning;
-
-    private static IBrush Frozen(string hex) => new ImmutableSolidColorBrush(Color.Parse(hex));
+    internal static IBrush Frozen(string hex) => new ImmutableSolidColorBrush(Color.Parse(hex));
 
     /// <summary>Raised when something persistable about the server changes (to save).</summary>
     public event Action? ConfigChanged;
 
     /// <summary>
-    /// The Bedrock ports the other servers have already been given.
-    /// </summary>
-    /// <remarks>
-    /// Supplied by <c>MainViewModel</c>, which is the only thing that knows the other servers exist.
-    /// It matters because the free-port search asks the operating system which UDP ports are
-    /// <em>bound right now</em>: set crossplay up on two stopped servers and both are handed 19132,
-    /// and the collision only shows up later as the second Geyser failing to bind.
-    /// </remarks>
-    public Func<IEnumerable<int>>? BedrockPortsInUse { get; set; }
-
-    /// <summary>
     /// The same ports, each with the name of the server that holds it. Supplied by
-    /// <c>MainViewModel</c> for the same reason as <see cref="BedrockPortsInUse"/>.
+    /// <c>MainViewModel</c> for the same reason as <see cref="CrossplayViewModel.BedrockPortsInUse"/>.
     /// </summary>
     public Func<IReadOnlyDictionary<int, string>>? BedrockPortOwners { get; set; }
 
@@ -434,21 +256,40 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     public ServerViewModel(ServerConfig config)
     {
         Config = config;
+        // First: from here on anything may have something to say in it.
+        Console = new ServerConsoleViewModel(new ConsoleHost(
+            Name: () => Name,
+            IsRunning: () => IsRunning,
+            CanBeAsked: () => !IsNative && State == ServerState.Running,
+            Submit: Submit,
+            Ask: line => _process.SendCommand(line),
+            Players: CompletionContextNow));
+        Tunnel = new ServerTunnelViewModel(config, _properties, _playitApi, new ServerTunnelHost(
+            Name: () => Name,
+            State: () => State,
+            Say: OnConsoleLine,
+            Save: () => ConfigChanged?.Invoke()));
+        Crossplay = new CrossplayViewModel(config, _playitApi, new CrossplayHost(
+            Name: () => Name,
+            IsRunning: () => IsRunning,
+            Say: OnConsoleLine,
+            Save: () => ConfigChanged?.Invoke(),
+            ReloadMods: () => Mods!.ReloadInstalled()));    // Mods is built further down; this runs later
         _name = config.Name;
-        _tunnelAddress = config.TunnelAddress;
 
         WireConsoleAndProcess();
-        // Keep a reference to the handler: the manager is shared, so it must be unsubscribed
-        // in ShutdownAsync or replaced view models would leak.
-        // Both the legacy system service (PlayitManager) and our embedded agent (PlayitAgentRunner)
-        // can drive the tunnel; the panel reflects whichever is in play (see PlayitStatus.Effective).
-        _onPlayitStateChanged = _ => RunOnUi(RefreshPlayit);
-        _onAgentStateChanged = _ => RunOnUi(RefreshPlayit);
-
         _wake = CreateWakeOnDemand(config);
-        _admin = new PlayerAdmin(this, _properties, _whitelist, _players);
-        _tunnel = CreateTunnelTracker(config);
+        Players = new ServerPlayersViewModel(config, _properties, _whitelist, _players, new PlayersHost(
+            IsRunning: () => IsRunning,
+            IsProcessRunning: () => _process.IsRunning,
+            SendToConsole: command => _process.SendCommand(command),
+            Echo: command => OnConsoleLine("> " + command, ConsoleLineKind.Command),
+            Say: OnConsoleLine,
+            Notify: NotifyIf,
+            WorldTouched: () => BackupCoordinator!.NoteWorldTouched(),     // likewise
+            CountChanged: UpdatePlayerCount));
         _idle = CreateIdleShutdown();
+        Firewall = new FirewallNoticeViewModel(config, () => State, () => Crossplay.IsCrossplayOn, () => ConfigChanged?.Invoke());
 
         _statsTimer = NewTimer(TimeSpan.FromSeconds(2), (_, _) => OnStatsTimerTick());
         // The Playit service runs in the background; we poll its state periodically, and the
@@ -461,14 +302,18 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
         BackupCoordinator = new BackupCoordinator(this, new WorldBackupService());
         BackupCoordinator.RestoringChanged += () => RunOnUi(OnRestoringChanged);
-        InitPerformance();
-        InitDisk();
+        Resources = new ServerResourcesViewModel(config, _properties, _java, BackupCoordinator, new ResourcesHost(
+            State: () => State,
+            CurrentProcess: () => _process.CurrentProcess,
+            StartedAtUtc: () => _process.StartedAtUtc,
+            SendToConsole: command => _process.SendCommand(command),
+            Say: OnConsoleLine,
+            Save: () => ConfigChanged?.Invoke(),
+            PlayersOnline: () => Players.ConnectedPlayers.Count,
+            RestartWithoutAgent: () => { if (CanStart) _ = StartInternalAsync(isAutoRestart: true); }));
+        Disk = new ServerDiskViewModel(config, BackupCoordinator);
 
-        // Before RefreshInfo, which refreshes the player lists and with them this.
-        History = new PlayerHistoryViewModel(this);
-
-        RefreshPort();
-        RefreshInfo();
+        RefreshFromDisk();
         Mods = new ServerModsViewModel(config) { IsServerRunning = () => IsRunning };
 
         _preflight = CreatePreflight(config);
@@ -482,8 +327,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     /// <summary>Hooks the console buffer and the server process to this view model.</summary>
     private void WireConsoleAndProcess()
     {
-        _console.Rebuilt += () => OnPropertyChanged(nameof(IsConsoleFiltered));
-        _console.Flushed += OnConsoleFlushed;
+        Console.Flushed += OnConsoleFlushed;
 
         _process.OutputReceived += OnServerLine;
         _process.StateChanged += OnServerStateChanged;
@@ -502,22 +346,13 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             StartServer: () => _ = StartInternalAsync(isAutoRestart: true),
             RunOnUi: RunOnUi), _properties, _whitelist, _players);
 
-    private TunnelAddressTracker CreateTunnelTracker(ServerConfig config) =>
-        new(config, _properties, _playitApi, new TunnelHost(
-            State: () => TunnelState,
-            SetState: state => TunnelState = state,
-            SetAddress: address => TunnelAddress = address,
-            Say: line => OnConsoleLine(line),
-            RunOnUi: RunOnUi,
-            SetTunnel: SetTunnel));
-
     private IdleShutdownController CreateIdleShutdown() =>
         new(new IdleHost(
             Minutes: () => Config.IdleShutdownMinutes,
             // Not "running" for this purpose while the console cannot be trusted to show every join:
             // an empty player list would then mean nothing. See ServerProcessManager.
             IsRunning: () => State == ServerState.Running && _process.PlayerTrackingReliable,
-            PlayerCount: () => ConnectedPlayers.Count,
+            PlayerCount: () => Players.ConnectedPlayers.Count,
             AskServer: AskServerHowManyAsync,
             WokeAtUtc: () => _wake.WokeAtUtc,
             ShowCountdown: text => IdleCountdownText = text,
@@ -556,7 +391,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             Name: () => Name,
             Say: line => OnConsoleLine(line),
             ConfigChanged: () => ConfigChanged?.Invoke(),
-            InstallMissing: (ids, progress) => Mods.InstallMissingAsync(ids, progress),
+            InstallMissing: (ids, progress) => Mods.MissingLibraries.InstallMissingAsync(ids, progress),
             // Read when a start asks, not when the host is built: the owner is set after this exists.
             BedrockPortOwners: () => BedrockPortOwners?.Invoke()),
             _java, _ports, _properties);
@@ -594,14 +429,20 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         // Mirrors first: these two are bindable properties of their own that hold a copy of the
         // config's value, and the rest of the row may depend on them being current.
         if (row.Effects.HasFlag(ConfigEffect.MirrorName)) Name = Config.Name;
-        if (row.Effects.HasFlag(ConfigEffect.MirrorTunnelAddress)) TunnelAddress = Config.TunnelAddress;
+        if (row.Effects.HasFlag(ConfigEffect.MirrorTunnelAddress)) Tunnel.TunnelAddress = Config.TunnelAddress;
 
         foreach (var name in row.ServerProperties)
             OnPropertyChanged(name);
+        foreach (var name in row.ResourcesProperties)
+            Resources.Announce(name);
+        foreach (var name in row.CrossplayProperties)
+            Crossplay.Announce(name);
+        foreach (var name in row.FirewallProperties)
+            Firewall.Announce(name);
 
         if (row.Effects.HasFlag(ConfigEffect.RereadPort)) RefreshPort();
         if (row.Effects.HasFlag(ConfigEffect.RereadInfo)) RefreshInfo();
-        if (row.Effects.HasFlag(ConfigEffect.RefreshSignal)) UpdateSignal();
+        if (row.Effects.HasFlag(ConfigEffect.RefreshSignal)) Tunnel.UpdateSignal();
         // The listener holds a real socket on the server's port, so switching it on has to open one
         // now. It used to wait for the next stop, i.e. until the server had been run once. Through
         // FollowPortChange so that a running server is left alone: its ports are already busy, and
@@ -609,11 +450,11 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         // port are switched on and moved while the server runs, the usual way to set them up).
         if (row.Effects.HasFlag(ConfigEffect.RestartWakeListener)) FollowPortChange();
         if (row.Effects.HasFlag(ConfigEffect.ReloadBackups)) Backups.RefreshIfLoaded();
-        if (row.Effects.HasFlag(ConfigEffect.RecheckFirewall)) _ = RefreshFirewallNoticeAsync();
+        if (row.Effects.HasFlag(ConfigEffect.RecheckFirewall)) _ = Firewall.RefreshFirewallNoticeAsync();
         if (row.Effects.HasFlag(ConfigEffect.RefreshTunnels))
         {
-            _ = _tunnel.RefreshAsync();
-            _ = RefreshBedrockAddressAsync();
+            _ = Tunnel.RefreshAsync();
+            _ = Crossplay.RefreshBedrockAddressAsync();
         }
 
         if (row.ModsProperties.Length > 0 || row.Effects != ConfigEffect.None)
@@ -635,22 +476,14 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         if (_active) return;
         _active = true;
 
-        _playit.StateChanged += _onPlayitStateChanged;
-        _agent.StateChanged += _onAgentStateChanged;
-
         _playitTimer.Start();
-        _playit.RefreshState();
-        // Sync directly: the shared manager/agent may already know the state (another view model
-        // refreshed it before we subscribed), in which case no change event will fire.
-        RefreshPlayit();
-
-        _ = _tunnel.RefreshAsync();
+        Tunnel.Activate();
 
         // Crossplay is a remembered setting, so it gets checked rather than assumed: the tunnel's
         // public port can change, and Geyser has to be re-pointed at it or the server quietly stops
         // being reachable from Bedrock.
-        _ = RefreshBedrockAddressAsync();
-        _ = RefreshFirewallNoticeAsync();
+        _ = Crossplay.RefreshBedrockAddressAsync();
+        _ = Firewall.RefreshFirewallNoticeAsync();
 
         // Also here, not only on the transition to Stopped: opening the app finds every server
         // already stopped and fires no state change, so waiting for one would mean wake-on-demand
@@ -658,7 +491,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         _wake.Start();
 
         // Prunes and, the first time ever, imports the server's old logs — in the background.
-        History.Start();
+        Players.History.Start();
     }
 
     // --- Tray-aware polling ---
@@ -676,14 +509,14 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         // Before the throttle below, on purpose: the whole point of stopping an empty server is to
         // stop it while nobody is watching, which is exactly when the window is in the tray.
         _idle.Check();
-        ProbePerformance();
+        Resources.ProbePerformance();
 
         // Also before the throttle: a PC short of memory is the case where the window is most likely
         // to be in the tray, and a check every hundred seconds instead of ten would come too late.
-        AdjustAgent();
+        Resources.AdjustAgent();
 
         if (MainWindowHidden && ++_hiddenStatsTicks % 10 != 0) return;
-        UpdateStats();
+        Resources.UpdateStats();
     }
 
     /// <summary>
@@ -706,52 +539,13 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     {
         if (MainWindowHidden && ++_hiddenPlayitTicks % 10 != 0) return;
 
-        // The system's own Playit service only matters when the app's agent is not the one in use:
-        // asking it otherwise meant a systemctl every three seconds, per server, for an answer the
-        // panel then ignored.
-        if (!_agent.HasSecret || _tunnelOwner == PlayitApiService.TunnelOwner.Installed)
-            _playit.RefreshState();
+        Tunnel.RefreshSystemState();
         // Every ~30 s (10 ticks of 3 s; ~5 min while in the tray) refresh the tunnel address.
         if (++_playitTickCounter % 10 == 0)
         {
-            _ = _tunnel.RefreshAsync();
-            _ = RefreshBedrockAddressAsync();   // no-op unless this server does crossplay
+            _ = Tunnel.RefreshAsync();
+            _ = Crossplay.RefreshBedrockAddressAsync();   // no-op unless this server does crossplay
         }
-    }
-
-    /// <summary>Recomputes the tunnel status/signal from whichever data-plane is in play.</summary>
-    private void RefreshPlayit()
-    {
-        PlayitState = PlayitStatus.Effective(_tunnelOwner, _tunnelDisabled,
-            _agent.HasSecret, _agent.State, _playit.State);
-        // The wording follows the same agent the state does.
-        var appAgent = _tunnelOwner switch
-        {
-            PlayitApiService.TunnelOwner.App => true,
-            PlayitApiService.TunnelOwner.Installed => false,
-            _ => _agent.HasSecret
-        };
-        PlayitStatusText = _tunnelDisabled
-            ? Localizer.Get("Playit_TunnelDisabled")
-            : PlayitStatus.Text(appAgent, _agent.State, PlayitState, _playit.IsInstalled);
-        OnPropertyChanged(nameof(TunnelStateText));
-        UpdateSignal();
-    }
-
-    /// <summary>Shows how reachable the server is: see <see cref="ReachabilitySignal"/>.</summary>
-    private void UpdateSignal()
-    {
-        var signal = ReachabilitySignal.For(State, Config.PlayitEnabled, PlayitState);
-
-        SignalBrush = signal.Kind switch
-        {
-            SignalKind.Transition => BrushAmber,
-            SignalKind.Off => BrushGray,
-            SignalKind.NoTunnel => BrushRed,
-            _ => BrushSignalGreen
-        };
-        SignalHint = Localizer.Get(signal.HintKey);
-        ShowTunnelWarning = signal.ShowTunnelWarning;
     }
 
     public bool IsRunning => State is ServerState.Running or ServerState.Starting or ServerState.Stopping;
@@ -843,60 +637,56 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         var previous = State;
         State = state;
         ShowStatus();
-        UpdateSignal();
+        Tunnel.UpdateSignal();
 
         if (state == ServerState.Running)
         {
-            _stats.Reset();
+            Resources.ResetSampling();
             _statsTimer.Start();
             _wake.ServerReady();   // the time a woken server waits for its player runs from here
-            BeginPerformanceWatch();
+            Resources.BeginPerformanceWatch();
             _lastRunningAtUtc = DateTime.UtcNow;
 
             // The interval starts now: the pre-start backup already covers the world as it is.
             BackupCoordinator.ClockStarted(DateTime.UtcNow);
             _autoBackupTimer.Start();
 
-            _ = RecheckFirewallAfterStartAsync();   // once Geyser listens
+            _ = Firewall.RecheckFirewallAfterStartAsync();   // once Geyser listens
         }
         else if (state == ServerState.Stopped)
         {
             _statsTimer.Stop();
             _autoBackupTimer.Stop();
-            EndPerformanceWatch();
+            Resources.EndPerformanceWatch();
             MemoryBudget.Release(Config.Id);
 
             // From Stopping, the app or the console asked for it; from anything else, it ended by itself.
-            _memoryFinish = FinishMemoryRunAsync(previous == ServerState.Stopping ? SessionEnd.Stopped : SessionEnd.Crashed);
+            Resources.FinishRun(previous == ServerState.Stopping ? SessionEnd.Stopped : SessionEnd.Crashed);
 
             // Explicitly, not just by waiting for the next check: see IdleShutdownController.Reset.
             _idle.Reset();
 
-            CpuText = RamText = UptimeText = "—";
-            _cpuHistory.Clear();
-            _ramHistory.Clear();
-            CpuSeries = null;
-            RamSeries = null;
-            ConnectedPlayers.Clear();
-            SnapshotOnline();
-            History.OnServerStopped();
+            Resources.ClearFigures();
+            Players.ConnectedPlayers.Clear();
+            Players.SnapshotOnline();
+            Players.History.OnServerStopped();
             UpdatePlayerCount();
-            RefreshPlayers(); // the files (ops/banned/whitelist) may have changed
+            Players.RefreshPlayers(); // the files (ops/banned/whitelist) may have changed
             _wake.Start();
-            _ = RefreshFirewallNoticeAsync();   // the sleeping listener is the launcher's, not Java's
-            _admin.ServerStopped();   // the next start reads the file as it is
+            _ = Firewall.RefreshFirewallNoticeAsync();   // the sleeping listener is the launcher's, not Java's
+            Players.ServerStopped();   // the next start reads the file as it is
 
             // However it stopped — a crash, "stop" typed in the console. A stop the app asked for
             // notes the world itself, holding it; this one waits until nothing else is reading it.
             BackupCoordinator.ServerStopped();
-            RemeasureDiskIfShown();   // logs closed, the world saved
+            Disk.RemeasureIfShown();   // logs closed, the world saved
         }
         else if (state == ServerState.Starting)
         {
-            ResetCompletionForNewRun();
-            _floodgatePrefix = null;   // re-read: the owner may have changed it while it was stopped
-            ConnectedPlayers.Clear();
-            SnapshotOnline();
+            Console.ResetCompletionForNewRun();
+            Players.ForgetFloodgatePrefix();   // the owner may have changed it while it was stopped
+            Players.ConnectedPlayers.Clear();
+            Players.SnapshotOnline();
             UpdatePlayerCount();
         }
 
@@ -911,7 +701,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         StartCommand.NotifyCanExecuteChanged();
         StopCommand.NotifyCanExecuteChanged();
         RestartCommand.NotifyCanExecuteChanged();
-        SendCommandCommand.NotifyCanExecuteChanged();
+        Console.SendCommandCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>
@@ -933,31 +723,31 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     {
         // First of all: the answer to the speed probe is not for the console, nor the log on disk,
         // nor the player history, so nothing below may see it.
-        if (SwallowProbeAnswer(line)) return;
+        if (Resources.SwallowProbeAnswer(line)) return;
         // Nor the answer to the console's own question for its commands (see Completion).
-        if (SwallowHelpAnswer(line)) return;
+        if (Console.SwallowHelpAnswer(line)) return;
 
         // Only standard output's own previous line: standard error arrives on another thread, and
         // a JVM warning landing between two lines of the mod list must not decide what they are.
         var kind = ConsoleLineClassifier.Classify(line, source,
-            source == ConsoleSource.Stdout ? _lastStdoutKind : null, _onlineNames, FloodgatePrefix);
+            source == ConsoleSource.Stdout ? _lastStdoutKind : null, Players.OnlineNames, Players.FloodgatePrefix);
         if (source == ConsoleSource.Stdout) _lastStdoutKind = kind;
 
         OnConsoleLine(line, kind);
 
         // Here, on the output's own thread, so writing the history to disk never holds up the UI.
         // Before the chat guard below: chat is something the history records on purpose.
-        if (source == ConsoleSource.Stdout) History.OnServerLine(line, _onlineNames);
+        if (source == ConsoleSource.Stdout) Players.History.OnServerLine(line, Players.OnlineNames);
 
         // Chat is the one part of the console a player writes, so nothing below may react to it:
         // each detector is anchored on its own, and this keeps one that is not — or a future one —
         // from being driven by whatever somebody types.
         if (kind == ConsoleLineKind.Chat) return;
 
-        WatchForOutOfMemory(line);
-        WatchForLag(line);
-        WatchForAgentError(line);
-        WatchForWindow(line);
+        Resources.WatchForOutOfMemory(line);
+        Resources.WatchForLag(line);
+        Resources.WatchForAgentError(line);
+        Resources.WatchForWindow(line);
 
         // The server's own answer to "seed": remembered in case the world's files cannot be read.
         if (source == ConsoleSource.Stdout && WorldSeed.FromConsoleLine(line) is { } seed)
@@ -1020,12 +810,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
     private void OnConsoleLine(string text, ConsoleLineKind kind)
     {
-        // Off the UI thread on purpose (this is often called from a background thread): file I/O
-        // shouldn't block RunOnUi's dispatch of the in-memory console update. The file keeps the
-        // plain text — the kind is a way of looking at the console, not part of the record.
-        ConsoleLogService.Shared.Log(Name, text);
-
-        _console.Enqueue(new ConsoleLine(text, kind));
+        Console.Add(text, kind);
     }
 
     /// <summary>What reacts to the content of the lines that just went on screen.</summary>
@@ -1040,7 +825,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             if (line.Kind is ConsoleLineKind.Chat or ConsoleLineKind.Launcher or ConsoleLineKind.Command)
                 continue;
 
-            TrackPlayers(line.Text);
+            Players.TrackPlayers(line.Text);
             WarnAboutModdedKick(line.Text);
             WarnAboutRejectedPath(line.Text);
         }
@@ -1096,52 +881,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
         _moddedKickWarned = true;
         OnConsoleLine(Localizer.Get("Msg_CrossplayModdedKick"));
-    }
-
-    /// <summary>
-    /// What this server's Floodgate puts in front of a Bedrock player's name, as its config says.
-    /// </summary>
-    /// <remarks>
-    /// Read from the file once per start, not per line: the server only reads it when it starts
-    /// too, and every console line asks. Before the first start it is read on first use, which is
-    /// when the history imports the old logs.
-    /// </remarks>
-    public string FloodgatePrefix => _floodgatePrefix ??= FloodgateConfig.ReadUsernamePrefix(Config);
-
-    private void SnapshotOnline() =>
-        _onlineNames = new HashSet<string>(ConnectedPlayers, StringComparer.OrdinalIgnoreCase);
-
-    // Live connected players, read from the join/leave messages in the console.
-    private void TrackPlayers(string line)
-    {
-        var prefix = FloodgatePrefix;
-        var joined = ConsoleLineClassifier.NameBefore(line, " joined the game", prefix);
-        if (joined is not null)
-        {
-            if (!ConnectedPlayers.Contains(joined)) ConnectedPlayers.Add(joined);
-            BackupCoordinator.NoteWorldTouched();   // even if they leave before the clock next looks
-            SnapshotOnline();
-            History.RequestRefresh();
-            UpdatePlayerCount();
-            NotifyIf(NotificationKind.PlayerJoined,
-                Localizer.Format("Notif_PlayerJoinedFmt", joined));
-            return;
-        }
-
-        var left = ConsoleLineClassifier.NameBefore(line, " left the game", prefix);
-        if (left is not null)
-        {
-            ConnectedPlayers.Remove(left);
-            SnapshotOnline();
-            History.RequestRefresh();
-            UpdatePlayerCount();
-            NotifyIf(NotificationKind.PlayerLeft, Localizer.Format("Notif_PlayerLeftFmt", left));
-            return;
-        }
-
-        var death = DeathMessageDetector.Detect(line, prefix);
-        if (death is not null)
-            NotifyIf(NotificationKind.PlayerDeath, death);
     }
 
     /// <summary>
@@ -1215,17 +954,16 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
         try
         {
-            // Before RefreshPort and the busy-port check below: while the server sleeps we are the
+            // Before rereading the port and the busy-port check below: while the server sleeps we are the
             // ones holding its port, and the check would offer to kill our own process.
             _wake.Stop();
 
-            RefreshPort();
-            RefreshInfo();
+            RefreshFromDisk();
 
             if (!await PassPreflightAsync(isAutoRestart))
                 return;
 
-            var plan = await DecideMemoryAsync();
+            var plan = await Resources.DecideMemoryAsync();
 
             await LaunchAsync(plan, shutdowns);
             Backups.RefreshIfLoaded();
@@ -1302,7 +1040,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
 
         // Correct a Geyser config the app wrote before it knew better. Cheap, and it is the
         // only thing that fixes a server already sitting on the wrong authentication.
-        if (Config.CrossplayEnabled && _crossplay.RepairConfig(Config) is { } repaired)
+        if (Config.CrossplayEnabled && Crossplay.RepairConfig() is { } repaired)
             OnConsoleLine(repaired);
 
         // Before the dependency check, which should see the versions the server is about to run with.
@@ -1341,20 +1079,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     }
 
     /// <summary>
-    /// The memory this run gets. Decided in the background because it asks the Java what it is,
-    /// which also leaves the version remembered for the one Start asks when building the command
-    /// line, instead of starting a JVM on the UI thread.
-    /// </summary>
-    private async Task<MemoryPlan> DecideMemoryAsync()
-    {
-        await _memoryFinish;
-        var (plan, notes) = await Task.Run(PlanMemory);
-        foreach (var note in notes) OnConsoleLine(note);
-        MemoryPlan = plan;
-        return plan;
-    }
-
-    /// <summary>
     /// Backs up the world right before touching it again, and launches the JVM.
     /// </summary>
     /// <remarks>
@@ -1370,7 +1094,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         {
             if (shutdowns != _shutdowns) return;
             MemoryBudget.Reserve(Config.Id, plan.CeilingMb);
-            BeginMemoryRun(plan);
+            Resources.BeginMemoryRun(plan);
             try
             {
                 _process.Start(Config, plan.Flags);
@@ -1378,7 +1102,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             catch
             {
                 MemoryBudget.Release(Config.Id);
-                AbandonMemoryRun();
+                Resources.AbandonMemoryRun();
                 throw;
             }
         });
@@ -1400,7 +1124,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         try
         {
             // A start that dies over the memory agent is the agent's doing, not a crash to count.
-            if (TryRecoverFromAgentFailure()) return;
+            if (Resources.TryRecoverFromAgentFailure()) return;
 
             var reason = _crashReports.FindRecentCrashReason(Config.FolderPath, _process.StartedAtUtc);
             var codeText = exitCode?.ToString() ?? "?";
@@ -1526,33 +1250,19 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         await StartInternalAsync(isAutoRestart: false);
     }
 
-    private bool CanSend => IsRunning && !string.IsNullOrWhiteSpace(CommandText);
+    /// <summary>Who the command box can offer by name.</summary>
+    private CompletionContext CompletionContextNow() => new(
+        Players.ConnectedPlayers.ToList(),
+        Players.KnownPlayers.Concat(Players.WhitelistPlayers).Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
+        Players.OpPlayers.ToList());
 
-    [RelayCommand(CanExecute = nameof(CanSend))]
-    private void SendCommand()
+    /// <summary>A command typed in the console's box, on its way to the server.</summary>
+    private void Submit(string cmd)
     {
-        var cmd = ServerProcessManager.OneLine(CommandText).Trim();   // what the console shows is what is sent
-        if (cmd.Length == 0) return;
-        DisarmProbe();   // what they asked for must reach them, not the probe
+        Resources.DisarmProbe();   // what they asked for must reach them, not the probe
         OnConsoleLine("> " + cmd, ConsoleLineKind.Command);
         _process.SendCommand(cmd);
         if (WorldCommand.Touches(cmd)) BackupCoordinator.NoteWorldTouched();   // a /fill, with nobody on
-        CommandText = string.Empty;
-    }
-
-    partial void OnCommandTextChanged(string value)
-    {
-        SendCommandCommand.NotifyCanExecuteChanged();
-        UpdateCompletion();
-    }
-
-    /// <summary>Puts the chosen help command into the box (ready to complete and send).</summary>
-    [RelayCommand]
-    private void UseCommand(CommandHelp? item)
-    {
-        if (item is null) return;
-        CommandText = item.Insert;
-        IsCommandHelpOpen = false;
     }
 
     /// <summary>Writes a line the launcher itself says into this server's console.</summary>
@@ -1565,39 +1275,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
     /// <summary>Re-reads this server's tunnel addresses now, instead of waiting for the 30 s timer.</summary>
     public async Task RefreshTunnelInfoAsync()
     {
-        await _tunnel.RefreshAsync();
-        await RefreshBedrockAddressAsync();   // no-op unless this server does crossplay
+        await Tunnel.RefreshAsync();
+        await Crossplay.RefreshBedrockAddressAsync();   // no-op unless this server does crossplay
     }
-
-    [RelayCommand(CanExecute = nameof(HasTunnelAddress))]
-    private async Task CopyTunnelAddress()
-    {
-        if (string.IsNullOrEmpty(TunnelAddress)) return;
-        if (AppWindows.Main?.Clipboard is { } cb)
-            await cb.SetTextAsync(TunnelAddress);
-    }
-
-    private bool HasTunnelAddress => !string.IsNullOrEmpty(TunnelAddress);
-
-    partial void OnTunnelAddressChanged(string? value)
-    {
-        var normalized = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-        if (Config.TunnelAddress != normalized)
-        {
-            Config.TunnelAddress = normalized;
-            ConfigChanged?.Invoke();
-        }
-        CopyTunnelAddressCommand.NotifyCanExecuteChanged();
-    }
-
-    [RelayCommand]
-    private void ClearConsole() => _console.Clear();
-
-    /// <summary>
-    /// Creates (if it doesn't exist) the Playit tunnel for this server's port, using the write
-    /// key. Messages are shown in the server's console.
-    /// </summary>
-    public Task CreateTunnelAsync(string writeKey) => _tunnel.CreateAsync(writeKey, Name);
 
     private void RefreshPort()
     {
@@ -1627,110 +1307,13 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
             : ServerPropertiesService.DefaultMaxPlayers;
         UpdatePlayerCount();
         LoadIcon();
-        RefreshPlayers();
+        Players.RefreshPlayers();
     }
-
-    private void RefreshWhitelist(IReadOnlyDictionary<string, string>? props = null)
-    {
-        props ??= _properties.Read(Config.PropertiesPath);
-        WhitelistEnabled = ServerPropertiesService.GetBool(props, "white-list", fallback: false);
-
-        WhitelistPlayers.Clear();
-        foreach (var name in _whitelist.ReadNames(Config.FolderPath))
-            WhitelistPlayers.Add(name);
-    }
-
-    [RelayCommand]
-    private async Task AddToWhitelist()
-    {
-        if (await _admin.AddToWhitelistAsync(NewWhitelistName))
-            NewWhitelistName = string.Empty;
-    }
-
-    /// <summary>The switch on the whitelist card: turns it off without emptying it, or back on.</summary>
-    [RelayCommand]
-    private Task ToggleWhitelist() => _admin.SetWhitelistAsync(!WhitelistEnabled);
-
-    /// <summary>
-    /// The settings page wrote <paramref name="changes"/> into server.properties; see
-    /// <see cref="PlayerAdmin.FollowSavedPropertiesAsync"/>.
-    /// </summary>
-    internal Task FollowSavedPropertiesAsync(IReadOnlyDictionary<string, string> changes) =>
-        _admin.FollowSavedPropertiesAsync(changes);
-
-    [RelayCommand]
-    private Task RemoveFromWhitelist(string? name) => _admin.RemoveFromWhitelistAsync(name);
 
     // The icon players see in the server list is server-icon.png (root, 64x64).
     private void LoadIcon() => ServerIcon = ServerIconImage.Load(Config.FolderPath);
 
-    private void UpdatePlayerCount() => PlayerCountText = $"{ConnectedPlayers.Count}/{_maxPlayers}";
-
-    /// <summary>Reads ops.json, banned-players.json, usercache.json and the whitelist.</summary>
-    [RelayCommand]
-    private void RefreshPlayers()
-    {
-        ReplaceAll(OpPlayers, _players.ReadOps(Config.FolderPath));
-        ReplaceAll(BannedPlayers, _players.ReadBanned(Config.FolderPath));
-        ReplaceAll(KnownPlayers, _players.ReadKnown(Config.FolderPath));
-        RefreshWhitelist();
-        History.RequestRefresh();
-    }
-
-    /// <summary>
-    /// Refills one of the player lists, announcing the result once instead of once per name.
-    /// </summary>
-    private static void ReplaceAll(BulkObservableCollection<string> target, IEnumerable<string> items) =>
-        target.ReplaceAll(items);
-
-    [RelayCommand]
-    private Task OpPlayer(string? name) => _admin.OpAsync(name);
-
-    [RelayCommand]
-    private Task DeopPlayer(string? name) => _admin.DeopAsync(name);
-
-    [RelayCommand]
-    private Task KickPlayer(string? name) => _admin.KickAsync(name);
-
-    [RelayCommand]
-    private Task BanPlayer(string? name) => _admin.BanAsync(name);
-
-    [RelayCommand]
-    private Task PardonPlayer(string? name) => _admin.PardonAsync(name);
-
-    private void UpdateStats()
-    {
-        var sample = _stats.Sample(_process.CurrentProcess,
-            Config.Type == ServerType.Horizon ? HorizonSetup.EngineProcessName : null);
-        if (sample is null)
-        {
-            CpuText = RamText = UptimeText = "—";
-            return;
-        }
-
-        // The memory only this server holds, not the working set Task Manager shows (see ProcessMemory).
-        var ramMb = MemoryReadout.OwnMb(sample, _memTracker?.Collector ?? GcCollector.Unknown);
-        _memTracker?.AddSample(sample.PrivateMb, ConnectedPlayers.Count);
-        PumpGcLog();
-        FeedPerformance(sample);
-
-        CpuText = $"{sample.CpuPercent:0.#} %";
-        RamText = ByteSize.Megabytes(ramMb);
-        UptimeText = FormatUptime(sample.Uptime);
-
-        // Feed the mini charts; snapshots because the Sparkline control re-renders per assignment.
-        _cpuHistory.Add(sample.CpuPercent);
-        _ramHistory.Add(ramMb);
-        if (_cpuHistory.Count > MaxStatSamples) _cpuHistory.RemoveAt(0);
-        if (_ramHistory.Count > MaxStatSamples) _ramHistory.RemoveAt(0);
-        CpuSeries = _cpuHistory.ToArray();
-        RamSeries = _ramHistory.ToArray();
-    }
-
-    internal static string FormatUptime(TimeSpan t) =>
-        t.TotalHours >= 1
-            ? Localizer.Format("Uptime_HmsFmt", (int)t.TotalHours, t.Minutes, t.Seconds)
-            : Localizer.Format("Uptime_MsFmt", t.Minutes, t.Seconds);
+    private void UpdatePlayerCount() => PlayerCountText = $"{Players.ConnectedPlayers.Count}/{_maxPlayers}";
 
     /// <summary>
     /// The mirror of <see cref="Activate"/>: stops watching, and stops the server if it is running.
@@ -1746,8 +1329,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         if (_active)
         {
             _active = false;
-            _playit.StateChanged -= _onPlayitStateChanged; // the manager is shared and outlives us
-            _agent.StateChanged -= _onAgentStateChanged;   // the agent runner is shared too
+            Tunnel.Deactivate();   // the manager and the agent are shared and outlive us
         }
 
         _statsTimer.Stop();
@@ -1755,7 +1337,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         _playitTimer.Stop();
         _autoBackupTimer.Stop();
         Mods.Shutdown();                               // cancels anything the store was fetching
-        History.Shutdown();                            // drops a rebuild that was waiting its turn
+        Players.History.Shutdown();                            // drops a rebuild that was waiting its turn
         _connectionTest?.Cancel();                     // nobody is left to read what it measures
         _wake.Stop();                                  // frees the port we answer on while asleep
         _shutdowns++;                                  // a start still getting ready must not launch
@@ -1764,7 +1346,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         // closing, so the Stopped event may never run to note it.
         Func<Task>? stop = _process.IsRunning ? () => _process.StopAsync(StopTimeout) : null;
         await BackupCoordinator.ShutdownAsync(stop);
-        await FinishMemoryRunAsync(SessionEnd.AppClosed);  // the Stopped event may never get to run
+        await Resources.FinishMemoryRunAsync(SessionEnd.AppClosed);  // the Stopped event may never get to run
     }
 
     /// <summary>
@@ -1780,7 +1362,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         // Here and not in ShutdownAsync: the constructor subscribes, and a server that was only
         // shut down must go on following its config.
         Config.PropertyChanged -= OnConfigPropertyChanged;
-        _diskCts?.Cancel();
+        Disk.CancelMeasurement();
         _wake.Dispose();
         _process.Dispose();
         BackupCoordinator.Dispose();
@@ -1791,25 +1373,14 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IPl
         GC.SuppressFinalize(this);
     }
 
-    ServerConfig IPlayerAdminHost.Config => Config;
-    bool IPlayerAdminHost.IsProcessRunning => _process.IsRunning;
-    bool IPlayerAdminHost.WhitelistEnabled => WhitelistEnabled;
-    void IPlayerAdminHost.SendToConsole(string command) => _process.SendCommand(command);
-    void IPlayerAdminHost.Echo(string command) => OnConsoleLine("> " + command, ConsoleLineKind.Command);
-    void IPlayerAdminHost.Say(string line) => OnConsoleLine(line);
-    void IPlayerAdminHost.RefreshWhitelist() => RefreshWhitelist();
-    void IPlayerAdminHost.RefreshPlayers() => RefreshPlayers();
-    void IPlayerAdminHost.ShowWhitelistEnabled(bool on) => WhitelistEnabled = on;
-    void IPlayerAdminHost.ResyncWhitelistSwitch() => OnPropertyChanged(nameof(WhitelistEnabled));
-
     ServerConfig IBackupHost.Config => Config;
     bool IBackupHost.IsProcessRunning => _process.IsRunning;
     bool IBackupHost.IsPreparing => IsPreparing;
-    int IBackupHost.PlayersOnline => ConnectedPlayers.Count;
+    int IBackupHost.PlayersOnline => Players.ConnectedPlayers.Count;
     void IBackupHost.SendToConsole(string command) => _process.SendCommand(command);
     void IBackupHost.Say(string line) => OnConsoleLine(line);
 
-    private static void RunOnUi(Action action)
+    internal static void RunOnUi(Action action)
     {
         if (Dispatcher.UIThread.CheckAccess())
             action();

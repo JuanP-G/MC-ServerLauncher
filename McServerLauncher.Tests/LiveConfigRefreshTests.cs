@@ -89,8 +89,8 @@ public class LiveConfigRefreshTests : IDisposable
 
         Assert.Equal("1.21.4", mods.FilterVersionText);
         Assert.Contains(nameof(mods.FilterVersionText), seen);
-        Assert.Contains("1.21.4", mods.ActiveFilters.Select(f => f.Label));
-        Assert.DoesNotContain("1.21.1", mods.ActiveFilters.Select(f => f.Label));
+        Assert.Contains("1.21.4", mods.Search.ActiveFilters.Select(f => f.Label));
+        Assert.DoesNotContain("1.21.1", mods.Search.ActiveFilters.Select(f => f.Label));
     }
 
     [Fact]
@@ -98,20 +98,20 @@ public class LiveConfigRefreshTests : IDisposable
     {
         var config = Config(ServerType.Fabric);
         var mods = new ServerModsViewModel(config);
-        var before = mods.BrowseTags;
+        var before = mods.Search.BrowseTags;
 
         // A version change leaves the catalogue alone — rebuilding would throw away the categories
         // the user picked for no reason.
         config.GameVersion = "1.21.4";
         mods.RefreshFromConfig();
-        Assert.Same(before, mods.BrowseTags);
+        Assert.Same(before, mods.Search.BrowseTags);
 
         // Crossing into the other family does not: Modrinth's plugin categories are not its mod
         // ones, and a chip that no longer exists there filters on nothing.
         config.Type = ServerType.Paper;
         mods.RefreshFromConfig();
-        Assert.NotSame(before, mods.BrowseTags);
-        Assert.Empty(mods.SelectedTags);
+        Assert.NotSame(before, mods.Search.BrowseTags);
+        Assert.Empty(mods.Search.SelectedTags);
     }
 
     [Fact]

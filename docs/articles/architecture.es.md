@@ -72,11 +72,11 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 |---|---|
 | `Models/` | Datos puros: configuración persistida (`ServerConfig`), ajustes (`AppSettings`), enums (`ServerState`, `PlayitState`). Dos subcarpetas guardan las formas que vienen de fuera: `Modrinth/` (lo que devuelve la API) y `Store/` (lo que enseña la tienda, independientemente de su origen). |
 | `Services/` | Toda la lógica sin interfaz: procesos, archivos, red, Java, Playit, puertos, etc. Cada servicio es una clase pequeña y centrada. |
-| `ViewModels/` | El estado y los comandos a los que se enlaza la interfaz (`MainViewModel`, `ServerViewModel`, uno por panel: `ServerModsViewModel`, `ServerBackupsViewModel`, `ModDetailsViewModel`, y uno por sección de la ventana: `TunnelsViewModel`, `SettingsViewModel`). Estado enlazable y `RelayCommand`s, no controles de Avalonia. |
+| `ViewModels/` | El estado y los comandos a los que se enlaza la interfaz (`MainViewModel`, `ServerViewModel` y uno por zona de su página, uno por panel: `ServerModsViewModel`, `ServerBackupsViewModel`, `ModDetailsViewModel`, y uno por sección de la ventana: `TunnelsViewModel`, `SettingsViewModel`). Estado enlazable y `RelayCommand`s, no controles de Avalonia. |
 | `Views/` | Las ventanas, los diálogos y las secciones de la ventana principal en `.axaml` (XAML de Avalonia), y su code-behind ligero. |
 | `Localization/` | El sistema de traducción (`Localizer` + la extensión de marcado `{loc:Loc}`). |
-| `Behaviors/` | Comportamientos adjuntos: `AutoScrollBehavior` (la consola sigue la última línea mientras se esté abajo del todo), `ResetScrollBehavior` (una lista vuelve arriba cuando su contenido se *sustituye*, no cuando se añade), el color del MOTD en `MinecraftMotd` y el Markdown en `MarkdownBody`. |
-| `Controls/` | Controles propios: `Sparkline` para las mini-gráficas de CPU/RAM, `MarqueeText` para los nombres que se deslizan cuando no caben, y las marcas que viajan por los menús (`SlidingIndicator`, `TabUnderline`, `SelectionMarker`). |
+| `Behaviors/` | Comportamientos adjuntos: `AutoScrollBehavior` (la consola sigue la última línea mientras se esté abajo del todo), `ResetScrollBehavior` (una lista vuelve arriba cuando su contenido se *sustituye*, no cuando se añade), las dos sobre `ItemsSourceWatcher` (los cambios de la colección que muestre la lista en cada momento), el color del MOTD en `MinecraftMotd` y el Markdown en `MarkdownBody`. |
+| `Controls/` | Controles propios: `Sparkline` para las mini-gráficas de CPU/RAM, `MarqueeText` para los nombres que se deslizan cuando no caben, `ButtonBar` (la barra del panel de servidor nuevo: la casilla del centro pasa a su propia fila si los textos no caben), y las marcas que viajan por los menús (`SlidingIndicator`, `TabUnderline`, `SelectionMarker`). |
 | `Styles/` | `Shared.axaml`: los estilos que necesita más de una vista (`Border.card`, `Border.tile`, el texto de las estadísticas, los botones secundarios…), y `Motion.axaml`: todo el movimiento de la app. Los dos se incluyen desde `App.axaml`. |
 | `Resources/` | `Strings*.resx` (traducciones), `app.ico` y los dos archivos de datos de la tienda (`store-tags.json`, `store-summaries.json`). |
 
@@ -89,7 +89,7 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 >
 > **Los view models pequeños** cuelgan de esos: `PlayerHistoryViewModel` (anota lo que hacen los
 > jugadores desde la consola del servidor y muestra a todos los que han pasado por él, con su ficha;
-> lo construye `ServerViewModel` como `History`), `TunnelRowViewModel` y `TunnelSuggestionViewModel`
+> lo construye `ServerPlayersViewModel` como `History`), `TunnelRowViewModel` y `TunnelSuggestionViewModel`
 > (una línea de la tabla de Túneles y de su panel de «cosas que puedo arreglar»),
 > `CleanupSuggestionViewModel` (una fila del panel de limpieza), `ConnectionStepViewModel` y `ProbeRow`
 > (un tramo de la prueba de conexión y una fila de su tabla técnica), `ConsoleKindFilter` (un tipo de
@@ -130,8 +130,8 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 > él mismo de sus cambios.
 
 > **Una sola tabla dice qué alimenta cada campo de la config.** `ServerConfigEffects` tiene una fila
-> por propiedad de `ServerConfig`: qué propiedades de `ServerViewModel` y `ServerModsViewModel` hay
-> que anunciar, y qué hay que rehacer que una notificación no sabe expresar —releer el puerto,
+> por propiedad de `ServerConfig`: qué propiedades de `ServerViewModel` y de sus view models de mods,
+> recursos y crossplay hay que anunciar, y qué hay que rehacer que una notificación no sabe expresar —releer el puerto,
 > reescanear la carpeta de contenido, cerrar la ficha de la tienda, volver a buscar, reabrir el
 > listener de despertar, recargar los backups—. `ServerViewModel` se suscribe una vez a
 > `Config.PropertyChanged` y aplica la fila, en el hilo de interfaz (el crossplay escribe el puerto
@@ -205,9 +205,17 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 >   cuentas).
 > - **Cómo hablan con el view model.** Cada una recibe un pequeño *host*: un record de delegados
 >   (`IdleHost`, `WakeHost`, `PreflightHost`, `TunnelHost`) o, en `PlayerAdmin`, `IPlayerAdminHost`,
->   que `ServerViewModel` implementa de forma explícita. Ninguna conoce Avalonia, así que cada una
+>   que `ServerPlayersViewModel` implementa de forma explícita. Ninguna conoce Avalonia, así que cada una
 >   se prueba sola con un host falso y, donde importa el tiempo, un reloj inyectado
 >   (`IdleShutdownControllerTests`, `StartPreflightTests`, `PlayerAdminTests`…).
+> - **Un view model por zona de la página del servidor.** `Disk` (`ServerDiskViewModel`),
+> `Firewall` (`FirewallNoticeViewModel`), `Console` (`ServerConsoleViewModel`), `Crossplay`
+> (`CrossplayViewModel`), `Players` (`ServerPlayersViewModel`), `Tunnel` (`ServerTunnelViewModel`)
+> y `Resources` (`ServerResourcesViewModel`: memoria, CPU y velocidad) son propiedades de
+> `ServerViewModel` a las que el XAML llega por la ruta (`{Binding Tunnel.TunnelAddress}`). Cada
+> uno le pregunta a su servidor solo por medio de su propio record de host; en `ServerViewModel`
+> queda lo que el servidor es y su vida: arrancar, parar, reiniciar y lo que pasa cuando cambia
+> el estado.
 > - **Mods.** `ServerModsViewModel` guarda lo que enlaza la pestaña y reparte cada tarea en una
 > clase propia: `InstalledContentIndex` (qué es cada archivo instalado, una respuesta por SHA-1
 > compartida por todas), `ModDependencyInstaller` (buscar e instalar lo que un mod necesita),
@@ -218,13 +226,24 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 > un token en cada llamada y nunca lo guardan, porque `Shutdown()` cambia el del view model. La
 > tienda es `ModrinthService`, con los métodos `virtual` para que los tests pongan uno falso en su
 > lugar (`FakeModrinthStore`): instalar y actualizar, que no tenían ningún test, ahora los tienen
-> (`ModInstallerTests`, `ModUpdaterTests`, `StoreBrowserTests`).
-> - **Lo que queda en las vistas de la ventana.** `MainViewModel` le pasa la actualización a
-> `AppUpdateCoordinator` y lo que deja un servidor quitado a `RemovedServerLeftovers`; lo que
-> queda es el estado propio de la ventana (secciones, paneles, lista de servidores). Las copias
+> (`ModInstallerTests`, `ModUpdaterTests`, `StoreBrowserTests`). Lo que enlaza la pestaña también
+> está repartido: `Search` (`StoreSearchViewModel`), `Notice` (`InstallNoticeViewModel`), `Export`
+> (`ModpackExportViewModel`), `PlayerPack` (`PlayerPackViewModel`) y `MissingLibraries`
+> (`MissingDependenciesViewModel`) son view models propios a los que el XAML llega por la ruta; la
+> lista de instalados, actualizar, instalar y la página de detalles se quedan en
+> `ServerModsViewModel`.
+> - **Lo que queda en las vistas de la ventana.** `MainViewModel` conserva las secciones, la lista
+> de servidores, añadir y quitar servidores y el apagado. A su lado: `Detail`
+> (`DetailAreaViewModel`: el panel de nuevo servidor, los ajustes de un servidor y las reglas para
+> salir de ellos), `Updates` (`AppUpdateViewModel`, sobre `AppUpdateCoordinator`), `NewsFeed`
+> (`NewsFeedWatcher`), `Discord` (`DiscordPresenceController`) y `NewServerSetup`; lo que deja un
+> servidor quitado va a `RemovedServerLeftovers`. Ningún view model construye un panel: `Detail`
+> se lo pide a `IServerPanels`, que le da la ventana, y solo conoce cada uno por `INewServerPanel`
+> e `IServerSettingsPanel`. La pregunta antes de quitar un servidor se pide igual.
+> Las copias
 > automáticas las decide `BackupCoordinator.ClockTick` y el muestreo del proceso es
-> `ProcessStatsService`; lo que conserva `ServerViewModel` de ellos es el temporizador y los
-> textos que enlaza la pantalla.
+> `ProcessStatsService`; `ServerViewModel` conserva los temporizadores, y
+> `ServerResourcesViewModel` las cifras que enlaza la pantalla.
 > - **Servicios que usa más de una pantalla.** `ServerProvisioningService` (crear un servidor o
 >   adoptar una carpeta: el panel de nuevo servidor solo lee su formulario), `LoaderChangeService`
 >   (convertir un servidor a otro cargador; si la instalación falla, devuelve los mods que apartó) y `AppUpdateCoordinator` (descargar, verificar y dejar
@@ -233,9 +252,10 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 >   «¿pueden entrar?».
 > - **Ayudas compartidas.** `AppPaths` (las carpetas de datos), `AppHttp` (el único sitio donde se crea un
 >   `HttpClient`), `FileCleanup` (borrar sin lanzar) y `FileModes` (hacer ejecutable un archivo).
-> - **Diálogos.** El código que tiene que preguntar pasa por `Dialogs.Current` (`IDialogService`),
->   que en la app es `MessageBox` y en las pruebas un doble. Sigue siendo una ventana modal, como
->   antes; no se ha añadido nada que se abra fuera de la app.
+> - **Diálogos.** Un view model que tiene que hacer una pregunta, pedir dónde guardar un zip o qué
+>   hacer con las dependencias que faltan pasa por `IDialogService` (`Dialogs.Current` si no le dan
+>   otro), que en la app abre las ventanas de verdad y en las pruebas es un doble. Ningún view model
+>   construye una vista ni un diálogo; una prueba lo comprueba.
 >
 > Los métodos largos que quedaban se partieron igual, en pasos con nombre que se leen a un solo nivel
 > (`ConnectionTestViewModel.RunAsync`, `PlayitAgentRunner.StartAsync`,
@@ -264,9 +284,13 @@ Los datos se guardan **por usuario** en `%APPDATA%\McServerLauncher\`
   el dispatcher la app lo apunta y sigue, porque cerrarse dejaría sin vigilar los servidores que arrancó.
 - `cache\images\` y `cache\store\` — las cachés en disco de la tienda: iconos y capturas de la
   galería (`ImageCache`, se podan a los 30 días) y las respuestas de la API (`StoreCache`). Ambas son
-  prescindibles; borrarlas cuesta unas cuantas peticiones y nada más.
+  prescindibles; borrarlas cuesta unas cuantas peticiones y nada más. Su mitad de disco es una sola
+  clase (`DiskCache`): nombres a partir de un resumen de la clave, escritura de una vez y poda por
+  antigüedad.
 - `content\<serverId>\ledger.json` — lo que el panel de limpieza recuerda de los mods de cada servidor:
-  cuándo se apagó cada uno, quién necesitaba cada librería y los «Ahora no» (`ContentLedger`).
+  cuándo se apagó cada uno, quién necesitaba cada librería y los «Ahora no» (`ContentLedger`). Esto,
+  `memory\` y `players\` guardan una carpeta por servidor a través de `PerServerFolders`, el único
+  sitio que borra las carpetas de los servidores que ya no están.
 - `playit-agent\` — el binario oficial `playitd` de Playit, descargado una vez y fijado a la versión
   que registra la app (`PlayitAgentRunner`).
 - `instance.lock` — el bloqueo exclusivo de archivo que mantiene la app en una sola copia por usuario
@@ -294,7 +318,9 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   congelada que no lee congelaba con ella la ventana, porque la escritura ocurría en el hilo de quien llamaba.
   El plazo de la parada cubre también esa escritura, así que un servidor que ya no lee se mata igualmente. Un
   servidor Java cuenta como `Running` solo con su propio mensaje `Done (…s)!`, anclado al principio del mensaje
-  de la línea (`IsReadyLine`), y el paso desde `Starting` toma el mismo candado que una parada.
+  de la línea (`IsReadyLine`), y el paso desde `Starting` toma el mismo candado que una parada. Con qué se
+  arranca un servidor Java lo dice `JavaServerArguments`, y su entrada es un `ServerCommandPipe`; el gestor
+  se queda con el proceso, su estado y sus eventos.
 - **Quién libera qué.** Cerrar no es el final: tras una actualización fallida la app vuelve con los mismos
   view models, así que `ShutdownAsync` / `Shutdown()` paran el trabajo pero no sueltan nada. La liberación
   ocurre en el único camino terminal, `MainViewModel.ForgetServerAsync` → `ServerViewModel.Dispose()`, que
@@ -363,11 +389,15 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   (`PlayitProxyWorkerTests` comprueba ambas cosas); el compromiso se argumenta en
   `playit-proxy/README.md` y está en `SECURITY.md`. Sus tests (`playit-proxy/worker.test.mjs`) se ejecutan dentro de la suite de .NET. El
   variant_id/versión son públicos y van incrustados. `PlayitApiService` usa la clave
-  por usuario devuelta (como `agent-key`, fijada con `SetAgentKey`) para listar/crear/eliminar
+  por usuario devuelta (como `agent-key`, fijada con `PlayitKeys.SetAgentKey`) para listar/crear/eliminar
   túneles — con reserva al `playit.toml` heredado o a una clave de escritura pegada. `PlayitManager`
   consulta/arranca/detiene el servicio de fondo (Windows/systemd) y, si no lo hay, reconoce un Playit que
   el usuario abrió a mano (a ese nunca lo arranca ni lo detiene). `PlayitConnection` es el flujo
   compartido de conectar/desconectar que usan los botones de túnel y la sección Túneles.
+  El cliente de la API está en piezas: `PlayitApiService` tiene un método por cada cosa que se le pide a
+  Playit, `PlayitReplies` lee las respuestas, `PlayitTransport` manda una petición con una clave sea como
+  sea que haya que presentarla, `PlayitKeys` guarda las claves que hay en este equipo y
+  `PlayitTunnelCache` es la lista de túneles que comparten todos durante unos segundos.
 - **`PortService`** — comprueba qué puertos TCP están en uso, encuentra uno libre y (vía P/Invoke)
   localiza el PID que escucha en un puerto para liberar un servidor colgado (en Windows en la tabla IPv4 y
   luego en la IPv6, porque un servidor en `[::]` solo está en la segunda).
@@ -385,7 +415,7 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
 - **`ServerDiskUsageService`** — lo que ocupa la carpeta de un servidor, y qué parte es el mundo
   (`level-name` y sus hermanas de Bukkit), las copias, los mods o plugins y los registros. Un recorrido por
   carpeta de primer nivel, fuera del hilo de la interfaz, por longitud de archivo (se puede leer aunque el
-  servidor los tenga abiertos), sin seguir enlaces ni uniones. `ServerViewModel.Disk` mide al seleccionar el
+  servidor los tenga abiertos), sin seguir enlaces ni uniones. `ServerDiskViewModel` mide al seleccionar el
   servidor, al pararse, al acabar una copia o una restauración y cuando se pide, nunca en el tic de las
   estadísticas, y nunca un servidor que nadie ha mirado.
 - **`CommandCatalog`**, **`CommandUsage`**, **`CommandCompleter`**, **`CommandHelpProbe`** — el
@@ -399,7 +429,7 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   pista de sintaxis diga qué va ahí. La consulta sigue el patrón de la sonda de velocidad: escribe `help` y
   luego un comando inexistente como marca de final, se queda solo con las líneas con forma de ayuda hasta la
   respuesta a esa marca (o un tiempo límite) y deja pasar todo lo demás (entradas, chat). De Bukkit se leen
-  el nombre y la descripción de sus líneas `/nombre: descripción`. `ServerViewModel.Completion` guarda la
+  el nombre y la descripción de sus líneas `/nombre: descripción`. `ServerConsoleViewModel.Completion` guarda la
   lista, la selección y el resto en gris; `MainWindow.Completion` lleva Tab, las flechas y Escape hasta él
   en la fase de túnel, antes de que la navegación del foco se quede con Tab.
 - **`ByteSize`** y **`AppWindows`** — una sola forma de escribir un tamaño en disco (potencias de 1024; las
@@ -427,7 +457,7 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   (`FileKey`). Se guarda en `%APPDATA%\McServerLauncher\players\<idServidor>\`, fuera de la
   carpeta del servidor para no viajar con el mundo ni llenar sus copias: `index.json` con un resumen por
   jugador, y `events/<nombre>.jsonl`, al que solo se añade y que se compacta de una vez cuando pasa el límite
-  en una cuarta parte. Los límites son `PlayerHistorySettings` (acotados, porque settings.json se puede
+  en una cuarta parte (`PlayerEventLog`, bajo el candado del almacén). Los límites son `PlayerHistorySettings` (acotados, porque settings.json se puede
   editar); al arrancar se borran los eventos viejos, los jugadores que hace mucho que no vienen y el historial
   de servidores quitados. El almacén solo se abre cuando algo lo necesita, nunca al construir un view model
   y ni siquiera al preguntar cuánto ocupa (`SizeOf` lee la carpeta sin abrir nada), así que las pruebas no
@@ -605,7 +635,8 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   y no contra Modrinth el día que se ejecuta la prueba.
 - **`ContentManifest` / `ContentDependencyCheck`** — leen lo que cada jar declara de sí mismo (lo que ofrece y
   lo que necesita) y dicen qué falta. Tres formatos: `fabric.mod.json`, `plugin.yml` de Bukkit y el `mods.toml`
-  de Forge/NeoForge, sin librería de YAML ni de TOML — solo hacen falta unas listas de nombres, y lo que no se
+  de Forge/NeoForge (un lector por formato: `FabricManifestReader`, `PluginManifestReader` y
+  `ModsTomlReader`), sin librería de YAML ni de TOML — solo hacen falta unas listas de nombres, y lo que no se
   entienda cuenta como «no declara nada». **Un jar universal se lee en el formato
   de su servidor**: ViaVersion lleva `plugin.yml` y `fabric.mod.json`, así que Paper y Purpur leen el primero,
   Fabric el segundo y Forge/NeoForge el `mods.toml`, y si falta el suyo se lee lo que haya.
@@ -665,7 +696,7 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   a nada de una línea clasificada como chat salvo para guardarla en el historial, y solo escucha el rechazo
   de ruta de Paper mientras el servidor aún no está en marcha. `ConsoleSpoofingTests` fija cada una de esas
   líneas.
-- **`BlueMapConsent`** y `ServerProcessManager.ImpliedJvmFlags` — los dos avisos de arranque que la app
+- **`BlueMapConsent`** y `JavaServerArguments.ImpliedJvmFlags` — los dos avisos de arranque que la app
   resuelve ella misma, porque le tocan a ella. Desde Java 22 añade `--enable-native-access=ALL-UNNAMED` a la
   línea de comandos que construye: los mods que usan JNA provocan un aviso que dice que un Java futuro
   *bloqueará* la llamada, y una opción desconocida impediría arrancar a una JVM antigua, de ahí el corte por
@@ -701,6 +732,8 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   así que el protocolo se prueba sin Avalonia (`BackupCoordinatorTests`).
 - **`WorldBackupService`** — crea y restaura copias zip del mundo del servidor (`<servidor>/backups/`),
   con el Nether y el End que un servidor Bukkit guarda al lado, podando las antiguas según la retención.
+  Él decide cuándo y qué; `WorldLayout` sabe dónde está el mundo, `WorldZipWriter` escribe el zip,
+  `WorldRestorer` devuelve uno a su sitio y `BackupStateFile` recuerda de qué era copia el último.
 - **`LiveWorldBackup`** / **`SaveConfirmation`** / **`BackupSchedule`** — copiar un mundo en el que
   todavía se está jugando: pausar el guardado, reconocer el volcado y decidir cuándo toca
 - **`CrashReportService`** — lee `crash-reports/*.txt` para extraer la línea `Description:` y mostrar
@@ -812,15 +845,18 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
 
 ### Servicios de apoyo
 
-- **`ConnectionProbe`** — las mediciones de la prueba de conexión: un ping de estado de Minecraft, una
-  ida y vuelta TCP, una bajada y una subida cronometradas y la consulta SRV por DNS
-  sobre HTTPS. Ver *Prueba de conexión* más abajo.
+- **`ConnectionProbe`**, **`LineProbe`** y **`JavaAddress`** — las mediciones de la prueba de
+  conexión: el ping de estado de Minecraft, la ida y vuelta TCP y la bajada y subida cronometradas,
+  y la consulta SRV por DNS sobre HTTPS. Ver *Prueba de conexión* más abajo. `MinecraftWire` escribe
+  los paquetes, para el ping y para el despertar bajo demanda por igual.
 - **`AppSettingsService`** / **`ServerStorageService`** — los dos dueños del JSON de la app:
   `settings.json` y `servers.json`. Ambos pasan por `AtomicJsonFile` y ambos informan de qué pasó al
   cargar, para que un archivo corrupto salga a la superficie al arrancar en vez de convertirse en una
   lista de servidores vacía. Los dos aceptan una carpeta de datos opcional, y `MainViewModel` acepta
   otra y se la pasa a ambos: sin eso, una prueba que se acerque a cualquiera de los dos archivos lee
   y reescribe el de verdad de quien la esté ejecutando.
+- **`AppPreferences`** — entrega los ajustes guardados a los contenedores estáticos que lee el código
+  que no tiene view model, al arrancar y cuando la pantalla de Ajustes cambia uno.
 - **`AtomicDownload`** / **`AtomicTextFile`** — la misma garantía para los otros dos tipos de
   escritura. Una descarga aterriza en `<destino>.part` y se verifica ahí, así que una interrumpida no
   puede sustituir un archivo que funcionaba por la mitad de otro; un archivo de configuración que es
@@ -832,7 +868,7 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   registro del día. `ErrorMessagesTests` falla si el código vuelve a poner `ex.Message` delante del
   usuario.
 - **`DiscordPresenceService`** — la Rich Presence de Discord por su IPC local (`DiscordIpc`: una tubería
-  con nombre en Windows y un socket Unix en el resto, Flatpak y Snap incluidos), sin paquetes. `MainViewModel`
+  con nombre en Windows y un socket Unix en el resto, Flatpak y Snap incluidos), sin paquetes. `DiscordPresenceController`
   le pasa un `DiscordActivity` cada 5 segundos, lo que respeta el límite de Discord y encuentra un Discord
   abierto después. `DiscordActivity.For` es el único sitio que decide qué sale del equipo: no tiene parámetro
   para la dirección ni para los nombres de jugadores. Que no haya Discord es normal, nunca un error.
@@ -948,7 +984,7 @@ primero suelta el listener del encendido bajo demanda (tiene el puerto del servi
    (`ImpliedJvmFlags`), los `ExtraJvmArgs` del servidor y el jar (o el fichero de argumentos de
    Forge/NeoForge modernos); los argumentos extra van detrás de los de la app, así que los valores del
    usuario ganan. Todos los servidores arrancan además con `-Djava.awt.headless=true`
-   (`ServerProcessManager.NoWindowFlags`) salvo que los argumentos extra ya lo fijen, de modo que un mod
+   (`JavaServerArguments.NoWindowFlags`) salvo que los argumentos extra ya lo fijen, de modo que un mod
    que quiere abrir una ventana falla con un mensaje en vez de esperar una respuesta que nadie ve. Un arranque que aún se preparaba cuando la app empieza a cerrarse ya no lanza nada.
 
 Todo ello puede durar minutos con un mundo grande que copiar, y el estado sigue siendo Detenido mientras
@@ -973,7 +1009,7 @@ El mapa de arriba muestra las decisiones; el diagrama de secuencia de abajo, qu�
 ### Memoria: automática o manual
 Cada servidor tiene un `MemoryMode`. **Automática** (la de serie) deja que la app dimensione el heap;
 **Manual** pasa `-Xms{MinRamGb}G -Xmx{MaxRamGb}G` igual que siempre. La decisión es `MemoryProfile.Plan`,
-una función pura, y `ServerViewModel.PlanMemory` reúne lo que necesita antes de cada arranque.
+una función pura, y `ServerResourcesViewModel.PlanMemory` reúne lo que necesita antes de cada arranque.
 
 - **Por qué.** Un `-Xms`/`-Xmx` fijo compromete todo lo que el heap llegó a ocupar y se lo queda: medido
   con bots en la 26.2, un servidor vacío se quedaba en 3,5-4,7 GB. Con un heap inicial pequeño, el GC
@@ -1120,7 +1156,7 @@ pestañas.
   un salto de reloj (el PC despertando) y se ignora; CPU al 90 % durante 2 minutos es Saturado y al 75 %
   durante 3 Justo; quedarse sin memoria es Saturado al momento. La memoria se juzga con el log de GC mediante
   `MemoryPressure` (ver *Memoria: automática o manual*), nunca con el working set, y por sí sola solo da Justo.
-- **La tarjeta y la banda.** `ServerViewModel.Performance.cs` alimenta al monitor con la misma muestra que
+- **La tarjeta y la banda.** `ServerResourcesViewModel.Performance.cs` alimenta al monitor con la misma muestra que
   alimenta las tarjetas de CPU y RAM (muestrear dos veces estropearía la cifra de CPU). La tarjeta muestra los
   TPS cuando se pueden medir y una palabra (Bien, Justo, Saturado) si no; la banda es una línea de 26 px con
   puntos suspensivos, ámbar o roja, que se cierra hasta el siguiente arranque.
@@ -1147,8 +1183,12 @@ está en pantalla.
 - **Servidores** es la lista y el detalle del servidor elegido. **«+ Nuevo»** abre `NewServerView` en
   el detalle en lugar de un diálogo: un clic en una tarjeta elige de dónde sale el servidor (hecho
   aquí, o una carpeta que ya tiene uno) y pasa a un único formulario en dos columnas. Lanza
-  `Completed(NewServerResult)` o `Cancelled`, y `MainViewModel.FinishNewServerAsync` hace los mismos
-  pasos tras cualquiera de los dos orígenes. Elegir un servidor con el panel abierto enseña ese
+  `Completed(NewServerResult)` o `Cancelled`, y `MainViewModel.FinishNewServerAsync` (con `NewServerSetup`) hace los mismos
+  pasos tras cualquiera de los dos orígenes. Lo que comprueba antes de escribir nada, y en qué orden, es
+  `NewServerChecks`; el panel lee sus controles, enseña lo que le devuelve y está repartido por tareas
+  (`NewServerView.Pack.cs`, `NewServerView.Existing.cs`). Un rechazo o una pregunta no son una ventana:
+  salen en una franja encima de los botones (`NoticeStrip`, que pinta un `NoticeViewModel` al que el
+  panel espera), con el formulario cerrado mientras una pregunta aguarda respuesta. Elegir un servidor con el panel abierto enseña ese
   servidor y guarda el panel como borrador (`HasNewServerDraft`); una descarga ya empezada sigue y el
   servidor entra en la lista al terminar. La tarjeta de arriba de cada servidor (`ServerCardView`) es
   también la vista previa de la página **Apariencia** de su configuración (`AppearanceSection`), que
@@ -1262,9 +1302,11 @@ razonamiento en Windows ARM y usa la build x64.
 La primera vez que el usuario conecta Playit, `MainViewModel.EnsurePlayitAgentAsync` muestra el
 diálogo de código de configuración (abre `playit.gg/l/setup-third-party` solo al pulsar), canjea el
 código pegado con `PlayitPartnerService.CreateAgentAsync` por una clave secreta de agente por
-usuario y la guarda cifrada. Al crear un servidor (o con el botón "Crear túnel"), `MainViewModel`
+usuario y la guarda cifrada. Si la clave no se pudo cifrar, o la cuenta supera su límite de agentes,
+se dice en una franja en lo alto de la ventana (`NoticeStrip`, la misma que usa el panel de nuevo
+servidor) que no detiene nada, no en un diálogo. Al crear un servidor (o con el botón "Crear túnel"), `MainViewModel`
 llama a `PlayitApiService.EnsureMinecraftTunnelAsync` con esa clave. La dirección pública la detecta
-periódicamente `ServerViewModel` con `GetTunnelAsync`, emparejando por puerto local **y
+periódicamente `ServerTunnelViewModel` con `GetTunnelAsync`, emparejando por puerto local **y
 protocolo**: un servidor con crossplay tiene dos túneles, así que toda búsqueda pasa por
 `PlayitApiService.Match`, la única definición de «el mismo túnel». La lista de túneles se comparte
 entre servidores tras una caché de 25 segundos para que N servidores no hagan N llamadas; la ráfaga
@@ -1328,7 +1370,7 @@ mano.
 ### Prueba de conexión
 La página de red de la configuración (y **Probar conexión** en la tarjeta de Playit del detalle, que
 la abre y la lanza) mide por separado cada tramo que cruzan los paquetes de un jugador, con
-`ConnectionProbe`, y `ConnectionTestViewModel` convierte los números en una frase por paso y un
+`ConnectionProbe`, `LineProbe` y `JavaAddress`, y `ConnectionTestViewModel` convierte los números en una frase por paso y un
 veredicto:
 
 - **el servidor solo** — un ping de lista de servidores (SLP) a `127.0.0.1`;
@@ -1338,7 +1380,7 @@ veredicto:
   `_minecraft._tcp` preguntado al DNS sobre HTTPS de Cloudflare, porque .NET no resuelve SRV. La dirección
   se parte como `host`, `host:puerto`, `[v6]:puerto` o una IPv6 sola, un puerto fuera de 1–65535 no es un
   puerto, una dirección sin nombre se salta la consulta, y una cadena de la respuesta no puede ser más
-  larga que el paquete que la trae (`ConnectionProbe.ReadString`);
+  larga que el paquete que la trae (`MinecraftWire.ReadString`);
 - **Bedrock** — con crossplay, una conexión TCP a la señalización NetherNet de Geyser en este equipo. No
   por el túnel: con túnel pero señalización integrada, Geyser no está preparado para él, así que el paso
   avisa en vez de aprobar. Con `signaling.mode: nxs` no escucha nada en local y el paso
@@ -1362,7 +1404,7 @@ datos medidos. El registro SRV solo se consulta para la dirección del túnel de
 lo seguiría el propio juego.
 
 ### Actualización in-app + novedades
-Al arrancar, `MainViewModel.CheckForUpdatesAsync` pide a `UpdateService` la release más nueva y el
+Al arrancar, `AppUpdateViewModel.CheckForUpdatesAsync` pide a `UpdateService` la release más nueva y el
 asset de esta plataforma. El botón **Actualizar** (`UpdateNowCommand`) lo descarga, lo verifica
 contra el `SHA256SUMS.txt` de la release **y** contra la firma de quien publica (`UpdateSignature`, ver
 [Actualizaciones firmadas](signing.es.md)), detiene los servidores y se lo pasa a `SelfUpdater`.
@@ -1380,7 +1422,7 @@ la página. La comprobación periódica se salta su vuelta mientras una actualiz
 instala, así que nunca escribe su oferta encima del progreso del aviso.
 
 **Una actualización se puede cancelar mientras descarga.** El aviso cambia *Actualizar* por *Cancelar* en
-cuanto empieza a bajar el paquete (`MainViewModel.CanCancelUpdate`); el botón cancela el token que entra
+cuanto empieza a bajar el paquete (`AppUpdateViewModel.CanCancelUpdate`); el botón cancela el token que entra
 en `AppUpdateCoordinator.DownloadAndVerifyAsync`, así que la descarga se detiene, la carpeta se borra y el
 aviso vuelve como estaba, sin diálogo y sin abrir la página de la release (eso es para los fallos).
 Cancelar desaparece en el punto sin retorno, justo antes de que se empiecen a cerrar los servidores para
@@ -1454,19 +1496,20 @@ tiene el formato y la receta para publicar; esto es cómo está montado en la ap
   a *Resuelta* vuelve a contar), para cuál es la banda (el aviso urgente más reciente que sigue en marcha y
   no se cerró) y a cuáles se debe una notificación. **`NewsState`** recuerda lo leído, lo cerrado y lo
   anunciado en `news-state.json`.
-- **`MainViewModel.News.cs`** es el pegamento que necesita el resto de la ventana. `StartNews`, que llama
-  `Activate` y nunca el constructor, mira el archivo una vez y luego cada 5 minutos con un
+- **`NewsFeedWatcher`** es el pegamento que necesita el resto de la ventana. `Start`, que llama
+  `MainViewModel.Activate` y nunca el constructor, mira el archivo una vez y luego cada 5 minutos con un
   `DispatcherTimer` (y, con una copia de más de 2 minutos, al abrir la sección o al volver la ventana al
   frente mediante `OnWindowActivated`; el propio temporizador se salta una mirada justo después de otra); con **Mostrar anuncios**
   apagado no hay temporizador ni petición. Para quién es un aviso se calcula **aquí y no se envía nunca**:
   saber si el equipo usa túneles necesita `PlayitConnection`, que vive en `Views/`, así que se calcula en
-  el view model y se le pasa al tablón como un valor simple. También es dueño de la banda
-  (`ShowNewsBand`, en `MainWindow.axaml`) y de la notificación (`NotifyNewsOnce`): una vez por aviso y
+  el vigilante y se le pasa al tablón como un valor simple. La banda
+  (`ShowNewsBand`, en `MainWindow.axaml`) se queda en `MainViewModel`, dueño de la sección de la que
+  depende; del vigilante es la notificación (`NotifyNewsOnce`): una vez por aviso y
   estado, dado por tratado aunque no salga ningún toast, así uno que el usuario eligió no recibir o que
   la banda ya dijo no aparece luego.
 - **Pruebas**: nunca tocan la red ni la carpeta de datos: `NewsFeedServiceTests` usa un manejador falso y
   un reloj inyectado, `NewsFeedWiringTests` ejecuta un `MainViewModel` real sobre una carpeta temporal con
-  `StartNews()` en lugar de `Activate()`, y el toast y la comprobación «usa túneles» son costuras.
+  `NewsFeed.Start()` en lugar de `Activate()`, y el toast y la comprobación «usa túneles» son costuras.
 
 ### Copias del mundo (backups)
 `WorldBackupService` zipea el mundo de un servidor en `<servidor>/backups/` a demanda y de forma
@@ -1479,7 +1522,7 @@ parado, porque borra la carpeta del mundo y desempaqueta otra en su lugar.
 Vanilla y los cargadores de mods guardan todas las dimensiones dentro de la carpeta del mundo. **Paper y
 Purpur**, como todo servidor Bukkit, guardan el Nether y el End al lado, en `<mundo>_nether` y
 `<mundo>_the_end`, y esas carpetas se quedaban fuera de todas las copias.
-`WorldBackupService.DimensionsBeside` las encuentra en disco (no por el tipo de servidor: uno convertido
+`WorldLayout.DimensionsBeside` las encuentra en disco (no por el tipo de servidor: uno convertido
 desde Paper las sigue teniendo) y entran en el zip bajo una carpeta reservada,
 `.mcserverlauncher-dimensions/_nether|_the_end/`, con el mundo en la raíz como siempre: cualquier zip
 anterior se restaura igual que antes y no toca las dimensiones que haya en disco
@@ -1505,13 +1548,13 @@ escapes `\uXXXX` que el servidor puede guardar, el MOTD de un servidor nuevo se 
 que se salta porque falta la carpeta de `level-name` habiendo otro mundo lo dice en la consola.
 
 Qué carpeta es esa lo dice `level-name`, un valor de un archivo que la app no escribió, así que
-`WorldBackupService.WorldFolderFor` solo acepta una que quede **estrictamente dentro de la carpeta del
+`WorldLayout.WorldFolderFor` solo acepta una que quede **estrictamente dentro de la carpeta del
 servidor y fuera de `backups/`** (`worlds/survival` vale). Con `level-name=.` restaurar borraba el
 servidor entero, incluido el zip que iba a leer; `..` o una ruta absoluta llegaban fuera de él. Con un
 valor así, restaurar se niega antes de tocar nada, y la copia lo dice en la consola y se salta en vez de
 impedir que el servidor arranque (`BackupLevelNameTests`).
 
-El cambio en sí es todo o nada (`WorldBackupService.ReplaceWorld`): el zip se desempaqueta junto al
+El cambio en sí es todo o nada (`WorldRestorer.ReplaceWorld`): el zip se desempaqueta junto al
 mundo como `<mundo>.restoring`, y solo una copia completa ocupa su lugar, renombrando. Antes se borraba
 el mundo primero y se desempaquetaba en la carpeta vacía, así que un zip dañado o un disco lleno dejaban
 medio mundo. El mundo y sus dimensiones hermanas se cambian como una sola unidad: si una no se puede
@@ -1697,7 +1740,7 @@ jugadores no se saben de antemano. Solo se crea cuando el usuario pulsa el botó
 mismo botón la quita.
 
 La tarjeta solo ofrece el botón; el launcher también avisa cuando importa. Una **franja** de una línea en
-la página del servidor (`ServerViewModel.Firewall.cs`) aparece solo cuando el firewall de verdad dejaría
+la página del servidor (`FirewallNoticeViewModel`) aparece solo cuando el firewall de verdad dejaría
 fuera a los jugadores de Bedrock. El launcher no puede ver un paquete descartado, así que
 `FirewallDiagnosis` lo deduce: por cada red a la que está conectado el equipo (las redes conectadas del
 Network List Manager, traducidas a su perfil), si ese perfil tiene el firewall activo y descarta el tráfico
@@ -1823,7 +1866,7 @@ Los tres puertos se sueltan a la vez antes de arrancar el servidor (`WakeOnDeman
 Geyser encontraría el suyo ocupado; el de UDP espera a su hilo de recepción, porque el puerto no está
 libre hasta que este lo suelta. Mientras duerme, el programa que escucha en el puerto de Bedrock por
 TCP *y* por UDP es el lanzador, y eso es lo que pregunta ahora la comprobación del Firewall de Windows
-(`ServerViewModel.FirewallOwners`). No cubre: el descubrimiento en la red local ni lo que enseña el
+(`FirewallNoticeViewModel.FirewallOwners`). No cubre: el descubrimiento en la red local ni lo que enseña el
 cliente ante un rechazo, porque ninguno de los dos protocolos define un mensaje.
 
 Un jugador de Java al que otro servidor manda aquí con `/transfer` (desde la 1.20.5) llega con el
@@ -1838,7 +1881,7 @@ arranque encuentra el mundo igual que en la última copia (ver *Copias del mundo
 [![Despertar un servidor dormido](../diagrams/img/wake-server.es.svg)](../diagrams/img/wake-server.es.svg)
 
 ### La tienda: búsqueda, etiquetas y lenguaje llano
-`ServerModsViewModel` (con `StoreBrowser`, que arma la consulta y sabe cuál respuesta es la vigente) pide a `ModrinthService` resultados ya filtrados por el cargador y la versión
+`StoreSearchViewModel` (con `StoreBrowser`, que arma la consulta y sabe cuál respuesta es la vigente) pide a `ModrinthService` resultados ya filtrados por el cargador y la versión
 del servidor — un resultado que el servidor no puede ejecutar es peor que ninguno, porque se instala
 y luego el servidor no levanta. Dónde funciona un proyecto *no* es un filtro oculto: la tienda lista
 también los mods solo de cliente (Sodium, MaLiLib, un minimapa — cerca de un tercio de los de Fabric
@@ -1944,7 +1987,7 @@ refresco general al cerrar el antiguo diálogo de editar fue el primer arreglo; 
 significaría que la app nunca ejerce el mecanismo que lo sustituyó.
 
 ### Darle la lista de mods a tus jugadores
-`ServerModsViewModel.ExportModpack` es el selector de archivos y nada más; `ModpackExporter.BuildAsync`
+`ModpackExportViewModel.ExportModpack` es el selector de archivos y nada más; `ModpackExporter.BuildAsync`
 (al que reenvía `BuildModpackAsync`) recibe una ruta, así que la parte que merece pruebas corre sin ventana. `ModpackWriter` monta el zip entrada
 a entrada, leyendo cada jar de donde ya está —antes montaba una copia del paquete entero bajo
 `%TEMP%`— y escribiendo cada archivo de texto con sus propios finales de línea. Lo monta en `<destino>.part` y lo

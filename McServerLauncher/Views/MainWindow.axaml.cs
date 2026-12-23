@@ -29,7 +29,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        _viewModel = new MainViewModel();
+        _viewModel = new MainViewModel { Panels = new ServerPanels() };
         DataContext = _viewModel;
         Loaded += async (_, _) =>
         {
@@ -46,7 +46,7 @@ public partial class MainWindow : Window
 
         // Back in front (from another app, the taskbar or the tray): look at the notices file if the copy
         // is not recent, so a notice that came while the user was away is there when they are.
-        Activated += (_, _) => _viewModel.OnWindowActivated();
+        Activated += (_, _) => _viewModel.NewsFeed.OnWindowActivated();
 
         // When switching servers, go back to the Console tab. Otherwise the previously selected tab
         // (e.g. Mods) could stay shown for a server that doesn't have it (a vanilla server).
@@ -122,11 +122,11 @@ public partial class MainWindow : Window
         // Close-to-tray (see settings) hides the window and leaves the tray's Exit menu
         // (RequestExit) as the way out. Same tray guard as minimize. Unsaved server settings put
         // themselves on screen once and a second close goes ahead, until they are saved or thrown
-        // away (see MainViewModel.HoldCloseForUnsavedSettings); not while the window is in the
+        // away (see DetailAreaViewModel.HoldCloseForUnsavedSettings); not while the window is in the
         // tray, where there is nobody looking to be told.
         switch (CloseDecision.Next(_shuttingDown, _exitRequested,
-                    WindowBehavior.CloseToTray && App.TrayAvailable, IsVisible, _viewModel.CloseAlreadyHeld,
-                    _viewModel.HoldCloseForUnsavedSettings))
+                    WindowBehavior.CloseToTray && App.TrayAvailable, IsVisible, _viewModel.Detail.CloseAlreadyHeld,
+                    _viewModel.Detail.HoldCloseForUnsavedSettings))
         {
             case CloseStep.HideToTray:
                 Hide();

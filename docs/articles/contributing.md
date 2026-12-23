@@ -210,7 +210,7 @@ Each of these is here because breaking it shipped a bug that no test caught at t
   model and hand it back to each new row.
 - **A JVM option the app adds is gated by the Java version.** An option the JVM does not recognise
   stops it from starting at all, which is worse than any warning it was meant to silence. See
-  `ServerProcessManager.ImpliedJvmFlags`, and never override what the user put in their extra arguments.
+  `JavaServerArguments.ImpliedJvmFlags`, and never override what the user put in their extra arguments.
   The same goes for the memory flags and for `-javaagent`: `MemoryProfile` gives each only to the Java
   that knows it, `GcLogging` only when its folder could be made, and `MemoryAgent` only when its jar is
   in place and this Java has not refused it before.
@@ -228,14 +228,14 @@ Each of these is here because breaking it shipped a bug that no test caught at t
   taken. The player history wrote to disk on that thread with nothing around it, so a full disk or a
   file held by an antivirus killed the app. Whatever a console line feeds that is not the console
   itself (history, statistics, notifications) survives its own failures and says so once in the log
-  (`PlayerHistoryStore.TryAppend`, `PlayerHistoryViewModel.OnServerLine`).
+  (`PlayerEventLog.TryAppend`, `PlayerHistoryViewModel.OnServerLine`).
 - **A name rule has two readers: the log and the keyboard.** What the server prints can contain names the
   owner could never type: Floodgate logs a Bedrock player as `.Steve`, and a rule written for Java names
   dropped them from the player list, so a server with only Bedrock players looked empty and the idle
   timer stopped it. Reading the log goes through `PlayerNames.IsOnServer`; anything that makes a
   profile or a path from typed text stays on `PlayerNames.IsValid`. The dot is only Floodgate's
   default: the owner can change `username-prefix`, so `IsOnServer` takes the server's own prefix
-  (`FloodgateConfig.ReadUsernamePrefix`, kept by `ServerViewModel.FloodgatePrefix`), and every detector
+  (`FloodgateConfig.ReadUsernamePrefix`, kept by `ServerPlayersViewModel.FloodgatePrefix`), and every detector
   that reads a name carries it as its last argument — pass it on, never leave the default in code that
   knows which server it is reading. A prefix is accepted only if it is made of
   `PlayerNames.PrefixCharacters`, chosen for what they cannot do in a command, a path or the chat

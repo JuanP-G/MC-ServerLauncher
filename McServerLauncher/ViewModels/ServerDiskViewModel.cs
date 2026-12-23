@@ -4,12 +4,13 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using McServerLauncher.Localization;
+using McServerLauncher.Models;
 using McServerLauncher.Services;
 
 namespace McServerLauncher.ViewModels;
 
 /// <summary>
-/// What the server takes on disk: the line under its status and the Storage page of its settings.
+/// What a server takes on disk: the line under its status and the Storage page of its settings.
 /// </summary>
 /// <remarks>
 /// Measured off the UI thread, and only when someone is looking or the answer has just changed: when
@@ -17,9 +18,23 @@ namespace McServerLauncher.ViewModels;
 /// the stats tick: walking a big world every few seconds would cost more than the number is worth.
 /// A server nobody has looked at since the app opened is not measured at all.
 /// </remarks>
-public partial class ServerViewModel
+public sealed partial class ServerDiskViewModel : ObservableObject
 {
+    private readonly ServerConfig _config;
+    private readonly BackupCoordinator _backups;
     private CancellationTokenSource? _diskCts;
+
+    /// <summary>Measures again by itself whenever <paramref name="backups"/> has changed the folder.</summary>
+    internal ServerDiskViewModel(ServerConfig config, BackupCoordinator backups)
+    {
+        _config = config;
+        _backups = backups;
+        backups.CopyingChanged += copying => { if (!copying) ServerViewModel.RunOnUi(RemeasureIfShown); };
+        backups.RestoringChanged += () => ServerViewModel.RunOnUi(() =>
+        {
+            if (!_backups.IsRestoring) RemeasureIfShown();
+        });
+    }
 
     /// <summary>The last measurement, or null before the first one (or when the folder is missing).</summary>
     [ObservableProperty]
@@ -72,7 +87,7 @@ public partial class ServerViewModel
     public string DiskBackupsLabel => Localizer.Format("Disk_BackupsFmt", DiskUsage?.BackupCount ?? 0);
 
     /// <summary>"Mods" or "Plugins", as the server calls its add-ons.</summary>
-    public string DiskContentLabel => Localizer.Get(ServerTypeCatalog.IsPluginBased(Config.Type) ? "Plugins" : "Mods");
+    public string DiskContentLabel => Localizer.Get(ServerTypeCatalog.IsPluginBased(_config.Type) ? "Plugins" : "Mods");
 
     // Shares of the total, as star widths for the stacked bar (0..1) and as whole percentages.
     public double DiskWorldShare => Share(u => u.World);
@@ -118,7 +133,7 @@ public partial class ServerViewModel
         IsMeasuringDisk = true;
         try
         {
-            var config = Config;
+            var config = _config;
             var usage = await Task.Run(() => ServerDiskUsageService.Measure(config, cts.Token), cts.Token);
             if (cts.IsCancellationRequested) return;
             DiskUsage = usage;
@@ -138,18 +153,12 @@ public partial class ServerViewModel
         }
     }
 
+    /// <summary>Drops a measurement under way: the server is being forgotten.</summary>
+    internal void CancelMeasurement() => _diskCts?.Cancel();
+
     /// <summary>The answer may have changed: measures again, but only a server someone has looked at.</summary>
-    private void RemeasureDiskIfShown()
+    internal void RemeasureIfShown()
     {
         if (DiskUsage is not null || IsMeasuringDisk) _ = MeasureDiskAsync();
-    }
-
-    private void InitDisk()
-    {
-        BackupCoordinator.CopyingChanged += copying => { if (!copying) RunOnUi(RemeasureDiskIfShown); };
-        BackupCoordinator.RestoringChanged += () => RunOnUi(() =>
-        {
-            if (!IsRestoring) RemeasureDiskIfShown();
-        });
     }
 }

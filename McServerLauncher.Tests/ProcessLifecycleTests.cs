@@ -18,6 +18,13 @@ public class ProcessLifecycleTests : IDisposable
     /// <summary>Says no to everything, and counts what it was asked.</summary>
     private sealed class RefusingDialogs : IDialogService
     {
+        public Task<string?> PickZipDestinationAsync(string title, string suggestedName) =>
+            Task.FromResult<string?>(null);
+
+        public Task<MissingDependenciesChoice> AskMissingDependenciesAsync(string serverName,
+            IReadOnlyList<ContentDependencyCheck.Missing> missing) =>
+            Task.FromResult(MissingDependenciesChoice.Cancel);
+
         public int Questions { get; private set; }
 
         public Task ShowAsync(string message, string title, Avalonia.Controls.Window? owner = null) => Task.CompletedTask;
