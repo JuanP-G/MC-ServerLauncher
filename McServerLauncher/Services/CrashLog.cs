@@ -24,7 +24,10 @@ public static class CrashLog
     /// <summary>How many crash files are kept.</summary>
     internal const int Keep = 20;
 
-    /// <summary>Where they go. Settable so a test can point it somewhere else.</summary>
+    /// <summary>
+    /// Where they go. Settable so the tests, which run code that writes here, keep out of the user's
+    /// folder. Set once, before any test: a test that wants a folder of its own uses <see cref="WriteTo"/>.
+    /// </summary>
     internal static string Folder { get; set; } = AppPaths.In("logs");
 
     /// <summary>
@@ -32,14 +35,17 @@ public static class CrashLog
     /// </summary>
     /// <param name="origin">Which handler caught it, so the file says how far it got.</param>
     /// <param name="error">What was thrown.</param>
-    public static string? Write(string origin, Exception error)
+    public static string? Write(string origin, Exception error) => WriteTo(Folder, origin, error);
+
+    /// <summary><see cref="Write"/>, into <paramref name="folder"/>.</summary>
+    internal static string? WriteTo(string folder, string origin, Exception error)
     {
         try
         {
-            Directory.CreateDirectory(Folder);
+            Directory.CreateDirectory(folder);
             var now = DateTime.Now;
             var stamp = now.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture);
-            var path = Path.Combine(Folder, $"crash-{stamp}.log");
+            var path = Path.Combine(folder, $"crash-{stamp}.log");
             var version = typeof(CrashLog).Assembly.GetName().Version;
 
             File.WriteAllText(path,
@@ -48,7 +54,7 @@ public static class CrashLog
                 $"({RuntimeInformation.OSArchitecture})  ·  .NET {Environment.Version}{Environment.NewLine}" +
                 Environment.NewLine + error);
 
-            Prune();
+            Prune(folder);
             return path;
         }
         catch
@@ -57,9 +63,9 @@ public static class CrashLog
         }
     }
 
-    private static void Prune()
+    private static void Prune(string folder)
     {
-        foreach (var old in Directory.EnumerateFiles(Folder, "crash-*.log")
+        foreach (var old in Directory.EnumerateFiles(folder, "crash-*.log")
                      .OrderByDescending(f => Path.GetFileName(f), StringComparer.Ordinal)
                      .Skip(Keep))
         {

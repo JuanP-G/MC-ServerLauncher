@@ -14,14 +14,19 @@ public class CrashLogTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "mcl-crash-" + Guid.NewGuid()
         .ToString("N"));
-    private readonly string _real = CrashLog.Folder;
 
-    public CrashLogTests() => CrashLog.Folder = _dir;
+    /// <summary>
+    /// The tests exercise code that writes crash files (a broken modpack), and only the newest are
+    /// kept: a run used to fill the user's own folder and push their real ones out of it.
+    /// </summary>
+    [Fact]
+    public void TheTestsDoNotWriteInTheUsersFolder() =>
+        Assert.False(CrashLog.Folder.StartsWith(AppPaths.DataDir, FilePaths.Comparison), CrashLog.Folder);
 
     [Fact]
     public void TheCrashIsWrittenDownWithWhereItCameFrom()
     {
-        var path = CrashLog.Write("UI", new InvalidOperationException("something broke"));
+        var path = CrashLog.WriteTo(_dir, "UI", new InvalidOperationException("something broke"));
 
         Assert.NotNull(path);
         var text = File.ReadAllText(path!);
@@ -37,7 +42,7 @@ public class CrashLogTests : IDisposable
         CultureInfo.CurrentCulture = new CultureInfo("th-TH");   // Buddhist years: 2569 for 2026
         try
         {
-            var path = CrashLog.Write("UI", new Exception("x"));
+            var path = CrashLog.WriteTo(_dir, "UI", new Exception("x"));
 
             var year = DateTime.Now.Year.ToString(CultureInfo.InvariantCulture);
             Assert.StartsWith("crash-" + year, Path.GetFileName(path!));
@@ -55,14 +60,15 @@ public class CrashLogTests : IDisposable
         for (var i = 0; i < CrashLog.Keep + 5; i++)
             File.WriteAllText(Path.Combine(_dir, $"crash-20200101-0000{i:00}-000.log"), "old");
 
-        CrashLog.Write("Task", new Exception("new"));
+        // Its own folder, not the shared one: a test running beside it writes there, between the
+        // pruning and the count.
+        CrashLog.WriteTo(_dir, "Task", new Exception("new"));
 
         Assert.Equal(CrashLog.Keep, Directory.GetFiles(_dir, "crash-*.log").Length);
     }
 
     public void Dispose()
     {
-        CrashLog.Folder = _real;
         try { Directory.Delete(_dir, recursive: true); } catch { /* best-effort */ }
     }
 }

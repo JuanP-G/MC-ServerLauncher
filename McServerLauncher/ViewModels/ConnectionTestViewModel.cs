@@ -391,7 +391,7 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
         try
         {
             return path is not null && File.Exists(path)
-                ? GeyserConfigService.SignalingMode(File.ReadAllText(path))
+                ? GeyserConfigService.SignalingMode(AtomicTextFile.Read(path))
                 : "builtin";
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

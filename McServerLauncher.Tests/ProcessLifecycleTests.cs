@@ -93,7 +93,7 @@ public class ProcessLifecycleTests : IDisposable
     [Fact]
     public void AnAgentThatCouldNotBeStartedCanBeTriedAgain()
     {
-        using var runner = new PlayitAgentRunner();
+        using var runner = new PlayitAgentRunner(_dir);
         var deleted = false;
         var missing = new Process
         {
