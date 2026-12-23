@@ -109,11 +109,6 @@ public sealed class PlayitAgentRunner : IDisposable
     public AgentRunState State { get; private set; } = AgentRunState.Stopped;
 
     /// <summary>
-    /// How long this runner waits for the hello: <see cref="HelloDeadline"/>, shorter in a test.
-    /// </summary>
-    internal TimeSpan HelloWait { get; set; } = HelloDeadline;
-
-    /// <summary>
     /// Where the binary comes from, for a test that must not download one. Null: the real download.
     /// </summary>
     internal Func<Task<string>>? BinaryProvider { get; set; }
@@ -309,9 +304,9 @@ public sealed class PlayitAgentRunner : IDisposable
         // process command line.
         WriteSecretFile(secretKey);
 
-        var proc = new Process { StartInfo = BuildStartInfo(exe, SecretPath), EnableRaisingEvents = true };
+        var proc = new Process { StartInfo = BuildStartInfo(exe, SecretPath) };
         proc.ErrorDataReceived += OnAgentLog;
-        proc.Exited += (sender, _) => OnAgentExited(sender, myGen);
+        proc.Exited += (_, _) => OnAgentExited(proc.ExitCode, myGen);
 
         StartProcess(proc, secretKey, DeleteSecretFile, started =>
         {
@@ -338,8 +333,15 @@ public sealed class PlayitAgentRunner : IDisposable
     /// Runs once the process exists and before its output is read, so no line it writes is missed.
     /// </param>
     /// <remarks>
+    /// <para>
     /// A process that never started cannot be asked whether it has exited: keeping it made every
     /// later start throw until the app was restarted, with the secret left on disk.
+    /// </para>
+    /// <para>
+    /// Its exit is listened for last. Whoever hears it disposes the process, and one that died at once
+    /// was disposed while its output was still being set up here: that threw, and the card showed an
+    /// unexpected error instead of the exit code. An exit from before is still raised.
+    /// </para>
     /// </remarks>
     internal void StartProcess(
         Process proc, string secretKey, Action deleteSecret, Action<Process>? started = null)
@@ -358,6 +360,7 @@ public sealed class PlayitAgentRunner : IDisposable
             started?.Invoke(proc);
             proc.BeginOutputReadLine();
             proc.BeginErrorReadLine();
+            proc.EnableRaisingEvents = true;
         }
         catch
         {
@@ -503,19 +506,41 @@ public sealed class PlayitAgentRunner : IDisposable
 
     /// <summary>Gives up on an agent that has not said hello by <see cref="HelloDeadline"/>.</summary>
     private void GiveUpUnlessItAnswers(int myGen) =>
-        _ = Task.Delay(HelloWait).ContinueWith(_ =>
+        _ = Task.Delay(HelloDeadline).ContinueWith(_ => GiveUpIfSilent(myGen), TaskScheduler.Default);
+
+    /// <summary>
+    /// The wait for the hello is over: an agent that has not said it is stopped, and one that is
+    /// already gone is told as what it is, an exit.
+    /// </summary>
+    /// <param name="myGen">The generation the agent was started in.</param>
+    /// <remarks>
+    /// The system says a process has exited on a pool thread, which on a busy machine runs hundreds of
+    /// milliseconds late. An agent that had crashed by then was reported as "it did not answer", and
+    /// its exit code was lost. So the process itself is asked, and outside the lock: asking can run
+    /// <see cref="OnAgentExited"/> right here.
+    /// </remarks>
+    internal void GiveUpIfSilent(int myGen)
+    {
+        Process? process;
+        lock (_lock)
         {
-            bool silent;
-            lock (_lock) silent = myGen == _generation && _channel is not { Greeted: true };
-            if (silent) GiveUp(myGen, Localizer.Get("Pk_Agent_NoAnswer"));
-        }, TaskScheduler.Default);
+            if (myGen != _generation || _channel is { Greeted: true }) return;
+            process = _process;
+        }
+
+        int? exitCode;
+        try { exitCode = process is { HasExited: true } ? process.ExitCode : null; }
+        catch (InvalidOperationException) { return; }   // disposed meanwhile: its end was dealt with
+
+        if (exitCode is not null) OnAgentExited(exitCode, myGen);
+        else GiveUp(myGen, Localizer.Get("Pk_Agent_NoAnswer"));
+    }
 
     /// <summary>What to do when the agent process ends: forget it, and say why if it never came up.</summary>
-    /// <param name="sender">The process that exited.</param>
+    /// <param name="exitCode">What it exited with.</param>
     /// <param name="myGen">The generation the process was started in.</param>
-    private void OnAgentExited(object? sender, int myGen)
+    private void OnAgentExited(int? exitCode, int myGen)
     {
-        var exitCode = sender is Process p && p.HasExited ? p.ExitCode : (int?)null;
         bool startupFailure;
         lock (_lock)
         {
