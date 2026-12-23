@@ -1,6 +1,6 @@
 using Avalonia.Media;
 
-namespace McServerLauncher.Services;
+namespace McServerLauncher.Imaging;
 
 /// <summary>
 /// The colours offered in the colour chooser, and how readable a colour is on the app's dark surfaces.

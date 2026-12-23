@@ -5,6 +5,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using McServerLauncher.Imaging;
 using McServerLauncher.Localization;
 using McServerLauncher.Services;
 

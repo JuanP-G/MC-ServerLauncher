@@ -4,7 +4,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using SkiaSharp;
 
-namespace McServerLauncher.Services;
+namespace McServerLauncher.Imaging;
 
 /// <summary>One picture of an animation and for how long it stays.</summary>
 public sealed record GifFrame(IImage Image, TimeSpan Duration);

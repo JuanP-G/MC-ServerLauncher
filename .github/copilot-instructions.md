@@ -55,6 +55,7 @@ merged yet, ask the maintainer before rewriting it (it needs a force push).
   code. Take an entry off in the same commit that fixes it.
 - Views are **Avalonia XAML** (`.axaml` + `.axaml.cs`). Dialogs are plain `Window`s — there is no
   `ui:FluentWindow` (that was the old WPF-UI stack; the app migrated off WPF).
+- What decodes a picture or measures a colour is in `Imaging/`, never in `Services/`, which has no Avalonia.
 - Value converters are in `Converters/`, never in `ViewModels/`. Attached behaviors are in
   `Behaviors/`, custom controls in `Controls/`, and the styles more than one view needs in
   `Styles/Shared.axaml` (included from `App.axaml`) rather than inside a view's own `<Window.Styles>`.

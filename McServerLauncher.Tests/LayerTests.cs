@@ -19,7 +19,7 @@ namespace McServerLauncher.Tests;
 public sealed partial class LayerTests
 {
     private static readonly string[] Layers =
-        ["Localization", "Models", "Services", "ViewModels", "Behaviors", "Controls", "Converters", "Views"];
+        ["Localization", "Models", "Services", "Imaging", "ViewModels", "Behaviors", "Controls", "Converters", "Views"];
 
     /// <summary>The other layers each one may use. <c>Views</c> may use all of them.</summary>
     private static readonly Dictionary<string, string[]> MayUse = new()
@@ -27,10 +27,11 @@ public sealed partial class LayerTests
         ["Localization"] = [],
         ["Models"] = ["Localization"],
         ["Services"] = ["Localization", "Models"],
-        ["ViewModels"] = ["Localization", "Models", "Services"],
-        ["Behaviors"] = ["Localization", "Models", "Services", "Controls"],
-        ["Controls"] = ["Localization", "Models", "Services", "Behaviors"],
-        ["Converters"] = ["Localization", "Models", "Services", "ViewModels"],
+        ["Imaging"] = ["Localization", "Models", "Services"],
+        ["ViewModels"] = ["Localization", "Models", "Services", "Imaging"],
+        ["Behaviors"] = ["Localization", "Models", "Services", "Imaging", "Controls"],
+        ["Controls"] = ["Localization", "Models", "Services", "Imaging", "Behaviors"],
+        ["Converters"] = ["Localization", "Models", "Services", "Imaging", "ViewModels"],
         ["Views"] = Layers,
     };
 
@@ -43,15 +44,14 @@ public sealed partial class LayerTests
         // Not Localization: it holds the XAML markup extension that puts a text in a view.
         ["Models"] = AnyAvalonia(),
         ["Services"] = AnyAvalonia(),
+        // Pictures and colours are Avalonia's, but nothing here is on a screen.
+        ["Imaging"] = ScreenAvalonia(),
         ["ViewModels"] = ScreenAvalonia(),
     };
 
     private static readonly string[] Owed =
     [
         "Services/AppWindows.cs -> Avalonia",
-        "Services/ColorPalette.cs -> Avalonia",
-        "Services/GifFrames.cs -> Avalonia",
-        "Services/ImageCache.cs -> Avalonia",
         "ViewModels/AppUpdateViewModel.cs -> Views",
         "ViewModels/Dialogs.cs -> Avalonia",
         "ViewModels/Dialogs.cs -> Views",
@@ -109,6 +109,8 @@ public sealed partial class LayerTests
     [InlineData("var x = Views.MessageBox.Show();", "Views")]
     [InlineData("var dialog = new Views.PlayitApiKeyDialog();", "Views")]
     [InlineData("string s = McServerLauncher.Services.ConsoleColors.DefaultChat;", "Services")]
+    [InlineData("using McServerLauncher.Imaging;", "Imaging")]
+    [InlineData("using Avalonia.Media.Imaging;", null)]
     [InlineData("// Views.MessageBox is only named here", null)]
     [InlineData("var path = \"Views.axaml\";", null)]
     [InlineData("panel.Controls.Add(child);", null)]
@@ -149,8 +151,8 @@ public sealed partial class LayerTests
     }
 
     /// <summary>A layer named as a namespace: in a using, or in front of a type.</summary>
-    [GeneratedRegex(@"(?<![\w.])(?:McServerLauncher\.)?(Localization|Models|Services|ViewModels|Behaviors|Controls|Converters|Views)(?=;|\.[A-Z]\w*(?![\w(]))"
-        + @"|(?<=\bnew\s+(?:McServerLauncher\.)?)(Localization|Models|Services|ViewModels|Behaviors|Controls|Converters|Views)(?=\.[A-Z])")]
+    [GeneratedRegex(@"(?<![\w.])(?:McServerLauncher\.)?(Localization|Models|Services|Imaging|ViewModels|Behaviors|Controls|Converters|Views)(?=;|\.[A-Z]\w*(?![\w(]))"
+        + @"|(?<=\bnew\s+(?:McServerLauncher\.)?)(Localization|Models|Services|Imaging|ViewModels|Behaviors|Controls|Converters|Views)(?=\.[A-Z])")]
     private static partial Regex LayerName();
 
     [GeneratedRegex("\"\"\"[\\s\\S]*?\"\"\"|@\"(?:\"\"|[^\"])*\"|\"(?:\\\\.|[^\"\\\\\\n])*\"|//[^\\n]*|/\\*[\\s\\S]*?\\*/")]

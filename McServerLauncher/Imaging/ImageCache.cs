@@ -5,9 +5,10 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
+using McServerLauncher.Services;
 using SkiaSharp;
 
-namespace McServerLauncher.Services;
+namespace McServerLauncher.Imaging;
 
 /// <summary>
 /// Remote images (project icons and gallery screenshots) with a memory + disk cache in front.

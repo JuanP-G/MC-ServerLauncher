@@ -71,6 +71,7 @@ The project (`McServerLauncher/`) is organized by responsibility:
 |---|---|
 | `Models/` | Plain data: persisted config (`ServerConfig`), settings (`AppSettings`), enums (`ServerState`, `PlayitState`). Two subfolders hold the shapes that come from elsewhere: `Modrinth/` (what the API returns) and `Store/` (what the store shows, independent of where it came from). |
 | `Services/` | All the logic with no UI: processes, files, network, Java, Playit, ports, etc. Each service is a small, focused class. |
+| `Imaging/` | What is read into a picture or a colour, with nothing on screen: `ImageCache` (the store's images), `GifFrames` (an animated GIF as its pictures) and `ColorPalette` (the chooser's swatches and how readable a colour is). |
 | `ViewModels/` | The state and commands the UI binds to (`MainViewModel`, `ServerViewModel` and one per area of its page, one per panel: `ServerModsViewModel`, `ServerBackupsViewModel`, `ModDetailsViewModel`, and one per section of the window: `TunnelsViewModel`, `SettingsViewModel`). Bindable state and `RelayCommand`s, not Avalonia controls. |
 | `Views/` | The `.axaml` windows, dialogs and sections of the main window (Avalonia XAML) and their thin code-behind. |
 | `Localization/` | The translation system (`Localizer` + `{loc:Loc}` markup extension). |
@@ -1190,7 +1191,7 @@ of `MainWindow` and switched by `IsVisible` (`MainViewModel.Section`), so a sect
   are General, Notifications, Announcements (the master switch, the style the rail uses with a live
   sample, where the strip of an urgent notice shows, whether it also notifies, and which kinds are wanted),
   Colours and Players (the player history). A colour is edited with
-  `Views/ColorChooser`: a palette picked to read well on the dark surfaces (`Services/ColorPalette`),
+  `Views/ColorChooser`: a palette picked to read well on the dark surfaces (`Imaging/ColorPalette`),
   the spectrum and hue bar of `Avalonia.Controls.ColorPicker` on request, and a line saying whether
   the colour will be readable — WCAG contrast against the console's background, 4.5 for console text
   and 3 for the notification colours. The `#RRGGBB` box stays, and a half-typed code never reaches

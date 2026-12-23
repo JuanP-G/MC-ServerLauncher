@@ -144,7 +144,7 @@ the name's fault the other half — prefer fixing the name.
 - **The arrows only point inwards, and `LayerTests` enforces it.** `Views` may use everything,
   `ViewModels` use `Services` and below, `Services` use `Models`, and `Models` use nothing but
   `Localization`. A view model takes no Avalonia control or file picker and makes no window; below the
-  view models there is no Avalonia at all. What broke this when the test was written is listed in it,
+  view models there is no Avalonia, except the pictures and colours of `Imaging/`. What broke this when the test was written is listed in it,
   and the list only shrinks: a new break fails, and so does an entry you have fixed and left there.
   A new folder of code has to be added to the test with what it may use. A value converter goes in
   `Converters/`, not in `ViewModels/`.

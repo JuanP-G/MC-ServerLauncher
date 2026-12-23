@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
+using McServerLauncher.Imaging;
 using McServerLauncher.Services;
 using McServerLauncher.Views;
 

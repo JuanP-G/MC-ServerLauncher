@@ -6,6 +6,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using McServerLauncher.Imaging;
 using McServerLauncher.Localization;
 using McServerLauncher.Models.Modrinth;
 using McServerLauncher.Models.Store;
