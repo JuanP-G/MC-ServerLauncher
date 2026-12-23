@@ -35,8 +35,14 @@ public sealed class PerformanceUiTests(AvaloniaFixture ui) : IDisposable
         MemoryHistoryStore.RootDirectory = Path.Combine(_folder, "memory");
         return new ServerViewModel(new ServerConfig
         {
-            Name = "t", Id = Guid.NewGuid().ToString("N"), FolderPath = _folder, Type = type, GameVersion = "1.21.1",
-            MemoryMode = MemoryMode.Manual, MinRamGb = 2, MaxRamGb = 4
+            Name = "t",
+            Id = Guid.NewGuid().ToString("N"),
+            FolderPath = _folder,
+            Type = type,
+            GameVersion = "1.21.1",
+            MemoryMode = MemoryMode.Manual,
+            MinRamGb = 2,
+            MaxRamGb = 4
         });
     }
 

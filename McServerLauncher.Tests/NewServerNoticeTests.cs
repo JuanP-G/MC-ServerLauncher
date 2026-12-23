@@ -149,7 +149,10 @@ public sealed class NewServerNoticeTests : IDisposable
 
     private static ServerDetection AServer() => new()
     {
-        Type = ServerType.Paper, GameVersion = "1.21.1", JarFile = "server.jar", Port = 25565,
+        Type = ServerType.Paper,
+        GameVersion = "1.21.1",
+        JarFile = "server.jar",
+        Port = 25565,
         Jars = ["server.jar"],
     };
 
