@@ -41,7 +41,8 @@ public sealed class ShellTests(AvaloniaFixture ui) : IDisposable
     private sealed class FakePopups : IPopups
     {
         public System.Collections.Concurrent.ConcurrentQueue<(string Source, NotificationLevel Level, bool Preview)>
-            Shown { get; } = new();
+            Shown
+        { get; } = new();
         public bool Allowed => true;
 
         public void Notify(string heading, string source, string message, FluentIcons.Common.Icon icon,

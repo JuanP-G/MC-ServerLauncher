@@ -15,29 +15,25 @@ namespace McServerLauncher.ViewModels;
 /// </remarks>
 public static class Shell
 {
-    private static IDialogService? _dialogs;
-    private static IAppWindow? _window;
-    private static IPopups? _popups;
-
     /// <summary>The questions and notices put to the user.</summary>
     public static IDialogService Dialogs
     {
-        get => _dialogs ?? throw NotConnected(nameof(Dialogs));
-        set => _dialogs = value;
+        get => field ?? throw NotConnected(nameof(Dialogs));
+        set;
     }
 
     /// <summary>The main window: whether anybody is looking at it, and its clipboard.</summary>
     public static IAppWindow Window
     {
-        get => _window ?? throw NotConnected(nameof(Window));
-        set => _window = value;
+        get => field ?? throw NotConnected(nameof(Window));
+        set;
     }
 
     /// <summary>The cards in the corner of the screen.</summary>
     public static IPopups Popups
     {
-        get => _popups ?? throw NotConnected(nameof(Popups));
-        set => _popups = value;
+        get => field ?? throw NotConnected(nameof(Popups));
+        set;
     }
 
     /// <summary>Puts the real ones in.</summary>
