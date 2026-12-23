@@ -1,6 +1,7 @@
 using McServerLauncher.Localization;
+using McServerLauncher.Models;
+using McServerLauncher.Services;
 using McServerLauncher.ViewModels;
-using McServerLauncher.Views;
 using Xunit;
 
 namespace McServerLauncher.Tests;
@@ -49,11 +50,46 @@ public class PlayitConnectNoticeTests
     }
 
     [Fact]
-    public void ConnectingOpensNoWindowOfItsOwnForThem()
+    public async Task TheAnswerIsKeptAndTheStripIsToldOnce()
     {
-        var source = File.ReadAllText(Path.Combine(LocalizationTests.RepoRoot(),
-            "McServerLauncher", "Views", "PlayitConnection.cs"));
+        // A write key: with an agent's key it would start the agent for real.
+        var folder = Directory.CreateTempSubdirectory("mcsl-connect").FullName;
+        try
+        {
+            var settings = new AppSettings();
+            var told = new List<IReadOnlyList<string>>();
 
-        Assert.DoesNotContain("MessageBox", source);
+            var key = await PlayitConnection.ConnectAsync(settings, new AppSettingsService(folder),
+                () => Task.FromResult<PlayitAnswer?>(new(null, null, AgentOverLimit: false, WriteKey: "typed")),
+                told.Add);
+
+            Assert.Equal("typed", key);
+            Assert.Equal("typed", settings.PlayitApiKey);
+            Assert.Single(told);
+        }
+        finally { Directory.Delete(folder, recursive: true); }
     }
+
+    [Fact]
+    public async Task GivingUpChangesNothingAndSaysNothing()
+    {
+        var folder = Directory.CreateTempSubdirectory("mcsl-connect").FullName;
+        try
+        {
+            var settings = new AppSettings();
+
+            Assert.Null(await PlayitConnection.ConnectAsync(settings, new AppSettingsService(folder),
+                () => Task.FromResult<PlayitAnswer?>(null), _ => Assert.Fail("nothing to say")));
+
+            Assert.False(PlayitConnection.IsConnected(settings));
+            Assert.Empty(Directory.GetFiles(folder));
+        }
+        finally { Directory.Delete(folder, recursive: true); }
+    }
+
+    [Fact]
+    public async Task AConnectedAccountIsNotAskedForAgain() =>
+        Assert.Equal("saved", await PlayitConnection.EnsureAsync(
+            new AppSettings { PlayitApiKey = "saved" }, new AppSettingsService(Path.GetTempPath()),
+            () => throw new InvalidOperationException("asked"), _ => { }));
 }

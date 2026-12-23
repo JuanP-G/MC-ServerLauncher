@@ -2,7 +2,6 @@ using Avalonia.Threading;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
-using McServerLauncher.Views;
 
 namespace McServerLauncher.ViewModels;
 
@@ -68,11 +67,11 @@ public sealed class DiscordPresenceController
 
             // Once ever: it switched itself on, so it has to say so and say where to switch it off.
             // Not while the system is silencing pop-ups: it would count as said without being seen.
-            if (found && !_appSettings.DiscordNoticeShown && ToastService.Shared.SystemAllowsPopups())
+            if (found && !_appSettings.DiscordNoticeShown && Shell.Popups.Allowed)
             {
                 _appSettings.DiscordNoticeShown = true;
                 _settings.Save(_appSettings);
-                ToastService.Shared.Notify(Localizer.Get("Discord_Title"), "MC Server Launcher",
+                Shell.Popups.Notify(Localizer.Get("Discord_Title"), "MC Server Launcher",
                     Localizer.Get("Discord_FirstNotice"), FluentIcons.Common.Icon.Chat,
                     NotificationLevel.Info, NotificationPreferences.Global);
             }

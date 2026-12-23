@@ -7,19 +7,13 @@ namespace McServerLauncher.Tests;
 /// models use services, services use models.
 /// </summary>
 /// <remarks>
-/// <para>
-/// <see cref="Owed"/> lists what breaks a rule today. It can only shrink: a new break fails, and so does
-/// an entry that is no longer true, so whoever removes one takes it off the list in the same commit.
-/// </para>
-/// <para>
 /// It reads the source and not the compiled app, because what one method body uses is not in the
 /// metadata reflection sees. Comments and strings are left out first.
-/// </para>
 /// </remarks>
 public sealed partial class LayerTests
 {
     private static readonly string[] Layers =
-        ["Localization", "Models", "Services", "ViewModels", "Behaviors", "Controls", "Converters", "Views"];
+        ["Localization", "Models", "Services", "Imaging", "ViewModels", "Behaviors", "Controls", "Converters", "Views"];
 
     /// <summary>The other layers each one may use. <c>Views</c> may use all of them.</summary>
     private static readonly Dictionary<string, string[]> MayUse = new()
@@ -27,56 +21,36 @@ public sealed partial class LayerTests
         ["Localization"] = [],
         ["Models"] = ["Localization"],
         ["Services"] = ["Localization", "Models"],
-        ["ViewModels"] = ["Localization", "Models", "Services"],
-        ["Behaviors"] = ["Localization", "Models", "Services", "Controls"],
-        ["Controls"] = ["Localization", "Models", "Services", "Behaviors"],
-        ["Converters"] = ["Localization", "Models", "Services", "ViewModels"],
+        ["Imaging"] = ["Localization", "Models", "Services"],
+        ["ViewModels"] = ["Localization", "Models", "Services", "Imaging"],
+        ["Behaviors"] = ["Localization", "Models", "Services", "Imaging", "Controls"],
+        ["Controls"] = ["Localization", "Models", "Services", "Imaging", "Behaviors"],
+        ["Converters"] = ["Localization", "Models", "Services", "Imaging", "ViewModels"],
         ["Views"] = Layers,
     };
 
     /// <summary>
     /// What a layer may not take from Avalonia. Below the view models, nothing; a view model may use its
-    /// colours and its dispatcher, but no control and no file picker.
+    /// colours and its dispatcher, but no control, clipboard or file picker.
     /// </summary>
     private static readonly Dictionary<string, Regex> ForbiddenAvalonia = new()
     {
         // Not Localization: it holds the XAML markup extension that puts a text in a view.
         ["Models"] = AnyAvalonia(),
         ["Services"] = AnyAvalonia(),
+        // Pictures and colours are Avalonia's, but nothing here is on a screen.
+        ["Imaging"] = ScreenAvalonia(),
         ["ViewModels"] = ScreenAvalonia(),
     };
-
-    private static readonly string[] Owed =
-    [
-        "Services/AppWindows.cs -> Avalonia",
-        "Services/ColorPalette.cs -> Avalonia",
-        "Services/GifFrames.cs -> Avalonia",
-        "Services/ImageCache.cs -> Avalonia",
-        "ViewModels/AppUpdateViewModel.cs -> Views",
-        "ViewModels/Dialogs.cs -> Avalonia",
-        "ViewModels/Dialogs.cs -> Views",
-        "ViewModels/Dialogs.cs -> makes a view",
-        "ViewModels/DiscordPresenceController.cs -> Views",
-        "ViewModels/MainViewModel.cs -> Avalonia",
-        "ViewModels/MainViewModel.cs -> Views",
-        "ViewModels/NewsFeedWatcher.cs -> Views",
-        "ViewModels/ServerViewModel.cs -> Views",
-        "ViewModels/SettingsViewModel.cs -> Views",
-        "ViewModels/TunnelsViewModel.cs -> Avalonia",
-        "ViewModels/TunnelsViewModel.cs -> Views",
-    ];
 
     [Fact]
     public void NoLayerReachesOutwards()
     {
         var found = Sources().SelectMany(Breaks).Order(StringComparer.Ordinal).ToList();
 
-        var added = found.Except(Owed).ToList();
-        var paid = Owed.Except(found).ToList();
-
-        Assert.True(added.Count == 0 && paid.Count == 0,
-            $"New breaks of the layers (move the code, do not add them to the list):\n  {string.Join("\n  ", added)}\n" +
-            $"No longer true (take them off the list):\n  {string.Join("\n  ", paid)}");
+        Assert.True(found.Count == 0,
+            "These reach outwards. Move the code, or put what it needs behind an interface in Shell:\n  " +
+            string.Join("\n  ", found));
     }
 
     [Fact]
@@ -109,6 +83,8 @@ public sealed partial class LayerTests
     [InlineData("var x = Views.MessageBox.Show();", "Views")]
     [InlineData("var dialog = new Views.PlayitApiKeyDialog();", "Views")]
     [InlineData("string s = McServerLauncher.Services.ConsoleColors.DefaultChat;", "Services")]
+    [InlineData("using McServerLauncher.Imaging;", "Imaging")]
+    [InlineData("using Avalonia.Media.Imaging;", null)]
     [InlineData("// Views.MessageBox is only named here", null)]
     [InlineData("var path = \"Views.axaml\";", null)]
     [InlineData("panel.Controls.Add(child);", null)]
@@ -149,8 +125,8 @@ public sealed partial class LayerTests
     }
 
     /// <summary>A layer named as a namespace: in a using, or in front of a type.</summary>
-    [GeneratedRegex(@"(?<![\w.])(?:McServerLauncher\.)?(Localization|Models|Services|ViewModels|Behaviors|Controls|Converters|Views)(?=;|\.[A-Z]\w*(?![\w(]))"
-        + @"|(?<=\bnew\s+(?:McServerLauncher\.)?)(Localization|Models|Services|ViewModels|Behaviors|Controls|Converters|Views)(?=\.[A-Z])")]
+    [GeneratedRegex(@"(?<![\w.])(?:McServerLauncher\.)?(Localization|Models|Services|Imaging|ViewModels|Behaviors|Controls|Converters|Views)(?=;|\.[A-Z]\w*(?![\w(]))"
+        + @"|(?<=\bnew\s+(?:McServerLauncher\.)?)(Localization|Models|Services|Imaging|ViewModels|Behaviors|Controls|Converters|Views)(?=\.[A-Z])")]
     private static partial Regex LayerName();
 
     [GeneratedRegex("\"\"\"[\\s\\S]*?\"\"\"|@\"(?:\"\"|[^\"])*\"|\"(?:\\\\.|[^\"\\\\\\n])*\"|//[^\\n]*|/\\*[\\s\\S]*?\\*/")]
@@ -159,7 +135,7 @@ public sealed partial class LayerTests
     [GeneratedRegex(@"\bAvalonia\b")]
     private static partial Regex AnyAvalonia();
 
-    [GeneratedRegex(@"\bAvalonia\.(?:Controls|Platform\.Storage)\b")]
+    [GeneratedRegex(@"\bAvalonia\.(?:Controls|Input|Platform\.Storage)\b")]
     private static partial Regex ScreenAvalonia();
 
     [GeneratedRegex(@"^\s*namespace\s+([\w.]+)", RegexOptions.Multiline)]

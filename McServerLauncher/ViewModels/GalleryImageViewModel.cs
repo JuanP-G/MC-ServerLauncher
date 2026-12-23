@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
+using McServerLauncher.Imaging;
 using McServerLauncher.Models.Modrinth;
 using McServerLauncher.Services;
 

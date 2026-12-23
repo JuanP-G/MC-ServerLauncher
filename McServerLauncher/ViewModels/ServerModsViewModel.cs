@@ -365,7 +365,7 @@ public sealed partial class ServerModsViewModel : ObservableObject, IDisposable
     private readonly IDialogService? _dialogs;
 
     /// <summary>The dialogs this was given, or whatever the app uses at the moment of asking.</summary>
-    private IDialogService Dialog => _dialogs ?? Dialogs.Current;
+    private IDialogService Dialog => _dialogs ?? Shell.Dialogs;
 
     public ServerModsViewModel(ServerConfig config) : this(config, new ModrinthService())
     {

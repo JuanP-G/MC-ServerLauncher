@@ -8,6 +8,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using McServerLauncher.Imaging;
 using McServerLauncher.Localization;
 using McServerLauncher.Services;
 

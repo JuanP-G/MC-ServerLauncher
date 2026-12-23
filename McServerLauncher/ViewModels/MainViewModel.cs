@@ -3,14 +3,12 @@ using System.Globalization;
 using System.IO;
 using System.Security.Cryptography;
 using Avalonia;
-using Avalonia.Controls;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
-using McServerLauncher.Views;
 
 namespace McServerLauncher.ViewModels;
 
@@ -28,9 +26,6 @@ public partial class MainViewModel : ObservableObject
     /// only writer, so the cached instance can't go stale.
     /// </summary>
     private readonly AppSettings _appSettings;
-
-    /// <summary>The main window, used as the owner of modal dialogs.</summary>
-    private static Window? Owner => AppWindows.Main;
 
     public ObservableCollection<ServerViewModel> Servers { get; } = new();
 
@@ -231,7 +226,7 @@ public partial class MainViewModel : ObservableObject
 
         Load();
         _appSettings = _settings.Load();
-        Tunnels = new TunnelsViewModel(Servers, _appSettings, _settings, () => Owner, server => Detail.ConfigureServerAsync(server),
+        Tunnels = new TunnelsViewModel(Servers, _appSettings, _settings, server => Detail.ConfigureServerAsync(server),
             SayPlayitNotes);
         Settings = new SettingsViewModel(this, _appSettings, _settings, ApplyConsoleColours,
             ApplyWindowBehavior);
@@ -369,7 +364,7 @@ public partial class MainViewModel : ObservableObject
 
     private async Task AskRestartAsync()
     {
-        if (await Dialogs.Current.ConfirmAsync(Localizer.Get("RestartNeeded"), Localizer.Get("Language")))
+        if (await Shell.Dialogs.ConfirmAsync(Localizer.Get("RestartNeeded"), Localizer.Get("Language")))
             await RestartAppAsync();
     }
 
@@ -451,7 +446,7 @@ public partial class MainViewModel : ObservableObject
     /// though the notes are in the section all the same.
     /// </para>
     /// <para>
-    /// <c>MainWindow.Loaded</c> can fire again each time the window comes back from the tray, so the
+    /// <c>MainWindow.Opened</c> can fire again each time the window comes back from the tray, so the
     /// version being already stored is what makes this once and not every time.
     /// </para>
     /// </remarks>
@@ -516,11 +511,11 @@ public partial class MainViewModel : ObservableObject
     /// <summary>
     /// If servers.json was corrupt at startup, tells the user what happened — recovered from the
     /// ".bak" backup, or started empty with the damaged file kept as ".bad" — instead of silently
-    /// showing an empty list. Called from MainWindow.Loaded, which in Avalonia can fire again every
-    /// time the window re-attaches to the visual tree (e.g. restoring from the tray), so the
+    /// showing an empty list. Called from MainWindow.Opened, which fires again every time the
+    /// window is shown after being hidden (e.g. restoring from the tray), so the
     /// warning is one-shot per session.
     /// </summary>
-    public async Task WarnIfServersFileWasCorruptAsync(Window owner)
+    public async Task WarnIfServersFileWasCorruptAsync()
     {
         if (_corruptWarned) return;
         _corruptWarned = true;
@@ -532,8 +527,8 @@ public partial class MainViewModel : ObservableObject
             (_settings.LastLoadOutcome, _settings.FilePath)
         };
         foreach (var (_, path) in unreadable.Where(f => f.Item1 == AtomicJsonFile.LoadOutcome.Unreadable))
-            await Dialogs.Current.ShowAsync(Localizer.Format("Msg_FileUnreadableFmt", path),
-                Localizer.Get("Title_FileUnreadable"), owner);
+            await Shell.Dialogs.ShowAsync(Localizer.Format("Msg_FileUnreadableFmt", path),
+                Localizer.Get("Title_FileUnreadable"));
 
         var outcome = _storage.LastLoadOutcome;
         if (outcome is AtomicJsonFile.LoadOutcome.Ok or AtomicJsonFile.LoadOutcome.Unreadable) return;
@@ -541,9 +536,9 @@ public partial class MainViewModel : ObservableObject
         var key = outcome == AtomicJsonFile.LoadOutcome.RecoveredFromBackup
             ? "Msg_ServersRecoveredFmt"
             : "Msg_ServersCorruptFmt";
-        await Dialogs.Current.ShowAsync(
+        await Shell.Dialogs.ShowAsync(
             Localizer.Format(key, _storage.QuarantinedFilePath),
-            Localizer.Get("Title_ServersDamaged"), owner);
+            Localizer.Get("Title_ServersDamaged"));
     }
 
     /// <summary>
@@ -553,10 +548,11 @@ public partial class MainViewModel : ObservableObject
     /// </summary>
     private async Task<string?> EnsurePlayitAgentAsync()
     {
-        if (Owner is null) return null;
+        if (!Shell.Window.Exists) return null;
         // Returns the stored connection if there is one, or runs the "Connect to Playit" flow (paste
         // a setup code) right here — so clicking "Create tunnel" while not connected just works.
-        return await PlayitConnection.EnsureAsync(Owner, _appSettings, _settings, SayPlayitNotes);
+        return await PlayitConnection.EnsureAsync(_appSettings, _settings,
+            Shell.Dialogs.AskPlayitAccountAsync, SayPlayitNotes);
     }
 
     /// <summary>The Bedrock ports every server except <paramref name="except"/> already holds.</summary>
@@ -643,7 +639,7 @@ public partial class MainViewModel : ObservableObject
     }
 
     private static void SayRemoving(string server, string messageKey) =>
-        ToastService.Shared.Notify(Localizer.Get("Remove_Head"), server, Localizer.Get(messageKey),
+        Shell.Popups.Notify(Localizer.Get("Remove_Head"), server, Localizer.Get(messageKey),
             FluentIcons.Common.Icon.Delete, NotificationLevel.Info, NotificationPreferences.Global);
 
     /// <summary>Stops <paramref name="server"/>, takes it off the list and saves the list.</summary>

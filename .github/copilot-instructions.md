@@ -51,10 +51,12 @@ merged yet, ask the maintainer before rewriting it (it needs a force push).
   state/commands in `ViewModels/` (`ObservableObject`/`RelayCommand`, no Avalonia controls), and only
   thin code-behind in `Views/`. Models are plain data in `Models/`.
 - **`LayerTests` enforces the direction** (`Views` → `ViewModels` → `Services` → `Models`, with
-  `Localization` under all of them). Do not add an entry to its list of debts to make it pass: move the
-  code. Take an entry off in the same commit that fixes it.
+  `Localization` under all of them). There are no exceptions: move the code, or
+  put what it needs from a window behind an interface in `ViewModels/Shell` (`IDialogService`,
+  `IAppWindow`, `IPopups`), with the real one in `Views/` and connected in `Views/AppShell`.
 - Views are **Avalonia XAML** (`.axaml` + `.axaml.cs`). Dialogs are plain `Window`s — there is no
   `ui:FluentWindow` (that was the old WPF-UI stack; the app migrated off WPF).
+- What decodes a picture or measures a colour is in `Imaging/`, never in `Services/`, which has no Avalonia.
 - Value converters are in `Converters/`, never in `ViewModels/`. Attached behaviors are in
   `Behaviors/`, custom controls in `Controls/`, and the styles more than one view needs in
   `Styles/Shared.axaml` (included from `App.axaml`) rather than inside a view's own `<Window.Styles>`.
@@ -120,7 +122,8 @@ repeating, plus the ones a tool can't check:
 - **A constructor assembles; `Activate()` starts.** Timers, sockets, shared-singleton subscriptions
   and network calls never go in a constructor. They go in `Activate()`, mirrored by
   `ShutdownAsync()`, both safe to call twice (`ServerViewModel`, `MainViewModel`). It is what makes
-  them testable, and `MainWindow` calls `MainViewModel.Activate()` from `Loaded`.
+  them testable, and `MainWindow` calls `MainViewModel.Activate()` from `Opened`
+  (never `Loaded`, which Avalonia also raises for a window nobody has shown).
 - **Comments and identifiers are in English** in `McServerLauncher/` (`.axaml` included),
   `McServerLauncher.Tests/` and `.github/workflows/`. (User-facing text is localized, per above.)
   The maintainer's own scripts — `publish.ps1`, `installer/`, `tools/`, `web/_i18n/` — are the one

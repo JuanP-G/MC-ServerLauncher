@@ -1,5 +1,4 @@
 using System.IO.Compression;
-using Avalonia.Controls;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
 using McServerLauncher.ViewModels;
@@ -7,7 +6,7 @@ using McServerLauncher.ViewModels;
 namespace McServerLauncher.Tests;
 
 /// <summary>What a view model does with each answer, with no window: the dialogs are a stand-in.</summary>
-[Collection("avalonia")]   // it swaps Dialogs.Current, as BackupLowsTests does
+[Collection("avalonia")]   // it swaps Shell.Dialogs, as BackupLowsTests does
 public sealed class DialogRouteTests : IDisposable
 {
     private readonly string _folder = Directory.CreateTempSubdirectory("mcsl-dialogs").FullName;
@@ -20,13 +19,15 @@ public sealed class DialogRouteTests : IDisposable
 
     private sealed class Answering : IDialogService
     {
+        public Task<PlayitAnswer?> AskPlayitAccountAsync() => Task.FromResult<PlayitAnswer?>(null);
+
         public bool Yes { get; init; }
         public MissingDependenciesChoice Missing { get; init; }
         public List<string> Asked { get; } = [];
 
-        public Task ShowAsync(string message, string title, Window? owner = null) => Task.CompletedTask;
+        public Task ShowAsync(string message, string title) => Task.CompletedTask;
 
-        public Task<bool> ConfirmAsync(string message, string title, Window? owner = null)
+        public Task<bool> ConfirmAsync(string message, string title)
         {
             Asked.Add(message);
             return Task.FromResult(Yes);
@@ -78,13 +79,13 @@ public sealed class DialogRouteTests : IDisposable
             new JavaService(), new PortService(), new ServerPropertiesService());
         var dialogs = new Answering { Missing = choice };
 
-        var before = Dialogs.Current;
-        Dialogs.Current = dialogs;
+        var before = Shell.Dialogs;
+        Shell.Dialogs = dialogs;
         try
         {
             Assert.Equal(starts, await preflight.CheckContentDependenciesAsync(isAutoRestart: false));
         }
-        finally { Dialogs.Current = before; }
+        finally { Shell.Dialogs = before; }
 
         Assert.Equal(["Mundo"], dialogs.Asked);
     }

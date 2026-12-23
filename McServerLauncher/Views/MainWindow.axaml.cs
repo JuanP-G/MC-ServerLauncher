@@ -31,7 +31,9 @@ public partial class MainWindow : Window
         InitializeComponent();
         _viewModel = new MainViewModel { Panels = new ServerPanels() };
         DataContext = _viewModel;
-        Loaded += async (_, _) =>
+        // Opened and not Loaded, which Avalonia also raises for a window that has never been shown: with
+        // the app starting hidden, the warning below failed for want of a visible owner and was lost.
+        Opened += async (_, _) =>
         {
             // Switch everything on once there is a window: the Playit agent, the update check and
             // each server's own watching. The constructor only assembled them, so nothing has
@@ -40,7 +42,7 @@ public partial class MainWindow : Window
 
             // Warn about a corrupt servers.json first (rare), then open Novedades if the app was
             // just updated.
-            await _viewModel.WarnIfServersFileWasCorruptAsync(this);
+            await _viewModel.WarnIfServersFileWasCorruptAsync();
             _viewModel.OpenNewsIfUpdated();
         };
 
@@ -69,7 +71,7 @@ public partial class MainWindow : Window
     /// <summary>
     /// Switches everything on without showing the window: the launch at sign-in that stays in the
     /// tray. What needs the window on screen (the warning about a damaged servers file, the news
-    /// after an update) waits for <c>Loaded</c>, when the tray icon brings the window up.
+    /// after an update) waits for <c>Opened</c>, when the tray icon brings the window up.
     /// </summary>
     public void ActivateHidden() => _viewModel.Activate();
 

@@ -12,12 +12,14 @@ namespace McServerLauncher.Tests;
 /// not called ready too early, an agent that can be retried, and an app that does not offer to kill
 /// itself.
 /// </summary>
-[Collection("avalonia")]   // it swaps Dialogs.Current, as BackupLowsTests does
+[Collection("avalonia")]   // it swaps Shell.Dialogs, as BackupLowsTests does
 public class ProcessLifecycleTests : IDisposable
 {
     /// <summary>Says no to everything, and counts what it was asked.</summary>
     private sealed class RefusingDialogs : IDialogService
     {
+        public Task<PlayitAnswer?> AskPlayitAccountAsync() => Task.FromResult<PlayitAnswer?>(null);
+
         public Task<string?> PickZipDestinationAsync(string title, string suggestedName) =>
             Task.FromResult<string?>(null);
 
@@ -27,9 +29,9 @@ public class ProcessLifecycleTests : IDisposable
 
         public int Questions { get; private set; }
 
-        public Task ShowAsync(string message, string title, Avalonia.Controls.Window? owner = null) => Task.CompletedTask;
+        public Task ShowAsync(string message, string title) => Task.CompletedTask;
 
-        public Task<bool> ConfirmAsync(string message, string title, Avalonia.Controls.Window? owner = null)
+        public Task<bool> ConfirmAsync(string message, string title)
         {
             Questions++;
             return Task.FromResult(false);
@@ -144,9 +146,9 @@ public class ProcessLifecycleTests : IDisposable
 
         var holder = new TcpListener(IPAddress.Any, 0);
         holder.Start();
-        var dialogs = Dialogs.Current;
+        var dialogs = Shell.Dialogs;
         var asked = new RefusingDialogs();
-        Dialogs.Current = asked;
+        Shell.Dialogs = asked;
         try
         {
             var port = ((IPEndPoint)holder.LocalEndpoint).Port;
@@ -165,7 +167,7 @@ public class ProcessLifecycleTests : IDisposable
         }
         finally
         {
-            Dialogs.Current = dialogs;
+            Shell.Dialogs = dialogs;
             holder.Stop();
         }
     }

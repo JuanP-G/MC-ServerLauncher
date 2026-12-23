@@ -71,6 +71,7 @@ The project (`McServerLauncher/`) is organized by responsibility:
 |---|---|
 | `Models/` | Plain data: persisted config (`ServerConfig`), settings (`AppSettings`), enums (`ServerState`, `PlayitState`). Two subfolders hold the shapes that come from elsewhere: `Modrinth/` (what the API returns) and `Store/` (what the store shows, independent of where it came from). |
 | `Services/` | All the logic with no UI: processes, files, network, Java, Playit, ports, etc. Each service is a small, focused class. |
+| `Imaging/` | What is read into a picture or a colour, with nothing on screen: `ImageCache` (the store's images), `GifFrames` (an animated GIF as its pictures) and `ColorPalette` (the chooser's swatches and how readable a colour is). |
 | `ViewModels/` | The state and commands the UI binds to (`MainViewModel`, `ServerViewModel` and one per area of its page, one per panel: `ServerModsViewModel`, `ServerBackupsViewModel`, `ModDetailsViewModel`, and one per section of the window: `TunnelsViewModel`, `SettingsViewModel`). Bindable state and `RelayCommand`s, not Avalonia controls. |
 | `Views/` | The `.axaml` windows, dialogs and sections of the main window (Avalonia XAML) and their thin code-behind. |
 | `Localization/` | The translation system (`Localizer` + `{loc:Loc}` markup extension). |
@@ -174,10 +175,10 @@ The project (`McServerLauncher/`) is organized by responsibility:
 > leaves nothing running behind it. `Activate()` is everything that reaches outside the object: the
 > polling timers, the shared `PlayitManager` / `PlayitAgentRunner` subscriptions, the tunnel
 > lookups, the wake-on-demand socket, the update check. `MainWindow` calls
-> `MainViewModel.Activate()` from `Loaded`, and that reaches every server; a server registered later
+> `MainViewModel.Activate()` from `Opened`, and that reaches every server; a server registered later
 > is activated by `Register` on the spot.
 >
-> `ShutdownAsync()` is the exact mirror, and both are safe to call twice — `Loaded` fires again
+> `ShutdownAsync()` is the exact mirror, and both are safe to call twice — `Opened` fires again
 > every time the window comes back from the tray. This is why the two can be built in a test at all:
 > before the split, constructing one started three timers, opened a socket and called the network,
 > so nothing that touched them could be tested except through its pure pieces.
@@ -239,9 +240,11 @@ The project (`McServerLauncher/`) is organized by responsibility:
 > - **Small shared helpers.** `AppPaths` (the data folders), `AppHttp` (the one place an
 >   `HttpClient` is made), `FileCleanup` (delete without throwing) and `FileModes` (make a file executable).
 > - **Dialogs.** A view model that has to ask a question, the save path of a zip or what to do about
->   missing dependencies goes through `IDialogService` (`Dialogs.Current` unless one is handed to it),
->   which opens the real windows in the app and is a fake in tests. No view model makes a view or a
->   dialog; a test says so.
+>   missing dependencies goes through `IDialogService` (`Shell.Dialogs` unless one is handed to it),
+>   whose real windows are in `Views/AppDialogs` and which is a fake in tests. `Shell` is where the view
+>   models find what takes a window: the dialogs, `IAppWindow` (is it hidden, is anybody looking, its
+>   clipboard) and `IPopups` (the cards in the corner of the screen); `AppShell.Connect` fills it as the
+>   app starts. No view model makes a view or a dialog; a test says so.
 >
 > The longer methods that remained were split the same way — into named steps that each read at one
 > level (`ConnectionTestViewModel.RunAsync`, `PlayitAgentRunner.StartAsync`,
@@ -375,7 +378,8 @@ are no hard-coded machine paths.
   or pasted write key otherwise. `PlayitManager` queries/starts/stops the background Windows/systemd
   service and, when there is none, notices a Playit the user started by hand (it never starts or stops
   that one). `PlayitConnection` is the shared connect/disconnect flow used by the tunnel buttons and
-  the Tunnels section.
+  the Tunnels section; whoever calls it hands over the question (`IDialogService.AskPlayitAccountAsync`,
+  which shows the setup-code dialog), so it opens no window itself.
   The API client is in pieces: `PlayitApiService` has one method per thing asked of Playit,
   `PlayitReplies` reads the answers, `PlayitTransport` sends a request with a key however it has to be
   presented, `PlayitKeys` holds the keys this machine has, and `PlayitTunnelCache` is the tunnel list
@@ -412,8 +416,8 @@ are no hard-coded machine paths.
   description. `ServerConsoleViewModel.Completion` holds the list, the selection and the greyed rest;
   `MainWindow.Completion` routes Tab, the arrows and Escape to it on the tunnel phase, before focus
   navigation takes Tab.
-- **`ByteSize`** and **`AppWindows`** — one way to write a size on disk (powers of 1024; line speeds stay
-  decimal, like the Mb/s beside them) and one place to ask for the main window.
+- **`ByteSize`** — one way to write a size on disk (powers of 1024; line speeds stay decimal, like the
+  Mb/s beside them).
 - **`MinecraftIds`** — turns `minecraft:deepslate_diamond_ore` into "Deepslate diamond ore". Deliberately
   not translated: there are well over a thousand blocks, more with every version and every mod, and what is
   translated is the label above the list rather than the game's own vocabulary inside it. A block from a mod
@@ -1190,7 +1194,7 @@ of `MainWindow` and switched by `IsVisible` (`MainViewModel.Section`), so a sect
   are General, Notifications, Announcements (the master switch, the style the rail uses with a live
   sample, where the strip of an urgent notice shows, whether it also notifies, and which kinds are wanted),
   Colours and Players (the player history). A colour is edited with
-  `Views/ColorChooser`: a palette picked to read well on the dark surfaces (`Services/ColorPalette`),
+  `Views/ColorChooser`: a palette picked to read well on the dark surfaces (`Imaging/ColorPalette`),
   the spectrum and hue bar of `Avalonia.Controls.ColorPicker` on request, and a line saying whether
   the colour will be readable — WCAG contrast against the console's background, 4.5 for console text
   and 3 for the notification colours. The `#RRGGBB` box stays, and a half-typed code never reaches
@@ -1386,7 +1390,7 @@ recorded ones it no longer ships, and the folders left empty by that. It deletes
 a link, ignores a record made for another folder, and a cancelled or failed install removes nothing. Installs up to
 1.23.4 have no record, so their first update removes nothing. Uninstalling removes it.
 
-After an update, `MainWindow.Loaded` calls `MainViewModel.OpenNewsIfUpdated`, which compares the running
+After an update, `MainWindow.Opened` calls `MainViewModel.OpenNewsIfUpdated`, which compares the running
 version with `AppSettings.LastVersionSeen` and, if the user updated, opens the **What's new** section with
 every version they hadn't seen unfolded and tagged *New* (`NewsBoard`, from `Changelog.All`). It does
 nothing on a new install, which has no earlier version to compare with, nor with the announcements off.
@@ -1431,8 +1435,8 @@ format and the publishing recipe; this is how the app is put together.
   `DispatcherTimer` (and, with a copy older than 2 minutes, when the section is opened or the window comes
   back to the front through `OnWindowActivated`; the timer itself skips a look right after one); with **Show
   announcements** off there is no timer and no request. Who a notice is for is worked out **here and never
-  sent**: whether the machine uses tunnels needs `PlayitConnection`, which lives in `Views/`, so it is
-  computed there and handed to the board as a plain value. The strip
+  sent**: whether the machine uses tunnels depends on the account in the settings (`PlayitConnection`),
+  so it is computed there and handed to the board as a plain value. The strip
   (`ShowNewsBand`, in `MainWindow.axaml`) stays on `MainViewModel`, which owns the section it depends on;
   the watcher owns the notification (`NotifyNewsOnce`): once per notice and
   status, recorded as handled even when no toast comes of it, so one the user chose not to get or that

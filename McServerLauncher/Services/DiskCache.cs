@@ -7,7 +7,7 @@ namespace McServerLauncher.Services;
 
 /// <summary>
 /// The disk half of a cache: one file per key, named by the key's hash, written whole and dropped
-/// when it is older than the age it was given. <see cref="StoreCache"/> and <see cref="ImageCache"/>
+/// when it is older than the age it was given. <see cref="StoreCache"/> and <c>ImageCache</c>
 /// keep their own memory halves, which decide what "fresh" and "too much" mean for each.
 /// </summary>
 internal sealed class DiskCache

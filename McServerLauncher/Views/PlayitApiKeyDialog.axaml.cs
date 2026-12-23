@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using McServerLauncher.Localization;
+using McServerLauncher.Models;
 using McServerLauncher.Services;
 
 namespace McServerLauncher.Views;
@@ -10,31 +11,14 @@ namespace McServerLauncher.Views;
 /// setup-code flow — the user gets a setup code from playit.gg (opened only on a click), pastes it,
 /// and the dialog exchanges it for a per-user self-managed agent (secret key + id) via
 /// <see cref="PlayitPartnerService"/>. Fallback (partner NOT configured, e.g. dev builds): the
-/// legacy behavior of pasting a Playit write key. Which one ran is signalled by
-/// <see cref="IsSetupResult"/>.
+/// legacy behavior of pasting a Playit write key. <see cref="Answer"/> holds one or the other.
 /// </summary>
 public partial class PlayitApiKeyDialog : Window
 {
     private readonly bool _partnerConfigured = new PlayitPartnerService().IsConfigured;
 
-    /// <summary>True when the setup-code flow ran (as opposed to the legacy write-key fallback).</summary>
-    public bool IsSetupResult { get; private set; }
-
-    /// <summary>
-    /// The per-user agent secret key (valid when <see cref="IsSetupResult"/> and returned true).
-    /// </summary>
-    public string AgentSecretKey { get; private set; } = string.Empty;
-
-    /// <summary>The agent id paired with <see cref="AgentSecretKey"/>.</summary>
-    public string AgentId { get; private set; } = string.Empty;
-
-    /// <summary>True if Playit reported the account is over its agent limit (still usable).</summary>
-    public bool AgentOverLimit { get; private set; }
-
-    /// <summary>
-    /// The pasted write key (legacy fallback path; valid when NOT <see cref="IsSetupResult"/>).
-    /// </summary>
-    public string LegacyWriteKey { get; private set; } = string.Empty;
+    /// <summary>What the user gave; valid when the dialog returned true.</summary>
+    public PlayitAnswer? Answer { get; private set; }
 
     public PlayitApiKeyDialog()
     {
@@ -72,8 +56,7 @@ public partial class PlayitApiKeyDialog : Window
         // Legacy fallback: just capture the pasted write key (validated later by the API).
         if (!_partnerConfigured)
         {
-            LegacyWriteKey = input;
-            IsSetupResult = false;
+            Answer = new PlayitAnswer(null, null, AgentOverLimit: false, WriteKey: input);
             Close(true);
             return;
         }
@@ -84,10 +67,7 @@ public partial class PlayitApiKeyDialog : Window
         try
         {
             var result = await new PlayitPartnerService().CreateAgentAsync(input);
-            AgentSecretKey = result.AgentSecretKey;
-            AgentId = result.AgentId;
-            AgentOverLimit = result.AgentOverLimit;
-            IsSetupResult = true;
+            Answer = new PlayitAnswer(result.AgentSecretKey, result.AgentId, result.AgentOverLimit, WriteKey: null);
             Close(true);
         }
         catch (Exception ex)

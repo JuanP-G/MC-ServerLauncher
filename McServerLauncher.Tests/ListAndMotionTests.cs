@@ -509,15 +509,15 @@ public class SecondaryButtonTests
 public class TunnelReadingMergeTests
 {
     private static PlayitTunnel T(string id) => new(id, id, 25565, id + ".ply.gg", null, "tcp", 30000);
-    private static McServerLauncher.Views.PlayitConnection.Source S(McServerLauncher.Views.PlayitConnection.SourceKind kind, string key) => new(kind, key);
+    private static PlayitConnection.Source S(PlayitConnection.SourceKind kind, string key) => new(kind, key);
 
     [Fact]
     public void TheFirstSourceToReportATunnelKeepsIt()
     {
         var (ids, keyFor, working, error) = TunnelsViewModel.MergeForTest(
         [
-            (S(McServerLauncher.Views.PlayitConnection.SourceKind.AppAgent, "app"), [T("a"), T("shared")], null),
-            (S(McServerLauncher.Views.PlayitConnection.SourceKind.InstalledAgent, "installed"), [T("shared"), T("b")], null),
+            (S(PlayitConnection.SourceKind.AppAgent, "app"), [T("a"), T("shared")], null),
+            (S(PlayitConnection.SourceKind.InstalledAgent, "installed"), [T("shared"), T("b")], null),
         ]);
 
         Assert.Equal(["a", "shared", "b"], ids);
@@ -532,8 +532,8 @@ public class TunnelReadingMergeTests
     {
         var (ids, _, working, error) = TunnelsViewModel.MergeForTest(
         [
-            (S(McServerLauncher.Views.PlayitConnection.SourceKind.SavedKey, "stale"), null, new PlayitApiException("auth", "no")),
-            (S(McServerLauncher.Views.PlayitConnection.SourceKind.InstalledAgent, "installed"), [T("b")], null),
+            (S(PlayitConnection.SourceKind.SavedKey, "stale"), null, new PlayitApiException("auth", "no")),
+            (S(PlayitConnection.SourceKind.InstalledAgent, "installed"), [T("b")], null),
         ]);
 
         Assert.Equal(["b"], ids);
@@ -546,7 +546,7 @@ public class TunnelReadingMergeTests
     {
         var refusal = new PlayitApiException("auth", "no");
         var (ids, _, working, error) = TunnelsViewModel.MergeForTest(
-            [(S(McServerLauncher.Views.PlayitConnection.SourceKind.SavedKey, "stale"), null, refusal)]);
+            [(S(PlayitConnection.SourceKind.SavedKey, "stale"), null, refusal)]);
 
         Assert.Empty(ids);
         Assert.Empty(working);

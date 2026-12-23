@@ -1,6 +1,5 @@
 using System;
 using System.Threading.Tasks;
-using Avalonia.Input.Platform;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -187,8 +186,7 @@ public sealed partial class ServerTunnelViewModel : ObservableObject
     private async Task CopyTunnelAddress()
     {
         if (string.IsNullOrEmpty(TunnelAddress)) return;
-        if (AppWindows.Main?.Clipboard is { } cb)
-            await cb.SetTextAsync(TunnelAddress);
+        await Shell.Window.CopyAsync(TunnelAddress);
     }
 
     private bool HasTunnelAddress => !string.IsNullOrEmpty(TunnelAddress);

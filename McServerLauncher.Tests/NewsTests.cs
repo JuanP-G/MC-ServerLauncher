@@ -569,7 +569,7 @@ public class NewsSectionTests : IDisposable
             main.OpenNewsIfUpdated();
             main.ShowServersCommand.Execute(null);
 
-            main.OpenNewsIfUpdated();   // Loaded fires again when the window returns from the tray
+            main.OpenNewsIfUpdated();   // Opened fires again when the window returns from the tray
 
             Assert.Equal(AppSection.Servers, main.Section);
         });

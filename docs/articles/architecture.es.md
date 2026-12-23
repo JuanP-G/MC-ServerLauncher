@@ -72,6 +72,7 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 |---|---|
 | `Models/` | Datos puros: configuración persistida (`ServerConfig`), ajustes (`AppSettings`), enums (`ServerState`, `PlayitState`). Dos subcarpetas guardan las formas que vienen de fuera: `Modrinth/` (lo que devuelve la API) y `Store/` (lo que enseña la tienda, independientemente de su origen). |
 | `Services/` | Toda la lógica sin interfaz: procesos, archivos, red, Java, Playit, puertos, etc. Cada servicio es una clase pequeña y centrada. |
+| `Imaging/` | Lo que se lee como imagen o como color, sin nada en pantalla: `ImageCache` (las imágenes de la tienda), `GifFrames` (un GIF animado, imagen por imagen) y `ColorPalette` (las muestras del selector y cuánto se lee un color). |
 | `ViewModels/` | El estado y los comandos a los que se enlaza la interfaz (`MainViewModel`, `ServerViewModel` y uno por zona de su página, uno por panel: `ServerModsViewModel`, `ServerBackupsViewModel`, `ModDetailsViewModel`, y uno por sección de la ventana: `TunnelsViewModel`, `SettingsViewModel`). Estado enlazable y `RelayCommand`s, no controles de Avalonia. |
 | `Views/` | Las ventanas, los diálogos y las secciones de la ventana principal en `.axaml` (XAML de Avalonia), y su code-behind ligero. |
 | `Localization/` | El sistema de traducción (`Localizer` + la extensión de marcado `{loc:Loc}`). |
@@ -178,10 +179,10 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 > deja nada en marcha detrás. `Activate()` es todo lo que sale del objeto: los timers de sondeo, las
 > suscripciones al `PlayitManager` / `PlayitAgentRunner` compartidos, la consulta de los túneles, el
 > socket de despertar bajo demanda, la comprobación de actualizaciones. `MainWindow` llama a
-> `MainViewModel.Activate()` desde `Loaded`, y eso llega a todos los servidores; uno registrado más
+> `MainViewModel.Activate()` desde `Opened`, y eso llega a todos los servidores; uno registrado más
 > tarde lo activa `Register` en el momento.
 >
-> `ShutdownAsync()` es el espejo exacto, y los dos se pueden llamar dos veces sin daño — `Loaded`
+> `ShutdownAsync()` es el espejo exacto, y los dos se pueden llamar dos veces sin daño — `Opened`
 > vuelve a dispararse cada vez que la ventana regresa de la bandeja. Por eso se pueden construir en
 > una prueba: antes del corte, construir uno arrancaba tres timers, abría un socket y llamaba a la
 > red, así que nada que los tocara se podía probar salvo por sus piezas puras.
@@ -247,10 +248,13 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 >   «¿pueden entrar?».
 > - **Ayudas compartidas.** `AppPaths` (las carpetas de datos), `AppHttp` (el único sitio donde se crea un
 >   `HttpClient`), `FileCleanup` (borrar sin lanzar) y `FileModes` (hacer ejecutable un archivo).
-> - **Diálogos.** Un view model que tiene que hacer una pregunta, pedir dónde guardar un zip o qué
->   hacer con las dependencias que faltan pasa por `IDialogService` (`Dialogs.Current` si no le dan
->   otro), que en la app abre las ventanas de verdad y en las pruebas es un doble. Ningún view model
->   construye una vista ni un diálogo; una prueba lo comprueba.
+> - **Diálogos.** Un view model que tiene que hacer una pregunta, pedir dónde guardar un zip o qué hacer
+>   con las dependencias que faltan pasa por `IDialogService` (`Shell.Dialogs` si no le dan otro), cuyas
+>   ventanas de verdad están en `Views/AppDialogs` y que en las pruebas es un doble. `Shell` es donde
+>   los view models encuentran lo que necesita una ventana: los diálogos, `IAppWindow` (si está oculta,
+>   si alguien la mira y su portapapeles) e `IPopups` (las tarjetas de la esquina de la pantalla);
+>   `AppShell.Connect` lo rellena al arrancar la app. Ningún view model construye una vista ni un
+>   diálogo; una prueba lo comprueba.
 >
 > Los métodos largos que quedaban se partieron igual, en pasos con nombre que se leen a un solo nivel
 > (`ConnectionTestViewModel.RunAsync`, `PlayitAgentRunner.StartAsync`,
@@ -388,7 +392,9 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   túneles — con reserva al `playit.toml` heredado o a una clave de escritura pegada. `PlayitManager`
   consulta/arranca/detiene el servicio de fondo (Windows/systemd) y, si no lo hay, reconoce un Playit que
   el usuario abrió a mano (a ese nunca lo arranca ni lo detiene). `PlayitConnection` es el flujo
-  compartido de conectar/desconectar que usan los botones de túnel y la sección Túneles.
+  compartido de conectar/desconectar que usan los botones de túnel y la sección Túneles; quien lo llama le
+  da la pregunta (`IDialogService.AskPlayitAccountAsync`, que enseña el diálogo del código), así que no
+  abre ninguna ventana.
   El cliente de la API está en piezas: `PlayitApiService` tiene un método por cada cosa que se le pide a
   Playit, `PlayitReplies` lee las respuestas, `PlayitTransport` manda una petición con una clave sea como
   sea que haya que presentarla, `PlayitKeys` guarda las claves que hay en este equipo y
@@ -427,9 +433,8 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   el nombre y la descripción de sus líneas `/nombre: descripción`. `ServerConsoleViewModel.Completion` guarda la
   lista, la selección y el resto en gris; `MainWindow.Completion` lleva Tab, las flechas y Escape hasta él
   en la fase de túnel, antes de que la navegación del foco se quede con Tab.
-- **`ByteSize`** y **`AppWindows`** — una sola forma de escribir un tamaño en disco (potencias de 1024; las
-  velocidades de la línea siguen en decimal, como los Mb/s que tienen al lado) y un solo sitio donde pedir
-  la ventana principal.
+- **`ByteSize`** — una sola forma de escribir un tamaño en disco (potencias de 1024; las velocidades de
+  la línea siguen en decimal, como los Mb/s que tienen al lado).
 - **`MinecraftIds`** — convierte `minecraft:deepslate_diamond_ore` en «Deepslate diamond ore». A propósito
   sin traducir: hay más de mil bloques, más con cada versión y cada mod, y lo que se traduce es la etiqueta
   de la lista, no el vocabulario del propio juego que va dentro. Un bloque de un mod conserva su espacio de
@@ -1243,7 +1248,7 @@ está en pantalla.
   en vivo, dónde sale la banda de un aviso urgente, si además notifica y qué tipos se quieren), Colores y
   Jugadores (el historial). Un color se edita con
   `Views/ColorChooser`: una paleta elegida para leerse bien sobre las superficies oscuras
-  (`Services/ColorPalette`), el espectro y la barra de tono de `Avalonia.Controls.ColorPicker` si se
+  (`Imaging/ColorPalette`), el espectro y la barra de tono de `Avalonia.Controls.ColorPicker` si se
   piden, y una línea que dice si el color se va a leer —contraste WCAG contra el fondo de la consola,
   4,5 para el texto de la consola y 3 para los colores de las notificaciones—. La caja `#RRGGBB` se
   queda, y un código a medio escribir nunca llega al ajuste: un color tecleado se usa y se guarda tras
@@ -1449,7 +1454,7 @@ los apuntados que ya no incluye, y las carpetas que así queden vacías. No borr
 un enlace, ignora un registro hecho para otra carpeta y una instalación cancelada o fallida no borra nada. Las
 instalaciones hasta la 1.23.4 no tienen registro: su primera actualización no borra nada. La desinstalación lo quita.
 
-Tras actualizar, `MainWindow.Loaded` llama a `MainViewModel.OpenNewsIfUpdated`, que compara la versión
+Tras actualizar, `MainWindow.Opened` llama a `MainViewModel.OpenNewsIfUpdated`, que compara la versión
 en ejecución con `AppSettings.LastVersionSeen` y, si el usuario ha actualizado, abre la sección
 **Novedades** con cada versión que aún no había visto desplegada y con la etiqueta *Nueva*
 (`NewsBoard`, a partir de `Changelog.All`). No hace nada en una instalación nueva, que no tiene una
@@ -1496,8 +1501,8 @@ tiene el formato y la receta para publicar; esto es cómo está montado en la ap
   `DispatcherTimer` (y, con una copia de más de 2 minutos, al abrir la sección o al volver la ventana al
   frente mediante `OnWindowActivated`; el propio temporizador se salta una mirada justo después de otra); con **Mostrar anuncios**
   apagado no hay temporizador ni petición. Para quién es un aviso se calcula **aquí y no se envía nunca**:
-  saber si el equipo usa túneles necesita `PlayitConnection`, que vive en `Views/`, así que se calcula en
-  el vigilante y se le pasa al tablón como un valor simple. La banda
+  saber si el equipo usa túneles depende de la cuenta de los ajustes (`PlayitConnection`), así que se
+  calcula en el vigilante y se le pasa al tablón como un valor simple. La banda
   (`ShowNewsBand`, en `MainWindow.axaml`) se queda en `MainViewModel`, dueño de la sección de la que
   depende; del vigilante es la notificación (`NotifyNewsOnce`): una vez por aviso y
   estado, dado por tratado aunque no salga ningún toast, así uno que el usuario eligió no recibir o que

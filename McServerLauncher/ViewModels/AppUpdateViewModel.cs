@@ -5,7 +5,6 @@ using CommunityToolkit.Mvvm.Input;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
-using McServerLauncher.Views;
 
 namespace McServerLauncher.ViewModels;
 
@@ -203,7 +202,7 @@ public sealed partial class AppUpdateViewModel : ObservableObject
         if (_notifiedVersion == version) return;
         _notifiedVersion = version;
 
-        if (!ToastService.MainWindowInactive) return;
+        if (!Shell.Window.IsInactive) return;
 
         // The global master switch silences this like everything else: someone who turned
         // notifications off does not want the launcher tapping them on the shoulder either.
@@ -221,7 +220,7 @@ public sealed partial class AppUpdateViewModel : ObservableObject
         // server, so there is no kind to look up and no per-server override to consult. Info and a
         // download arrow, said here rather than left to the default, so adding a level later cannot
         // silently move it.
-        ToastService.Shared.Notify(Localizer.Get("Notif_Head_Update"), Localizer.Get("Notif_UpdateTitle"),
+        Shell.Popups.Notify(Localizer.Get("Notif_Head_Update"), Localizer.Get("Notif_UpdateTitle"),
             message, FluentIcons.Common.Icon.ArrowDownload, NotificationLevel.Info,
             NotificationPreferences.Global);
     }
@@ -242,7 +241,7 @@ public sealed partial class AppUpdateViewModel : ObservableObject
         {
             var blocker = _offer is { PackageUrl.Length: > 0 } ? SelfUpdater.Blocker : null;
             if (!string.IsNullOrEmpty(blocker))
-                await Dialogs.Current.ShowAsync(blocker, Localizer.Get("Update_Now"), AppWindows.Main);
+                await Shell.Dialogs.ShowAsync(blocker, Localizer.Get("Update_Now"));
             OpenRelease();
             return;
         }
@@ -279,8 +278,8 @@ public sealed partial class AppUpdateViewModel : ObservableObject
                 // Not through the catches below: nothing is wrong with the release, so its page
                 // is not opened.
                 RecoverFromFailedUpdate(bannerText, updateDir, stoppedEverything);
-                await Dialogs.Current.ShowAsync(Localizer.Get("Msg_UpdateServerStillRunning"),
-                    Localizer.Get("Update_Now"), AppWindows.Main);
+                await Shell.Dialogs.ShowAsync(Localizer.Get("Msg_UpdateServerStillRunning"),
+                    Localizer.Get("Update_Now"));
                 return;
             }
 
@@ -313,7 +312,7 @@ public sealed partial class AppUpdateViewModel : ObservableObject
     /// </remarks>
     internal async Task ReportUpdateFailureAsync(Exception error)
     {
-        await Dialogs.Current.ShowAsync(ErrorMessages.Describe(error), Localizer.Get("Update_Now"), AppWindows.Main);
+        await Shell.Dialogs.ShowAsync(ErrorMessages.Describe(error), Localizer.Get("Update_Now"));
         OpenRelease();
     }
 

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Threading.Tasks;
 using Avalonia;
-using Avalonia.Input.Platform;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -525,8 +524,7 @@ public sealed partial class CrossplayViewModel : ObservableObject
     private async Task CopyBedrockAddress()
     {
         if (string.IsNullOrEmpty(BedrockHost)) return;
-        if (AppWindows.Main?.Clipboard is { } cb)
-            await cb.SetTextAsync(BedrockHost!);
+        await Shell.Window.CopyAsync(BedrockHost);
     }
 
     /// <summary>

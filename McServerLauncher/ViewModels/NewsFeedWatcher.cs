@@ -3,7 +3,6 @@ using Avalonia.Threading;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
-using McServerLauncher.Views;
 
 namespace McServerLauncher.ViewModels;
 
@@ -78,12 +77,12 @@ public sealed class NewsFeedWatcher
     internal Func<bool>? UsesTunnelsOverride { get; set; }
 
     /// <summary>Whether the window is out of the user's sight. A seam: a test has no window to ask.</summary>
-    internal Func<bool> WindowInactive { get; set; } = () => ToastService.MainWindowInactive;
+    internal Func<bool> WindowInactive { get; set; } = () => Shell.Window.IsInactive;
 
     /// <summary>Raises a notification: heading, source, message, icon and level. A seam: a test must not open a toast.</summary>
     internal Action<string, string, string, FluentIcons.Common.Icon, NotificationLevel> ToastSink { get; set; } =
         (heading, source, message, icon, level) =>
-            ToastService.Shared.Notify(heading, source, message, icon, level, NotificationPreferences.Global);
+            Shell.Popups.Notify(heading, source, message, icon, level, NotificationPreferences.Global);
 
     /// <summary>True once <see cref="Start"/> has run: nothing about the notices reaches the network before.</summary>
     private bool _newsStarted;

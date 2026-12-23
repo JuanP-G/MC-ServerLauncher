@@ -1701,8 +1701,8 @@
           "tech": "AppSettingsService.Save()",
           "simple": {"en": "It is stored encrypted", "es": "Se guarda cifrada"},
           "ref": {
-            "path": "McServerLauncher/Views/PlayitConnection.cs",
-            "needle": "settings.PlayitAgentSecretKey = dialog.AgentSecretKey;"
+            "path": "McServerLauncher/Services/PlayitConnection.cs",
+            "needle": "settings.PlayitAgentSecretKey = answer.AgentSecretKey;"
           },
           "data": {
             "en": "settings.json with the secret protected (SecretProtector), written atomically",
@@ -1727,7 +1727,7 @@
           "kind": "call",
           "tech": "PlayitAgentRunner.StartAsync(key)",
           "simple": {"en": "Starts the agent", "es": "Enciende el agente"},
-          "ref": {"path": "McServerLauncher/Views/PlayitConnection.cs", "needle": "PlayitAgentRunner.Shared.StartAsync"}
+          "ref": {"path": "McServerLauncher/Services/PlayitConnection.cs", "needle": "PlayitAgentRunner.Shared.StartAsync"}
         },
         {
           "from": "svc",
