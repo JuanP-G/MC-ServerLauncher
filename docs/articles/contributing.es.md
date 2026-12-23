@@ -159,7 +159,8 @@ de las veces y del nombre la otra mitad — casi siempre sale mejor arreglar el 
 - Una decisión de color se parte en dos: los hex en una clase sin interfaz de `Services/`, los brushes
   de Avalonia al lado en `ViewModels/` — `ConsoleColors`/`ConsolePalette`,
   `NotificationPalette`/`NotificationBrushes`, `ServerTypeCatalog`/`ServerTypeBrushes`. Un color que
-  acaba en `settings.json` no puede necesitar un tipo que sepa que Avalonia existe.
+  acaba en `settings.json` no puede necesitar un tipo que sepa que Avalonia existe: los que un ajuste trae
+  de fábrica están en `Models/DefaultColors`.
 - **Los cuatro colores de estado (bien, información, aviso, error) tienen una sola fuente.** En XAML son
   las brochas `Semantic*` de `App.axaml`; en C# son `NotificationPalette.Default*`. No vuelvas a escribir
   el hex: los avisos, los paneles, los puntos de estado y las líneas de consola deben decir "algo ha

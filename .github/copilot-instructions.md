@@ -62,7 +62,7 @@ merged yet, ask the maintainer before rewriting it (it needs a force push).
   in a UI-free class under `Services/`, the Avalonia brushes next to it in `ViewModels/` —
   `ConsoleColors`/`ConsolePalette`, `NotificationPalette`/`NotificationBrushes`,
   `ServerTypeCatalog`/`ServerTypeBrushes`. A colour that ends up in `settings.json` must not need a
-  type that knows Avalonia exists.
+  type that knows Avalonia exists: the ones a setting starts from are in `Models/DefaultColors`.
 - **The four status colours have one source**: the `Semantic*` brushes in `App.axaml` for XAML,
   `NotificationPalette.Default*` for C# — never the hex typed again. **No emoji or tick/warning characters
   in interface text**: a mark is an icon (`FluentIcon`, `FluentIcons.Common.Icon`), a state a colour and a

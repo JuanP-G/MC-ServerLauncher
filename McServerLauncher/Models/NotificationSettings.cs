@@ -1,5 +1,4 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using McServerLauncher.Services;
 
 namespace McServerLauncher.Models;
 
@@ -89,19 +88,19 @@ public partial class NotificationSettings : ObservableObject
 
     /// <summary>Colour for notifications that are neither good nor bad.</summary>
     [ObservableProperty]
-    private string _colorInfo = NotificationPalette.DefaultInfo;
+    private string _colorInfo = DefaultColors.Info;
 
     /// <summary>Colour for notifications that report something going right.</summary>
     [ObservableProperty]
-    private string _colorSuccess = NotificationPalette.DefaultSuccess;
+    private string _colorSuccess = DefaultColors.Success;
 
     /// <summary>Colour for notifications worth knowing about.</summary>
     [ObservableProperty]
-    private string _colorWarning = NotificationPalette.DefaultWarning;
+    private string _colorWarning = DefaultColors.Warning;
 
     /// <summary>Colour for notifications that report something broken.</summary>
     [ObservableProperty]
-    private string _colorError = NotificationPalette.DefaultError;
+    private string _colorError = DefaultColors.Error;
 
     /// <summary>The configured colour for a level, as a hex string.</summary>
     public string ColorFor(NotificationLevel level) => level switch

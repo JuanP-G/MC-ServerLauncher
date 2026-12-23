@@ -48,8 +48,6 @@ public sealed partial class LayerTests
 
     private static readonly string[] Owed =
     [
-        "Models/AppSettings.cs -> Services",
-        "Models/NotificationSettings.cs -> Services",
         "Services/AppWindows.cs -> Avalonia",
         "Services/ColorPalette.cs -> Avalonia",
         "Services/GifFrames.cs -> Avalonia",

@@ -151,7 +151,8 @@ the name's fault the other half — prefer fixing the name.
 - A colour decision is split in two: the hex strings in a UI-free class under `Services/`, the
   Avalonia brushes beside it in `ViewModels/` — `ConsoleColors`/`ConsolePalette`,
   `NotificationPalette`/`NotificationBrushes`, `ServerTypeCatalog`/`ServerTypeBrushes`. A colour that
-  ends up in `settings.json` must not need a type that knows Avalonia exists.
+  ends up in `settings.json` must not need a type that knows Avalonia exists: the ones a setting starts
+  from are in `Models/DefaultColors`.
 - **The four status colours (fine, info, warning, error) have one source.** In XAML they are the
   `Semantic*` brushes in `App.axaml`; in C# they are `NotificationPalette.Default*`. Do not type the hex
   again — the notices, panels, status dots and console lines are meant to say "something broke" in the

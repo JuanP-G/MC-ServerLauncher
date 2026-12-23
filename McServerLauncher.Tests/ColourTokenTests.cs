@@ -28,7 +28,7 @@ public class ColourTokenTests
     /// itself. The colours that genuinely are not theme tokens live in code, not in the views:
     /// Minecraft's own sixteen in <c>MinecraftMotd</c>, the loader brands in
     /// <c>ServerTypeCatalog</c>, and the defaults of settings the user edits in
-    /// <c>NotificationPalette</c> and <c>ConsoleColors</c>.
+    /// <c>DefaultColors</c>.
     /// </remarks>
     private static readonly HashSet<string> Allowed = new();
 

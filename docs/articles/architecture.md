@@ -96,7 +96,7 @@ The project (`McServerLauncher/`) is organized by responsibility:
 > that is serialized to `settings.json` never has to know Avalonia exists: `ConsoleColors` /
 > `ConsolePalette`, `NotificationPalette` / `NotificationBrushes` and `ServerTypeCatalog` /
 > `ServerTypeBrushes` are three instances of the same split — hex strings in `Services/`, brushes in
-> `ViewModels/`.
+> `ViewModels/`. The hex a setting starts from is in `Models/DefaultColors`, the one place it is typed.
 
 > **`ServerConfig` announces its own changes, and the view models share the instance.** It and
 > `NotificationSettings` are the two `Models/` types that do — both are written while something else
