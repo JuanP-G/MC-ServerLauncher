@@ -308,7 +308,7 @@ public sealed partial class ServerResourcesViewModel
     {
         if (_saidNoWindows || !line.Contains("java.awt.HeadlessException", StringComparison.Ordinal)) return;
         _saidNoWindows = true;
-        ServerViewModel.RunOnUi(() => _host.Say(Localizer.Get("Msg_ModWantedWindow")));
+        UiThread.Run(() => _host.Say(Localizer.Get("Msg_ModWantedWindow")));
     }
 
     /// <summary>Notes a console line that says the server ran out of memory.</summary>
@@ -316,7 +316,7 @@ public sealed partial class ServerResourcesViewModel
     {
         if (!line.Contains("java.lang.OutOfMemoryError", StringComparison.Ordinal)) return;
         _sawOutOfMemory = true;
-        ServerViewModel.RunOnUi(_perf.OutOfMemory);
+        UiThread.Run(_perf.OutOfMemory);
     }
 
     /// <summary>

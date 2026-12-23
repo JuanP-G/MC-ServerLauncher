@@ -237,7 +237,7 @@ public sealed partial class ServerConsoleViewModel
     {
         if (!_helpProbe.IsAsking) return false;
         var swallowed = _helpProbe.TryConsume(line, DateTime.UtcNow, out var answer);
-        if (answer is { } a) ServerViewModel.RunOnUi(() => ApplyHelpAnswer(a));
+        if (answer is { } a) UiThread.Run(() => ApplyHelpAnswer(a));
         return swallowed;
     }
 

@@ -27,7 +27,7 @@ internal sealed record ServerTunnelHost(
 /// </summary>
 public sealed partial class ServerTunnelViewModel : ObservableObject
 {
-    private static readonly IBrush BrushSignalGreen = ServerViewModel.Frozen(ReachabilitySignal.ReachableColour);
+    private static readonly IBrush BrushSignalGreen = FixedBrush.Of(ReachabilitySignal.ReachableColour);
 
     private readonly ServerTunnelHost _host;
     private readonly PlayitManager _playit = PlayitManager.Shared;
@@ -53,8 +53,8 @@ public sealed partial class ServerTunnelViewModel : ObservableObject
         // in Deactivate or replaced view models would leak.
         // Both the legacy system service (PlayitManager) and our embedded agent (PlayitAgentRunner)
         // can drive the tunnel; the panel reflects whichever is in play (see PlayitStatus.Effective).
-        _onPlayitStateChanged = _ => ServerViewModel.RunOnUi(RefreshPlayit);
-        _onAgentStateChanged = _ => ServerViewModel.RunOnUi(RefreshPlayit);
+        _onPlayitStateChanged = _ => UiThread.Run(RefreshPlayit);
+        _onAgentStateChanged = _ => UiThread.Run(RefreshPlayit);
 
         _tunnel = CreateTunnelTracker(config, properties, playitApi);
     }
@@ -145,7 +145,7 @@ public sealed partial class ServerTunnelViewModel : ObservableObject
             SetState: state => TunnelState = state,
             SetAddress: address => TunnelAddress = address,
             Say: line => _host.Say(line),
-            RunOnUi: ServerViewModel.RunOnUi,
+            RunOnUi: UiThread.Run,
             SetTunnel: SetTunnel));
 
     /// <summary>Recomputes the tunnel status/signal from whichever data-plane is in play.</summary>

@@ -149,10 +149,18 @@ de las veces y del nombre la otra mitad — casi siempre sale mejor arreglar el 
 
 - Mantén la separación **MVVM**: lógica en `Services/` (sin interfaz), estado y comandos enlazables
   en `ViewModels/`, solo code-behind ligero en `Views/`, y datos puros en `Models/`.
+- **Las flechas solo apuntan hacia dentro, y `LayerTests` lo obliga.** `Views` puede usar todo,
+  `ViewModels` usa `Services` y lo que hay debajo, `Services` usa `Models`, y `Models` no usa nada salvo
+  `Localization`. Un view model no toma controles ni selectores de archivos de Avalonia ni crea
+  ventanas; por debajo de los view models no hay Avalonia. Lo que incumplía esto al escribir la prueba
+  está en su lista, y la lista solo encoge: un incumplimiento nuevo falla, y también una entrada que ya
+  has arreglado y has dejado puesta. Una carpeta nueva de código hay que añadirla a la prueba diciendo
+  qué puede usar. Un convertidor va en `Converters/`, no en `ViewModels/`.
 - Una decisión de color se parte en dos: los hex en una clase sin interfaz de `Services/`, los brushes
   de Avalonia al lado en `ViewModels/` — `ConsoleColors`/`ConsolePalette`,
   `NotificationPalette`/`NotificationBrushes`, `ServerTypeCatalog`/`ServerTypeBrushes`. Un color que
-  acaba en `settings.json` no puede necesitar un tipo que sepa que Avalonia existe.
+  acaba en `settings.json` no puede necesitar un tipo que sepa que Avalonia existe: los que un ajuste trae
+  de fábrica están en `Models/DefaultColors`.
 - **Los cuatro colores de estado (bien, información, aviso, error) tienen una sola fuente.** En XAML son
   las brochas `Semantic*` de `App.axaml`; en C# son `NotificationPalette.Default*`. No vuelvas a escribir
   el hex: los avisos, los paneles, los puntos de estado y las líneas de consola deben decir "algo ha

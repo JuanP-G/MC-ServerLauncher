@@ -4,59 +4,15 @@ using System.Text.Json;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
+using McServerLauncher.ViewModels;
 
 namespace McServerLauncher.Views.ServerSettings;
-
-/// <summary>The pages of a server's settings, in the order the index lists them.</summary>
-public enum ServerSettingsPage
-{
-    Appearance,
-    Game,
-    World,
-    Protection,
-    Loader,
-    Performance,
-    Network,
-    Crossplay,
-    Power,
-    Backups,
-    Notifications,
-    Storage,
-    Advanced
-}
-
-/// <summary>What a save changed, for the steps only the main window can take afterwards.</summary>
-/// <param name="OldName">The name before the save: the tunnels are found by it.</param>
-/// <param name="JavaPortChanged">The server's own port moved, so the tunnels list may be out of date.</param>
-/// <param name="BedrockPortChanged">Geyser's port moved, so its tunnel has to be looked up again.</param>
-/// <param name="CrossplayTurnedOn">Crossplay was switched on and has to be installed.</param>
-/// <param name="NetherNetChanged">The NetherNet switch moved on a server that already had crossplay.</param>
-/// <param name="MultiVersionTurnedOn">Version bridging was switched on and has to be installed.</param>
-/// <param name="ModContentTurnedOn">Hydraulic was switched on and has to be installed.</param>
-/// <param name="PropertyChanges">The <c>server.properties</c> values written, by key.</param>
-public sealed record ServerSettingsSaved(
-    string OldName, bool JavaPortChanged, bool BedrockPortChanged,
-    bool CrossplayTurnedOn, bool NetherNetChanged, bool MultiVersionTurnedOn, bool ModContentTurnedOn,
-    IReadOnlyDictionary<string, string> PropertyChanges);
 
 /// <summary>Something that keeps a page from being saved, and where.</summary>
 /// <param name="Page">The page it is on.</param>
 /// <param name="Message">What is wrong, for the user.</param>
 /// <param name="Field">The config field or <c>server.properties</c> key it is about, if one.</param>
 public sealed record SettingsProblem(ServerSettingsPage Page, string Message, string? Field = null);
-
-/// <summary>Who already has a port: the name of another server on it, or null when none is.</summary>
-/// <remarks>
-/// Lets the page refuse a port by saying whose it is. Two servers on one Java port fail to start, or
-/// to wake on demand, one of them; two on one Bedrock port end up behind one tunnel.
-/// </remarks>
-/// <param name="Java">Another server whose <c>server-port</c> this is.</param>
-/// <param name="Bedrock">Another server whose Bedrock port this is.</param>
-public sealed record PortOwners(Func<int, string?> Java, Func<int, string?> Bedrock)
-{
-    /// <summary>Nobody else: for a page with no other servers to ask about.</summary>
-    public static readonly PortOwners None = new(_ => null, _ => null);
-}
 
 /// <summary>
 /// Everything a server's settings page has changed and not yet saved: a copy of its

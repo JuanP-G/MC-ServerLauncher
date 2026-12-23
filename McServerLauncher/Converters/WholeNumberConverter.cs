@@ -3,7 +3,7 @@ using System.Globalization;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
 
-namespace McServerLauncher.ViewModels;
+namespace McServerLauncher.Converters;
 
 /// <summary>
 /// Binds an <c>int</c> setting to a <see cref="Avalonia.Controls.NumericUpDown"/>, whose value is a

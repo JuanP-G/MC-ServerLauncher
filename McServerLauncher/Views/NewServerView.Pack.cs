@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
+using McServerLauncher.ViewModels;
 
 namespace McServerLauncher.Views;
 

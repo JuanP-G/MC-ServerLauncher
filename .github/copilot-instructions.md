@@ -50,16 +50,19 @@ merged yet, ask the maintainer before rewriting it (it needs a force push).
 - **MVVM, strictly layered:** logic goes in `Services/` (UI-free, small focused classes), bindable
   state/commands in `ViewModels/` (`ObservableObject`/`RelayCommand`, no Avalonia controls), and only
   thin code-behind in `Views/`. Models are plain data in `Models/`.
+- **`LayerTests` enforces the direction** (`Views` → `ViewModels` → `Services` → `Models`, with
+  `Localization` under all of them). Do not add an entry to its list of debts to make it pass: move the
+  code. Take an entry off in the same commit that fixes it.
 - Views are **Avalonia XAML** (`.axaml` + `.axaml.cs`). Dialogs are plain `Window`s — there is no
   `ui:FluentWindow` (that was the old WPF-UI stack; the app migrated off WPF).
-- Value converters live in `ViewModels/`; there is no `Converters/` folder. Attached behaviors are in
+- Value converters are in `Converters/`, never in `ViewModels/`. Attached behaviors are in
   `Behaviors/`, custom controls in `Controls/`, and the styles more than one view needs in
   `Styles/Shared.axaml` (included from `App.axaml`) rather than inside a view's own `<Window.Styles>`.
 - **Colour decisions are split in two**, and new ones follow the same shape: the data (hex strings)
   in a UI-free class under `Services/`, the Avalonia brushes next to it in `ViewModels/` —
   `ConsoleColors`/`ConsolePalette`, `NotificationPalette`/`NotificationBrushes`,
   `ServerTypeCatalog`/`ServerTypeBrushes`. A colour that ends up in `settings.json` must not need a
-  type that knows Avalonia exists.
+  type that knows Avalonia exists: the ones a setting starts from are in `Models/DefaultColors`.
 - **The four status colours have one source**: the `Semantic*` brushes in `App.axaml` for XAML,
   `NotificationPalette.Default*` for C# — never the hex typed again. **No emoji or tick/warning characters
   in interface text**: a mark is an icon (`FluentIcon`, `FluentIcons.Common.Icon`), a state a colour and a

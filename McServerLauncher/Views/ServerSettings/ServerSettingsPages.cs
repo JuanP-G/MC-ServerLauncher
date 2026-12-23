@@ -1,6 +1,7 @@
 using FluentIcons.Common;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
+using McServerLauncher.ViewModels;
 
 namespace McServerLauncher.Views.ServerSettings;
 

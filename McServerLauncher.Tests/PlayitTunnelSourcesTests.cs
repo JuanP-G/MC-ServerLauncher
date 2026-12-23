@@ -1,3 +1,4 @@
+using McServerLauncher.Models;
 using McServerLauncher.Services;
 using McServerLauncher.ViewModels;
 using static McServerLauncher.Services.PlayitApiService;

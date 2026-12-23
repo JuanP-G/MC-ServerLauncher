@@ -6,7 +6,7 @@ using Avalonia.Data.Converters;
 using Avalonia.Media;
 using McServerLauncher.Services;
 
-namespace McServerLauncher.ViewModels;
+namespace McServerLauncher.Converters;
 
 /// <summary>
 /// A line plus what is being searched for, as text with the matches marked inside it.

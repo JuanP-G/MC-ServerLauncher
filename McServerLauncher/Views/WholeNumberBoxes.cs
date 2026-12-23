@@ -22,7 +22,7 @@ namespace McServerLauncher.Views;
 /// is a plain <c>int</c>: the binding could not write a null into it and showed
 /// <c>InvalidCastException: Could not convert '(null)' to System.Int32</c> under the box, in red.
 /// While somebody is typing, an empty box is fine — they are about to put a number in, and
-/// <see cref="ViewModels.WholeNumberConverter"/> simply writes nothing until they do. Once the box
+/// <see cref="Converters.WholeNumberConverter"/> simply writes nothing until they do. Once the box
 /// loses focus still empty, the number it had comes back.
 /// </para>
 /// <para>

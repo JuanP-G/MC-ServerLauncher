@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using Avalonia.Data.Converters;
 
-namespace McServerLauncher.ViewModels;
+namespace McServerLauncher.Converters;
 
 /// <summary>true -> fully opaque, false -> dimmed. Used to fade disabled mods in the list.</summary>
 public class BoolOpacityConverter : IValueConverter

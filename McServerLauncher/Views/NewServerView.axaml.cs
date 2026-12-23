@@ -6,19 +6,13 @@ using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using McServerLauncher.Converters;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
 using McServerLauncher.ViewModels;
 
 namespace McServerLauncher.Views;
-
-/// <summary>What the new-server panel produced: the server, and what to do with it next.</summary>
-/// <param name="Config">The server to register.</param>
-/// <param name="IsNew">True when it was created here; false for a folder that already held a server.</param>
-/// <param name="AutoStart">Start it once registered, to generate the world.</param>
-/// <param name="CreateTunnel">Create its Playit tunnel once registered.</param>
-public sealed record NewServerResult(ServerConfig Config, bool IsNew, bool AutoStart, bool CreateTunnel);
 
 /// <summary>
 /// Makes a server from nothing — type, version, port and RAM in, a running server out — or takes

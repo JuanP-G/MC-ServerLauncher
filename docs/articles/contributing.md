@@ -141,10 +141,18 @@ the name's fault the other half — prefer fixing the name.
 
 - Keep the **MVVM** split: logic in `Services/` (UI-free), bindable state and commands in
   `ViewModels/`, only thin code-behind in `Views/`, plain data in `Models/`.
+- **The arrows only point inwards, and `LayerTests` enforces it.** `Views` may use everything,
+  `ViewModels` use `Services` and below, `Services` use `Models`, and `Models` use nothing but
+  `Localization`. A view model takes no Avalonia control or file picker and makes no window; below the
+  view models there is no Avalonia at all. What broke this when the test was written is listed in it,
+  and the list only shrinks: a new break fails, and so does an entry you have fixed and left there.
+  A new folder of code has to be added to the test with what it may use. A value converter goes in
+  `Converters/`, not in `ViewModels/`.
 - A colour decision is split in two: the hex strings in a UI-free class under `Services/`, the
   Avalonia brushes beside it in `ViewModels/` — `ConsoleColors`/`ConsolePalette`,
   `NotificationPalette`/`NotificationBrushes`, `ServerTypeCatalog`/`ServerTypeBrushes`. A colour that
-  ends up in `settings.json` must not need a type that knows Avalonia exists.
+  ends up in `settings.json` must not need a type that knows Avalonia exists: the ones a setting starts
+  from are in `Models/DefaultColors`.
 - **The four status colours (fine, info, warning, error) have one source.** In XAML they are the
   `Semantic*` brushes in `App.axaml`; in C# they are `NotificationPalette.Default*`. Do not type the hex
   again — the notices, panels, status dots and console lines are meant to say "something broke" in the

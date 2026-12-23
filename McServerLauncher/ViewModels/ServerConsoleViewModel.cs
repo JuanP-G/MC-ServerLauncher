@@ -47,7 +47,7 @@ public sealed partial class ServerConsoleViewModel : ObservableObject
     internal void Add(string text, ConsoleLineKind kind)
     {
         // Off the UI thread on purpose (this is often called from a background thread): file I/O
-        // shouldn't block RunOnUi's dispatch of the in-memory console update. The file keeps the
+        // shouldn't block UiThread's dispatch of the in-memory console update. The file keeps the
         // plain text — the kind is a way of looking at the console, not part of the record.
         ConsoleLogService.Shared.Log(_host.Name(), text);
 

@@ -67,7 +67,7 @@ public sealed partial class ServerResourcesViewModel
         PerformanceTip = Localizer.Get("Perf_Tip");
 
         // Lag during a copy of the world is the copy's, so nothing is judged for its duration.
-        backups.CopyingChanged += copying => ServerViewModel.RunOnUi(() =>
+        backups.CopyingChanged += copying => UiThread.Run(() =>
         {
             if (copying) _perf.BackupStarted();
             else _perf.BackupEnded(DateTime.UtcNow);
@@ -144,7 +144,7 @@ public sealed partial class ServerResourcesViewModel
     {
         if (_probe is not { } probe) return false;
         if (!probe.TryConsume(line, DateTime.UtcNow, out var reading)) return false;
-        if (reading is not null) ServerViewModel.RunOnUi(() => OnTickReading(reading));
+        if (reading is not null) UiThread.Run(() => OnTickReading(reading));
         return true;
     }
 
@@ -165,7 +165,7 @@ public sealed partial class ServerResourcesViewModel
         var parsed = PerformanceParsers.Parse(line);
         if (parsed.Kind != PerfLineKind.LagWarning) return;
         var behind = TimeSpan.FromMilliseconds(parsed.Numbers[0]);
-        ServerViewModel.RunOnUi(() => _perf.AddLagWarning(DateTime.UtcNow, behind));
+        UiThread.Run(() => _perf.AddLagWarning(DateTime.UtcNow, behind));
     }
 
     /// <summary>The heap ceiling the server runs with, or would: the last start's, else the saved maximum.</summary>
