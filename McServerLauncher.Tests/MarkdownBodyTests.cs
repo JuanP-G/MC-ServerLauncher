@@ -56,7 +56,11 @@ public class MarkdownBodyTests(AvaloniaFixture ui)
             };
 
             MarkdownBody.SetSource(panel, Paragraphs(200));
-            await Task.Delay(1000);
+            // Until the new page is there, however long a busy machine takes to parse it.
+            for (var i = 0; i < 3000 && !(switched && panel.Children.Count > 0); i++) await Task.Delay(10);
+            // And then a few turns more, in which the old one would go on if nobody had stopped it.
+            for (var i = 0; i < 20; i++)
+                await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Background);
 
             // The new page replaced the old one, and the old one did not go on to its 200 blocks.
             Assert.True(switched);
