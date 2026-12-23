@@ -37,17 +37,22 @@ public sealed class ShellTests(AvaloniaFixture ui) : IDisposable
         }
     }
 
+    /// <summary>Safe from any thread: servers of the tests running in parallel may notify it too.</summary>
     private sealed class FakePopups : IPopups
     {
-        public List<(string Heading, string Source, NotificationLevel Level, bool Preview)> Shown { get; } = [];
+        public System.Collections.Concurrent.ConcurrentQueue<(string Source, NotificationLevel Level, bool Preview)>
+            Shown { get; } = new();
         public bool Allowed => true;
 
         public void Notify(string heading, string source, string message, FluentIcons.Common.Icon icon,
             NotificationLevel level, NotificationSettings colours, bool preview = false) =>
-            Shown.Add((heading, source, level, preview));
+            Shown.Enqueue((source, level, preview));
     }
 
-    private ServerViewModel Server() => new(new ServerConfig { Name = "t", FolderPath = _folder });
+    /// <summary>A name no other test's server has, to tell its notices from theirs.</summary>
+    private const string ServerName = "shell-tests";
+
+    private ServerViewModel Server() => new(new ServerConfig { Name = ServerName, FolderPath = _folder });
 
     [Fact]
     public void TheAppConnectsItAsItStarts() => ui.Run(() =>
@@ -110,8 +115,7 @@ public sealed class ShellTests(AvaloniaFixture ui) : IDisposable
 
         settings.TestNotificationCommand.Execute(null);
 
-        Assert.Equal(Enum.GetValues<NotificationLevel>(), popups.Shown.Select(p => p.Level));
-        Assert.All(popups.Shown, p => Assert.True(p.Preview));
+        Assert.Equal(Enum.GetValues<NotificationLevel>(), popups.Shown.Where(p => p.Preview).Select(p => p.Level));
     });
 
     [Theory]
@@ -126,8 +130,7 @@ public sealed class ShellTests(AvaloniaFixture ui) : IDisposable
 
         server.Players.TrackPlayers("[12:00:00] [Server thread/INFO]: Alex joined the game");
 
-        Assert.Equal(inactive ? ["t"] : [], popups.Shown.Select(p => p.Source));
-        Assert.All(popups.Shown, p => Assert.False(p.Preview));
+        Assert.Equal(inactive ? [false] : [], popups.Shown.Where(p => p.Source == ServerName).Select(p => p.Preview));
     });
 
     [Fact]
