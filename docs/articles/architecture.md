@@ -76,17 +76,10 @@ The project (`McServerLauncher/`) is organized by responsibility:
 | `Localization/` | The translation system (`Localizer` + `{loc:Loc}` markup extension). |
 | `Behaviors/` | Attached behaviors: `AutoScrollBehavior` (the console follows the tail while the reader is at the bottom), `ResetScrollBehavior` (a list goes back to the top when its contents are *replaced*, not appended), both over `ItemsSourceWatcher` (the changes of whichever collection a list shows), MOTD coloring in `MinecraftMotd` and Markdown rendering in `MarkdownBody`. |
 | `Controls/` | Custom controls: `Sparkline` for the CPU/RAM mini-charts, `MarqueeText` for names that slide when they do not fit, `ButtonBar` (the new-server panel's bar: the box in the middle takes its own row when the texts do not fit), and the sliding menu marks (`SlidingIndicator`, `TabUnderline`, `SelectionMarker`). |
+| `Converters/` | What a binding turns a value into: `BoolOpacityConverter`, `ConsoleBrushConverter` and `ConsoleHighlightConverter` (the colour of a console line and the marking of what was searched for), `NoticeBrushConverter` (the install banner's background), `StepStateConverters` (the colour of the connection test's verdict) and `WholeNumberConverter` (an `int` setting to a `NumericUpDown`, whose value is a `decimal?` that is null while the box is empty). Only the views use them. |
 | `Styles/` | `Shared.axaml`: the styles more than one view needs (`Border.card`, `Border.tile`, the stat text, the secondary buttons…), and `Motion.axaml`: all of the app's motion. Both included from `App.axaml`. |
 | `Resources/` | `Strings*.resx` (translations), `app.ico`, and the store's two data files (`store-tags.json`, `store-summaries.json`). |
 
-> **The six value converters are still in `ViewModels/`**, listed by `LayerTests` as debts; a new one
-> goes in `Converters/`. The six:
-> `BoolOpacityConverter`, `HexBrushConverter` (a hex string from the settings into a brush),
-> `ConsoleBrushConverter` and `ConsoleHighlightConverter` (the colour of a console line and the
-> marking of what was searched for), `NoticeBrushConverter` (the install banner's background) and
-> `WholeNumberConverter` (an `int` setting to a `NumericUpDown`, whose value is a `decimal?` that is
-> null while the box is empty).
->
 > **The smaller view models** hang off those: `PlayerHistoryViewModel` (records what players do from the
 > server's console and shows everyone who has been on it, with each profile; built by `ServerPlayersViewModel`
 > as `History`), `TunnelRowViewModel` and

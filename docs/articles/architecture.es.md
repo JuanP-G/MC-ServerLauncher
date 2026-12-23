@@ -77,16 +77,10 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 | `Localization/` | El sistema de traducción (`Localizer` + la extensión de marcado `{loc:Loc}`). |
 | `Behaviors/` | Comportamientos adjuntos: `AutoScrollBehavior` (la consola sigue la última línea mientras se esté abajo del todo), `ResetScrollBehavior` (una lista vuelve arriba cuando su contenido se *sustituye*, no cuando se añade), las dos sobre `ItemsSourceWatcher` (los cambios de la colección que muestre la lista en cada momento), el color del MOTD en `MinecraftMotd` y el Markdown en `MarkdownBody`. |
 | `Controls/` | Controles propios: `Sparkline` para las mini-gráficas de CPU/RAM, `MarqueeText` para los nombres que se deslizan cuando no caben, `ButtonBar` (la barra del panel de servidor nuevo: la casilla del centro pasa a su propia fila si los textos no caben), y las marcas que viajan por los menús (`SlidingIndicator`, `TabUnderline`, `SelectionMarker`). |
+| `Converters/` | En qué convierte un enlace un valor: `BoolOpacityConverter`, `ConsoleBrushConverter` y `ConsoleHighlightConverter` (el color de una línea de consola y el resaltado de lo buscado), `NoticeBrushConverter` (el fondo del aviso de instalación), `StepStateConverters` (el color del veredicto de la prueba de conexión) y `WholeNumberConverter` (un ajuste `int` hacia un `NumericUpDown`, cuyo valor es un `decimal?` que es nulo mientras la caja está vacía). Solo los usan las vistas. |
 | `Styles/` | `Shared.axaml`: los estilos que necesita más de una vista (`Border.card`, `Border.tile`, el texto de las estadísticas, los botones secundarios…), y `Motion.axaml`: todo el movimiento de la app. Los dos se incluyen desde `App.axaml`. |
 | `Resources/` | `Strings*.resx` (traducciones), `app.ico` y los dos archivos de datos de la tienda (`store-tags.json`, `store-summaries.json`). |
 
-> **Los seis conversores de valores siguen en `ViewModels/`**, anotados como deuda en `LayerTests`;
-> uno nuevo va en `Converters/`. Son: `BoolOpacityConverter`, `HexBrushConverter` (de un hex de los ajustes a un brush),
-> `ConsoleBrushConverter` y `ConsoleHighlightConverter` (el color de una línea de consola y el
-> resaltado de lo buscado), `NoticeBrushConverter` (el fondo del aviso de instalación) y
-> `WholeNumberConverter` (un ajuste `int` hacia un `NumericUpDown`, cuyo valor es un `decimal?` que es
-> nulo mientras la caja está vacía).
->
 > **Los view models pequeños** cuelgan de esos: `PlayerHistoryViewModel` (anota lo que hacen los
 > jugadores desde la consola del servidor y muestra a todos los que han pasado por él, con su ficha;
 > lo construye `ServerPlayersViewModel` como `History`), `TunnelRowViewModel` y `TunnelSuggestionViewModel`

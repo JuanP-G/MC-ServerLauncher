@@ -124,7 +124,6 @@ public class ColorChooserTests(AvaloniaFixture ui)
         foreach (var prop in new[] { "ColorSuccess", "ColorInfo", "ColorWarning", "ColorError",
             "ConsoleChatColor", "ConsolePlayersColor" })
             Assert.Matches($@"<views:ColorChooser[^>]*Hex=""\{{Binding {prop}, Mode=TwoWay\}}""", Regex.Replace(xaml, @"\s+", " "));
-        Assert.DoesNotContain("HexBrushConverter", xaml);
     }
 }
 

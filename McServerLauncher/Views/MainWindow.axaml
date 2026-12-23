@@ -5,6 +5,7 @@
         xmlns:ic="using:FluentIcons.Avalonia"
         xmlns:views="using:McServerLauncher.Views"
         xmlns:vm="using:McServerLauncher.ViewModels"
+        xmlns:conv="using:McServerLauncher.Converters"
         xmlns:controls="using:McServerLauncher.Controls"
         x:Class="McServerLauncher.Views.MainWindow"
         x:CompileBindings="False"
@@ -676,9 +677,9 @@
                                                          the list. Inlines rather than Text so what you searched for can be
                                                          marked inside the line. -->
                                                     <TextBlock TextWrapping="Wrap"
-                                                               Foreground="{Binding Kind, Converter={x:Static vm:ConsoleBrushConverter.Instance}}">
+                                                               Foreground="{Binding Kind, Converter={x:Static conv:ConsoleBrushConverter.Instance}}">
                                                         <TextBlock.Inlines>
-                                                            <MultiBinding Converter="{x:Static vm:ConsoleHighlightConverter.Instance}">
+                                                            <MultiBinding Converter="{x:Static conv:ConsoleHighlightConverter.Instance}">
                                                                 <Binding Path="Text" />
                                                                 <Binding Path="DataContext.Console.ConsoleFilter"
                                                                          RelativeSource="{RelativeSource AncestorType=ListBox}" />

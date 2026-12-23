@@ -4,7 +4,7 @@ using Avalonia;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
 
-namespace McServerLauncher.ViewModels;
+namespace McServerLauncher.Converters;
 
 /// <summary>
 /// Background for the install banner: red when the install failed, green when it worked. Colour is

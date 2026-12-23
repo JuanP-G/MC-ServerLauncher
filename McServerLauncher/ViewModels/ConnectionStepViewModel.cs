@@ -1,4 +1,3 @@
-using Avalonia.Data.Converters;
 using CommunityToolkit.Mvvm.ComponentModel;
 using FluentIcons.Common;
 
@@ -56,11 +55,4 @@ public partial class ConnectionStepViewModel : ObservableObject
         Detail = detail;
         Badge = badge;
     }
-}
-
-/// <summary>The verdict's colour, from its state.</summary>
-public static class StepStateConverters
-{
-    public static readonly FuncValueConverter<StepState, bool> IsFair = new(s => s == StepState.Fair);
-    public static readonly FuncValueConverter<StepState, bool> IsBad = new(s => s == StepState.Bad);
 }

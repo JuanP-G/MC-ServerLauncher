@@ -155,7 +155,7 @@ de las veces y del nombre la otra mitad — casi siempre sale mejor arreglar el 
   ventanas; por debajo de los view models no hay Avalonia. Lo que incumplía esto al escribir la prueba
   está en su lista, y la lista solo encoge: un incumplimiento nuevo falla, y también una entrada que ya
   has arreglado y has dejado puesta. Una carpeta nueva de código hay que añadirla a la prueba diciendo
-  qué puede usar. Un convertidor nuevo va en `Converters/`, no en `ViewModels/`.
+  qué puede usar. Un convertidor va en `Converters/`, no en `ViewModels/`.
 - Una decisión de color se parte en dos: los hex en una clase sin interfaz de `Services/`, los brushes
   de Avalonia al lado en `ViewModels/` — `ConsoleColors`/`ConsolePalette`,
   `NotificationPalette`/`NotificationBrushes`, `ServerTypeCatalog`/`ServerTypeBrushes`. Un color que

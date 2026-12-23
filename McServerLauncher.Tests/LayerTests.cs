@@ -56,27 +56,20 @@ public sealed partial class LayerTests
         "Services/ImageCache.cs -> Avalonia",
         "Services/TunnelAddressSync.cs -> ViewModels",
         "ViewModels/AppUpdateViewModel.cs -> Views",
-        "ViewModels/BoolOpacityConverter.cs -> a value converter",
-        "ViewModels/ConsoleBrushConverter.cs -> a value converter",
-        "ViewModels/ConsoleHighlightConverter.cs -> Avalonia",
-        "ViewModels/ConsoleHighlightConverter.cs -> a value converter",
         "ViewModels/DetailAreaViewModel.cs -> Views",
         "ViewModels/Dialogs.cs -> Avalonia",
         "ViewModels/Dialogs.cs -> Views",
         "ViewModels/Dialogs.cs -> makes a view",
         "ViewModels/DiscordPresenceController.cs -> Views",
-        "ViewModels/HexBrushConverter.cs -> a value converter",
         "ViewModels/MainViewModel.cs -> Avalonia",
         "ViewModels/MainViewModel.cs -> Views",
         "ViewModels/NewServerSetup.cs -> Views",
         "ViewModels/NewsFeedWatcher.cs -> Views",
-        "ViewModels/NoticeBrushConverter.cs -> a value converter",
         "ViewModels/ServerPanels.cs -> Views",
         "ViewModels/ServerViewModel.cs -> Views",
         "ViewModels/SettingsViewModel.cs -> Views",
         "ViewModels/TunnelsViewModel.cs -> Avalonia",
         "ViewModels/TunnelsViewModel.cs -> Views",
-        "ViewModels/WholeNumberConverter.cs -> a value converter",
     ];
 
     [Fact]
@@ -157,7 +150,7 @@ public sealed partial class LayerTests
             yield return $"{source.Path} -> Avalonia";
 
         if (source.Layer != "ViewModels") yield break;
-        if (ConverterType().IsMatch(source.Code)) yield return $"{source.Path} -> a value converter";
+        if (ValueConverter().IsMatch(source.Code)) yield return $"{source.Path} -> a value converter";
         if (MadeView().IsMatch(source.Code)) yield return $"{source.Path} -> makes a view";
     }
 
@@ -178,8 +171,8 @@ public sealed partial class LayerTests
     [GeneratedRegex(@"^\s*namespace\s+([\w.]+)", RegexOptions.Multiline)]
     private static partial Regex NamespaceLine();
 
-    [GeneratedRegex(@":[^{;]*\bI(?:Multi)?ValueConverter\b")]
-    private static partial Regex ConverterType();
+    [GeneratedRegex(@"\b(?:I|Func)(?:Multi)?ValueConverter\b")]
+    private static partial Regex ValueConverter();
 
     [GeneratedRegex(@"\bnew\s+\w+(?:View|Dialog|Window)\s*\(")]
     private static partial Regex MadeView();

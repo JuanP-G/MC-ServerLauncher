@@ -3,6 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:McServerLauncher.ViewModels"
+             xmlns:conv="using:McServerLauncher.Converters"
              xmlns:views="using:McServerLauncher.Views"
              xmlns:loc="using:McServerLauncher.Localization"
              xmlns:b="using:McServerLauncher.Behaviors"
@@ -442,7 +443,7 @@
                 <Border VerticalAlignment="Bottom" HorizontalAlignment="Stretch"
                     Margin="0,0,0,4" CornerRadius="6" Padding="10,6"
                     IsVisible="{Binding Notice.HasInstallNotice}"
-                    Background="{Binding Notice.InstallFailed, Converter={x:Static vm:NoticeBrushConverter.Instance}}">
+                    Background="{Binding Notice.InstallFailed, Converter={x:Static conv:NoticeBrushConverter.Instance}}">
                     <!-- The row must be declared Auto. A Grid with no RowDefinitions gets a single
                          star row, which measured against the panel's height made the banner ask for
                          all 766px of it and cover the whole store. -->
@@ -687,7 +688,7 @@
                             <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,4">
                                 <TextBlock Grid.Column="0" Text="{Binding FileName}" FontSize="13"
                                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                                    Opacity="{Binding IsEnabled, Converter={x:Static vm:BoolOpacityConverter.Instance}}" />
+                                    Opacity="{Binding IsEnabled, Converter={x:Static conv:BoolOpacityConverter.Instance}}" />
                                 <Button Grid.Column="1" Margin="0,0,4,0" Background="Transparent" Padding="4"
                                     VerticalAlignment="Center"
                                     IsVisible="{Binding UpdateAvailable}"

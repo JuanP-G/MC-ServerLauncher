@@ -3,6 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:McServerLauncher.ViewModels"
+             xmlns:conv="using:McServerLauncher.Converters"
              xmlns:views="using:McServerLauncher.Views"
              xmlns:loc="using:McServerLauncher.Localization"
              xmlns:ic="using:FluentIcons.Avalonia"
@@ -161,7 +162,7 @@
                             </Button>
                         </Grid>
                         <ItemsControl ItemsSource="{Binding WhitelistPlayers}"
-                                      Opacity="{Binding WhitelistEnabled, Converter={x:Static vm:BoolOpacityConverter.Instance}}">
+                                      Opacity="{Binding WhitelistEnabled, Converter={x:Static conv:BoolOpacityConverter.Instance}}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Grid Margin="0,3" ColumnDefinitions="*,Auto">

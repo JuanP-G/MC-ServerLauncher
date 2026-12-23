@@ -4,8 +4,9 @@ using Avalonia.Data.Converters;
 using Avalonia.Media;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
+using McServerLauncher.ViewModels;
 
-namespace McServerLauncher.ViewModels;
+namespace McServerLauncher.Converters;
 
 /// <summary>
 /// A console line's kind to the brush it is drawn in.
