@@ -1,5 +1,6 @@
 using McServerLauncher.Models;
 using McServerLauncher.Services;
+using McServerLauncher.ViewModels;
 using McServerLauncher.Views.ServerSettings;
 
 namespace McServerLauncher.Tests;

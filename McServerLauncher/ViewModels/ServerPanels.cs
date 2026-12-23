@@ -1,6 +1,3 @@
-using McServerLauncher.Views;
-using McServerLauncher.Views.ServerSettings;
-
 namespace McServerLauncher.ViewModels;
 
 /// <summary>What was ticked in the question asked before a server is removed.</summary>

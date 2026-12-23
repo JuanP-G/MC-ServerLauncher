@@ -8,6 +8,7 @@ using Avalonia.Threading;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
+using McServerLauncher.ViewModels;
 using McServerLauncher.Views;
 
 namespace McServerLauncher.Tests;
