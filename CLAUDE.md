@@ -91,5 +91,7 @@ The GitHub release is written from the same file, so the app and GitHub say the 
 - A download link from an API response is fetched only from a host in `TrustedHosts`
   (`AppHttp.RequireAllowedUrl` before, `RequireAllowedFinalUrl` after redirects), and a remote file name
   goes through `AtomicDownload.PathIn(folder, name, ".jar")`.
+- A test must not touch the data of whoever runs it: give the class a temporary folder, and never swap a
+  static folder inside a test, because the others run in parallel (`TestDataFolders`).
 - A new convention or workflow goes into `docs/articles/contributing.md`, `contributing.es.md`,
   `.github/copilot-instructions.md` **and this file**.

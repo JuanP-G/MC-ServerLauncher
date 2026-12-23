@@ -18,7 +18,9 @@ public class PlayitAgentFailureTests
     [Fact]
     public async Task DisconnectingDuringTheDownloadLaunchesNothing()
     {
-        using var runner = new PlayitAgentRunner();
+        // A folder of its own, never created: nothing is launched.
+        using var runner = new PlayitAgentRunner(
+            Path.Combine(Path.GetTempPath(), "mcsl-agent-" + Guid.NewGuid().ToString("N")));
         if (!runner.PlatformSupported) return;
         var download = new TaskCompletionSource<string>();
         runner.BinaryProvider = () => download.Task;

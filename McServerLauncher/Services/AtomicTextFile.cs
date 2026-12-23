@@ -36,6 +36,24 @@ public static class AtomicTextFile
         lock (GateOf(path)) return Compare(path, text);
     }
 
+    /// <summary>
+    /// Reads a file the app may be writing at that moment, without getting in the way of the write.
+    /// </summary>
+    /// <remarks>
+    /// <see cref="File.ReadAllText(string)"/> does not share the file for deletion, so on Windows a
+    /// check reading it in the background makes the replace of a save fail as "in use", and the
+    /// folder impossible to delete, for as long as it reads.
+    /// </remarks>
+    public static string Read(string path)
+    {
+        using var reader = OpenShared(path);
+        return reader.ReadToEnd();
+    }
+
+    /// <summary>The open file behind <see cref="Read"/>, for a test to hold it half way.</summary>
+    internal static StreamReader OpenShared(string path) =>
+        new(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+
     private static object GateOf(string path) => Writing.GetOrAdd(Path.GetFullPath(path), _ => new object());
 
     private static bool Compare(string path, string text)
