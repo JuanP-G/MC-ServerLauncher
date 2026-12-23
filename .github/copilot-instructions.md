@@ -54,8 +54,16 @@ merged yet, ask the maintainer before rewriting it (it needs a force push).
   `Localization` under all of them). There are no exceptions: move the code, or
   put what it needs from a window behind an interface in `ViewModels/Shell` (`IDialogService`,
   `IAppWindow`, `IPopups`), with the real one in `Views/` and connected in `Views/AppShell`.
-- Views are **Avalonia XAML** (`.axaml` + `.axaml.cs`). Dialogs are plain `Window`s — there is no
-  `ui:FluentWindow` (that was the old WPF-UI stack; the app migrated off WPF).
+- **One job per class; split when the second one arrives, not later.** A new area of a screen gets a view
+  model of its own, exposed by the big one as a property and bound by path (`{Binding Tunnel.TunnelAddress}`).
+  Do not add jobs to `ServerViewModel`, `MainViewModel` or `ServerModsViewModel`.
+- **A piece does not know the class that made it**: what it needs comes in a small *host* (a record of
+  delegates like `ConsoleHost`, or an interface like `IPlayerAdminHost`), what it tells is an event. Never
+  hand it the whole view model.
+- Views are **Avalonia XAML** (`.axaml` + `.axaml.cs`), with no WPF left (`ui:FluentWindow` is not a thing
+  here). **New UI goes inside the main window, never in a new `Window`**: a panel of the detail area, a page of
+  the settings, a question asked in place or a strip (`NoticeStrip`). The few dialogs left from before are
+  asked for through an interface and are being moved in; do not add to them.
 - What decodes a picture or measures a colour is in `Imaging/`, never in `Services/`, which has no Avalonia.
 - Value converters are in `Converters/`, never in `ViewModels/`. Attached behaviors are in
   `Behaviors/`, custom controls in `Controls/`, and the styles more than one view needs in
@@ -240,6 +248,10 @@ something visual use the line icons in `docs/media/icons/`, as the README featur
 - **A test must not touch the data of whoever runs it**: give the class under test a temporary folder.
   `TestDataFolders` does it once for the crash log; never swap a static folder inside a test, since the
   others run in parallel and use it too.
+- **A free port comes from `TestPorts.Next()`**, never from port 0 opened and closed: the system can give the
+  same number again.
+- **`promo/recorder` is not in the solution or CI** and opens the real views: after moving or renaming a view
+  or a view model's member, run `dotnet build promo/recorder -c Release`.
 - **A test for a fix must fail against the old code** — run it against the old file (`git show HEAD:<path>`, or a second worktree)
   and check it goes red. Not with `git stash`: the stash list is shared by every worktree.
 - Embedded resources with dotted names need `WithCulture=false` and a `LogicalName`: MSBuild reads

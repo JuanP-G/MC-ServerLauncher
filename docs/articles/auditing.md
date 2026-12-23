@@ -54,6 +54,8 @@ And across all of them: the `.resx` keys, the text an error puts on screen, and 
   that return early off Windows and so prove nothing on the other CI runner.
 - **Two answers to one question.** New code that re-implements a helper that already exists (name it
   and where it is), or the same logic three times with three slightly different results.
+- **A shape that is going back.** A class that has taken on a second job, a piece handed its owner's whole view
+  model, a window reached some other way than `Shell`, or a layer added to `LayerTests` with more than it needs.
 - **The house style.** `.editorconfig`, the naming rules, 110 columns, comments in English.
 
 ## Severity

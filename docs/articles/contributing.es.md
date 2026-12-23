@@ -59,6 +59,10 @@ todas la aceptan en un constructor `internal`). `TestDataFolders` lo hace una so
 fallos, en el que puede escribir cualquier código; no cambies una carpeta estática dentro de una prueba,
 porque las demás van en paralelo y también la usan.
 
+Una prueba que necesita un puerto libre se lo pide a `TestPorts.Next()`, nunca al puerto 0 por su cuenta: un
+número que el sistema da y recupera puede volver a darlo, incluso en la llamada siguiente, y entonces la prueba
+falla sin que haya nada mal en el código.
+
 Van en siete capas, y conviene saber a cuál pertenece una prueba nueva:
 
 | Capa | Ejemplo | Qué ve |
@@ -157,6 +161,15 @@ de las veces y del nombre la otra mitad — casi siempre sale mejor arreglar el 
   `Shell` (`Dialogs`, `Window`, `Popups`), cuya versión real está en `Views/` y se conecta en
   `AppShell`. Una carpeta nueva de código hay que añadirla a la prueba diciendo qué puede usar. Un
   convertidor va en `Converters/`, no en `ViewModels/`.
+- **Un trabajo por clase, y la que empieza a hacer un segundo se parte entonces, no más adelante.**
+  `ServerViewModel` llegó a 2.400 líneas a base de funciones pequeñas, y ninguna parecía la que tocaba parar.
+  Un área nueva de una pantalla tiene su propio view model, que el grande solo crea y enseña como propiedad
+  (`{Binding Tunnel.TunnelAddress}`); una regla va en una clase normal que una prueba pueda construir sola.
+  Antes de darle otro trabajo a `ServerViewModel`, `MainViewModel` o `ServerModsViewModel`, pregunta de quién es.
+- **Una pieza no conoce a la clase que la creó.** Lo que necesita de su dueña le llega en un *host* pequeño: un
+  record de delegados (`ConsoleHost`, `IdleHost`) o una interfaz cuando es mucho (`IPlayerAdminHost`), solo con
+  lo que usa. Lo que le cuenta a su dueña es un evento. Pasarle el view model entero partiría el archivo y
+  dejaría el nudo como estaba, y ninguna prueba podría construir una sin la otra.
 - Una decisión de color se parte en dos: los hex en una clase sin interfaz de `Services/`, los brushes
   de Avalonia al lado en `ViewModels/` — `ConsoleColors`/`ConsolePalette`,
   `NotificationPalette`/`NotificationBrushes`, `ServerTypeCatalog`/`ServerTypeBrushes`. Un color que
@@ -214,6 +227,10 @@ Cada una está aquí porque saltársela publicó un fallo que ninguna prueba pil
   (`x:CompileBindings="False"`), así que una propiedad que se movió compila y no muestra nada.
   `ViewBindingPathTests` lee todos los `{Binding}` de las vistas, sigue el contexto de datos como lo hace
   Avalonia y falla ante un nombre que su view model ya no tiene; añade ahí una vista cuando crees una.
+- **Mover o renombrar una vista, o un miembro de un view model, puede romper el grabador de vídeos.**
+  `promo/recorder` abre las vistas reales desde fuera de la solución, así que ni las pruebas ni el CI lo
+  compilan, y su escena de los mods estuvo rota sin que nadie lo supiera. Compílalo:
+  `dotnet build promo/recorder -c Release`.
 - **La prueba de un arreglo tiene que fallar con el código de antes.** Compruébalo: repón un
   momento el archivo anterior (`git show HEAD:<ruta>`, o un segundo worktree), ejecuta la prueba y
   mírala ponerse roja. Sin `git stash`: la lista de stashes la comparten todos los worktrees. Una
@@ -520,9 +537,13 @@ la rejilla de funciones de `README.md`.
   `NewServerView` y `ServerSettingsView`. Las confirmaciones se piden en el sitio (el botón de borrar
   el historial en `AdvancedSection` se convierte en la pregunta), no con `MessageBox`. Localiza cada
   texto con `{loc:Loc ...}`. Quedan algunas ventanas de antes (`PlayitApiKeyDialog`,
-  `DeleteServerDialog`, `MessageBox`) que se están pasando dentro; no añadas más.
-- **Servicio:** añade una clase centrada en `Services/`, sin interfaz, e instánciala desde el
-  ViewModel correspondiente (mira cómo `ServerViewModel` compone sus servicios).
+  `DeleteServerDialog`, `MissingDependenciesDialog`, `MessageBox`) que se están pasando dentro; no añadas
+  más. `BlockedLaunchWindow` no es una de ellas: sale cuando no hay ventana principal donde ponerla.
+- **View model:** un área nueva tiene el suyo, con un host para lo que necesita de su dueña (mira
+  [Capas](#capas)). Pide un diálogo, el portapapeles o un aviso emergente por `Shell`, y recibe la interfaz
+  como último argumento opcional si sus pruebas necesitan una falsa. Añade la vista a `ViewBindingPathTests`.
+- **Servicio:** añade una clase centrada en `Services/`, sin interfaz, y créala en la clase cuyo trabajo la
+  necesita, que rara vez es la más grande.
 
 ### Sacar una versión nueva
 1. Sube `<Version>` en `McServerLauncher/McServerLauncher.csproj` — es la **fuente única de verdad**.

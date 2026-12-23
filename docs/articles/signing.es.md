@@ -29,7 +29,7 @@ Una firma cierra ese hueco porque la clave que la hace **no vive en GitHub**.
 ECDSA P-256 es lo que trae .NET, así que el camino de actualización **no añade ningún paquete**, y es lo
 que producen `openssl` y `cosign`, así que cualquiera puede comprobar una release a mano (más abajo).
 
-En `MainViewModel.UpdateNow`, antes de instalar nada:
+En `AppUpdateViewModel.UpdateNow`, por medio de `AppUpdateCoordinator`, antes de instalar nada:
 
 1. Se leen el checksum y la firma. **Los dos son obligatorios**: si falta alguno o no se puede leer, la
    actualización se rechaza y se abre la página de la release, como ya pasaba con el checksum.

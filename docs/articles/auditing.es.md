@@ -57,6 +57,9 @@ Y en todas: las claves `.resx`, el texto que un error pone en pantalla y el esti
   y no en el otro, tests que se saltan fuera de Windows y no prueban nada en el otro runner de CI.
 - **Dos respuestas a una pregunta.** Código nuevo que reescribe un helper que ya existe (se dice cuál y
   dónde), o la misma lógica tres veces con tres resultados un poco distintos.
+- **Una forma que vuelve atrás.** Una clase que ha cogido un segundo trabajo, una pieza a la que se le pasa el
+  view model entero de su dueña, una ventana a la que se llega sin pasar por `Shell`, o una capa añadida a
+  `LayerTests` con más de lo que necesita.
 - **El estilo de la casa.** `.editorconfig`, las reglas de nombres, 110 columnas, comentarios en inglés.
 
 ## Gravedad
