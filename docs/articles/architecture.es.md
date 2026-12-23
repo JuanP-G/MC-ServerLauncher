@@ -249,9 +249,10 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 > - **Ayudas compartidas.** `AppPaths` (las carpetas de datos), `AppHttp` (el único sitio donde se crea un
 >   `HttpClient`), `FileCleanup` (borrar sin lanzar) y `FileModes` (hacer ejecutable un archivo).
 > - **Diálogos.** Un view model que tiene que hacer una pregunta, pedir dónde guardar un zip o qué
->   hacer con las dependencias que faltan pasa por `IDialogService` (`Dialogs.Current` si no le dan
->   otro), que en la app abre las ventanas de verdad y en las pruebas es un doble. Ningún view model
->   construye una vista ni un diálogo; una prueba lo comprueba.
+>   hacer con las dependencias que faltan pasa por `IDialogService` (`Shell.Dialogs` si no le dan
+>   otro), cuyas ventanas de verdad están en `Views/AppDialogs` y que en las pruebas es un doble. `Shell`
+>   es donde los view models encuentran lo que necesita una ventana; `AppShell.Connect` lo rellena al
+>   arrancar la app. Ningún view model construye una vista ni un diálogo; una prueba lo comprueba.
 >
 > Los métodos largos que quedaban se partieron igual, en pasos con nombre que se leen a un solo nivel
 > (`ConnectionTestViewModel.RunAsync`, `PlayitAgentRunner.StartAsync`,

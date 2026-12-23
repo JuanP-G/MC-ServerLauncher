@@ -26,13 +26,13 @@ public class Audit160LowsTests : IDisposable
 
         public List<string> Shown { get; } = [];
 
-        public Task ShowAsync(string message, string title, Window? owner = null)
+        public Task ShowAsync(string message, string title)
         {
             Shown.Add(message);
             return Task.CompletedTask;
         }
 
-        public Task<bool> ConfirmAsync(string message, string title, Window? owner = null)
+        public Task<bool> ConfirmAsync(string message, string title)
         {
             Shown.Add(message);
             return Task.FromResult(false);
@@ -60,11 +60,11 @@ public class Audit160LowsTests : IDisposable
     {
         await Dispatcher.UIThread.InvokeAsync(async () =>
         {
-            var saved = Dialogs.Current;
+            var saved = Shell.Dialogs;
             var dialogs = new RecordingDialogs();
-            Dialogs.Current = dialogs;
+            Shell.Dialogs = dialogs;
             try { await body(dialogs); }
-            finally { Dialogs.Current = saved; }
+            finally { Shell.Dialogs = saved; }
         });
     }
 

@@ -724,9 +724,9 @@ public partial class TunnelsViewModel : ObservableObject
     internal async Task SetEnabledAsync(string tunnelId, string name, bool enabled)
     {
         // Switching off drops whoever is playing through it, so it is asked; switching on is not.
-        if (!enabled && !await Dialogs.Current.ConfirmAsync(
+        if (!enabled && !await Shell.Dialogs.ConfirmAsync(
                 Localizer.Format("Tun_DisableConfirmFmt", name),
-                Localizer.Get("Title_DisableTunnel"), _owner()))
+                Localizer.Get("Title_DisableTunnel")))
             return;
 
         await ChangeAsync(key => _api.SetTunnelEnabledAsync(key, tunnelId, enabled), tunnelId);
@@ -734,10 +734,9 @@ public partial class TunnelsViewModel : ObservableObject
 
     internal async Task DeleteAsync(string tunnelId, string name)
     {
-        var owner = _owner();
-        if (!await Dialogs.Current.ConfirmAsync(
+        if (!await Shell.Dialogs.ConfirmAsync(
                 Localizer.Format("Tun_DeleteConfirmFmt", name),
-                Localizer.Get("Title_DeleteTunnel"), owner))
+                Localizer.Get("Title_DeleteTunnel")))
             return;
 
         await ChangeAsync(key => _api.DeleteTunnelAsync(key, tunnelId), tunnelId);

@@ -239,7 +239,7 @@ public sealed class StartPreflight
             return true;
         }
 
-        var choice = await Dialogs.Current.AskMissingDependenciesAsync(_host.Name(), missing);
+        var choice = await Shell.Dialogs.AskMissingDependenciesAsync(_host.Name(), missing);
 
         switch (choice)
         {
@@ -291,7 +291,7 @@ public sealed class StartPreflight
             return false;
         }
 
-        var accepted = await Dialogs.Current.ConfirmAsync(
+        var accepted = await Shell.Dialogs.ConfirmAsync(
             Localizer.Format("Msg_BukkitPathRenameConfirm",
                 bad, Path.GetFileName(Config.FolderPath), Path.GetFileName(suggestion)),
             Localizer.Get("Msg_BukkitPathRenameTitle"));
@@ -350,7 +350,7 @@ public sealed class StartPreflight
         var question = Localizer.Format("Msg_PortBusyConfirm", port, procDesc);
         if (isJava) question += Environment.NewLine + Environment.NewLine + Localizer.Get("Msg_PortBusyJavaNote");
 
-        var accepted = await Dialogs.Current.ConfirmAsync(question, Localizer.Get("Msg_PortBusyTitle"));
+        var accepted = await Shell.Dialogs.ConfirmAsync(question, Localizer.Get("Msg_PortBusyTitle"));
 
         if (!accepted)
         {

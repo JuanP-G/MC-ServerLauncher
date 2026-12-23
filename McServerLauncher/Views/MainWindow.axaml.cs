@@ -40,7 +40,7 @@ public partial class MainWindow : Window
 
             // Warn about a corrupt servers.json first (rare), then open Novedades if the app was
             // just updated.
-            await _viewModel.WarnIfServersFileWasCorruptAsync(this);
+            await _viewModel.WarnIfServersFileWasCorruptAsync();
             _viewModel.OpenNewsIfUpdated();
         };
 

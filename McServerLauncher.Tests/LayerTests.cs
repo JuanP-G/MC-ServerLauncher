@@ -53,9 +53,6 @@ public sealed partial class LayerTests
     [
         "Services/AppWindows.cs -> Avalonia",
         "ViewModels/AppUpdateViewModel.cs -> Views",
-        "ViewModels/Dialogs.cs -> Avalonia",
-        "ViewModels/Dialogs.cs -> Views",
-        "ViewModels/Dialogs.cs -> makes a view",
         "ViewModels/DiscordPresenceController.cs -> Views",
         "ViewModels/MainViewModel.cs -> Avalonia",
         "ViewModels/MainViewModel.cs -> Views",

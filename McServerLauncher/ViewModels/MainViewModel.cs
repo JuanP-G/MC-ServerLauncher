@@ -369,7 +369,7 @@ public partial class MainViewModel : ObservableObject
 
     private async Task AskRestartAsync()
     {
-        if (await Dialogs.Current.ConfirmAsync(Localizer.Get("RestartNeeded"), Localizer.Get("Language")))
+        if (await Shell.Dialogs.ConfirmAsync(Localizer.Get("RestartNeeded"), Localizer.Get("Language")))
             await RestartAppAsync();
     }
 
@@ -520,7 +520,7 @@ public partial class MainViewModel : ObservableObject
     /// time the window re-attaches to the visual tree (e.g. restoring from the tray), so the
     /// warning is one-shot per session.
     /// </summary>
-    public async Task WarnIfServersFileWasCorruptAsync(Window owner)
+    public async Task WarnIfServersFileWasCorruptAsync()
     {
         if (_corruptWarned) return;
         _corruptWarned = true;
@@ -532,8 +532,8 @@ public partial class MainViewModel : ObservableObject
             (_settings.LastLoadOutcome, _settings.FilePath)
         };
         foreach (var (_, path) in unreadable.Where(f => f.Item1 == AtomicJsonFile.LoadOutcome.Unreadable))
-            await Dialogs.Current.ShowAsync(Localizer.Format("Msg_FileUnreadableFmt", path),
-                Localizer.Get("Title_FileUnreadable"), owner);
+            await Shell.Dialogs.ShowAsync(Localizer.Format("Msg_FileUnreadableFmt", path),
+                Localizer.Get("Title_FileUnreadable"));
 
         var outcome = _storage.LastLoadOutcome;
         if (outcome is AtomicJsonFile.LoadOutcome.Ok or AtomicJsonFile.LoadOutcome.Unreadable) return;
@@ -541,9 +541,9 @@ public partial class MainViewModel : ObservableObject
         var key = outcome == AtomicJsonFile.LoadOutcome.RecoveredFromBackup
             ? "Msg_ServersRecoveredFmt"
             : "Msg_ServersCorruptFmt";
-        await Dialogs.Current.ShowAsync(
+        await Shell.Dialogs.ShowAsync(
             Localizer.Format(key, _storage.QuarantinedFilePath),
-            Localizer.Get("Title_ServersDamaged"), owner);
+            Localizer.Get("Title_ServersDamaged"));
     }
 
     /// <summary>

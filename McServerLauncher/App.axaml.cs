@@ -24,6 +24,7 @@ public partial class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+        AppShell.Connect();                 // before any view model asks for a dialog
         Views.WholeNumberBoxes.Install();   // a number box left empty gets its number back
     }
 

@@ -780,7 +780,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     {
         if (BlueMapConsent.FindConfig(Config.FolderPath) is not { } path) return;
 
-        if (!await Dialogs.Current.ConfirmAsync(Localizer.Get("BlueMap_ConsentText"), "BlueMap"))
+        if (!await Shell.Dialogs.ConfirmAsync(Localizer.Get("BlueMap_ConsentText"), "BlueMap"))
         {
             OnConsoleLine(Localizer.Get("Msg_BlueMapDeclined"));
             return;

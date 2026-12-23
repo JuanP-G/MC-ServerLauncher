@@ -242,7 +242,7 @@ public sealed partial class AppUpdateViewModel : ObservableObject
         {
             var blocker = _offer is { PackageUrl.Length: > 0 } ? SelfUpdater.Blocker : null;
             if (!string.IsNullOrEmpty(blocker))
-                await Dialogs.Current.ShowAsync(blocker, Localizer.Get("Update_Now"), AppWindows.Main);
+                await Shell.Dialogs.ShowAsync(blocker, Localizer.Get("Update_Now"));
             OpenRelease();
             return;
         }
@@ -279,8 +279,8 @@ public sealed partial class AppUpdateViewModel : ObservableObject
                 // Not through the catches below: nothing is wrong with the release, so its page
                 // is not opened.
                 RecoverFromFailedUpdate(bannerText, updateDir, stoppedEverything);
-                await Dialogs.Current.ShowAsync(Localizer.Get("Msg_UpdateServerStillRunning"),
-                    Localizer.Get("Update_Now"), AppWindows.Main);
+                await Shell.Dialogs.ShowAsync(Localizer.Get("Msg_UpdateServerStillRunning"),
+                    Localizer.Get("Update_Now"));
                 return;
             }
 
@@ -313,7 +313,7 @@ public sealed partial class AppUpdateViewModel : ObservableObject
     /// </remarks>
     internal async Task ReportUpdateFailureAsync(Exception error)
     {
-        await Dialogs.Current.ShowAsync(ErrorMessages.Describe(error), Localizer.Get("Update_Now"), AppWindows.Main);
+        await Shell.Dialogs.ShowAsync(ErrorMessages.Describe(error), Localizer.Get("Update_Now"));
         OpenRelease();
     }
 

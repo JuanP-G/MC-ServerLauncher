@@ -20,7 +20,7 @@ public sealed partial class ModpackExportViewModel : ObservableObject
     private readonly IDialogService? _dialogs;
 
     /// <summary>The dialogs this was given, or whatever the app uses at the moment of asking.</summary>
-    private IDialogService Dialog => _dialogs ?? Dialogs.Current;
+    private IDialogService Dialog => _dialogs ?? Shell.Dialogs;
 
     internal ModpackExportViewModel(ServerConfig config, ModpackExporter exporter,
         Func<string, Task<string?>>? pickDestination = null,
