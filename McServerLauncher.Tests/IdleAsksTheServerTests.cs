@@ -155,10 +155,7 @@ public class IdleAsksTheServerTests : IDisposable
     [Fact]
     public async Task NothingListeningGivesNoAnswer()
     {
-        var probe = new TcpListener(IPAddress.Loopback, 0);
-        probe.Start();
-        var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-        probe.Stop();
+        var port = TestPorts.Next();
 
         Assert.Null(await ConnectionProbe.PlayersOnlineAsync(null, port, TimeSpan.FromSeconds(2)));
     }
@@ -167,10 +164,7 @@ public class IdleAsksTheServerTests : IDisposable
 
     private WakeOnDemandController Controller(Action start)
     {
-        var probe = new TcpListener(IPAddress.Loopback, 0);
-        probe.Start();
-        var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-        probe.Stop();
+        var port = TestPorts.Next();
         File.WriteAllText(Path.Combine(_folder, "server.properties"), $"server-port={port}\n");
 
         var config = new ServerConfig { FolderPath = _folder, WakeOnDemand = true };

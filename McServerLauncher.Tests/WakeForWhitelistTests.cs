@@ -105,7 +105,7 @@ public class WakeForWhitelistTests
     private static async Task<(string? Asked, string? Message)> JoinAs(string player, bool allow,
         int nextState = 2)
     {
-        var port = FreePort();
+        var port = TestPorts.Next();
         string? asked = null;
 
         using var listener = new WakeOnDemandListener();
@@ -156,14 +156,5 @@ public class WakeForWhitelistTests
     {
         MinecraftWire.WriteVarInt(stream, payload.Length);
         stream.Write(payload, 0, payload.Length);
-    }
-
-    private static int FreePort()
-    {
-        var probe = new TcpListener(IPAddress.Loopback, 0);
-        probe.Start();
-        var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-        probe.Stop();
-        return port;
     }
 }

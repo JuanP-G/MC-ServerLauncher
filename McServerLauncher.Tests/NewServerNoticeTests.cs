@@ -91,8 +91,6 @@ public sealed class NewServerNoticeTests : IDisposable
             Assert.False(done);
         });
 
-    private static int FreePort() => new PortService().FindFreePort(25700, new HashSet<int>())!.Value;
-
     [Fact]
     public void ANameIsAskedForBeforeAnythingElse() =>
         Creating(v => Named<TextBox>(v, "ParentFolderBox").Text = Path.Combine(_folder, "no"),
@@ -127,7 +125,7 @@ public sealed class NewServerNoticeTests : IDisposable
         _ui.Run(() =>
         {
             var view = Creating("a:b", _folder);
-            Named<NumericUpDown>(view, "PortBox").Value = FreePort();
+            Named<NumericUpDown>(view, "PortBox").Value = TestPorts.Next();
             var issue = ServerNameRule.Check(Path.Combine(_folder, "a:b"), ServerType.Pumpkin);
             if (issue is null) return;   // a colon is an ordinary character outside Windows
 
@@ -141,7 +139,7 @@ public sealed class NewServerNoticeTests : IDisposable
         var target = Directory.CreateDirectory(Path.Combine(_folder, "Survival")).FullName;
         File.WriteAllText(Path.Combine(target, "keep.txt"), "mine");
 
-        Creating(v => Named<NumericUpDown>(v, "PortBox").Value = FreePort(),
+        Creating(v => Named<NumericUpDown>(v, "PortBox").Value = TestPorts.Next(),
             Localizer.Format("Msg_FolderExists", target));
 
         Assert.Equal(["keep.txt"], Directory.GetFiles(target).Select(Path.GetFileName));
@@ -343,7 +341,7 @@ public sealed class NewServerNoticeTests : IDisposable
         File.WriteAllText(Path.Combine(_folder, "server.jar"), "jar");
         Directory.CreateDirectory(Path.Combine(_folder, "server.properties"));
         var view = Adopting(_folder, AServer());
-        Named<NumericUpDown>(view, "PortBox").Value = FreePort();
+        Named<NumericUpDown>(view, "PortBox").Value = TestPorts.Next();
         var told = offScreen = [];
         view.TellOffScreen = told.Add;
         return view;

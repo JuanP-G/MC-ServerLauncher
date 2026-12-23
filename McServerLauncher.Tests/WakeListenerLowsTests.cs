@@ -12,15 +12,6 @@ namespace McServerLauncher.Tests;
 /// </summary>
 public class WakeListenerLowsTests
 {
-    private static int FreePort()
-    {
-        var probe = new TcpListener(IPAddress.Loopback, 0);
-        probe.Start();
-        var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-        probe.Stop();
-        return port;
-    }
-
     [Theory]
     [InlineData("192.168.1.20", 3, 3, true)]
     [InlineData("192.168.1.20", 4, 4, false)]    // one machine does not get a fifth
@@ -34,7 +25,7 @@ public class WakeListenerLowsTests
     [Fact]
     public async Task AFailedAcceptDoesNotEndTheListener()
     {
-        var port = FreePort();
+        var port = TestPorts.Next();
         var failures = 1;
         using var listener = new BoundedTcpListener(stream => stream.Write(new byte[] { 42 }))
         {
@@ -56,9 +47,7 @@ public class WakeListenerLowsTests
     [Fact]
     public async Task AFailedReceiveDoesNotEndTheRakNetListener()
     {
-        var probe = new UdpClient(0);
-        var port = ((IPEndPoint)probe.Client.LocalEndPoint!).Port;
-        probe.Dispose();
+        var port = TestPorts.Next();
 
         var failures = 1;
         using var listener = new RakNetWakeListener();
@@ -107,17 +96,9 @@ public class WakeListenerLowsTests
             using var controller = new WakeOnDemandController(config, host,
                 new ServerPropertiesService(), new WhitelistService(), new PlayersService());
 
-            // A port that was free a moment ago may have gone to another test by now. The controller
-            // only says so in the console, and Join would then be talking to a stranger.
-            var port = 0;
-            for (var attempt = 0; attempt < 5; attempt++)
-            {
-                port = FreePort();
-                File.WriteAllText(properties, $"server-port={port}\nwhite-list=true\n");
-                said.Clear();
-                controller.Start();
-                if (said.Count == 0) break;
-            }
+            var port = TestPorts.Next();
+            File.WriteAllText(properties, $"server-port={port}\nwhite-list=true\n");
+            controller.Start();
             Assert.Empty(said);   // the port is ours
 
             using (File.Open(properties, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
