@@ -321,6 +321,31 @@ public class Audit160LowsTests : IDisposable
                 StringComparison.Ordinal)));
     }
 
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public async Task TheFirstStartIsNotAskedOfAServerThatIsOnAlready(bool startedMeanwhile, bool starts)
+    {
+        var started = false;
+        await Dispatcher.UIThread.InvokeAsync(async () =>
+        {
+            var config = Config("fresh");
+            var server = new ServerViewModel(config);
+            server.PropertyChanged += (_, e) =>
+                started |= e.PropertyName == nameof(ServerViewModel.IsPreparing) && server.IsPreparing;
+
+            // The step waits for an answer about Playit, and "Start" is on screen all that time.
+            await NewServerSetup.RunAsync(server, new NewServerResult(config, true, AutoStart: true, CreateTunnel: true),
+                () =>
+                {
+                    if (startedMeanwhile) server.State = ServerState.Running;
+                    return Task.FromResult<string?>(null);
+                }, () => { });
+        });
+
+        Assert.Equal(starts, started);
+    }
+
     [Fact]
     public void EverySetupStepOfANewServerRunsOnItsOwn()
     {

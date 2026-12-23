@@ -51,7 +51,9 @@ internal static class NewServerSetup
         }
 
         // First launch to generate the world and files.
-        if (result.AutoStart)
+        // Execute does not ask CanExecute, and the steps above can wait for an answer: meanwhile the user may
+        // have started it with the button, and a second start would back it up and fail on top of the first.
+        if (result.AutoStart && vm.CanStart)
             vm.StartCommand.Execute(null);
     }
 
