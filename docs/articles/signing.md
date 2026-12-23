@@ -29,7 +29,7 @@ A signature closes that gap because the key that makes it **does not live on Git
 ECDSA P-256 is what .NET ships, so the update path adds **no package of its own**, and it is what
 `openssl` and `cosign` produce, so anyone can check a release by hand (below).
 
-In `MainViewModel.UpdateNow`, before anything is installed:
+In `AppUpdateViewModel.UpdateNow`, through `AppUpdateCoordinator`, before anything is installed:
 
 1. The checksum and the signature are read. **Both are mandatory**: if either is missing or unreadable
    the update is refused and the release page opens, as it already did for the checksum.

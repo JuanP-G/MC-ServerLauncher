@@ -584,7 +584,7 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   `server.properties` del pack y deja fuera los mods solo de cliente, preguntando al propio jar y a Modrinth, porque los packs reales marcan muchos como necesarios en el servidor. `ServerJarInstaller.InstallAsync` admite la versión exacta del loader que fija un
   pack. `MrpackInstaller.PreviewAsync` lee solo el zip del pack, de modo que el panel de nuevo servidor puede decir lo
   que le falta, si trae un mundo y cuántos de sus mods incluidos no conoce Modrinth, antes de crear nada. También deja
-  fuera el mod «Missing Mods Checker», que abriría una ventana y pararía el servidor. `MrpackMissing` lee la lista de
+  fuera el mod «Missing Mods Checker», que abriría una ventana y pararía el servidor. `MissingList` lee la lista de
   archivos que el pack no puede traer (solo mods; el campo `where` se normaliza a `mods`).
 - **`ModpackCatalog`** / **`ModpackPickerView`** / **`ServerProvisioningService.CreateFromPackAsync`** — el camino *desde un modpack* del panel de
   nuevo servidor. El catálogo busca en Modrinth modpacks con parte de servidor, lista las versiones que traen un

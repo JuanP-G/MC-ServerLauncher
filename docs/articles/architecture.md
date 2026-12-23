@@ -564,7 +564,7 @@ are no hard-coded machine paths.
   out client-only mods, asking both the jar and Modrinth, since real packs mark many of them as needed on the server. `ServerJarInstaller.InstallAsync` takes the exact loader version a pack pins.
   `MrpackInstaller.PreviewAsync` reads only the pack's zip, so the new-server panel can say what a pack lacks, whether
   it brings a world and how many of its bundled mods Modrinth does not know, before anything is created. It also
-  leaves out the "Missing Mods Checker" mod, which would open a window and halt a server. `MrpackMissing` reads
+  leaves out the "Missing Mods Checker" mod, which would open a window and halt a server. `MissingList` reads
   that mod's list of files the pack cannot ship (mods only; the `where` field is normalised to `mods`).
 - **`ModpackCatalog`** / **`ModpackPickerView`** / **`ServerProvisioningService.CreateFromPackAsync`** — the *from a modpack* path of the
   new-server panel. The catalogue searches Modrinth for modpacks with a server side, lists the versions that carry a

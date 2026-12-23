@@ -55,6 +55,9 @@ A test must not touch the data of whoever runs it: give a class that writes a te
 in an `internal` constructor). `TestDataFolders` does it once for the crash log, which any code can write
 to; do not swap a static folder inside a test, because the others run in parallel and use it too.
 
+A test that needs a free port asks `TestPorts.Next()`, never port 0 of its own: a number the system gives and
+takes back can be given again, even to the next call, and the test then fails with nothing wrong in the code.
+
 They come in seven layers, and it is worth knowing which one a new test belongs to:
 
 | Layer | Example | What it can see |
@@ -149,6 +152,15 @@ the name's fault the other half — prefer fixing the name.
   `Window`, `Popups`), whose real one is in `Views/` and is connected in `AppShell`. A new folder of
   code has to be added to the test with what it may use. A value converter goes in `Converters/`, not in
   `ViewModels/`.
+- **One job per class, and a class that grows a second one is split then, not later.** `ServerViewModel`
+  reached 2,400 lines one small feature at a time, and none of them looked like the one to stop at. A new
+  area of a screen gets a view model of its own, which the big one only makes and exposes as a property
+  (`{Binding Tunnel.TunnelAddress}`); a rule goes in a plain class that a test can build alone. Before adding
+  a job to `ServerViewModel`, `MainViewModel` or `ServerModsViewModel`, ask whose it is.
+- **A piece does not know the class that made it.** What it needs from its owner comes in a small *host*: a
+  record of delegates (`ConsoleHost`, `IdleHost`) or an interface when there is a lot of it
+  (`IPlayerAdminHost`), with only what it uses. What it tells its owner is an event. Handing it the whole view
+  model would split the file and leave the knot as it was, and no test could build one without the other.
 - A colour decision is split in two: the hex strings in a UI-free class under `Services/`, the
   Avalonia brushes beside it in `ViewModels/` — `ConsoleColors`/`ConsolePalette`,
   `NotificationPalette`/`NotificationBrushes`, `ServerTypeCatalog`/`ServerTypeBrushes`. A colour that
@@ -203,6 +215,9 @@ Each of these is here because breaking it shipped a bug that no test caught at t
   (`x:CompileBindings="False"`), so a property that moved compiles and shows nothing.
   `ViewBindingPathTests` reads every `{Binding}` in the views, follows the data context the way Avalonia
   does and fails on a name its view model no longer has; add a view to its list when you add one.
+- **Moving or renaming a view, or a member of a view model, can break the video recorder.**
+  `promo/recorder` opens the real views from outside the solution, so neither the tests nor CI build it, and
+  its mods scene stayed broken without anybody knowing. Build it: `dotnet build promo/recorder -c Release`.
 - **A test for a fix has to fail against the old code.** Check it — put the old file back for a
   moment (`git show HEAD:<path>`, or a second worktree), run the test, watch it go red. Not with
   `git stash`: the stash list is shared by every worktree. A test that passes either way proves
@@ -491,9 +506,13 @@ line icons in `docs/media/icons/` (24 px, `#2da44e`), the way the feature grid i
   `ServerSettingsView`. Ask for confirmation in place (the player-history button in
   `AdvancedSection` turns into the question) rather than with `MessageBox`. Localize every text with
   `{loc:Loc ...}`. A few windows remain from before (`PlayitApiKeyDialog`, `DeleteServerDialog`,
-  `MessageBox`) and are being moved in; do not add to them.
-- **Service:** add a focused class in `Services/`, keep it UI-free, and inject/instantiate it from
-  the relevant ViewModel (see how `ServerViewModel` composes its services).
+  `MissingDependenciesDialog`, `MessageBox`) and are being moved in; do not add to them.
+  `BlockedLaunchWindow` is not one of them: it is shown when there is no main window to put it in.
+- **View model:** a new area gets one of its own, with a host for what it needs from its owner (see
+  [Layering](#layering)). It asks for a dialog, the clipboard or a pop-up through `Shell`, and takes the
+  interface as an optional last argument if its tests need a fake. Add the view to `ViewBindingPathTests`.
+- **Service:** add a focused class in `Services/`, keep it UI-free, and make it in the class whose job needs
+  it, which is seldom the biggest one.
 
 ### Release a new version
 1. Bump `<Version>` in `McServerLauncher/McServerLauncher.csproj` — that's the **single source of
