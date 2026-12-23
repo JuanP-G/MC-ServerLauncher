@@ -446,7 +446,7 @@ public partial class MainViewModel : ObservableObject
     /// though the notes are in the section all the same.
     /// </para>
     /// <para>
-    /// <c>MainWindow.Loaded</c> can fire again each time the window comes back from the tray, so the
+    /// <c>MainWindow.Opened</c> can fire again each time the window comes back from the tray, so the
     /// version being already stored is what makes this once and not every time.
     /// </para>
     /// </remarks>
@@ -511,8 +511,8 @@ public partial class MainViewModel : ObservableObject
     /// <summary>
     /// If servers.json was corrupt at startup, tells the user what happened — recovered from the
     /// ".bak" backup, or started empty with the damaged file kept as ".bad" — instead of silently
-    /// showing an empty list. Called from MainWindow.Loaded, which in Avalonia can fire again every
-    /// time the window re-attaches to the visual tree (e.g. restoring from the tray), so the
+    /// showing an empty list. Called from MainWindow.Opened, which fires again every time the
+    /// window is shown after being hidden (e.g. restoring from the tray), so the
     /// warning is one-shot per session.
     /// </summary>
     public async Task WarnIfServersFileWasCorruptAsync()

@@ -179,10 +179,10 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 > deja nada en marcha detrás. `Activate()` es todo lo que sale del objeto: los timers de sondeo, las
 > suscripciones al `PlayitManager` / `PlayitAgentRunner` compartidos, la consulta de los túneles, el
 > socket de despertar bajo demanda, la comprobación de actualizaciones. `MainWindow` llama a
-> `MainViewModel.Activate()` desde `Loaded`, y eso llega a todos los servidores; uno registrado más
+> `MainViewModel.Activate()` desde `Opened`, y eso llega a todos los servidores; uno registrado más
 > tarde lo activa `Register` en el momento.
 >
-> `ShutdownAsync()` es el espejo exacto, y los dos se pueden llamar dos veces sin daño — `Loaded`
+> `ShutdownAsync()` es el espejo exacto, y los dos se pueden llamar dos veces sin daño — `Opened`
 > vuelve a dispararse cada vez que la ventana regresa de la bandeja. Por eso se pueden construir en
 > una prueba: antes del corte, construir uno arrancaba tres timers, abría un socket y llamaba a la
 > red, así que nada que los tocara se podía probar salvo por sus piezas puras.
@@ -1454,7 +1454,7 @@ los apuntados que ya no incluye, y las carpetas que así queden vacías. No borr
 un enlace, ignora un registro hecho para otra carpeta y una instalación cancelada o fallida no borra nada. Las
 instalaciones hasta la 1.23.4 no tienen registro: su primera actualización no borra nada. La desinstalación lo quita.
 
-Tras actualizar, `MainWindow.Loaded` llama a `MainViewModel.OpenNewsIfUpdated`, que compara la versión
+Tras actualizar, `MainWindow.Opened` llama a `MainViewModel.OpenNewsIfUpdated`, que compara la versión
 en ejecución con `AppSettings.LastVersionSeen` y, si el usuario ha actualizado, abre la sección
 **Novedades** con cada versión que aún no había visto desplegada y con la etiqueta *Nueva*
 (`NewsBoard`, a partir de `Changelog.All`). No hace nada en una instalación nueva, que no tiene una

@@ -63,6 +63,21 @@ public class LoginStartupTests
         Assert.Equal(login, LoginStartupService.IsLoginLaunch(args));
     }
 
+    /// <remarks>
+    /// The window cannot be built here: showing it starts the update check and the Playit agent.
+    /// </remarks>
+    [Fact]
+    public void WhatNeedsTheWindowOnScreenWaitsUntilItIs()
+    {
+        var source = File.ReadAllText(Path.Combine(
+            LocalizationTests.RepoRoot(), "McServerLauncher", "Views", "MainWindow.axaml.cs"));
+
+        // Loaded comes even when the app starts hidden, and the warning about a damaged list was lost.
+        Assert.DoesNotContain("Loaded +=", source);
+        Assert.True(source.IndexOf("Opened +=", StringComparison.Ordinal)
+                    < source.IndexOf("WarnIfServersFileWasCorruptAsync()", StringComparison.Ordinal));
+    }
+
     // The entry is only repaired when the copy it opens is gone, so what it opens must read back.
 
     [Theory]

@@ -175,10 +175,10 @@ The project (`McServerLauncher/`) is organized by responsibility:
 > leaves nothing running behind it. `Activate()` is everything that reaches outside the object: the
 > polling timers, the shared `PlayitManager` / `PlayitAgentRunner` subscriptions, the tunnel
 > lookups, the wake-on-demand socket, the update check. `MainWindow` calls
-> `MainViewModel.Activate()` from `Loaded`, and that reaches every server; a server registered later
+> `MainViewModel.Activate()` from `Opened`, and that reaches every server; a server registered later
 > is activated by `Register` on the spot.
 >
-> `ShutdownAsync()` is the exact mirror, and both are safe to call twice — `Loaded` fires again
+> `ShutdownAsync()` is the exact mirror, and both are safe to call twice — `Opened` fires again
 > every time the window comes back from the tray. This is why the two can be built in a test at all:
 > before the split, constructing one started three timers, opened a socket and called the network,
 > so nothing that touched them could be tested except through its pure pieces.
@@ -1390,7 +1390,7 @@ recorded ones it no longer ships, and the folders left empty by that. It deletes
 a link, ignores a record made for another folder, and a cancelled or failed install removes nothing. Installs up to
 1.23.4 have no record, so their first update removes nothing. Uninstalling removes it.
 
-After an update, `MainWindow.Loaded` calls `MainViewModel.OpenNewsIfUpdated`, which compares the running
+After an update, `MainWindow.Opened` calls `MainViewModel.OpenNewsIfUpdated`, which compares the running
 version with `AppSettings.LastVersionSeen` and, if the user updated, opens the **What's new** section with
 every version they hadn't seen unfolded and tagged *New* (`NewsBoard`, from `Changelog.All`). It does
 nothing on a new install, which has no earlier version to compare with, nor with the announcements off.
