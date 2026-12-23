@@ -8,6 +8,8 @@ namespace McServerLauncher.Views;
 /// <summary>The main window as the view models see it. Looked up on every call: it can change.</summary>
 internal sealed class AppMainWindow : IAppWindow
 {
+    public bool Exists => AppWindows.Main is not null;
+
     public bool IsHidden => AppWindows.Main is not { IsVisible: true };
 
     public bool IsInactive =>

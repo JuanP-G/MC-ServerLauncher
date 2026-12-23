@@ -1,4 +1,5 @@
 using Avalonia.Platform.Storage;
+using McServerLauncher.Models;
 using McServerLauncher.Services;
 using McServerLauncher.ViewModels;
 
@@ -40,5 +41,13 @@ internal sealed class AppDialogs : IDialogService
         var dialog = new MissingDependenciesDialog(serverName, missing);
         await dialog.ShowDialog(owner);
         return dialog.Choice;
+    }
+
+    public async Task<PlayitAnswer?> AskPlayitAccountAsync()
+    {
+        if (AppWindows.Main is not { } owner) return null;
+
+        var dialog = new PlayitApiKeyDialog();
+        return await dialog.ShowDialog<bool>(owner) ? dialog.Answer : null;
     }
 }

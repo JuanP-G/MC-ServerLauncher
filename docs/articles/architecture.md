@@ -242,7 +242,8 @@ The project (`McServerLauncher/`) is organized by responsibility:
 > - **Dialogs.** A view model that has to ask a question, the save path of a zip or what to do about
 >   missing dependencies goes through `IDialogService` (`Shell.Dialogs` unless one is handed to it),
 >   whose real windows are in `Views/AppDialogs` and which is a fake in tests. `Shell` is where the view
->   models find what takes a window; `AppShell.Connect` fills it as the app starts. No view model makes
+>   models find what takes a window: the dialogs and `IAppWindow` (is it hidden, is anybody looking, its
+>   clipboard); `AppShell.Connect` fills it as the app starts. No view model makes
 >   a view or a dialog; a test says so.
 >
 > The longer methods that remained were split the same way — into named steps that each read at one
@@ -377,7 +378,8 @@ are no hard-coded machine paths.
   or pasted write key otherwise. `PlayitManager` queries/starts/stops the background Windows/systemd
   service and, when there is none, notices a Playit the user started by hand (it never starts or stops
   that one). `PlayitConnection` is the shared connect/disconnect flow used by the tunnel buttons and
-  the Tunnels section.
+  the Tunnels section; whoever calls it hands over the question (`IDialogService.AskPlayitAccountAsync`,
+  which shows the setup-code dialog), so it opens no window itself.
   The API client is in pieces: `PlayitApiService` has one method per thing asked of Playit,
   `PlayitReplies` reads the answers, `PlayitTransport` sends a request with a key however it has to be
   presented, `PlayitKeys` holds the keys this machine has, and `PlayitTunnelCache` is the tunnel list
@@ -414,8 +416,8 @@ are no hard-coded machine paths.
   description. `ServerConsoleViewModel.Completion` holds the list, the selection and the greyed rest;
   `MainWindow.Completion` routes Tab, the arrows and Escape to it on the tunnel phase, before focus
   navigation takes Tab.
-- **`ByteSize`** and **`AppWindows`** — one way to write a size on disk (powers of 1024; line speeds stay
-  decimal, like the Mb/s beside them) and one place to ask for the main window.
+- **`ByteSize`** — one way to write a size on disk (powers of 1024; line speeds stay decimal, like the
+  Mb/s beside them).
 - **`MinecraftIds`** — turns `minecraft:deepslate_diamond_ore` into "Deepslate diamond ore". Deliberately
   not translated: there are well over a thousand blocks, more with every version and every mod, and what is
   translated is the label above the list rather than the game's own vocabulary inside it. A block from a mod
@@ -1433,8 +1435,8 @@ format and the publishing recipe; this is how the app is put together.
   `DispatcherTimer` (and, with a copy older than 2 minutes, when the section is opened or the window comes
   back to the front through `OnWindowActivated`; the timer itself skips a look right after one); with **Show
   announcements** off there is no timer and no request. Who a notice is for is worked out **here and never
-  sent**: whether the machine uses tunnels needs `PlayitConnection`, which lives in `Views/`, so it is
-  computed there and handed to the board as a plain value. The strip
+  sent**: whether the machine uses tunnels depends on the account in the settings (`PlayitConnection`),
+  so it is computed there and handed to the board as a plain value. The strip
   (`ShowNewsBand`, in `MainWindow.axaml`) stays on `MainViewModel`, which owns the section it depends on;
   the watcher owns the notification (`NotifyNewsOnce`): once per notice and
   status, recorded as handled even when no toast comes of it, so one the user chose not to get or that

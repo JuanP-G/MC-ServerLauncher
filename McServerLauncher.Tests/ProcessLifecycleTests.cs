@@ -18,6 +18,8 @@ public class ProcessLifecycleTests : IDisposable
     /// <summary>Says no to everything, and counts what it was asked.</summary>
     private sealed class RefusingDialogs : IDialogService
     {
+        public Task<PlayitAnswer?> AskPlayitAccountAsync() => Task.FromResult<PlayitAnswer?>(null);
+
         public Task<string?> PickZipDestinationAsync(string title, string suggestedName) =>
             Task.FromResult<string?>(null);
 

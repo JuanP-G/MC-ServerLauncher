@@ -19,6 +19,8 @@ public sealed class DialogRouteTests : IDisposable
 
     private sealed class Answering : IDialogService
     {
+        public Task<PlayitAnswer?> AskPlayitAccountAsync() => Task.FromResult<PlayitAnswer?>(null);
+
         public bool Yes { get; init; }
         public MissingDependenciesChoice Missing { get; init; }
         public List<string> Asked { get; } = [];

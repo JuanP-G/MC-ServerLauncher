@@ -3,7 +3,6 @@ using System.Globalization;
 using System.IO;
 using System.Security.Cryptography;
 using Avalonia;
-using Avalonia.Controls;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -28,9 +27,6 @@ public partial class MainViewModel : ObservableObject
     /// only writer, so the cached instance can't go stale.
     /// </summary>
     private readonly AppSettings _appSettings;
-
-    /// <summary>The main window, used as the owner of modal dialogs.</summary>
-    private static Window? Owner => AppWindows.Main;
 
     public ObservableCollection<ServerViewModel> Servers { get; } = new();
 
@@ -231,7 +227,7 @@ public partial class MainViewModel : ObservableObject
 
         Load();
         _appSettings = _settings.Load();
-        Tunnels = new TunnelsViewModel(Servers, _appSettings, _settings, () => Owner, server => Detail.ConfigureServerAsync(server),
+        Tunnels = new TunnelsViewModel(Servers, _appSettings, _settings, server => Detail.ConfigureServerAsync(server),
             SayPlayitNotes);
         Settings = new SettingsViewModel(this, _appSettings, _settings, ApplyConsoleColours,
             ApplyWindowBehavior);
@@ -553,10 +549,11 @@ public partial class MainViewModel : ObservableObject
     /// </summary>
     private async Task<string?> EnsurePlayitAgentAsync()
     {
-        if (Owner is null) return null;
+        if (!Shell.Window.Exists) return null;
         // Returns the stored connection if there is one, or runs the "Connect to Playit" flow (paste
         // a setup code) right here — so clicking "Create tunnel" while not connected just works.
-        return await PlayitConnection.EnsureAsync(Owner, _appSettings, _settings, SayPlayitNotes);
+        return await PlayitConnection.EnsureAsync(_appSettings, _settings,
+            Shell.Dialogs.AskPlayitAccountAsync, SayPlayitNotes);
     }
 
     /// <summary>The Bedrock ports every server except <paramref name="except"/> already holds.</summary>

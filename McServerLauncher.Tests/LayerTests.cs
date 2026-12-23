@@ -51,16 +51,12 @@ public sealed partial class LayerTests
 
     private static readonly string[] Owed =
     [
-        "Services/AppWindows.cs -> Avalonia",
         "ViewModels/AppUpdateViewModel.cs -> Views",
         "ViewModels/DiscordPresenceController.cs -> Views",
-        "ViewModels/MainViewModel.cs -> Avalonia",
         "ViewModels/MainViewModel.cs -> Views",
         "ViewModels/NewsFeedWatcher.cs -> Views",
         "ViewModels/ServerViewModel.cs -> Views",
         "ViewModels/SettingsViewModel.cs -> Views",
-        "ViewModels/TunnelsViewModel.cs -> Avalonia",
-        "ViewModels/TunnelsViewModel.cs -> Views",
     ];
 
     [Fact]

@@ -17,6 +17,8 @@ public class Audit160LowsTests : IDisposable
 {
     private sealed class RecordingDialogs : IDialogService
     {
+        public Task<PlayitAnswer?> AskPlayitAccountAsync() => Task.FromResult<PlayitAnswer?>(null);
+
         public Task<string?> PickZipDestinationAsync(string title, string suggestedName) =>
             Task.FromResult<string?>(null);
 

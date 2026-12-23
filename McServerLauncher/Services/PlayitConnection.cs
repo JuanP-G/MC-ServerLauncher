@@ -1,16 +1,17 @@
-using System.Threading.Tasks;
-using Avalonia.Controls;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
-using McServerLauncher.Services;
 
-namespace McServerLauncher.Views;
+namespace McServerLauncher.Services;
 
 /// <summary>
 /// Shared "connect your Playit account" flow, used both from the per-server tunnel actions and from
-/// the Settings dialog. Encapsulates the setup-code dialog, persisting the resulting agent secret
-/// (encrypted) and wiring <see cref="PlayitApiService"/>, so the user never touches keys or files.
+/// the Tunnels section: asks for the account, persists the resulting agent secret (encrypted) and
+/// wires <see cref="PlayitApiService"/>, so the user never touches keys or files.
 /// </summary>
+/// <remarks>
+/// It does not know how the user is asked. Whoever calls hands over the question, which in the app is
+/// the setup-code dialog.
+/// </remarks>
 public static class PlayitConnection
 {
     /// <summary>The stored credential (per-user agent key, or a legacy write key), or null if none.</summary>
@@ -71,33 +72,32 @@ public static class PlayitConnection
     /// Returns the stored credential if already connected; otherwise runs the connect flow. Returns
     /// null if the user cancels.
     /// </summary>
-    public static async Task<string?> EnsureAsync(Window owner, AppSettings settings,
-        AppSettingsService service, Action<IReadOnlyList<string>> tell)
-        => Credential(settings) ?? await ConnectAsync(owner, settings, service, tell);
+    public static async Task<string?> EnsureAsync(AppSettings settings, AppSettingsService service,
+        Func<Task<PlayitAnswer?>> ask, Action<IReadOnlyList<string>> tell)
+        => Credential(settings) ?? await ConnectAsync(settings, service, ask, tell);
 
     /// <summary>
-    /// Shows the setup-code dialog, stores the result (encrypted) and wires it. Returns the
-    /// credential, or null if cancelled.
+    /// Asks for the account, stores the answer (encrypted) and wires it. Returns the credential, or
+    /// null if cancelled.
     /// </summary>
-    /// <remarks>
-    /// <c>tell</c> receives what is worth saying about a connection that did work, without holding
-    /// anything up; nothing to say clears what an earlier attempt said.
-    /// </remarks>
-    public static async Task<string?> ConnectAsync(Window owner, AppSettings settings,
-        AppSettingsService service, Action<IReadOnlyList<string>> tell)
+    /// <param name="settings">Where the credential is kept.</param>
+    /// <param name="service">Writes it down.</param>
+    /// <param name="ask">Puts the question to the user; null when they give up.</param>
+    /// <param name="tell">Receives what is worth saying about a connection that did work, without holding
+    /// anything up; nothing to say clears what an earlier attempt said.</param>
+    public static async Task<string?> ConnectAsync(AppSettings settings, AppSettingsService service,
+        Func<Task<PlayitAnswer?>> ask, Action<IReadOnlyList<string>> tell)
     {
-        var dialog = new PlayitApiKeyDialog();
-        if (!await dialog.ShowDialog<bool>(owner))
-            return null;
+        if (await ask() is not { } answer) return null;
 
-        if (dialog.IsSetupResult)
+        if (answer.AgentSecretKey is not null)
         {
-            settings.PlayitAgentSecretKey = dialog.AgentSecretKey;
-            settings.PlayitAgentId = dialog.AgentId;
+            settings.PlayitAgentSecretKey = answer.AgentSecretKey;
+            settings.PlayitAgentId = answer.AgentId;
         }
         else
         {
-            settings.PlayitApiKey = dialog.LegacyWriteKey;
+            settings.PlayitApiKey = answer.WriteKey;
         }
         service.Save(settings);
         PlayitKeys.SetAgentKey(settings.PlayitAgentSecretKey); // no-op for the legacy path
@@ -108,7 +108,7 @@ public static class PlayitConnection
         if (!string.IsNullOrWhiteSpace(settings.PlayitAgentSecretKey))
             _ = PlayitAgentRunner.Shared.StartAsync(settings.PlayitAgentSecretKey);
 
-        tell(Notes(service.LastSaveCouldNotProtectKey, dialog.AgentOverLimit));
+        tell(Notes(service.LastSaveCouldNotProtectKey, answer.AgentOverLimit));
         return Credential(settings);
     }
 

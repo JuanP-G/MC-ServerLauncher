@@ -7,6 +7,9 @@ namespace McServerLauncher.ViewModels;
 /// </remarks>
 public interface IAppWindow
 {
+    /// <summary>True once there is a window, on screen or not, for a question to be put over.</summary>
+    bool Exists { get; }
+
     /// <summary>
     /// True when the window is not on screen at all: in the tray, or not there yet. Minimized is not hidden.
     /// </summary>

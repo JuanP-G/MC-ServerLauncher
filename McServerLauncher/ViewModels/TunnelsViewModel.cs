@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using Avalonia;
-using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using Avalonia.Threading;
@@ -9,7 +8,6 @@ using CommunityToolkit.Mvvm.Input;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
-using McServerLauncher.Views;
 
 namespace McServerLauncher.ViewModels;
 
@@ -40,7 +38,6 @@ public partial class TunnelsViewModel : ObservableObject
     private readonly ObservableCollection<ServerViewModel> _servers;
     private readonly AppSettings _appSettings;
     private readonly AppSettingsService _settingsService;
-    private readonly Func<Window?> _owner;
     private readonly Func<ServerViewModel, Task> _configure;
     private readonly Action<IReadOnlyList<string>> _tell;
     private readonly PlayitApiService _api = new();
@@ -49,14 +46,13 @@ public partial class TunnelsViewModel : ObservableObject
     private bool _refreshAgain;   // asked while one was running: one more follows
 
     public TunnelsViewModel(ObservableCollection<ServerViewModel> servers, AppSettings appSettings,
-        AppSettingsService settingsService, Func<Window?> owner, Func<ServerViewModel, Task> configure,
+        AppSettingsService settingsService, Func<ServerViewModel, Task> configure,
         Action<IReadOnlyList<string>> tell)
     {
         _tell = tell;
         _servers = servers;
         _appSettings = appSettings;
         _settingsService = settingsService;
-        _owner = owner;
         _configure = configure;
 
         PlayitAgentRunner.Shared.StateChanged += _ => Dispatcher.UIThread.Post(OnAgentsChanged);
@@ -270,8 +266,9 @@ public partial class TunnelsViewModel : ObservableObject
     [RelayCommand]
     private async Task Connect()
     {
-        if (_owner() is not { } owner) return;
-        await PlayitConnection.ConnectAsync(owner, _appSettings, _settingsService, _tell);
+        if (!Shell.Window.Exists) return;
+        await PlayitConnection.ConnectAsync(_appSettings, _settingsService,
+            Shell.Dialogs.AskPlayitAccountAsync, _tell);
         _hasReading = false;   // a new code has not been tried yet
         _noticesReadUtc = DateTime.MinValue;
         RaiseAccount();

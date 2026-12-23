@@ -11,6 +11,8 @@ public class BackupLowsTests(AvaloniaFixture ui) : IDisposable
 {
     private sealed class AcceptingDialogs : IDialogService
     {
+        public Task<PlayitAnswer?> AskPlayitAccountAsync() => Task.FromResult<PlayitAnswer?>(null);
+
         public Task<string?> PickZipDestinationAsync(string title, string suggestedName) =>
             Task.FromResult<string?>(null);
 

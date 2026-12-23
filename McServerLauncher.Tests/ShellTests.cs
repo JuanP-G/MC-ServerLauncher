@@ -24,6 +24,7 @@ public sealed class ShellTests(AvaloniaFixture ui) : IDisposable
     {
         public bool ClipboardBusy { get; init; }
         public List<string> Copied { get; } = [];
+        public bool Exists => true;
         public bool IsHidden => false;
         public bool IsInactive => false;
 
@@ -50,6 +51,7 @@ public sealed class ShellTests(AvaloniaFixture ui) : IDisposable
         // As it is while the app opens hidden in the tray: notifications go out and the slow pace holds.
         var window = new AppMainWindow();
 
+        Assert.False(window.Exists);
         Assert.True(window.IsHidden);
         Assert.True(window.IsInactive);
         Assert.False(window.CopyAsync("text").Result);

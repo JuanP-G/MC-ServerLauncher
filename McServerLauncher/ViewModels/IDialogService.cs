@@ -1,3 +1,4 @@
+using McServerLauncher.Models;
 using McServerLauncher.Services;
 
 namespace McServerLauncher.ViewModels;
@@ -24,6 +25,9 @@ public interface IDialogService
     /// <summary>Asks what to do about a server whose mods or plugins lack something they need.</summary>
     Task<MissingDependenciesChoice> AskMissingDependenciesAsync(string serverName,
         IReadOnlyList<ContentDependencyCheck.Missing> missing);
+
+    /// <summary>Asks for the Playit account to connect. Null when the user gives up.</summary>
+    Task<PlayitAnswer?> AskPlayitAccountAsync();
 }
 
 /// <summary>What the user decided about a server whose content is missing something.</summary>

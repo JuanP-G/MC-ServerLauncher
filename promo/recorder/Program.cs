@@ -161,7 +161,7 @@ foreach (var (vm, addr) in new[] { (creative, "creative-builds.gl.joinmc.link"),
 var stub = new Stub();
 foreach (var s in new[] { survival, creative, modded, skyblock }) stub.Servers.Add(s);
 stub.SelectedServer = survival;
-stub.Tunnels = new TunnelsViewModel(stub.Servers, Stub.DemoSettings, new AppSettingsService(), () => null, _ => Task.CompletedTask, _ => { });
+stub.Tunnels = new TunnelsViewModel(stub.Servers, Stub.DemoSettings, new AppSettingsService(), _ => Task.CompletedTask, _ => { });
 typeof(SettingsViewModel).GetProperty("SaveOverride", BindingFlags.NonPublic | BindingFlags.Instance)!
     .SetValue(stub.Settings, (Action<AppSettings>)(_ => { }));
 

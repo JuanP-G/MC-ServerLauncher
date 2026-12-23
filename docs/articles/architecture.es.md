@@ -251,7 +251,8 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 > - **Diálogos.** Un view model que tiene que hacer una pregunta, pedir dónde guardar un zip o qué
 >   hacer con las dependencias que faltan pasa por `IDialogService` (`Shell.Dialogs` si no le dan
 >   otro), cuyas ventanas de verdad están en `Views/AppDialogs` y que en las pruebas es un doble. `Shell`
->   es donde los view models encuentran lo que necesita una ventana; `AppShell.Connect` lo rellena al
+>   es donde los view models encuentran lo que necesita una ventana: los diálogos e `IAppWindow` (si está
+>   oculta, si alguien la mira y su portapapeles); `AppShell.Connect` lo rellena al
 >   arrancar la app. Ningún view model construye una vista ni un diálogo; una prueba lo comprueba.
 >
 > Los métodos largos que quedaban se partieron igual, en pasos con nombre que se leen a un solo nivel
@@ -390,7 +391,9 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   túneles — con reserva al `playit.toml` heredado o a una clave de escritura pegada. `PlayitManager`
   consulta/arranca/detiene el servicio de fondo (Windows/systemd) y, si no lo hay, reconoce un Playit que
   el usuario abrió a mano (a ese nunca lo arranca ni lo detiene). `PlayitConnection` es el flujo
-  compartido de conectar/desconectar que usan los botones de túnel y la sección Túneles.
+  compartido de conectar/desconectar que usan los botones de túnel y la sección Túneles; quien lo llama le
+  da la pregunta (`IDialogService.AskPlayitAccountAsync`, que enseña el diálogo del código), así que no
+  abre ninguna ventana.
   El cliente de la API está en piezas: `PlayitApiService` tiene un método por cada cosa que se le pide a
   Playit, `PlayitReplies` lee las respuestas, `PlayitTransport` manda una petición con una clave sea como
   sea que haya que presentarla, `PlayitKeys` guarda las claves que hay en este equipo y
@@ -429,9 +432,8 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   el nombre y la descripción de sus líneas `/nombre: descripción`. `ServerConsoleViewModel.Completion` guarda la
   lista, la selección y el resto en gris; `MainWindow.Completion` lleva Tab, las flechas y Escape hasta él
   en la fase de túnel, antes de que la navegación del foco se quede con Tab.
-- **`ByteSize`** y **`AppWindows`** — una sola forma de escribir un tamaño en disco (potencias de 1024; las
-  velocidades de la línea siguen en decimal, como los Mb/s que tienen al lado) y un solo sitio donde pedir
-  la ventana principal.
+- **`ByteSize`** — una sola forma de escribir un tamaño en disco (potencias de 1024; las velocidades de
+  la línea siguen en decimal, como los Mb/s que tienen al lado).
 - **`MinecraftIds`** — convierte `minecraft:deepslate_diamond_ore` en «Deepslate diamond ore». A propósito
   sin traducir: hay más de mil bloques, más con cada versión y cada mod, y lo que se traduce es la etiqueta
   de la lista, no el vocabulario del propio juego que va dentro. Un bloque de un mod conserva su espacio de
@@ -1498,8 +1500,8 @@ tiene el formato y la receta para publicar; esto es cómo está montado en la ap
   `DispatcherTimer` (y, con una copia de más de 2 minutos, al abrir la sección o al volver la ventana al
   frente mediante `OnWindowActivated`; el propio temporizador se salta una mirada justo después de otra); con **Mostrar anuncios**
   apagado no hay temporizador ni petición. Para quién es un aviso se calcula **aquí y no se envía nunca**:
-  saber si el equipo usa túneles necesita `PlayitConnection`, que vive en `Views/`, así que se calcula en
-  el vigilante y se le pasa al tablón como un valor simple. La banda
+  saber si el equipo usa túneles depende de la cuenta de los ajustes (`PlayitConnection`), así que se
+  calcula en el vigilante y se le pasa al tablón como un valor simple. La banda
   (`ShowNewsBand`, en `MainWindow.axaml`) se queda en `MainViewModel`, dueño de la sección de la que
   depende; del vigilante es la notificación (`NotifyNewsOnce`): una vez por aviso y
   estado, dado por tratado aunque no salga ningún toast, así uno que el usuario eligió no recibir o que
