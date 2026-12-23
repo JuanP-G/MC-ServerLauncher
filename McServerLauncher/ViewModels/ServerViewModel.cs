@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.IO;
 using Avalonia;
-using Avalonia.Input.Platform;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Media.Immutable;
@@ -499,9 +498,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     // matter in the tray are event-driven, not timer-driven, so they're unaffected). Everything
     // returns to full speed on the first tick after the window is shown again.
 
-    /// <summary>True when the main window is hidden, i.e. minimized to the tray (see MainWindow).</summary>
-    private static bool MainWindowHidden => AppWindows.Main is not { IsVisible: true };
-
     private void OnStatsTimerTick()
     {
         // Before the throttle below, on purpose: the whole point of stopping an empty server is to
@@ -513,7 +509,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         // to be in the tray, and a check every hundred seconds instead of ten would come too late.
         Resources.AdjustAgent();
 
-        if (MainWindowHidden && ++_hiddenStatsTicks % 10 != 0) return;
+        if (Shell.Window.IsHidden && ++_hiddenStatsTicks % 10 != 0) return;
         Resources.UpdateStats();
     }
 
@@ -535,7 +531,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
 
     private void OnPlayitTimerTick(object? sender, EventArgs e)
     {
-        if (MainWindowHidden && ++_hiddenPlayitTicks % 10 != 0) return;
+        if (Shell.Window.IsHidden && ++_hiddenPlayitTicks % 10 != 0) return;
 
         Tunnel.RefreshSystemState();
         // Every ~30 s (10 ticks of 3 s; ~5 min while in the tray) refresh the tunnel address.
@@ -888,7 +884,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     /// </summary>
     private void NotifyIf(NotificationKind kind, string message)
     {
-        if (!ToastService.MainWindowInactive || !NotificationPreferences.ShouldNotify(Config, kind))
+        if (!Shell.Window.IsInactive || !NotificationPreferences.ShouldNotify(Config, kind))
             return;
 
         // The look comes from the kind, through the one table that holds it. Working it out here

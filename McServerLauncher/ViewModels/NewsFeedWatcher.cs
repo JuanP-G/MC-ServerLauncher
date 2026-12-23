@@ -78,7 +78,7 @@ public sealed class NewsFeedWatcher
     internal Func<bool>? UsesTunnelsOverride { get; set; }
 
     /// <summary>Whether the window is out of the user's sight. A seam: a test has no window to ask.</summary>
-    internal Func<bool> WindowInactive { get; set; } = () => ToastService.MainWindowInactive;
+    internal Func<bool> WindowInactive { get; set; } = () => Shell.Window.IsInactive;
 
     /// <summary>Raises a notification: heading, source, message, icon and level. A seam: a test must not open a toast.</summary>
     internal Action<string, string, string, FluentIcons.Common.Icon, NotificationLevel> ToastSink { get; set; } =

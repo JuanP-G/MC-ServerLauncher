@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
 using Avalonia;
-using Avalonia.Input.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using McServerLauncher.Localization;
@@ -548,13 +547,7 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
     [RelayCommand(CanExecute = nameof(CanCopy))]
     private async Task CopyReport()
     {
-        if (AppWindows.Main?.Clipboard is not { } clipboard) return;
-        try
-        {
-            await clipboard.SetTextAsync(Report);
-            CopyText = Localizer.Get("Net_Copied");
-        }
-        catch { /* clipboard busy */ }
+        if (await Shell.Window.CopyAsync(Report)) CopyText = Localizer.Get("Net_Copied");
     }
 
     // ---------------------------------------------------------------- formats

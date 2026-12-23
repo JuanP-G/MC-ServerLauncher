@@ -203,7 +203,7 @@ public sealed partial class AppUpdateViewModel : ObservableObject
         if (_notifiedVersion == version) return;
         _notifiedVersion = version;
 
-        if (!ToastService.MainWindowInactive) return;
+        if (!Shell.Window.IsInactive) return;
 
         // The global master switch silences this like everything else: someone who turned
         // notifications off does not want the launcher tapping them on the shoulder either.

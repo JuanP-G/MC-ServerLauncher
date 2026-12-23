@@ -16,6 +16,7 @@ namespace McServerLauncher.ViewModels;
 public static class Shell
 {
     private static IDialogService? _dialogs;
+    private static IAppWindow? _window;
 
     /// <summary>The questions and notices put to the user.</summary>
     public static IDialogService Dialogs
@@ -24,8 +25,19 @@ public static class Shell
         set => _dialogs = value;
     }
 
+    /// <summary>The main window: whether anybody is looking at it, and its clipboard.</summary>
+    public static IAppWindow Window
+    {
+        get => _window ?? throw NotConnected(nameof(Window));
+        set => _window = value;
+    }
+
     /// <summary>Puts the real ones in.</summary>
-    public static void Connect(IDialogService dialogs) => Dialogs = dialogs;
+    public static void Connect(IDialogService dialogs, IAppWindow window)
+    {
+        Dialogs = dialogs;
+        Window = window;
+    }
 
     private static InvalidOperationException NotConnected(string what) =>
         new($"Shell.{what} was asked for before Shell.Connect was called.");

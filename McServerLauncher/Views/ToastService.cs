@@ -4,7 +4,6 @@ using System.Diagnostics;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -55,21 +54,6 @@ public sealed class ToastService
 
     /// <summary>Puts a toast's window on screen. A seam: a test cannot make the system refuse one.</summary>
     internal Action<Window> ShowWindow { get; set; } = window => window.Show();
-
-    /// <summary>
-    /// True when nobody is looking at the app (window hidden in the tray, minimized or just not
-    /// focused) — the situations in which a toast is actually useful.
-    /// </summary>
-    public static bool MainWindowInactive
-    {
-        get
-        {
-            if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime d
-                || d.MainWindow is not { } w)
-                return true;
-            return !w.IsVisible || !w.IsActive || w.WindowState == WindowState.Minimized;
-        }
-    }
 
     /// <summary>
     /// Shows a toast (thread-safe; marshals to the UI thread).

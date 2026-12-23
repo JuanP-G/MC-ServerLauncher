@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input.Platform;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using Avalonia.Threading;
@@ -126,7 +125,7 @@ public partial class TunnelsViewModel : ObservableObject
             _follow.Tick += (_, _) =>
             {
                 if (!onScreen()) { _follow.Stop(); return; }
-                if (AppWindows.Main is not { IsVisible: true }) return;
+                if (Shell.Window.IsHidden) return;
                 // Not under somebody typing a name: redrawing the rows would take the box away.
                 if (_busy || !IsMainPage || Rows.Any(r => r.IsEditing)) return;
                 _ = RefreshAsync();
@@ -745,8 +744,7 @@ public partial class TunnelsViewModel : ObservableObject
     internal async Task CopyAsync(string text)
     {
         if (string.IsNullOrEmpty(text) || text == "—") return;
-        if (_owner()?.Clipboard is { } clipboard)
-            await clipboard.SetTextAsync(text);
+        await Shell.Window.CopyAsync(text);
     }
 
     internal async Task ApplyAsync(TunnelSuggestion suggestion)
