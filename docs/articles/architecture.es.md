@@ -76,7 +76,7 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 | `Views/` | Las ventanas, los diálogos y las secciones de la ventana principal en `.axaml` (XAML de Avalonia), y su code-behind ligero. |
 | `Localization/` | El sistema de traducción (`Localizer` + la extensión de marcado `{loc:Loc}`). |
 | `Behaviors/` | Comportamientos adjuntos: `AutoScrollBehavior` (la consola sigue la última línea mientras se esté abajo del todo), `ResetScrollBehavior` (una lista vuelve arriba cuando su contenido se *sustituye*, no cuando se añade), las dos sobre `ItemsSourceWatcher` (los cambios de la colección que muestre la lista en cada momento), el color del MOTD en `MinecraftMotd` y el Markdown en `MarkdownBody`. |
-| `Controls/` | Controles propios: `Sparkline` para las mini-gráficas de CPU/RAM, `MarqueeText` para los nombres que se deslizan cuando no caben, y las marcas que viajan por los menús (`SlidingIndicator`, `TabUnderline`, `SelectionMarker`). |
+| `Controls/` | Controles propios: `Sparkline` para las mini-gráficas de CPU/RAM, `MarqueeText` para los nombres que se deslizan cuando no caben, `ButtonBar` (la barra del panel de servidor nuevo: la casilla del centro pasa a su propia fila si los textos no caben), y las marcas que viajan por los menús (`SlidingIndicator`, `TabUnderline`, `SelectionMarker`). |
 | `Styles/` | `Shared.axaml`: los estilos que necesita más de una vista (`Border.card`, `Border.tile`, el texto de las estadísticas, los botones secundarios…), y `Motion.axaml`: todo el movimiento de la app. Los dos se incluyen desde `App.axaml`. |
 | `Resources/` | `Strings*.resx` (traducciones), `app.ico` y los dos archivos de datos de la tienda (`store-tags.json`, `store-summaries.json`). |
 
