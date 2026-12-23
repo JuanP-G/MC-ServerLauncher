@@ -54,6 +54,11 @@ sus controles hay que tocarlos desde el hilo que la inicializó. Existe porque u
 veces y nada más lo pillaba: el selector de tipo informando de la selección *anterior* dentro de su
 propio evento de cambio.
 
+Una prueba no debe tocar los datos de quien la ejecuta: dale una carpeta temporal a la clase que escriba (casi
+todas la aceptan en un constructor `internal`). `TestDataFolders` lo hace una sola vez para el registro de
+fallos, en el que puede escribir cualquier código; no cambies una carpeta estática dentro de una prueba,
+porque las demás van en paralelo y también la usan.
+
 Van en siete capas, y conviene saber a cuál pertenece una prueba nueva:
 
 | Capa | Ejemplo | Qué ve |

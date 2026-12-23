@@ -17,7 +17,8 @@ public class JavaVersionCacheTests : IDisposable
     private string Calls => Path.Combine(_dir, "calls.txt");
 
     /// <summary>A "java" that says it is 21 and leaves a line behind every time it runs.</summary>
-    private string FakeJava()
+    /// <param name="slow">Takes a second or two to answer.</param>
+    private string FakeJava(bool slow = false)
     {
         Directory.CreateDirectory(_dir);
         if (OperatingSystem.IsWindows())
@@ -27,6 +28,7 @@ public class JavaVersionCacheTests : IDisposable
             {
                 "@echo off",
                 "echo ran>> \"" + Calls + "\"",
+                slow ? "ping -n 3 127.0.0.1 >nul" : "rem",
                 "echo openjdk version \"21.0.2\" 2024-01-16 1>&2"
             });
             return cmd;
@@ -37,11 +39,18 @@ public class JavaVersionCacheTests : IDisposable
         {
             "#!/bin/sh",
             "echo ran >> '" + Calls + "'",
+            slow ? "sleep 2" : ":",
             "echo 'openjdk version \"21.0.2\" 2024-01-16' 1>&2"
         });
         File.SetUnixFileMode(sh, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         return sh;
     }
+
+    /// <summary>
+    /// These tests are about what is remembered, not about how fast it is: in a full run, with every
+    /// core busy, the fake Java once took more than the app's five seconds and came back as unknown.
+    /// </summary>
+    private static JavaService Patient() => new() { VersionDeadline = TimeSpan.FromMinutes(1) };
 
     private int TimesRun() => File.Exists(Calls) ? File.ReadAllLines(Calls).Length : 0;
 
@@ -49,11 +58,11 @@ public class JavaVersionCacheTests : IDisposable
     public void TheSameJavaIsAskedOnce()
     {
         var java = FakeJava();
-        var service = new JavaService();
+        var service = Patient();
 
         Assert.Equal(21, service.GetMajorVersion(java));
         Assert.Equal(21, service.GetMajorVersion(java));
-        Assert.Equal(21, new JavaService()
+        Assert.Equal(21, Patient()
             .GetMajorVersion(java));   // remembered for the app, not per instance
 
         Assert.Equal(1, TimesRun());
@@ -63,13 +72,23 @@ public class JavaVersionCacheTests : IDisposable
     public void AJavaReplacedInPlaceIsAskedAgain()
     {
         var java = FakeJava();
-        var service = new JavaService();
+        var service = Patient();
         Assert.Equal(21, service.GetMajorVersion(java));
 
         File.AppendAllText(java, Environment.NewLine);   // an update changes the file
         Assert.Equal(21, service.GetMajorVersion(java));
 
         Assert.Equal(2, TimesRun());
+    }
+
+    [Fact]
+    public void AJavaThatDidNotAnswerInTimeIsUnknownAndAskedAgain()
+    {
+        var java = FakeJava(slow: true);
+        var hasty = new JavaService { VersionDeadline = TimeSpan.FromMilliseconds(100) };
+
+        Assert.Equal(0, hasty.GetMajorVersion(java));
+        Assert.Equal(21, Patient().GetMajorVersion(java));
     }
 
     [Fact]

@@ -51,6 +51,10 @@ the whole run — Avalonia can only be initialized once per process, and its con
 from the thread that initialized it. It exists because a bug shipped twice that nothing else could
 catch: the type picker reporting the *previous* selection inside its own change event.
 
+A test must not touch the data of whoever runs it: give a class that writes a temporary folder (most take one
+in an `internal` constructor). `TestDataFolders` does it once for the crash log, which any code can write
+to; do not swap a static folder inside a test, because the others run in parallel and use it too.
+
 They come in seven layers, and it is worth knowing which one a new test belongs to:
 
 | Layer | Example | What it can see |
