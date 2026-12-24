@@ -71,7 +71,7 @@ The project (`McServerLauncher/`) is organized by responsibility:
 |---|---|
 | `Models/` | Plain data: persisted config (`ServerConfig`), settings (`AppSettings`), enums (`ServerState`, `PlayitState`). Two subfolders hold the shapes that come from elsewhere: `Modrinth/` (what the API returns) and `Store/` (what the store shows, independent of where it came from). |
 | `Services/` | All the logic with no UI: processes, files, network, Java, Playit, ports, etc. Each service is a small, focused class. |
-| `Imaging/` | What is read into a picture or a colour, with nothing on screen: `ImageCache` (the store's images), `GifFrames` (an animated GIF as its pictures) and `ColorPalette` (the chooser's swatches and how readable a colour is). |
+| `Imaging/` | What is read into a picture or a colour, with nothing on screen: `ImageCache` (the store's images), `GifFrames` (an animated GIF as its pictures), `PictureFit` (how large an article's picture may be drawn) and `ColorPalette` (the chooser's swatches and how readable a colour is). |
 | `ViewModels/` | The state and commands the UI binds to (`MainViewModel`, `ServerViewModel` and one per area of its page, one per panel: `ServerModsViewModel`, `ServerBackupsViewModel`, `ModDetailsViewModel`, and one per section of the window: `TunnelsViewModel`, `SettingsViewModel`). Bindable state and `RelayCommand`s, not Avalonia controls. |
 | `Views/` | The `.axaml` windows, dialogs and sections of the main window (Avalonia XAML) and their thin code-behind. |
 | `Localization/` | The translation system (`Localizer` + `{loc:Loc}` markup extension). |
@@ -1183,7 +1183,7 @@ of `MainWindow` and switched by `IsVisible` (`MainViewModel.Section`), so a sect
   version); on the right, the article of the chosen entry. A version's notes are a structured file,
   `Resources/Releases/X.Y.Z.json` (see [Release notes](release-notes.md)), read by
   `ReleaseNotesParser` through `ReleaseNotesCatalog`; `NewsEntries`, pure, turns notes and notices into
-  the rows, the filters and what concerns the user's servers. `GifFrames` plays an article's pictures.
+  the rows, the filters and what concerns the user's servers. `GifFrames` reads an article's animations. Each picture is a `NewsMediaCard`, laid out by the note's `mediaLayout` (`GalleryPanel`, `SidePanel` or thumbnails), and `NewsLightbox` enlarges one inside the section.
   `NewsBoard` decides, as a pure function, what is listed and what is unread; `NewsState` remembers what
   has been read in its own file, `news-state.json`, and not in the settings. While something is unread
   the rail wears a mark (`Views/NewsBadge`: a number, a dot, a dot that pulses, or nothing — chosen in

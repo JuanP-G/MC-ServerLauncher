@@ -20,6 +20,12 @@ public sealed record NewsStepViewModel(int Number, string Text)
 /// <summary>A heading and its paragraph.</summary>
 public sealed record NewsSectionViewModel(string Heading, string Body);
 
+/// <summary>A piece of text with the picture that goes beside it, in the side-by-side layout.</summary>
+public sealed record NewsSideRowViewModel(string Heading, string Body, NewsMediaViewModel Media, bool PictureLeft)
+{
+    public bool HasHeading => Heading.Length > 0;
+}
+
 /// <summary>A link to a pull request, as a small button.</summary>
 public sealed partial class NewsPullRequestViewModel : ObservableObject
 {
@@ -74,7 +80,7 @@ public sealed partial class NewsChangeViewModel : ObservableObject
 }
 
 /// <summary>A picture of an article: a still, an animation (shown as its first frame) or a before and an after.</summary>
-public sealed partial class NewsMediaViewModel : ObservableObject
+public sealed partial class NewsMediaViewModel : ObservableObject, IGalleryItem
 {
     private readonly ReleaseMedia _media;
     private readonly Version _version;
@@ -89,6 +95,22 @@ public sealed partial class NewsMediaViewModel : ObservableObject
     }
 
     public string Caption => _media.Caption.Current;
+
+    /// <summary>A comparison takes a whole row of the gallery: it needs the width to be read.</summary>
+    public bool FullRow => IsCompare;
+
+    public Avalonia.Size PictureSize => First?.Size ?? default;
+
+    /// <summary>The width the picture was made at; it is never drawn larger than that.</summary>
+    public double NaturalWidth => First?.Size.Width ?? double.NaN;
+
+    /// <summary>The widest its frame gets: the picture's own width, or less if that would make it too tall.</summary>
+    public double FrameWidth => PictureFit.MaxWidth(PictureSize);
+
+    /// <summary>Whether it is the one shown large, in the layout with thumbnails.</summary>
+    [ObservableProperty]
+    private bool _isShown;
+
     public bool IsCompare => _media.Kind == ReleaseMediaKind.Compare;
     public bool IsGif => _media.Kind == ReleaseMediaKind.Gif;
     public bool IsSingle => !IsCompare && !IsGif;
@@ -176,7 +198,7 @@ public sealed partial class NewsMediaViewModel : ObservableObject
 public sealed record NewsTagViewModel(string Text, bool IsOk, bool IsInfo, bool IsWarn, bool IsDanger, bool IsPlain);
 
 /// <summary>One note of a release, shown inside the article of the release.</summary>
-public sealed class NewsNoteViewModel
+public sealed partial class NewsNoteViewModel : ObservableObject
 {
     private readonly NoteFit _fit;
 
@@ -191,6 +213,49 @@ public sealed class NewsNoteViewModel
         Changes = note.Changes.Select(c => new NewsChangeViewModel(c, version, openLink)).ToList();
         PullRequests = note.Prs.Select(n => new NewsPullRequestViewModel(n, openLink)).ToList();
         Media = note.Media.Select(m => new NewsMediaViewModel(m, version)).ToList();
+
+        IsShowcase = note.MediaLayout == ReleaseMediaLayout.Showcase && Media.Count > 1;
+        if (IsShowcase) Show(Media[0]);
+
+        // Side by side: the summary and then each section get a picture, in order, while there are
+        // both. A comparison is left out of it, as it needs the whole width.
+        var sideRows = new List<NewsSideRowViewModel>();
+        if (note.MediaLayout == ReleaseMediaLayout.Side)
+        {
+            var texts = new[] { new NewsSectionViewModel(string.Empty, Summary) }.Concat(Sections);
+            var pictures = Media.Where(m => !m.IsCompare);
+            sideRows = texts.Zip(pictures)
+                .Select((pair, i) => new NewsSideRowViewModel(pair.First.Heading, pair.First.Body, pair.Second, i % 2 == 1))
+                .ToList();
+        }
+        SideRows = sideRows;
+    }
+
+    /// <summary>The rows of the side-by-side layout; empty for the other two.</summary>
+    public IReadOnlyList<NewsSideRowViewModel> SideRows { get; }
+    public bool IsSide => SideRows.Count > 0;
+
+    /// <summary>Whether the summary stands on its own, and not beside a picture.</summary>
+    public bool ShowSummary => !IsSide;
+
+    /// <summary>The sections that are not beside a picture.</summary>
+    public IReadOnlyList<NewsSectionViewModel> PlainSections => IsSide ? Sections.Skip(SideRows.Count - 1).ToList() : Sections;
+
+    /// <summary>The pictures shown as a gallery: all of them, or the ones the side layout did not take.</summary>
+    public IReadOnlyList<NewsMediaViewModel> GalleryMedia => IsShowcase ? [] : Media.Except(SideRows.Select(r => r.Media)).ToList();
+    public bool HasGallery => GalleryMedia.Count > 0;
+
+    public bool IsShowcase { get; }
+
+    /// <summary>The picture shown large above the thumbnails.</summary>
+    [ObservableProperty]
+    private NewsMediaViewModel? _shownMedia;
+
+    [RelayCommand]
+    private void Show(NewsMediaViewModel media)
+    {
+        foreach (var each in Media) each.IsShown = ReferenceEquals(each, media);
+        ShownMedia = media;
     }
 
     public NewsTagViewModel Tag { get; }

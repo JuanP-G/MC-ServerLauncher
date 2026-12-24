@@ -3,10 +3,28 @@
              xmlns:loc="using:McServerLauncher.Localization"
              xmlns:ic="using:FluentIcons.Avalonia"
              xmlns:ctl="using:McServerLauncher.Controls"
+             xmlns:views="using:McServerLauncher.Views"
              x:Class="McServerLauncher.Views.NewsView"
              x:CompileBindings="False">
 
     <UserControl.Styles>
+        <!-- A thumbnail of the layout with one large picture; the one shown has the accent's edge. -->
+        <Style Selector="Button.thumb">
+            <Setter Property="Width" Value="96" />
+            <Setter Property="Height" Value="62" />
+            <Setter Property="Padding" Value="2" />
+            <Setter Property="Margin" Value="4" />
+            <Setter Property="CornerRadius" Value="7" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BorderBrush" Value="{StaticResource SurfaceEdgeStrong}" />
+        </Style>
+        <Style Selector="Button.thumb.on">
+            <Setter Property="BorderBrush" Value="{StaticResource AccentSelected}" />
+        </Style>
+        <Style Selector="Button.thumb.on:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="BorderBrush" Value="{StaticResource AccentSelected}" />
+        </Style>
+
         <!-- The coloured tag next to an entry: the kind of what it says, in the colour of that kind. -->
         <Style Selector="Border.tag">
             <Setter Property="CornerRadius" Value="3" />
@@ -533,29 +551,58 @@
                                                 <!-- The parts of the app this change touches, next to the change itself. -->
                                                 <TextBlock Text="{Binding AreasText}" IsVisible="{Binding HasAreas}" Classes="desc"
                                                            TextWrapping="Wrap" Margin="0,0,0,6" />
-                                                <TextBlock Text="{Binding Summary}" Classes="p" FontSize="14" />
+                                                <TextBlock Text="{Binding Summary}" Classes="p" FontSize="14"
+                                                           IsVisible="{Binding ShowSummary}" />
 
-                                                <ItemsControl ItemsSource="{Binding Media}" IsVisible="{Binding HasMedia}" Margin="0,12,0,0">
+                                                <!-- The pictures, in the layout the note asks for. Side by side: -->
+                                                <ItemsControl ItemsSource="{Binding SideRows}" IsVisible="{Binding IsSide}">
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate>
-                                                            <StackPanel Margin="0,0,0,10">
-                                                                <Border CornerRadius="8" BorderThickness="1" BorderBrush="{StaticResource SurfaceEdgeStrong}"
-                                                                        ClipToBounds="True" IsVisible="{Binding HasImage}">
-                                                                    <Panel>
-                                                                        <Image Source="{Binding First}" Stretch="Uniform" IsVisible="{Binding IsSingle}" />
-                                                                        <ctl:AnimatedPicture Frames="{Binding Frames}" Stretch="Uniform" IsVisible="{Binding IsGif}" />
-                                                                        <ctl:BeforeAfterView Before="{Binding First}" After="{Binding Second}"
-                                                                                             Position="{Binding Position, Mode=TwoWay}"
-                                                                                             IsVisible="{Binding IsCompare}" />
-                                                                    </Panel>
-                                                                </Border>
-                                                                <TextBlock Text="{Binding Caption}" Classes="desc" Margin="2,6,0,0" />
-                                                            </StackPanel>
+                                                            <ctl:SidePanel PictureLeft="{Binding PictureLeft}" Margin="0,8">
+                                                                <StackPanel>
+                                                                    <TextBlock Text="{Binding Heading}" Classes="h3" Margin="0,0,0,6"
+                                                                               IsVisible="{Binding HasHeading}" />
+                                                                    <TextBlock Text="{Binding Body}" Classes="p" />
+                                                                </StackPanel>
+                                                                <views:NewsMediaCard DataContext="{Binding Media}" />
+                                                            </ctl:SidePanel>
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
 
-                                                <ItemsControl ItemsSource="{Binding Sections}">
+                                                <!-- One large, with thumbnails: -->
+                                                <StackPanel Spacing="4" Margin="0,12,0,4" IsVisible="{Binding IsShowcase}">
+                                                    <views:NewsMediaCard DataContext="{Binding ShownMedia}" />
+                                                    <ItemsControl ItemsSource="{Binding Media}" HorizontalAlignment="Center">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Button Classes="thumb" Classes.on="{Binding IsShown}"
+                                                                        Command="{Binding $parent[ItemsControl].DataContext.ShowCommand}"
+                                                                        CommandParameter="{Binding}"
+                                                                        AutomationProperties.Name="{Binding Caption}"
+                                                                        ToolTip.Tip="{Binding Caption}">
+                                                                    <Image Source="{Binding First}" Stretch="Uniform" />
+                                                                </Button>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+
+                                                <!-- The gallery, which is also where what the side layout did not take goes: -->
+                                                <ItemsControl ItemsSource="{Binding GalleryMedia}" IsVisible="{Binding HasGallery}"
+                                                              Margin="0,12,0,4">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate><views:NewsMediaCard /></DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate><ctl:GalleryPanel /></ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                </ItemsControl>
+
+                                                <ItemsControl ItemsSource="{Binding PlainSections}">
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate>
                                                             <StackPanel>
@@ -667,5 +714,8 @@
                 </ScrollViewer>
             </Border>
         </Grid>
+
+        <!-- A picture enlarged over the whole section, inside the app. -->
+        <views:NewsLightbox x:Name="Lightbox" Grid.RowSpan="3" Margin="-16" IsVisible="False" />
     </Grid>
 </UserControl>

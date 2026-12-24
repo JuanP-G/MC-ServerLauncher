@@ -466,6 +466,8 @@
   <data name="News_BeforeAfterHelp" xml:space="preserve"><value>Faites glisser pour comparer avant et après</value></data>
   <data name="News_Compare" xml:space="preserve"><value>Comparer</value></data>
   <data name="News_DragHint" xml:space="preserve"><value>Faites glisser la barre pour voir chaque détail</value></data>
+  <data name="News_Enlarge" xml:space="preserve"><value>Agrandir l'image</value></data>
+  <data name="News_ClosePicture" xml:space="preserve"><value>Fermer l'image</value></data>
   <data name="News_MoreNoticesFmt" xml:space="preserve"><value>Voir {0} de plus</value></data>
   <data name="News_FewerNotices" xml:space="preserve"><value>Voir moins</value></data>
   <data name="News_JoinDiscord" xml:space="preserve"><value>Rejoindre le Discord</value></data>

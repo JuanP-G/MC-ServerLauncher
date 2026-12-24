@@ -72,7 +72,7 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 |---|---|
 | `Models/` | Datos puros: configuración persistida (`ServerConfig`), ajustes (`AppSettings`), enums (`ServerState`, `PlayitState`). Dos subcarpetas guardan las formas que vienen de fuera: `Modrinth/` (lo que devuelve la API) y `Store/` (lo que enseña la tienda, independientemente de su origen). |
 | `Services/` | Toda la lógica sin interfaz: procesos, archivos, red, Java, Playit, puertos, etc. Cada servicio es una clase pequeña y centrada. |
-| `Imaging/` | Lo que se lee como imagen o como color, sin nada en pantalla: `ImageCache` (las imágenes de la tienda), `GifFrames` (un GIF animado, imagen por imagen) y `ColorPalette` (las muestras del selector y cuánto se lee un color). |
+| `Imaging/` | Lo que se lee como imagen o como color, sin nada en pantalla: `ImageCache` (las imágenes de la tienda), `GifFrames` (un GIF animado, imagen por imagen), `PictureFit` (hasta qué tamaño se dibuja la imagen de un artículo) y `ColorPalette` (las muestras del selector y cuánto se lee un color). |
 | `ViewModels/` | El estado y los comandos a los que se enlaza la interfaz (`MainViewModel`, `ServerViewModel` y uno por zona de su página, uno por panel: `ServerModsViewModel`, `ServerBackupsViewModel`, `ModDetailsViewModel`, y uno por sección de la ventana: `TunnelsViewModel`, `SettingsViewModel`). Estado enlazable y `RelayCommand`s, no controles de Avalonia. |
 | `Views/` | Las ventanas, los diálogos y las secciones de la ventana principal en `.axaml` (XAML de Avalonia), y su code-behind ligero. |
 | `Localization/` | El sistema de traducción (`Localizer` + la extensión de marcado `{loc:Loc}`). |
@@ -1236,7 +1236,7 @@ está en pantalla.
   elegida. Las notas de una versión son un archivo estructurado, `Resources/Releases/X.Y.Z.json` (ver
   [Notas de versión](release-notes.es.md)), que lee `ReleaseNotesParser` a través de
   `ReleaseNotesCatalog`; `NewsEntries`, puro, convierte notas y avisos en las filas, los filtros y lo que
-  afecta a los servidores del usuario. `GifFrames` reproduce las imágenes de un artículo. `NewsBoard` decide, como función pura, qué se lista y qué está sin leer;
+  afecta a los servidores del usuario. `GifFrames` lee las animaciones de un artículo. Cada imagen es una `NewsMediaCard`, colocada según el `mediaLayout` de la nota (`GalleryPanel`, `SidePanel` o miniaturas), y `NewsLightbox` la amplía dentro de la sección. `NewsBoard` decide, como función pura, qué se lista y qué está sin leer;
   `NewsState` recuerda lo leído en un archivo propio, `news-state.json`, y no en los ajustes. Mientras
   hay algo sin leer, el menú lateral lleva una marca (`Views/NewsBadge`: un número, un punto, un punto
   que late o nada, a elegir en Ajustes). Abrir la sección lo da por leído, pero las entradas conservan su

@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:McServerLauncher.Localization"
+             xmlns:ic="using:FluentIcons.Avalonia"
+             xmlns:ctl="using:McServerLauncher.Controls"
+             x:Class="McServerLauncher.Views.NewsLightbox"
+             x:CompileBindings="False"
+             Focusable="True" KeyboardNavigation.TabNavigation="Cycle">
+
+    <!-- DataContext: the NewsMediaViewModel being looked at. Esc, the cross or a click outside the
+         picture closes it. It is scaled down to fit and never up. -->
+    <Grid>
+        <Border x:Name="Shade" Background="{StaticResource GroundShade}" />
+        <Grid RowDefinitions="Auto,*,Auto" Margin="24,12,24,20">
+            <Button x:Name="CloseButton" HorizontalAlignment="Right" Background="Transparent" BorderThickness="0"
+                    Padding="7,6" Foreground="White" ToolTip.Tip="{loc:Loc News_ClosePicture}"
+                    AutomationProperties.Name="{loc:Loc News_ClosePicture}">
+                <ic:SymbolIcon Symbol="Dismiss" FontSize="18" />
+            </Button>
+            <Viewbox Grid.Row="1" StretchDirection="DownOnly" Margin="0,8">
+                <!-- The picture's own width: the box around it only ever scales it down. -->
+                <Panel Width="{Binding NaturalWidth}">
+                    <Image Source="{Binding First}" Stretch="Uniform" IsVisible="{Binding IsSingle}" />
+                    <ctl:AnimatedPicture x:Name="Animation" Stretch="Uniform" IsVisible="{Binding IsGif}" />
+                    <ctl:BeforeAfterView x:Name="Compare" TextElement.Foreground="White"
+                                         Position="{Binding Position, Mode=TwoWay}" IsVisible="{Binding IsCompare}" />
+                </Panel>
+            </Viewbox>
+            <TextBlock Grid.Row="2" Text="{Binding Caption}" Foreground="White" TextWrapping="Wrap"
+                       TextAlignment="Center" />
+        </Grid>
+    </Grid>
+</UserControl>
