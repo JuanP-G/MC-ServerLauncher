@@ -227,10 +227,11 @@ Cada una está aquí porque saltársela publicó un fallo que ninguna prueba pil
   (`x:CompileBindings="False"`), así que una propiedad que se movió compila y no muestra nada.
   `ViewBindingPathTests` lee todos los `{Binding}` de las vistas, sigue el contexto de datos como lo hace
   Avalonia y falla ante un nombre que su view model ya no tiene; añade ahí una vista cuando crees una.
-- **Mover o renombrar una vista, o un miembro de un view model, puede romper el grabador de vídeos.**
-  `promo/recorder` abre las vistas reales desde fuera de la solución, así que ni las pruebas ni el CI lo
-  compilan, y su escena de los mods estuvo rota sin que nadie lo supiera. Compílalo:
-  `dotnet build promo/recorder -c Release`.
+- **Mover o renombrar una vista, o un miembro de un view model, puede romper los dos grabadores.**
+  `promo/recorder` (los vídeos) y `tools/media-recorder` (los GIF del README) abren las vistas reales desde
+  fuera de la solución, así que ni las pruebas ni el CI los compilan, y la escena de los mods del primero estuvo
+  rota sin que nadie lo supiera. Compílalos: `dotnet build promo/recorder -c Release` y
+  `dotnet build tools/media-recorder -c Release`.
 - **La prueba de un arreglo tiene que fallar con el código de antes.** Compruébalo: repón un
   momento el archivo anterior (`git show HEAD:<ruta>`, o un segundo worktree), ejecuta la prueba y
   mírala ponerse roja. Sin `git stash`: la lista de stashes la comparten todos los worktrees. Una
@@ -544,6 +545,41 @@ la rejilla de funciones de `README.md`.
   como último argumento opcional si sus pruebas necesitan una falsa. Añade la vista a `ViewBindingPathTests`.
 - **Servicio:** añade una clase centrada en `Services/`, sin interfaz, y créala en la clase cuyo trabajo la
   necesita, que rara vez es la más grande.
+
+### Grabar los GIF del README
+Un solo comando graba una escena en inglés y en español:
+
+```powershell
+python tools/media-recorder/record.py tour
+```
+
+Acepta varias escenas, o `all`, y necesita el SDK de .NET 10, Python 3 y Pillow (`pip install Pillow`). Maneja
+la ventana real con un ratón y un teclado simulados y no muestra nada en la pantalla.
+
+1. Graba la escena. El resultado queda en `tools/media-recorder/out/en` y `out/es`, que git ignora.
+2. **Míralo**: junto a cada GIF hay un `.sheet.png` con sus fotogramas. Una escena puede terminar bien y enseñar
+   lo que no es.
+3. Ejecuta `python tools/media-recorder/record.py --publish tour`, que no graba nada: copia lo que acabas de mirar
+   encima de las imágenes del README. Haz commit de ellas.
+   Publica solo las escenas cuya pantalla ha cambiado: cada GIF suma su peso al repositorio para siempre.
+
+| Escena | Qué produce |
+|---|---|
+| `tour`, `create`, `internet`, `network`, `mods`, `console`, `backups`, `update` | El GIF con ese nombre en `docs/media/en` y `docs/media/es` |
+| `screenshots` | `main.png`, `players.png`, `new-server.png` y `settings.png` de `docs/screenshots`, que están en inglés |
+| `views` | Todas las secciones en reposo, para mirarlas deprisa. No se publica |
+
+`install.gif`, los `modpack-*.png` y `mods-plugins.png` aún no tienen escena: se capturaron de otra manera.
+
+- **No toca los datos de quien lo ejecuta.** Cada grabación tiene una carpeta de usuario temporal que se borra al
+  acabar, y el grabador se niega a empezar si la app fuera a usar una carpeta de fuera. Los servidores y la
+  cuenta de Playit son inventados.
+- **`tour`, `mods`, `create`, `internet`, `network`, `screenshots` y `views` usan Internet**: la tienda, la lista
+  de versiones de Minecraft y el ping a Playit son los reales de ese momento, medidos desde ese ordenador.
+- La ventana se carga sin su propio código, que abriría los datos reales. Lo que hace ese código hay que
+  repetirlo en `Program.cs` cuando una escena lo necesita, como el resto en gris de una orden en la consola.
+- Una escena es un método en `Program.cs`, su nombre en el `switch` de ese archivo y en `GIFS` en `record.py`.
+  Cuando dice que un miembro ya no está en la app, es que se renombró: actualiza el grabador.
 
 ### Sacar una versión nueva
 1. Sube `<Version>` en `McServerLauncher/McServerLauncher.csproj` — es la **fuente única de verdad**.

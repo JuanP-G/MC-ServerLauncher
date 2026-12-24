@@ -250,8 +250,10 @@ something visual use the line icons in `docs/media/icons/`, as the README featur
   others run in parallel and use it too.
 - **A free port comes from `TestPorts.Next()`**, never from port 0 opened and closed: the system can give the
   same number again.
-- **`promo/recorder` is not in the solution or CI** and opens the real views: after moving or renaming a view
-  or a view model's member, run `dotnet build promo/recorder -c Release`.
+- **`promo/recorder` and `tools/media-recorder` are not in the solution or CI** and open the real views: after
+  moving or renaming a view or a view model's member, run `dotnet build promo/recorder -c Release` and
+  `dotnet build tools/media-recorder -c Release`. The second records the README's GIFs, in both languages, with
+  `python tools/media-recorder/record.py <scene>` ("Record the README's GIFs" in `docs/articles/contributing.md`).
 - **A test for a fix must fail against the old code** — run it against the old file (`git show HEAD:<path>`, or a second worktree)
   and check it goes red. Not with `git stash`: the stash list is shared by every worktree.
 - Embedded resources with dotted names need `WithCulture=false` and a `LogicalName`: MSBuild reads
