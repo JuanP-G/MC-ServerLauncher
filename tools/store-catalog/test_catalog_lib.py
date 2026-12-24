@@ -430,6 +430,80 @@ class Building(unittest.TestCase):
 
         self.assertEqual(15, len(self.catalogue()["projects"]))
 
+    def test_projects_that_always_fail_stop_one_run_and_not_every_one_after_it(self):
+        self.projects = {f"bad{i}": project(f"bad{i}", f"Bad{i}") for i in range(12)}
+        self.projects["new"] = project("new", "Backpacks")
+        decide = self.models.decide
+
+        def fails_for_the_bad_ones(state, questions):
+            if (state.get("name") or "").startswith("Bad"):
+                raise KeyError("answers")
+            return decide(state, questions)
+
+        self.models.decide = fails_for_the_bad_ones
+
+        self.run_build()
+        self.assertNotIn("new", self.catalogue()["projects"])
+        self.assertEqual(0, self.run_build())
+
+        self.assertIn("new", self.catalogue()["projects"])
+
+    def test_a_project_that_works_again_is_no_longer_counted_as_failing(self):
+        decide = self.models.decide
+        self.models.decide = lambda state, questions: (_ for _ in ()).throw(KeyError("answers"))
+        self.run_build()
+        self.assertEqual(["p1", "p2", "p3"], self.meta()["failing"])
+
+        self.models.decide = decide
+        self.run_build()
+
+        self.assertNotIn("failing", self.meta())
+
+    def meta(self):
+        with open(os.path.join(self.folder, build_catalog.META), encoding="utf-8") as handle:
+            return json.load(handle)
+
+    def test_a_project_modrinth_no_longer_has_is_forgotten(self):
+        self.run_build()
+        del self.projects["p2"]
+
+        self.run_build()
+
+        self.assertEqual(["p1", "p3"], sorted(self.catalogue()["projects"]))
+
+    def test_a_project_that_only_left_the_most_downloaded_is_kept(self):
+        self.run_build()
+
+        lib.list_projects = lambda kind, versions, limit: ["p1"] if kind == "mod" else []
+        self.run_build()
+
+        self.assertEqual(["p1", "p2", "p3"], sorted(self.catalogue()["projects"]))
+
+    def test_an_answer_missing_half_the_catalogue_forgets_nothing(self):
+        self.projects = {f"p{i}": project(f"p{i}", f"Mod{i}") for i in range(60)}
+        self.run_build()
+        self.projects = {f"p{i}": self.projects[f"p{i}"] for i in range(30)}
+
+        self.run_build()
+
+        self.assertEqual(60, len(self.catalogue()["projects"]))
+
+    def test_modrinth_failing_while_forgetting_keeps_everything(self):
+        self.run_build()
+        lib.list_projects = lambda kind, versions, limit: ["p1"] if kind == "mod" else []
+        fetch = lib.fetch_projects
+
+        def only_the_queue(ids):
+            if "p2" in ids:
+                raise lib.ApiError(503, "down")
+            return fetch(ids)
+
+        lib.fetch_projects = only_the_queue
+
+        self.assertEqual(0, self.run_build())
+
+        self.assertEqual(3, len(self.catalogue()["projects"]))
+
     def test_a_run_where_everything_fails_does_not_pass_for_a_good_one(self):
         self.projects = {f"p{i}": project(f"p{i}", f"Mod{i}") for i in range(20)}
 

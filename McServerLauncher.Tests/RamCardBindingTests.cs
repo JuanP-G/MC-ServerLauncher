@@ -33,14 +33,14 @@ public class RamCardBindingTests(AvaloniaFixture ui)
     [Fact]
     public void EveryBindingOnTheCardExistsOnTheServerViewModel()
     {
-        var names = Regex.Matches(CardMarkup(), @"\{Binding (\w+)\}").Select(m => m.Groups[1].Value).ToList();
+        var names = Regex.Matches(CardMarkup(), @"\{Binding Resources\.(\w+)\}").Select(m => m.Groups[1].Value).ToList();
 
         Assert.Contains("RamText", names);
         Assert.Contains("RamDetailText", names);
         Assert.Contains("HasRamDetail", names);
         foreach (var name in names)
-            Assert.True(typeof(ServerViewModel).GetProperty(name) is not null,
-                $"ServerViewModel no tiene una propiedad '{name}', y la tarjeta de RAM la enlaza");
+            Assert.True(typeof(ServerResourcesViewModel).GetProperty(name) is not null,
+                $"ServerResourcesViewModel no tiene una propiedad '{name}', y la tarjeta de RAM la enlaza");
     }
 
     [Theory]
@@ -52,7 +52,7 @@ public class RamCardBindingTests(AvaloniaFixture ui)
         {
             var vm = new ServerViewModel(new ServerConfig { Name = "t", FolderPath = Path.GetTempPath(), Type = type });
 
-            Assert.Equal(Localizer.Get(key), vm.RamTipText);
+            Assert.Equal(Localizer.Get(key), vm.Resources.RamTipText);
         });
 
     [Fact]
@@ -61,16 +61,16 @@ public class RamCardBindingTests(AvaloniaFixture ui)
         {
             var vm = new ServerViewModel(new ServerConfig { Name = "t", FolderPath = Path.GetTempPath() });
             var announced = new List<string?>();
-            ((INotifyPropertyChanged)vm).PropertyChanged += (_, e) => announced.Add(e.PropertyName);
+            ((INotifyPropertyChanged)vm.Resources).PropertyChanged += (_, e) => announced.Add(e.PropertyName);
 
-            Assert.False(vm.HasRamDetail);
+            Assert.False(vm.Resources.HasRamDetail);
 
-            vm.RamDetailText = "Java: 157 MB de 232 MB";
+            vm.Resources.RamDetailText = "Java: 157 MB de 232 MB";
 
-            Assert.True(vm.HasRamDetail);
-            Assert.Contains(nameof(ServerViewModel.HasRamDetail), announced);
+            Assert.True(vm.Resources.HasRamDetail);
+            Assert.Contains(nameof(ServerResourcesViewModel.HasRamDetail), announced);
 
-            vm.RamDetailText = "";
-            Assert.False(vm.HasRamDetail);
+            vm.Resources.RamDetailText = "";
+            Assert.False(vm.Resources.HasRamDetail);
         });
 }

@@ -144,7 +144,7 @@ public class MemoryProfileTests
         var config = new ServerConfig { MemoryMode = MemoryMode.Automatic, JarFile = "fabric-server.jar" };
         var plan = MemoryProfile.Plan(Inputs(config));
 
-        var args = ServerProcessManager.BuildJavaArguments(config, 25, plan.Flags);
+        var args = JavaServerArguments.BuildJavaArguments(config, 25, plan.Flags);
 
         Assert.Equal("-Xms128M -Xmx4096M -XX:G1PeriodicGCInterval=15000 -XX:MinHeapFreeRatio=10 " +
                      "-XX:MaxHeapFreeRatio=30 -XX:+UseCompactObjectHeaders --enable-native-access=ALL-UNNAMED " +

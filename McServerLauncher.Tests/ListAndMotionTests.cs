@@ -2,9 +2,9 @@ using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
+using McServerLauncher.Models;
 using McServerLauncher.Services;
 using McServerLauncher.ViewModels;
-using static McServerLauncher.Services.PlayitApiService;
 
 namespace McServerLauncher.Tests;
 
@@ -71,22 +71,25 @@ public class ServerListBindingTests
             "MainWindow.axaml"));
 
     [Theory]
-    [InlineData("ShowNewServerCommand")]
-    [InlineData("ConfigureServerCommand")]
-    [InlineData("EditAppearanceCommand")]
-    [InlineData("ServerSettingsPanel")]
-    [InlineData("IsEditingServer")]
+    [InlineData("Detail.ShowNewServerCommand")]
+    [InlineData("Detail.ConfigureServerCommand")]
+    [InlineData("Detail.EditAppearanceCommand")]
+    [InlineData("Detail.ServerSettingsPanel")]
+    [InlineData("Detail.IsEditingServer")]
     [InlineData("RemoveServerCommand")]
-    [InlineData("ShowServerDetail")]
-    [InlineData("ShowEmptyState")]
-    [InlineData("NewServerPanel")]
-    [InlineData("IsCreatingServer")]
-    [InlineData("HasNewServerDraft")]
-    [InlineData("NewServerTip")]
-    public void TheListAndTheDetailUseNamesTheMainViewModelHas(string name)
+    [InlineData("Detail.ShowServerDetail")]
+    [InlineData("Detail.ShowEmptyState")]
+    [InlineData("Detail.NewServerPanel")]
+    [InlineData("Detail.IsCreatingServer")]
+    [InlineData("Detail.HasNewServerDraft")]
+    [InlineData("Detail.NewServerTip")]
+    public void TheListAndTheDetailUseNamesTheMainViewModelHas(string path)
     {
-        Assert.Contains(name, MainWindow());
-        Assert.NotNull(typeof(MainViewModel).GetProperty(name));
+        Assert.Matches(Regex.Escape(path) + "[},]", MainWindow());
+        var (type, name) = path.Split('.') is ["Detail", var rest]
+            ? (typeof(DetailAreaViewModel), rest)
+            : (typeof(MainViewModel), path);
+        Assert.NotNull(type.GetProperty(name));
     }
 
     [Fact]
@@ -94,7 +97,7 @@ public class ServerListBindingTests
     {
         var xaml = Regex.Replace(MainWindow(), @"\s+", " ");
 
-        Assert.Matches(@"<Panel [^>]*Classes=""newserver""[^>]*Classes\.quiet=""\{Binding IsCreatingServer\}""[^>]*b:BeaconBehavior\.IsEnabled=""True""", xaml);
+        Assert.Matches(@"<Panel [^>]*Classes=""newserver""[^>]*Classes\.quiet=""\{Binding Detail\.IsCreatingServer\}""[^>]*b:BeaconBehavior\.IsEnabled=""True""", xaml);
     }
 
     [Fact]
@@ -505,16 +508,16 @@ public class SecondaryButtonTests
 /// <summary>Reading the account with every key at once still credits each tunnel as before.</summary>
 public class TunnelReadingMergeTests
 {
-    private static PlayitApiService.PlayitTunnel T(string id) => new(id, id, 25565, id + ".ply.gg", null, "tcp", 30000);
-    private static McServerLauncher.Views.PlayitConnection.Source S(McServerLauncher.Views.PlayitConnection.SourceKind kind, string key) => new(kind, key);
+    private static PlayitTunnel T(string id) => new(id, id, 25565, id + ".ply.gg", null, "tcp", 30000);
+    private static PlayitConnection.Source S(PlayitConnection.SourceKind kind, string key) => new(kind, key);
 
     [Fact]
     public void TheFirstSourceToReportATunnelKeepsIt()
     {
         var (ids, keyFor, working, error) = TunnelsViewModel.MergeForTest(
         [
-            (S(McServerLauncher.Views.PlayitConnection.SourceKind.AppAgent, "app"), [T("a"), T("shared")], null),
-            (S(McServerLauncher.Views.PlayitConnection.SourceKind.InstalledAgent, "installed"), [T("shared"), T("b")], null),
+            (S(PlayitConnection.SourceKind.AppAgent, "app"), [T("a"), T("shared")], null),
+            (S(PlayitConnection.SourceKind.InstalledAgent, "installed"), [T("shared"), T("b")], null),
         ]);
 
         Assert.Equal(["a", "shared", "b"], ids);
@@ -529,8 +532,8 @@ public class TunnelReadingMergeTests
     {
         var (ids, _, working, error) = TunnelsViewModel.MergeForTest(
         [
-            (S(McServerLauncher.Views.PlayitConnection.SourceKind.SavedKey, "stale"), null, new PlayitApiException("auth", "no")),
-            (S(McServerLauncher.Views.PlayitConnection.SourceKind.InstalledAgent, "installed"), [T("b")], null),
+            (S(PlayitConnection.SourceKind.SavedKey, "stale"), null, new PlayitApiException("auth", "no")),
+            (S(PlayitConnection.SourceKind.InstalledAgent, "installed"), [T("b")], null),
         ]);
 
         Assert.Equal(["b"], ids);
@@ -543,7 +546,7 @@ public class TunnelReadingMergeTests
     {
         var refusal = new PlayitApiException("auth", "no");
         var (ids, _, working, error) = TunnelsViewModel.MergeForTest(
-            [(S(McServerLauncher.Views.PlayitConnection.SourceKind.SavedKey, "stale"), null, refusal)]);
+            [(S(PlayitConnection.SourceKind.SavedKey, "stale"), null, refusal)]);
 
         Assert.Empty(ids);
         Assert.Empty(working);

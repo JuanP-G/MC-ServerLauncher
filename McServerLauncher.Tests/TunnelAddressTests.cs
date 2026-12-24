@@ -60,7 +60,7 @@ public class TunnelAddressTests(AvaloniaFixture ui)
         // and either of the other two would be an assertion it has not earned. NoTunnel in
         // particular would flash "make one with the button" at a server with a perfectly good
         // tunnel, every time the app starts.
-        WithServer(server => Assert.Equal(TunnelAddressState.Waiting, server.TunnelState));
+        WithServer(server => Assert.Equal(TunnelAddressState.Waiting, server.Tunnel.TunnelState));
     }
 
     [Fact]
@@ -69,12 +69,12 @@ public class TunnelAddressTests(AvaloniaFixture ui)
         WithServer(server =>
         {
             var seen = new List<string>();
-            server.PropertyChanged += (_, e) => seen.Add(e.PropertyName ?? string.Empty);
+            server.Tunnel.PropertyChanged += (_, e) => seen.Add(e.PropertyName ?? string.Empty);
 
-            server.TunnelState = TunnelAddressState.Ready;
+            server.Tunnel.TunnelState = TunnelAddressState.Ready;
 
-            Assert.Contains(nameof(server.TunnelStateText), seen);
-            Assert.Equal(Localizer.Get("Tunnel_StateReady"), server.TunnelStateText);
+            Assert.Contains(nameof(server.Tunnel.TunnelStateText), seen);
+            Assert.Equal(Localizer.Get("Tunnel_StateReady"), server.Tunnel.TunnelStateText);
         });
     }
 
@@ -83,7 +83,7 @@ public class TunnelAddressTests(AvaloniaFixture ui)
     {
         var box = Regex.Matches(PlayitRowMarkup(), @"<TextBox\b[\s\S]*?/>")
             .Select(m => m.Value)
-            .Single(v => v.Contains("{Binding TunnelAddress}", StringComparison.Ordinal));
+            .Single(v => v.Contains("{Binding Tunnel.TunnelAddress}", StringComparison.Ordinal));
 
         Assert.Contains("IsReadOnly=\"True\"", box);
     }
@@ -109,7 +109,7 @@ public class TunnelAddressTests(AvaloniaFixture ui)
     {
         var line = Regex.Matches(PlayitRowMarkup(), @"<TextBlock\b[\s\S]*?/>")
             .Select(m => m.Value)
-            .Single(v => v.Contains("{Binding TunnelStateText}", StringComparison.Ordinal));
+            .Single(v => v.Contains("{Binding Tunnel.TunnelStateText}", StringComparison.Ordinal));
 
         // No IsVisible on it. A line that only shows up when something is wrong is a line nobody
         // has ever read before, so it arrives looking like a new error rather than an explanation.
@@ -121,14 +121,16 @@ public class TunnelAddressTests(AvaloniaFixture ui)
     {
         // MainWindow.axaml is x:CompileBindings="False": a mistyped name raises nothing and the
         // line simply stays empty, which is indistinguishable from the bug being unfixed.
-        var names = Regex.Matches(PlayitRowMarkup(), @"\{Binding ([A-Za-z0-9_]+)\}")
+        var names = Regex.Matches(PlayitRowMarkup(), @"\{Binding Tunnel\.([A-Za-z0-9_]+)\}")
             .Select(m => m.Groups[1].Value)
-            .Distinct();
+            .Distinct()
+            .ToList();
+        Assert.NotEmpty(names);   // or a moved path would leave nothing to check
 
-        var vm = typeof(ServerViewModel);
+        var vm = typeof(ServerTunnelViewModel);
         foreach (var name in names)
             Assert.True(vm.GetProperty(name, BindingFlags.Public | BindingFlags.Instance) is not null,
-                $"ServerViewModel no tiene ninguna propiedad «{name}», que MainWindow.axaml enlaza");
+                $"ServerTunnelViewModel no tiene ninguna propiedad «{name}», que MainWindow.axaml enlaza");
     }
 
     // --- helpers ---

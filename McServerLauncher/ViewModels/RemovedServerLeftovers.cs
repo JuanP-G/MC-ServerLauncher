@@ -45,17 +45,17 @@ internal static class RemovedServerLeftovers
                 await api.DeleteTunnelForPortAsync(key, bedrockPort!.Value, udp: true);
 
             if (!port.HasValue)
-                await Dialogs.Current.ShowAsync(
+                await Shell.Dialogs.ShowAsync(
                     Localizer.Get("Msg_JavaTunnelPortUnknown"),
                     Localizer.Get("Title_DeleteTunnel"));
             else if (javaDeleted == false)
-                await Dialogs.Current.ShowAsync(
+                await Shell.Dialogs.ShowAsync(
                     Localizer.Format("Msg_NoTunnelForPort", port),
                     Localizer.Get("Title_DeleteTunnel"));
         }
         catch (Exception ex)
         {
-            await Dialogs.Current.ShowAsync(
+            await Shell.Dialogs.ShowAsync(
                 Localizer.Format("Msg_TunnelDeleteError", ErrorMessages.Describe(ex)),
                 Localizer.Get("Title_DeleteTunnel"));
         }
@@ -72,7 +72,7 @@ internal static class RemovedServerLeftovers
         }
         catch (Exception ex)
         {
-            await Dialogs.Current.ShowAsync(
+            await Shell.Dialogs.ShowAsync(
                 Localizer.Format("Msg_FilesDeleteError", ErrorMessages.Describe(ex)),
                 Localizer.Get("Title_DeleteFiles"));
         }

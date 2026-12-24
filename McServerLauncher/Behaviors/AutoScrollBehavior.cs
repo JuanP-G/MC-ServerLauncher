@@ -43,15 +43,8 @@ public static class AutoScrollBehavior
     {
         if (e.NewValue is not true) return;
 
-        // Re-hook whenever the bound collection (ItemsSource) changes (e.g. switching server).
-        listBox.PropertyChanged += (_, args) =>
-        {
-            if (args.Property == ItemsControl.ItemsSourceProperty)
-                Hook(listBox, args.OldValue as INotifyCollectionChanged,
-                    args.NewValue as INotifyCollectionChanged);
-        };
         listBox.AddHandler(ScrollViewer.ScrollChangedEvent, (_, args) => OnScrolled(listBox, args));
-        Hook(listBox, null, listBox.ItemsSource as INotifyCollectionChanged);
+        Watcher.Watch(listBox);
     }
 
     /// <summary>How far from the very bottom still counts as being there: the list's own padding.</summary>
@@ -116,20 +109,14 @@ public static class AutoScrollBehavior
             follow.IsOn = false;
     }
 
-    private static void Hook(ListBox listBox, INotifyCollectionChanged? old, INotifyCollectionChanged? @new)
+    private static readonly ItemsSourceWatcher Watcher = new(OnItemsChanged, OnSourceChanged);
+
+    /// <summary>Another list of lines (another server, say) is followed from its end.</summary>
+    private static void OnSourceChanged(ListBox listBox)
     {
-        if (old is not null) old.CollectionChanged -= OnCollectionChanged;
-        if (@new is not null)
-        {
-            @new.CollectionChanged += OnCollectionChanged;
-            ListBoxes.AddOrUpdate(@new, listBox);
-        }
         Followed.GetOrCreateValue(listBox).IsOn = true;
         RequestScroll(listBox);
     }
-
-    // Maps a watched collection to its ListBox so the static handler can find it.
-    private static readonly ConditionalWeakTable<INotifyCollectionChanged, ListBox> ListBoxes = new();
 
     // One coalescer per list: two consoles on screen must not swallow each other's scrolls.
     private static readonly ConditionalWeakTable<ListBox, ScrollCoalescer> Coalescers = new();
@@ -158,10 +145,8 @@ public static class AutoScrollBehavior
         }
     }
 
-    private static void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    private static void OnItemsChanged(ListBox lb, NotifyCollectionChangedEventArgs e)
     {
-        if (sender is not INotifyCollectionChanged c || !ListBoxes.TryGetValue(c, out var lb)) return;
-
         var follow = Followed.GetOrCreateValue(lb);
         if (e.Action == NotifyCollectionChangedAction.Remove && e.OldStartingIndex == 0 && !follow.IsOn)
             KeepPlace(lb, follow);

@@ -2,9 +2,14 @@
 # Frecuencia mensual y agrupadas, para recibir pocos PR y revisables.
 # Las alertas de seguridad de Dependabot son independientes de este fichero.
 #
-# Regla de la casa: Dependabot solo propone cambios menores y de parche.
-# Los saltos mayores (otra versión principal) se hacen a mano, porque cambian
-# la API y compilar no demuestra que la interfaz siga igual.
+# Regla de la casa: en las actualizaciones de versión, Dependabot solo propone
+# saltos menores y de parche. Los mayores se hacen a mano, porque cambian la API
+# y compilar no demuestra que la interfaz siga igual. Lo que la regla no cubre:
+#  - en un paquete 0.x, un salto "menor" puede romper la API: esos PR se revisan
+#    como si fueran mayores;
+#  - "update-types" no limita las actualizaciones de seguridad, y en cambio
+#    ignorar un paquete por su nombre (Avalonia*, SkiaSharp*) sí se las quita:
+#    su alerta llega igual, pero la subida hay que hacerla a mano.
 version: 2
 
 updates:

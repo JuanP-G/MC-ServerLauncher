@@ -72,7 +72,7 @@ public static class PlayitAgentIpc
     /// <param name="Notices">Playit's messages for the account, links checked as the API's are.</param>
     public sealed record AgentReport(string Version, string AgentId, string AccountStatus, string? LoginLink,
         IReadOnlyList<AgentTunnel> Tunnels, IReadOnlyList<AgentPendingTunnel> Pending,
-        IReadOnlyList<PlayitApiService.PlayitNotice> Notices);
+        IReadOnlyList<PlayitNotice> Notices);
 
     /// <summary>One tunnel this agent serves.</summary>
     /// <param name="Id">Its id at Playit.</param>
@@ -245,7 +245,7 @@ public static class PlayitAgentIpc
         Items(Child(state, "pending_tunnels"))
             .Select(p => new AgentPendingTunnel(Text(p, "id") ?? "", Text(p, "status_msg") ?? "")).ToList(),
         // The same reading as the notices the API gives, link check included: it opens a browser.
-        PlayitApiService.ParseNotices(state));
+        PlayitReplies.ParseNotices(state));
 
     private static IEnumerable<JsonElement> Items(JsonElement array) =>
         array.ValueKind == JsonValueKind.Array

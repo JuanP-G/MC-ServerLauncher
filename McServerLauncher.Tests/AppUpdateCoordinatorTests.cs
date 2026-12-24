@@ -207,6 +207,27 @@ public class AppUpdateCoordinatorTests : IDisposable
     }
 
     [Fact]
+    public async Task TheHashHandedOnIsTheOneTheSignatureCovers()
+    {
+        // Somebody who can upload to the release writes SHA256SUMS.txt, and somebody who can write to
+        // the temporary folder can swap the file between the two checks: the checksum matches theirs,
+        // the signature the genuine one put in its place. Handing on the checksum's hash would let
+        // the installer's last check accept their file when they put it back.
+        const string planted = "somebody else's installer";
+        var source = GoodSource();
+        source.Package = planted;
+        source.Checksum = Sha256(planted);
+        var dest = Path.Combine(Folder(), PackageName);
+
+        var verified = await Coordinator(source).DownloadAndVerifyAsync(Offer(), Folder(), phase =>
+        {
+            if (phase == AppUpdateCoordinator.Phase.VerifyingSignature) File.WriteAllText(dest, Content);
+        });
+
+        Assert.Equal(Sha256(Content), verified.Sha256, ignoreCase: true);
+    }
+
+    [Fact]
     public async Task APackageSignedByAnotherKeyIsRefusedAndDeleted()
     {
         using var stranger = ECDsa.Create(ECCurve.NamedCurves.nistP256);

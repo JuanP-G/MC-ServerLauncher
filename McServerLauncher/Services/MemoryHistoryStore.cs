@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.IO;
 
 namespace McServerLauncher.Services;
@@ -31,35 +30,17 @@ public sealed class MemoryHistoryStore
     /// <summary>How many runs are kept.</summary>
     public const int MaxSessions = 30;
 
-    /// <summary>Where every server's history lives. Settable so tests can point it at a temp folder.</summary>
-    public static string RootDirectory { get; set; } = AppPaths.In("memory");
+    private static readonly PerServerFolders<MemoryHistoryStore> Folders = new("memory");
 
-    private static readonly ConcurrentDictionary<string,
-        MemoryHistoryStore> Open = new(StringComparer.Ordinal);
+    /// <summary>Where every server's history lives. Settable so tests can point it at a temp folder.</summary>
+    public static string RootDirectory { get => Folders.Root; set => Folders.Root = value; }
 
     /// <summary>The store for a server, shared by everything that asks for it.</summary>
     public static MemoryHistoryStore For(string serverId) =>
-        Open.GetOrAdd(Path.Combine(RootDirectory, serverId), dir => new MemoryHistoryStore(dir));
+        Folders.For(serverId, dir => new MemoryHistoryStore(dir));
 
-    /// <summary>
-    /// Deletes the history of servers that are no longer in the app. A removed server's id is never
-    /// reused, so what is left would only pile up for ever.
-    /// </summary>
-    public static void PruneOrphans(IEnumerable<string> liveServerIds)
-    {
-        try
-        {
-            if (!Directory.Exists(RootDirectory)) return;
-            var live = liveServerIds.ToHashSet(StringComparer.Ordinal);
-            foreach (var dir in Directory.EnumerateDirectories(RootDirectory))
-            {
-                if (live.Contains(Path.GetFileName(dir))) continue;
-                Open.TryRemove(dir, out _);
-                Directory.Delete(dir, recursive: true);
-            }
-        }
-        catch { /* best-effort: what is left is cleared next time */ }
-    }
+    /// <summary>Deletes what was learned about servers that are no longer in the app.</summary>
+    public static void PruneOrphans(IEnumerable<string> liveServerIds) => Folders.DeleteOrphans(liveServerIds);
 
     private readonly string _path;
     private readonly bool _readOnly;   // the file could not be opened: never write over it

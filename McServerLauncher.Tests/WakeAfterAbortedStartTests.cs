@@ -33,7 +33,7 @@ public class WakeAfterAbortedStartTests : IDisposable
     [Fact]
     public async Task AnAbandonedWakeLeavesTheServerListening()
     {
-        var port = FreePort();
+        var port = TestPorts.Next();
         File.WriteAllText(Path.Combine(_folder, "server.properties"), $"server-port={port}\n");
         var config = new ServerConfig { Name = "survival", FolderPath = _folder, Type = ServerType.Paper };
 
@@ -58,7 +58,7 @@ public class WakeAfterAbortedStartTests : IDisposable
     private List<string> Lines(ServerViewModel server)
     {
         var lines = new List<string>();
-        _ui.Run(() => lines.AddRange(server.ConsoleLines.Select(l => l.Text)));
+        _ui.Run(() => lines.AddRange(server.Console.ConsoleLines.Select(l => l.Text)));
         return lines;
     }
 
@@ -71,17 +71,17 @@ public class WakeAfterAbortedStartTests : IDisposable
         var stream = client.GetStream();
 
         using var handshake = new MemoryStream();
-        WakeOnDemandListener.WriteVarInt(handshake, 0x00);
-        WakeOnDemandListener.WriteVarInt(handshake, 767);
-        WakeOnDemandListener.WriteString(handshake, "localhost");
+        MinecraftWire.WriteVarInt(handshake, 0x00);
+        MinecraftWire.WriteVarInt(handshake, 767);
+        MinecraftWire.WriteString(handshake, "localhost");
         handshake.WriteByte((byte)(port >> 8));
         handshake.WriteByte((byte)(port & 0xFF));
-        WakeOnDemandListener.WriteVarInt(handshake, 2);
+        MinecraftWire.WriteVarInt(handshake, 2);
         Frame(stream, handshake.ToArray());
 
         using var login = new MemoryStream();
-        WakeOnDemandListener.WriteVarInt(login, 0x00);
-        WakeOnDemandListener.WriteString(login, "Alice");
+        MinecraftWire.WriteVarInt(login, 0x00);
+        MinecraftWire.WriteString(login, "Alice");
         Frame(stream, login.ToArray());
 
         WakeOnDemandListener.TryReadVarInt(stream);   // the disconnect: it answered, so it woke
@@ -89,7 +89,7 @@ public class WakeAfterAbortedStartTests : IDisposable
 
     private static void Frame(Stream stream, byte[] payload)
     {
-        WakeOnDemandListener.WriteVarInt(stream, payload.Length);
+        MinecraftWire.WriteVarInt(stream, payload.Length);
         stream.Write(payload, 0, payload.Length);
         stream.Flush();
     }
@@ -114,15 +114,6 @@ public class WakeAfterAbortedStartTests : IDisposable
             await Task.Delay(100);
         }
         return condition();
-    }
-
-    private static int FreePort()
-    {
-        var probe = new TcpListener(IPAddress.Loopback, 0);
-        probe.Start();
-        var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-        probe.Stop();
-        return port;
     }
 
     public void Dispose()

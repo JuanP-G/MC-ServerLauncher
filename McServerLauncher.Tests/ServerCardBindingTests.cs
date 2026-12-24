@@ -30,21 +30,29 @@ public class ServerCardBindingTests
     [Fact]
     public void EveryBindingOnTheCardExistsOnTheServerViewModel()
     {
-        var names = Regex.Matches(CardMarkup(), @"=""\{Binding (\w+)\}""").Select(m => m.Groups[1].Value).ToList();
+        var paths = Regex.Matches(CardMarkup(), @"=""\{Binding ([\w.]+)\}""").Select(m => m.Groups[1].Value).ToList();
 
-        Assert.NotEmpty(names);
-        foreach (var name in names)
-            Assert.True(typeof(ServerViewModel).GetProperty(name) is not null,
-                $"ServerViewModel no tiene una propiedad '{name}', y la tarjeta la enlaza");
+        // The signal is the tunnel's: a test that only followed plain names would pass without looking at it.
+        Assert.Contains("Tunnel.SignalBrush", paths);
+        foreach (var path in paths)
+        {
+            var type = typeof(ServerViewModel);
+            foreach (var step in path.Split('.'))
+            {
+                var property = type.GetProperty(step);
+                Assert.True(property is not null, $"{type.Name} no tiene una propiedad '{step}', y la tarjeta enlaza '{path}'");
+                type = property!.PropertyType;
+            }
+        }
     }
 
     [Fact]
     public void TheEditCommandExistsOnTheMainViewModel()
     {
-        var match = Regex.Match(CardMarkup(), @"EditCommand=""\{Binding DataContext\.(\w+),");
+        var match = Regex.Match(CardMarkup(), @"EditCommand=""\{Binding DataContext\.Detail\.(\w+),");
 
         Assert.True(match.Success, "la tarjeta ya no enlaza su comando de edición con la ventana");
-        Assert.True(typeof(MainViewModel).GetProperty(match.Groups[1].Value) is not null,
-            $"MainViewModel no tiene '{match.Groups[1].Value}'");
+        Assert.True(typeof(DetailAreaViewModel).GetProperty(match.Groups[1].Value) is not null,
+            $"DetailAreaViewModel no tiene '{match.Groups[1].Value}'");
     }
 }

@@ -5,6 +5,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using McServerLauncher.Imaging;
 using McServerLauncher.Localization;
 using McServerLauncher.Services;
 

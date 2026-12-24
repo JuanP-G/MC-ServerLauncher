@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
+using McServerLauncher.Imaging;
 using McServerLauncher.Services;
 using McServerLauncher.Views;
 
@@ -124,7 +125,6 @@ public class ColorChooserTests(AvaloniaFixture ui)
         foreach (var prop in new[] { "ColorSuccess", "ColorInfo", "ColorWarning", "ColorError",
             "ConsoleChatColor", "ConsolePlayersColor" })
             Assert.Matches($@"<views:ColorChooser[^>]*Hex=""\{{Binding {prop}, Mode=TwoWay\}}""", Regex.Replace(xaml, @"\s+", " "));
-        Assert.DoesNotContain("HexBrushConverter", xaml);
     }
 }
 
@@ -139,8 +139,8 @@ public class UpdateCheckLookTests
             LocalizationTests.RepoRoot(), "McServerLauncher", "Views", "AboutView.axaml")), @"\s+", " ");
 
         Assert.DoesNotMatch(@"<ProgressBar [^>]*Width=""20""", xaml);
-        Assert.Matches(@"<Panel Classes=""spinner""[^>]*IsVisible=""\{Binding IsCheckingUpdates\}""", xaml);
-        Assert.Matches(@"<ProgressBar Classes=""edgeload""[^>]*IsVisible=""\{Binding IsCheckingUpdates\}""", xaml);
+        Assert.Matches(@"<Panel Classes=""spinner""[^>]*IsVisible=""\{Binding Updates\.IsCheckingUpdates\}""", xaml);
+        Assert.Matches(@"<ProgressBar Classes=""edgeload""[^>]*IsVisible=""\{Binding Updates\.IsCheckingUpdates\}""", xaml);
         Assert.Contains("Panel.spinner[IsVisible=True]", File.ReadAllText(Path.Combine(
             LocalizationTests.RepoRoot(), "McServerLauncher", "Styles", "Motion.axaml")));
     }

@@ -20,15 +20,6 @@ public class WakeListenerDeadlineTests
         IconPath: null,
         DisconnectMessage: "encendiendo");
 
-    private static int FreePort()
-    {
-        var probe = new TcpListener(IPAddress.Loopback, 0);
-        probe.Start();
-        var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-        probe.Stop();
-        return port;
-    }
-
     /// <summary>Announces a big packet and then trickles, the way ReceiveTimeout alone can't catch.</summary>
     private static TcpClient StartSlowClient(int port)
     {
@@ -61,7 +52,7 @@ public class WakeListenerDeadlineTests
     [Fact]
     public async Task SlowDripConnectionIsCutOffByTheDeadline()
     {
-        var port = FreePort();
+        var port = TestPorts.Next();
         using var listener = new WakeOnDemandListener { ConnectionDeadline = ShortDeadline };
         Assert.True(listener.Start(port, Status, _ => true));
 
@@ -79,7 +70,7 @@ public class WakeListenerDeadlineTests
     {
         // The point of the whole finding: filling every slot must not be able to stop the server
         // from being woken. Before the deadline existed, this stayed broken until the app restarted.
-        var port = FreePort();
+        var port = TestPorts.Next();
         using var listener = new WakeOnDemandListener { ConnectionDeadline = ShortDeadline };
         Assert.True(listener.Start(port, Status, _ => true));
 
@@ -102,7 +93,7 @@ public class WakeListenerDeadlineTests
     public async Task NormalClientIsStillServedPromptly()
     {
         // The deadline must not have made the ordinary path any less willing.
-        var port = FreePort();
+        var port = TestPorts.Next();
         using var listener = new WakeOnDemandListener { ConnectionDeadline = ShortDeadline };
         Assert.True(listener.Start(port, Status, _ => true));
 
@@ -135,18 +126,18 @@ public class WakeListenerDeadlineTests
             var stream = client.GetStream();
 
             using var payload = new MemoryStream();
-            WakeOnDemandListener.WriteVarInt(payload, 0x00);
-            WakeOnDemandListener.WriteVarInt(payload, 767);
-            WakeOnDemandListener.WriteString(payload, "127.0.0.1");
+            MinecraftWire.WriteVarInt(payload, 0x00);
+            MinecraftWire.WriteVarInt(payload, 767);
+            MinecraftWire.WriteString(payload, "127.0.0.1");
             payload.WriteByte((byte)(port >> 8));
             payload.WriteByte((byte)(port & 0xFF));
-            WakeOnDemandListener.WriteVarInt(payload, 1);       // next state: status
+            MinecraftWire.WriteVarInt(payload, 1);       // next state: status
 
             var bytes = payload.ToArray();
-            WakeOnDemandListener.WriteVarInt(stream, bytes.Length);
+            MinecraftWire.WriteVarInt(stream, bytes.Length);
             stream.Write(bytes, 0, bytes.Length);
 
-            WakeOnDemandListener.WriteVarInt(stream, 1);        // status request: one byte of body
+            MinecraftWire.WriteVarInt(stream, 1);        // status request: one byte of body
             stream.WriteByte(0x00);
             stream.Flush();
 

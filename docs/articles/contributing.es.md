@@ -54,6 +54,15 @@ sus controles hay que tocarlos desde el hilo que la inicializó. Existe porque u
 veces y nada más lo pillaba: el selector de tipo informando de la selección *anterior* dentro de su
 propio evento de cambio.
 
+Una prueba no debe tocar los datos de quien la ejecuta: dale una carpeta temporal a la clase que escriba (casi
+todas la aceptan en un constructor `internal`). `TestDataFolders` lo hace una sola vez para el registro de
+fallos, en el que puede escribir cualquier código; no cambies una carpeta estática dentro de una prueba,
+porque las demás van en paralelo y también la usan.
+
+Una prueba que necesita un puerto libre se lo pide a `TestPorts.Next()`, nunca al puerto 0 por su cuenta: un
+número que el sistema da y recupera puede volver a darlo, incluso en la llamada siguiente, y entonces la prueba
+falla sin que haya nada mal en el código.
+
 Van en siete capas, y conviene saber a cuál pertenece una prueba nueva:
 
 | Capa | Ejemplo | Qué ve |
@@ -144,10 +153,28 @@ de las veces y del nombre la otra mitad — casi siempre sale mejor arreglar el 
 
 - Mantén la separación **MVVM**: lógica en `Services/` (sin interfaz), estado y comandos enlazables
   en `ViewModels/`, solo code-behind ligero en `Views/`, y datos puros en `Models/`.
+- **Las flechas solo apuntan hacia dentro, y `LayerTests` lo obliga.** `Views` puede usar todo,
+  `ViewModels` usa `Services` y lo que hay debajo, `Services` usa `Models`, y `Models` no usa nada salvo
+  `Localization`. Un view model no toma controles ni selectores de archivos de Avalonia ni crea
+  ventanas; por debajo de los view models no hay Avalonia, salvo las imágenes y colores de `Imaging/`.
+  No hay lista de excepciones: un view model que necesita una ventana la pide por una interfaz de
+  `Shell` (`Dialogs`, `Window`, `Popups`), cuya versión real está en `Views/` y se conecta en
+  `AppShell`. Una carpeta nueva de código hay que añadirla a la prueba diciendo qué puede usar. Un
+  convertidor va en `Converters/`, no en `ViewModels/`.
+- **Un trabajo por clase, y la que empieza a hacer un segundo se parte entonces, no más adelante.**
+  `ServerViewModel` llegó a 2.400 líneas a base de funciones pequeñas, y ninguna parecía la que tocaba parar.
+  Un área nueva de una pantalla tiene su propio view model, que el grande solo crea y enseña como propiedad
+  (`{Binding Tunnel.TunnelAddress}`); una regla va en una clase normal que una prueba pueda construir sola.
+  Antes de darle otro trabajo a `ServerViewModel`, `MainViewModel` o `ServerModsViewModel`, pregunta de quién es.
+- **Una pieza no conoce a la clase que la creó.** Lo que necesita de su dueña le llega en un *host* pequeño: un
+  record de delegados (`ConsoleHost`, `IdleHost`) o una interfaz cuando es mucho (`IPlayerAdminHost`), solo con
+  lo que usa. Lo que le cuenta a su dueña es un evento. Pasarle el view model entero partiría el archivo y
+  dejaría el nudo como estaba, y ninguna prueba podría construir una sin la otra.
 - Una decisión de color se parte en dos: los hex en una clase sin interfaz de `Services/`, los brushes
   de Avalonia al lado en `ViewModels/` — `ConsoleColors`/`ConsolePalette`,
   `NotificationPalette`/`NotificationBrushes`, `ServerTypeCatalog`/`ServerTypeBrushes`. Un color que
-  acaba en `settings.json` no puede necesitar un tipo que sepa que Avalonia existe.
+  acaba en `settings.json` no puede necesitar un tipo que sepa que Avalonia existe: los que un ajuste trae
+  de fábrica están en `Models/DefaultColors`.
 - **Los cuatro colores de estado (bien, información, aviso, error) tienen una sola fuente.** En XAML son
   las brochas `Semantic*` de `App.axaml`; en C# son `NotificationPalette.Default*`. No vuelvas a escribir
   el hex: los avisos, los paneles, los puntos de estado y las líneas de consola deben decir "algo ha
@@ -200,6 +227,10 @@ Cada una está aquí porque saltársela publicó un fallo que ninguna prueba pil
   (`x:CompileBindings="False"`), así que una propiedad que se movió compila y no muestra nada.
   `ViewBindingPathTests` lee todos los `{Binding}` de las vistas, sigue el contexto de datos como lo hace
   Avalonia y falla ante un nombre que su view model ya no tiene; añade ahí una vista cuando crees una.
+- **Mover o renombrar una vista, o un miembro de un view model, puede romper el grabador de vídeos.**
+  `promo/recorder` abre las vistas reales desde fuera de la solución, así que ni las pruebas ni el CI lo
+  compilan, y su escena de los mods estuvo rota sin que nadie lo supiera. Compílalo:
+  `dotnet build promo/recorder -c Release`.
 - **La prueba de un arreglo tiene que fallar con el código de antes.** Compruébalo: repón un
   momento el archivo anterior (`git show HEAD:<ruta>`, o un segundo worktree), ejecuta la prueba y
   mírala ponerse roja. Sin `git stash`: la lista de stashes la comparten todos los worktrees. Una
@@ -218,7 +249,7 @@ Cada una está aquí porque saltársela publicó un fallo que ninguna prueba pil
   se le devuelve a cada fila nueva.
 - **Una opción de la JVM que añade la app va condicionada a la versión de Java.** Una opción que la
   JVM no reconoce le impide arrancar, que es peor que cualquier aviso que se quisiera callar. Ver
-  `ServerProcessManager.ImpliedJvmFlags`, y nunca por encima de lo que el usuario puso en sus
+  `JavaServerArguments.ImpliedJvmFlags`, y nunca por encima de lo que el usuario puso en sus
   argumentos extra. Lo mismo vale para los flags de memoria y para `-javaagent`: `MemoryProfile` da cada
   uno solo a la Java que lo conoce, `GcLogging` solo si se pudo crear su carpeta y `MemoryAgent` solo si
   su jar está en su sitio y esa Java no lo ha rechazado antes.
@@ -238,7 +269,7 @@ Cada una está aquí porque saltársela publicó un fallo que ninguna prueba pil
   puerto ocupado. El historial de jugadores escribía en disco en ese hilo sin nada alrededor, así que un
   disco lleno o un archivo retenido por un antivirus mataba la app. Todo lo que alimenta una línea de la
   consola y no es la consola misma (historial, estadísticas, avisos) sobrevive a sus propios fallos y lo
-  dice una sola vez en el registro (`PlayerHistoryStore.TryAppend`, `PlayerHistoryViewModel.OnServerLine`).
+  dice una sola vez en el registro (`PlayerEventLog.TryAppend`, `PlayerHistoryViewModel.OnServerLine`).
 - **Una regla de nombres tiene dos lectores: el log y el teclado.** Lo que imprime el servidor puede traer
   nombres que el dueño nunca podría teclear: Floodgate registra a un jugador de Bedrock como `.Steve`, y
   una regla escrita para nombres de Java lo sacaba de la lista, así que un servidor con solo jugadores de
@@ -246,7 +277,7 @@ Cada una está aquí porque saltársela publicó un fallo que ninguna prueba pil
   `PlayerNames.IsOnServer`; todo lo que crea un perfil o una ruta a partir de texto tecleado sigue en
   `PlayerNames.IsValid`. El punto es solo el valor por defecto de Floodgate: el dueño puede cambiar
   `username-prefix`, así que `IsOnServer` recibe el prefijo del propio servidor
-  (`FloodgateConfig.ReadUsernamePrefix`, que guarda `ServerViewModel.FloodgatePrefix`), y cada detector
+  (`FloodgateConfig.ReadUsernamePrefix`, que guarda `ServerPlayersViewModel.FloodgatePrefix`), y cada detector
   que lee un nombre lo lleva como último argumento: pásalo, y no dejes el valor por defecto en código
   que sabe qué servidor está leyendo. Un prefijo solo se acepta si está hecho de
   `PlayerNames.PrefixCharacters`, elegidos por lo que no pueden hacer en un comando, en una ruta o en
@@ -506,9 +537,13 @@ la rejilla de funciones de `README.md`.
   `NewServerView` y `ServerSettingsView`. Las confirmaciones se piden en el sitio (el botón de borrar
   el historial en `AdvancedSection` se convierte en la pregunta), no con `MessageBox`. Localiza cada
   texto con `{loc:Loc ...}`. Quedan algunas ventanas de antes (`PlayitApiKeyDialog`,
-  `DeleteServerDialog`, `MessageBox`) que se están pasando dentro; no añadas más.
-- **Servicio:** añade una clase centrada en `Services/`, sin interfaz, e instánciala desde el
-  ViewModel correspondiente (mira cómo `ServerViewModel` compone sus servicios).
+  `DeleteServerDialog`, `MissingDependenciesDialog`, `MessageBox`) que se están pasando dentro; no añadas
+  más. `BlockedLaunchWindow` no es una de ellas: sale cuando no hay ventana principal donde ponerla.
+- **View model:** un área nueva tiene el suyo, con un host para lo que necesita de su dueña (mira
+  [Capas](#capas)). Pide un diálogo, el portapapeles o un aviso emergente por `Shell`, y recibe la interfaz
+  como último argumento opcional si sus pruebas necesitan una falsa. Añade la vista a `ViewBindingPathTests`.
+- **Servicio:** añade una clase centrada en `Services/`, sin interfaz, y créala en la clase cuyo trabajo la
+  necesita, que rara vez es la más grande.
 
 ### Sacar una versión nueva
 1. Sube `<Version>` en `McServerLauncher/McServerLauncher.csproj` — es la **fuente única de verdad**.

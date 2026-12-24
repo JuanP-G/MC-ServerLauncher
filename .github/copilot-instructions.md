@@ -50,16 +50,29 @@ merged yet, ask the maintainer before rewriting it (it needs a force push).
 - **MVVM, strictly layered:** logic goes in `Services/` (UI-free, small focused classes), bindable
   state/commands in `ViewModels/` (`ObservableObject`/`RelayCommand`, no Avalonia controls), and only
   thin code-behind in `Views/`. Models are plain data in `Models/`.
-- Views are **Avalonia XAML** (`.axaml` + `.axaml.cs`). Dialogs are plain `Window`s — there is no
-  `ui:FluentWindow` (that was the old WPF-UI stack; the app migrated off WPF).
-- Value converters live in `ViewModels/`; there is no `Converters/` folder. Attached behaviors are in
+- **`LayerTests` enforces the direction** (`Views` → `ViewModels` → `Services` → `Models`, with
+  `Localization` under all of them). There are no exceptions: move the code, or
+  put what it needs from a window behind an interface in `ViewModels/Shell` (`IDialogService`,
+  `IAppWindow`, `IPopups`), with the real one in `Views/` and connected in `Views/AppShell`.
+- **One job per class; split when the second one arrives, not later.** A new area of a screen gets a view
+  model of its own, exposed by the big one as a property and bound by path (`{Binding Tunnel.TunnelAddress}`).
+  Do not add jobs to `ServerViewModel`, `MainViewModel` or `ServerModsViewModel`.
+- **A piece does not know the class that made it**: what it needs comes in a small *host* (a record of
+  delegates like `ConsoleHost`, or an interface like `IPlayerAdminHost`), what it tells is an event. Never
+  hand it the whole view model.
+- Views are **Avalonia XAML** (`.axaml` + `.axaml.cs`), with no WPF left (`ui:FluentWindow` is not a thing
+  here). **New UI goes inside the main window, never in a new `Window`**: a panel of the detail area, a page of
+  the settings, a question asked in place or a strip (`NoticeStrip`). The few dialogs left from before are
+  asked for through an interface and are being moved in; do not add to them.
+- What decodes a picture or measures a colour is in `Imaging/`, never in `Services/`, which has no Avalonia.
+- Value converters are in `Converters/`, never in `ViewModels/`. Attached behaviors are in
   `Behaviors/`, custom controls in `Controls/`, and the styles more than one view needs in
   `Styles/Shared.axaml` (included from `App.axaml`) rather than inside a view's own `<Window.Styles>`.
 - **Colour decisions are split in two**, and new ones follow the same shape: the data (hex strings)
   in a UI-free class under `Services/`, the Avalonia brushes next to it in `ViewModels/` —
   `ConsoleColors`/`ConsolePalette`, `NotificationPalette`/`NotificationBrushes`,
   `ServerTypeCatalog`/`ServerTypeBrushes`. A colour that ends up in `settings.json` must not need a
-  type that knows Avalonia exists.
+  type that knows Avalonia exists: the ones a setting starts from are in `Models/DefaultColors`.
 - **The four status colours have one source**: the `Semantic*` brushes in `App.axaml` for XAML,
   `NotificationPalette.Default*` for C# — never the hex typed again. **No emoji or tick/warning characters
   in interface text**: a mark is an icon (`FluentIcon`, `FluentIcons.Common.Icon`), a state a colour and a
@@ -117,7 +130,8 @@ repeating, plus the ones a tool can't check:
 - **A constructor assembles; `Activate()` starts.** Timers, sockets, shared-singleton subscriptions
   and network calls never go in a constructor. They go in `Activate()`, mirrored by
   `ShutdownAsync()`, both safe to call twice (`ServerViewModel`, `MainViewModel`). It is what makes
-  them testable, and `MainWindow` calls `MainViewModel.Activate()` from `Loaded`.
+  them testable, and `MainWindow` calls `MainViewModel.Activate()` from `Opened`
+  (never `Loaded`, which Avalonia also raises for a window nobody has shown).
 - **Comments and identifiers are in English** in `McServerLauncher/` (`.axaml` included),
   `McServerLauncher.Tests/` and `.github/workflows/`. (User-facing text is localized, per above.)
   The maintainer's own scripts — `publish.ps1`, `installer/`, `tools/`, `web/_i18n/` — are the one
@@ -183,7 +197,7 @@ something visual use the line icons in `docs/media/icons/`, as the README featur
   that fails when a second copy appears.
 - **State that must survive a rebuild lives outside what gets rebuilt** (pending mod updates are kept
   by `ServerModsViewModel`, not only on the rows it throws away after every update).
-- **JVM options the app adds are gated by the Java version** (`ServerProcessManager.ImpliedJvmFlags`):
+- **JVM options the app adds are gated by the Java version** (`JavaServerArguments.ImpliedJvmFlags`):
   an unrecognised option stops the JVM from starting. The same for the memory flags (`MemoryProfile`),
   the GC log (`GcLogging`) and `-javaagent` (`MemoryAgent`: only with its jar in place, and never again
   on a Java that refused it).
@@ -231,6 +245,13 @@ something visual use the line icons in `docs/media/icons/`, as the README featur
   named pipes and file locks, which .NET implements differently per platform. A test that is only
   meaningful on one platform skips itself on the other.
 - Tests needing real Avalonia controls go through the shared headless `AvaloniaFixture`.
+- **A test must not touch the data of whoever runs it**: give the class under test a temporary folder.
+  `TestDataFolders` does it once for the crash log; never swap a static folder inside a test, since the
+  others run in parallel and use it too.
+- **A free port comes from `TestPorts.Next()`**, never from port 0 opened and closed: the system can give the
+  same number again.
+- **`promo/recorder` is not in the solution or CI** and opens the real views: after moving or renaming a view
+  or a view model's member, run `dotnet build promo/recorder -c Release`.
 - **A test for a fix must fail against the old code** — run it against the old file (`git show HEAD:<path>`, or a second worktree)
   and check it goes red. Not with `git stash`: the stash list is shared by every worktree.
 - Embedded resources with dotted names need `WithCulture=false` and a `LogicalName`: MSBuild reads

@@ -3,6 +3,7 @@
              xmlns:loc="using:McServerLauncher.Localization"
              xmlns:models="using:McServerLauncher.Models"
              xmlns:vm="using:McServerLauncher.ViewModels"
+             xmlns:conv="using:McServerLauncher.Converters"
              xmlns:ic="using:FluentIcons.Avalonia"
              xmlns:controls="using:McServerLauncher.Controls"
              xmlns:local="using:McServerLauncher.Views.ServerSettings"
@@ -134,8 +135,8 @@
                 </Border>
 
                 <Border Classes="verdict" Margin="0,8,0,0" IsVisible="{Binding HasVerdict}"
-                        Classes.fair="{Binding VerdictState, Converter={x:Static vm:StepStateConverters.IsFair}}"
-                        Classes.bad="{Binding VerdictState, Converter={x:Static vm:StepStateConverters.IsBad}}">
+                        Classes.fair="{Binding VerdictState, Converter={x:Static conv:StepStateConverters.IsFair}}"
+                        Classes.bad="{Binding VerdictState, Converter={x:Static conv:StepStateConverters.IsBad}}">
                     <TextBlock Text="{Binding Verdict}" TextWrapping="Wrap" />
                 </Border>
 

@@ -32,7 +32,12 @@ namespace McServerLauncher.Services;
 /// </remarks>
 public class ModLoaderService
 {
-    private static readonly HttpClient Http = AppHttp.Create(TimeSpan.FromMinutes(10));
+    private static readonly HttpClient SharedHttp = AppHttp.Create(TimeSpan.FromMinutes(10));
+
+    private readonly HttpClient _http;
+
+    /// <param name="http">The client to fetch with; the app's own unless a test passes one.</param>
+    public ModLoaderService(HttpClient? http = null) => _http = http ?? SharedHttp;
 
     /// <summary>
     /// A Fabric server jar or a Forge installer is a few MB; this only stops a download that never ends.
@@ -43,7 +48,7 @@ public class ModLoaderService
     public virtual async Task<string> GetLatestFabricLoaderVersionAsync(CancellationToken ct = default)
     {
         var json = await AppHttp.GetStringCappedAsync(
-            Http, "https://meta.fabricmc.net/v2/versions/loader", AppHttp.MaxApiBytes, ct);
+            _http, "https://meta.fabricmc.net/v2/versions/loader", AppHttp.MaxApiBytes, ct);
         using var doc = JsonDocument.Parse(json);
 
         foreach (var element in doc.RootElement.EnumerateArray())
@@ -78,7 +83,7 @@ public class ModLoaderService
 
         log?.Report(Localizer.Get("Msg_DownloadingJar"));
 
-        using var resp = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
+        using var resp = await _http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
         resp.EnsureSuccessStatusCode();
 
         var totalMb = (resp.Content.Headers.ContentLength ?? 0) / (1024.0 * 1024.0);
@@ -138,7 +143,7 @@ public class ModLoaderService
         CancellationToken ct = default)
     {
         var json = await AppHttp.GetStringCappedAsync(
-            Http, "https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json",
+            _http, "https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json",
             AppHttp.MaxApiBytes, ct);
         using var doc = JsonDocument.Parse(json);
         if (!doc.RootElement.TryGetProperty("promos", out var promos))
@@ -160,51 +165,18 @@ public class ModLoaderService
         string forgeVersion, string javaPath, IProgress<string>? log, CancellationToken ct = default)
     {
         var fullId = $"{RemoteVersion.Require(mcVersion)}-{RemoteVersion.Require(forgeVersion)}";
-        var installerUrl =
-            "https://maven.minecraftforge.net/net/minecraftforge/forge/" +
-            $"{fullId}/forge-{fullId}-installer.jar";
-        var installerPath = Path.Combine(folder, $"forge-{fullId}-installer.jar");
 
         log?.Report(Localizer.Format("Msg_ForgeDownloadingInstaller", forgeVersion));
-        using (var resp = await Http.GetAsync(installerUrl, HttpCompletionOption.ResponseHeadersRead, ct))
-        {
-            resp.EnsureSuccessStatusCode();
-
-            // Both checks below run against the temporary copy, so nothing that fails them is ever
-            // left behind under a name java could be pointed at.
-            await AtomicDownload.ToFileAsync(resp.Content, installerPath,
-                verifyAsync: async (part, token) =>
-                {
-                    // TRUST ASSUMPTION (documented, see architecture.md): Forge publishes no
-                    // independent signatures, so the plain-text .sha1 next to each artifact comes
-                    // from the SAME maven as the jar — it protects against corruption/truncation,
-                    // not against a compromised server. But since this jar is about to be EXECUTED
-                    // (java -jar ... --installServer), the check is REQUIRED rather than
-                    // best-effort: no readable .sha1, no install. Maven repos always publish it, so
-                    // a missing one means a broken download path, not a normal condition.
-                    var expectedSha1 = await TryGetRemoteHashAsync(installerUrl + ".sha1", token);
-                    if (string.IsNullOrEmpty(expectedSha1))
-                        throw new UserFacingException(Localizer.Get("Msg_ForgeNoChecksum"));
-
-                    log?.Report(Localizer.Get("Msg_VerifyingChecksum"));
-                    await DownloadVerifier.VerifyAsync(part, expectedSha1, HashAlgorithmName.SHA1, token);
-
-                    // Structural sanity net before handing the jar to java (same idea as the Fabric
-                    // jar validation): it must at least BE a Forge installer.
-                    log?.Report(Localizer.Get("Msg_VerifyingJarStructure"));
-                    ValidateForgeInstallerJar(part);
-                },
-                ct: ct,
-                maxBytes: MaxLoaderBytes);
-        }
-
-        log?.Report(Localizer.Get("Msg_ForgeRunningInstaller"));
-        await RunInstallerAndCleanAsync(installerPath, folder, javaPath, log, ct);
+        await DownloadAndRunInstallerAsync(new Installer(
+            Url: "https://maven.minecraftforge.net/net/minecraftforge/forge/" +
+                 $"{fullId}/forge-{fullId}-installer.jar",
+            // Forge offers nothing stronger than SHA-1.
+            Algorithm: HashAlgorithmName.SHA1,
+            NoChecksumKey: "Msg_ForgeNoChecksum",
+            RunningKey: "Msg_ForgeRunningInstaller"), folder, javaPath, log, ct);
 
         // Modern Forge: an args file under libraries/.
-        var argName = OperatingSystem.IsWindows() ? "win_args.txt" : "unix_args.txt";
-        var argsFile = Path.Combine(folder, "libraries", "net", "minecraftforge", "forge", fullId, argName);
-        if (File.Exists(argsFile))
+        if (HasArgsFile(folder, Models.ServerType.Forge, fullId))
             return new ForgeInstallResult(null, fullId);
 
         // Old Forge (≤1.16.5): a runnable forge jar in the root.
@@ -231,7 +203,7 @@ public class ModLoaderService
         string mcVersion, CancellationToken ct = default)
     {
         var json = await AppHttp.GetStringCappedAsync(
-            Http, "https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/neoforge",
+            _http, "https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/neoforge",
             AppHttp.MaxApiBytes, ct);
 
         using var doc = JsonDocument.Parse(json);
@@ -263,24 +235,63 @@ public class ModLoaderService
         string neoForgeVersion, string javaPath, IProgress<string>? log, CancellationToken ct = default)
     {
         RemoteVersion.Require(neoForgeVersion);
-        var installerUrl = $"{NeoForgeMaven}/{neoForgeVersion}/neoforge-{neoForgeVersion}-installer.jar";
-        var installerPath = Path.Combine(folder, $"neoforge-{neoForgeVersion}-installer.jar");
 
         log?.Report(Localizer.Format("Msg_NeoForgeDownloadingInstaller", neoForgeVersion));
-        using (var resp = await Http.GetAsync(installerUrl, HttpCompletionOption.ResponseHeadersRead, ct))
+        await DownloadAndRunInstallerAsync(new Installer(
+            Url: $"{NeoForgeMaven}/{neoForgeVersion}/neoforge-{neoForgeVersion}-installer.jar",
+            Algorithm: HashAlgorithmName.SHA256,
+            NoChecksumKey: "Msg_NeoForgeNoChecksum",
+            RunningKey: "Msg_NeoForgeRunningInstaller"), folder, javaPath, log, ct);
+
+        // Looked for rather than assumed: if NeoForge ever changes its layout, the caller gets a
+        // clear "no args file" instead of a server that installs and then will not start.
+        return HasArgsFile(folder, Models.ServerType.NeoForge, neoForgeVersion)
+            ? new ForgeInstallResult(null, neoForgeVersion)
+            : new ForgeInstallResult(null, null);
+    }
+
+    // --- The installer both of them publish ---
+
+    /// <summary>What sets one loader's installer apart from another's.</summary>
+    /// <param name="Url">Where it is; its checksum file is the same address plus <c>.sha1</c> or <c>.sha256</c>.</param>
+    /// <param name="Algorithm">The strongest checksum its maven publishes.</param>
+    /// <param name="NoChecksumKey">What to say when there is none, which stops the install.</param>
+    /// <param name="RunningKey">What to say when it is about to run.</param>
+    private sealed record Installer(string Url, HashAlgorithmName Algorithm, string NoChecksumKey,
+        string RunningKey);
+
+    /// <summary>Downloads an installer, refuses it unless it checks out, runs it and takes it away.</summary>
+    private async Task DownloadAndRunInstallerAsync(Installer installer, string folder, string javaPath,
+        IProgress<string>? log, CancellationToken ct)
+    {
+        var installerPath = Path.Combine(folder, installer.Url[(installer.Url.LastIndexOf('/') + 1)..]);
+        var checksumUrl = installer.Url + "." + installer.Algorithm.Name!.ToLowerInvariant();
+
+        using (var resp = await _http.GetAsync(installer.Url, HttpCompletionOption.ResponseHeadersRead, ct))
         {
             resp.EnsureSuccessStatusCode();
 
+            // Both checks below run against the temporary copy, so nothing that fails them is ever
+            // left behind under a name java could be pointed at.
             await AtomicDownload.ToFileAsync(resp.Content, installerPath,
                 verifyAsync: async (part, token) =>
                 {
-                    var expected = await TryGetRemoteHashAsync(installerUrl + ".sha256", token);
+                    // TRUST ASSUMPTION (documented, see architecture.md): neither maven publishes
+                    // independent signatures, so the plain-text checksum next to each artifact comes
+                    // from the SAME server as the jar — it protects against corruption/truncation,
+                    // not against a compromised server. But since this jar is about to be EXECUTED
+                    // (java -jar ... --installServer), the check is REQUIRED rather than
+                    // best-effort: no readable checksum, no install. Maven repos always publish it,
+                    // so a missing one means a broken download path, not a normal condition.
+                    var expected = await TryGetRemoteHashAsync(checksumUrl, token);
                     if (string.IsNullOrEmpty(expected))
-                        throw new UserFacingException(Localizer.Get("Msg_NeoForgeNoChecksum"));
+                        throw new UserFacingException(Localizer.Get(installer.NoChecksumKey));
 
                     log?.Report(Localizer.Get("Msg_VerifyingChecksum"));
-                    await DownloadVerifier.VerifyAsync(part, expected, HashAlgorithmName.SHA256, token);
+                    await DownloadVerifier.VerifyAsync(part, expected, installer.Algorithm, token);
 
+                    // Structural sanity net before handing the jar to java (same idea as the Fabric
+                    // jar validation): it must at least BE an installer.
                     log?.Report(Localizer.Get("Msg_VerifyingJarStructure"));
                     ValidateForgeInstallerJar(part);
                 },
@@ -288,17 +299,13 @@ public class ModLoaderService
                 maxBytes: MaxLoaderBytes);
         }
 
-        log?.Report(Localizer.Get("Msg_NeoForgeRunningInstaller"));
+        log?.Report(Localizer.Get(installer.RunningKey));
         await RunInstallerAndCleanAsync(installerPath, folder, javaPath, log, ct);
-
-        // Looked for rather than assumed: if NeoForge ever changes its layout, the caller gets a
-        // clear "no args file" instead of a server that installs and then will not start.
-        var root = LoaderPaths.LibrariesRoot(folder, Models.ServerType.NeoForge)!;
-        var argsFile = Path.Combine(root, neoForgeVersion, LoaderPaths.ArgsFileName);
-        return File.Exists(argsFile)
-            ? new ForgeInstallResult(null, neoForgeVersion)
-            : new ForgeInstallResult(null, null);
     }
+
+    /// <summary>Whether the install left the args file that modern Forge and NeoForge are launched with.</summary>
+    private static bool HasArgsFile(string folder, Models.ServerType type, string version) =>
+        File.Exists(Path.Combine(LoaderPaths.LibrariesRoot(folder, type)!, version, LoaderPaths.ArgsFileName));
 
     /// <summary>Runs the installer and takes it and its logs away, whether it worked or not.</summary>
     internal static async Task RunInstallerAndCleanAsync(string installerPath, string folder, string javaPath,
@@ -330,7 +337,7 @@ public class ModLoaderService
             StandardOutputEncoding = System.Text.Encoding.UTF8,
             StandardErrorEncoding = System.Text.Encoding.UTF8
         };
-        foreach (var flag in ServerProcessManager.ConsoleEncodingFlags(null)) psi.ArgumentList.Add(flag);
+        foreach (var flag in JavaServerArguments.ConsoleEncodingFlags(null)) psi.ArgumentList.Add(flag);
         psi.ArgumentList.Add("-jar");
         psi.ArgumentList.Add(installerPath);
         psi.ArgumentList.Add("--installServer");
@@ -411,11 +418,11 @@ public class ModLoaderService
     /// the request fails — the Forge install path treats that as a refusal (the installer is about
     /// to be executed, so its checksum is mandatory).
     /// </summary>
-    private static async Task<string?> TryGetRemoteHashAsync(string url, CancellationToken ct)
+    private async Task<string?> TryGetRemoteHashAsync(string url, CancellationToken ct)
     {
         try
         {
-            var text = await AppHttp.GetStringCappedAsync(Http, url, AppHttp.MaxSmallTextBytes, ct);
+            var text = await AppHttp.GetStringCappedAsync(_http, url, AppHttp.MaxSmallTextBytes, ct);
             return HashIn(text);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)

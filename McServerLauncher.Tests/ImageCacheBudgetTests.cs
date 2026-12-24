@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using McServerLauncher.Imaging;
 using McServerLauncher.Services;
 
 namespace McServerLauncher.Tests;

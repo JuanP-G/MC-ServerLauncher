@@ -51,6 +51,13 @@ the whole run — Avalonia can only be initialized once per process, and its con
 from the thread that initialized it. It exists because a bug shipped twice that nothing else could
 catch: the type picker reporting the *previous* selection inside its own change event.
 
+A test must not touch the data of whoever runs it: give a class that writes a temporary folder (most take one
+in an `internal` constructor). `TestDataFolders` does it once for the crash log, which any code can write
+to; do not swap a static folder inside a test, because the others run in parallel and use it too.
+
+A test that needs a free port asks `TestPorts.Next()`, never port 0 of its own: a number the system gives and
+takes back can be given again, even to the next call, and the test then fails with nothing wrong in the code.
+
 They come in seven layers, and it is worth knowing which one a new test belongs to:
 
 | Layer | Example | What it can see |
@@ -137,10 +144,28 @@ the name's fault the other half — prefer fixing the name.
 
 - Keep the **MVVM** split: logic in `Services/` (UI-free), bindable state and commands in
   `ViewModels/`, only thin code-behind in `Views/`, plain data in `Models/`.
+- **The arrows only point inwards, and `LayerTests` enforces it.** `Views` may use everything,
+  `ViewModels` use `Services` and below, `Services` use `Models`, and `Models` use nothing but
+  `Localization`. A view model takes no Avalonia control or file picker and makes no window; below the
+  view models there is no Avalonia, except the pictures and colours of `Imaging/`. There are no
+  exceptions listed: a view model that needs a window asks through an interface in `Shell` (`Dialogs`,
+  `Window`, `Popups`), whose real one is in `Views/` and is connected in `AppShell`. A new folder of
+  code has to be added to the test with what it may use. A value converter goes in `Converters/`, not in
+  `ViewModels/`.
+- **One job per class, and a class that grows a second one is split then, not later.** `ServerViewModel`
+  reached 2,400 lines one small feature at a time, and none of them looked like the one to stop at. A new
+  area of a screen gets a view model of its own, which the big one only makes and exposes as a property
+  (`{Binding Tunnel.TunnelAddress}`); a rule goes in a plain class that a test can build alone. Before adding
+  a job to `ServerViewModel`, `MainViewModel` or `ServerModsViewModel`, ask whose it is.
+- **A piece does not know the class that made it.** What it needs from its owner comes in a small *host*: a
+  record of delegates (`ConsoleHost`, `IdleHost`) or an interface when there is a lot of it
+  (`IPlayerAdminHost`), with only what it uses. What it tells its owner is an event. Handing it the whole view
+  model would split the file and leave the knot as it was, and no test could build one without the other.
 - A colour decision is split in two: the hex strings in a UI-free class under `Services/`, the
   Avalonia brushes beside it in `ViewModels/` — `ConsoleColors`/`ConsolePalette`,
   `NotificationPalette`/`NotificationBrushes`, `ServerTypeCatalog`/`ServerTypeBrushes`. A colour that
-  ends up in `settings.json` must not need a type that knows Avalonia exists.
+  ends up in `settings.json` must not need a type that knows Avalonia exists: the ones a setting starts
+  from are in `Models/DefaultColors`.
 - **The four status colours (fine, info, warning, error) have one source.** In XAML they are the
   `Semantic*` brushes in `App.axaml`; in C# they are `NotificationPalette.Default*`. Do not type the hex
   again — the notices, panels, status dots and console lines are meant to say "something broke" in the
@@ -190,6 +215,9 @@ Each of these is here because breaking it shipped a bug that no test caught at t
   (`x:CompileBindings="False"`), so a property that moved compiles and shows nothing.
   `ViewBindingPathTests` reads every `{Binding}` in the views, follows the data context the way Avalonia
   does and fails on a name its view model no longer has; add a view to its list when you add one.
+- **Moving or renaming a view, or a member of a view model, can break the video recorder.**
+  `promo/recorder` opens the real views from outside the solution, so neither the tests nor CI build it, and
+  its mods scene stayed broken without anybody knowing. Build it: `dotnet build promo/recorder -c Release`.
 - **A test for a fix has to fail against the old code.** Check it — put the old file back for a
   moment (`git show HEAD:<path>`, or a second worktree), run the test, watch it go red. Not with
   `git stash`: the stash list is shared by every worktree. A test that passes either way proves
@@ -206,7 +234,7 @@ Each of these is here because breaking it shipped a bug that no test caught at t
   model and hand it back to each new row.
 - **A JVM option the app adds is gated by the Java version.** An option the JVM does not recognise
   stops it from starting at all, which is worse than any warning it was meant to silence. See
-  `ServerProcessManager.ImpliedJvmFlags`, and never override what the user put in their extra arguments.
+  `JavaServerArguments.ImpliedJvmFlags`, and never override what the user put in their extra arguments.
   The same goes for the memory flags and for `-javaagent`: `MemoryProfile` gives each only to the Java
   that knows it, `GcLogging` only when its folder could be made, and `MemoryAgent` only when its jar is
   in place and this Java has not refused it before.
@@ -224,14 +252,14 @@ Each of these is here because breaking it shipped a bug that no test caught at t
   taken. The player history wrote to disk on that thread with nothing around it, so a full disk or a
   file held by an antivirus killed the app. Whatever a console line feeds that is not the console
   itself (history, statistics, notifications) survives its own failures and says so once in the log
-  (`PlayerHistoryStore.TryAppend`, `PlayerHistoryViewModel.OnServerLine`).
+  (`PlayerEventLog.TryAppend`, `PlayerHistoryViewModel.OnServerLine`).
 - **A name rule has two readers: the log and the keyboard.** What the server prints can contain names the
   owner could never type: Floodgate logs a Bedrock player as `.Steve`, and a rule written for Java names
   dropped them from the player list, so a server with only Bedrock players looked empty and the idle
   timer stopped it. Reading the log goes through `PlayerNames.IsOnServer`; anything that makes a
   profile or a path from typed text stays on `PlayerNames.IsValid`. The dot is only Floodgate's
   default: the owner can change `username-prefix`, so `IsOnServer` takes the server's own prefix
-  (`FloodgateConfig.ReadUsernamePrefix`, kept by `ServerViewModel.FloodgatePrefix`), and every detector
+  (`FloodgateConfig.ReadUsernamePrefix`, kept by `ServerPlayersViewModel.FloodgatePrefix`), and every detector
   that reads a name carries it as its last argument — pass it on, never leave the default in code that
   knows which server it is reading. A prefix is accepted only if it is made of
   `PlayerNames.PrefixCharacters`, chosen for what they cannot do in a command, a path or the chat
@@ -478,9 +506,13 @@ line icons in `docs/media/icons/` (24 px, `#2da44e`), the way the feature grid i
   `ServerSettingsView`. Ask for confirmation in place (the player-history button in
   `AdvancedSection` turns into the question) rather than with `MessageBox`. Localize every text with
   `{loc:Loc ...}`. A few windows remain from before (`PlayitApiKeyDialog`, `DeleteServerDialog`,
-  `MessageBox`) and are being moved in; do not add to them.
-- **Service:** add a focused class in `Services/`, keep it UI-free, and inject/instantiate it from
-  the relevant ViewModel (see how `ServerViewModel` composes its services).
+  `MissingDependenciesDialog`, `MessageBox`) and are being moved in; do not add to them.
+  `BlockedLaunchWindow` is not one of them: it is shown when there is no main window to put it in.
+- **View model:** a new area gets one of its own, with a host for what it needs from its owner (see
+  [Layering](#layering)). It asks for a dialog, the clipboard or a pop-up through `Shell`, and takes the
+  interface as an optional last argument if its tests need a fake. Add the view to `ViewBindingPathTests`.
+- **Service:** add a focused class in `Services/`, keep it UI-free, and make it in the class whose job needs
+  it, which is seldom the biggest one.
 
 ### Release a new version
 1. Bump `<Version>` in `McServerLauncher/McServerLauncher.csproj` — that's the **single source of

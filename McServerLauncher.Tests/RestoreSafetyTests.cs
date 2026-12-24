@@ -46,7 +46,7 @@ public class RestoreSafetyTests : IDisposable
         var zip = Path.Combine(_root, "damaged.zip");
         File.WriteAllText(zip, "this is not a zip");
 
-        Assert.ThrowsAny<Exception>(() => WorldBackupService.ReplaceWorld(World, zip));
+        Assert.ThrowsAny<Exception>(() => WorldRestorer.ReplaceWorld(World, zip));
 
         Assert.Equal("today", File.ReadAllText(Path.Combine(World, "level.dat")));
         Assert.True(File.Exists(Path.Combine(World, "region", "r.0.0.mca")));
@@ -56,7 +56,7 @@ public class RestoreSafetyTests : IDisposable
     [Fact]
     public void AGoodBackupReplacesTheWorldCompletely()
     {
-        WorldBackupService.ReplaceWorld(World, BackupOf("yesterday"));
+        WorldRestorer.ReplaceWorld(World, BackupOf("yesterday"));
 
         Assert.Equal("yesterday", File.ReadAllText(Path.Combine(World, "level.dat")));
         Assert.False(Directory.Exists(Path.Combine(World, "region")));   // replaced, not merged
@@ -71,7 +71,7 @@ public class RestoreSafetyTests : IDisposable
         File.WriteAllText(Path.Combine(World + ".restoring", "stale.dat"), "half");
         Directory.CreateDirectory(World + ".replaced");
 
-        WorldBackupService.ReplaceWorld(World, BackupOf("yesterday"));
+        WorldRestorer.ReplaceWorld(World, BackupOf("yesterday"));
 
         Assert.False(File.Exists(Path.Combine(World, "stale.dat")));
         Assert.False(Directory.Exists(World + ".restoring"));
@@ -86,7 +86,7 @@ public class RestoreSafetyTests : IDisposable
         // used to stay beside it as world.restoring until the next restore.
         File.WriteAllText(World + ".replaced", "in the way");
 
-        Assert.ThrowsAny<IOException>(() => WorldBackupService.ReplaceWorld(World, BackupOf("yesterday")));
+        Assert.ThrowsAny<IOException>(() => WorldRestorer.ReplaceWorld(World, BackupOf("yesterday")));
 
         Assert.Equal("today", File.ReadAllText(Path.Combine(World, "level.dat")));
         Assert.False(Directory.Exists(World + ".restoring"));

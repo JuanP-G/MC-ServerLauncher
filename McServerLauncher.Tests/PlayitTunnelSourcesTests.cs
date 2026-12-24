@@ -1,3 +1,4 @@
+using McServerLauncher.Models;
 using McServerLauncher.Services;
 using McServerLauncher.ViewModels;
 using static McServerLauncher.Services.PlayitApiService;
@@ -26,7 +27,7 @@ public class PlayitTunnelSourcesTests
     public async Task ATunnelOnEitherAgentIsFound()
     {
         // The installed agent holds "multiplatform" on 25566; the app's agent holds nothing.
-        var merged = await FetchFromEveryKeyAsync(["app", "installed"],
+        var merged = await PlayitTunnelCache.FetchFromEveryKeyAsync(["app", "installed"],
             key => key == "installed" ? Answer(Tcp("a", 25566, "multiplatform")) : Answer());
 
         var tunnel = Match(merged, 25566, udp: false);
@@ -38,7 +39,7 @@ public class PlayitTunnelSourcesTests
     [Fact]
     public async Task TheCardForAServerShowsTheAddressOfATunnelOnTheOtherAgent()
     {
-        var merged = await FetchFromEveryKeyAsync(["app", "installed"],
+        var merged = await PlayitTunnelCache.FetchFromEveryKeyAsync(["app", "installed"],
             key => key == "installed" ? Answer(Tcp("a", 25566)) : Answer());
 
         var shown = TunnelAddressSync.Java(merged, 25566);
@@ -52,7 +53,7 @@ public class PlayitTunnelSourcesTests
     {
         var asked = new List<string>();
 
-        await FetchFromEveryKeyAsync(["app", "installed"], key =>
+        await PlayitTunnelCache.FetchFromEveryKeyAsync(["app", "installed"], key =>
         {
             lock (asked) asked.Add(key);
             return Answer();
@@ -64,7 +65,7 @@ public class PlayitTunnelSourcesTests
     [Fact]
     public async Task ATunnelBothAgentsReportIsOneTunnel()
     {
-        var merged = await FetchFromEveryKeyAsync(["app", "installed"], _ => Answer(Tcp("same", 25565)));
+        var merged = await PlayitTunnelCache.FetchFromEveryKeyAsync(["app", "installed"], _ => Answer(Tcp("same", 25565)));
 
         Assert.Single(merged);
     }
@@ -73,7 +74,7 @@ public class PlayitTunnelSourcesTests
     public async Task AKeyPlayitRefusesDoesNotHideTheOthers()
     {
         // A stale playit.toml: the agent was removed, its key no longer opens anything.
-        var merged = await FetchFromEveryKeyAsync(["app", "stale"], key =>
+        var merged = await PlayitTunnelCache.FetchFromEveryKeyAsync(["app", "stale"], key =>
             key == "stale"
                 ? throw new PlayitApiException("auth", "InvalidAgentKey")
                 : Answer(Tcp("a", 25565)));
@@ -84,7 +85,7 @@ public class PlayitTunnelSourcesTests
     [Fact]
     public async Task IfEveryKeyIsRefusedTheAccountWasNotAsked()
     {
-        await Assert.ThrowsAsync<PlayitApiException>(() => FetchFromEveryKeyAsync(["a", "b"],
+        await Assert.ThrowsAsync<PlayitApiException>(() => PlayitTunnelCache.FetchFromEveryKeyAsync(["a", "b"],
             _ => throw new PlayitApiException("auth", "InvalidAgentKey")));
     }
 
@@ -94,15 +95,15 @@ public class PlayitTunnelSourcesTests
         // The other agent answering "nothing" would make a tunnel that lives on the unreachable one
         // look absent: the card would say "no tunnel" and a second one would be made. Not knowing is
         // reported as not knowing.
-        await Assert.ThrowsAsync<HttpRequestException>(() => FetchFromEveryKeyAsync(["app", "installed"],
+        await Assert.ThrowsAsync<HttpRequestException>(() => PlayitTunnelCache.FetchFromEveryKeyAsync(["app", "installed"],
             key => key == "installed" ? throw new HttpRequestException("offline") : Answer()));
     }
 
     [Fact]
     public void TheSameKeyTwiceIsOneAgentAndBlankOnesAreNone()
     {
-        Assert.Equal(["x"], DistinctKeys("x", "x"));
-        Assert.Equal(["x"], DistinctKeys(null, "x", " ", ""));
-        Assert.Empty(DistinctKeys(null, null));
+        Assert.Equal(["x"], PlayitKeys.Distinct("x", "x"));
+        Assert.Equal(["x"], PlayitKeys.Distinct(null, "x", " ", ""));
+        Assert.Empty(PlayitKeys.Distinct(null, null));
     }
 }

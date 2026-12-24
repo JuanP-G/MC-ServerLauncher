@@ -113,10 +113,10 @@ public class CloseAndShutdownTests : IDisposable
             var package = Path.Combine(_dataDir, "package");
 
             // Nothing had been stopped yet (the download failed): nothing to switch back on.
-            main.RecoverFromFailedUpdate("banner", package, stoppedEverything: false);
+            main.Updates.RecoverFromFailedUpdate("banner", package, stoppedEverything: false);
             Assert.Empty(activated);
 
-            main.RecoverFromFailedUpdate("banner", package, stoppedEverything: true);
+            main.Updates.RecoverFromFailedUpdate("banner", package, stoppedEverything: true);
             Assert.Equal(new[] { "one", "two" }, activated);
 
             await main.ShutdownAllAsync();   // stops what coming back switched on

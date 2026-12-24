@@ -63,7 +63,7 @@ public class StartPreparationTests : IDisposable
         string? shownAfter = null;
         _ui.Run(() =>
         {
-            errors = server!.ConsoleLines.Count(l => l.Text.StartsWith(ErrorPrefix,
+            errors = server!.Console.ConsoleLines.Count(l => l.Text.StartsWith(ErrorPrefix,
                 StringComparison.Ordinal));
             canStartAfter = server.CanStart;
             shownAfter = server.StatusText;

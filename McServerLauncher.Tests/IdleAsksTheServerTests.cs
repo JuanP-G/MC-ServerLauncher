@@ -84,9 +84,9 @@ public class IdleAsksTheServerTests : IDisposable
                 if (json is null) return;   // enable-status=false: the server just hangs up
 
                 var body = new MemoryStream();
-                ConnectionProbe.WriteVarInt(body, 0x00);
+                MinecraftWire.WriteVarInt(body, 0x00);
                 var text = Encoding.UTF8.GetBytes(json);
-                ConnectionProbe.WriteVarInt(body, text.Length);
+                MinecraftWire.WriteVarInt(body, text.Length);
                 body.Write(text);
                 WritePacket(stream, body.ToArray());
 
@@ -101,7 +101,7 @@ public class IdleAsksTheServerTests : IDisposable
 
     private static byte[] ReadPacket(Stream stream)
     {
-        var buffer = new byte[ConnectionProbe.ReadVarInt(stream)];
+        var buffer = new byte[MinecraftWire.ReadVarInt(stream)];
         stream.ReadExactly(buffer);
         return buffer;
     }
@@ -109,7 +109,7 @@ public class IdleAsksTheServerTests : IDisposable
     private static void WritePacket(Stream stream, byte[] payload)
     {
         var framed = new MemoryStream();
-        ConnectionProbe.WriteVarInt(framed, payload.Length);
+        MinecraftWire.WriteVarInt(framed, payload.Length);
         framed.Write(payload);
         stream.Write(framed.ToArray());
     }
@@ -155,10 +155,7 @@ public class IdleAsksTheServerTests : IDisposable
     [Fact]
     public async Task NothingListeningGivesNoAnswer()
     {
-        var probe = new TcpListener(IPAddress.Loopback, 0);
-        probe.Start();
-        var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-        probe.Stop();
+        var port = TestPorts.Next();
 
         Assert.Null(await ConnectionProbe.PlayersOnlineAsync(null, port, TimeSpan.FromSeconds(2)));
     }
@@ -167,10 +164,7 @@ public class IdleAsksTheServerTests : IDisposable
 
     private WakeOnDemandController Controller(Action start)
     {
-        var probe = new TcpListener(IPAddress.Loopback, 0);
-        probe.Start();
-        var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-        probe.Stop();
+        var port = TestPorts.Next();
         File.WriteAllText(Path.Combine(_folder, "server.properties"), $"server-port={port}\n");
 
         var config = new ServerConfig { FolderPath = _folder, WakeOnDemand = true };
@@ -197,17 +191,17 @@ public class IdleAsksTheServerTests : IDisposable
         var stream = client.GetStream();
 
         var handshake = new MemoryStream();
-        ConnectionProbe.WriteVarInt(handshake, 0x00);
-        ConnectionProbe.WriteVarInt(handshake, 776);
-        ConnectionProbe.WriteVarInt(handshake, 9);
+        MinecraftWire.WriteVarInt(handshake, 0x00);
+        MinecraftWire.WriteVarInt(handshake, 776);
+        MinecraftWire.WriteVarInt(handshake, 9);
         handshake.Write(Encoding.UTF8.GetBytes("localhost"));
         handshake.Write([0x63, 0xDD]);
-        ConnectionProbe.WriteVarInt(handshake, 2);   // login
+        MinecraftWire.WriteVarInt(handshake, 2);   // login
         WritePacket(stream, handshake.ToArray());
 
         var login = new MemoryStream();
-        ConnectionProbe.WriteVarInt(login, 0x00);
-        ConnectionProbe.WriteVarInt(login, 5);
+        MinecraftWire.WriteVarInt(login, 0x00);
+        MinecraftWire.WriteVarInt(login, 5);
         login.Write(Encoding.UTF8.GetBytes("Alice"));
         WritePacket(stream, login.ToArray());
 

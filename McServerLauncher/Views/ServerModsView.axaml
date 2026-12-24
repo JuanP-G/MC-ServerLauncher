@@ -3,6 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:McServerLauncher.ViewModels"
+             xmlns:conv="using:McServerLauncher.Converters"
              xmlns:views="using:McServerLauncher.Views"
              xmlns:loc="using:McServerLauncher.Localization"
              xmlns:b="using:McServerLauncher.Behaviors"
@@ -135,8 +136,8 @@
                                 <TextBlock Text="{loc:Loc Filters}" />
                                 <Border CornerRadius="8" Padding="6,0"
                                         Background="{StaticResource SemanticInfoPanel}"
-                                        VerticalAlignment="Center" IsVisible="{Binding HasSelectedTags}">
-                                    <TextBlock Text="{Binding SelectedTags.Count}" FontSize="11"
+                                        VerticalAlignment="Center" IsVisible="{Binding Search.HasSelectedTags}">
+                                    <TextBlock Text="{Binding Search.SelectedTags.Count}" FontSize="11"
                                                Foreground="{StaticResource SemanticInfo}"
                                                FontWeight="SemiBold" />
                                 </Border>
@@ -149,8 +150,8 @@
                                              plus the buttons left the search box no room at all. -->
                                         <TextBlock Classes="popupTitle" Text="{loc:Loc Sort_Label}" />
                                         <ComboBox HorizontalAlignment="Stretch" Margin="0,0,0,12"
-                                                  ItemsSource="{Binding SortOptions}"
-                                                  SelectedIndex="{Binding SelectedSortIndex}" />
+                                                  ItemsSource="{Binding Search.SortOptions}"
+                                                  SelectedIndex="{Binding Search.SelectedSortIndex}" />
 
                                         <!-- Where a project runs. Not drawn on a plugin server, which
                                              has no client to put anything on. -->
@@ -158,8 +159,8 @@
                                             <TextBlock Classes="popupTitle" Text="{loc:Loc Side_Label}" />
                                             <TextBlock Classes="popupHint" Text="{loc:Loc Side_Hint}" />
                                             <ComboBox HorizontalAlignment="Stretch" Margin="0,0,0,12"
-                                                      ItemsSource="{Binding SideOptions}"
-                                                      SelectedIndex="{Binding SelectedSideIndex}" />
+                                                      ItemsSource="{Binding Search.SideOptions}"
+                                                      SelectedIndex="{Binding Search.SelectedSideIndex}" />
                                         </StackPanel>
 
                                         <!-- Padding on the right reserves a gutter for the floating
@@ -173,13 +174,13 @@
                                                            Text="{loc:Loc Filters_Categories}" />
                                                 <TextBlock Classes="popupHint"
                                                            Text="{loc:Loc Filters_CategoriesHint}" />
-                                                <ItemsControl ItemsSource="{Binding FacetTags}">
+                                                <ItemsControl ItemsSource="{Binding Search.FacetTags}">
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate>
                                                             <CheckBox Content="{Binding Label}" FontSize="12"
                                                                 MinHeight="0" Margin="0,1"
                                                                 IsChecked="{Binding IsActive, Mode=OneWay}"
-                                                                Command="{Binding $parent[ItemsControl].DataContext.ToggleTagCommand}"
+                                                                Command="{Binding $parent[ItemsControl].DataContext.Search.ToggleTagCommand}"
                                                                 CommandParameter="{Binding}" />
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
@@ -190,13 +191,13 @@
                                                            Margin="0,12,0,2" />
                                                 <TextBlock Classes="popupHint"
                                                            Text="{loc:Loc Filters_TopicsHint}" />
-                                                <ItemsControl ItemsSource="{Binding QueryTags}">
+                                                <ItemsControl ItemsSource="{Binding Search.QueryTags}">
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate>
                                                             <CheckBox Content="{Binding Label}" FontSize="12"
                                                                 MinHeight="0" Margin="0,1"
                                                                 IsChecked="{Binding IsActive, Mode=OneWay}"
-                                                                Command="{Binding $parent[ItemsControl].DataContext.ToggleTagCommand}"
+                                                                Command="{Binding $parent[ItemsControl].DataContext.Search.ToggleTagCommand}"
                                                                 CommandParameter="{Binding}" />
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
@@ -206,7 +207,7 @@
 
                                         <Button HorizontalAlignment="Right" Margin="0,10,0,0" Padding="10,4"
                                                 Content="{loc:Loc Filters_Clear}" FontSize="12"
-                                                Command="{Binding ClearFiltersCommand}" />
+                                                Command="{Binding Search.ClearFiltersCommand}" />
                                     </StackPanel>
                                 </Flyout>
                             </Button.Flyout>
@@ -225,14 +226,14 @@
                             </Button.Flyout>
                         </Button>
 
-                        <TextBox Grid.Column="0" MinWidth="90" Text="{Binding SearchQuery}" Margin="0,0,8,0"
+                        <TextBox Grid.Column="0" MinWidth="90" Text="{Binding Search.SearchQuery}" Margin="0,0,8,0"
                                  PlaceholderText="{Binding SearchPlaceholder}">
                             <TextBox.KeyBindings>
-                                <KeyBinding Gesture="Enter" Command="{Binding SearchCommand}" />
+                                <KeyBinding Gesture="Enter" Command="{Binding Search.SearchCommand}" />
                             </TextBox.KeyBindings>
                             <TextBox.InnerRightContent>
                                 <Button Background="Transparent" BorderThickness="0" Padding="6,2"
-                                        Command="{Binding SearchCommand}" IsEnabled="{Binding !IsSearching}"
+                                        Command="{Binding Search.SearchCommand}" IsEnabled="{Binding !Search.IsSearching}"
                                         ToolTip.Tip="{loc:Loc Search}">
                                     <ic:FluentIcon Icon="Search" />
                                 </Button>
@@ -247,7 +248,7 @@
                          scrolls: clipped, a third line of filters could not be seen or removed. -->
                     <ScrollViewer Grid.Row="1" Margin="0,0,0,6" MaxHeight="58"
                                   HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding ActiveFilters}">
+                        <ItemsControl ItemsSource="{Binding Search.ActiveFilters}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel Orientation="Horizontal" />
@@ -271,7 +272,7 @@
                                                 VerticalAlignment="Center"
                                                 IsVisible="{Binding CanRemove}"
                                                 ToolTip.Tip="{loc:Loc Tip_RemoveFilter}"
-                                                Command="{Binding $parent[ItemsControl].DataContext.RemoveTagCommand}"
+                                                Command="{Binding $parent[ItemsControl].DataContext.Search.RemoveTagCommand}"
                                                 CommandParameter="{Binding Tag}">
                                                 <ic:FluentIcon Icon="Dismiss" FontSize="11"
                                                                Foreground="White" />
@@ -288,12 +289,12 @@
                          top of each other, and a Grid with no definitions of its own is where the
                          resize crash came from. -->
                     <Panel Grid.Row="2">
-                        <TextBlock Text="{Binding SearchStatus}" Opacity="0.7" TextWrapping="Wrap"
+                        <TextBlock Text="{Binding Search.SearchStatus}" Opacity="0.7" TextWrapping="Wrap"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"
                                    TextAlignment="Center" MaxWidth="320"
-                                   IsVisible="{Binding !SearchResults.Count}" />
+                                   IsVisible="{Binding !Search.SearchResults.Count}" />
 
-                        <Grid IsVisible="{Binding SearchResults.Count}" RowDefinitions="Auto,*,Auto">
+                        <Grid IsVisible="{Binding Search.SearchResults.Count}" RowDefinitions="Auto,*,Auto">
                             <!-- Reloading shows a thin bar rather than emptying the list, which used
                                  to blank the panel for the length of a request. -->
                             <ProgressBar Grid.Row="0" IsIndeterminate="True" Height="2"
@@ -302,7 +303,7 @@
                             <!-- ResetScrollBehavior reads the collection change: a Reset means a new
                                  set of results and goes back to the top, an Add means "load more"
                                  and leaves the position alone. -->
-                            <ListBox Grid.Row="1" Classes="results" ItemsSource="{Binding SearchResults}"
+                            <ListBox Grid.Row="1" Classes="results" ItemsSource="{Binding Search.SearchResults}"
                                      Background="Transparent" BorderThickness="0"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                      b:ResetScrollBehavior.ResetOnReset="True">
@@ -425,8 +426,8 @@
                             </ListBox>
 
                             <Button Grid.Row="2" HorizontalAlignment="Center" Margin="0,8,0,0"
-                                    Command="{Binding LoadMoreCommand}" IsVisible="{Binding CanLoadMore}"
-                                    IsEnabled="{Binding !IsSearching}">
+                                    Command="{Binding Search.LoadMoreCommand}" IsVisible="{Binding Search.CanLoadMore}"
+                                    IsEnabled="{Binding !Search.IsSearching}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <ic:FluentIcon Icon="ChevronDown" />
                                     <TextBlock Text="{loc:Loc LoadMore}" />
@@ -441,8 +442,8 @@
                      draws on top. A success fades away by itself; a failure waits to be read. -->
                 <Border VerticalAlignment="Bottom" HorizontalAlignment="Stretch"
                     Margin="0,0,0,4" CornerRadius="6" Padding="10,6"
-                    IsVisible="{Binding HasInstallNotice}"
-                    Background="{Binding InstallFailed, Converter={x:Static vm:NoticeBrushConverter.Instance}}">
+                    IsVisible="{Binding Notice.HasInstallNotice}"
+                    Background="{Binding Notice.InstallFailed, Converter={x:Static conv:NoticeBrushConverter.Instance}}">
                     <!-- The row must be declared Auto. A Grid with no RowDefinitions gets a single
                          star row, which measured against the panel's height made the banner ask for
                          all 766px of it and cover the whole store. -->
@@ -450,17 +451,17 @@
                         <ic:FluentIcon Grid.Column="0" Icon="Warning"
                                        Foreground="{StaticResource SemanticDanger}"
                                        Margin="0,0,8,0"
-                                       VerticalAlignment="Center" IsVisible="{Binding InstallFailed}" />
+                                       VerticalAlignment="Center" IsVisible="{Binding Notice.InstallFailed}" />
                         <ic:FluentIcon Grid.Column="0" Icon="CheckmarkCircle"
                                        Foreground="{StaticResource SemanticOk}"
                                        Margin="0,0,8,0"
-                                       VerticalAlignment="Center" IsVisible="{Binding !InstallFailed}" />
-                        <TextBlock Grid.Column="1" Text="{Binding InstallNotice}" Foreground="White"
+                                       VerticalAlignment="Center" IsVisible="{Binding !Notice.InstallFailed}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Notice.InstallNotice}" Foreground="White"
                                    FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" />
                         <Button Grid.Column="2" Padding="4" MinWidth="0" MinHeight="0"
                                 Background="Transparent" BorderThickness="0" VerticalAlignment="Center"
                                 ToolTip.Tip="{loc:Loc Tip_DismissNotice}"
-                                Command="{Binding DismissInstallNoticeCommand}">
+                                Command="{Binding Notice.DismissInstallNoticeCommand}">
                             <ic:FluentIcon Icon="Dismiss" FontSize="12" Foreground="White" />
                         </Button>
                     </Grid>
@@ -490,7 +491,7 @@
 
                     <!-- Hidden on plugin servers: a plugin runs in the server and never goes near
                          a player's machine, so a pack of them is a zip nobody can do anything with. -->
-                    <Button Grid.Column="2" Command="{Binding ExportModpackCommand}" Padding="6,4"
+                    <Button Grid.Column="2" Command="{Binding Export.ExportModpackCommand}" Padding="6,4"
                             Margin="0,0,8,0"
                             IsVisible="{Binding !IsPluginBased}" ToolTip.Tip="{loc:Loc Export_Modpack}">
                         <ic:FluentIcon Icon="Share" />
@@ -601,33 +602,33 @@
                     <!-- The library mods the installed ones need and nobody installed. Found by the
                          same scan as the updates, and shown here because the alternative place the
                          user learns about it is the loader refusing to start. -->
-                    <Border IsVisible="{Binding HasMissingDependencies}" Margin="0,0,0,8" Padding="10,8"
+                    <Border IsVisible="{Binding MissingLibraries.HasMissingDependencies}" Margin="0,0,0,8" Padding="10,8"
                             Background="{StaticResource SemanticWarnFill}"
                             BorderBrush="{StaticResource SemanticWarnEdge}" BorderThickness="1"
                             CornerRadius="6">
                         <StackPanel Spacing="8">
-                            <TextBlock Text="{Binding MissingDependencyText}" TextWrapping="Wrap"
+                            <TextBlock Text="{Binding MissingLibraries.MissingDependencyText}" TextWrapping="Wrap"
                                        FontSize="12" Foreground="{StaticResource SemanticWarn}" />
                             <Button Content="{loc:Loc Deps_InstallMissing}" HorizontalAlignment="Right"
-                                    Padding="10,4" IsEnabled="{Binding !IsInstallingDependencies}"
-                                    Command="{Binding InstallMissingDependenciesCommand}" />
+                                    Padding="10,4" IsEnabled="{Binding !MissingLibraries.IsInstallingDependencies}"
+                                    Command="{Binding MissingLibraries.InstallMissingDependenciesCommand}" />
                         </StackPanel>
                     </Border>
 
                     <!-- The client-only mods added for the players. Folded by default and drawn only
                          when there is one: it is a list the server never reads, and most servers will
                          not have it. -->
-                    <Expander IsVisible="{Binding HasClientPack}" IsExpanded="False" Margin="0,0,0,8"
+                    <Expander IsVisible="{Binding PlayerPack.HasClientPack}" IsExpanded="False" Margin="0,0,0,8"
                               HorizontalAlignment="Stretch" Padding="6,0,6,6">
                         <Expander.Header>
-                            <TextBlock Text="{Binding ClientPackTitleText}" FontSize="12"
+                            <TextBlock Text="{Binding PlayerPack.ClientPackTitleText}" FontSize="12"
                                        FontWeight="SemiBold"
                                        TextWrapping="Wrap" />
                         </Expander.Header>
                         <StackPanel Spacing="4">
                             <TextBlock Text="{loc:Loc PlayerPack_Hint}" FontSize="11" Opacity="0.65"
                                        TextWrapping="Wrap" />
-                            <ItemsControl ItemsSource="{Binding ClientPackMods}">
+                            <ItemsControl ItemsSource="{Binding PlayerPack.ClientPackMods}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Grid ColumnDefinitions="*,Auto" Margin="0,2">
@@ -636,7 +637,7 @@
                                                        TextTrimming="CharacterEllipsis" />
                                             <Button Grid.Column="1" ToolTip.Tip="{loc:Loc PlayerPack_Remove}"
                                                 Background="Transparent" Padding="4"
-                                                Command="{Binding $parent[ItemsControl].DataContext.RemoveFromClientPackCommand}"
+                                                Command="{Binding $parent[ItemsControl].DataContext.PlayerPack.RemoveFromClientPackCommand}"
                                                 CommandParameter="{Binding}">
                                                 <ic:FluentIcon Icon="Delete" FontSize="14"
                                                                Foreground="{StaticResource SemanticDanger}" />
@@ -653,26 +654,26 @@
                          order to serve the rare one. Naming the files it left out is what makes
                          this actionable rather than unsettling, and putting them back is one click
                          over the same zip — no picker, no second dialog. -->
-                    <Border IsVisible="{Binding HasExportNotice}" Margin="0,0,0,8" Padding="10,8"
+                    <Border IsVisible="{Binding Export.HasExportNotice}" Margin="0,0,0,8" Padding="10,8"
                             Background="{StaticResource SemanticWarnFill}"
                             BorderBrush="{StaticResource SemanticWarnEdge}" BorderThickness="1"
                             CornerRadius="6">
                         <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding ExportNotice}"
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Export.ExportNotice}"
                                        TextWrapping="Wrap"
                                        FontSize="12" Foreground="{StaticResource SemanticWarn}"
                                        VerticalAlignment="Center" />
                             <Button Grid.Row="0" Grid.Column="1" Background="Transparent" Padding="4"
                                     Margin="8,0,0,0"
                                     VerticalAlignment="Top" ToolTip.Tip="{loc:Loc Export_DismissNotice}"
-                                    Command="{Binding DismissExportNoticeCommand}">
+                                    Command="{Binding Export.DismissExportNoticeCommand}">
                                 <ic:FluentIcon Icon="Dismiss" />
                             </Button>
                             <Button Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,8,0,0"
                                     HorizontalAlignment="Right" Padding="10,4"
                                     Content="{loc:Loc Export_IncludeAnyway}"
-                                    IsVisible="{Binding CanIncludeExcludedAnyway}"
-                                    Command="{Binding IncludeExcludedAnywayCommand}" />
+                                    IsVisible="{Binding Export.CanIncludeExcludedAnyway}"
+                                    Command="{Binding Export.IncludeExcludedAnywayCommand}" />
                         </Grid>
                     </Border>
                 </StackPanel>
@@ -687,7 +688,7 @@
                             <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,4">
                                 <TextBlock Grid.Column="0" Text="{Binding FileName}" FontSize="13"
                                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                                    Opacity="{Binding IsEnabled, Converter={x:Static vm:BoolOpacityConverter.Instance}}" />
+                                    Opacity="{Binding IsEnabled, Converter={x:Static conv:BoolOpacityConverter.Instance}}" />
                                 <Button Grid.Column="1" Margin="0,0,4,0" Background="Transparent" Padding="4"
                                     VerticalAlignment="Center"
                                     IsVisible="{Binding UpdateAvailable}"

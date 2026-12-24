@@ -91,5 +91,15 @@ The GitHub release is written from the same file, so the app and GitHub say the 
 - A download link from an API response is fetched only from a host in `TrustedHosts`
   (`AppHttp.RequireAllowedUrl` before, `RequireAllowedFinalUrl` after redirects), and a remote file name
   goes through `AtomicDownload.PathIn(folder, name, ".jar")`.
+- A test must not touch the data of whoever runs it: give the class a temporary folder, and never swap a
+  static folder inside a test, because the others run in parallel (`TestDataFolders`).
+- The layers only point inwards (`Views` → `ViewModels` → `Services` → `Models`) and `LayerTests`
+  enforces it, with no exceptions listed: a view model that needs a window asks through `Shell`.
+- One job per class: a new area of a screen gets its own view model with a small host for what it needs, never
+  another job for `ServerViewModel`, `MainViewModel` or `ServerModsViewModel` ("Layering" in contributing).
+- New UI goes inside the main window, never in a new `Window` ("Add a new screen, page or service").
+- A test that needs a free port asks `TestPorts.Next()`, never port 0 of its own.
+- After moving or renaming a view or a view model's member, build the video recorder, which CI does not:
+  `dotnet build promo/recorder -c Release`.
 - A new convention or workflow goes into `docs/articles/contributing.md`, `contributing.es.md`,
   `.github/copilot-instructions.md` **and this file**.

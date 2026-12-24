@@ -75,11 +75,11 @@ public class NetherNetTunnelTests
               "proto": "udp", "local_port": 19132, "port": {"from": 35465, "to": 35466}}]}
             """);
 
-        Assert.True(ParsePorts(list.RootElement).Listed!.Single().IsNetherNet);
-        Assert.True(ParseRunData(run.RootElement).Tunnels.Single().IsNetherNet);
-        Assert.Equal("not-a-real-token", ParseNetherNetToken(list.RootElement, "new"));
-        Assert.Null(ParseNetherNetToken(list.RootElement, "other"));
-        Assert.DoesNotContain("not-a-real-token", ParsePorts(list.RootElement).Listed!.Single().ToString());
+        Assert.True(PlayitReplies.ParsePorts(list.RootElement).Listed!.Single().IsNetherNet);
+        Assert.True(PlayitReplies.ParseRunData(run.RootElement).Tunnels.Single().IsNetherNet);
+        Assert.Equal("not-a-real-token", PlayitReplies.ParseNetherNetToken(list.RootElement, "new"));
+        Assert.Null(PlayitReplies.ParseNetherNetToken(list.RootElement, "other"));
+        Assert.DoesNotContain("not-a-real-token", PlayitReplies.ParsePorts(list.RootElement).Listed!.Single().ToString());
     }
 
     [Fact]

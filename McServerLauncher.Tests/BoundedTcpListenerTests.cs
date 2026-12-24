@@ -10,15 +10,6 @@ namespace McServerLauncher.Tests;
 /// </summary>
 public class BoundedTcpListenerTests
 {
-    private static int FreePort()
-    {
-        var probe = new TcpListener(IPAddress.Loopback, 0);
-        probe.Start();
-        var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-        probe.Stop();
-        return port;
-    }
-
     private static async Task<TcpClient> ConnectAsync(int port)
     {
         var client = new TcpClient();
@@ -29,7 +20,7 @@ public class BoundedTcpListenerTests
     [Fact]
     public async Task ItHandsEachConnectionToTheCallback()
     {
-        var port = FreePort();
+        var port = TestPorts.Next();
         using var listener = new BoundedTcpListener(stream => stream.Write(new byte[] { 42 }));
         Assert.True(listener.Start(port));
 
@@ -60,7 +51,7 @@ public class BoundedTcpListenerTests
     [Fact]
     public async Task StopReleasesThePort()
     {
-        var port = FreePort();
+        var port = TestPorts.Next();
         var listener = new BoundedTcpListener(_ => { });
         Assert.True(listener.Start(port));
 
@@ -76,7 +67,7 @@ public class BoundedTcpListenerTests
     [Fact]
     public async Task ConnectionsPastTheCapAreClosedAtOnce()
     {
-        var port = FreePort();
+        var port = TestPorts.Next();
         using var release = new ManualResetEventSlim();
         using var listener = new BoundedTcpListener(_ => release.Wait(TimeSpan.FromSeconds(20)));
         Assert.True(listener.Start(port));
@@ -102,7 +93,7 @@ public class BoundedTcpListenerTests
     [Fact]
     public async Task ADeadlineClosesAConnectionThatKeepsTheCallbackBusy()
     {
-        var port = FreePort();
+        var port = TestPorts.Next();
         using var listener = new BoundedTcpListener(stream => stream.ReadByte())
         {
             ConnectionDeadline = TimeSpan.FromMilliseconds(500)

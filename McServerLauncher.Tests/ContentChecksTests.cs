@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
+using McServerLauncher.Imaging;
 using McServerLauncher.Models;
 using McServerLauncher.Models.Modrinth;
 using McServerLauncher.Services;

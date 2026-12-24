@@ -31,7 +31,7 @@ public class ViewBindingPathTests
         NoMisses("MainWindow.axaml", typeof(MainViewModel), atLeast: 100);
 
     [Theory]
-    [InlineData("PlayersTabView.axaml", typeof(ServerViewModel))]
+    [InlineData("PlayersTabView.axaml", typeof(ServerPlayersViewModel))]
     [InlineData("ServerModsView.axaml", typeof(ServerModsViewModel))]
     [InlineData("ServerBackupsView.axaml", typeof(ServerBackupsViewModel))]
     [InlineData("TunnelsView.axaml", typeof(TunnelsViewModel))]
@@ -98,7 +98,7 @@ public class ViewBindingPathTests
     public void AnAncestorBindingReadsTheContextOfThatAncestor()
     {
         var xaml = $"<Window {Ns}><ListBox ItemsSource=\"{{Binding Servers}}\"><ListBox.ItemTemplate><DataTemplate>" +
-                   "<Button Command=\"{Binding DataContext.UpdateNowCommand, RelativeSource={RelativeSource AncestorType=Window}}\"/>" +
+                   "<Button Command=\"{Binding DataContext.Updates.UpdateNowCommand, RelativeSource={RelativeSource AncestorType=Window}}\"/>" +
                    "<Button Command=\"{Binding DataContext.Nope, RelativeSource={RelativeSource AncestorType=Window}}\"/>" +
                    "</DataTemplate></ListBox.ItemTemplate></ListBox></Window>";
         var misses = XamlBindingChecker.Check(xaml, typeof(MainViewModel));

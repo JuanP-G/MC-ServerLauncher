@@ -8,9 +8,8 @@ namespace McServerLauncher.Services;
 /// <remarks>
 /// <para>
 /// Free of any UI framework, the same split <see cref="NotificationPalette"/> keeps from
-/// <c>NotificationBrushes</c>: hex strings are data and can be referenced from
-/// <see cref="AppSettings"/>, which is serialized to settings.json and should not know Avalonia
-/// exists. The brushes are built next door in <c>ConsolePalette</c>.
+/// <c>NotificationBrushes</c>: hex strings are data. The ones a setting starts from are in
+/// <see cref="DefaultColors"/>, and the brushes are built in <c>ConsolePalette</c>.
 /// </para>
 /// <para>
 /// Four of the six kinds take their colour from the notification settings, on purpose: red should
@@ -34,10 +33,10 @@ public static class ConsoleColors
     public const string Command = "#FFFFFF";
 
     /// <summary>Player chat. Distinct from everything the server says on its own.</summary>
-    public const string DefaultChat = "#9CDCFE";
+    public const string DefaultChat = DefaultColors.Chat;
 
     /// <summary>Somebody joining, leaving or dying.</summary>
-    public const string DefaultPlayers = "#C5A5F5";
+    public const string DefaultPlayers = DefaultColors.Players;
 
     /// <summary>The hex a kind is drawn in, given the settings that apply.</summary>
     public static string HexFor(ConsoleLineKind kind, NotificationSettings? levels,

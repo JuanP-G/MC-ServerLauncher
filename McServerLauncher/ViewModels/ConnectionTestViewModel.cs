@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
 using Avalonia;
-using Avalonia.Input.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using McServerLauncher.Localization;
@@ -51,7 +50,7 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
         Steps.Add(LocalStep);
         Steps.Add(InternetStep);
         Steps.Add(TunnelStep);
-        if (server.IsCrossplayOn) Steps.Add(BedrockStep);
+        if (server.Crossplay.IsCrossplayOn) Steps.Add(BedrockStep);
         Reset();
     }
 
@@ -240,8 +239,8 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
     private RunState BeginRun()
     {
         // Crossplay may have been switched on or off since the last run.
-        if (_server.IsCrossplayOn && !Steps.Contains(BedrockStep)) Steps.Add(BedrockStep);
-        if (!_server.IsCrossplayOn) Steps.Remove(BedrockStep);
+        if (_server.Crossplay.IsCrossplayOn && !Steps.Contains(BedrockStep)) Steps.Add(BedrockStep);
+        if (!_server.Crossplay.IsCrossplayOn) Steps.Remove(BedrockStep);
 
         IsTesting = true;
         Reset();
@@ -288,18 +287,18 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
     {
         InternetStep.Set(StepState.Running, Localizer.Get("Net_StepInternet"), Localizer.Get("Net_Measuring"));
         var internet = await ConnectionProbe.SampleAsync(
-            c => ConnectionProbe.TcpRoundTripAsync(ConnectionProbe.LatencyHost, 443, Wait, c),
+            c => LineProbe.TcpRoundTripAsync(LineProbe.LatencyHost, 443, Wait, c),
             Samples, TimeSpan.FromMilliseconds(100), Live(InternetStep), ct);
         Rows.Add(ProbeRow.From(Localizer.Get("Net_RowInternet"), internet));
 
         if (internet.AnyReply)
         {
             InternetStep.Detail = Localizer.Get("Net_MeasuringDown");
-            run.Down = await ConnectionProbe.DownloadAsync(25_000_000, TimeSpan.FromSeconds(6), ct);
+            run.Down = await LineProbe.DownloadAsync(25_000_000, TimeSpan.FromSeconds(6), ct);
             DownloadText = Mbps(run.Down);
             InternetStep.Badge = "↓ " + DownloadText;
             InternetStep.Detail = Localizer.Get("Net_MeasuringUp");
-            run.Up = await ConnectionProbe.UploadAsync(10_000_000, TimeSpan.FromSeconds(6), ct);
+            run.Up = await LineProbe.UploadAsync(10_000_000, TimeSpan.FromSeconds(6), ct);
             UploadText = Mbps(run.Up);
             PeakText = Bytes(run.Up.PeakBytesPerSecond) + "/s";
         }
@@ -309,7 +308,7 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
     /// <summary>The Java tunnel: pings the public address the way a player's game would.</summary>
     private async Task TestJavaTunnelAsync(RunState run, CancellationToken ct)
     {
-        var address = _server.Config.PlayitEnabled ? _server.TunnelAddress : null;
+        var address = _server.Config.PlayitEnabled ? _server.Tunnel.TunnelAddress : null;
         if (string.IsNullOrWhiteSpace(address))
         {
             TunnelStep.Set(StepState.Skipped, Localizer.Get("Net_NoTunnel"), Localizer.Get("Net_NoTunnelDetail"));
@@ -322,7 +321,7 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
         }
 
         TunnelStep.Set(StepState.Running, Localizer.Get("Net_StepTunnel"), Localizer.Get("Net_Measuring"));
-        var (host, publicPort) = await ConnectionProbe.ResolveJavaAsync(address, ct);
+        var (host, publicPort) = await JavaAddress.ResolveJavaAsync(address, ct);
         run.Addresses.Add($"{Localizer.Get("Net_RowTunnel")}: {address} → {host}:{publicPort}");
 
         // The server's own protocol number: Playit's edge refuses the -1 status tools send.
@@ -366,10 +365,10 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
         run.Addresses.Add($"{Localizer.Get("Net_RowBedrock")}: 127.0.0.1:{port}");
 
         var local = await ConnectionProbe.SampleAsync(
-            c => ConnectionProbe.TcpRoundTripAsync("127.0.0.1", port, Wait, c),
+            c => LineProbe.TcpRoundTripAsync("127.0.0.1", port, Wait, c),
             Samples, Gap, Live(BedrockStep), ct);
         var (state, key) = JudgeBedrock(local.AnyReply,
-            hasTunnel: !string.IsNullOrWhiteSpace(_server.BedrockHost), signaling);
+            hasTunnel: !string.IsNullOrWhiteSpace(_server.Crossplay.BedrockHost), signaling);
         BedrockStep.Set(state, Localizer.Get(key), Localizer.Get(key + "Detail"),
             local.AnyReply ? $"TCP {port}" : Localizer.Get("Net_NoAnswer"));
         Rows.Add(ProbeRow.From(Localizer.Get("Net_RowBedrock"), local));
@@ -391,7 +390,7 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
         try
         {
             return path is not null && File.Exists(path)
-                ? GeyserConfigService.SignalingMode(File.ReadAllText(path))
+                ? GeyserConfigService.SignalingMode(AtomicTextFile.Read(path))
                 : "builtin";
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -548,13 +547,7 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
     [RelayCommand(CanExecute = nameof(CanCopy))]
     private async Task CopyReport()
     {
-        if (AppWindows.Main?.Clipboard is not { } clipboard) return;
-        try
-        {
-            await clipboard.SetTextAsync(Report);
-            CopyText = Localizer.Get("Net_Copied");
-        }
-        catch { /* clipboard busy */ }
+        if (await Shell.Window.CopyAsync(Report)) CopyText = Localizer.Get("Net_Copied");
     }
 
     // ---------------------------------------------------------------- formats

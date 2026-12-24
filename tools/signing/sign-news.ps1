@@ -101,10 +101,11 @@ if (-not (Test-Path $script:PrivateKeyPath)) {
 }
 if (-not $Passphrase) { $Passphrase = Read-SigningPassphrase }
 
-$env:MCSL_KEY_PASS = $Passphrase
 $work = Join-Path ([IO.Path]::GetTempPath()) ("mcsl-sign-" + [IO.Path]::GetRandomFileName())
-New-Item -ItemType Directory $work | Out-Null
 try {
+    # La contraseña, dentro del try: si algo falla desde aquí, el finally la quita de la sesión.
+    $env:MCSL_KEY_PASS = $Passphrase
+    New-Item -ItemType Directory $work | Out-Null
     # El resumen es el de los bytes que se van a escribir (aún no están en el disco).
     $sha = [Security.Cryptography.SHA256]::Create()
     $hash = ([BitConverter]::ToString($sha.ComputeHash($bytes)) -replace '-', '').ToLower()

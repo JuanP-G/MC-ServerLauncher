@@ -1,4 +1,3 @@
-using Avalonia.Controls;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
@@ -12,8 +11,17 @@ public class BackupLowsTests(AvaloniaFixture ui) : IDisposable
 {
     private sealed class AcceptingDialogs : IDialogService
     {
-        public Task ShowAsync(string message, string title, Window? owner = null) => Task.CompletedTask;
-        public Task<bool> ConfirmAsync(string message, string title, Window? owner = null) =>
+        public Task<PlayitAnswer?> AskPlayitAccountAsync() => Task.FromResult<PlayitAnswer?>(null);
+
+        public Task<string?> PickZipDestinationAsync(string title, string suggestedName) =>
+            Task.FromResult<string?>(null);
+
+        public Task<MissingDependenciesChoice> AskMissingDependenciesAsync(string serverName,
+            IReadOnlyList<ContentDependencyCheck.Missing> missing) =>
+            Task.FromResult(MissingDependenciesChoice.Cancel);
+
+        public Task ShowAsync(string message, string title) => Task.CompletedTask;
+        public Task<bool> ConfirmAsync(string message, string title) =>
             Task.FromResult(true);
     }
 
@@ -40,14 +48,14 @@ public class BackupLowsTests(AvaloniaFixture ui) : IDisposable
             var server = new ServerViewModel(Config());
             server.Backups.EnsureLoaded();
 
-            var dialogs = Dialogs.Current;
-            Dialogs.Current = new AcceptingDialogs();
+            var dialogs = Shell.Dialogs;
+            Shell.Dialogs = new AcceptingDialogs();
             try
             {
                 using (File.Open(zip, FileMode.Open, FileAccess.Read, FileShare.None))
                     server.Backups.DeleteCommand.Execute(server.Backups.Items.Single());
             }
-            finally { Dialogs.Current = dialogs; }
+            finally { Shell.Dialogs = dialogs; }
 
             Assert.True(File.Exists(zip));
             Assert.Contains(Localizer.Get("Err_FileInUse").Split('{')[0], server.Backups.StatusText);

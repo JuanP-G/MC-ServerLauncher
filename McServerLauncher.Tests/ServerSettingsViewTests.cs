@@ -414,7 +414,7 @@ public class ServerSettingsFlowTests : IDisposable
 
     private static void Touch(MainViewModel main)
     {
-        main.ServerSettingsPanel!.Section(ServerSettingsPage.Game)
+        ((ServerSettingsView)main.Detail.ServerSettingsPanel!).Section(ServerSettingsPage.Game)
             .FindControl<ToggleSwitch>("HardcoreToggle")!.IsChecked = true;
         AvaloniaFixture.Pump();
     }
@@ -423,78 +423,78 @@ public class ServerSettingsFlowTests : IDisposable
     public void TheCardsPencilAndConfigureOpenTheSamePage() =>
         _ui.Run(() =>
         {
-            var main = new MainViewModel(_dataDir);
+            var main = new MainViewModel(_dataDir) { Panels = new ServerPanels() };
 
-            main.EditAppearanceCommand.Execute(null);
-            var panel = main.ServerSettingsPanel;
+            main.Detail.EditAppearanceCommand.Execute(null);
+            var panel = (ServerSettingsView)main.Detail.ServerSettingsPanel!;
             Assert.NotNull(panel);
             Assert.Equal(ServerSettingsPage.Appearance, panel!.Page);
-            Assert.True(main.IsEditingServer);
-            Assert.False(main.ShowServerDetail);
+            Assert.True(main.Detail.IsEditingServer);
+            Assert.False(main.Detail.ShowServerDetail);
 
-            main.ConfigureServerCommand.Execute(null);
-            Assert.Same(panel, main.ServerSettingsPanel);
+            main.Detail.ConfigureServerCommand.Execute(null);
+            Assert.Same(panel, main.Detail.ServerSettingsPanel);
         });
 
     [Fact]
     public void PickingAnotherServerLeavesCleanSettings() =>
         _ui.Run(() =>
         {
-            var main = new MainViewModel(_dataDir);
-            main.ConfigureServerCommand.Execute(null);
+            var main = new MainViewModel(_dataDir) { Panels = new ServerPanels() };
+            main.Detail.ConfigureServerCommand.Execute(null);
 
             main.SelectedServer = main.Servers[1];
 
-            Assert.Null(main.ServerSettingsPanel);
-            Assert.True(main.ShowServerDetail);
+            Assert.Null(main.Detail.ServerSettingsPanel);
+            Assert.True(main.Detail.ShowServerDetail);
         });
 
     [Fact]
     public void PickingAnotherServerWithSomethingUnsavedGoesBack() =>
         _ui.Run(() =>
         {
-            var main = new MainViewModel(_dataDir);
+            var main = new MainViewModel(_dataDir) { Panels = new ServerPanels() };
             var first = main.SelectedServer;
-            main.ConfigureServerCommand.Execute(null);
+            main.Detail.ConfigureServerCommand.Execute(null);
             Touch(main);
 
             main.SelectedServer = main.Servers[1];
             AvaloniaFixture.Pump();
 
             Assert.Same(first, main.SelectedServer);
-            Assert.NotNull(main.ServerSettingsPanel);
-            Assert.Contains("nudged", main.ServerSettingsPanel!.FindControl<Border>("SaveBar")!.Classes);
+            Assert.NotNull(main.Detail.ServerSettingsPanel);
+            Assert.Contains("nudged", ((ServerSettingsView)main.Detail.ServerSettingsPanel!).FindControl<Border>("SaveBar")!.Classes);
         });
 
     [Fact]
     public void AnotherSectionIsRefusedWithSomethingUnsavedAndAllowedWithout() =>
         _ui.Run(() =>
         {
-            var main = new MainViewModel(_dataDir);
-            main.ConfigureServerCommand.Execute(null);
+            var main = new MainViewModel(_dataDir) { Panels = new ServerPanels() };
+            main.Detail.ConfigureServerCommand.Execute(null);
             Touch(main);
 
             main.ShowAboutCommand.Execute(null);
             Assert.True(main.IsServersSection);
 
-            main.ServerSettingsPanel!.Discard();
+            ((ServerSettingsView)main.Detail.ServerSettingsPanel!).Discard();
             main.ShowAboutCommand.Execute(null);
             Assert.True(main.IsAboutSection);
-            Assert.NotNull(main.ServerSettingsPanel);   // kept: nothing was lost by looking away
+            Assert.NotNull(main.Detail.ServerSettingsPanel);   // kept: nothing was lost by looking away
         });
 
     [Fact]
     public void ClosingTheWindowIsHeldOnceForUnsavedSettings() =>
         _ui.Run(() =>
         {
-            var main = new MainViewModel(_dataDir);
-            Assert.False(main.HoldCloseForUnsavedSettings());
+            var main = new MainViewModel(_dataDir) { Panels = new ServerPanels() };
+            Assert.False(main.Detail.HoldCloseForUnsavedSettings());
 
-            main.ConfigureServerCommand.Execute(null);
+            main.Detail.ConfigureServerCommand.Execute(null);
             Touch(main);
             main.ShowServersCommand.Execute(null);
 
-            Assert.True(main.HoldCloseForUnsavedSettings());
+            Assert.True(main.Detail.HoldCloseForUnsavedSettings());
             Assert.True(main.IsServersSection);
         });
 
@@ -502,27 +502,18 @@ public class ServerSettingsFlowTests : IDisposable
     public void ARenameIsSavedToServersJson() =>
         _ui.Run(() =>
         {
-            var main = new MainViewModel(_dataDir);
-            main.EditAppearanceCommand.Execute(null);
-            main.ServerSettingsPanel!.Section(ServerSettingsPage.Appearance)
+            var main = new MainViewModel(_dataDir) { Panels = new ServerPanels() };
+            main.Detail.EditAppearanceCommand.Execute(null);
+            ((ServerSettingsView)main.Detail.ServerSettingsPanel!).Section(ServerSettingsPage.Appearance)
                 .FindControl<TextBox>("NameBox")!.Text = "renombrado";
             AvaloniaFixture.Pump();
 
-            Assert.True(main.ServerSettingsPanel.Save());
+            Assert.True(((ServerSettingsView)main.Detail.ServerSettingsPanel!).Save());
             AvaloniaFixture.Pump();
 
             Assert.Equal("renombrado", main.SelectedServer!.Name);
             Assert.Contains("renombrado", File.ReadAllText(Path.Combine(_dataDir, "servers.json")));
         });
-
-    private static int FreePort()
-    {
-        var probe = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
-        probe.Start();
-        var port = ((System.Net.IPEndPoint)probe.LocalEndpoint).Port;
-        probe.Stop();
-        return port;
-    }
 
     /// <summary>Whether something is listening on <paramref name="port"/>.</summary>
     /// <remarks>
@@ -549,20 +540,20 @@ public class ServerSettingsFlowTests : IDisposable
     {
         // The listener read the port once and kept it: after a change it went on answering on the
         // old one, and players knocking on the new one woke nothing until the server next stopped.
-        var (before, after) = (FreePort(), FreePort());
+        var (before, after) = (TestPorts.Next(), TestPorts.Next());
         File.WriteAllText(Path.Combine(_dataDir, "uno", "server.properties"), $"server-port={before}");
         MainViewModel? main = null;
 
         _ui.Run(() =>
         {
-            main = new MainViewModel(_dataDir);
+            main = new MainViewModel(_dataDir) { Panels = new ServerPanels() };
             main.SelectedServer!.Config.WakeOnDemand = true;   // listening on the old port
-            main.ConfigureServerCommand.Execute(null);
-            main.ServerSettingsPanel!.Section(ServerSettingsPage.Network)
+            main.Detail.ConfigureServerCommand.Execute(null);
+            ((ServerSettingsView)main.Detail.ServerSettingsPanel!).Section(ServerSettingsPage.Network)
                 .FindControl<NumericUpDown>("PortBox")!.Value = after;
             AvaloniaFixture.Pump();
 
-            Assert.True(main.ServerSettingsPanel.Save());
+            Assert.True(((ServerSettingsView)main.Detail.ServerSettingsPanel!).Save());
             AvaloniaFixture.Pump();
         });
 
@@ -583,13 +574,13 @@ public class ServerSettingsFlowTests : IDisposable
         {
             // Two servers on one port: one of them fails to start, or never wakes on demand.
             File.WriteAllText(Path.Combine(_dataDir, "dos", "server.properties"), "server-port=25570");
-            var main = new MainViewModel(_dataDir);
-            main.ConfigureServerCommand.Execute(null);
-            var network = main.ServerSettingsPanel!.Section(ServerSettingsPage.Network);
+            var main = new MainViewModel(_dataDir) { Panels = new ServerPanels() };
+            main.Detail.ConfigureServerCommand.Execute(null);
+            var network = ((ServerSettingsView)main.Detail.ServerSettingsPanel!).Section(ServerSettingsPage.Network);
             network.FindControl<NumericUpDown>("PortBox")!.Value = 25570;
             AvaloniaFixture.Pump();
 
-            Assert.False(main.ServerSettingsPanel.Save());
+            Assert.False(((ServerSettingsView)main.Detail.ServerSettingsPanel!).Save());
 
             var warning = network.FindControl<TextBlock>("PortWarning")!;
             Assert.True(warning.IsVisible);
@@ -600,9 +591,9 @@ public class ServerSettingsFlowTests : IDisposable
     public void AServersJsonThatCannotBeWrittenIsSaidOnTheBar() =>
         _ui.Run(() =>
         {
-            var main = new MainViewModel(_dataDir);
-            main.EditAppearanceCommand.Execute(null);
-            var panel = main.ServerSettingsPanel!;
+            var main = new MainViewModel(_dataDir) { Panels = new ServerPanels() };
+            main.Detail.EditAppearanceCommand.Execute(null);
+            var panel = (ServerSettingsView)main.Detail.ServerSettingsPanel!;
             panel.Section(ServerSettingsPage.Appearance).FindControl<TextBox>("NameBox")!.Text = "renombrado";
             AvaloniaFixture.Pump();
 

@@ -40,11 +40,7 @@ public class StartPreflightTests : IDisposable
     [Fact]
     public async Task APortNothingListensOnLetsTheStartThrough()
     {
-        // Found by asking the OS for a free one, then letting it go.
-        var probe = new TcpListener(IPAddress.Loopback, 0);
-        probe.Start();
-        var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-        probe.Stop();
+        var port = TestPorts.Next();
         WritePort(port);
 
         Assert.True(await Preflight(Config()).PortIsFreeAsync(isAutoRestart: false));

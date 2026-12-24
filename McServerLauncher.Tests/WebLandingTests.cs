@@ -317,4 +317,35 @@ public class WebLandingTests
         // The invite the app itself opens, so that both change together.
         Assert.Contains("url=" + Services.AppLinks.Discord + "\"", Web("go", "discord", "index.html"));
     }
+
+    /// <summary>
+    /// The 404 holds the five languages in one file, and each button icon was copied into every one
+    /// of them: it is defined once and used from each.
+    /// </summary>
+    [Fact]
+    public void TheErrorPageDrawsEachIconOnce()
+    {
+        var icons = Regex.Matches(Web("404.html"), @"<svg class=""i""[^>]*>(.*?)</svg>")
+            .Select(m => m.Groups[1].Value).ToList();
+
+        Assert.NotEmpty(icons);
+        Assert.All(icons, inside => Assert.Matches(@"^<use href=""#i-[a-z]+""/>$", inside));
+    }
+
+    /// <summary>
+    /// The 404's script picks the language before the first paint, so it cannot wait for the page to
+    /// tell it which there are: it keeps a list, which has to be the generator's.
+    /// </summary>
+    [Fact]
+    public void TheErrorPageKnowsTheSameLanguagesAsTheSite()
+    {
+        static string[] Codes(string source) =>
+            Regex.Matches(Regex.Match(source, @"\bLANGS = \[([^\]]+)\]").Groups[1].Value, @"[a-z]{2}")
+                .Select(m => m.Value).ToArray();
+
+        var site = Codes(Web("_i18n", "guides.py"));
+
+        Assert.NotEmpty(site);
+        Assert.Equal(site, Codes(Web("assets", "404.js")));
+    }
 }

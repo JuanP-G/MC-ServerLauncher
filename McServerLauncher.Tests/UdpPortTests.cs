@@ -27,9 +27,9 @@ public class UdpPortTests
     [Fact]
     public void ClosingItFreesItAgain()
     {
-        int port;
-        using (var socket = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0)))
-            port = ((IPEndPoint)socket.Client.LocalEndPoint!).Port;
+        var port = TestPorts.Next();
+        using (new UdpClient(new IPEndPoint(IPAddress.Loopback, port)))
+            Assert.True(new PortService().IsUdpPortInUse(port));
 
         // A port left permanently "in use" after its holder went away would push every new Bedrock
         // server one number further along for ever.
@@ -42,11 +42,11 @@ public class UdpPortTests
         // The test that proves the two tables are actually different: a TCP listener must not make
         // the same number look busy to the UDP check. Get this wrong and Bedrock ports are chosen
         // by consulting a table that says nothing about them.
-        var listener = new TcpListener(IPAddress.Loopback, 0);
+        var port = TestPorts.Next();   // free on UDP too, or the second answer would be somebody else's
+        var listener = new TcpListener(IPAddress.Loopback, port);
         listener.Start();
         try
         {
-            var port = ((IPEndPoint)listener.LocalEndpoint).Port;
             var ports = new PortService();
 
             Assert.True(ports.IsPortInUse(port));

@@ -1,5 +1,4 @@
 using McServerLauncher.Services;
-using static McServerLauncher.Services.PlayitApiService;
 
 namespace McServerLauncher.Tests;
 

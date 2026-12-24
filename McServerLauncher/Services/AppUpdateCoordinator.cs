@@ -30,7 +30,7 @@ namespace McServerLauncher.Services;
 /// </remarks>
 public sealed class AppUpdateCoordinator
 {
-    /// <summary>A package that passed both checks: where it is, and the SHA-256 it was verified as.</summary>
+    /// <summary>A package that passed both checks: where it is, and the SHA-256 that was signed.</summary>
     /// <remarks>
     /// The hash travels with the path because it is what the installer is checked against once more,
     /// at the moment it runs, by <see cref="SelfUpdater"/>: the file sat on disk in between.
@@ -71,7 +71,7 @@ public sealed class AppUpdateCoordinator
 
     /// <summary>
     /// Downloads the package of <paramref name="offer"/> into <paramref name="folder"/> and returns
-    /// it, with the checksum it matched, once the checksum and the signature both hold.
+    /// it, with the SHA-256 its signature covers, once the checksum and the signature both hold.
     /// </summary>
     /// <param name="offer">The release being installed.</param>
     /// <param name="folder">Where the package is saved; see <see cref="NewPackageFolder"/>.</param>
@@ -102,16 +102,18 @@ public sealed class AppUpdateCoordinator
         // The version and the name are the ones the release is offered under, so a package signed
         // as another version or another file does not pass as this one.
         onPhase?.Invoke(Phase.VerifyingSignature);
-        var signed = await Task.Run(() => UpdateSignature.Verify(
+        var signedSha256 = await Task.Run(() => UpdateSignature.VerifiedSha256(
             dest, offer.Version, offer.PackageName ?? "", signature, _trustedKeys), ct);
-        if (!signed)
+        if (signedSha256 is null)
         {
             // A package that failed this is not left lying where the next step could find it.
             FileCleanup.TryDelete(dest);
             throw new UserFacingException(Localizer.Get("Msg_UpdateBadSignature"));
         }
 
-        return new VerifiedPackage(dest, expectedSha256);
+        // The hash the signature covers, not the one from SHA256SUMS.txt: that file is not signed, and
+        // the package may have changed on disk between the two checks.
+        return new VerifiedPackage(dest, signedSha256);
     }
 
     /// <summary>

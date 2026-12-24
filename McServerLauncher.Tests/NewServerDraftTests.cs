@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using McServerLauncher.Models;
 using McServerLauncher.ViewModels;
+using McServerLauncher.Views;
 
 namespace McServerLauncher.Tests;
 
@@ -46,48 +47,48 @@ public class NewServerDraftTests : IDisposable
         _ui.Run(() =>
         {
             // The previous server used to stay highlighted, as if it were the one on screen.
-            var main = new MainViewModel(_dataDir);
+            var main = new MainViewModel(_dataDir) { Panels = new ServerPanels() };
             Assert.NotNull(main.SelectedServer);
 
-            main.ShowNewServerCommand.Execute(null);
+            main.Detail.ShowNewServerCommand.Execute(null);
 
             Assert.Null(main.SelectedServer);
-            Assert.True(main.IsCreatingServer);
-            Assert.False(main.ShowServerDetail);
+            Assert.True(main.Detail.IsCreatingServer);
+            Assert.False(main.Detail.ShowServerDetail);
         });
 
     [Fact]
     public void PickingAServerShowsItAndKeepsTheUnfinishedOneAsADraft() =>
         _ui.Run(() =>
         {
-            var main = new MainViewModel(_dataDir);
-            main.ShowNewServerCommand.Execute(null);
-            var draft = main.NewServerPanel;
+            var main = new MainViewModel(_dataDir) { Panels = new ServerPanels() };
+            main.Detail.ShowNewServerCommand.Execute(null);
+            var draft = main.Detail.NewServerPanel;
 
             main.SelectedServer = main.Servers[1];
 
-            Assert.False(main.IsCreatingServer);
-            Assert.True(main.ShowServerDetail);
-            Assert.True(main.HasNewServerDraft);
+            Assert.False(main.Detail.IsCreatingServer);
+            Assert.True(main.Detail.ShowServerDetail);
+            Assert.True(main.Detail.HasNewServerDraft);
 
-            main.ShowNewServerCommand.Execute(null);
-            Assert.Same(draft, main.NewServerPanel);   // back where it was left
-            Assert.False(main.HasNewServerDraft);
+            main.Detail.ShowNewServerCommand.Execute(null);
+            Assert.Same(draft, main.Detail.NewServerPanel);   // back where it was left
+            Assert.False(main.Detail.HasNewServerDraft);
         });
 
     [Fact]
     public void CancellingGoesBackToTheServerThatWasOnScreen() =>
         _ui.Run(() =>
         {
-            var main = new MainViewModel(_dataDir);
+            var main = new MainViewModel(_dataDir) { Panels = new ServerPanels() };
             main.SelectedServer = main.Servers[1];
-            main.ShowNewServerCommand.Execute(null);
+            main.Detail.ShowNewServerCommand.Execute(null);
 
-            main.NewServerPanel!.FindControl<Button>("CancelButton")!
+            ((NewServerView)main.Detail.NewServerPanel!).FindControl<Button>("CancelButton")!
                 .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
-            Assert.Null(main.NewServerPanel);
-            Assert.False(main.IsCreatingServer);
+            Assert.Null(main.Detail.NewServerPanel);
+            Assert.False(main.Detail.IsCreatingServer);
             Assert.Same(main.Servers[1], main.SelectedServer);
         });
 }

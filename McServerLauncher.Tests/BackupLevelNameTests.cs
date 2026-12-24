@@ -54,7 +54,7 @@ public class BackupLevelNameTests : IDisposable
     [InlineData("worlds/survival")]
     public void AFolderInsideTheServerIsAWorld(string level)
     {
-        var world = WorldBackupService.WorldFolderFor(Server, level);
+        var world = WorldLayout.WorldFolderFor(Server, level);
 
         Assert.NotNull(world);
         Assert.StartsWith(Path.GetFullPath(Server) + Path.DirectorySeparatorChar, world);
@@ -69,11 +69,11 @@ public class BackupLevelNameTests : IDisposable
     [InlineData("backups")]
     [InlineData("backups/world")]
     public void AnythingElseIsNot(string level) =>
-        Assert.Null(WorldBackupService.WorldFolderFor(Server, level));
+        Assert.Null(WorldLayout.WorldFolderFor(Server, level));
 
     [Fact]
     public void AnAbsolutePathIsNot() =>
-        Assert.Null(WorldBackupService.WorldFolderFor(Server, Path.GetFullPath(_root)));
+        Assert.Null(WorldLayout.WorldFolderFor(Server, Path.GetFullPath(_root)));
 
     [Fact]
     public async Task RestoringWithTheServerFolderAsTheWorldDeletesNothing()

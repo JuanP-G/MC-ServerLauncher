@@ -59,7 +59,7 @@ public class LocalizationTests
     /// </remarks>
     private static readonly string[] BuiltNames =
     {
-        "Cmd_",            // ServerViewModel.Cmd: "Cmd_Say" + "_Title" / "_Desc"
+        "Cmd_",            // ServerConsoleViewModel.Cmd: "Cmd_Say" + "_Title" / "_Desc"
         "Console_Kind",    // ConsoleKindFilter: "Console_Kind" + the kind
         "MotdColor_",      // the colour chooser: "MotdColor_" + the code
         "News_Area_",      // NewsEntryViewModel.Areas: "News_Area_" + the area

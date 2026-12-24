@@ -34,6 +34,10 @@ indent_size = 4
 [*.{ps1,psm1,py,js}]
 indent_size = 4
 
+# Windows PowerShell 5.1 reads a script without a byte-order mark as ANSI and breaks its accents.
+[*.{ps1,psm1}]
+charset = utf-8-bom
+
 # ----------------------------------------------------------------------------------------------
 # C#
 # ----------------------------------------------------------------------------------------------

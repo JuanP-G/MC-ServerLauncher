@@ -5,6 +5,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using McServerLauncher.Imaging;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
@@ -446,7 +447,7 @@ public sealed partial class PlayerDetailsViewModel : ObservableObject
 /// </remarks>
 public sealed partial class PlayerHistoryViewModel : ObservableObject
 {
-    private readonly ServerViewModel _server;
+    private readonly ServerPlayersViewModel _players;
     private PlayerHistoryStore? _store;
     private int _started;
     private bool _hasLoadedOnce;
@@ -455,9 +456,9 @@ public sealed partial class PlayerHistoryViewModel : ObservableObject
     /// <summary>How long requests to rebuild the list are gathered before one of them is obeyed.</summary>
     private static readonly TimeSpan CoalesceWindow = TimeSpan.FromMilliseconds(250);
 
-    public PlayerHistoryViewModel(ServerViewModel server) => _server = server;
+    public PlayerHistoryViewModel(ServerPlayersViewModel players) => _players = players;
 
-    private PlayerHistoryStore Store => _store ??= PlayerHistoryStore.For(_server.Config.Id);
+    private PlayerHistoryStore Store => _store ??= PlayerHistoryStore.For(_players.Config.Id);
 
     /// <summary>
     /// One Reset per rebuild instead of one notification per player: the list is emptied and refilled
@@ -535,9 +536,9 @@ public sealed partial class PlayerHistoryViewModel : ObservableObject
         if (!PlayerHistoryPreferences.Current.Enabled) return;
 
         IsImporting = !Store.Imported;
-        var folder = _server.Config.FolderPath;
-        var running = _server.IsRunning;
-        var prefix = _server.FloodgatePrefix;
+        var folder = _players.Config.FolderPath;
+        var running = _players.IsRunning;
+        var prefix = _players.FloodgatePrefix;
         _ = Task.Run(() =>
         {
             try
@@ -568,7 +569,7 @@ public sealed partial class PlayerHistoryViewModel : ObservableObject
         // down from the server's output thread, with the Java process left running behind it.
         try
         {
-            var prefix = _server.FloodgatePrefix;
+            var prefix = _players.FloodgatePrefix;
             if (PlayerEventParser.UuidOf(line, prefix) is { } uuid)
             {
                 Store.RecordUuid(uuid.Player, uuid.Uuid);
@@ -622,14 +623,14 @@ public sealed partial class PlayerHistoryViewModel : ObservableObject
     public void Refresh()
     {
         var now = DateTime.UtcNow;
-        var online = _server.ConnectedPlayers.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var online = _players.ConnectedPlayers.ToHashSet(StringComparer.OrdinalIgnoreCase);
         // Only a store something has already opened: refreshing the list alone never creates one.
         var records = _store?.Players() ?? (IReadOnlyList<PlayerRecord>)Array.Empty<PlayerRecord>();
 
         var byName = new Dictionary<string, PlayerRowViewModel>(StringComparer.OrdinalIgnoreCase);
         foreach (var r in records)
             byName[r.Name] = new PlayerRowViewModel(r.Name, online.Contains(r.Name), r.LastSeen, now);
-        foreach (var name in _server.KnownPlayers.Concat(online))
+        foreach (var name in _players.KnownPlayers.Concat(online))
             if (!byName.ContainsKey(name))
                 byName[name] = new PlayerRowViewModel(name, online.Contains(name), null, now);
 
@@ -650,13 +651,13 @@ public sealed partial class PlayerHistoryViewModel : ObservableObject
         if (row is null) return;
         var name = row.Name;
         Details = new PlayerDetailsViewModel(
-            name, Store, _server.Config.FolderPath,
-            isOnline: () => _server.ConnectedPlayers.Contains(name, StringComparer.OrdinalIgnoreCase),
-            isOp: _server.OpPlayers.Contains(name, StringComparer.OrdinalIgnoreCase),
-            isWhitelisted: _server.WhitelistPlayers.Contains(name, StringComparer.OrdinalIgnoreCase),
-            isBanned: _server.BannedPlayers.Contains(name, StringComparer.OrdinalIgnoreCase),
-            uuidFromCache: new PlayersService().UuidOf(_server.Config.FolderPath, name),
-            op: _server.OpPlayerCommand, kick: _server.KickPlayerCommand, ban: _server.BanPlayerCommand,
+            name, Store, _players.Config.FolderPath,
+            isOnline: () => _players.ConnectedPlayers.Contains(name, StringComparer.OrdinalIgnoreCase),
+            isOp: _players.OpPlayers.Contains(name, StringComparer.OrdinalIgnoreCase),
+            isWhitelisted: _players.WhitelistPlayers.Contains(name, StringComparer.OrdinalIgnoreCase),
+            isBanned: _players.BannedPlayers.Contains(name, StringComparer.OrdinalIgnoreCase),
+            uuidFromCache: new PlayersService().UuidOf(_players.Config.FolderPath, name),
+            op: _players.OpPlayerCommand, kick: _players.KickPlayerCommand, ban: _players.BanPlayerCommand,
             onCleared: _ => RequestRefresh(),
             close: () => Details = null);
     }

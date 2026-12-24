@@ -83,7 +83,7 @@ internal sealed record FirewallInputs(
 /// </remarks>
 internal static class FirewallDiagnosis
 {
-    private const int Tcp = 6, Udp = 17, AnyProtocol = 256, PublicProfile = 4;
+    private const int PublicProfile = 4;
 
     /// <param name="port">The server's Bedrock port.</param>
     /// <param name="owners">The programs that listen on it.</param>
@@ -111,7 +111,9 @@ internal static class FirewallDiagnosis
             var blockedHere = false;
             foreach (var owner in owners)
             {
-                foreach (var protocol in owner.NeedsUdp ? new[] { Tcp, Udp } : new[] { Tcp })
+                foreach (var protocol in owner.NeedsUdp
+                    ? new[] { IpProtocol.Tcp, IpProtocol.Udp }
+                    : new[] { IpProtocol.Tcp })
                 {
                     var block = inputs.Block
                         .Where(r => Applies(r, port, protocol, network.Profile, owner.Program))
@@ -144,7 +146,7 @@ internal static class FirewallDiagnosis
     internal static bool Applies(FirewallRule rule, int port, int protocol, int profile, string program) =>
         rule is { Inbound: true, Enabled: true, Narrowed: false }
         && (string.IsNullOrEmpty(rule.Service) || rule.Service == "*")
-        && (rule.Protocol == protocol || rule.Protocol == AnyProtocol)
+        && (rule.Protocol == protocol || rule.Protocol == IpProtocol.Any)
         && (rule.Profiles & profile) != 0
         && WindowsFirewallService.PortListContains(rule.LocalPorts, port)
         && (string.IsNullOrEmpty(rule.Application) || SameProgram(rule.Application, program));

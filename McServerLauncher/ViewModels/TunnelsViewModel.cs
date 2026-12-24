@@ -1,8 +1,5 @@
 using System.Collections.ObjectModel;
 using Avalonia;
-using Avalonia.Controls;
-using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Input.Platform;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using Avalonia.Threading;
@@ -11,7 +8,6 @@ using CommunityToolkit.Mvvm.Input;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
-using McServerLauncher.Views;
 
 namespace McServerLauncher.ViewModels;
 
@@ -42,20 +38,21 @@ public partial class TunnelsViewModel : ObservableObject
     private readonly ObservableCollection<ServerViewModel> _servers;
     private readonly AppSettings _appSettings;
     private readonly AppSettingsService _settingsService;
-    private readonly Func<Window?> _owner;
     private readonly Func<ServerViewModel, Task> _configure;
+    private readonly Action<IReadOnlyList<string>> _tell;
     private readonly PlayitApiService _api = new();
     private readonly ServerPropertiesService _props = new();
     private bool _busy;
     private bool _refreshAgain;   // asked while one was running: one more follows
 
     public TunnelsViewModel(ObservableCollection<ServerViewModel> servers, AppSettings appSettings,
-        AppSettingsService settingsService, Func<Window?> owner, Func<ServerViewModel, Task> configure)
+        AppSettingsService settingsService, Func<ServerViewModel, Task> configure,
+        Action<IReadOnlyList<string>> tell)
     {
+        _tell = tell;
         _servers = servers;
         _appSettings = appSettings;
         _settingsService = settingsService;
-        _owner = owner;
         _configure = configure;
 
         PlayitAgentRunner.Shared.StateChanged += _ => Dispatcher.UIThread.Post(OnAgentsChanged);
@@ -124,7 +121,7 @@ public partial class TunnelsViewModel : ObservableObject
             _follow.Tick += (_, _) =>
             {
                 if (!onScreen()) { _follow.Stop(); return; }
-                if (AppWindows.Main is not { IsVisible: true }) return;
+                if (Shell.Window.IsHidden) return;
                 // Not under somebody typing a name: redrawing the rows would take the box away.
                 if (_busy || !IsMainPage || Rows.Any(r => r.IsEditing)) return;
                 _ = RefreshAsync();
@@ -235,7 +232,7 @@ public partial class TunnelsViewModel : ObservableObject
     }
 
     /// <summary>Public so what the screen looks like can be checked without an account to ask.</summary>
-    public void ShowNotices(IEnumerable<PlayitApiService.PlayitNotice> notices)
+    public void ShowNotices(IEnumerable<PlayitNotice> notices)
     {
         Notices.Clear();
         // Both agents are told what concerns the whole account.
@@ -269,8 +266,9 @@ public partial class TunnelsViewModel : ObservableObject
     [RelayCommand]
     private async Task Connect()
     {
-        if (_owner() is not { } owner) return;
-        await PlayitConnection.ConnectAsync(owner, _appSettings, _settingsService);
+        if (!Shell.Window.Exists) return;
+        await PlayitConnection.ConnectAsync(_appSettings, _settingsService,
+            Shell.Dialogs.AskPlayitAccountAsync, _tell);
         _hasReading = false;   // a new code has not been tried yet
         _noticesReadUtc = DateTime.MinValue;
         RaiseAccount();
@@ -281,6 +279,7 @@ public partial class TunnelsViewModel : ObservableObject
     private void Disconnect()
     {
         PlayitConnection.Disconnect(_appSettings, _settingsService);
+        _tell([]);   // what was said about that connection no longer applies
         Rows.Clear();
         Suggestions.Clear();
         _statuses.Clear();
@@ -400,7 +399,7 @@ public partial class TunnelsViewModel : ObservableObject
 
     /// <summary>What reading the account with every way in came back with.</summary>
     private sealed record Reading(
-        List<PlayitApiService.PlayitTunnel> Tunnels, Dictionary<string, string> KeyFor,
+        List<PlayitTunnel> Tunnels, Dictionary<string, string> KeyFor,
         List<string> WorkingKeys, HashSet<PlayitConnection.SourceKind> Refused, Exception? Error);
 
     /// <summary>
@@ -422,7 +421,7 @@ public partial class TunnelsViewModel : ObservableObject
     private async Task<Reading> ReadAsync()
     {
         var sources = Sources().ToList();
-        PlayitApiService.AccountPorts? latest = null;
+        AccountPorts? latest = null;
         var statuses = new string[sources.Count];
         var answers = await Task.WhenAll(sources.Select(async (source, index) =>
         {
@@ -431,7 +430,7 @@ public partial class TunnelsViewModel : ObservableObject
                 var (tunnels, ports, status) = await _api.GetAgentTunnelsAsync(source.Key);
                 statuses[index] = status;
                 if (ports is not null) latest = ports;   // the limits are the account's, whoever asks
-                return ((List<PlayitApiService.PlayitTunnel>?)tunnels, (Exception?)null);
+                return ((List<PlayitTunnel>?)tunnels, (Exception?)null);
             }
             catch (Exception ex) { return (null, ex); }
         }));
@@ -451,10 +450,10 @@ public partial class TunnelsViewModel : ObservableObject
     /// and the key that read it first is the one to change it with.
     /// </remarks>
     private static Reading Merge(
-        IReadOnlyList<(PlayitConnection.Source Source, List<PlayitApiService.PlayitTunnel>? Tunnels,
+        IReadOnlyList<(PlayitConnection.Source Source, List<PlayitTunnel>? Tunnels,
             Exception? Error)> answers)
     {
-        var tunnels = new List<PlayitApiService.PlayitTunnel>();
+        var tunnels = new List<PlayitTunnel>();
         var keyFor = new Dictionary<string, string>();
         var working = new List<string>();
         var refused = new HashSet<PlayitConnection.SourceKind>();
@@ -489,22 +488,22 @@ public partial class TunnelsViewModel : ObservableObject
         _ => "Pa_Saved_Name",
     };
 
-    private static PlayitApiService.TunnelOwner OwnerOf(PlayitConnection.SourceKind kind) => kind switch
+    private static TunnelOwner OwnerOf(PlayitConnection.SourceKind kind) => kind switch
     {
-        PlayitConnection.SourceKind.AppAgent => PlayitApiService.TunnelOwner.App,
-        PlayitConnection.SourceKind.InstalledAgent => PlayitApiService.TunnelOwner.Installed,
-        _ => PlayitApiService.TunnelOwner.Unknown,
+        PlayitConnection.SourceKind.AppAgent => TunnelOwner.App,
+        PlayitConnection.SourceKind.InstalledAgent => TunnelOwner.Installed,
+        _ => TunnelOwner.Unknown,
     };
 
     /// <summary>For tests: whose each merged tunnel is.</summary>
-    internal static List<PlayitApiService.TunnelOwner> OwnersForTest(
-        IReadOnlyList<(PlayitConnection.Source Source, List<PlayitApiService.PlayitTunnel>? Tunnels,
+    internal static List<TunnelOwner> OwnersForTest(
+        IReadOnlyList<(PlayitConnection.Source Source, List<PlayitTunnel>? Tunnels,
             Exception? Error)> answers) => Merge(answers).Tunnels.Select(t => t.Owner).ToList();
 
     /// <summary>For tests: <see cref="Merge"/> reduced to what it decides.</summary>
     internal static (List<string> TunnelIds, Dictionary<string, string> KeyFor, List<string> Working,
         Exception? Error) MergeForTest(
-        IReadOnlyList<(PlayitConnection.Source Source, List<PlayitApiService.PlayitTunnel>? Tunnels,
+        IReadOnlyList<(PlayitConnection.Source Source, List<PlayitTunnel>? Tunnels,
             Exception? Error)> answers)
     {
         var r = Merge(answers);
@@ -514,7 +513,7 @@ public partial class TunnelsViewModel : ObservableObject
     /// <summary>The account's port limits, from the last reading that said.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PortsText), nameof(HasPorts), nameof(PortsBrush), nameof(OfferPremium))]
-    private PlayitApiService.AccountPorts? _ports;
+    private AccountPorts? _ports;
 
     public bool HasPorts => Ports is { Tcp.Allowed: > 0 };
 
@@ -645,7 +644,7 @@ public partial class TunnelsViewModel : ObservableObject
             // The one thing synced without asking: each server's remembered address follows what the
             // account says. The servers already do this every 30 s; doing it now means a change made
             // here shows up on the server card straight away instead of up to half a minute later.
-            PlayitApiService.InvalidateTunnelCache();
+            PlayitTunnelCache.Invalidate();
             foreach (var server in _servers) _ = server.RefreshTunnelInfoAsync();
         }
         catch (Exception ex)
@@ -721,9 +720,9 @@ public partial class TunnelsViewModel : ObservableObject
     internal async Task SetEnabledAsync(string tunnelId, string name, bool enabled)
     {
         // Switching off drops whoever is playing through it, so it is asked; switching on is not.
-        if (!enabled && !await Dialogs.Current.ConfirmAsync(
+        if (!enabled && !await Shell.Dialogs.ConfirmAsync(
                 Localizer.Format("Tun_DisableConfirmFmt", name),
-                Localizer.Get("Title_DisableTunnel"), _owner()))
+                Localizer.Get("Title_DisableTunnel")))
             return;
 
         await ChangeAsync(key => _api.SetTunnelEnabledAsync(key, tunnelId, enabled), tunnelId);
@@ -731,10 +730,9 @@ public partial class TunnelsViewModel : ObservableObject
 
     internal async Task DeleteAsync(string tunnelId, string name)
     {
-        var owner = _owner();
-        if (!await Dialogs.Current.ConfirmAsync(
+        if (!await Shell.Dialogs.ConfirmAsync(
                 Localizer.Format("Tun_DeleteConfirmFmt", name),
-                Localizer.Get("Title_DeleteTunnel"), owner))
+                Localizer.Get("Title_DeleteTunnel")))
             return;
 
         await ChangeAsync(key => _api.DeleteTunnelAsync(key, tunnelId), tunnelId);
@@ -743,8 +741,7 @@ public partial class TunnelsViewModel : ObservableObject
     internal async Task CopyAsync(string text)
     {
         if (string.IsNullOrEmpty(text) || text == "—") return;
-        if (_owner()?.Clipboard is { } clipboard)
-            await clipboard.SetTextAsync(text);
+        await Shell.Window.CopyAsync(text);
     }
 
     internal async Task ApplyAsync(TunnelSuggestion suggestion)
@@ -764,7 +761,7 @@ public partial class TunnelsViewModel : ObservableObject
                 // The Bedrock port lives in servers.json and Geyser's config, not in server.properties,
                 // and any free port will do: nothing about it is the owner's choice to make here.
                 if (server is not null)
-                    await ChangeAsync(_ => server.MoveBedrockPortAsync(WritableKey()));
+                    await ChangeAsync(_ => server.Crossplay.MoveBedrockPortAsync(WritableKey()));
                 break;
 
             case TunnelSuggestionKind.SharedPort:
@@ -780,13 +777,13 @@ public partial class TunnelsViewModel : ObservableObject
             case TunnelSuggestionKind.CreateJava:
                 if (NoRoomFor(udp: false)) break;
                 if (server is not null && WritableKey() is { } javaKey)
-                    await ChangeAsync(_ => server.CreateTunnelAsync(javaKey));
+                    await ChangeAsync(_ => server.Tunnel.CreateTunnelAsync(javaKey));
                 break;
 
             case TunnelSuggestionKind.CreateBedrock:
                 if (NoRoomFor(udp: true)) break;
                 if (server is not null && WritableKey() is { } bedrockKey)
-                    await ChangeAsync(_ => server.CreateBedrockTunnelAsync(bedrockKey));
+                    await ChangeAsync(_ => server.Crossplay.CreateBedrockTunnelAsync(bedrockKey));
                 break;
 
         }

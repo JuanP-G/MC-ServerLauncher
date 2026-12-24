@@ -9,30 +9,26 @@ namespace McServerLauncher.Services;
 /// <remarks>
 /// <para>
 /// Deliberately free of any UI framework, the same split <see cref="ServerTypeCatalog"/> keeps from
-/// <c>ServerTypeBrushes</c>: hex strings are data, a <c>Brush</c> is not. It means the defaults can
-/// be referenced from <see cref="NotificationSettings"/> — which is serialized to settings.json and
-/// should not know Avalonia exists — and that the validation can be tested without a UI at all.
+/// <c>ServerTypeBrushes</c>: hex strings are data, a <c>Brush</c> is not. It means the validation can be
+/// tested without a UI at all.
 /// </para>
 /// <para>
-/// The four values are the ones the rest of the app draws its status marks, panels and console
-/// lines with (the <c>Semantic*</c> tokens in <c>App.axaml</c> say the same), so a notification looks
-/// like it belongs to the app rather than to a palette invented for it. They are muted on purpose:
-/// bright enough to read on the dark card at a glance, quiet enough not to shout.
+/// The four values are typed once, in <see cref="DefaultColors"/>, which the settings start from.
 /// </para>
 /// </remarks>
 public static partial class NotificationPalette
 {
     /// <summary>Neither good nor bad: a calm blue.</summary>
-    public const string DefaultInfo = "#7BA6CE";
+    public const string DefaultInfo = DefaultColors.Info;
 
     /// <summary>Something went right: a soft green, also the colour of a healthy server.</summary>
-    public const string DefaultSuccess = "#6FB57F";
+    public const string DefaultSuccess = DefaultColors.Success;
 
     /// <summary>Worth knowing: a dull amber, the one every warning panel uses.</summary>
-    public const string DefaultWarning = "#D9B665";
+    public const string DefaultWarning = DefaultColors.Warning;
 
     /// <summary>Something is broken: a dusty red, not an alarm.</summary>
-    public const string DefaultError = "#DB7A79";
+    public const string DefaultError = DefaultColors.Error;
 
     // The four defaults before the notices were toned down. They are kept only to recognise them in
     // a settings file written by an older version; nothing draws with them any more.

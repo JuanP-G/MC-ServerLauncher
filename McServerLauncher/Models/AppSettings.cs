@@ -78,10 +78,10 @@ public class AppSettings
     // class mean something it does not, and it is cloned per server, which chat colours are not.
 
     /// <summary>Colour for player chat in the console.</summary>
-    public string ConsoleChatColor { get; set; } = Services.ConsoleColors.DefaultChat;
+    public string ConsoleChatColor { get; set; } = DefaultColors.Chat;
 
     /// <summary>Colour for joins, leaves and deaths in the console.</summary>
-    public string ConsolePlayersColor { get; set; } = Services.ConsoleColors.DefaultPlayers;
+    public string ConsolePlayersColor { get; set; } = DefaultColors.Players;
 
     /// <summary>
     /// Minimizing sends the window to the tray (it leaves the taskbar) instead of minimizing normally.

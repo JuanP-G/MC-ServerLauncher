@@ -1,5 +1,3 @@
-using System.Net;
-using System.Net.Sockets;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
 
@@ -39,7 +37,7 @@ public class PumpkinRealServerTests
         FileModes.TryMakeExecutable(Path.Combine(folder, name));
 
         // The file a new server gets, on a port nothing else is using.
-        var port = FreePort();
+        var port = TestPorts.Next();
         Assert.True(PumpkinConfig.WriteInitial(folder, port, "Prueba - MC Server Launcher", seed: "mcsl"));
 
         var config = new ServerConfig
@@ -106,7 +104,7 @@ public class PumpkinRealServerTests
         if (Environment.GetEnvironmentVariable("MCSL_PUMPKIN_DOWNLOAD") != "1") return;
 
         var folder = Path.Combine(Path.GetTempPath(), "mcsl-pumpkin-create-" + Guid.NewGuid().ToString("N"));
-        var port = FreePort();
+        var port = TestPorts.Next();
         var log = new List<string>();
         using var manager = new ServerProcessManager();
 
@@ -166,12 +164,5 @@ public class PumpkinRealServerTests
             await Task.Delay(100);
         }
         Assert.Fail("The console never showed the expected line. It showed:\n" + string.Join('\n', Snapshot(lines)));
-    }
-
-    private static int FreePort()
-    {
-        using var probe = new TcpListener(IPAddress.Loopback, 0);
-        probe.Start();
-        return ((IPEndPoint)probe.LocalEndpoint).Port;
     }
 }

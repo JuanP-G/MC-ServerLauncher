@@ -2,7 +2,6 @@ using System.IO;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
-using McServerLauncher.Views;
 
 namespace McServerLauncher.ViewModels;
 
@@ -240,8 +239,7 @@ public sealed class StartPreflight
             return true;
         }
 
-        var dialog = new MissingDependenciesDialog(_host.Name(), missing);
-        var choice = await ShowDialogAsync(dialog);
+        var choice = await Shell.Dialogs.AskMissingDependenciesAsync(_host.Name(), missing);
 
         switch (choice)
         {
@@ -264,23 +262,6 @@ public sealed class StartPreflight
                 _host.Say(Localizer.Get("Msg_DepsStartCancelled"));
                 return false;
         }
-    }
-
-    /// <summary>Shows a dialog owned by the main window, so it cannot open behind it.</summary>
-    private static async Task<MissingDependenciesChoice> ShowDialogAsync(MissingDependenciesDialog dialog)
-    {
-        var owner = AppWindows.Main;
-
-        if (owner is null)
-        {
-            // No window to own it means no way to show it. Treated as "start anyway" rather than
-            // "cancel": the user pressed Start, and swallowing that because of a missing owner
-            // would look exactly like the button not working.
-            return MissingDependenciesChoice.StartAnyway;
-        }
-
-        await dialog.ShowDialog(owner);
-        return dialog.Choice;
     }
 
     /// <summary>
@@ -310,7 +291,7 @@ public sealed class StartPreflight
             return false;
         }
 
-        var accepted = await Dialogs.Current.ConfirmAsync(
+        var accepted = await Shell.Dialogs.ConfirmAsync(
             Localizer.Format("Msg_BukkitPathRenameConfirm",
                 bad, Path.GetFileName(Config.FolderPath), Path.GetFileName(suggestion)),
             Localizer.Get("Msg_BukkitPathRenameTitle"));
@@ -369,7 +350,7 @@ public sealed class StartPreflight
         var question = Localizer.Format("Msg_PortBusyConfirm", port, procDesc);
         if (isJava) question += Environment.NewLine + Environment.NewLine + Localizer.Get("Msg_PortBusyJavaNote");
 
-        var accepted = await Dialogs.Current.ConfirmAsync(question, Localizer.Get("Msg_PortBusyTitle"));
+        var accepted = await Shell.Dialogs.ConfirmAsync(question, Localizer.Get("Msg_PortBusyTitle"));
 
         if (!accepted)
         {

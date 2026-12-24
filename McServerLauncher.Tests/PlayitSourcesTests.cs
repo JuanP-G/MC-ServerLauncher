@@ -108,12 +108,12 @@ public class PlayitRepliesTests
     private const string Ok = """{"status":"success","data":{"agent_id":"x","tunnels":[]}}""";
 
     [Fact]
-    public void ASuccessIsNoError() => Assert.Null(PlayitApiService.ErrorFrom(Ok));
+    public void ASuccessIsNoError() => Assert.Null(PlayitReplies.ErrorFrom(Ok));
 
     [Fact]
     public void AReadOnlyKeyIsAnAuthErrorThatSaysSo()
     {
-        var e = PlayitApiService.ErrorFrom(ReadOnly)!;
+        var e = PlayitReplies.ErrorFrom(ReadOnly)!;
 
         Assert.True(e.IsAuthError);
         Assert.True(e.IsReadOnlyRefusal);
@@ -131,7 +131,7 @@ public class PlayitRepliesTests
     [Fact]
     public void ARejectedKeyIsNotReadOnly()
     {
-        var e = PlayitApiService.ErrorFrom(BadKey)!;
+        var e = PlayitReplies.ErrorFrom(BadKey)!;
 
         Assert.True(e.IsAuthError);
         Assert.False(e.IsReadOnlyRefusal);
@@ -141,7 +141,7 @@ public class PlayitRepliesTests
     public void AFailWithABareStringIsReadInsteadOfCrashing()
     {
         // This shape used to throw "requires an element of type Object" from inside the parser.
-        var e = PlayitApiService.ErrorFrom(NotFound)!;
+        var e = PlayitReplies.ErrorFrom(NotFound)!;
 
         Assert.Equal("fail", e.ErrorType);
         Assert.Contains("TunnelNotFound", e.Message);

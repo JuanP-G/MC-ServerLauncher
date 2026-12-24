@@ -240,7 +240,14 @@ public static class SelfUpdater
           sleep 1
         done
 
-        hdiutil attach "$DMG" -nobrowse -quiet -mountpoint "$MOUNT" || exit 1
+        # An image that does not mount leaves the app as it was. This script is all that is running by
+        # now, so it opens it again, and drops the package: pressing Update downloads it anew.
+        if ! hdiutil attach "$DMG" -nobrowse -quiet -mountpoint "$MOUNT"; then
+          rmdir "$MOUNT" 2>/dev/null
+          rm -f "$DMG"
+          open "$APP"
+          exit 1
+        fi
         NEW=$(find "$MOUNT" -maxdepth 1 -name '*.app' -print -quit)
 
         if [ -n "$NEW" ] && mv "$APP" "$BAK"; then
@@ -256,7 +263,7 @@ public static class SelfUpdater
         hdiutil detach "$MOUNT" -quiet || true
         rmdir "$MOUNT" 2>/dev/null
         open "$APP"
-        """;
+        """.ReplaceLineEndings("\n");   // bash does not read CRLF, and a Windows checkout has it
 
     /// <summary>Single-quotes a path for the shell, so spaces in "MC Server Launcher.app" survive.</summary>
     private static string Quote(string path) => "'" + path.Replace("'", "'\\''") + "'";

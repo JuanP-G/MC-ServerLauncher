@@ -57,6 +57,9 @@ Y en todas: las claves `.resx`, el texto que un error pone en pantalla y el esti
   y no en el otro, tests que se saltan fuera de Windows y no prueban nada en el otro runner de CI.
 - **Dos respuestas a una pregunta.** Código nuevo que reescribe un helper que ya existe (se dice cuál y
   dónde), o la misma lógica tres veces con tres resultados un poco distintos.
+- **Una forma que vuelve atrás.** Una clase que ha cogido un segundo trabajo, una pieza a la que se le pasa el
+  view model entero de su dueña, una ventana a la que se llega sin pasar por `Shell`, o una capa añadida a
+  `LayerTests` con más de lo que necesita.
 - **El estilo de la casa.** `.editorconfig`, las reglas de nombres, 110 columnas, comentarios en inglés.
 
 ## Gravedad
@@ -139,4 +142,4 @@ que encontró, para que todo el mundo sepa cómo va el proyecto, pueda ayudar y 
 |---|---|---|---|---|---|
 | 2026-10-04 | `auditoria/2026-10-04` | toda la app, hasta `5c6d45e` | 40 arreglos (seguridad, fiabilidad, rendimiento) | — | #34, #35 |
 | 2026-10-14 | `auditoria/2026-10-14` | `auditoria/2026-10-04..989678f` (v1.17.0 → 1.19.1) | 6 · 13 · 17 · 8 | #55 | #57, #58, #60–#63 |
-| 2026-11-09 | `auditoria/2026-11-09` | `auditoria/2026-10-14..33ab528` | 2 · 37 · 103 · 15 (+ 9 de estilo) | #157 | #151, #152, #153 por ahora; el resto se sigue en #157 |
+| 2026-11-09 | `auditoria/2026-11-09` | `auditoria/2026-10-14..33ab528` | 2 · 37 · 103 · 15 (+ 9 de estilo) | #157 | #151–#153, #169, #171, #172, #177, #178, #181–#183, #197, #203–#208, #212–#215, #217–#220, #252–#254, #256–#258, #260, #298, #303, #304, #313, #316 |

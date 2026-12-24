@@ -27,20 +27,20 @@ _spec.loader.exec_module(generator)
 
 class Generating(unittest.TestCase):
     def setUp(self):
-        self.slugs = [f"mod{i:03}" for i in range(150)]          # two requests of up to 100
+        self.slugs = [f"mod{i:03}" for i in range(150)]          # three requests of up to 50
         self._saved = (generator.SUMMARIES, generator.OUTPUT, urllib.request.urlopen,
-                       generator.time.sleep, sys.argv)
+                       lib.time.sleep, sys.argv)
         generator.SUMMARIES = {s: {lang: "Text." for lang in generator.LANGS} for s in self.slugs}
         generator.OUTPUT = os.path.join(tempfile.mkdtemp(prefix="summaries-test-"), "out.json")
-        generator.time.sleep = lambda seconds: None
+        lib.time.sleep = lambda seconds: None
         sys.argv = ["generate-store-summaries.py"]
 
     def tearDown(self):
         (generator.SUMMARIES, generator.OUTPUT, urllib.request.urlopen,
-         generator.time.sleep, sys.argv) = self._saved
+         lib.time.sleep, sys.argv) = self._saved
 
     def modrinth(self, gone=(), failures=0):
-        """Answers like Modrinth, after failing the second batch `failures` times."""
+        """Answers like Modrinth, after failing the batch with mod100 `failures` times."""
         left = [failures]
 
         def answer(request, timeout=None):
@@ -61,6 +61,24 @@ class Generating(unittest.TestCase):
     def written(self):
         with open(generator.OUTPUT, encoding="utf-8") as handle:
             return json.load(handle)["summaries"]
+
+    def test_the_languages_are_the_catalogues_with_spanish_first(self):
+        self.assertEqual("es", generator.LANGS[0])
+        self.assertEqual(sorted(lib.LANGS), sorted(generator.LANGS))
+
+    def test_modrinth_is_read_through_the_library(self):
+        def no_network(request, timeout=None):
+            raise AssertionError("asked Modrinth without going through the library")
+
+        urllib.request.urlopen = no_network
+        saved = lib.fetch_projects
+        lib.fetch_projects = lambda ids: {"id-" + s: {"id": "id-" + s, "slug": s, "title": s} for s in ids}
+        try:
+            self.assertEqual(0, self.generate())
+        finally:
+            lib.fetch_projects = saved
+
+        self.assertEqual("mod000", self.written()["id-mod000"]["slug"])
 
     def test_a_batch_modrinth_does_not_answer_writes_nothing(self):
         self.modrinth(failures=100)

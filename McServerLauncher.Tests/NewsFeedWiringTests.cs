@@ -17,7 +17,7 @@ namespace McServerLauncher.Tests;
 /// <remarks>
 /// <para>
 /// A real <see cref="MainViewModel"/> over a temporary data folder and a notices service over a fake
-/// handler, with <c>StartNews()</c> standing in for <c>Activate()</c> (which also asks GitHub, starts the
+/// handler, with <c>NewsFeed.Start()</c> standing in for <c>Activate()</c> (which also asks GitHub, starts the
 /// Playit agent and opens sockets). Nothing here reaches the network, and the toast is a list: no test
 /// opens a window.
 /// </para>
@@ -131,9 +131,12 @@ public class NewsFeedWiringTests : IDisposable
                 clock: () => _clockOverride ?? DateTimeOffset.UtcNow);
             main = new MainViewModel(_dataDir, service)
             {
-                UsesTunnelsOverride = () => usesTunnels,
-                WindowInactive = () => _windowInactive,
-                ToastSink = (heading, _, message, icon, level) => _toasts.Add((heading, message, icon, level)),
+                NewsFeed =
+                {
+                    UsesTunnelsOverride = () => usesTunnels,
+                    WindowInactive = () => _windowInactive,
+                    ToastSink = (heading, _, message, icon, level) => _toasts.Add((heading, message, icon, level)),
+                },
             };
         });
         return main!;
@@ -177,8 +180,8 @@ public class NewsFeedWiringTests : IDisposable
         var main = Open();
         _ui.Run(() => main.Settings.ShowAnnouncements = false);
 
-        _ui.Run(main.StartNews);
-        _ui.Run(() => _ = main.CheckNewsAsync());     // even a look somebody asks for is no look
+        _ui.Run(main.NewsFeed.Start);
+        _ui.Run(() => _ = main.NewsFeed.CheckNewsAsync());     // even a look somebody asks for is no look
         await Task.Delay(150);
 
         Assert.Equal(0, _handler.Requests);
@@ -190,12 +193,12 @@ public class NewsFeedWiringTests : IDisposable
     {
         Serve(Feed(1, Notice()), "\"v1\"");
         var main = Open();
-        _ui.Run(main.StartNews);
+        _ui.Run(main.NewsFeed.Start);
         await Until(() => main.ShowNewsBand);
         var asked = _handler.Requests;
 
         _ui.Run(() => main.Settings.ShowAnnouncements = false);
-        _ui.Run(() => _ = main.CheckNewsAsync());
+        _ui.Run(() => _ = main.NewsFeed.CheckNewsAsync());
         await Task.Delay(150);
 
         Assert.False(Read(() => main.ShowNewsBand));
@@ -210,7 +213,7 @@ public class NewsFeedWiringTests : IDisposable
         Serve(Feed(1, Notice()), "\"v1\"");
         var main = Open();
 
-        _ui.Run(main.StartNews);
+        _ui.Run(main.NewsFeed.Start);
         await Until(() => main.News.Notices.Count == 1);
 
         Assert.Equal("Playit is down", Read(() => main.News.Notices[0].Title));
@@ -226,7 +229,7 @@ public class NewsFeedWiringTests : IDisposable
         Serve(Feed(1, Notice(only: "\"only\":{\"usesTunnels\":true},")), "\"v1\"");
         var main = Open(usesTunnels: false);
 
-        _ui.Run(main.StartNews);
+        _ui.Run(main.NewsFeed.Start);
         await Until(() => _handler.Requests >= 2 && main.News.NoNotices);
 
         Assert.Empty(Read(() => main.News.Notices));
@@ -240,7 +243,7 @@ public class NewsFeedWiringTests : IDisposable
         _handler.Routes[Url] = _ => new HttpResponseMessage(HttpStatusCode.InternalServerError);
         var main = Open();
 
-        _ui.Run(main.StartNews);
+        _ui.Run(main.NewsFeed.Start);
         await Until(() => main.News.HasFeedProblem);
 
         Assert.False(Read(() => main.News.NoNotices));
@@ -253,7 +256,7 @@ public class NewsFeedWiringTests : IDisposable
         Serve(FeedExpiring(1, DateTimeOffset.UtcNow - TimeSpan.FromDays(1), Notice()), "\"v1\"");
         var main = Open();
 
-        _ui.Run(main.StartNews);
+        _ui.Run(main.NewsFeed.Start);
         await Until(() => main.News.HasFeedProblem);
 
         Assert.False(Read(() => main.News.NoNotices));
@@ -266,13 +269,13 @@ public class NewsFeedWiringTests : IDisposable
     {
         Serve(Feed(1, Notice()), "\"v1\"");
         var main = Open();
-        _ui.Run(main.StartNews);
+        _ui.Run(main.NewsFeed.Start);
         await Until(() => main.News.Notices.Count == 1);
         Assert.False(Read(() => main.News.HasFeedProblem));
 
         // A month later the server still answers "nothing newer": true, and no use.
         _clockOverride = DateTimeOffset.UtcNow + TimeSpan.FromDays(31);
-        _ui.Run(() => _ = main.CheckNewsAsync());
+        _ui.Run(() => _ = main.NewsFeed.CheckNewsAsync());
         await Until(() => main.News.HasFeedProblem);
 
         // The expired wording with the time of the last confirmation filled in: its fixed beginning.
@@ -285,7 +288,7 @@ public class NewsFeedWiringTests : IDisposable
     {
         var main = Open();     // every address answers 404: nothing has been published
 
-        _ui.Run(main.StartNews);
+        _ui.Run(main.NewsFeed.Start);
         await Until(() => main.News.NoNotices && _handler.Requests >= 1);
 
         Assert.False(Read(() => main.News.HasFeedProblem));
@@ -298,7 +301,7 @@ public class NewsFeedWiringTests : IDisposable
     {
         Serve(Feed(1, Notice()), "\"v1\"");
         var main = Open();
-        _ui.Run(main.StartNews);
+        _ui.Run(main.NewsFeed.Start);
         await Until(() => main.ShowNewsBand);
 
         _ui.Run(() => main.News.CloseBandCommand.Execute(null));
@@ -313,7 +316,7 @@ public class NewsFeedWiringTests : IDisposable
     {
         Serve(Feed(1, Notice()), "\"v1\"");
         var main = Open();
-        _ui.Run(main.StartNews);
+        _ui.Run(main.NewsFeed.Start);
         await Until(() => main.ShowNewsBand);
 
         _ui.Run(() => main.ShowNewsCommand.Execute(null));
@@ -328,12 +331,12 @@ public class NewsFeedWiringTests : IDisposable
     public async Task ANoticeThatComesWhileTheSectionIsOpenGetsNoStrip()
     {
         var main = Open();                                         // nothing published yet: 404
-        _ui.Run(main.StartNews);
+        _ui.Run(main.NewsFeed.Start);
         await Until(() => main.News.NoNotices && _handler.Requests >= 1);
         _ui.Run(() => main.ShowNewsCommand.Execute(null));
 
         Serve(Feed(1, Notice()), "\"v1\"");
-        _ui.Run(() => _ = main.CheckNewsAsync());
+        _ui.Run(() => _ = main.NewsFeed.CheckNewsAsync());
         await Until(() => main.News.Notices.Count == 1);
 
         Assert.False(Read(() => main.ShowNewsBand));               // the user is looking at it already
@@ -348,17 +351,17 @@ public class NewsFeedWiringTests : IDisposable
         _clockOverride = start;
         Serve(Feed(1, Notice()), "\"v1\"");
         var main = Open();
-        _ui.Run(main.StartNews);
+        _ui.Run(main.NewsFeed.Start);
         await Until(() => main.News.Notices.Count == 1);
         var asked = _handler.Requests;
 
         _clockOverride = start + TimeSpan.FromSeconds(90);
-        _ui.Run(main.OnWindowActivated);
+        _ui.Run(main.NewsFeed.OnWindowActivated);
         await Task.Delay(150);
         Assert.Equal(asked, _handler.Requests);                    // confirmed a minute and a half ago: enough
 
         _clockOverride = start + TimeSpan.FromMinutes(3);
-        _ui.Run(main.OnWindowActivated);
+        _ui.Run(main.NewsFeed.OnWindowActivated);
         await Until(() => _handler.Requests > asked);              // three minutes: look again
     }
 
@@ -368,10 +371,10 @@ public class NewsFeedWiringTests : IDisposable
         Serve(Feed(1, Notice()), "\"v1\"");
         var main = Open();
 
-        _ui.Run(main.OnWindowActivated);                           // nothing has started yet
+        _ui.Run(main.NewsFeed.OnWindowActivated);                           // nothing has started yet
         _ui.Run(() => main.Settings.ShowAnnouncements = false);
-        _ui.Run(main.StartNews);
-        _ui.Run(main.OnWindowActivated);
+        _ui.Run(main.NewsFeed.Start);
+        _ui.Run(main.NewsFeed.OnWindowActivated);
         await Task.Delay(150);
 
         Assert.Equal(0, _handler.Requests);
@@ -382,8 +385,8 @@ public class NewsFeedWiringTests : IDisposable
     {
         // The timer ticks every five minutes with an age a little under that, so a look a minute before
         // covers it and an idle window never does; a window coming back uses the shorter, fresher age.
-        Assert.True(MainViewModel.NewsTickAge < TimeSpan.FromMinutes(5));
-        Assert.True(MainViewModel.NewsFreshAge <= MainViewModel.NewsTickAge);
+        Assert.True(NewsFeedWatcher.NewsTickAge < TimeSpan.FromMinutes(5));
+        Assert.True(NewsFeedWatcher.NewsFreshAge <= NewsFeedWatcher.NewsTickAge);
     }
 
     [Fact]
@@ -391,7 +394,7 @@ public class NewsFeedWiringTests : IDisposable
     {
         Serve(Feed(1, Notice()), "\"v1\"");
         var main = Open();
-        _ui.Run(main.StartNews);
+        _ui.Run(main.NewsFeed.Start);
         await Until(() => main.News.HasBand);
 
         Assert.True(Read(() => main.ShowNewsBand));      // everywhere, the default
@@ -413,9 +416,9 @@ public class NewsFeedWiringTests : IDisposable
         Serve(Feed(1, Notice()), "\"v1\"");
         var main = Open();
 
-        _ui.Run(main.StartNews);
+        _ui.Run(main.NewsFeed.Start);
         await Until(() => _toasts.Count >= 1);
-        _ui.Run(() => _ = main.CheckNewsAsync());                      // looking again changes nothing
+        _ui.Run(() => _ = main.NewsFeed.CheckNewsAsync());                      // looking again changes nothing
         _ui.Run(() => main.Settings.SelectedBadgeOption = main.Settings.BadgeOptions[1]);   // nor does a setting
         await Task.Delay(150);
 
@@ -432,7 +435,7 @@ public class NewsFeedWiringTests : IDisposable
         Serve(Feed(1, Notice("fix-1", "security")), "\"v1\"");
         var main = Open();
 
-        _ui.Run(main.StartNews);
+        _ui.Run(main.NewsFeed.Start);
         await Until(() => _toasts.Count >= 1);
 
         var toast = Assert.Single(_toasts);
@@ -447,14 +450,14 @@ public class NewsFeedWiringTests : IDisposable
         Serve(Feed(1, Notice()), "\"v1\"");
         var main = Open();
 
-        _ui.Run(main.StartNews);
+        _ui.Run(main.NewsFeed.Start);
         await Until(() => main.ShowNewsBand);
         await Task.Delay(100);
 
         Assert.Empty(_toasts);
         // Said once in the strip is said: it does not turn up later when the window goes out of sight.
         _windowInactive = true;
-        _ui.Run(() => _ = main.CheckNewsAsync());
+        _ui.Run(() => _ = main.NewsFeed.CheckNewsAsync());
         await Task.Delay(100);
         Assert.Empty(_toasts);
     }
@@ -467,7 +470,7 @@ public class NewsFeedWiringTests : IDisposable
         var main = Open();
         _ui.Run(() => main.Settings.SelectedStripOption = main.Settings.StripOptions[2]);
 
-        _ui.Run(main.StartNews);
+        _ui.Run(main.NewsFeed.Start);
         await Until(() => _toasts.Count >= 1);
 
         Assert.Single(_toasts);
@@ -481,7 +484,7 @@ public class NewsFeedWiringTests : IDisposable
         var main = Open();
         _ui.Run(() => main.Settings.NewsToast = false);
 
-        _ui.Run(main.StartNews);
+        _ui.Run(main.NewsFeed.Start);
         await Until(() => main.News.Notices.Count == 1);
         await Task.Delay(100);
 
@@ -497,13 +500,13 @@ public class NewsFeedWiringTests : IDisposable
     {
         Serve(Feed(1, Notice()), "\"v1\"");
         var main = Open();
-        _ui.Run(main.StartNews);
+        _ui.Run(main.NewsFeed.Start);
         await Until(() => _toasts.Count >= 1);
 
         Serve(Feed(2, Notice(status: "resolved")), "\"v2\"");
-        _ui.Run(() => _ = main.CheckNewsAsync());
+        _ui.Run(() => _ = main.NewsFeed.CheckNewsAsync());
         await Until(() => _toasts.Count >= 2);
-        _ui.Run(() => _ = main.CheckNewsAsync());
+        _ui.Run(() => _ = main.NewsFeed.CheckNewsAsync());
         await Task.Delay(150);
 
         Assert.Equal(2, _toasts.Count);
@@ -520,7 +523,7 @@ public class NewsFeedWiringTests : IDisposable
         Serve(Feed(1, Notice()), "\"v1\"");
         var main = Open();
         _ui.Run(() => main.Settings.NewsIncidents = false);
-        _ui.Run(main.StartNews);
+        _ui.Run(main.NewsFeed.Start);
         await Until(() => _handler.Requests >= 2);     // the file and its signature
         await Task.Delay(100);
         Assert.Empty(_toasts);
@@ -547,7 +550,7 @@ public class NewsFeedWiringTests : IDisposable
     [InlineData("", "es")]         // the invariant culture
     public void NoticesAreReadInTheLanguageTheWindowIsIn(string culture, string expected)
     {
-        Assert.Equal(expected, MainViewModel.NewsLanguageFor(System.Globalization.CultureInfo.GetCultureInfo(culture)));
+        Assert.Equal(expected, NewsFeedWatcher.NewsLanguageFor(System.Globalization.CultureInfo.GetCultureInfo(culture)));
     }
 
     [Fact]
@@ -556,7 +559,7 @@ public class NewsFeedWiringTests : IDisposable
         Serve(Feed(1, Notice("tip-1", "tip")), "\"v1\"");
         var main = Open();
 
-        _ui.Run(main.StartNews);
+        _ui.Run(main.NewsFeed.Start);
         await Until(() => main.News.Notices.Count == 1);
         await Task.Delay(100);
 

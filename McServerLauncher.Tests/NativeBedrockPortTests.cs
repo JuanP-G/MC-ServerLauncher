@@ -45,49 +45,6 @@ public sealed class NativeBedrockPortTests : IDisposable
             BedrockPortOwners: () => owners),
         new JavaService(), new PortService(), new ServerPropertiesService());
 
-    /// <summary>A port nothing holds for TCP or UDP right now.</summary>
-    /// <remarks>
-    /// The system picks a number for one protocol and the other is tried on it, taking turns on which
-    /// one picks. Windows reserves blocks of a hundred ports for one protocol only and hands out
-    /// numbers in order, so fifty tries with TCP always picking could all land inside one UDP block
-    /// (seen on the Windows runner).
-    /// </remarks>
-    private static int FreePort()
-    {
-        SocketError? last = null;
-        for (var attempt = 0; attempt < 50; attempt++)
-        {
-            var (picks, other) = attempt % 2 == 0
-                ? (ProtocolType.Tcp, ProtocolType.Udp)
-                : (ProtocolType.Udp, ProtocolType.Tcp);
-            try
-            {
-                using var first = Bound(picks, 0);
-                var port = ((IPEndPoint)first.LocalEndPoint!).Port;
-                using var second = Bound(other, port);
-                return port;
-            }
-            catch (SocketException e) { last = e.SocketErrorCode; }
-        }
-        throw new InvalidOperationException($"No port free for both TCP and UDP (last: {last}).");
-    }
-
-    private static Socket Bound(ProtocolType protocol, int port)
-    {
-        var socket = new Socket(AddressFamily.InterNetwork,
-            protocol == ProtocolType.Tcp ? SocketType.Stream : SocketType.Dgram, protocol);
-        try
-        {
-            socket.Bind(new IPEndPoint(IPAddress.Any, port));
-            return socket;
-        }
-        catch
-        {
-            socket.Dispose();
-            throw;
-        }
-    }
-
     // --- reading the file ---
 
     [Fact]
@@ -219,7 +176,7 @@ public sealed class NativeBedrockPortTests : IDisposable
     [Fact]
     public void ANativeServerOnAFreePortStarts()
     {
-        WriteToml(Nethernet(FreePort()));
+        WriteToml(Nethernet(TestPorts.Next()));
 
         Assert.True(Preflight(Native()).BedrockPortIsFree());
         Assert.Empty(_said);
@@ -238,7 +195,7 @@ public sealed class NativeBedrockPortTests : IDisposable
     {
         // The case that started this: the other server is asleep, so nothing is bound as far as the
         // system's tables can tell, and Pumpkin found the port taken anyway.
-        var port = FreePort();
+        var port = TestPorts.Next();
         WriteToml(Nethernet(port));
 
         var ready = Preflight(Native(), new Dictionary<int, string> { [port] = "Survival" }).BedrockPortIsFree();

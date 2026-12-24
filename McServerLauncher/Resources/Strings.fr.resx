@@ -403,6 +403,9 @@
   <data name="Msg_PortAssigned" xml:space="preserve"><value>Le port {0} est déjà attribué à un autre serveur enregistré. Choisis un autre port (le bouton en suggère un libre).</value></data>
   <data name="Msg_PortInUseOther" xml:space="preserve"><value>Le port {0} est déjà utilisé par une autre application. Choisis un autre port.</value></data>
   <data name="Title_FolderExists" xml:space="preserve"><value>Dossier existant</value></data>
+  <data name="New_UseThisFolder" xml:space="preserve"><value>Utiliser ce dossier</value></data>
+  <data name="New_AddAnyway" xml:space="preserve"><value>Ajouter quand même</value></data>
+  <data name="New_ChooseOtherFolder" xml:space="preserve"><value>Choisir un autre dossier</value></data>
   <data name="Msg_FolderExists" xml:space="preserve"><value>Le dossier existe déjà et n'est pas vide : {0}. L'utiliser quand même ?</value></data>
   <data name="Msg_Resolving" xml:space="preserve"><value>Résolution du téléchargement de Minecraft {0}...</value></data>
   <data name="Msg_CheckingJava" xml:space="preserve"><value>Vérification de Java (Minecraft {0} nécessite Java {1})...</value></data>

@@ -1,5 +1,8 @@
+using System.Globalization;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
+using McServerLauncher.Controls;
 using McServerLauncher.Services;
 using McServerLauncher.Views;
 
@@ -19,11 +22,11 @@ public class EulaConsentTests(AvaloniaFixture ui) : IDisposable
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "mcl-eula-" + Guid.NewGuid()
         .ToString("N"));
 
-    private static (Window Window, NewServerView Panel) Open()
+    private static (Window Window, NewServerView Panel) Open(double width = 900)
     {
         var panel = new NewServerView();
         AvaloniaFixture.WithoutIcons(panel);
-        var window = new Window { Content = panel, Width = 900, Height = 940 };
+        var window = new Window { Content = panel, Width = width, Height = 940 };
         window.Show();
         return (window, panel);
     }
@@ -50,6 +53,72 @@ public class EulaConsentTests(AvaloniaFixture ui) : IDisposable
             window.Hide();
         });
     }
+
+    /// <summary>
+    /// The box used to be drawn under "Cancel" at the smallest window the app allows.
+    /// </summary>
+    /// <remarks>506 is what the panel gets in a window of the minimum width, 756 in one of the usual width.</remarks>
+    [Theory]
+    [InlineData("es", 506)]
+    [InlineData("en", 506)]
+    [InlineData("de", 506)]
+    [InlineData("fr", 506)]
+    [InlineData("pt", 506)]
+    [InlineData("es", 756)]
+    [InlineData("en", 756)]
+    [InlineData("de", 756)]
+    [InlineData("fr", 756)]
+    [InlineData("pt", 756)]
+    [InlineData("es", 1400)]
+    public void TheBoxDoesNotRunIntoTheButtons(string language, double width)
+    {
+        ui.Run(() =>
+        {
+            var before = CultureInfo.CurrentUICulture;
+            CultureInfo.CurrentUICulture = new CultureInfo(language);
+            try
+            {
+                var (window, panel) = Open(width);
+                panel.ChooseCreate();
+                AvaloniaFixture.Pump();
+
+                var row = Named<StackPanel>(panel, "EulaPanel");
+                var buttons = new[] { "BackButton", "CancelButton", "CreateButton" }
+                    .Select(name => Named<Button>(panel, name));
+                foreach (var part in row.Children)
+                    foreach (var button in buttons)
+                        Assert.False(BoundsIn(panel, part).Intersects(BoundsIn(panel, button)),
+                            $"{button.Name} at {width}");
+                window.Hide();
+            }
+            finally { CultureInfo.CurrentUICulture = before; }
+        });
+    }
+
+    [Theory]
+    [InlineData(300, 0, 100)]     // 100 + 150 + 50 fit exactly: between the two, against the right one
+    [InlineData(299, 32, 149)]    // one less, and it has the row above, 20 high and 12 apart
+    public void TheBarGivesTheMiddleItsOwnRowOnlyWhenItMust(double width, double sidesTop, double middleLeft)
+    {
+        ui.Run(() =>
+        {
+            var middle = new Border { Width = 150, Height = 20 };
+            var bar = new ButtonBar
+            {
+                RowSpacing = 12,
+                Children = { new Border { Width = 100, Height = 30 }, middle, new Border { Width = 50, Height = 30 } }
+            };
+            bar.Measure(new Size(width, double.PositiveInfinity));
+            bar.Arrange(new Rect(0, 0, width, bar.DesiredSize.Height));
+
+            Assert.Equal(sidesTop, bar.Children[0].Bounds.Y);
+            Assert.Equal(sidesTop, bar.Children[2].Bounds.Y);
+            Assert.Equal(middleLeft, middle.Bounds.X);
+        });
+    }
+
+    private static Rect BoundsIn(Visual root, Visual part) =>
+        part.Bounds.WithX(0).WithY(0).TransformToAABB(part.TransformToVisual(root)!.Value);
 
     [Fact]
     public void AFolderThatAcceptedItAlreadyIsNotAskedAgain()

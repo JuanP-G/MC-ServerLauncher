@@ -47,7 +47,7 @@ public class FirewallNoticeTests(AvaloniaFixture ui) : IDisposable
             BedrockPort = Port,
             JavaPath = JavaExe()
         });
-        vm.Firewall = new WindowsFirewallService(firewall);
+        vm.Firewall.Service = new WindowsFirewallService(firewall);
         return vm;
     }
 
@@ -76,13 +76,13 @@ public class FirewallNoticeTests(AvaloniaFixture ui) : IDisposable
         ui.Run(() =>
         {
             var vm = Server(IssueMachine());
-            Assert.False(vm.ShowFirewallNotice);   // nothing is known until it has looked
+            Assert.False(vm.Firewall.ShowFirewallNotice);   // nothing is known until it has looked
 
-            Settle(vm.RefreshFirewallNoticeAsync());
+            Settle(vm.Firewall.RefreshFirewallNoticeAsync());
 
-            Assert.True(vm.ShowFirewallNotice);
-            Assert.Contains("Radmin VPN", vm.FirewallNoticeText);
-            Assert.Contains("19132", vm.FirewallNoticeText);
+            Assert.True(vm.Firewall.ShowFirewallNotice);
+            Assert.Contains("Radmin VPN", vm.Firewall.FirewallNoticeText);
+            Assert.Contains("19132", vm.Firewall.FirewallNoticeText);
         });
     }
 
@@ -98,9 +98,9 @@ public class FirewallNoticeTests(AvaloniaFixture ui) : IDisposable
                 networks: [new FirewallNetwork("Radmin VPN", Public)]);
             var vm = Server(fake);
 
-            Settle(vm.RefreshFirewallNoticeAsync());
+            Settle(vm.Firewall.RefreshFirewallNoticeAsync());
 
-            Assert.False(vm.ShowFirewallNotice);
+            Assert.False(vm.Firewall.ShowFirewallNotice);
         });
     }
 
@@ -113,9 +113,9 @@ public class FirewallNoticeTests(AvaloniaFixture ui) : IDisposable
             var fake = IssueMachine();
             var vm = Server(fake, crossplay: false);
 
-            Settle(vm.RefreshFirewallNoticeAsync());
+            Settle(vm.Firewall.RefreshFirewallNoticeAsync());
 
-            Assert.False(vm.ShowFirewallNotice);
+            Assert.False(vm.Firewall.ShowFirewallNotice);
             Assert.Equal(0, fake.Reads);
         });
     }
@@ -130,22 +130,22 @@ public class FirewallNoticeTests(AvaloniaFixture ui) : IDisposable
             var vm = Server(fake);
             var saved = 0;
             vm.ConfigChanged += () => saved++;
-            Settle(vm.RefreshFirewallNoticeAsync());
+            Settle(vm.Firewall.RefreshFirewallNoticeAsync());
 
-            vm.DismissFirewallNoticeCommand.Execute(null);
+            vm.Firewall.DismissFirewallNoticeCommand.Execute(null);
 
-            Assert.False(vm.ShowFirewallNotice);
+            Assert.False(vm.Firewall.ShowFirewallNotice);
             Assert.Equal(1, saved);   // remembered, so it is still gone after a restart
 
             // The same problem on the next look: still quiet.
-            Settle(vm.RefreshFirewallNoticeAsync());
-            Assert.False(vm.ShowFirewallNotice);
+            Settle(vm.Firewall.RefreshFirewallNoticeAsync());
+            Assert.False(vm.Firewall.ShowFirewallNotice);
 
             // Another network turns up with the same problem: that is a different problem.
             fake.Networks = [new FirewallNetwork("Radmin VPN", Public), new FirewallNetwork("Hamachi", Public)];
-            Settle(vm.RefreshFirewallNoticeAsync());
-            Assert.True(vm.ShowFirewallNotice);
-            Assert.Contains("Hamachi", vm.FirewallNoticeText);
+            Settle(vm.Firewall.RefreshFirewallNoticeAsync());
+            Assert.True(vm.Firewall.ShowFirewallNotice);
+            Assert.Contains("Hamachi", vm.Firewall.FirewallNoticeText);
         });
     }
 
@@ -162,11 +162,11 @@ public class FirewallNoticeTests(AvaloniaFixture ui) : IDisposable
                 block: [new FirewallRule("java.exe", Any, null, Public, true, false, true, exe, null)]);
             var vm = Server(fake);
 
-            Settle(vm.RefreshFirewallNoticeAsync());
+            Settle(vm.Firewall.RefreshFirewallNoticeAsync());
 
-            Assert.True(vm.ShowFirewallNotice);
-            Assert.Contains("java.exe", vm.FirewallNoticeText);
-            Assert.Equal(Localization.Localizer.Get("Firewall_OpenConsole"), vm.FirewallFixLabel);
+            Assert.True(vm.Firewall.ShowFirewallNotice);
+            Assert.Contains("java.exe", vm.Firewall.FirewallNoticeText);
+            Assert.Equal(Localization.Localizer.Get("Firewall_OpenConsole"), vm.Firewall.FirewallFixLabel);
         });
     }
 
@@ -181,15 +181,15 @@ public class FirewallNoticeTests(AvaloniaFixture ui) : IDisposable
                 new FirewallRule(WindowsFirewallService.RuleName(Port, "TCP"), Tcp, "19132", All, true, true, true, null, null),
                 new FirewallRule(WindowsFirewallService.RuleName(Port, "UDP"), Udp, "19132", All, true, true, true, null, null)]);
             var vm = Server(fake);
-            Settle(vm.RefreshFirewallNoticeAsync());
-            Assert.True(vm.ShowFirewallNotice);
+            Settle(vm.Firewall.RefreshFirewallNoticeAsync());
+            Assert.True(vm.Firewall.ShowFirewallNotice);
 
-            Settle(vm.FixFirewallCommand.ExecuteAsync(null));
+            Settle(vm.Firewall.FixFirewallCommand.ExecuteAsync(null));
 
             Assert.Single(fake.Ran);
             Assert.Contains("localport=19132", fake.Ran[0]);
-            Assert.False(vm.ShowFirewallNotice);
-            Assert.False(vm.FirewallBusy);
+            Assert.False(vm.Firewall.ShowFirewallNotice);
+            Assert.False(vm.Firewall.FirewallBusy);
         });
     }
 
@@ -202,12 +202,12 @@ public class FirewallNoticeTests(AvaloniaFixture ui) : IDisposable
             var fake = IssueMachine();
             fake.Declines = true;
             var vm = Server(fake);
-            Settle(vm.RefreshFirewallNoticeAsync());
+            Settle(vm.Firewall.RefreshFirewallNoticeAsync());
 
-            Settle(vm.FixFirewallCommand.ExecuteAsync(null));
+            Settle(vm.Firewall.FixFirewallCommand.ExecuteAsync(null));
 
-            Assert.True(vm.ShowFirewallNotice);
-            Assert.Contains(Localization.Localizer.Get("Firewall_Cancelled"), vm.FirewallNoticeText);
+            Assert.True(vm.Firewall.ShowFirewallNotice);
+            Assert.Contains(Localization.Localizer.Get("Firewall_Cancelled"), vm.Firewall.FirewallNoticeText);
         });
     }
 
@@ -222,9 +222,9 @@ public class FirewallNoticeTests(AvaloniaFixture ui) : IDisposable
             vm.State = ServerState.Running;
             vm.Config.BedrockPort = 61998;   // nobody listens here
 
-            Settle(vm.RefreshFirewallNoticeAsync());
+            Settle(vm.Firewall.RefreshFirewallNoticeAsync());
 
-            Assert.False(vm.ShowFirewallNotice);
+            Assert.False(vm.Firewall.ShowFirewallNotice);
             Assert.Equal(0, fake.Reads);
         });
     }
@@ -247,9 +247,9 @@ public class FirewallNoticeTests(AvaloniaFixture ui) : IDisposable
             File.WriteAllText(config,
                 $"bedrock:\n  port: {Port}\n  signaling:\n    mode: {mode}\n    nxs:\n      endpoint: {endpoint}\njava:\n  auth-type: floodgate\n");
 
-            Settle(vm.RefreshFirewallNoticeAsync());
+            Settle(vm.Firewall.RefreshFirewallNoticeAsync());
 
-            Assert.Equal(shown, vm.ShowFirewallNotice);
+            Assert.Equal(shown, vm.Firewall.ShowFirewallNotice);
         });
     }
 

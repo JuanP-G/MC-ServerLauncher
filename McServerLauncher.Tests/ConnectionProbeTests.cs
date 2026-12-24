@@ -12,7 +12,7 @@ namespace McServerLauncher.Tests;
 /// <remarks>
 /// Nothing here reaches the internet: the Java servers are a few lines each on the
 /// loopback, answering the same packets the real ones do. The speed test and the DNS lookup are
-/// not exercised — only what they read back is (<see cref="ConnectionProbe.ParseSrv"/>).
+/// not exercised — only what they read back is (<see cref="JavaAddress.ParseSrv"/>).
 /// </remarks>
 public class ConnectionProbeTests
 {
@@ -59,14 +59,14 @@ public class ConnectionProbeTests
               "data":"0 5 41234 147-185-221-17.example.net."}]}
             """;
 
-        Assert.Equal(("147-185-221-17.example.net", 41234), ConnectionProbe.ParseSrv(json));
-        Assert.Null(ConnectionProbe.ParseSrv("""{"Status":3}"""));
+        Assert.Equal(("147-185-221-17.example.net", 41234), JavaAddress.ParseSrv(json));
+        Assert.Null(JavaAddress.ParseSrv("""{"Status":3}"""));
     }
 
     [Fact]
     public async Task AnAddressWithItsPortIsTakenAsWritten() =>
         Assert.Equal(("play.example.org", 25570),
-            await ConnectionProbe.ResolveJavaAsync("play.example.org:25570"));
+            await JavaAddress.ResolveJavaAsync("play.example.org:25570"));
 
     [Theory]
     [InlineData(0)]
@@ -75,9 +75,9 @@ public class ConnectionProbeTests
     public void AVarIntReadsBackWhatWasWritten(int value)
     {
         var stream = new MemoryStream();
-        ConnectionProbe.WriteVarInt(stream, value);
+        MinecraftWire.WriteVarInt(stream, value);
         stream.Position = 0;
-        Assert.Equal(value, ConnectionProbe.ReadVarInt(stream));
+        Assert.Equal(value, MinecraftWire.ReadVarInt(stream));
     }
 
     [Fact]
@@ -119,12 +119,7 @@ public class ConnectionProbeTests
     [Fact]
     public async Task NobodyListeningIsNoAnswer()
     {
-        using var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
-
-        Assert.Null(await ConnectionProbe.PingJavaAsync("127.0.0.1", port, TimeSpan.FromSeconds(2)));
+        Assert.Null(await ConnectionProbe.PingJavaAsync("127.0.0.1", TestPorts.Next(), TimeSpan.FromSeconds(2)));
     }
 
     /// <summary>Answers one status ping the way a Minecraft server does.</summary>
@@ -134,8 +129,8 @@ public class ConnectionProbeTests
         var stream = client.GetStream();
 
         var handshake = new MemoryStream(await ReadPacketAsync(stream));
-        ConnectionProbe.ReadVarInt(handshake);                       // packet id
-        if (refuseMinusOne && ConnectionProbe.ReadVarInt(handshake) == -1)
+        MinecraftWire.ReadVarInt(handshake);                       // packet id
+        if (refuseMinusOne && MinecraftWire.ReadVarInt(handshake) == -1)
         {
             client.Client.LingerState = new LingerOption(true, 0);   // a reset, as the edge sends
             return;
@@ -145,8 +140,8 @@ public class ConnectionProbeTests
         var json = Encoding.UTF8.GetBytes(
             """{"version":{"name":"1.21.1","protocol":767},"players":{"max":20,"online":3},"description":"x"}""");
         var body = new MemoryStream();
-        ConnectionProbe.WriteVarInt(body, 0x00);
-        ConnectionProbe.WriteVarInt(body, json.Length);
+        MinecraftWire.WriteVarInt(body, 0x00);
+        MinecraftWire.WriteVarInt(body, json.Length);
         body.Write(json);
         await WritePacketAsync(stream, body.ToArray());
 
@@ -173,7 +168,7 @@ public class ConnectionProbeTests
     private static async Task WritePacketAsync(Stream stream, byte[] payload)
     {
         var framed = new MemoryStream();
-        ConnectionProbe.WriteVarInt(framed, payload.Length);
+        MinecraftWire.WriteVarInt(framed, payload.Length);
         framed.Write(payload);
         await stream.WriteAsync(framed.ToArray());
     }

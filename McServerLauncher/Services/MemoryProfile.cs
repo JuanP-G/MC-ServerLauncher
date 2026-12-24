@@ -129,9 +129,12 @@ public static class MemoryProfile
 
         if (java.Major >= 12)
         {
-            flags.Add("-XX:G1PeriodicGCInterval=15000");
-            flags.Add("-XX:MinHeapFreeRatio=10");
-            flags.Add("-XX:MaxHeapFreeRatio=30");
+            // The margins the agent goes back to when the machine has memory to spare, so a server
+            // starts where the agent would leave it.
+            var relaxed = MemoryAgentPolicy.RelaxedValues;
+            flags.Add($"-XX:G1PeriodicGCInterval={relaxed.PeriodicMs}");
+            flags.Add($"-XX:MinHeapFreeRatio={relaxed.MinFree}");
+            flags.Add($"-XX:MaxHeapFreeRatio={relaxed.MaxFree}");
         }
         if (java.Major >= 25 && !JvmArgs.MentionsCompactHeaders(extraArgs))
             flags.Add("-XX:+UseCompactObjectHeaders");

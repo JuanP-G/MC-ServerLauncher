@@ -103,8 +103,8 @@ public static class ServerDiskUsageService
             levelName = ServerPropertiesService.DefaultLevelName;
         }
 
-        if (WorldBackupService.WorldFolderFor(root, levelName) is { } world) yield return Full(world);
-        foreach (var (_, folder) in WorldBackupService.DimensionsBeside(root, levelName))
+        if (WorldLayout.WorldFolderFor(root, levelName) is { } world) yield return Full(world);
+        foreach (var (_, folder) in WorldLayout.DimensionsBeside(root, levelName))
             yield return Full(folder);
     }
 

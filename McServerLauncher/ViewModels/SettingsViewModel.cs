@@ -6,7 +6,6 @@ using CommunityToolkit.Mvvm.Input;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
-using McServerLauncher.Views;
 
 namespace McServerLauncher.ViewModels;
 
@@ -166,7 +165,7 @@ public partial class SettingsViewModel : ObservableObject
             MaxEventsPerPlayer = (int)HistoryMaxEvents,
             RetentionDays = (int)HistoryRetentionDays,
         }.Clamped();
-        PlayerHistoryPreferences.Current = _settings.PlayerHistory;
+        AppPreferences.PlayerHistory(_settings);
         _main?.OnHistorySettingsChanged();
         Persist();
     }
@@ -243,7 +242,7 @@ public partial class SettingsViewModel : ObservableObject
             _settings.DiscordPresence = value;
             OnPropertyChanged();
             Persist();
-            _ = _main?.UpdateDiscordPresenceAsync();
+            _ = _main?.Discord.UpdateAsync();
         }
     }
 
@@ -319,7 +318,7 @@ public partial class SettingsViewModel : ObservableObject
             _settings.ReceiveBetas = value;
             OnPropertyChanged();
             Persist();
-            _main?.OnReceiveBetasChanged();
+            _main?.Updates.OnReceiveBetasChanged();
         }
     }
 
@@ -332,7 +331,7 @@ public partial class SettingsViewModel : ObservableObject
         {
             if (_settings.DedicatedServerMachine == value) return;
             _settings.DedicatedServerMachine = value;
-            MemoryPreferences.DedicatedMachine = value;
+            AppPreferences.Memory(_settings);
             OnPropertyChanged();
             Persist();
         }
@@ -347,7 +346,7 @@ public partial class SettingsViewModel : ObservableObject
         {
             if (_settings.MemoryAgentEnabled == value) return;
             _settings.MemoryAgentEnabled = value;
-            MemoryPreferences.AgentEnabled = value;
+            AppPreferences.Memory(_settings);
             OnPropertyChanged();
             Persist();
         }
@@ -584,7 +583,7 @@ public partial class SettingsViewModel : ObservableObject
         foreach (var level in Enum.GetValues<NotificationLevel>())
         {
             var sample = NotificationCatalog.All.FirstOrDefault(x => x.Level == level);
-            ToastService.Shared.Notify(
+            Shell.Popups.Notify(
                 Localizer.Get("Notif_Level" + level),
                 Localizer.Get("Notif_UpdateTitle"),
                 Localizer.Get("Notif_TestBody"),

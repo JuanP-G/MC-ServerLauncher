@@ -9,7 +9,6 @@ using FluentIcons.Common;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
-using McServerLauncher.Views;
 
 namespace McServerLauncher.ViewModels;
 
@@ -258,7 +257,7 @@ public partial class ServerBackupsViewModel : ObservableObject
     {
         if (item is null) return;
 
-        var confirmed = await Dialogs.Current.ConfirmAsync(
+        var confirmed = await Shell.Dialogs.ConfirmAsync(
             Localizer.Format("Backup_ConfirmRestoreFmt", item.FileName),
             Localizer.Get("Backup_RestoreTitle"));
         if (!confirmed) return;
@@ -295,7 +294,7 @@ public partial class ServerBackupsViewModel : ObservableObject
     {
         if (item is null) return;
 
-        var confirmed = await Dialogs.Current.ConfirmAsync(
+        var confirmed = await Shell.Dialogs.ConfirmAsync(
             Localizer.Format("Backup_ConfirmDeleteFmt", item.FileName),
             Localizer.Get("Tip_DeleteBackup"));
         if (!confirmed) return;

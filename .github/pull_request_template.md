@@ -38,7 +38,8 @@ If it fixes an issue: "Closes #123".
 - [ ] `dotnet test McServerLauncher.Tests/McServerLauncher.Tests.csproj` passes
 - [ ] Naming follows the house style: `_camelCase` private instance fields, `PascalCase` private
       statics and constants, `Async` suffix (except `[RelayCommand]` methods)
-- [ ] MVVM split held: no UI types in `Services/`, no logic in `Views/`
+- [ ] MVVM split held: no UI types in `Services/`, no logic in `Views/`, no window known to a view model
+- [ ] No class took on a second job: a new area has a class of its own
 - [ ] Any new user-facing text is a key in **all five** `.resx` files, never hard-coded
 - [ ] Public types carry an XML `///` summary
 - [ ] Commits are in English, follow `type(scope): subject`, and each one is one idea

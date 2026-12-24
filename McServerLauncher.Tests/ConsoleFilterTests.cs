@@ -200,7 +200,7 @@ public class ConsoleFilterTests
         var xaml = File.ReadAllText(Path.Combine(
             LocalizationTests.RepoRoot(), "McServerLauncher", "Views", "MainWindow.axaml"));
 
-        var list = xaml.IndexOf("ItemsSource=\"{Binding ConsoleKinds}\"", StringComparison.Ordinal);
+        var list = xaml.IndexOf("ItemsSource=\"{Binding Console.ConsoleKinds}\"", StringComparison.Ordinal);
         Assert.True(list >= 0, "los interruptores de la consola ya no están en MainWindow.axaml");
 
         // From the item template on: the ItemsSource itself binds to the server's view model, and

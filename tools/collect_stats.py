@@ -96,8 +96,8 @@ def collect_repo(out, today, token):
         if release.get("draft"):
             continue
         for asset in release["assets"]:
-            if asset["name"].endswith((".sha256", ".txt")):
-                continue   # sumas de verificación: no son descargas de la app
+            if asset["name"].endswith((".sha256", ".txt", ".sig", ".sig2")):
+                continue   # sumas y firmas: no son descargas de la app
             rows.append({"date": today, "tag": release["tag_name"], "asset": asset["name"],
                          "downloads": asset["download_count"]})
     replace_today(out / "downloads.csv", ["date", "tag", "asset", "downloads"], today, rows)

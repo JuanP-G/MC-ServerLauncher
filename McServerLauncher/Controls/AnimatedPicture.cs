@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using McServerLauncher.Imaging;
 using McServerLauncher.Services;
 
 namespace McServerLauncher.Controls;

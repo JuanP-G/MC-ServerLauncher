@@ -1,0 +1,149 @@
+using System.Text.RegularExpressions;
+
+namespace McServerLauncher.Tests;
+
+/// <summary>
+/// Which folder of the app may use which. The arrows only point inwards: views use view models, view
+/// models use services, services use models.
+/// </summary>
+/// <remarks>
+/// It reads the source and not the compiled app, because what one method body uses is not in the
+/// metadata reflection sees. Comments and strings are left out first.
+/// </remarks>
+public sealed partial class LayerTests
+{
+    private static readonly string[] Layers =
+        ["Localization", "Models", "Services", "Imaging", "ViewModels", "Behaviors", "Controls", "Converters", "Views"];
+
+    /// <summary>The other layers each one may use. <c>Views</c> may use all of them.</summary>
+    private static readonly Dictionary<string, string[]> MayUse = new()
+    {
+        ["Localization"] = [],
+        ["Models"] = ["Localization"],
+        ["Services"] = ["Localization", "Models"],
+        ["Imaging"] = ["Localization", "Models", "Services"],
+        ["ViewModels"] = ["Localization", "Models", "Services", "Imaging"],
+        ["Behaviors"] = ["Localization", "Models", "Services", "Imaging", "Controls"],
+        ["Controls"] = ["Localization", "Models", "Services", "Imaging", "Behaviors"],
+        ["Converters"] = ["Localization", "Models", "Services", "Imaging", "ViewModels"],
+        ["Views"] = Layers,
+    };
+
+    /// <summary>
+    /// What a layer may not take from Avalonia. Below the view models, nothing; a view model may use its
+    /// colours and its dispatcher, but no control, clipboard or file picker.
+    /// </summary>
+    private static readonly Dictionary<string, Regex> ForbiddenAvalonia = new()
+    {
+        // Not Localization: it holds the XAML markup extension that puts a text in a view.
+        ["Models"] = AnyAvalonia(),
+        ["Services"] = AnyAvalonia(),
+        // Pictures and colours are Avalonia's, but nothing here is on a screen.
+        ["Imaging"] = ScreenAvalonia(),
+        ["ViewModels"] = ScreenAvalonia(),
+    };
+
+    [Fact]
+    public void NoLayerReachesOutwards()
+    {
+        var found = Sources().SelectMany(Breaks).Order(StringComparer.Ordinal).ToList();
+
+        Assert.True(found.Count == 0,
+            "These reach outwards. Move the code, or put what it needs behind an interface in Shell:\n  " +
+            string.Join("\n  ", found));
+    }
+
+    [Fact]
+    public void EveryFolderWithCodeIsOneOfTheLayers()
+    {
+        // A new folder is a new layer: without saying what it may use, nothing in it would be checked.
+        var app = System.IO.Path.Combine(LocalizationTests.RepoRoot(), "McServerLauncher");
+        var folders = Directory.EnumerateDirectories(app)
+            .Where(folder => System.IO.Path.GetFileName(folder) is not ("bin" or "obj"))
+            .Where(folder => Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories).Any())
+            .Select(folder => System.IO.Path.GetFileName(folder));
+
+        Assert.Empty(folders.Except(Layers));
+    }
+
+    [Fact]
+    public void EveryFileSaysTheNamespaceOfItsFolder()
+    {
+        // A file that sits in one layer and names another would slip past the rule above.
+        var astray = Sources()
+            .Where(source => !NamespaceLine().Match(source.Code).Groups[1].Value
+                .StartsWith("McServerLauncher." + source.Layer, StringComparison.Ordinal))
+            .Select(source => source.Path);
+
+        Assert.Empty(astray);
+    }
+
+    [Theory]
+    [InlineData("using McServerLauncher.Views;", "Views")]
+    [InlineData("var x = Views.MessageBox.Show();", "Views")]
+    [InlineData("var dialog = new Views.PlayitApiKeyDialog();", "Views")]
+    [InlineData("string s = McServerLauncher.Services.ConsoleColors.DefaultChat;", "Services")]
+    [InlineData("using McServerLauncher.Imaging;", "Imaging")]
+    [InlineData("using Avalonia.Media.Imaging;", null)]
+    [InlineData("// Views.MessageBox is only named here", null)]
+    [InlineData("var path = \"Views.axaml\";", null)]
+    [InlineData("panel.Controls.Add(child);", null)]
+    public void WhatCountsAsUsingALayer(string line, string? expected)
+    {
+        var used = LayerName().Matches(CommentsAndStrings().Replace(line, " ")).Select(NamedBy);
+
+        Assert.Equal(expected is null ? [] : [expected], used);
+    }
+
+    private static string NamedBy(Match match) => match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value;
+
+    private sealed record Source(string Layer, string Path, string Code);
+
+    private static IEnumerable<Source> Sources()
+    {
+        var app = System.IO.Path.Combine(LocalizationTests.RepoRoot(), "McServerLauncher");
+        return from layer in Layers
+               where Directory.Exists(System.IO.Path.Combine(app, layer))
+               from file in Directory.EnumerateFiles(System.IO.Path.Combine(app, layer), "*.cs", SearchOption.AllDirectories)
+               select new Source(layer, System.IO.Path.GetRelativePath(app, file).Replace('\\', '/'),
+                   CommentsAndStrings().Replace(File.ReadAllText(file), " "));
+    }
+
+    private static IEnumerable<string> Breaks(Source source)
+    {
+        var others = LayerName().Matches(source.Code).Select(NamedBy)
+            .Where(used => used != source.Layer && !MayUse[source.Layer].Contains(used))
+            .Distinct();
+        foreach (var used in others) yield return $"{source.Path} -> {used}";
+
+        if (ForbiddenAvalonia.TryGetValue(source.Layer, out var forbidden) && forbidden.IsMatch(source.Code))
+            yield return $"{source.Path} -> Avalonia";
+
+        if (source.Layer != "ViewModels") yield break;
+        if (ValueConverter().IsMatch(source.Code)) yield return $"{source.Path} -> a value converter";
+        if (MadeView().IsMatch(source.Code)) yield return $"{source.Path} -> makes a view";
+    }
+
+    /// <summary>A layer named as a namespace: in a using, or in front of a type.</summary>
+    [GeneratedRegex(@"(?<![\w.])(?:McServerLauncher\.)?(Localization|Models|Services|Imaging|ViewModels|Behaviors|Controls|Converters|Views)(?=;|\.[A-Z]\w*(?![\w(]))"
+        + @"|(?<=\bnew\s+(?:McServerLauncher\.)?)(Localization|Models|Services|Imaging|ViewModels|Behaviors|Controls|Converters|Views)(?=\.[A-Z])")]
+    private static partial Regex LayerName();
+
+    [GeneratedRegex("\"\"\"[\\s\\S]*?\"\"\"|@\"(?:\"\"|[^\"])*\"|\"(?:\\\\.|[^\"\\\\\\n])*\"|//[^\\n]*|/\\*[\\s\\S]*?\\*/")]
+    private static partial Regex CommentsAndStrings();
+
+    [GeneratedRegex(@"\bAvalonia\b")]
+    private static partial Regex AnyAvalonia();
+
+    [GeneratedRegex(@"\bAvalonia\.(?:Controls|Input|Platform\.Storage)\b")]
+    private static partial Regex ScreenAvalonia();
+
+    [GeneratedRegex(@"^\s*namespace\s+([\w.]+)", RegexOptions.Multiline)]
+    private static partial Regex NamespaceLine();
+
+    [GeneratedRegex(@"\b(?:I|Func)(?:Multi)?ValueConverter\b")]
+    private static partial Regex ValueConverter();
+
+    [GeneratedRegex(@"\bnew\s+\w+(?:View|Dialog|Window)\s*\(")]
+    private static partial Regex MadeView();
+}

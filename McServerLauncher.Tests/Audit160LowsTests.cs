@@ -4,6 +4,7 @@ using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
 using McServerLauncher.ViewModels;
+using McServerLauncher.Views;
 
 namespace McServerLauncher.Tests;
 
@@ -16,15 +17,24 @@ public class Audit160LowsTests : IDisposable
 {
     private sealed class RecordingDialogs : IDialogService
     {
+        public Task<PlayitAnswer?> AskPlayitAccountAsync() => Task.FromResult<PlayitAnswer?>(null);
+
+        public Task<string?> PickZipDestinationAsync(string title, string suggestedName) =>
+            Task.FromResult<string?>(null);
+
+        public Task<MissingDependenciesChoice> AskMissingDependenciesAsync(string serverName,
+            IReadOnlyList<ContentDependencyCheck.Missing> missing) =>
+            Task.FromResult(MissingDependenciesChoice.Cancel);
+
         public List<string> Shown { get; } = [];
 
-        public Task ShowAsync(string message, string title, Window? owner = null)
+        public Task ShowAsync(string message, string title)
         {
             Shown.Add(message);
             return Task.CompletedTask;
         }
 
-        public Task<bool> ConfirmAsync(string message, string title, Window? owner = null)
+        public Task<bool> ConfirmAsync(string message, string title)
         {
             Shown.Add(message);
             return Task.FromResult(false);
@@ -52,11 +62,11 @@ public class Audit160LowsTests : IDisposable
     {
         await Dispatcher.UIThread.InvokeAsync(async () =>
         {
-            var saved = Dialogs.Current;
+            var saved = Shell.Dialogs;
             var dialogs = new RecordingDialogs();
-            Dialogs.Current = dialogs;
+            Shell.Dialogs = dialogs;
             try { await body(dialogs); }
-            finally { Dialogs.Current = saved; }
+            finally { Shell.Dialogs = saved; }
         });
     }
 
@@ -69,8 +79,8 @@ public class Audit160LowsTests : IDisposable
         // that broke off opened the browser on the release without a word.
         await WithDialogsAsync(async dialogs =>
         {
-            var main = new MainViewModel(_dataDir);
-            await main.ReportUpdateFailureAsync(new HttpRequestException("socket reset"));
+            var main = new MainViewModel(_dataDir) { Panels = new ServerPanels() };
+            await main.Updates.ReportUpdateFailureAsync(new HttpRequestException("socket reset"));
 
             var said = Assert.Single(dialogs.Shown);
             Assert.Equal(Localizer.Get("Err_NoConnection"), said);
@@ -81,7 +91,7 @@ public class Audit160LowsTests : IDisposable
     public void UpdateNowHasNoCatchThatSkipsTheExplanation()
     {
         var source = File.ReadAllText(Path.Combine(
-            LocalizationTests.RepoRoot(), "McServerLauncher", "ViewModels", "MainViewModel.cs"));
+            LocalizationTests.RepoRoot(), "McServerLauncher", "ViewModels", "AppUpdateViewModel.cs"));
         var start = source.IndexOf("private async Task UpdateNow()", StringComparison.Ordinal);
         var end = source.IndexOf("private void ShowUpdatePhase", start, StringComparison.Ordinal);
         var body = source[start..end];
@@ -100,22 +110,22 @@ public class Audit160LowsTests : IDisposable
 
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
-            var main = new MainViewModel(_dataDir);
+            var main = new MainViewModel(_dataDir) { Panels = new ServerPanels() };
             main.SelectedServer = main.Servers[0];
-            main.ConfigureServerCommand.Execute(null);
-            var panel = main.ServerSettingsPanel!;
+            main.Detail.ConfigureServerCommand.Execute(null);
+            var panel = (ServerSettingsView)main.Detail.ServerSettingsPanel!;
 
             panel.Draft.Config.Name = "first edit";
-            Assert.False(main.CloseAlreadyHeld);
-            Assert.True(main.HoldCloseForUnsavedSettings());   // the first close is held
-            Assert.True(main.CloseAlreadyHeld);                // the second goes ahead
+            Assert.False(main.Detail.CloseAlreadyHeld);
+            Assert.True(main.Detail.HoldCloseForUnsavedSettings());   // the first close is held
+            Assert.True(main.Detail.CloseAlreadyHeld);                // the second goes ahead
 
             panel.Discard();
             panel.Draft.Config.Name = "second edit";
 
             // The window used to keep one flag for the whole run: from here on, closing lost this.
-            Assert.False(main.CloseAlreadyHeld);
-            Assert.True(main.HoldCloseForUnsavedSettings());
+            Assert.False(main.Detail.CloseAlreadyHeld);
+            Assert.True(main.Detail.HoldCloseForUnsavedSettings());
         });
     }
 
@@ -293,12 +303,12 @@ public class Audit160LowsTests : IDisposable
         await Dispatcher.UIThread.InvokeAsync(async () =>
         {
             server = new ServerViewModel(Config("fresh"));
-            await MainViewModel.SetUpStepAsync(server, () =>
+            await NewServerSetup.SetUpStepAsync(server, () =>
             {
                 ran.Add("crossplay");
                 throw new HttpRequestException("socket reset");
             });
-            await MainViewModel.SetUpStepAsync(server, () =>
+            await NewServerSetup.SetUpStepAsync(server, () =>
             {
                 ran.Add("multi-version");
                 return Task.CompletedTask;
@@ -308,17 +318,42 @@ public class Audit160LowsTests : IDisposable
 
         // The first failure used to skip everything after it, the first start too, without a word.
         Assert.Equal(["crossplay", "multi-version"], ran);
-        Dispatcher.UIThread.Invoke(() => Assert.Contains(server!.ConsoleLines, line =>
+        Dispatcher.UIThread.Invoke(() => Assert.Contains(server!.Console.ConsoleLines, line =>
             line.Text.EndsWith(Localizer.Format("Msg_NewServerStepFailedFmt", Localizer.Get("Err_NoConnection")),
                 StringComparison.Ordinal)));
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public async Task TheFirstStartIsNotAskedOfAServerThatIsOnAlready(bool startedMeanwhile, bool starts)
+    {
+        var started = false;
+        await Dispatcher.UIThread.InvokeAsync(async () =>
+        {
+            var config = Config("fresh");
+            var server = new ServerViewModel(config);
+            server.PropertyChanged += (_, e) =>
+                started |= e.PropertyName == nameof(ServerViewModel.IsPreparing) && server.IsPreparing;
+
+            // The step waits for an answer about Playit, and "Start" is on screen all that time.
+            await NewServerSetup.RunAsync(server, new NewServerResult(config, true, AutoStart: true, CreateTunnel: true),
+                () =>
+                {
+                    if (startedMeanwhile) server.State = ServerState.Running;
+                    return Task.FromResult<string?>(null);
+                }, () => { });
+        });
+
+        Assert.Equal(starts, started);
     }
 
     [Fact]
     public void EverySetupStepOfANewServerRunsOnItsOwn()
     {
         var source = File.ReadAllText(Path.Combine(
-            LocalizationTests.RepoRoot(), "McServerLauncher", "ViewModels", "MainViewModel.cs"));
-        var start = source.IndexOf("private async Task FinishNewServerAsync", StringComparison.Ordinal);
+            LocalizationTests.RepoRoot(), "McServerLauncher", "ViewModels", "NewServerSetup.cs"));
+        var start = source.IndexOf("internal static async Task RunAsync", StringComparison.Ordinal);
         var end = source.IndexOf("// First launch", start, StringComparison.Ordinal);
         var body = source[start..end];
 
@@ -445,7 +480,7 @@ public class Audit160LowsTests : IDisposable
     {
         await WithDialogsAsync(dialogs =>
         {
-            var main = new MainViewModel(_dataDir);
+            var main = new MainViewModel(_dataDir) { Panels = new ServerPanels() };
             var showing = main.SelectedLanguage!;
             var other = main.Languages.First(l => l != showing);
 
@@ -463,7 +498,7 @@ public class Audit160LowsTests : IDisposable
     public void ThePeriodicUpdateCheckLeavesAnUpdateInProgressAlone()
     {
         var source = File.ReadAllText(Path.Combine(
-            LocalizationTests.RepoRoot(), "McServerLauncher", "ViewModels", "MainViewModel.cs"));
+            LocalizationTests.RepoRoot(), "McServerLauncher", "ViewModels", "AppUpdateViewModel.cs"));
         var start = source.IndexOf("private async Task CheckForUpdatesAsync", StringComparison.Ordinal);
         var firstAwait = source.IndexOf("await ", start, StringComparison.Ordinal);
 
@@ -533,7 +568,7 @@ public class Audit160LowsTests : IDisposable
         // 158 letters, then an emoji (two chars) across the cut at 159.
         var text = new string('a', 158) + "\U0001F525" + " and the rest of the notice";
 
-        var shortened = MainViewModel.Shorten(text, 160);
+        var shortened = NewsFeedWatcher.Shorten(text, 160);
 
         // The cut used to keep the emoji's first half, which Windows draws as a box.
         Assert.Equal(new string('a', 158) + "…", shortened);
@@ -566,7 +601,7 @@ public class Audit160LowsTests : IDisposable
 
             // French counts octets; the unit used to be English whatever the language.
             Assert.Equal("5 Mo", ByteSize.Format(5L * 1024 * 1024));
-            Assert.Equal("2 h 3 min 4 s", ServerViewModel.FormatUptime(new TimeSpan(2, 3, 4)));
+            Assert.Equal("2 h 3 min 4 s", ServerResourcesViewModel.FormatUptime(new TimeSpan(2, 3, 4)));
         }
         finally
         {
@@ -591,12 +626,12 @@ public class Audit160LowsTests : IDisposable
             config.BedrockPort = 19132;
             config.PlayitEnabled = true;
             var server = new ServerViewModel(config);
-            Assert.Equal(BedrockAddressState.Waiting, server.BedrockState);
+            Assert.Equal(BedrockAddressState.Waiting, server.Crossplay.BedrockState);
 
             config.PlayitEnabled = false;
 
             // Without a tunnel there is no address to wait for; it kept waiting until the next poll.
-            Assert.Equal(BedrockAddressState.LocalOnly, server.BedrockState);
+            Assert.Equal(BedrockAddressState.LocalOnly, server.Crossplay.BedrockState);
         });
     }
 
@@ -621,7 +656,7 @@ public class Audit160LowsTests : IDisposable
     {
         await WithDialogsAsync(_ =>
         {
-            var main = new MainViewModel(_dataDir);
+            var main = new MainViewModel(_dataDir) { Panels = new ServerPanels() };
             main.Settings.SaveOverride = _ => throw DiskFull();
             var other = main.Languages.First(l => l != main.SelectedLanguage);
 

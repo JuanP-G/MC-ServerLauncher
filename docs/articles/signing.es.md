@@ -29,7 +29,7 @@ Una firma cierra ese hueco porque la clave que la hace **no vive en GitHub**.
 ECDSA P-256 es lo que trae .NET, así que el camino de actualización **no añade ningún paquete**, y es lo
 que producen `openssl` y `cosign`, así que cualquiera puede comprobar una release a mano (más abajo).
 
-En `MainViewModel.UpdateNow`, antes de instalar nada:
+En `AppUpdateViewModel.UpdateNow`, por medio de `AppUpdateCoordinator`, antes de instalar nada:
 
 1. Se leen el checksum y la firma. **Los dos son obligatorios**: si falta alguno o no se puede leer, la
    actualización se rechaza y se abre la página de la release, como ya pasaba con el checksum.
@@ -41,11 +41,12 @@ En `MainViewModel.UpdateNow`, antes de instalar nada:
 donde escribiría un atacante, y un fallo sería una forma de saltarse la comprobación.
 
 La verificación se hace al descargar el paquete, y el archivo espera después en una carpeta temporal donde
-el usuario puede escribir. Por eso el checksum con el que cuadró viaja con él (`VerifiedPackage`) y se
+el usuario puede escribir. Por eso el SHA-256 que cubre la firma viaja con él (`VerifiedPackage`) y se
 comprueba otra vez en el momento de ejecutarlo: en Windows lo hace `UpdateHelper`, que mantiene el
-instalador abierto mientras calcula el hash y lo lanza, y en Linux sobre la copia que se va a instalar. La
-firma no se repite ahí: demuestra quién publicó la release, y la segunda comprobación demuestra que el
-archivo que se ejecuta es el que se demostró. Ver [Arquitectura](architecture.es.md).
+instalador abierto mientras calcula el hash y lo lanza, y en Linux sobre la copia que se va a instalar. Es
+el hash firmado y no el del archivo de checksums, que no va firmado. La firma no se repite ahí: demuestra
+quién publicó la release, y la segunda comprobación demuestra que el archivo que se ejecuta es el que se
+demostró. Ver [Arquitectura](architecture.es.md).
 
 ### El mensaje firmado
 
@@ -84,8 +85,14 @@ nunca recurren a `.sig`: si lo hicieran, quitar un asset rebajaría la comprobac
 2. Publicar la release dispara los workflows de Linux y macOS, que adjuntan el AppImage, los dos `.dmg` y
    sus `.sha256`. **No pueden firmar**: eso pondría la clave en GitHub.
 3. Cuando terminen, ejecuta `tools\signing\sign-release.ps1 -Tag vX.Y.Z`. Espera a los paquetes, los
-   descarga, comprueba cada uno contra su `.sha256`, imprime los hashes, pide una vez la contraseña de la
-   clave, los firma y sube los `.sig2`.
+   descarga, comprueba cada uno (abajo), imprime los hashes, pide una vez la contraseña de la clave, los
+   firma y sube los `.sig2`. Con `-CheckOnly` se para tras las comprobaciones y no firma nada.
+
+Antes de firmar, el script exige a cada paquete que coincida con su `.sha256` (la descarga está entera)
+**y** que su hash esté en el log del workflow que lo construye, en una ejecución de esa etiqueta o en una
+lanzada a mano desde `main`. El `.sha256` sale de la misma release que el paquete, así que por sí solo
+dejaría firmar un archivo cambiado en la release. GitHub guarda los logs 90 días: pasado ese plazo una
+release no se puede volver a firmar sin reconstruirla.
 
 Entre el paso 2 y el 3 (unos cinco minutos) quien pulse Actualizar en Linux o macOS irá a la página de
 la release en vez de actualizarse: el fallo seguro.
@@ -95,9 +102,9 @@ workflow*, con la etiqueta). **No sustituyen un paquete firmado**: una build nue
 firma. Para reconstruirlo a propósito, borra su `.sig2` (y su `.sig`, en las releases hasta la 1.24.0) de
 la release, lanza el workflow y vuelve a firmar.
 
-Los hashes que imprime el paso 3 están también en los logs de los workflows. Este flujo firma **lo que
-GitHub Actions construyó**, así que si dudas alguna vez de la build, compáralos antes de escribir la
-contraseña.
+Este flujo firma **lo que GitHub Actions construyó**. La comprobación del log no sirve si el repositorio o
+un workflow estaban manipulados al construir, así que si dudas alguna vez de la build, mírala antes de
+escribir la contraseña.
 
 ## Avisos firmados
 
@@ -136,6 +143,15 @@ release N no llegan a conocer la nueva y mostrarían *No se pudo comprobar si ha
 Se crea una vez con `tools\signing\new-key.ps1`. Pide una contraseña (12 caracteres como mínimo), escribe
 la clave privada cifrada en `%USERPROFILE%\.mcsl-signing\` (o en `MCSL_SIGNING_DIR`) e imprime la clave
 pública que hay que pegar en `UpdateSignature.TrustedKeys`.
+
+Quien copie ese archivo puede probar contraseñas contra él todo el tiempo que quiera, así que lo protegen
+dos cosas. Cada intento cuesta 600.000 vueltas de PBKDF2 (OpenSSL usa 2.048 si no se le dice), y la
+contraseña debe ser **aleatoria**: la de un gestor de contraseñas, o cinco palabras elegidas al azar. Una
+más larga pero adivinable no es mejor.
+
+Una clave creada antes de esto usa el valor por defecto. `tools\signing\reencrypt-key.ps1` la pasa a
+600.000 vueltas (`-NewPassword` cambia además la contraseña). La clave no cambia, así que no hay que volver
+a firmar nada; después renueva tu copia de seguridad.
 
 Guarda una **copia de seguridad fuera del equipo** (un adjunto en un gestor de contraseñas, un disco
 cifrado). Si la clave se pierde, todas las apps instaladas siguen confiando en ella y no se puede firmar

@@ -6,10 +6,10 @@ namespace McServerLauncher.Tests;
 /// <summary>What is read from an agent's run data: who owns each tunnel, whether it is off, what is pending.</summary>
 public class PlayitRunDataTests
 {
-    private static PlayitApiService.AgentRunData Parse(string json)
+    private static AgentRunData Parse(string json)
     {
         using var doc = JsonDocument.Parse(json);
-        return PlayitApiService.ParseRunData(doc.RootElement);
+        return PlayitReplies.ParseRunData(doc.RootElement);
     }
 
     [Fact]

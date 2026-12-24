@@ -10,6 +10,6 @@ public partial class ServerViewModel
         State != ServerState.Running
             ? null
             : new DiscordServer(Name, Config.Type, Config.GameVersion,
-                _process.PlayerTrackingReliable ? ConnectedPlayers.Count : null,
+                _process.PlayerTrackingReliable ? Players.ConnectedPlayers.Count : null,
                 _maxPlayers, _process.StartedAtUtc);
 }

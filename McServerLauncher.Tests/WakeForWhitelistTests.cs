@@ -105,7 +105,7 @@ public class WakeForWhitelistTests
     private static async Task<(string? Asked, string? Message)> JoinAs(string player, bool allow,
         int nextState = 2)
     {
-        var port = FreePort();
+        var port = TestPorts.Next();
         string? asked = null;
 
         using var listener = new WakeOnDemandListener();
@@ -120,12 +120,12 @@ public class WakeForWhitelistTests
 
         using (var handshake = new MemoryStream())
         {
-            WakeOnDemandListener.WriteVarInt(handshake, 0x00);
-            WakeOnDemandListener.WriteVarInt(handshake, 767);
-            WakeOnDemandListener.WriteString(handshake, "localhost");
+            MinecraftWire.WriteVarInt(handshake, 0x00);
+            MinecraftWire.WriteVarInt(handshake, 767);
+            MinecraftWire.WriteString(handshake, "localhost");
             handshake.WriteByte((byte)(port >> 8));
             handshake.WriteByte((byte)(port & 0xFF));
-            WakeOnDemandListener.WriteVarInt(handshake, nextState);   // 2: login, 3: transfer
+            MinecraftWire.WriteVarInt(handshake, nextState);   // 2: login, 3: transfer
             Frame(stream, handshake.ToArray());
         }
         stream.Write(LoginStart(player));
@@ -143,8 +143,8 @@ public class WakeForWhitelistTests
     private static byte[] LoginStart(string name)
     {
         using var body = new MemoryStream();
-        WakeOnDemandListener.WriteVarInt(body, 0x00);
-        WakeOnDemandListener.WriteString(body, name);
+        MinecraftWire.WriteVarInt(body, 0x00);
+        MinecraftWire.WriteString(body, name);
         body.Write(new byte[16]);
 
         using var framed = new MemoryStream();
@@ -154,16 +154,7 @@ public class WakeForWhitelistTests
 
     private static void Frame(Stream stream, byte[] payload)
     {
-        WakeOnDemandListener.WriteVarInt(stream, payload.Length);
+        MinecraftWire.WriteVarInt(stream, payload.Length);
         stream.Write(payload, 0, payload.Length);
-    }
-
-    private static int FreePort()
-    {
-        var probe = new TcpListener(IPAddress.Loopback, 0);
-        probe.Start();
-        var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-        probe.Stop();
-        return port;
     }
 }
