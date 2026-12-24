@@ -176,6 +176,10 @@ Anything that alters behaviour alters the docs in the same commit, and **both la
 - service / flow / folder → `docs/articles/architecture.md` + `architecture.es.md`
 - convention or workflow → `docs/articles/contributing.md` + `contributing.es.md` + this file + `CLAUDE.md`
 - user-facing string → all five `.resx` (a test enforces it)
+- a change in how the app looks → the README's GIFs and screenshots that show it, recorded again in both languages
+  (`docs/media/en` + `es`, `docs/screenshots`), **and** the website's simulation (`web/assets/demo/`), in the same pull
+  request. `python tools/visual-docs/check.py` names them and the `visual-docs.yml` workflow fails without them; if
+  nothing looks different, the description says `No new GIF: <why>` and `No demo change: <why>`
 
 **No emoji in docs, issue forms or commits.** Mark a state with a bold word (**Works**, **No**); for
 something visual use the line icons in `docs/media/icons/`, as the README feature grid does.
@@ -220,6 +224,8 @@ something visual use the line icons in `docs/media/icons/`, as the README featur
 - **The translated web pages are generated and committed**: after touching `web/index.html`,
   `web/_i18n/strings.json`, `web/assets/site.js` or `site.css`, run `python web/_i18n/build.py` and commit
   the result; the `web-pages` job in `tests.yml` fails if the committed pages differ from a fresh build.
+  The landing's simulation of the app takes its texts from the resx: at every release, and when a screen it
+  shows changes, run `python web/_tools/demo_assets.py` before it.
 - **The architecture diagrams are generated from `docs/diagrams/diagrams.json`**, in both languages. When
   a change moves or renames code a diagram cites, or changes what a flow sends or receives, edit that file,
   run `python docs/diagrams/build.py` and commit `docs/diagrams/img/`. `DiagramReferenceTests` fails when a

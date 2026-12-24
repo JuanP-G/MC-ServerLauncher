@@ -1,0 +1,36 @@
+name: Pictures and simulation
+
+# A change in how the app looks also changes the GIFs of the README and the simulation of the website.
+# This fails when a view changed and they did not, unless the description says why (tools/visual-docs/check.py).
+# It has a workflow of its own to run again when only the description is edited.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: visual-docs-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: README pictures and web simulation follow the views
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          # The merge commit and its two parents: the first one is the branch it goes into.
+          fetch-depth: 2
+
+      - name: The check itself
+        run: python3 -m unittest discover -s tools/visual-docs
+
+      - name: Views against pictures and simulation
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python3 tools/visual-docs/check.py HEAD^1
