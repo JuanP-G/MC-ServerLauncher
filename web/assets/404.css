@@ -15,8 +15,10 @@ html[data-l="pt"] .l[data-l="pt"]{display:revert}
 
 /* ---------- PAGE ---------- */
 body{min-height:100vh; min-height:100svh; display:flex; flex-direction:column; background:#070B14}
-.nav{top:0}                      /* on the landing page it leaves room for the experience bar; here there is none */
-.langs{margin-left:auto}
+/* The bar has no experience under it here: it closes with its own edge, and the picker is always in view. */
+.nav{box-shadow:0 2px 0 #000,0 4px 0 rgba(255,255,255,.1)}
+.nav .wrap{max-width:calc(1420px + var(--gut) * 2)}
+.nav .langs{display:block; margin:0}
 
 /* The picker is the landing page's, but with buttons instead of links (it changes the language of this
    page, it does not lead to another address), so here it gets the same look site.css gives
@@ -24,10 +26,10 @@ body{min-height:100vh; min-height:100svh; display:flex; flex-direction:column; b
 .lang-list button{display:flex; align-items:center; gap:10px; width:100%; padding:9px 10px; border:0; background:none;
   font:500 14px/1.2 var(--f-body); color:#FFFFFF; text-align:left; cursor:pointer}
 .lang-list button svg{display:block; width:21px; height:14px; flex:none; box-shadow:0 0 0 1px rgba(0,0,0,.55)}
-.lang-list button:hover,.lang-list button:focus-visible{background:rgba(255,255,255,.08); color:var(--mc-hover); outline:none}
-.lang-list button[aria-current]{background:rgba(255,255,255,.12)}
+.lang-list button:hover,.lang-list button:focus-visible{background:rgba(125,191,92,.16); color:#fff; outline:none}
+.lang-list button[aria-current]{background:rgba(255,255,255,.08)}
 .lang-list button[aria-current]::after{content:"✓"; margin-left:auto; color:var(--mc-green)}
-.lang-list button b{width:24px; font-family:var(--f-mc); font-weight:400; font-size:16px; color:#AFAFAF; -webkit-font-smoothing:none}
+.lang-list button b{width:24px; font:600 13px/1 var(--f-body); color:#AFAFAF}
 
 /* The illustration takes the whole gap between the header and the footer. A dark gradient on the
    left keeps the text readable at any width, and another at the bottom settles the island. */
@@ -56,23 +58,14 @@ body{min-height:100vh; min-height:100svh; display:flex; flex-direction:column; b
 .fof .lead{font-size:clamp(16px,1.4vw,18px); max-width:480px; margin:0 0 26px}
 
 /* ---------- BUTTONS ---------- */
-/* The game's own: the 200x20 button sprite the landing page's footer uses, with the game's
-   font. The one that goes back is the green of the main menu, at triple scale (9 px border) and with a
-   glow that breathes; on hover it rises a little and gets the white border with the light yellow
-   text, as in the game. The hover sprites are preloaded in the <head>. */
-.acts{display:grid; gap:16px; max-width:600px}
-.cta{width:100%; min-height:66px; gap:14px; font-size:24px; border-width:9px; border-image:url("mc/button_green.webp") 3 fill / 9px stretch;
-  cursor:pointer; text-shadow:3px 3px 0 #1D4D13; animation:glow 3.2s ease-in-out infinite; transition:transform .08s}
-.cta svg{width:26px; height:26px; filter:drop-shadow(3px 3px 0 #1D4D13)}
-.cta:hover,.cta:focus-visible{border-image-source:url("mc/button_green_hover.webp"); color:var(--mc-hover); transform:translateY(-2px)}
-.cta:active{transform:translateY(2px)}
-@keyframes glow{50%{filter:drop-shadow(0 0 14px rgba(128,255,32,.38))}}
-
-/* The three secondary ones go in a row and each is as wide as its text asks (in French, "Téléchargements"
-   is twice as long as "GitHub"); if they do not fit, they wrap and share the width. */
+/* The landing page's (.btn): the green one goes back and the three secondary ones go in a row, each as wide
+   as its text asks (in French, "Téléchargements" is twice as long as "GitHub"); if they do not fit, they wrap. */
+.acts{display:grid; justify-items:start; gap:16px; max-width:600px}
+.cta{min-height:58px; padding:0 30px 5px; gap:12px; font-size:18px}
+.cta svg{width:20px; height:20px; fill:currentColor}
 .alts{display:flex; flex-wrap:wrap; gap:10px}
-.alts .btn-mc{flex:1 1 auto; min-height:52px; padding:0 10px; gap:6px; white-space:nowrap; cursor:pointer; transition:transform .08s}
-.alts .btn-mc:hover,.alts .btn-mc:focus-visible{transform:translateY(-2px)}
+.alts .btn{white-space:nowrap}
+.alts svg{width:16px; height:16px; fill:currentColor}
 
 /* The address that failed: useful for whoever mistyped a URL. Hidden until the script writes it. */
 .req{margin:20px 0 0; font-size:13px; line-height:1.5; color:#8E98AA; overflow-wrap:anywhere}
@@ -88,12 +81,14 @@ body{min-height:100vh; min-height:100svh; display:flex; flex-direction:column; b
     -webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 100%); mask-image:linear-gradient(180deg,#000 55%,transparent 100%)}
   .fof{margin-top:calc(min(82vw,380px) * -.3); padding-block:0 32px; position:relative; z-index:1}
   .code{--w:min(72%,280px)}
-  .cta{font-size:20px; min-height:60px; gap:10px}
-  .cta svg{width:22px; height:22px}
 }
+@media (max-width:640px){
+  .cta,.alts{width:100%}
+  .alts .btn{flex:1 1 40%}
+}
+@media (max-width:380px){ .brand span{display:none} }
 
 /* ---------- REDUCED MOTION ---------- */
 @media (prefers-reduced-motion:reduce){
-  .msg,.cta{animation:none}
-  .cta:hover,.cta:focus-visible,.alts .btn-mc:hover,.alts .btn-mc:focus-visible{transform:none}
+  .msg{animation:none}
 }
