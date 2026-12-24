@@ -6,14 +6,14 @@
   'use strict';
 
   const D = window.MCSL_DEMO, ICONS = window.MCSL_ICONS;
-  const BASE = document.currentScript.src.replace(/demo\/demo\.js.*$/, '');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const BASE = esc(document.currentScript.src.replace(/demo\/demo\.js.*$/, '')); // it is written into the pictures' src
   const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const BASE_W = 1150;
 
   const fill = (s, a) => s.replace(/\{(\d)\}/g, (_, i) => a[i]);
   const t = (k, ...a) => fill(D.app[k] || k, a);          // a text of the app
   const o = (k, ...a) => fill(D.own[k] || k, a);          // a text only the demo has
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ic = n => '<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="' + ICONS[n] + '"/></svg>';
   const mc = n => BASE + 'mc/' + n + '.webp';
   const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -245,9 +245,9 @@
   }
 
   // ------------------------------------------------------------------ pieces
-  const btn = (label, a, icon, cls, extra) => '<button type="button" class="b ' + (cls || '') + '" data-a="' + a + '" ' + (extra || '') + '>' + (icon ? ic(icon) : '') + (label ? '<span>' + esc(label) + '</span>' : '') + '</button>';
+  const btn = (label, a, icon, cls, extra) => '<button type="button" class="b ' + (cls || '') + '" data-a="' + esc(a) + '" ' + (extra || '') + '>' + (icon ? ic(icon) : '') + (label ? '<span>' + esc(label) + '</span>' : '') + '</button>';
   const tip = k => 'aria-label="' + esc(k) + '" title="' + esc(k) + '"';
-  const toggle = (on, a, label, dis) => '<button type="button" role="switch"' + (dis ? ' disabled' : '') + ' class="tg' + (on ? ' on' : '') + '" aria-checked="' + !!on + '" aria-label="' + esc(label) + '" data-a="' + a + '"><i></i></button>';
+  const toggle = (on, a, label, dis) => '<button type="button" role="switch"' + (dis ? ' disabled' : '') + ' class="tg' + (on ? ' on' : '') + '" aria-checked="' + !!on + '" aria-label="' + esc(label) + '" data-a="' + esc(a) + '"><i></i></button>';
   const input = (k, v, ph, extra) => '<input class="in" data-k="' + k + '" value="' + esc(v === undefined || v === null ? '' : v) + '" placeholder="' + esc(ph || '') + '"' + (/aria-label/.test(extra) ? '' : ' aria-label="' + esc(ph || k) + '"') + ' autocomplete="off" spellcheck="false" ' + (extra || '') + '>';
   const badge = type => '<b class="ty" style="background:' + TYPES[type].c + '">' + type + '</b>';
   const STATE = { on: ['Status_Running', 'ok'], off: ['Status_Stopped', 'bad'], starting: ['Status_Starting', 'warn'], stopping: ['Status_Stopping', 'warn'] };
@@ -401,7 +401,7 @@
   }
 
   function backupsTab(s){
-    const n = a => s.backups.filter(b => !!b.auto === a).length, gb = s.backups.reduce((a, b) => a + b.mb, 0), max = k => cfgOf(s, k, 5);
+    const n = a => s.backups.filter(b => !!b.auto === a).length, gb = s.backups.reduce((a, b) => a + b.mb, 0), max = k => +cfgOf(s, k, 5) || 5;
     const pile = (title, v, m, what) => '<div class="c"><small>' + title + '</small><b>' + v + ' / ' + m + '</b><i class="fill"><u style="width:' + v / m * 100 + '%"></u></i><small>' + what + '</small></div>';
     const chip = (id, k) => '<button type="button" class="chip' + (ui.bk === id ? ' on' : '') + '" data-a="bk:' + id + '">' + t(k) + '</button>';
     const shown = s.backups.filter(b => ui.bk === 'all' || (ui.bk === 'auto') === !!b.auto), today = new Date().toDateString();
@@ -551,7 +551,7 @@
   function settingsView(){
     const val = (k, d) => k in S.set ? S.set[k] : d, tg = (k, d, dis) => toggle(+val(k, d), 'sset:' + k + ':' + d, t(k), dis), card = x => '<div class="c">' + x + '</div>';
     const set = (h, d, ctl) => '<div class="set"><div><b>' + t(h) + '</b>' + (d ? '<small>' + t(d) + '</small>' : '') + '</div>' + (ctl || '') + '</div>', row = (h, ctl) => '<div class="row"><span>' + t(h) + '</span>' + ctl + '</div>';
-    const color = (k, name) => '<div class="cr"><span>' + t(name) + '</span><input type="color" data-k="col.' + k + '" value="' + S.colors[k] + '" aria-label="' + esc(t(name)) + '"><input class="in" data-k="hex.' + k + '" value="' + S.colors[k] + '" aria-label="' + esc(t(name)) + ' #RRGGBB" maxlength="7" spellcheck="false"></div>';
+    const color = (k, name) => '<div class="cr"><span>' + t(name) + '</span><input type="color" data-k="col.' + k + '" value="' + esc(S.colors[k]) + '" aria-label="' + esc(t(name)) + '"><input class="in" data-k="hex.' + k + '" value="' + esc(S.colors[k]) + '" aria-label="' + esc(t(name)) + ' #RRGGBB" maxlength="7" spellcheck="false"></div>';
     const on = +val('News_ShowTitle', 1), all = +val('Notif_Enabled', 1), hist = +val('History_Enabled', 1);
     const body = {
       general: () => card(set('Language', 'Settings_LangRestart', select('lang', D.langs, D.lang))) + card(set('Win_Section', 'Win_Intro') + row('Win_MinimizeToTray', tg('Win_MinimizeToTray', 1)) + row('Win_CloseToTray', tg('Win_CloseToTray', 0))) +
@@ -686,12 +686,17 @@
     const v = b.dataset.a, i = v.indexOf(':'), name = i < 0 ? v : v.slice(0, i);
     if (!ACT[name](i < 0 ? '' : v.slice(i + 1))) render();
   }
+  // The boxes that write straight to the state, by name: a key taken from the page could write anywhere in it.
+  function typed(k, v){
+    if (k === 'cmd') ui.cmd = v; else if (k === 'find') ui.find = v; else if (k === 'tname') ui.tname = v;
+    else if (k === 'sort') ui.sort = v; else if (k === 'lver') ui.lver = v; else if (k === 'lsnap') ui.lsnap = v;
+  }
   function onInput(e){
     const k = e.target.dataset.k; if (!k || e.isComposing) return; // an accent half typed: compositionend comes back here
     const v = e.target.type === 'checkbox' ? +e.target.checked : e.target.value, d = k.indexOf('.');
     if (k === 'lang') { const url = D.langUrls[v]; if (url && v !== D.lang) location.href = url; return; }
     if (/^hex/.test(k)) { if (/^#[0-9a-f]{6}$/i.test(v)) { S.colors[k.slice(4)] = v; paint(); const c = root.querySelector('[data-k="col.' + k.slice(4) + '"]'); if (c) c.value = v; } return; }
-    if (d < 0) ui[k] = v; else { const g = k.slice(0, d), f = k.slice(d + 1); ({ q: ui.q, nw: ui.nw, c: ui.draft, col: S.colors, set: S.set })[g][f] = v; }
+    if (d < 0) typed(k, v); else { const g = k.slice(0, d), f = k.slice(d + 1); ({ q: ui.q, nw: ui.nw, c: ui.draft, col: S.colors, set: S.set })[g][f] = v; }
     if (d > 0 && k.slice(0, d) === 'col') { paint(); const h = root.querySelector('[data-k="hex.' + k.slice(4) + '"]'); if (h) h.value = v.toUpperCase(); return; } // drawing again would shut the colour picker
     if (k === 'cmd') { ui.noSuggest = 0; root.querySelector('.sug').innerHTML = suggestBox(); root.querySelector('.send').disabled = !v.trim(); }
     else if (k === 'tname' || k === 'nw.name' || k === 'nw.seed' || k === 'nw.port' || k === 'nw.rmin' || k === 'nw.rmax' || k === 'q.white') return;
