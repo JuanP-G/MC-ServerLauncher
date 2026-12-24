@@ -411,12 +411,16 @@ public partial class NewsViewModel : ObservableObject
         Refresh();
     }
 
+    /// <summary>The section was left, and what was open over it should not be there on coming back.</summary>
+    internal event Action? Left;
+
     /// <summary>The section was left: what was marked for the visit stops being.</summary>
     public void Closed()
     {
         _open = false;
         _visitMarks.Clear();
         Refresh();
+        Left?.Invoke();
     }
 
     /// <summary>A setting that changes what is shown moved: the board is worked out again.</summary>

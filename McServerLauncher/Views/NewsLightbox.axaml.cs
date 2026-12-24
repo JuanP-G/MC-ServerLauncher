@@ -35,6 +35,8 @@ public partial class NewsLightbox : UserControl
         Compare.Before = media.IsCompare ? media.First : null;
         Compare.After = media.Second;
         IsVisible = true;
+        // The first time there is nothing inside it until it is laid out, and what is not there takes no focus.
+        UpdateLayout();
         CloseButton.Focus();
     }
 

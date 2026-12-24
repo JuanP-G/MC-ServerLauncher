@@ -80,14 +80,13 @@ public sealed partial class NewsChangeViewModel : ObservableObject
 }
 
 /// <summary>A picture of an article: a still, an animation (shown as its first frame) or a before and an after.</summary>
-public sealed partial class NewsMediaViewModel : ObservableObject, Controls.IGalleryItem
+public sealed partial class NewsMediaViewModel : ObservableObject, IGalleryItem
 {
     private readonly ReleaseMedia _media;
     private readonly Version _version;
     private IImage? _first;
     private IImage? _second;
     private bool _loaded;
-
 
     public NewsMediaViewModel(ReleaseMedia media, Version version)
     {
@@ -106,13 +105,12 @@ public sealed partial class NewsMediaViewModel : ObservableObject, Controls.IGal
     public double NaturalWidth => First?.Size.Width ?? double.NaN;
 
     /// <summary>The widest its frame gets: the picture's own width, or less if that would make it too tall.</summary>
-    public double FrameWidth => First is { Size: { Width: > 0, Height: > 0 } size }
-        ? Math.Min(size.Width, Controls.GalleryPanel.MaxPictureHeight * size.Width / size.Height)
-        : double.PositiveInfinity;
+    public double FrameWidth => PictureFit.MaxWidth(PictureSize);
 
     /// <summary>Whether it is the one shown large, in the layout with thumbnails.</summary>
     [ObservableProperty]
     private bool _isShown;
+
     public bool IsCompare => _media.Kind == ReleaseMediaKind.Compare;
     public bool IsGif => _media.Kind == ReleaseMediaKind.Gif;
     public bool IsSingle => !IsCompare && !IsGif;

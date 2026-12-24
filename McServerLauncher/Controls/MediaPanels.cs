@@ -1,17 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using McServerLauncher.Imaging;
 
 namespace McServerLauncher.Controls;
-
-/// <summary>An item of a <see cref="GalleryPanel"/>: its picture's size, and whether it asks for a row.</summary>
-public interface IGalleryItem
-{
-    bool FullRow { get; }
-
-    /// <summary>The size the picture was made at; empty when there is none.</summary>
-    Size PictureSize { get; }
-}
 
 /// <summary>
 /// The pictures of an article: two to a row when there is room, one under another when there is not.
@@ -22,7 +14,6 @@ public sealed class GalleryPanel : Panel
 {
     /// <summary>A pair that would leave one of its cards narrower than this is stacked instead.</summary>
     internal const double MinCardWidth = 280;
-    internal const double MaxPictureHeight = 420;
     internal const double Spacing = 12;
 
     /// <summary>What a card adds around its picture: its edge, on both sides.</summary>
@@ -87,7 +78,7 @@ public sealed class GalleryPanel : Panel
         if (a.Width <= 0 || a.Height <= 0 || b.Width <= 0 || b.Height <= 0) return null;
 
         var (ratioA, ratioB) = (a.Width / a.Height, b.Width / b.Height);
-        var height = Math.Min(Math.Min(MaxPictureHeight, Math.Min(a.Height, b.Height)),
+        var height = Math.Min(Math.Min(PictureFit.MaxHeight, Math.Min(a.Height, b.Height)),
             (width - Spacing - 2 * Frame) / (ratioA + ratioB));
         double[] widths = [height * ratioA + Frame, height * ratioB + Frame];
         return widths.Min() >= MinCardWidth ? widths : null;

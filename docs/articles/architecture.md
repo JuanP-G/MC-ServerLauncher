@@ -71,7 +71,7 @@ The project (`McServerLauncher/`) is organized by responsibility:
 |---|---|
 | `Models/` | Plain data: persisted config (`ServerConfig`), settings (`AppSettings`), enums (`ServerState`, `PlayitState`). Two subfolders hold the shapes that come from elsewhere: `Modrinth/` (what the API returns) and `Store/` (what the store shows, independent of where it came from). |
 | `Services/` | All the logic with no UI: processes, files, network, Java, Playit, ports, etc. Each service is a small, focused class. |
-| `Imaging/` | What is read into a picture or a colour, with nothing on screen: `ImageCache` (the store's images), `GifFrames` (an animated GIF as its pictures) and `ColorPalette` (the chooser's swatches and how readable a colour is). |
+| `Imaging/` | What is read into a picture or a colour, with nothing on screen: `ImageCache` (the store's images), `GifFrames` (an animated GIF as its pictures), `PictureFit` (how large an article's picture may be drawn) and `ColorPalette` (the chooser's swatches and how readable a colour is). |
 | `ViewModels/` | The state and commands the UI binds to (`MainViewModel`, `ServerViewModel` and one per area of its page, one per panel: `ServerModsViewModel`, `ServerBackupsViewModel`, `ModDetailsViewModel`, and one per section of the window: `TunnelsViewModel`, `SettingsViewModel`). Bindable state and `RelayCommand`s, not Avalonia controls. |
 | `Views/` | The `.axaml` windows, dialogs and sections of the main window (Avalonia XAML) and their thin code-behind. |
 | `Localization/` | The translation system (`Localizer` + `{loc:Loc}` markup extension). |

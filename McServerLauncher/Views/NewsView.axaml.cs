@@ -36,6 +36,7 @@ public partial class NewsView : UserControl
         if (_model is not null)
         {
             _model.PropertyChanged -= OnModelChanged;
+            _model.Left -= Lightbox.Close;
             _model.NoticeEntries.CollectionChanged -= OnEntriesChanged;
             _model.ReleaseEntries.CollectionChanged -= OnEntriesChanged;
         }
@@ -44,6 +45,7 @@ public partial class NewsView : UserControl
         if (_model is null) return;
 
         _model.PropertyChanged += OnModelChanged;
+        _model.Left += Lightbox.Close;
         _model.NoticeEntries.CollectionChanged += OnEntriesChanged;
         _model.ReleaseEntries.CollectionChanged += OnEntriesChanged;
         Place(animate: false);

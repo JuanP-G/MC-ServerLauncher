@@ -5,7 +5,10 @@ using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CommunityToolkit.Mvvm.Input;
 using McServerLauncher.Controls;
+using McServerLauncher.Imaging;
+using McServerLauncher.Models;
 using McServerLauncher.Services;
 using McServerLauncher.ViewModels;
 using McServerLauncher.Views;
@@ -94,6 +97,55 @@ public class NewsMediaLayoutTests(AvaloniaFixture ui)
         Assert.False(lightbox.IsVisible);
         window.Close();
     });
+
+    [Fact]
+    public void TheFirstPictureEnlargedTakesTheKeyboard() => ui.Run(() =>
+    {
+        var view = new NewsView();
+        AvaloniaFixture.WithoutIcons(view);
+        var from = new Button();
+        var window = new Window { Content = new Panel { Children = { view, from } } };
+        window.Show();
+        from.Focus();
+        var lightbox = view.FindControl<NewsLightbox>("Lightbox")!;
+
+        lightbox.Open(View("").Media[0], from);
+
+        // Or Esc would go to the button underneath, and the picture would stay.
+        Assert.True(lightbox.IsKeyboardFocusWithin);
+        lightbox.Close();
+        Assert.True(from.IsFocused);
+        window.Close();
+    });
+
+    [Fact]
+    public void LeavingTheSectionClosesTheEnlargedPicture() => ui.Run(() =>
+    {
+        var state = Path.Combine(Path.GetTempPath(), "mcl-newsmedia-" + Guid.NewGuid().ToString("N") + ".json");
+        var news = new NewsViewModel(new AppSettings { LastVersionSeen = "1.22.0" }, new NewsState(state),
+            new RelayCommand(() => { }), () => { }, () => { }, current: new Version(1, 22, 0));
+        var view = new NewsView();
+        AvaloniaFixture.WithoutIcons(view);
+        view.DataContext = news;
+        var window = new Window { Content = view };
+        window.Show();
+        var lightbox = view.FindControl<NewsLightbox>("Lightbox")!;
+        lightbox.Open(View("").Media[0], view);
+        Assert.True(lightbox.IsVisible);
+
+        news.Closed();   // what the window calls when another section is chosen
+
+        Assert.False(lightbox.IsVisible);
+        window.Close();
+        File.Delete(state);
+    });
+
+    [Theory]
+    [InlineData(800, 400, 800)]     // fits: its own width and not one more
+    [InlineData(1000, 840, 500)]    // too tall at its width: as wide as 420 of height leaves it
+    [InlineData(0, 0, double.PositiveInfinity)]
+    public void APictureIsNeverDrawnLargerThanItWasMade(double width, double height, double expected) =>
+        Assert.Equal(expected, PictureFit.MaxWidth(new Size(width, height)));
 
     private sealed record Item(bool FullRow, double Width = 1000, double Height = 500) : IGalleryItem
     {
