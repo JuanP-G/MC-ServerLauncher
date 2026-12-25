@@ -30,7 +30,7 @@ ROOT = HERE.parents[1]
 OUT = HERE / "out"
 RECORDER = HERE / "bin" / "Release" / "net10.0" / "MediaRecorder.dll"
 
-GIFS = ["tour", "create", "internet", "network", "mods", "console", "backups", "update"]
+GIFS = ["tour", "create", "world", "internet", "network", "mods", "console", "backups", "update"]
 STILLS = ["screenshots", "views"]
 SCENES = GIFS + STILLS
 LANGUAGES = ["en", "es"]

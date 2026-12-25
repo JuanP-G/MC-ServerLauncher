@@ -33,6 +33,7 @@ VIEWS = {
     "Views/MainWindow.axaml": (["tour.gif", "console.gif", "docs/screenshots/main.png"], True),
     "Views/ServerCardView.axaml": (["tour.gif", "docs/screenshots/main.png"], True),
     "Views/NewServerView.axaml": (["create.gif", "docs/screenshots/new-server.png"], True),
+    "Views/WorldPickerView.axaml": (["world.gif", "create.gif"], True),
     "Views/ServerTypePicker.axaml": (["create.gif", "docs/screenshots/new-server.png"], True),
     "Views/ServerModsView.axaml": (["mods.gif", "modpack-tab.png", "docs/screenshots/mods-plugins.png"], True),
     "Views/ModDetailsView.axaml": (["mods.gif"], True),

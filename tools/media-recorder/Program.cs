@@ -257,6 +257,7 @@ switch (scene)
 {
     case "tour": SceneTour(); break;
     case "create": SceneCreate(); break;
+    case "world": SceneWorld(); break;
     case "internet": SceneInternet(); break;
     case "backups": SceneBackups(); break;
     case "update": SceneUpdate(); break;
@@ -499,6 +500,49 @@ void SceneCreate()
     events.Tunnel.TunnelAddress = "events-season.gl.joinmc.link";
     events.Tunnel.TunnelState = TunnelAddressState.Ready;
     rec.Hold(1800);
+    rec.End();
+}
+
+void SceneWorld()
+{
+    Reset(survival);
+    main.Detail.ShowNewServerCommand.Execute(null); rec.Settle(1500);
+    var panel = (NewServerView)main.Detail.NewServerPanel!;
+    // Before the form is seen: the folder it starts with is the user's own.
+    panel.FindControl<TextBox>("ParentFolderBox")!.Text = es ? @"D:\Servidores de Minecraft" : @"D:\Minecraft servers";
+    var picker = panel.FindControl<WorldPickerView>("WorldPicker")!;
+    rec.Begin(Path.Combine(outRoot, "world"), new Point(900, 420));
+    rec.Hold(1500);
+    rec.ClickOn(picker.FindControl<Avalonia.Controls.Primitives.ToggleButton>("CardsButton")!);
+    rec.Hold(1300);
+    rec.ClickOn((Control)picker.FindControl<Panel>("Cards")!.Children[0]);
+    rec.Hold(2600);
+    rec.ClickOn(panel.FindControl<RadioButton>("SameWorldRadio")!);
+    rec.Hold(2600);
+    rec.ClickOn(panel.FindControl<RadioButton>("CopyWorldRadio")!);
+    rec.Hold(900);
+    rec.ClickOn(panel.FindControl<CheckBox>("EulaCheck")!);
+    rec.Hold(500);
+    // Create: pressed, but released off the button so nothing is really downloaded.
+    var name = panel.FindControl<TextBox>("NameBox")!.Text!;
+    var version = (panel.FindControl<ComboBox>("VersionCombo")!.SelectedItem as MinecraftVersion)?.Id ?? "1.21.11";
+    rec.MoveTo(rec.Center(panel.FindControl<Button>("CreateButton")!));
+    rec.Press();
+    Hidden.Call(panel, "SetBusy", true);
+    var log = panel.FindControl<TextBox>("ProgressLog")!;
+    string[] steps =
+    {
+        L.Format("Msg_WorldCopyingFmt", 40), L.Format("Msg_WorldCopyingFmt", 90), L.Get("Msg_WorldCopied"),
+        L.Format("Msg_Resolving", version), L.Get("Msg_WritingEula"), L.Get("Msg_ServerCreated"),
+    };
+    foreach (var line in steps) { log.Text = log.Text + line + "\n"; log.CaretIndex = log.Text.Length; rec.Hold(450); }
+    var made = Make(name, ServerType.Vanilla, version, 25569, 20, name, false, world: true);
+    main.Detail.NewServerPanel = null; main.Detail.IsNewServerOpen = false;
+    main.Servers.Add(made);
+    main.SelectedServer = made;
+    SetState(made, ServerState.Starting);
+    Run(made, "0/20", "9 %", "1.6 GB", "0m 12s", "25569");
+    rec.Hold(1600);
     rec.End();
 }
 

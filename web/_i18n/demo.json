@@ -42,7 +42,7 @@
     "p2": "Vanilla ligero",
     "p2d": "El Minecraft de siempre, con menos tirones.",
     "p3": "Magia y mazmorras",
-    "p3d": "Hechizos, jefes y torres que explorar con amigos.",
+    "p3d": "Hechizos, jefes y torres que explorar con amigos.", "w1": "Supervivencia con Lucía", "w2": "Mundo técnico", "w3": "Castillo de las colinas",
     "inapp": "Esto funciona en la app instalada: aquí es una simulación.",
     "upToDate": "Todo está al día."
   },
@@ -88,7 +88,7 @@
     "p2": "Light vanilla",
     "p2d": "The Minecraft you know, with less stuttering.",
     "p3": "Magic and dungeons",
-    "p3d": "Spells, bosses and towers to explore with friends.",
+    "p3d": "Spells, bosses and towers to explore with friends.", "w1": "Survival with Lucy", "w2": "Technical world", "w3": "Castle on the hills",
     "inapp": "This works in the installed app: here it is a simulation.",
     "upToDate": "Everything is up to date."
   },
@@ -134,7 +134,7 @@
     "p2": "Leichtes Vanilla",
     "p2d": "Das Minecraft, das du kennst, nur mit weniger Rucklern.",
     "p3": "Magie und Verliese",
-    "p3d": "Zauber, Bosse und Türme, die du mit Freunden erkundest.",
+    "p3d": "Zauber, Bosse und Türme, die du mit Freunden erkundest.", "w1": "Überleben mit Lucy", "w2": "Technikwelt", "w3": "Burg auf den Hügeln",
     "inapp": "Das funktioniert in der installierten App: Hier ist es eine Simulation.",
     "upToDate": "Alles ist aktuell."
   },
@@ -180,7 +180,7 @@
     "p2": "Vanilla léger",
     "p2d": "Le Minecraft de toujours, avec moins de saccades.",
     "p3": "Magie et donjons",
-    "p3d": "Des sorts, des boss et des tours à explorer entre amis.",
+    "p3d": "Des sorts, des boss et des tours à explorer entre amis.", "w1": "Survie avec Lucie", "w2": "Monde technique", "w3": "Château des collines",
     "inapp": "Ça fonctionne dans l’appli installée : ici, c’est une simulation.",
     "upToDate": "Tout est à jour."
   },
@@ -226,7 +226,7 @@
     "p2": "Vanilla leve",
     "p2d": "O Minecraft de sempre, com menos travadas.",
     "p3": "Magia e masmorras",
-    "p3d": "Feitiços, chefes e torres para explorar com os amigos.",
+    "p3d": "Feitiços, chefes e torres para explorar com os amigos.", "w1": "Sobrevivência com Lúcia", "w2": "Mundo técnico", "w3": "Castelo das colinas",
     "inapp": "Isto funciona no app instalado: aqui é uma simulação.",
     "upToDate": "Tudo está atualizado."
   }
