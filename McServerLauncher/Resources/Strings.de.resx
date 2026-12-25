@@ -1799,4 +1799,65 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Unit_GbFmt" xml:space="preserve"><value>{0} GB</value></data>
   <data name="Uptime_HmsFmt" xml:space="preserve"><value>{0} h {1} min {2} s</value></data>
   <data name="Uptime_MsFmt" xml:space="preserve"><value>{0} min {1} s</value></data>
+  <data name="Invite_Button" xml:space="preserve"><value>Einladen</value></data>
+  <data name="Tip_Invite" xml:space="preserve"><value>Schick einem Freund Adresse, Version und Mods in einer einzigen Nachricht</value></data>
+  <data name="Tip_InviteNoAddress" xml:space="preserve"><value>Es gibt noch keine Adresse zum Verschicken: Dieser Server hat keinen Tunnel</value></data>
+  <data name="Invite_Title" xml:space="preserve"><value>Einen Freund einladen</value></data>
+  <data name="Invite_Who" xml:space="preserve"><value>Womit spielt er oder sie?</value></data>
+  <data name="Invite_ForJava" xml:space="preserve"><value>Minecraft am PC (Java)</value></data>
+  <data name="Invite_ForBedrock" xml:space="preserve"><value>Handy oder Minecraft für Windows (Bedrock)</value></data>
+  <data name="Invite_ForAnyone" xml:space="preserve"><value>Weiß ich nicht</value></data>
+  <data name="Invite_MsgHello" xml:space="preserve"><value>Komm auf meinen Minecraft-Server!</value></data>
+  <data name="Invite_MsgJava" xml:space="preserve"><value>Minecraft am PC (Java)</value></data>
+  <data name="Invite_MsgBedrock" xml:space="preserve"><value>Minecraft für Handy oder Windows (Bedrock)</value></data>
+  <data name="Invite_MsgIfJava" xml:space="preserve"><value>Wenn du am PC spielst (Java):</value></data>
+  <data name="Invite_MsgIfBedrock" xml:space="preserve"><value>Wenn du am Handy oder mit Minecraft für Windows spielst (Bedrock):</value></data>
+  <data name="Invite_MsgAddressFmt" xml:space="preserve"><value>Adresse: {0}</value></data>
+  <data name="Invite_MsgPortFmt" xml:space="preserve"><value>Port: {0}</value></data>
+  <data name="Invite_MsgVersionFmt" xml:space="preserve"><value>Version: {0} ({1})</value></data>
+  <data name="Invite_MsgModsNone" xml:space="preserve"><value>Du musst keine Mods installieren.</value></data>
+  <data name="Invite_MsgModsNeeded" xml:space="preserve"><value>Du brauchst die Mods aus der Zip-Datei, die ich dir schicke: öffne sie und starte das Installationsprogramm.</value></data>
+  <data name="Invite_MsgModsMaybe" xml:space="preserve"><value>Ich schicke dir eine Zip-Datei mit den Mods des Servers: öffne sie und starte das Installationsprogramm, bevor du beitrittst.</value></data>
+  <data name="Invite_MsgGuide" xml:space="preserve"><value>So trittst du bei, und das hilft bei einem Fehler:</value></data>
+  <data name="Invite_PackPreparing" xml:space="preserve"><value>Die Zip-Datei mit den Mods und ihrem Installationsprogramm wird vorbereitet…</value></data>
+  <data name="Invite_PackReadyFmt" xml:space="preserve"><value>Mods: {0}, mit Installationsprogramm. Größe: {1}.</value></data>
+  <data name="Invite_PackFailed" xml:space="preserve"><value>Die Zip-Datei mit den Mods konnte nicht erstellt werden. Du kannst es noch einmal versuchen.</value></data>
+  <data name="Invite_CopyZip" xml:space="preserve"><value>Zip kopieren</value></data>
+  <data name="Invite_SaveZip" xml:space="preserve"><value>Speichern</value></data>
+  <data name="Invite_Retry" xml:space="preserve"><value>Erneut versuchen</value></data>
+  <data name="Invite_BedrockMods" xml:space="preserve"><value>Dieser Server hat Mods. Bedrock-Spieler kommen vielleicht nicht hinein, weil sich dort keine Mods installieren lassen.</value></data>
+  <data name="Invite_Through" xml:space="preserve"><value>Womit schickst du es?</value></data>
+  <data name="Invite_Mail" xml:space="preserve"><value>E-Mail</value></data>
+  <data name="Invite_JustCopy" xml:space="preserve"><value>Nur kopieren</value></data>
+  <data name="Invite_StepOpenedFmt" xml:space="preserve"><value>{0} öffnet sich mit der fertigen Nachricht: Wähle deinen Freund oder deine Gruppe und schick sie ab.</value></data>
+  <data name="Invite_StepMail" xml:space="preserve"><value>Dein E-Mail-Programm öffnet sich mit der fertigen Nachricht: Trag die Adresse deines Freundes ein.</value></data>
+  <data name="Invite_StepDiscord" xml:space="preserve"><value>Discord öffnet sich, die Nachricht ist schon kopiert: Geh in den Chat und füge sie mit Strg+V ein.</value></data>
+  <data name="Invite_StepPasteZip" xml:space="preserve"><value>Die Zip-Datei mit den Mods ist schon kopiert: Drück Strg+V im selben Chat, um sie anzuhängen.</value></data>
+  <data name="Invite_StepZipLater" xml:space="preserve"><value>Komm danach hierher zurück, drück „Zip kopieren“ und füge sie ebenfalls ein.</value></data>
+  <data name="Invite_StepZipByHand" xml:space="preserve"><value>Die Zip-Datei ließ sich nicht kopieren: Drück „Speichern“ und häng sie aus dem Ordner an.</value></data>
+  <data name="Invite_StepTooBigFmt" xml:space="preserve"><value>Die Zip-Datei ist {0} groß, {1} erlaubt höchstens {2}. Schick sie über WhatsApp oder Telegram, oder drück „Speichern“ und lade sie in deine Cloud hoch.</value></data>
+  <data name="Invite_StepWaitingZip" xml:space="preserve"><value>Die Zip-Datei wird fertiggestellt…</value></data>
+  <data name="Invite_StepCopied" xml:space="preserve"><value>Nachricht kopiert. Füge sie mit Strg+V ein, wo du willst.</value></data>
+  <data name="Invite_StepZipCopied" xml:space="preserve"><value>Zip-Datei kopiert. Füge sie mit Strg+V in den Chat ein.</value></data>
+  <data name="Invite_StepCopyFailed" xml:space="preserve"><value>Kopieren nicht möglich: Ein anderes Programm benutzt die Zwischenablage. Versuch es noch einmal.</value></data>
+  <data name="Invite_StepNotOpened" xml:space="preserve"><value>Öffnen nicht möglich, aber die Nachricht ist kopiert: Füge sie mit Strg+V ein, wo du willst.</value></data>
+  <data name="Invite_StepSavedFmt" xml:space="preserve"><value>Zip-Datei gespeichert unter {0}</value></data>
+  <data name="Join_NotWhitelisted" xml:space="preserve"><value>kam nicht hinein: steht nicht auf der Whitelist.</value></data>
+  <data name="Join_Banned" xml:space="preserve"><value>kam nicht hinein: ist auf diesem Server gebannt.</value></data>
+  <data name="Join_AddressBanned" xml:space="preserve"><value>kam nicht hinein: die Internetverbindung (IP) ist gebannt.</value></data>
+  <data name="Join_Full" xml:space="preserve"><value>kam nicht hinein: Der Server ist voll.</value></data>
+  <data name="Join_Unverified" xml:space="preserve"><value>kam nicht hinein: Minecraft erkennt die Sitzung nicht. Spiel schließen, neu anmelden und noch einmal versuchen.</value></data>
+  <data name="Join_AuthDown" xml:space="preserve"><value>kam nicht hinein: Die Kontoserver von Minecraft antworten nicht. Das liegt nicht an dir; versucht es später.</value></data>
+  <data name="Join_Mods" xml:space="preserve"><value>kam nicht hinein: Die Mods dieses Servers sind dort nicht installiert.</value></data>
+  <data name="Join_ModsBedrock" xml:space="preserve"><value>kam über Bedrock nicht hinein: Dieser Server hat Mods, die nur mit Minecraft am PC (Java) laufen.</value></data>
+  <data name="Join_MaybeMods" xml:space="preserve"><value>flog beim Beitreten raus. Vielleicht fehlen die Mods, oder es sind andere Versionen.</value></data>
+  <data name="Join_OtherFmt" xml:space="preserve"><value>kam nicht hinein. Der Server meldete: „{0}“</value></data>
+  <data name="Join_Added" xml:space="preserve"><value>steht jetzt auf der Whitelist. Sag Bescheid, dass es noch einmal geht.</value></data>
+  <data name="Join_Pardoned" xml:space="preserve"><value>ist nicht mehr gebannt. Sag Bescheid, dass es noch einmal geht.</value></data>
+  <data name="Join_NotAdded" xml:space="preserve"><value>steht weiterhin nicht auf der Whitelist: Das Hinzufügen hat nicht geklappt. Den Grund nennt die Konsole.</value></data>
+  <data name="Join_StillBanned" xml:space="preserve"><value>ist weiterhin gebannt: Der Server hat den Bann nicht aufgehoben. Stoppe ihn und hebe den Bann unter Spieler auf.</value></data>
+  <data name="Join_FixAdd" xml:space="preserve"><value>Zur Whitelist hinzufügen</value></data>
+  <data name="Join_FixPardon" xml:space="preserve"><value>Bann aufheben</value></data>
+  <data name="Join_FixLimit" xml:space="preserve"><value>Limit ändern</value></data>
+  <data name="Join_FixMods" xml:space="preserve"><value>Mods schicken</value></data>
 </root>

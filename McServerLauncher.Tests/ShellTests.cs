@@ -35,6 +35,8 @@ public sealed class ShellTests(AvaloniaFixture ui) : IDisposable
             if (!ClipboardBusy) Copied.Add(text);
             return Task.FromResult(!ClipboardBusy);
         }
+
+        public Task<bool> CopyFileAsync(string path) => CopyAsync(path);
     }
 
     /// <summary>Safe from any thread: servers of the tests running in parallel may notify it too.</summary>

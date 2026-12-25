@@ -123,12 +123,20 @@ dm-h2,dm-h3,dm-h4,dm-h5{display:block; font-weight:700}
 .dm .stats{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin:16px 4px 16px}
 .dm .stats .c{position:relative; height:90px; padding:9px 12px; overflow:hidden} .dm .stats small{color:#A6A6A6} .dm .stats b{font-size:17px; line-height:24px} .dm .stats em{font-size:12px}
 .dm .sp{position:absolute; left:12px; bottom:9px; width:calc(100% - 24px); height:26px}
-.dm .play{display:grid; grid-template-columns:auto 1fr auto auto auto; gap:5px 8px; align-items:center; margin:0 4px; padding:10px 14px} .dm .play>div b,.dm .play>div small{display:block; line-height:16px} .dm .play>div b{font-size:13px}
-.dm .play>div{margin-right:4px; max-width:150px} .dm .play p{grid-column:1/-1; font-size:11px; line-height:15px; color:#B8B8B8}
+.dm .play{display:flex; margin:0 4px; padding:10px 14px} .dm .ad{flex:1; min-width:0; display:grid; grid-template-columns:auto 1fr auto auto auto; gap:5px 8px; align-items:center} .dm .ad>div b,.dm .ad>div small{display:block; line-height:16px} .dm .ad>div b{font-size:13px}
+.dm .iv{display:flex; align-items:center; margin-left:14px; padding-left:14px; border-left:1px solid #FFFFFF22}
+.dm .ad>div{margin-right:4px; max-width:150px} .dm .play p{grid-column:1/-1; font-size:11px; line-height:15px; color:#B8B8B8}
 .dm .tabs{display:flex; gap:24px; margin:13px 16px 13px} .dm .tabs button{padding:0 0 9px; border:0; border-bottom:2px solid transparent; background:none; color:#9C9C9C; font-size:24px; font-weight:300; line-height:32px; white-space:nowrap}
 .dm .tabs button:hover{color:#ddd} .dm .tabs .on{color:#fff; border-color:var(--pri)}
 .dm .tab{flex:1; min-height:0; margin:0 16px; display:flex; flex-direction:column; position:relative}
 .dm .pad{flex:1; min-height:0; display:grid; gap:8px; align-content:start; padding-right:6px}
+.dm .band.no{margin:8px 4px 10px; padding:5px 10px; border-color:#D9B665; background:#33291A; transition:background .18s,border-color .18s} .dm .band.no.good{border-color:#6FB57F; background:#1E2E22} .dm .band.no>.ic{color:#D9B665} .dm .band.no.good>.ic{color:#6FB57F}
+.dm .invite{flex:1; min-height:0; display:flex; flex-direction:column; padding:0 4px} .dm .invite .hd{display:flex; align-items:center; gap:14px; margin-bottom:10px} .dm .invite .iq{margin:2px 0 6px; font-size:13px}
+.dm .who{display:flex; flex-wrap:wrap; align-self:flex-start; margin-bottom:10px; padding:3px; border:1px solid #FFFFFF22; border-radius:6px; background:#FFFFFF15} .dm .who button{padding:6px 11px; border:1px solid transparent; border-radius:4px; background:none; color:#fff; font:inherit; cursor:pointer; transition:background .18s,border-color .18s} .dm .who .on{border-color:#58A6FF; background:#58A6FF38}
+.dm .inv2{flex:1; min-height:90px; display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:start; margin-bottom:8px} .dm .inv2 .c{margin:0 0 10px; padding:10px 13px} .dm .msg{white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.5}
+.dm .zip,.dm .wrn{display:flex; flex-wrap:wrap; gap:4px 11px; align-items:center} .dm .zip>div:not(.load),.dm .wrn>span{flex:1; min-width:0} .dm .zip small{display:block; color:#B8B8B8} .dm .zip>.ic,.dm .wrn>.ic{color:#D9B665} .dm .zip .load{flex-basis:100%} .dm .wrn{border-color:#D9B66555; background:#D9B66522}
+.dm .bys{display:flex; flex-wrap:wrap; gap:8px} .dm .by .ic{transition:transform .14s} .dm .by:hover .ic{transform:scale(1.12)} .dm .isteps{margin:8px 0 0; padding:9px 12px 9px 30px; border-color:#7BA6CE40; background:#7BA6CE26; animation:dm-rise .18s ease-out} .dm .isteps li{margin:2px 0} .dm .isteps li::marker{color:#58A6FF; font-weight:700}
+@keyframes dm-rise{from{opacity:0; transform:translateY(8px)}} @media (prefers-reduced-motion:reduce){.dm .isteps{animation:none}}
 .dm .band{display:flex; align-items:center; gap:8px; margin-bottom:10px; padding:8px 12px; border:1px solid #6B3B3B; border-radius:6px; background:#4B2E2F} .dm .band span{flex:1; color:#fff}
 
 /* console */
@@ -224,7 +232,7 @@ dm-h2,dm-h3,dm-h4,dm-h5{display:block; font-weight:700}
   .dm .main{padding:4px 10px 8px; overflow-y:auto} .dm .page{padding:10px}
   .dm .head{flex-direction:column; gap:7px} .dm .mcl{min-height:0} .dm .head .face{width:46px; height:46px} .dm .ops{flex-direction:row; flex-wrap:wrap; align-items:center} .dm .ops>div{width:100%} .dm .ops .b{flex:1; padding:0 4px; font-size:13px} .dm .ops .b .ic{width:16px; height:16px}
   .dm .stats{grid-template-columns:repeat(3,1fr); margin:7px 0} .dm .stats .c{height:72px; padding:6px 9px} .dm .stats .c:nth-child(n+4){display:none} .dm .stats b{font-size:15px}
-  .dm .play{padding:7px 9px} .dm .play p,.dm .play>div small,.dm .play .b span{display:none} .dm .b,.dm .nf .b{height:40px} .dm .in,.dm .num{height:40px; font-size:16px} .dm .cmd .in{font-size:16px} .dm .row>.b{height:36px} .dm .b.low{height:36px}
+  .dm .play{padding:7px 9px} .dm .play p,.dm .ad>div small,.dm .play .b span{display:none} .dm .iv{margin-left:8px; padding-left:8px} .dm .inv2{grid-template-columns:1fr} .dm .by span{display:none} .dm .b,.dm .nf .b{height:40px} .dm .in,.dm .num{height:40px; font-size:16px} .dm .cmd .in{font-size:16px} .dm .row>.b{height:36px} .dm .b.low{height:36px}
   .dm .tabs{gap:16px; margin:8px 2px; overflow-x:auto; flex:none} .dm .tabs button{font-size:18px; padding-bottom:5px}
   .dm .tab{min-height:300px; flex:1 0 300px; margin:0} .dm .con header>.in,.dm .con header>.b,.dm .con header>b{display:none} .dm .con .chips{flex-wrap:nowrap; overflow-x:auto} .dm .chip{height:28px; border-radius:14px}
   .dm .cmd .b span{display:none}

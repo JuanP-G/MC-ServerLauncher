@@ -110,7 +110,7 @@
 
   function server(p){
     const s = Object.assign({ id: nextId++, state: 'off', players: [], known: [], ops: [], white: [], whiteOn: false, banned: [], installed: [], backups: [],
-      log: [], cfg: {}, max: 20, cpu: 0, ram: 0, cpuH: [], ramH: [], up: 0, disk: [0.3, 0, 0.02, 0.4], motd: [p.name, ''], seed: '-4172144997902289642' }, p);
+      log: [], cfg: {}, max: 20, cpu: 0, ram: 0, cpuH: [], ramH: [], up: 0, disk: [0.3, 0, 0.02, 0.4], motd: [p.name, ''], wait: 0, seed: '-4172144997902289642' }, p);
     s.ramBase = s.ram || 2.2;
     for (let i = 0; i < 40; i++) { s.cpuH.push(s.cpu + Math.sin(i / 3) * 2); s.ramH.push(s.ram * (0.86 + i * 0.0035)); }
     return s;
@@ -130,7 +130,7 @@
     sv.backups = [[1, 'Backup_TriggerAuto', 1], [2, 'Backup_TriggerAuto', 1], [5, 'Backup_TriggerManual', 0], [25, 'Backup_TriggerStop', 1], [28, 'Backup_TriggerStart', 1]]
       .map(b => ({ id: nextId++, at: now - b[0] * H, why: b[1], auto: b[2], mb: 612 - b[0] * 3 }));
     const cr = server({ name: o('srv2'), type: 'Fabric', ver: '26.2', port: 25566, state: 'on', max: 10, players: ['Sunny'], known: ['Sunny'], ops: ['Sunny'], cpu: 6, ram: 2.1, up: 10920,
-      addr: 'builds-castle.gl.joinmc.link', installed: [{ slug: 'fabric-api', tag: 'library', on: 1 }, { slug: 'lithium', tag: 'performance', on: 1 }, { slug: 'ferrite-core', tag: 'performance', on: 0 }], disk: [0.52, 0.24, 0.01, 0.06] });
+      addr: 'builds-castle.gl.joinmc.link', bed: 'builds-castle-bedrock.at.ply.gg', installed: [{ slug: 'fabric-api', tag: 'library', on: 1 }, { slug: 'lithium', tag: 'performance', on: 1 }, { slug: 'ferrite-core', tag: 'performance', on: 0 }], disk: [0.52, 0.24, 0.01, 0.06] });
     cr.log = bootLines(cr).map(l => line('19:01:40', l[0], l[1])).concat([line('19:02:11', 'Sunny joined the game', 'players'), line('19:03:40', '<Sunny> ' + o('chat5'), 'chat')]);
     cr.backups = [{ id: nextId++, at: now - 3 * H, why: 'Backup_TriggerStart', auto: 1, mb: 240 }];
     const ad = server({ name: o('srv3'), type: 'NeoForge', ver: '26.1', port: 25567, max: 8, disk: [0.3, 0, 0.01, 0.7] });
@@ -184,7 +184,7 @@
   }
   function stop(s, then){
     if (s.state !== 'on') return;
-    s.state = 'stopping'; log(s, 'Stopping the server'); render();
+    s.state = 'stopping'; s.no = 0; log(s, 'Stopping the server'); render();
     later(500, () => { s.players.forEach(p => log(s, p + ' left the game', 'players')); s.players = []; log(s, 'Saving worlds'); render(); });
     later(1500, () => {
       log(s, 'All dimensions are saved'); s.state = 'off'; s.cpu = s.ram = s.up = 0;
@@ -193,11 +193,15 @@
     });
   }
   function join(s, p){
-    if (s.state !== 'on' || s.players.includes(p) || s.banned.includes(p) || s.players.length >= s.max) return;
-    if (s.whiteOn && !s.white.includes(p)) return log(s, 'Disconnecting ' + p + ': You are not white-listed on this server!');
+    if (s.state !== 'on' || s.players.includes(p)) return;
+    if (s.banned.includes(p)) return refuse(s, p, 'ban', 'You are banned from this server.');
+    if (s.whiteOn && !s.white.includes(p)) return refuse(s, p, 'white', 'You are not white-listed on this server!');
+    if (s.players.length >= s.max) return refuse(s, p, 'full', 'The server is full!');
+    if (s.no && s.no.who === p) s.no = 0;
     s.players.push(p); if (!s.known.includes(p)) s.known.push(p);
     log(s, p + ' joined the game', 'players'); render();
   }
+  function refuse(s, p, why, said){ log(s, p + ' lost connection: ' + said); s.no = { who: p, why: why }; render(); }
   function leave(s, p, why){ if (!s.players.includes(p)) return; s.players = s.players.filter(x => x !== p); if (why) log(s, why); log(s, p + ' left the game', 'players'); }
   function addBackup(s, why, auto){
     s.backups.unshift({ id: nextId++, at: Date.now(), why, auto, mb: Math.round(s.disk[0] * 440) + 5 });
@@ -291,6 +295,44 @@
       '<div class="main">' + (ui.view === 'new' ? newView() : !s ? '<p class="empty">' + t('EmptyState') + '</p>' : ui.view === 'cfg' ? cfgView(s) : detail(s)) + '</div>';
   }
 
+  // The apps an invitation is sent with: their marks are the ones of Views/InviteView.axaml (Simple Icons, CC0).
+  const CHANNELS = [
+    ['WhatsApp', '#25D366', 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z'],
+    ['Discord', '#5865F2', 'M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z'],
+    ['Telegram', '#26A5E4', 'M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z'],
+  ];
+  const modsOf = s => family(s) === 'Mods' ? s.installed.filter(i => i.on).length : 0;
+  // The address of the help page goes in the message as it is for everybody: nothing about the server is in it.
+  const guide = () => (document.querySelector('[data-goatcounter-click="pie-guia-entrar-landing"]') || {}).href || '';
+  const bed = s => s.bed && { host: s.bed, port: '41234' };
+
+  function inviteText(s){
+    const who = bed(s) ? ui.inv : 'java', b = bed(s), out = [t('Invite_MsgHello')];
+    if (who !== 'bedrock') out.push([t(who === 'any' ? 'Invite_MsgIfJava' : 'Invite_MsgJava'), t('Invite_MsgAddressFmt', s.addr), t('Invite_MsgVersionFmt', s.ver, s.type), t(modsOf(s) ? 'Invite_MsgModsNeeded' : 'Invite_MsgModsNone')].join('\n'));
+    if (who !== 'java') out.push([t(who === 'any' ? 'Invite_MsgIfBedrock' : 'Invite_MsgBedrock'), t('Invite_MsgAddressFmt', b.host), t('Invite_MsgPortFmt', b.port)].join('\n'));
+    return out.concat(t('Invite_MsgGuide') + '\n' + guide()).join('\n\n');
+  }
+
+  function inviteView(s){
+    const zip = modsOf(s) && !(bed(s) && ui.inv === 'bedrock');
+    const who = (id, k) => '<button type="button" class="' + (ui.inv === id ? 'on' : '') + '" aria-pressed="' + (ui.inv === id) + '" data-a="invfor:' + id + '">' + t(k) + '</button>';
+    const by = (id, label, mark) => '<button type="button" class="b by" data-a="invby:' + id + '">' + mark + '<span>' + esc(label) + '</span></button>';
+    return '<div class="invite"><div class="hd">' + btn(t('Sol_Back'), 'invno', 'arrow_left') + '<dm-h3>' + t('Invite_Title') + '</dm-h3></div>' +
+      (bed(s) ? '<b class="iq">' + t('Invite_Who') + '</b><div class="who">' + who('java', 'Invite_ForJava') + who('bedrock', 'Invite_ForBedrock') + who('any', 'Invite_ForAnyone') + '</div>' : '') +
+      '<div class="scr inv2" data-s="invite"><div class="c msg">' + esc(inviteText(s)) + '</div><div>' +
+      (zip ? '<div class="c zip">' + ic('archive') + '<div><b>' + esc(s.name) + '-mods.zip</b><small>' + (ui.zip ? t('Invite_PackReadyFmt', modsOf(s), dec(modsOf(s) * 2.3, 1) + ' MB') : t('Invite_PackPreparing')) + '</small></div>' + (ui.zip ? '' : progress) + '</div>' : '') +
+      (modsOf(s) && bed(s) && ui.inv !== 'java' ? '<div class="c wrn">' + ic('warning') + '<span>' + t('Invite_BedrockMods') + '</span></div>' : '') + '</div></div>' +
+      '<b class="iq">' + t('Invite_Through') + '</b><div class="bys">' + CHANNELS.map(c => by(c[0], c[0], '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color:' + c[1] + '"><path d="' + c[2] + '"/></svg>')).join('') +
+      by('Mail', t('Invite_Mail'), ic('mail')) + by('copy', t('Invite_JustCopy'), ic('copy')) + '</div>' +
+      (ui.step ? '<ol class="c isteps">' + [ui.step === 'Discord' ? t('Invite_StepDiscord') : ui.step === 'Mail' ? t('Invite_StepMail') : ui.step === 'copy' ? t('Invite_StepCopied') : t('Invite_StepOpenedFmt', ui.step)]
+        .concat(!zip ? [] : t(ui.step === 'Discord' || ui.step === 'copy' ? 'Invite_StepZipLater' : 'Invite_StepPasteZip')).map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>' : '') + '</div>';
+  }
+
+  // Who was turned away, with the way to let them in.
+  const NO = { white: ['Join_NotWhitelisted', 'Join_FixAdd', 'Join_Added'], ban: ['Join_Banned', 'Join_FixPardon', 'Join_Pardoned'], full: ['Join_Full', 'Join_FixLimit', ''], mods: ['Join_Mods', 'Join_FixMods', ''] };
+  const notice = s => s.no ? '<div class="band no' + (s.no.ok ? ' good' : '') + '" role="status">' + ic(s.no.ok ? 'checkmark_circle' : 'warning') + '<span><b>' + esc(s.no.who) + '</b> ' + t(NO[s.no.why][s.no.ok ? 2 : 0]) + '</span>' +
+    (s.no.ok ? '' : btn(t(NO[s.no.why][1]), 'nofix', 0, 'low')) + '<button type="button" class="b sq low" data-a="nohide" ' + tip(t('Tip_Hide')) + '>\u00d7</button></div>' : '';
+
   function detail(s){
     const busy = s.state === 'starting' || s.state === 'stopping';
     const tab = (id, label) => '<button type="button" role="tab" aria-selected="' + (ui.tab === id) + '" class="' + (ui.tab === id ? 'on' : '') + '" data-a="tab:' + id + '">' + esc(label) + '</button>';
@@ -301,11 +343,14 @@
       '<div class="ping">' + '<button type="button" class="ghost" data-a="cfg:look" ' + tip(t('Sset_Appearance')) + '>' + ic('edit') + '</button>' + '<em>' + s.players.length + '/' + s.max + '</em><span class="bars ' + (s.state === 'on' ? 'on' : '') + '"><i></i><i></i><i></i><i></i><i></i></span></div></div>' +
       '<div class="ops"><span class="pill">' + dot(s) + stateOf(s) + '</span><small>' + ic('hard_drive') + t('Disk_OnDiskFmt', dec(total, 1) + ' GB') + '</small><div>' +
       btn(t('Start'), 'start', 'play', s.state === 'off' ? 'pri' : '', s.state !== 'off' ? 'disabled' : '') + btn(t('Stop'), 'stop', 'stop', '', s.state !== 'on' ? 'disabled' : '') + btn(t('Restart'), 'restart', 'arrow_clockwise', '', s.state !== 'on' ? 'disabled' : '') + btn(t('Configure'), 'cfg:look', 'settings') + '</div></div></div>' +
+      notice(s) + (ui.inv && s.addr ? inviteView(s) :
       '<div class="stats"><div class="c" data-live="cpu">' + cpuBox(s) + '</div><div class="c" data-live="ram">' + ramBox(s) + '</div><div class="c" data-live="up">' + upBox(s) + '</div><div class="c"><small>' + t('Port') + '</small><b>' + s.port + '</b></div><div class="c" data-live="tps">' + tpsBox(s) + '</div></div>' +
-      '<div class="c play"><div><b>Playit.gg</b><small>' + (s.addr && S.linked ? t('Playit_Active') : t('Playit_Stopped')) + '</small></div><input class="in" readonly aria-label="Playit.gg" value="' + esc(s.addr || '') + '" placeholder="' + esc(t('Tunnel_Placeholder')) + '">' +
-      (s.addr ? btn(t('Copy'), 'copy:' + s.addr, 'copy') : btn(t('Tun_Fix_Create'), 'mktun:' + s.id, 'add')) + btn(t('Nav_Tunnels'), 'sec:tunnels', 'globe') + btn(t('Net_TestButton'), 'nettest', 'pulse') + '<p>' + (s.addr ? t('Tunnel_StateReady') : t('Tunnel_StateNoTunnel')) + '</p></div>' +
+      '<div class="c play"><div class="ad"><div><b>Playit.gg</b><small>' + (s.addr && S.linked ? t('Playit_Active') : t('Playit_Stopped')) + '</small></div><input class="in" readonly aria-label="Playit.gg" value="' + esc(s.addr || '') + '" placeholder="' + esc(t('Tunnel_Placeholder')) + '">' +
+      (s.addr ? btn(t('Copy'), 'copy:' + s.addr, 'copy') : btn(t('Tun_Fix_Create'), 'mktun:' + s.id, 'add')) + btn(t('Nav_Tunnels'), 'sec:tunnels', 'globe') + btn(t('Net_TestButton'), 'nettest', 'pulse') + '<p>' + (s.addr ? t('Tunnel_StateReady') : t('Tunnel_StateNoTunnel')) + '</p>' +
+      (bed(s) ? '<div><b>Bedrock</b></div><input class="in" readonly aria-label="Bedrock" value="' + esc(bed(s).host + ' : ' + bed(s).port) + '">' + btn(t('Copy'), 'copy:' + s.bed, 'copy') : '') + '</div>' +
+      '<div class="iv">' + btn(t('Invite_Button'), 'inv:any', 'arrow_forward', 'pri', (s.addr ? '' : 'disabled ') + 'title="' + esc(t(s.addr ? 'Tip_Invite' : 'Tip_InviteNoAddress')) + '"') + '</div></div>' +
       '<div class="tabs" role="tablist">' + tab('console', t('Console')) + tab('players', t('Players')) + (f ? tab('mods', t(f === 'Mods' ? 'Mods' : 'Plugins')) : '') + tab('backups', t('Backups')) + '</div>' +
-      '<div class="tab">' + { console: consoleTab, players: playersTab, mods: modsTab, backups: backupsTab }[ui.tab](s, busy) + '</div>';
+      '<div class="tab">' + { console: consoleTab, players: playersTab, mods: modsTab, backups: backupsTab }[ui.tab](s, busy) + '</div>');
   }
 
   const lineShown = l => !ui.kinds[l.kind] && (!ui.find || l.text.toLowerCase().includes(ui.find.toLowerCase()));
@@ -594,7 +639,7 @@
     const pos = {}, a = document.activeElement, held = a && root.contains(a) ? { k: a.dataset.k, a: a.dataset.a, s: a.selectionStart, e: a.selectionEnd } : null;
     const box = root.querySelector('.log'), atEnd = !box || box.scrollHeight - box.scrollTop - box.clientHeight < 40;
     root.querySelectorAll('[data-s]').forEach(e => { pos[e.dataset.s] = e.scrollTop; });
-    const view = [ui.sec, ui.view, ui.sel, ui.tab, ui.page, ui.set, ui.player].join();
+    const view = [ui.sec, ui.view, ui.sel, ui.tab, ui.page, ui.set, ui.player, ui.inv && 'invite'].join();
     root.innerHTML = rail() + '<div class="body v-' + ui.sec + (view === lastView ? '' : ' fresh') + '">' + { servers: serversView, tunnels: tunnelsView, news: newsView, settings: settingsView, about: aboutView }[ui.sec]() + '</div>' + '<div class="toasts" role="status">' + toasts.map(x => '<div>' + ic('checkmark_circle') + esc(x) + '</div>').join('') + '</div>';
     nameFields();
     paint();
@@ -613,7 +658,7 @@
   function toast(x){ toasts = toasts.concat(x).slice(-2); render(); later(2600, () => { toasts = toasts.filter(y => y !== x); render(); }); }
 
   // ------------------------------------------------------------------ actions
-  const go = p => { Object.assign(ui, { view: '', del: 0, player: '', help: 0, draft: {}, ltype: '', lver: '', net: 0, packs: 0, pack: '', packed: 0, mod: '', tag: '', filt: 0, more: 0, pops: 0 }, p); };
+  const go = p => { Object.assign(ui, { view: '', del: 0, player: '', help: 0, draft: {}, ltype: '', lver: '', net: 0, packs: 0, pack: '', packed: 0, mod: '', tag: '', filt: 0, more: 0, pops: 0, inv: '', step: '' }, p); };
   const flash = (sel) => { const e = root.querySelector(sel); if (e) { e.classList.add('flash'); setTimeout(() => e.classList.remove('flash'), 1800); } };
   const freePort = () => { let p = 25565; while (S.servers.some(s => s.port === p)) p++; return p; };
   const bump = (o1, k, d, by) => { o1[k] = Math.max(0, (k in o1 ? +o1[k] || 0 : d) + by); };
@@ -630,6 +675,16 @@
     start: () => start(cur()), stop: () => stop(cur()), restart: () => { const s = cur(); stop(s, () => start(s)); },
     clear: () => { cur().log = []; }, help: () => { ui.help = !ui.help; },
     fill: v => { ui.cmd = v + ' '; ui.noSuggest = 0; render(); const e = root.querySelector('[data-k=cmd]'); if (e && !e.disabled) { e.focus({ preventScroll: true }); e.setSelectionRange(99, 99); } return 1; },
+    inv: v => { const s = cur(); ui.inv = v; ui.step = ''; if (!s.zip) { ui.zip = 0; later(1100, () => { ui.zip = s.zip = 1; render(); }); } else ui.zip = 1; },
+    invno: () => { ui.inv = ''; ui.step = ''; }, invfor: v => { ui.inv = v; ui.step = ''; }, invby: v => { ui.step = v; },
+    nohide: () => { cur().no = 0; },
+    nofix: () => {
+      const s = cur(), n = s.no; if (!n) return;
+      if (n.why === 'mods') return ACT.inv('java');
+      if (n.why === 'full') return ACT.cfg('game');
+      if (n.why === 'white') command(s, 'whitelist add ' + n.who); else command(s, 'pardon ' + n.who);
+      n.ok = 1; later(3500, () => join(s, n.who));
+    },
     copy: v => { if (navigator.clipboard) navigator.clipboard.writeText(v).catch(() => {}); toast(o('copied')); },
     op: v => { const s = cur(); command(s, (s.ops.includes(v) ? 'deop ' : 'op ') + v); }, deop: v => command(cur(), 'deop ' + v), kick: v => command(cur(), 'kick ' + v), ban: v => command(cur(), 'ban ' + v),
     pardon: v => { const s = cur(); s.banned = s.banned.filter(x => x !== v); }, unwhite: v => { const s = cur(); s.white = s.white.filter(x => x !== v); }, white: () => { const s = cur(); s.whiteOn = !s.whiteOn; },
@@ -730,6 +785,8 @@
     });
     const s = cur();
     if (s && ui.sec === 'servers' && !ui.view) root.querySelectorAll('[data-live]').forEach(e => { e.innerHTML = { cpu: cpuBox, ram: ramBox, up: upBox, tps: tpsBox }[e.dataset.live](s); });
+    // Once, on the server with mods: a friend who does not have them, for the notice and the invitation to be seen.
+    if (s && s.bed && s.state === 'on' && !s.told && ui.sec === 'servers' && !ui.view && !ui.inv && ++s.wait > 5) { s.told = 1; refuse(s, 'Leo', 'mods', 'This server requires Fabric Loader and Fabric API installed on your client!'); }
     if (beat % 14 === 0 && s && s.state === 'on' && s.players.length) log(s, '<' + pick(s.players) + '> ' + o('talk' + (1 + Math.floor(Math.random() * 6))), 'chat');
   }
 

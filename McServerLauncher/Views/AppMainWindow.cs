@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input.Platform;
+using Avalonia.Platform.Storage;
 using McServerLauncher.Services;
 using McServerLauncher.ViewModels;
 
@@ -28,6 +29,22 @@ internal sealed class AppMainWindow : IAppWindow
         {
             // Windows gives the clipboard to one program at a time, and says no to the rest meanwhile.
             Safe.Note("clipboard", "copy", ex);
+            return false;
+        }
+    }
+
+    public async Task<bool> CopyFileAsync(string path)
+    {
+        if (AppWindows.Main is not { Clipboard: { } clipboard } window) return false;
+        try
+        {
+            if (await window.StorageProvider.TryGetFileFromPathAsync(path) is not { } file) return false;
+            await clipboard.SetFileAsync(file);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Safe.Note("clipboard", "copy a file", ex);
             return false;
         }
     }

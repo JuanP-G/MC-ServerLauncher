@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace McServerLauncher.Services;
 
 /// <summary>Why a server turned a player away before letting them in.</summary>
@@ -22,13 +24,23 @@ public enum JoinRejectionReason
     AuthenticationDown,
 
     /// <summary>The server has a mod loader, or mods, that the player's game does not.</summary>
-    MissingMods
+    MissingMods,
+
+    /// <summary>
+    /// The connection ended on the player's side while they were joining, without the server saying no.
+    /// With mods on the server, it is what a game that lacks some of them does.
+    /// </summary>
+    Dropped,
+
+    /// <summary>The server, or something installed in it, said something else.</summary>
+    Other
 }
 
 /// <summary>A player who was turned away.</summary>
 /// <param name="Player">Who, as the server wrote it: always a name that is safe in a command.</param>
 /// <param name="Reason">Why.</param>
-public sealed record JoinRejection(string Player, JoinRejectionReason Reason);
+/// <param name="Said">The server's own words, only for <see cref="JoinRejectionReason.Other"/>.</param>
+public sealed record JoinRejection(string Player, JoinRejectionReason Reason, string Said = "");
 
 /// <summary>
 /// Recognises, in the server's console, a player it did not let in.
@@ -51,8 +63,11 @@ public sealed record JoinRejection(string Player, JoinRejectionReason Reason);
 /// server only carries en_us.
 /// </para>
 /// </remarks>
-public static class JoinRejectionParser
+public static partial class JoinRejectionParser
 {
+    /// <summary>How much of an unknown reason is kept: a plugin can write a whole page.</summary>
+    private const int MaxSaid = 120;
+
     private const string LostConnection = ") lost connection: ";
 
     // By how the reason starts: a ban goes on with why, on lines of their own.
@@ -67,6 +82,10 @@ public static class JoinRejectionParser
         ("This server requires Fabric", JoinRejectionReason.MissingMods),
         ("You are trying to connect to a server that is running NeoForge, but you are not", JoinRejectionReason.MissingMods),
     ];
+
+    // What the server writes when nobody was refused: the other side went away.
+    private static readonly string[] Drops =
+        ["Disconnected", "Timed out", "Internal Exception", "Connection reset", "Took too long to log in"];
 
     /// <summary>Who was turned away in <paramref name="line"/> and why, or null.</summary>
     /// <param name="line">The line as the server wrote it.</param>
@@ -93,6 +112,22 @@ public static class JoinRejectionParser
         foreach (var (start, reason) in Reasons)
             if (said.StartsWith(start, StringComparison.Ordinal)) return new JoinRejection(name, reason);
 
-        return null;
+        foreach (var start in Drops)
+            if (said.StartsWith(start, StringComparison.Ordinal))
+                return new JoinRejection(name, JoinRejectionReason.Dropped);
+
+        var words = Readable(said);
+        return words.Length == 0 ? null : new JoinRejection(name, JoinRejectionReason.Other, words);
     }
+
+    /// <summary>Somebody else's sentence made fit for one line of a notice, without the address in it.</summary>
+    private static string Readable(ReadOnlySpan<char> said)
+    {
+        var text = Address().Replace(said.ToString(), "…");
+        text = new string(text.Where(c => !char.IsControl(c)).ToArray()).Trim();
+        return text.Length <= MaxSaid ? text : text[..MaxSaid].TrimEnd() + "…";
+    }
+
+    [GeneratedRegex(@"\d{1,3}(\.\d{1,3}){3}(:\d+)?")]
+    private static partial Regex Address();
 }

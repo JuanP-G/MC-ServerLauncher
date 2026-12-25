@@ -39,7 +39,8 @@ All in **one window**, in English, Spanish, Portuguese, French and German.
 [host it free without port forwarding](https://mc-server-launcher.vercel.app/en/guides/host-free-minecraft-server-no-port-forwarding/) ·
 [a server that stops when empty](https://mc-server-launcher.vercel.app/en/guides/minecraft-server-stops-itself-when-empty/) ·
 [download the official server jar](https://mc-server-launcher.vercel.app/en/guides/download-minecraft-server-jar-official/) ·
-[best server manager for Windows](https://mc-server-launcher.vercel.app/en/guides/best-minecraft-server-manager-windows/)
+[best server manager for Windows](https://mc-server-launcher.vercel.app/en/guides/best-minecraft-server-manager-windows/) ·
+[join a friend's server](https://mc-server-launcher.vercel.app/en/guides/join-minecraft-server-errors/)
 
 ## How to
 
@@ -138,6 +139,26 @@ With Playit.gg on, the public address **appears on its own** within seconds; cli
 friends. **Tunnels** shows every tunnel on your account and fixes the ones that don't belong.
 
 <img src="docs/media/en/internet.gif" width="900" alt="The Playit address appears and is copied, then the Tunnels section with its fixes">
+
+</details>
+
+<details>
+<summary><img src="docs/media/icons/users.svg" width="20" height="20" alt="" align="absmiddle"> <b>Invite a friend</b></summary>
+
+<br>
+
+**Invite**, next to the address, prepares the message: the address, the version, the server type and whether mods are
+needed. If you play with Bedrock too, say what your friend plays on and the message carries only their part. Then pick
+**WhatsApp, Discord, Telegram, email** or just copying; the app leaves it written and **you send it**. If the server
+has mods, the zip with them and its installer is already copied: press Ctrl+V in the chat to attach it.
+
+And when somebody cannot get in, the app says **who and why** (not on the whitelist, banned, the server is full,
+another version or missing mods), with the button that fixes it when there is one.
+
+<img src="docs/media/en/invite.gif" width="900" alt="A player without the mods cannot join, the notice says so, and Invite sends them the message and the zip">
+
+The message links to [a help page](https://mc-server-launcher.vercel.app/en/guides/join-minecraft-server-errors/) with the steps to join and what each
+error means. That page never receives your server's address.
 
 </details>
 

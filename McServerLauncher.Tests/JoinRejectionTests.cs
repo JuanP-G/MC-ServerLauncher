@@ -35,13 +35,18 @@ public class JoinRejectionTests
     // Somebody who was playing.
     [InlineData("[18:43:22] [Server thread/INFO]: Alex lost connection: Disconnected")]
     [InlineData("[18:43:22] [Server thread/INFO]: Alex lost connection: The server is full!")]
-    // Somebody who gave up while joining.
-    [InlineData("[22:14:52] [Server thread/INFO]: Ana (/127.0.0.1:52788) lost connection: Internal Exception: java.net.SocketException: Connection reset")]
     // A name the server accepts and Minecraft does not, which would end up in a command.
     [InlineData("[22:14:02] [Server thread/INFO]: a!b:c (/127.0.0.1:58099) lost connection: The server is full!")]
     [InlineData("[22:13:47] [Server thread/WARN]: handleDisconnection() called twice")]
     [InlineData("")]
     public void OtherLinesAreNotARejection(string line) => Assert.Null(JoinRejectionParser.Parse(line));
+
+    [Theory]
+    // As the two servers wrote them: one client that closed the connection, one that quit while loading.
+    [InlineData("[22:14:52] [Server thread/INFO]: Ana (/127.0.0.1:52788) lost connection: Internal Exception: java.net.SocketException: Connection reset")]
+    [InlineData("[23:07:45] [Server thread/INFO]: Ana (551dd0fd-f25e-3199-8165-b6cd2cea11b6) lost connection: Disconnected")]
+    public void LeavingWhileJoiningIsNotTheServerSayingNo(string line) =>
+        Assert.Equal(new JoinRejection("Ana", JoinRejectionReason.Dropped), JoinRejectionParser.Parse(line));
 
     [Theory]
     // The reason of a ban is typed by a person and comes on its own line, as the server really prints it.

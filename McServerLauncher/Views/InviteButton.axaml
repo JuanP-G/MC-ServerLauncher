@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:McServerLauncher.ViewModels"
+             xmlns:loc="using:McServerLauncher.Localization"
+             xmlns:ic="using:FluentIcons.Avalonia"
+             x:Class="McServerLauncher.Views.InviteButton"
+             x:DataType="vm:InviteViewModel"
+             x:CompileBindings="False">
+
+    <!-- Apart from the buttons of each address, behind a line of its own: it invites to the server,
+         whichever way in the friend uses. The arrow is the one every chat uses for "forward". -->
+    <Border BorderBrush="{StaticResource SurfaceEdge}" BorderThickness="1,0,0,0" Margin="14,0,0,0" Padding="14,0,0,0">
+        <!-- The tip is on the panel because a disabled button does not show its own. -->
+        <Panel VerticalAlignment="Center" Background="Transparent" ToolTip.Tip="{Binding ButtonTip}">
+            <Button Classes="accent" Command="{Binding OpenCommand}" AutomationProperties.Name="{loc:Loc Invite_Button}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ic:FluentIcon Icon="ArrowForward" />
+                    <TextBlock Text="{loc:Loc Invite_Button}" />
+                </StackPanel>
+            </Button>
+        </Panel>
+    </Border>
+</UserControl>

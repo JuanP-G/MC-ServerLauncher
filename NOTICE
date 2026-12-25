@@ -37,6 +37,11 @@ not covered by this project's licence:
   * Vanilla       Minecraft's grass block, a Mojang Studios texture
   * Horizon       the Horizon project, the icon its game program carries (gitlab.com/horizon-rust/horizon)
 
+The invitation shows the logos of the apps it can be sent with, only to say which is which. They
+are the marks of their owners, are not covered by this project's licence and imply no endorsement:
+
+  * WhatsApp, Discord, Telegram   drawings from Simple Icons (CC0), https://simpleicons.org
+
 Bundled libraries and fonts used by the application keep their own licences,
 listed in the project's NuGet dependencies.
 

@@ -1799,4 +1799,65 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Unit_GbFmt" xml:space="preserve"><value>{0} Go</value></data>
   <data name="Uptime_HmsFmt" xml:space="preserve"><value>{0} h {1} min {2} s</value></data>
   <data name="Uptime_MsFmt" xml:space="preserve"><value>{0} min {1} s</value></data>
+  <data name="Invite_Button" xml:space="preserve"><value>Inviter</value></data>
+  <data name="Tip_Invite" xml:space="preserve"><value>Envoie à un ami l'adresse, la version et les mods en un seul message</value></data>
+  <data name="Tip_InviteNoAddress" xml:space="preserve"><value>Pas encore d'adresse à envoyer : ce serveur n'a pas de tunnel</value></data>
+  <data name="Invite_Title" xml:space="preserve"><value>Inviter un ami</value></data>
+  <data name="Invite_Who" xml:space="preserve"><value>Sur quoi joue-t-il ?</value></data>
+  <data name="Invite_ForJava" xml:space="preserve"><value>Minecraft sur PC (Java)</value></data>
+  <data name="Invite_ForBedrock" xml:space="preserve"><value>Mobile ou Minecraft pour Windows (Bedrock)</value></data>
+  <data name="Invite_ForAnyone" xml:space="preserve"><value>Je ne sais pas</value></data>
+  <data name="Invite_MsgHello" xml:space="preserve"><value>Rejoins mon serveur Minecraft !</value></data>
+  <data name="Invite_MsgJava" xml:space="preserve"><value>Minecraft sur PC (Java)</value></data>
+  <data name="Invite_MsgBedrock" xml:space="preserve"><value>Minecraft pour mobile ou Windows (Bedrock)</value></data>
+  <data name="Invite_MsgIfJava" xml:space="preserve"><value>Si tu joues sur PC (Java) :</value></data>
+  <data name="Invite_MsgIfBedrock" xml:space="preserve"><value>Si tu joues sur mobile ou avec Minecraft pour Windows (Bedrock) :</value></data>
+  <data name="Invite_MsgAddressFmt" xml:space="preserve"><value>Adresse : {0}</value></data>
+  <data name="Invite_MsgPortFmt" xml:space="preserve"><value>Port : {0}</value></data>
+  <data name="Invite_MsgVersionFmt" xml:space="preserve"><value>Version : {0} ({1})</value></data>
+  <data name="Invite_MsgModsNone" xml:space="preserve"><value>Tu n'as aucun mod à installer.</value></data>
+  <data name="Invite_MsgModsNeeded" xml:space="preserve"><value>Il te faut les mods du zip que je t'envoie : ouvre-le et lance l'installateur.</value></data>
+  <data name="Invite_MsgModsMaybe" xml:space="preserve"><value>Je t'envoie un zip avec les mods du serveur : ouvre-le et lance l'installateur avant d'entrer.</value></data>
+  <data name="Invite_MsgGuide" xml:space="preserve"><value>Comment entrer, et que faire en cas d'erreur :</value></data>
+  <data name="Invite_PackPreparing" xml:space="preserve"><value>Préparation du zip avec les mods et leur installateur…</value></data>
+  <data name="Invite_PackReadyFmt" xml:space="preserve"><value>Mods : {0}, avec leur installateur. Taille : {1}.</value></data>
+  <data name="Invite_PackFailed" xml:space="preserve"><value>Le zip des mods n'a pas pu être préparé. Tu peux réessayer.</value></data>
+  <data name="Invite_CopyZip" xml:space="preserve"><value>Copier le zip</value></data>
+  <data name="Invite_SaveZip" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Invite_Retry" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="Invite_BedrockMods" xml:space="preserve"><value>Ce serveur a des mods. On ne pourra peut-être pas y entrer depuis Bedrock, où les mods ne s'installent pas.</value></data>
+  <data name="Invite_Through" xml:space="preserve"><value>Par où l'envoies-tu ?</value></data>
+  <data name="Invite_Mail" xml:space="preserve"><value>E-mail</value></data>
+  <data name="Invite_JustCopy" xml:space="preserve"><value>Copier seulement</value></data>
+  <data name="Invite_StepOpenedFmt" xml:space="preserve"><value>{0} s'ouvre avec le message déjà écrit : choisis ton ami ou ton groupe et envoie-le.</value></data>
+  <data name="Invite_StepMail" xml:space="preserve"><value>Ta messagerie s'ouvre avec le message déjà écrit : ajoute l'adresse de ton ami.</value></data>
+  <data name="Invite_StepDiscord" xml:space="preserve"><value>Discord s'ouvre et le message est déjà copié : va dans la discussion et colle-le avec Ctrl+V.</value></data>
+  <data name="Invite_StepPasteZip" xml:space="preserve"><value>Le zip des mods est déjà copié : appuie sur Ctrl+V dans la même discussion pour le joindre.</value></data>
+  <data name="Invite_StepZipLater" xml:space="preserve"><value>Reviens ensuite ici, clique sur « Copier le zip » et colle-le aussi.</value></data>
+  <data name="Invite_StepZipByHand" xml:space="preserve"><value>Le zip n'a pas pu être copié : clique sur « Enregistrer » et joins-le depuis ce dossier.</value></data>
+  <data name="Invite_StepTooBigFmt" xml:space="preserve"><value>Le zip fait {0} et {1} accepte {2} au maximum. Envoie-le par WhatsApp ou Telegram, ou clique sur « Enregistrer » et mets-le dans ton cloud.</value></data>
+  <data name="Invite_StepWaitingZip" xml:space="preserve"><value>Le zip est bientôt prêt…</value></data>
+  <data name="Invite_StepCopied" xml:space="preserve"><value>Message copié. Colle-le où tu veux avec Ctrl+V.</value></data>
+  <data name="Invite_StepZipCopied" xml:space="preserve"><value>Zip copié. Colle-le dans la discussion avec Ctrl+V.</value></data>
+  <data name="Invite_StepCopyFailed" xml:space="preserve"><value>Copie impossible : un autre programme utilise le presse-papiers. Réessaie.</value></data>
+  <data name="Invite_StepNotOpened" xml:space="preserve"><value>Ouverture impossible, mais le message est copié : colle-le où tu veux avec Ctrl+V.</value></data>
+  <data name="Invite_StepSavedFmt" xml:space="preserve"><value>Zip enregistré dans {0}</value></data>
+  <data name="Join_NotWhitelisted" xml:space="preserve"><value>n'a pas pu entrer : absent de la liste blanche.</value></data>
+  <data name="Join_Banned" xml:space="preserve"><value>n'a pas pu entrer : son accès à ce serveur est banni.</value></data>
+  <data name="Join_AddressBanned" xml:space="preserve"><value>n'a pas pu entrer : sa connexion Internet (son IP) est bannie.</value></data>
+  <data name="Join_Full" xml:space="preserve"><value>n'a pas pu entrer : le serveur est plein.</value></data>
+  <data name="Join_Unverified" xml:space="preserve"><value>n'a pas pu entrer : Minecraft ne reconnaît pas sa session. Il faut fermer le jeu, se reconnecter et réessayer.</value></data>
+  <data name="Join_AuthDown" xml:space="preserve"><value>n'a pas pu entrer : les serveurs de comptes de Minecraft ne répondent pas. Tu n'y es pour rien ; réessayez plus tard.</value></data>
+  <data name="Join_Mods" xml:space="preserve"><value>n'a pas pu entrer : les mods de ce serveur ne sont pas installés chez lui.</value></data>
+  <data name="Join_ModsBedrock" xml:space="preserve"><value>n'a pas pu entrer depuis Bedrock : ce serveur a des mods qui ne marchent que sur Minecraft PC (Java).</value></data>
+  <data name="Join_MaybeMods" xml:space="preserve"><value>a été déconnecté en entrant. Il lui manque peut-être les mods, ou ce ne sont pas les bonnes versions.</value></data>
+  <data name="Join_OtherFmt" xml:space="preserve"><value>n'a pas pu entrer. Le serveur a répondu : « {0} »</value></data>
+  <data name="Join_Added" xml:space="preserve"><value>est maintenant dans la liste blanche. Dis-lui de réessayer.</value></data>
+  <data name="Join_Pardoned" xml:space="preserve"><value>n'est plus banni. Dis-lui de réessayer.</value></data>
+  <data name="Join_NotAdded" xml:space="preserve"><value>n'est toujours pas dans la liste blanche : l'ajout a échoué. La console dit pourquoi.</value></data>
+  <data name="Join_StillBanned" xml:space="preserve"><value>est toujours banni : le serveur n'a pas levé le bannissement. Arrête-le et lève-le depuis Joueurs.</value></data>
+  <data name="Join_FixAdd" xml:space="preserve"><value>Ajouter à la liste</value></data>
+  <data name="Join_FixPardon" xml:space="preserve"><value>Lever le bannissement</value></data>
+  <data name="Join_FixLimit" xml:space="preserve"><value>Changer la limite</value></data>
+  <data name="Join_FixMods" xml:space="preserve"><value>Lui envoyer les mods</value></data>
 </root>

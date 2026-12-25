@@ -1,0 +1,823 @@
+{
+  "_comment": "Guía: cómo entrar en el servidor de un amigo y qué hacer con cada error. La enlaza la app en la invitación (AppLinks.JoinGuide): si cambia un slug, hay que cambiarlo allí. Nunca pide ni lleva la dirección del servidor. El español es la referencia.",
+  "slug": {
+    "es": "entrar-servidor-minecraft-errores",
+    "en": "join-minecraft-server-errors",
+    "de": "minecraft-server-beitreten-fehler",
+    "fr": "rejoindre-serveur-minecraft-erreurs",
+    "pt": "entrar-servidor-minecraft-erros"
+  },
+  "order": 6,
+  "need": {
+    "es": "Entrar en el servidor de un amigo",
+    "en": "Join a friend's server",
+    "de": "Einem Server beitreten",
+    "fr": "Rejoindre le serveur d'un ami",
+    "pt": "Entrar no servidor de um amigo"
+  },
+  "published": "2026-12-25",
+  "modified": "2026-12-25",
+  "minutes": 4,
+  "howto_minutes": 5,
+  "icon": "iso_ender_chest.png",
+  "es": {
+    "title": "Entrar en un servidor de Minecraft y qué hacer con cada error",
+    "description": "Cómo entrar en el servidor de Minecraft de un amigo desde PC, móvil o Windows, cómo poner sus mods y qué significa cada error: lista blanca, versión, sesión no válida…",
+    "h1": "Cómo entrar en el servidor de Minecraft de un amigo",
+    "crumb": "Entrar en un servidor",
+    "lead": "Te han pasado una dirección para jugar juntos. Aquí tienes cómo entrar paso a paso y qué hacer si Minecraft te da un error. No hace falta que instales nuestra app: es para quien tiene el servidor.",
+    "cta": "¿Quieres tu propio servidor? Descarga MC-ServerLauncher gratis",
+    "card_title": "Entrar en el servidor de un amigo",
+    "card_desc": "Paso a paso desde PC o móvil, y qué significa cada error.",
+    "blocks": [
+      {
+        "h2": "Qué necesitas"
+      },
+      {
+        "ul": [
+          "<strong>La dirección</strong> que te han mandado, copiada tal cual, sin espacios. En móvil también el <strong>puerto</strong>, que es un número aparte.",
+          "<strong>Tu Minecraft</strong>, con la sesión iniciada.",
+          "<strong>La misma versión</strong> que el servidor, si juegas en PC (Java). Viene en el mensaje.",
+          "<strong>Los mods</strong>, solo si el mensaje dice que el servidor los usa."
+        ]
+      },
+      {
+        "h2": "Entrar desde PC (Minecraft Java)"
+      },
+      {
+        "steps": [
+          {
+            "name": "Elige la versión",
+            "text": "En el lanzador de Minecraft, abre «Instalaciones», crea una con la versión del mensaje y pulsa «Jugar». Si el servidor lleva mods, elige el perfil que ha creado el instalador."
+          },
+          {
+            "name": "Añade el servidor",
+            "text": "En el menú del juego, entra en «Multijugador» y pulsa «Añadir servidor». Pega la dirección en su casilla; el puerto no hace falta, salvo que la dirección ya lo lleve detrás de dos puntos."
+          },
+          {
+            "name": "Entra",
+            "text": "Selecciona el servidor en la lista y pulsa «Entrar al servidor»."
+          }
+        ]
+      },
+      {
+        "h2": "Entrar desde el móvil o Minecraft para Windows (Bedrock)"
+      },
+      {
+        "steps": [
+          {
+            "name": "Abre la lista de servidores",
+            "text": "Pulsa «Jugar», ve a la pestaña «Servidores» y baja hasta «Añadir servidor»."
+          },
+          {
+            "name": "Rellena las dos casillas",
+            "text": "Pon la dirección en una y el puerto en la otra. En Bedrock van separados: si pegas los dos juntos no funciona."
+          },
+          {
+            "name": "Entra",
+            "text": "Guarda y toca el servidor en la lista."
+          }
+        ]
+      },
+      {
+        "tip": "En las consolas Minecraft no deja añadir un servidor por su dirección. Lo más sencillo es entrar desde un móvil, una tablet o un ordenador."
+      },
+      {
+        "h2": "Si el servidor tiene mods"
+      },
+      {
+        "p": "Tu juego necesita los mismos mods que el servidor. Si quien te invita usa MC-ServerLauncher, te habrá mandado un zip con todo:"
+      },
+      {
+        "ul": [
+          "Descomprime <strong>el zip entero</strong> en una carpeta; no lo ejecutes desde dentro del archivo comprimido.",
+          "Cierra Minecraft y ejecuta <code>install-mods-windows.bat</code>. En Linux o macOS, <code>bash install-mods-unix.sh</code>.",
+          "El instalador copia los mods, aparta los que ya tenías sin borrarlos y se ofrece a instalar Fabric, Forge o NeoForge si te falta.",
+          "Ábrelo solo si te lo ha mandado alguien de confianza, como con cualquier programa.",
+          "Los mods de PC no funcionan en Bedrock."
+        ]
+      },
+      {
+        "h2": "Qué significa cada error"
+      },
+      {
+        "p": "Minecraft enseña el mensaje en tu idioma; entre paréntesis va en inglés, por si lo buscas."
+      },
+      {
+        "table": {
+          "head": [
+            "Lo que ves",
+            "Qué pasa",
+            "Qué hacer"
+          ],
+          "rows": [
+            [
+              "No estás en la lista blanca (<code>You are not white-listed on this server!</code>)",
+              "El servidor solo deja entrar a quien está en su lista.",
+              "Dile a quien lo lleva tu nombre exacto de Minecraft para que te añada."
+            ],
+            [
+              "Tienes un baneo (<code>You are banned from this server.</code>)",
+              "Te han bloqueado la entrada.",
+              "Solo puede quitarlo quien lleva el servidor."
+            ],
+            [
+              "El servidor está lleno (<code>The server is full!</code>)",
+              "No quedan plazas.",
+              "Espera a que salga alguien o pide que suban el límite."
+            ],
+            [
+              "No se pudo verificar tu nombre o tu sesión no es válida (<code>Failed to verify username!</code>)",
+              "Minecraft no reconoce tu sesión.",
+              "Cierra el juego y el lanzador, ábrelos otra vez y vuelve a iniciar sesión."
+            ],
+            [
+              "Cliente o servidor desactualizado (<code>Outdated client!</code>)",
+              "Tu versión no es la del servidor.",
+              "Crea una instalación con la versión del mensaje y entra con ella."
+            ],
+            [
+              "Pide Fabric, Forge o NeoForge, o te echa al cargar (<code>This server requires Fabric Loader and Fabric API</code>)",
+              "Te faltan mods, o los tienes de otra versión.",
+              "Vuelve a ejecutar el instalador del zip y entra con el perfil que ha creado."
+            ],
+            [
+              "No se encuentra el servidor (<code>Unknown host</code>)",
+              "La dirección está mal escrita.",
+              "Cópiala otra vez del mensaje, entera y sin espacios."
+            ],
+            [
+              "Conexión rechazada o tiempo agotado (<code>Connection refused</code>)",
+              "El servidor está apagado, o arrancando.",
+              "Espera un minuto y prueba otra vez. Si sigue igual, pregunta si está encendido."
+            ]
+          ]
+        }
+      },
+      {
+        "h2": "Si el servidor es tuyo"
+      },
+      {
+        "p": "MC-ServerLauncher te avisa cuando alguien no consigue entrar, te dice por qué y te deja arreglarlo con un clic. El botón «Invitar» prepara el mensaje con la dirección, la versión y los mods. Si buscas cómo montar uno, empieza por <a href='{guide:gratis}'>tener un servidor gratis sin abrir puertos</a>."
+      }
+    ],
+    "faq": [
+      {
+        "q": "¿Tengo que instalar MC-ServerLauncher para entrar?",
+        "a": "No. Solo la necesita quien tiene el servidor. Para jugar basta con Minecraft y, si el servidor los usa, sus mods."
+      },
+      {
+        "q": "¿Puedo entrar desde el móvil a un servidor de Java?",
+        "a": "Solo si quien lo lleva ha activado la entrada desde Bedrock. En ese caso te habrá dado una dirección y un puerto para el móvil."
+      },
+      {
+        "q": "¿Esta página sabe a qué servidor voy a entrar?",
+        "a": "No. La dirección está solo en el mensaje que te han mandado: el enlace a esta página es el mismo para todo el mundo y no la lleva."
+      },
+      {
+        "q": "¿Por qué ayer entraba y hoy no?",
+        "a": "Lo más habitual es que el servidor esté apagado o que lo hayan actualizado de versión. Pregunta a quien lo lleva qué versión usa ahora."
+      }
+    ]
+  },
+  "en": {
+    "title": "How to join a Minecraft server and fix each error",
+    "description": "How to join a friend's Minecraft server from PC, phone or Windows, how to add its mods and what each error means: whitelist, wrong version, invalid session and more.",
+    "h1": "How to join a friend's Minecraft server",
+    "crumb": "Join a server",
+    "lead": "Somebody sent you an address to play together. Here is how to join, step by step, and what to do if Minecraft gives you an error. You don't need to install our app: it is for whoever runs the server.",
+    "cta": "Want a server of your own? Download MC-ServerLauncher for free",
+    "card_title": "Join a friend's server",
+    "card_desc": "Step by step from PC or phone, and what each error means.",
+    "blocks": [
+      {
+        "h2": "What you need"
+      },
+      {
+        "ul": [
+          "<strong>The address</strong> you were sent, copied as it is, with no spaces. On a phone you also need the <strong>port</strong>, which is a separate number.",
+          "<strong>Your Minecraft</strong>, signed in.",
+          "<strong>The same version</strong> as the server, if you play on PC (Java). It is in the message.",
+          "<strong>The mods</strong>, only if the message says that the server uses them."
+        ]
+      },
+      {
+        "h2": "Join from PC (Minecraft Java)"
+      },
+      {
+        "steps": [
+          {
+            "name": "Choose the version",
+            "text": "In the Minecraft launcher, open \"Installations\", create one with the version in the message and press \"Play\". If the server has mods, choose the profile that the installer created."
+          },
+          {
+            "name": "Add the server",
+            "text": "In the game's menu, go to \"Multiplayer\" and press \"Add Server\". Paste the address in its box; you don't need the port, unless the address already has it after a colon."
+          },
+          {
+            "name": "Join",
+            "text": "Select the server in the list and press \"Join Server\"."
+          }
+        ]
+      },
+      {
+        "h2": "Join from a phone or Minecraft for Windows (Bedrock)"
+      },
+      {
+        "steps": [
+          {
+            "name": "Open the list of servers",
+            "text": "Press \"Play\", go to the \"Servers\" tab and scroll down to \"Add Server\"."
+          },
+          {
+            "name": "Fill in both boxes",
+            "text": "Put the address in one and the port in the other. On Bedrock they are separate: pasting both together does not work."
+          },
+          {
+            "name": "Join",
+            "text": "Save it and tap the server in the list."
+          }
+        ]
+      },
+      {
+        "tip": "On consoles, Minecraft does not let you add a server by its address. The easiest way is to join from a phone, a tablet or a computer."
+      },
+      {
+        "h2": "If the server has mods"
+      },
+      {
+        "p": "Your game needs the same mods as the server. If the person inviting you uses MC-ServerLauncher, they will have sent you a zip with everything:"
+      },
+      {
+        "ul": [
+          "Extract <strong>the whole zip</strong> to a folder; don't run it from inside the compressed file.",
+          "Close Minecraft and run <code>install-mods-windows.bat</code>. On Linux or macOS, <code>bash install-mods-unix.sh</code>.",
+          "The installer copies the mods, sets aside the ones you already had without deleting them, and offers to install Fabric, Forge or NeoForge if you don't have it.",
+          "Open it only if somebody you trust sent it, as with any program.",
+          "PC mods do not work on Bedrock."
+        ]
+      },
+      {
+        "h2": "What each error means"
+      },
+      {
+        "p": "Minecraft shows the message in your language; the English one is in brackets, in case you search for it."
+      },
+      {
+        "table": {
+          "head": [
+            "What you see",
+            "What is going on",
+            "What to do"
+          ],
+          "rows": [
+            [
+              "You are not on the whitelist (<code>You are not white-listed on this server!</code>)",
+              "The server only lets in the people on its list.",
+              "Tell whoever runs it your exact Minecraft name so that they add you."
+            ],
+            [
+              "You are banned (<code>You are banned from this server.</code>)",
+              "You have been blocked from joining.",
+              "Only whoever runs the server can lift it."
+            ],
+            [
+              "The server is full (<code>The server is full!</code>)",
+              "There are no places left.",
+              "Wait for somebody to leave, or ask them to raise the limit."
+            ],
+            [
+              "Your name could not be verified, or your session is invalid (<code>Failed to verify username!</code>)",
+              "Minecraft does not recognise your session.",
+              "Close the game and the launcher, open them again and sign in again."
+            ],
+            [
+              "Outdated client or server (<code>Outdated client!</code>)",
+              "Your version is not the server's.",
+              "Create an installation with the version in the message and join with it."
+            ],
+            [
+              "It asks for Fabric, Forge or NeoForge, or drops you while loading (<code>This server requires Fabric Loader and Fabric API</code>)",
+              "You lack some mods, or have other versions of them.",
+              "Run the installer in the zip again and join with the profile it created."
+            ],
+            [
+              "The server cannot be found (<code>Unknown host</code>)",
+              "The address is misspelt.",
+              "Copy it from the message again, whole and with no spaces."
+            ],
+            [
+              "Connection refused or timed out (<code>Connection refused</code>)",
+              "The server is off, or still starting.",
+              "Wait a minute and try again. If nothing changes, ask whether it is on."
+            ]
+          ]
+        }
+      },
+      {
+        "h2": "If the server is yours"
+      },
+      {
+        "p": "MC-ServerLauncher tells you when somebody cannot get in, says why and lets you fix it with one click. The \"Invite\" button prepares the message with the address, the version and the mods. If you want to set one up, start with <a href='{guide:gratis}'>a free server without port forwarding</a>."
+      }
+    ],
+    "faq": [
+      {
+        "q": "Do I have to install MC-ServerLauncher to join?",
+        "a": "No. Only whoever runs the server needs it. To play, Minecraft is enough, plus the server's mods if it uses any."
+      },
+      {
+        "q": "Can I join a Java server from my phone?",
+        "a": "Only if whoever runs it has turned on access from Bedrock. In that case they will have given you an address and a port for the phone."
+      },
+      {
+        "q": "Does this page know which server I am going to join?",
+        "a": "No. The address is only in the message you were sent: the link to this page is the same for everybody and does not carry it."
+      },
+      {
+        "q": "Why could I join yesterday and not today?",
+        "a": "Most often the server is off, or it has been updated to another version. Ask whoever runs it which version it uses now."
+      }
+    ]
+  },
+  "de": {
+    "title": "Einem Minecraft-Server beitreten und jeden Fehler beheben",
+    "description": "So trittst du dem Minecraft-Server eines Freundes bei, am PC, Handy oder unter Windows, installierst seine Mods und verstehst jeden Fehler: Whitelist, Version, Sitzung …",
+    "h1": "So trittst du dem Minecraft-Server eines Freundes bei",
+    "crumb": "Server beitreten",
+    "lead": "Jemand hat dir eine Adresse zum gemeinsamen Spielen geschickt. Hier steht Schritt für Schritt, wie du beitrittst und was bei einem Fehler hilft. Unsere App musst du nicht installieren: Sie ist für die Person, die den Server betreibt.",
+    "cta": "Du willst einen eigenen Server? Lade MC-ServerLauncher kostenlos herunter",
+    "card_title": "Dem Server eines Freundes beitreten",
+    "card_desc": "Schritt für Schritt am PC oder Handy, und was jeder Fehler bedeutet.",
+    "blocks": [
+      {
+        "h2": "Was du brauchst"
+      },
+      {
+        "ul": [
+          "<strong>Die Adresse</strong>, die du bekommen hast, genau so kopiert, ohne Leerzeichen. Am Handy zusätzlich den <strong>Port</strong>, eine eigene Zahl.",
+          "<strong>Dein Minecraft</strong>, angemeldet.",
+          "<strong>Dieselbe Version</strong> wie der Server, wenn du am PC spielst (Java). Sie steht in der Nachricht.",
+          "<strong>Die Mods</strong>, nur wenn die Nachricht sagt, dass der Server welche benutzt."
+        ]
+      },
+      {
+        "h2": "Am PC beitreten (Minecraft Java)"
+      },
+      {
+        "steps": [
+          {
+            "name": "Wähle die Version",
+            "text": "Öffne im Minecraft-Launcher „Installationen“, lege eine mit der Version aus der Nachricht an und klicke auf „Spielen“. Hat der Server Mods, wähle das Profil, das das Installationsprogramm angelegt hat."
+          },
+          {
+            "name": "Füge den Server hinzu",
+            "text": "Geh im Spielmenü auf „Mehrspieler“ und klicke auf „Server hinzufügen“. Füge die Adresse ein; den Port brauchst du nicht, außer er steht schon mit Doppelpunkt hinter der Adresse."
+          },
+          {
+            "name": "Tritt bei",
+            "text": "Wähle den Server in der Liste aus und klicke auf „Server beitreten“."
+          }
+        ]
+      },
+      {
+        "h2": "Am Handy oder mit Minecraft für Windows beitreten (Bedrock)"
+      },
+      {
+        "steps": [
+          {
+            "name": "Öffne die Serverliste",
+            "text": "Tippe auf „Spielen“, geh zum Reiter „Server“ und scrolle nach unten bis „Server hinzufügen“."
+          },
+          {
+            "name": "Fülle beide Felder aus",
+            "text": "Die Adresse kommt in das eine, der Port in das andere. Bei Bedrock sind sie getrennt: Beides zusammen einzufügen klappt nicht."
+          },
+          {
+            "name": "Tritt bei",
+            "text": "Speichere und tippe den Server in der Liste an."
+          }
+        ]
+      },
+      {
+        "tip": "Auf Konsolen lässt Minecraft keinen Server über seine Adresse hinzufügen. Am einfachsten geht es mit Handy, Tablet oder Computer."
+      },
+      {
+        "h2": "Wenn der Server Mods hat"
+      },
+      {
+        "p": "Dein Spiel braucht dieselben Mods wie der Server. Benutzt die Person, die dich einlädt, MC-ServerLauncher, hat sie dir eine Zip-Datei mit allem geschickt:"
+      },
+      {
+        "ul": [
+          "Entpacke <strong>die ganze Zip-Datei</strong> in einen Ordner; starte nichts aus dem Archiv heraus.",
+          "Schließe Minecraft und starte <code>install-mods-windows.bat</code>. Unter Linux oder macOS: <code>bash install-mods-unix.sh</code>.",
+          "Das Programm kopiert die Mods, legt deine bisherigen beiseite, ohne sie zu löschen, und bietet an, Fabric, Forge oder NeoForge zu installieren, falls es fehlt.",
+          "Öffne sie nur, wenn sie von jemandem kommt, dem du vertraust, wie bei jedem Programm.",
+          "Mods für den PC funktionieren nicht in Bedrock."
+        ]
+      },
+      {
+        "h2": "Was jeder Fehler bedeutet"
+      },
+      {
+        "p": "Minecraft zeigt die Meldung in deiner Sprache; in Klammern steht sie auf Englisch, falls du danach suchst."
+      },
+      {
+        "table": {
+          "head": [
+            "Was du siehst",
+            "Was los ist",
+            "Was du tun kannst"
+          ],
+          "rows": [
+            [
+              "Du stehst nicht auf der Whitelist (<code>You are not white-listed on this server!</code>)",
+              "Der Server lässt nur Leute von seiner Liste hinein.",
+              "Sag der Person, die ihn betreibt, deinen genauen Minecraft-Namen, damit sie dich einträgt."
+            ],
+            [
+              "Du bist gebannt (<code>You are banned from this server.</code>)",
+              "Dir wurde der Zugang gesperrt.",
+              "Nur wer den Server betreibt, kann das aufheben."
+            ],
+            [
+              "Der Server ist voll (<code>The server is full!</code>)",
+              "Es ist kein Platz mehr frei.",
+              "Warte, bis jemand geht, oder bitte um ein höheres Limit."
+            ],
+            [
+              "Dein Name ließ sich nicht prüfen oder deine Sitzung ist ungültig (<code>Failed to verify username!</code>)",
+              "Minecraft erkennt deine Sitzung nicht.",
+              "Schließe Spiel und Launcher, öffne beide wieder und melde dich neu an."
+            ],
+            [
+              "Client oder Server veraltet (<code>Outdated client!</code>)",
+              "Deine Version ist nicht die des Servers.",
+              "Lege eine Installation mit der Version aus der Nachricht an und tritt damit bei."
+            ],
+            [
+              "Fabric, Forge oder NeoForge wird verlangt, oder du fliegst beim Laden raus (<code>This server requires Fabric Loader and Fabric API</code>)",
+              "Dir fehlen Mods, oder es sind andere Versionen.",
+              "Starte das Installationsprogramm aus der Zip-Datei noch einmal und nimm das Profil, das es angelegt hat."
+            ],
+            [
+              "Der Server wird nicht gefunden (<code>Unknown host</code>)",
+              "Die Adresse ist falsch geschrieben.",
+              "Kopiere sie noch einmal aus der Nachricht, vollständig und ohne Leerzeichen."
+            ],
+            [
+              "Verbindung abgelehnt oder Zeitüberschreitung (<code>Connection refused</code>)",
+              "Der Server ist aus oder startet gerade.",
+              "Warte eine Minute und versuch es noch einmal. Bleibt es dabei, frag nach, ob er läuft."
+            ]
+          ]
+        }
+      },
+      {
+        "h2": "Wenn der Server dir gehört"
+      },
+      {
+        "p": "MC-ServerLauncher sagt dir, wenn jemand nicht hineinkommt, nennt den Grund und behebt ihn mit einem Klick. Die Schaltfläche „Einladen“ bereitet die Nachricht mit Adresse, Version und Mods vor. Willst du einen Server aufsetzen, fang mit <a href='{guide:gratis}'>einem kostenlosen Server ohne Portfreigabe</a> an."
+      }
+    ],
+    "faq": [
+      {
+        "q": "Muss ich MC-ServerLauncher installieren, um beizutreten?",
+        "a": "Nein. Das braucht nur, wer den Server betreibt. Zum Spielen genügt Minecraft und, falls der Server welche benutzt, seine Mods."
+      },
+      {
+        "q": "Kann ich vom Handy aus einem Java-Server beitreten?",
+        "a": "Nur wenn der Zugang für Bedrock eingeschaltet ist. Dann hast du eine Adresse und einen Port für das Handy bekommen."
+      },
+      {
+        "q": "Weiß diese Seite, welchem Server ich beitrete?",
+        "a": "Nein. Die Adresse steht nur in der Nachricht, die du bekommen hast: Der Link zu dieser Seite ist für alle gleich und enthält sie nicht."
+      },
+      {
+        "q": "Warum ging es gestern und heute nicht?",
+        "a": "Meist ist der Server aus oder wurde auf eine andere Version aktualisiert. Frag nach, welche Version er jetzt benutzt."
+      }
+    ]
+  },
+  "fr": {
+    "title": "Rejoindre un serveur Minecraft et résoudre chaque erreur",
+    "description": "Comment rejoindre le serveur Minecraft d'un ami sur PC, mobile ou Windows, installer ses mods et comprendre chaque erreur : liste blanche, version, session invalide…",
+    "h1": "Comment rejoindre le serveur Minecraft d'un ami",
+    "crumb": "Rejoindre un serveur",
+    "lead": "On t'a envoyé une adresse pour jouer ensemble. Voici comment entrer, étape par étape, et que faire si Minecraft affiche une erreur. Pas besoin d'installer notre application : elle est pour la personne qui tient le serveur.",
+    "cta": "Tu veux ton propre serveur ? Télécharge MC-ServerLauncher gratuitement",
+    "card_title": "Rejoindre le serveur d'un ami",
+    "card_desc": "Étape par étape sur PC ou mobile, et le sens de chaque erreur.",
+    "blocks": [
+      {
+        "h2": "Ce qu'il te faut"
+      },
+      {
+        "ul": [
+          "<strong>L'adresse</strong> qu'on t'a envoyée, copiée telle quelle, sans espaces. Sur mobile, il faut aussi le <strong>port</strong>, un nombre à part.",
+          "<strong>Ton Minecraft</strong>, avec ta session ouverte.",
+          "<strong>La même version</strong> que le serveur, si tu joues sur PC (Java). Elle est dans le message.",
+          "<strong>Les mods</strong>, seulement si le message dit que le serveur en utilise."
+        ]
+      },
+      {
+        "h2": "Entrer depuis un PC (Minecraft Java)"
+      },
+      {
+        "steps": [
+          {
+            "name": "Choisis la version",
+            "text": "Dans le lanceur Minecraft, ouvre « Configurations », crées-en une avec la version du message et clique sur « Jouer ». Si le serveur a des mods, choisis le profil créé par l'installateur."
+          },
+          {
+            "name": "Ajoute le serveur",
+            "text": "Dans le menu du jeu, va dans « Multijoueur » et clique sur « Ajouter un serveur ». Colle l'adresse dans sa case ; le port est inutile, sauf s'il suit déjà l'adresse après deux-points."
+          },
+          {
+            "name": "Entre",
+            "text": "Sélectionne le serveur dans la liste et clique sur « Rejoindre le serveur »."
+          }
+        ]
+      },
+      {
+        "h2": "Entrer depuis un mobile ou Minecraft pour Windows (Bedrock)"
+      },
+      {
+        "steps": [
+          {
+            "name": "Ouvre la liste des serveurs",
+            "text": "Appuie sur « Jouer », va dans l'onglet « Serveurs » et descends jusqu'à « Ajouter un serveur »."
+          },
+          {
+            "name": "Remplis les deux cases",
+            "text": "Mets l'adresse dans l'une et le port dans l'autre. Sur Bedrock ils sont séparés : coller les deux ensemble ne marche pas."
+          },
+          {
+            "name": "Entre",
+            "text": "Enregistre et appuie sur le serveur dans la liste."
+          }
+        ]
+      },
+      {
+        "tip": "Sur console, Minecraft ne permet pas d'ajouter un serveur par son adresse. Le plus simple est d'entrer depuis un mobile, une tablette ou un ordinateur."
+      },
+      {
+        "h2": "Si le serveur a des mods"
+      },
+      {
+        "p": "Ton jeu a besoin des mêmes mods que le serveur. Si la personne qui t'invite utilise MC-ServerLauncher, elle t'a envoyé un zip avec tout :"
+      },
+      {
+        "ul": [
+          "Extrais <strong>le zip entier</strong> dans un dossier ; ne le lance pas depuis l'archive.",
+          "Ferme Minecraft et lance <code>install-mods-windows.bat</code>. Sous Linux ou macOS, <code>bash install-mods-unix.sh</code>.",
+          "L'installateur copie les mods, met de côté ceux que tu avais sans les supprimer et propose d'installer Fabric, Forge ou NeoForge s'il te manque.",
+          "Ne l'ouvre que s'il vient d'une personne de confiance, comme pour tout programme.",
+          "Les mods PC ne marchent pas sur Bedrock."
+        ]
+      },
+      {
+        "h2": "Ce que veut dire chaque erreur"
+      },
+      {
+        "p": "Minecraft affiche le message dans ta langue ; il est en anglais entre parenthèses, si tu veux le chercher."
+      },
+      {
+        "table": {
+          "head": [
+            "Ce que tu vois",
+            "Ce qui se passe",
+            "Que faire"
+          ],
+          "rows": [
+            [
+              "Tu n'es pas dans la liste blanche (<code>You are not white-listed on this server!</code>)",
+              "Le serveur ne laisse entrer que les personnes de sa liste.",
+              "Donne ton nom Minecraft exact à la personne qui le tient, pour qu'elle t'ajoute."
+            ],
+            [
+              "Tu es banni (<code>You are banned from this server.</code>)",
+              "L'accès t'a été bloqué.",
+              "Seule la personne qui tient le serveur peut le lever."
+            ],
+            [
+              "Le serveur est plein (<code>The server is full!</code>)",
+              "Il n'y a plus de place.",
+              "Attends que quelqu'un sorte ou demande d'augmenter la limite."
+            ],
+            [
+              "Ton nom n'a pas pu être vérifié ou ta session est invalide (<code>Failed to verify username!</code>)",
+              "Minecraft ne reconnaît pas ta session.",
+              "Ferme le jeu et le lanceur, rouvre-les et reconnecte-toi."
+            ],
+            [
+              "Client ou serveur obsolète (<code>Outdated client!</code>)",
+              "Ta version n'est pas celle du serveur.",
+              "Crée une configuration avec la version du message et entre avec elle."
+            ],
+            [
+              "Il demande Fabric, Forge ou NeoForge, ou te déconnecte au chargement (<code>This server requires Fabric Loader and Fabric API</code>)",
+              "Il te manque des mods, ou ce ne sont pas les bonnes versions.",
+              "Relance l'installateur du zip et entre avec le profil qu'il a créé."
+            ],
+            [
+              "Le serveur est introuvable (<code>Unknown host</code>)",
+              "L'adresse est mal écrite.",
+              "Copie-la de nouveau depuis le message, entière et sans espaces."
+            ],
+            [
+              "Connexion refusée ou délai dépassé (<code>Connection refused</code>)",
+              "Le serveur est éteint ou en train de démarrer.",
+              "Attends une minute et réessaie. Si rien ne change, demande s'il est allumé."
+            ]
+          ]
+        }
+      },
+      {
+        "h2": "Si le serveur est à toi"
+      },
+      {
+        "p": "MC-ServerLauncher te prévient quand quelqu'un n'arrive pas à entrer, te dit pourquoi et te laisse régler le problème en un clic. Le bouton « Inviter » prépare le message avec l'adresse, la version et les mods. Pour en créer un, commence par <a href='{guide:gratis}'>un serveur gratuit sans ouvrir de ports</a>."
+      }
+    ],
+    "faq": [
+      {
+        "q": "Dois-je installer MC-ServerLauncher pour entrer ?",
+        "a": "Non. Seule la personne qui tient le serveur en a besoin. Pour jouer, Minecraft suffit, avec les mods du serveur s'il en utilise."
+      },
+      {
+        "q": "Puis-je entrer sur un serveur Java depuis mon mobile ?",
+        "a": "Seulement si l'accès depuis Bedrock est activé. Dans ce cas, on t'a donné une adresse et un port pour le mobile."
+      },
+      {
+        "q": "Cette page sait-elle sur quel serveur je vais ?",
+        "a": "Non. L'adresse n'est que dans le message qu'on t'a envoyé : le lien vers cette page est le même pour tout le monde et ne la contient pas."
+      },
+      {
+        "q": "Pourquoi j'entrais hier et plus aujourd'hui ?",
+        "a": "Le plus souvent, le serveur est éteint ou il a changé de version. Demande quelle version il utilise maintenant."
+      }
+    ]
+  },
+  "pt": {
+    "title": "Entrar em um servidor de Minecraft e resolver cada erro",
+    "description": "Como entrar no servidor de Minecraft de um amigo pelo PC, celular ou Windows, como colocar os mods e o que significa cada erro: lista branca, versão, sessão inválida…",
+    "h1": "Como entrar no servidor de Minecraft de um amigo",
+    "crumb": "Entrar em um servidor",
+    "lead": "Mandaram para você um endereço para jogar junto. Aqui está como entrar, passo a passo, e o que fazer se o Minecraft der um erro. Não precisa instalar o nosso app: ele é para quem tem o servidor.",
+    "cta": "Quer o seu próprio servidor? Baixe o MC-ServerLauncher grátis",
+    "card_title": "Entrar no servidor de um amigo",
+    "card_desc": "Passo a passo pelo PC ou celular, e o que cada erro significa.",
+    "blocks": [
+      {
+        "h2": "Do que você precisa"
+      },
+      {
+        "ul": [
+          "<strong>O endereço</strong> que mandaram, copiado do jeito que está, sem espaços. No celular também a <strong>porta</strong>, que é um número à parte.",
+          "<strong>O seu Minecraft</strong>, com a sessão iniciada.",
+          "<strong>A mesma versão</strong> do servidor, se você joga no PC (Java). Está na mensagem.",
+          "<strong>Os mods</strong>, só se a mensagem disser que o servidor usa."
+        ]
+      },
+      {
+        "h2": "Entrar pelo PC (Minecraft Java)"
+      },
+      {
+        "steps": [
+          {
+            "name": "Escolha a versão",
+            "text": "No launcher do Minecraft, abra \"Instalações\", crie uma com a versão da mensagem e clique em \"Jogar\". Se o servidor tem mods, escolha o perfil que o instalador criou."
+          },
+          {
+            "name": "Adicione o servidor",
+            "text": "No menu do jogo, entre em \"Multijogador\" e clique em \"Adicionar servidor\". Cole o endereço no campo dele; a porta não é necessária, a menos que o endereço já a traga depois de dois-pontos."
+          },
+          {
+            "name": "Entre",
+            "text": "Selecione o servidor na lista e clique em \"Entrar no servidor\"."
+          }
+        ]
+      },
+      {
+        "h2": "Entrar pelo celular ou Minecraft para Windows (Bedrock)"
+      },
+      {
+        "steps": [
+          {
+            "name": "Abra a lista de servidores",
+            "text": "Toque em \"Jogar\", vá à aba \"Servidores\" e desça até \"Adicionar servidor\"."
+          },
+          {
+            "name": "Preencha os dois campos",
+            "text": "Coloque o endereço em um e a porta no outro. No Bedrock eles ficam separados: colar os dois juntos não funciona."
+          },
+          {
+            "name": "Entre",
+            "text": "Salve e toque no servidor da lista."
+          }
+        ]
+      },
+      {
+        "tip": "Nos consoles, o Minecraft não deixa adicionar um servidor pelo endereço. O mais simples é entrar por um celular, um tablet ou um computador."
+      },
+      {
+        "h2": "Se o servidor tem mods"
+      },
+      {
+        "p": "O seu jogo precisa dos mesmos mods que o servidor. Se quem convidou usa o MC-ServerLauncher, você recebeu um zip com tudo:"
+      },
+      {
+        "ul": [
+          "Descompacte <strong>o zip inteiro</strong> em uma pasta; não execute de dentro do arquivo compactado.",
+          "Feche o Minecraft e execute <code>install-mods-windows.bat</code>. No Linux ou macOS, <code>bash install-mods-unix.sh</code>.",
+          "O instalador copia os mods, separa os que você já tinha sem apagar e se oferece para instalar o Fabric, Forge ou NeoForge se faltar.",
+          "Abra só se foi alguém de confiança que mandou, como com qualquer programa.",
+          "Os mods de PC não funcionam no Bedrock."
+        ]
+      },
+      {
+        "h2": "O que significa cada erro"
+      },
+      {
+        "p": "O Minecraft mostra a mensagem no seu idioma; entre parênteses ela está em inglês, caso você queira pesquisar."
+      },
+      {
+        "table": {
+          "head": [
+            "O que você vê",
+            "O que acontece",
+            "O que fazer"
+          ],
+          "rows": [
+            [
+              "Você não está na lista branca (<code>You are not white-listed on this server!</code>)",
+              "O servidor só deixa entrar quem está na lista.",
+              "Diga a quem cuida dele o seu nome exato do Minecraft para ser adicionado."
+            ],
+            [
+              "Você está banido (<code>You are banned from this server.</code>)",
+              "Bloquearam a sua entrada.",
+              "Só quem cuida do servidor pode retirar."
+            ],
+            [
+              "O servidor está cheio (<code>The server is full!</code>)",
+              "Não há mais vagas.",
+              "Espere alguém sair ou peça para aumentar o limite."
+            ],
+            [
+              "Não foi possível verificar o seu nome ou a sessão é inválida (<code>Failed to verify username!</code>)",
+              "O Minecraft não reconhece a sua sessão.",
+              "Feche o jogo e o launcher, abra de novo e entre na conta outra vez."
+            ],
+            [
+              "Cliente ou servidor desatualizado (<code>Outdated client!</code>)",
+              "A sua versão não é a do servidor.",
+              "Crie uma instalação com a versão da mensagem e entre com ela."
+            ],
+            [
+              "Pede Fabric, Forge ou NeoForge, ou cai ao carregar (<code>This server requires Fabric Loader and Fabric API</code>)",
+              "Faltam mods, ou são de outra versão.",
+              "Execute de novo o instalador do zip e entre com o perfil que ele criou."
+            ],
+            [
+              "O servidor não é encontrado (<code>Unknown host</code>)",
+              "O endereço está escrito errado.",
+              "Copie de novo da mensagem, inteiro e sem espaços."
+            ],
+            [
+              "Conexão recusada ou tempo esgotado (<code>Connection refused</code>)",
+              "O servidor está desligado ou ainda iniciando.",
+              "Espere um minuto e tente de novo. Se continuar, pergunte se ele está ligado."
+            ]
+          ]
+        }
+      },
+      {
+        "h2": "Se o servidor é seu"
+      },
+      {
+        "p": "O MC-ServerLauncher avisa quando alguém não consegue entrar, diz por quê e deixa você resolver com um clique. O botão \"Convidar\" prepara a mensagem com o endereço, a versão e os mods. Se quer criar um, comece por <a href='{guide:gratis}'>um servidor grátis sem abrir portas</a>."
+      }
+    ],
+    "faq": [
+      {
+        "q": "Preciso instalar o MC-ServerLauncher para entrar?",
+        "a": "Não. Só quem tem o servidor precisa dele. Para jogar basta o Minecraft e, se o servidor usar, os mods dele."
+      },
+      {
+        "q": "Posso entrar em um servidor Java pelo celular?",
+        "a": "Só se quem cuida dele ativou a entrada pelo Bedrock. Nesse caso você recebeu um endereço e uma porta para o celular."
+      },
+      {
+        "q": "Esta página sabe em qual servidor eu vou entrar?",
+        "a": "Não. O endereço está só na mensagem que mandaram: o link para esta página é igual para todo mundo e não o leva."
+      },
+      {
+        "q": "Por que ontem eu entrava e hoje não?",
+        "a": "O mais comum é o servidor estar desligado ou ter mudado de versão. Pergunte qual versão ele usa agora."
+      }
+    ]
+  }
+}

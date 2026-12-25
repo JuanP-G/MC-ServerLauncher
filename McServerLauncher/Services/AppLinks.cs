@@ -15,6 +15,23 @@ public static class AppLinks
     public const string License = Repository + "/blob/main/LICENSE";
     public const string Notice = Repository + "/blob/main/NOTICE";
     public const string Website = "https://mc-server-launcher.vercel.app/";
+    /// <summary>
+    /// The page that explains to somebody invited how to get into a server and what each error means.
+    /// </summary>
+    /// <remarks>
+    /// The same for everybody. It never carries the server's address: whoever opens it would be telling
+    /// our site where the server is.
+    /// </remarks>
+    /// <param name="uiLanguage">Two-letter code of the app's language ("es", "en", "de"...).</param>
+    public static string JoinGuide(string uiLanguage) => Website + uiLanguage switch
+    {
+        "en" => "en/guides/join-minecraft-server-errors/",
+        "de" => "de/guides/minecraft-server-beitreten-fehler/",
+        "fr" => "fr/guides/rejoindre-serveur-minecraft-erreurs/",
+        "pt" => "pt/guides/entrar-servidor-minecraft-erros/",
+        _ => "guias/entrar-servidor-minecraft-errores/"
+    };
+
     /// <summary>The community server on Discord: a permanent invite to its welcome channel.</summary>
     public const string Discord = "https://discord.gg/zS6u7CPxh8";
     public const string PlayitTunnels = "https://playit.gg/account/tunnels";

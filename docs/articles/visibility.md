@@ -108,7 +108,7 @@ inauthentic activity, and it would break the trust that having no telemetry is m
 ## Guides for specific searches
 
 The landing competes for "Minecraft server", a very crowded search. The guides target long, specific
-searches, where a dedicated page can win. There are five, each in all five languages (25 pages), and one page per
+searches, where a dedicated page can win. There are six, each in all five languages (30 pages), and one page per
 language that gathers them (`/guias/`, `/en/guides/`, `/de/guides/`, `/fr/guides/`, `/pt/guides/`):
 
 | Guide (`id`) | Search it answers | English |
@@ -118,13 +118,18 @@ language that gathers them (`/guias/`, `/en/guides/`, `/de/guides/`, `/fr/guides
 | `dormir` | server that stops itself when empty | `/en/guides/minecraft-server-stops-itself-when-empty/` |
 | `descargar` | download the Minecraft server (official jar) | `/en/guides/download-minecraft-server-jar-official/` |
 | `comparativa` | best Minecraft server manager for Windows | `/en/guides/best-minecraft-server-manager-windows/` |
+| `entrar` | how to join a friend's server, and what each error means | `/en/guides/join-minecraft-server-errors/` |
+
+`entrar` is also the page the app's **Invite** message links to (`AppLinks.JoinGuide`): when a slug changes, change it
+there too (`InvitationTests` checks it) and leave a redirect, because the link is already in people's chats. It never
+receives the address of the server.
 
 Spanish lives at `/guias/<slug>/` and the other languages at `/de/guides/`, `/fr/guides/` and
 `/pt/guides/`. Each page has its own title, description, `canonical`, `hreflang` (all five versions plus
 `x-default`) and structured data (`Article`, `HowTo`, `FAQPage` and `BreadcrumbList`; `comparativa` has no `HowTo` because it is not a procedure). Google no longer
 shows the `HowTo` and `FAQPage` rich results for most sites, but the data still helps it understand the page.
 The page that gathers them is a `CollectionPage` with the guides as an `ItemList`. App, site and publisher are the
-same three `@id`s everywhere (`#app`, `#website`, `#organization`), so a search engine or an assistant reads the 35
+same three `@id`s everywhere (`#app`, `#website`, `#organization`), so a search engine or an assistant reads the 40
 pages as one project.
 
 **Where the text lives.** Each guide is a single file, `web/_i18n/guides/<id>.json`, with all five

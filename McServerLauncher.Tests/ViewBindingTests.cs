@@ -128,6 +128,24 @@ public class ViewBindingTests(AvaloniaFixture ui) : IDisposable
     }
 
     [Fact]
+    public void TheInvitationAndTheNoticeOfWhoCouldNotGetInBindEverythingTheyRead()
+    {
+        ServerViewModel Ready()
+        {
+            var s = Server();
+            s.Tunnel.TunnelAddress = "a.gl.joinmc.link";
+            s.Crossplay.BedrockHost = "b.at.ply.gg";
+            s.Invite.OpenFor(McServerLauncher.Services.InviteAudience.Anyone);
+            s.JoinNotice.Read("[22:13:47] [Server thread/INFO]: Ana (/127.0.0.1:1) lost connection: The server is full!");
+            return s;
+        }
+
+        NoMisses(Misses(() => (new InviteView(), Ready().Invite)));
+        NoMisses(Misses(() => (new InviteButton(), Ready().Invite)));
+        NoMisses(Misses(() => (new JoinNoticeView(), Ready().JoinNotice)));
+    }
+
+    [Fact]
     public void TheServerSettingsPageBindsEverythingItReads()
     {
         var misses = Misses(() =>

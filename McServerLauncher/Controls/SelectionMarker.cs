@@ -11,6 +11,9 @@ public enum MarkerShape
 
     /// <summary>A card behind the whole item (the settings pages).</summary>
     Fill,
+
+    /// <summary>The same in the accent colour, for a choice among a few answers (who is invited).</summary>
+    Accent,
 }
 
 /// <summary>
@@ -20,7 +23,7 @@ public enum MarkerShape
 /// The current item is the child of <see cref="Host"/> carrying the class <c>on</c>, which is how the
 /// rail and the settings pages already say it (<c>Classes.on="{Binding Is…}"</c>), so the menus need
 /// no extra state. Put it over the menu for a <see cref="MarkerShape.Bar"/> and under it for a
-/// <see cref="MarkerShape.Fill"/>, in the same cell.
+/// <see cref="MarkerShape.Fill"/> or an <see cref="MarkerShape.Accent"/>, in the same cell.
 /// </remarks>
 public class SelectionMarker : SlidingIndicator
 {
@@ -76,8 +79,11 @@ public class SelectionMarker : SlidingIndicator
         }
         else
         {
-            Mark.Bind(Border.BackgroundProperty, this.GetResourceObservable("SurfaceCard"));
-            Mark.Bind(Border.BorderBrushProperty, this.GetResourceObservable("SurfaceEdge"));
+            var accent = Shape == MarkerShape.Accent;
+            Mark.Bind(Border.BackgroundProperty,
+                this.GetResourceObservable(accent ? "AccentSelectedFill" : "SurfaceCard"));
+            Mark.Bind(Border.BorderBrushProperty,
+                this.GetResourceObservable(accent ? "AccentSelected" : "SurfaceEdge"));
             Mark.BorderThickness = new Thickness(1);
             Mark.CornerRadius = new CornerRadius(4);
         }

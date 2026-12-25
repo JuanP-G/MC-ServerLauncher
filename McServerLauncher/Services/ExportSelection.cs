@@ -97,6 +97,25 @@ public static class ExportSelection
             names.Where(excluded.Contains).ToList());
     }
 
+    /// <summary>Whether these jars mean that a player has to install something to get in.</summary>
+    /// <remarks>
+    /// Asked before the floor of <see cref="Decide"/>: a pack is never handed out empty, but a server
+    /// that only carries Geyser and Floodgate needs nothing from anybody. A client-only jar in the
+    /// server's folder needs nothing either: the server does not look for it in the player's game.
+    /// </remarks>
+    public static PlayerModsNeed NeedOf(IReadOnlyList<Candidate> candidates)
+    {
+        var excluded = candidates.Where(IsServerOnly).Select(c => c.Manifest.FileName).ToHashSet();
+        RescueWhatTheKeptOnesNeed(candidates, excluded);
+
+        var kept = candidates.Where(c => !excluded.Contains(c.Manifest.FileName)
+            && c.Manifest.Side != ContentManifest.ContentSide.Client).ToList();
+        if (kept.Count == 0) return PlayerModsNeed.None;
+        return kept.Any(c => Believable(c) is { Client: StoreSide.Required, Server: StoreSide.Required })
+            ? PlayerModsNeed.Needed
+            : PlayerModsNeed.Maybe;
+    }
+
     /// <summary>
     /// The table: one assertion, no contradiction.
     /// </summary>

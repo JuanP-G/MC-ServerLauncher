@@ -39,7 +39,8 @@ Todo en **una sola ventana**, en español, inglés, portugués, francés y alem�
 [hostearlo gratis sin abrir puertos](https://mc-server-launcher.vercel.app/guias/hostear-servidor-minecraft-gratis-sin-abrir-puertos/) ·
 [un servidor que se apaga solo cuando está vacío](https://mc-server-launcher.vercel.app/guias/servidor-minecraft-se-apaga-solo-cuando-esta-vacio/) ·
 [descargar el jar oficial del servidor](https://mc-server-launcher.vercel.app/guias/descargar-servidor-minecraft-jar-oficial/) ·
-[mejor gestor de servidores para Windows](https://mc-server-launcher.vercel.app/guias/mejor-gestor-servidores-minecraft-windows/)
+[mejor gestor de servidores para Windows](https://mc-server-launcher.vercel.app/guias/mejor-gestor-servidores-minecraft-windows/) ·
+[entrar en el servidor de un amigo](https://mc-server-launcher.vercel.app/guias/entrar-servidor-minecraft-errores/)
 
 ## Cómo se hace
 
@@ -140,6 +141,26 @@ Con Playit.gg activado, la dirección pública **aparece sola** a los pocos segu
 tus amigos. **Túneles** enseña todos los túneles de tu cuenta y arregla los que sobran.
 
 <img src="docs/media/es/internet.gif" width="900" alt="La dirección de Playit aparece, se copia, y la sección Túneles con sus arreglos">
+
+</details>
+
+<details>
+<summary><img src="docs/media/icons/users.svg" width="20" height="20" alt="" align="absmiddle"> <b>Invitar a un amigo</b></summary>
+
+<br>
+
+**Invitar**, al lado de la dirección, prepara el mensaje: la dirección, la versión, el tipo de servidor y si hacen
+falta mods. Si juegas también con Bedrock, dile con qué juega tu amigo y el mensaje lleva solo lo suyo. Luego eliges
+**WhatsApp, Discord, Telegram, el correo** o solo copiar; la app lo deja escrito y **tú lo envías**. Si el servidor
+tiene mods, el zip con ellos y su instalador queda copiado: pulsa Ctrl+V en el chat para adjuntarlo.
+
+Y si alguien no consigue entrar, la app dice **quién y por qué** (no está en la lista blanca, está baneado, el
+servidor está lleno, otra versión o le faltan los mods), con el botón que lo arregla cuando lo hay.
+
+<img src="docs/media/es/invite.gif" width="900" alt="Un jugador sin los mods no puede entrar, el aviso lo dice, y desde Invitar se le mandan el mensaje y el zip">
+
+El mensaje enlaza a [una página de ayuda](https://mc-server-launcher.vercel.app/guias/entrar-servidor-minecraft-errores/) con los pasos para entrar y qué
+significa cada error. Esa página no recibe la dirección de tu servidor.
 
 </details>
 

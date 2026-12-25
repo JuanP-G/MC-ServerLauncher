@@ -82,6 +82,11 @@
         <Setter Property="Background" Value="{StaticResource SemanticDangerPanel}" />
         <Setter Property="BorderBrush" Value="{StaticResource SemanticDanger}" />
     </Style>
+    <!-- The same line once its button has put things right. -->
+    <Style Selector="Border.band.perf.good">
+        <Setter Property="Background" Value="{StaticResource SemanticOkPanel}" />
+        <Setter Property="BorderBrush" Value="{StaticResource SemanticOk}" />
+    </Style>
     <Style Selector="Border.band TextBlock">
         <Setter Property="FontSize" Value="12" />
         <Setter Property="VerticalAlignment" Value="Center" />

@@ -332,7 +332,7 @@
                       IsVisible="{Binding DataContext.Detail.ShowServerDetail, RelativeSource={RelativeSource AncestorType=Window}}">
 
                     <!-- Header: name + control buttons -->
-                    <Grid Grid.Row="0" Margin="0,0,0,12" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto">
+                    <Grid Grid.Row="0" Margin="0,0,0,12" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto">
                         <!-- Minecraft server-list style view (the same control the appearance editor previews with) -->
                         <views:ServerCardView Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center"
                                               IsEditable="True"
@@ -467,10 +467,13 @@
                                         Command="{Binding Firewall.DismissFirewallNoticeCommand}" />
                             </Grid>
                         </Border>
+
+                        <!-- Who was turned away and why, with the way to let them in. -->
+                        <views:JoinNoticeView Grid.Row="5" Grid.ColumnSpan="2" DataContext="{Binding JoinNotice}" />
                     </Grid>
 
                     <!-- Status cards -->
-                    <UniformGrid Grid.Row="1" Columns="5" Margin="0,0,0,8">
+                    <UniformGrid Grid.Row="1" Columns="5" Margin="0,0,0,8" Classes="fadein" IsVisible="{Binding ShowingOverview}">
                         <Border Classes="card stat">
                             <StackPanel>
                                 <TextBlock Text="CPU" Classes="statLabel" />
@@ -516,8 +519,24 @@
 
                     <!-- Playit.gg: only where players connect. Managing the account and its tunnels
                          lives in the Tunnels section; this is what you copy and send to a friend. -->
-                    <Border Grid.Row="2" Classes="card stat" Margin="4,4,4,12">
-                      <StackPanel>
+                    <Border Grid.Row="2" Classes="card stat fadein" Margin="4,4,4,12" IsVisible="{Binding ShowingOverview}">
+                      <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Container.Name="addresses" Container.Sizing="Width">
+                        <!-- The buttons keep only their icon when the
+                             address would be left without room; their tips say what they are. -->
+                        <StackPanel.Styles>
+                            <Style Selector="TextBlock.tight">
+                                <Setter Property="IsVisible" Value="False" />
+                            </Style>
+                            <ContainerQuery Name="addresses" Query="max-width:560">
+                                <Style Selector="TextBlock.wide">
+                                    <Setter Property="IsVisible" Value="False" />
+                                </Style>
+                                <Style Selector="TextBlock.tight">
+                                    <Setter Property="IsVisible" Value="True" />
+                                </Style>
+                            </ContainerQuery>
+                        </StackPanel.Styles>
                         <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
                             <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                 <TextBlock Text="Playit.gg" FontWeight="SemiBold" />
@@ -529,17 +548,17 @@
                                  overwrote whatever had been typed. -->
                             <TextBox Grid.Column="1" Margin="16,0" Text="{Binding Tunnel.TunnelAddress}" IsReadOnly="True"
                                      PlaceholderText="{loc:Loc Tunnel_Placeholder}" VerticalAlignment="Center" />
-                            <Button Grid.Column="2" Command="{Binding Tunnel.CopyTunnelAddressCommand}" Margin="0,0,8,0">
+                            <Button Grid.Column="2" Command="{Binding Tunnel.CopyTunnelAddressCommand}" ToolTip.Tip="{loc:Loc Copy}" Margin="0,0,8,0">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <ic:FluentIcon Icon="Copy" />
-                                    <TextBlock Text="{loc:Loc Copy}" />
+                                    <TextBlock Classes="wide" Text="{loc:Loc Copy}" />
                                 </StackPanel>
                             </Button>
                             <Button Grid.Column="3" ToolTip.Tip="{loc:Loc Tip_ManageTunnels}"
                                     Command="{Binding DataContext.ShowTunnelsCommand, RelativeSource={RelativeSource AncestorType=Window}}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <ic:FluentIcon Icon="Globe" />
-                                    <TextBlock Text="{loc:Loc Nav_Tunnels}" />
+                                    <TextBlock Classes="wide" Text="{loc:Loc Nav_Tunnels}" />
                                 </StackPanel>
                             </Button>
                             <!-- Where a slow game is coming from: opens the network settings and runs it. -->
@@ -547,7 +566,7 @@
                                     Command="{Binding DataContext.Detail.TestConnectionCommand, RelativeSource={RelativeSource AncestorType=Window}}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <ic:FluentIcon Icon="Pulse" />
-                                    <TextBlock Text="{loc:Loc Net_TestButton}" />
+                                    <TextBlock Classes="wide" Text="{loc:Loc Net_TestButton}" />
                                 </StackPanel>
                             </Button>
                         </Grid>
@@ -561,18 +580,20 @@
                              pasting "host:port" into its address field simply fails. -->
                         <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" Margin="0,10,0,0"
                               IsVisible="{Binding Crossplay.HasBedrockAddress}">
-                            <TextBlock Grid.Column="0" VerticalAlignment="Center" FontWeight="SemiBold"
+                            <TextBlock Grid.Column="0" Classes="wide" VerticalAlignment="Center" FontWeight="SemiBold"
                                        Text="{loc:Loc Crossplay_BedrockAddress}" />
+                            <TextBlock Grid.Column="0" Classes="tight" VerticalAlignment="Center" FontWeight="SemiBold"
+                                       Text="Bedrock" />
                             <TextBox Grid.Column="1" Margin="16,0,8,0" IsReadOnly="True"
                                      Text="{Binding Crossplay.BedrockHost}" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="2" VerticalAlignment="Center" Margin="0,0,8,0"
                                        Opacity="0.7" Text="{loc:Loc Crossplay_BedrockPort}" />
                             <TextBox Grid.Column="3" Width="90" Margin="0,0,8,0" IsReadOnly="True"
                                      Text="{Binding Crossplay.BedrockPortText}" VerticalAlignment="Center" />
-                            <Button Grid.Column="4" Command="{Binding Crossplay.CopyBedrockAddressCommand}">
+                            <Button Grid.Column="4" Command="{Binding Crossplay.CopyBedrockAddressCommand}" ToolTip.Tip="{loc:Loc Copy}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <ic:FluentIcon Icon="Copy" />
-                                    <TextBlock Text="{loc:Loc Copy}" />
+                                    <TextBlock Classes="wide" Text="{loc:Loc Copy}" />
                                 </StackPanel>
                             </Button>
                         </Grid>
@@ -595,11 +616,13 @@
                                    TextWrapping="Wrap" Margin="4,4,4,0"
                                    Text="{loc:Loc Crossplay_BedrockHint}" />
                       </StackPanel>
+                      <views:InviteButton Grid.Column="1" DataContext="{Binding Invite}" />
+                      </Grid>
                     </Border>
 
                     <!-- Tabs: Console / Players / Mods. One underline for the whole strip, sliding
                          to the picked tab (Controls/TabUnderline), drawn over it in the same cell. -->
-                    <Panel Grid.Row="3" IsVisible="{Binding ShowingTabs}">
+                    <Panel Grid.Row="3" Classes="fadein" IsVisible="{Binding ShowingTabs}">
                     <controls:TabUnderline Tabs="{Binding #ServerTabs}" ZIndex="1" />
                     <TabControl x:Name="ServerTabs" Background="Transparent" Margin="4,0">
                         <TabItem Header="{loc:Loc Console}">
@@ -849,6 +872,11 @@
                             </DataTemplate>
                         </ContentControl.DataTemplates>
                     </ContentControl>
+
+                    <!-- Inviting a friend: takes everything under the header, so that the message and
+                         the apps to send it with fit without scrolling back and forth. -->
+                    <views:InviteView Grid.Row="1" Grid.RowSpan="3" Classes="risein" DataContext="{Binding Invite}"
+                                      IsVisible="{Binding IsOpen}" />
                 </Grid>
 
                 <!-- New server: takes the detail area while one is being made or added. -->

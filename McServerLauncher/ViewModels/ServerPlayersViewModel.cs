@@ -18,6 +18,7 @@ namespace McServerLauncher.ViewModels;
 /// <param name="Notify">Raises a toast, if the user wants that kind.</param>
 /// <param name="WorldTouched">Somebody is on: the world has changed.</param>
 /// <param name="CountChanged">The number of players on has changed.</param>
+/// <param name="Joined">A player got in.</param>
 internal sealed record PlayersHost(
     Func<bool> IsRunning,
     Func<bool> IsProcessRunning,
@@ -26,7 +27,8 @@ internal sealed record PlayersHost(
     Action<string> Say,
     Action<NotificationKind, string> Notify,
     Action WorldTouched,
-    Action CountChanged);
+    Action CountChanged,
+    Action<string> Joined);
 
 /// <summary>
 /// A server's players: who is on, the op, ban and whitelist lists, what can be done to each, and
@@ -132,6 +134,7 @@ public sealed partial class ServerPlayersViewModel : ObservableObject, IPlayerAd
             SnapshotOnline();
             History.RequestRefresh();
             _host.CountChanged();
+            _host.Joined(joined);
             _host.Notify(NotificationKind.PlayerJoined,
                 Localizer.Format("Notif_PlayerJoinedFmt", joined));
             return;
@@ -184,6 +187,12 @@ public sealed partial class ServerPlayersViewModel : ObservableObject, IPlayerAd
 
     [RelayCommand]
     private Task PardonPlayer(string? name) => _admin.PardonAsync(name);
+
+    /// <summary>Lets a player who was turned away in; see <see cref="PlayerAdmin.AddToWhitelistAsync"/>.</summary>
+    internal Task<bool> LetInAsync(string name) => _admin.AddToWhitelistAsync(name);
+
+    /// <summary>Lifts a ban and says whether it worked; see <see cref="PlayerAdmin.PardonAsync"/>.</summary>
+    internal Task<bool> PardonAsync(string name) => _admin.PardonAsync(name);
 
     private void RefreshWhitelist(IReadOnlyDictionary<string, string>? props = null)
     {

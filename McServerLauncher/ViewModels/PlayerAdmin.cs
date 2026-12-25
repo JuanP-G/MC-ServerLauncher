@@ -282,9 +282,13 @@ internal sealed class PlayerAdmin
     public Task BanAsync(string? typed) => RunningCommandAsync(typed, "ban", "Action_Ban");
 
     /// <summary>Lifts a ban: by command while the server runs, by editing the ban list otherwise.</summary>
-    public async Task PardonAsync(string? typed)
+    /// <returns>
+    /// Whether the player is off the list now. A server that does not check accounts answers "the player
+    /// isn't banned" about somebody it does turn away, so the file is what tells.
+    /// </returns>
+    public async Task<bool> PardonAsync(string? typed)
     {
-        if (ValidNameOrWarn(typed) is not { } name) return;
+        if (ValidNameOrWarn(typed) is not { } name) return false;
         if (_host.IsProcessRunning)
         {
             await CommandAsync($"pardon {name}");
@@ -301,6 +305,7 @@ internal sealed class PlayerAdmin
             }
             _host.RefreshPlayers();
         }
+        return !_players.ReadBanned(Config.FolderPath).Contains(name, StringComparer.OrdinalIgnoreCase);
     }
 
     private async Task RunningCommandAsync(string? typed, string verb, string actionKey)

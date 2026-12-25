@@ -206,8 +206,9 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 >   (`IdleShutdownControllerTests`, `StartPreflightTests`, `PlayerAdminTests`…).
 > - **Un view model por zona de la página del servidor.** `Disk` (`ServerDiskViewModel`),
 > `Firewall` (`FirewallNoticeViewModel`), `Console` (`ServerConsoleViewModel`), `Crossplay`
-> (`CrossplayViewModel`), `Players` (`ServerPlayersViewModel`), `Tunnel` (`ServerTunnelViewModel`)
-> y `Resources` (`ServerResourcesViewModel`: memoria, CPU y velocidad) son propiedades de
+> (`CrossplayViewModel`), `Players` (`ServerPlayersViewModel`), `Tunnel` (`ServerTunnelViewModel`),
+> `Invite` (`InviteViewModel`), `JoinNotice` (`JoinNoticeViewModel`) y `Resources`
+> (`ServerResourcesViewModel`: memoria, CPU y velocidad) son propiedades de
 > `ServerViewModel` a las que el XAML llega por la ruta (`{Binding Tunnel.TunnelAddress}`). Cada
 > uno le pregunta a su servidor solo por medio de su propio record de host; en `ServerViewModel`
 > queda lo que el servidor es y su vida: arrancar, parar, reiniciar y lo que pasa cuando cambia
@@ -2063,6 +2064,28 @@ jugador. Las plantillas se rellenan de una sola pasada, así que ningún valor s
 `old.jar` plantado y comprueba que sigue existiendo después. El bit de ejecución se pone, pero nada
 depende de él: la invocación documentada es `bash install-mods-unix.sh`, que no lo necesita y además
 esquiva la cuarentena de macOS.
+
+### Invitar a un amigo y decir quién no pudo entrar
+**Invitar.** `Invitation` es puro: con las direcciones, la versión, el tipo y si hacen falta mods, escribe el mensaje
+para quien juega en Java, en Bedrock o no se sabe. `InviteViewModel` lo enseña, prepara el zip con el mismo
+`ModpackExporter` de la pestaña Mods en una carpeta temporal del servidor y lo rehace solo si los mods han cambiado.
+`InviteSender` abre la app elegida por su propio enlace (`whatsapp:`, `tg:`, `discord:`, `mailto:`) y, si no está
+instalada, su web. **Ningún enlace de esas apps admite un archivo**, así que el zip va al portapapeles y las
+instrucciones dicen que se pegue; Discord tampoco admite texto, y el mensaje va primero al portapapeles y el zip
+después. La app nunca envía nada: eso lo pulsa la persona.
+
+La página de ayuda es `AppLinks.JoinGuide(idioma)`, una dirección fija por idioma. La del servidor va solo en el
+mensaje, nunca en ese enlace, y una prueba lo comprueba.
+
+**Quién no pudo entrar.** `JoinRejection.Read` lee la consola y dice quién y por qué. Las frases son las que se
+capturaron de servidores reales, no las que uno esperaría. Una línea que no se reconoce se enseña con lo que dijo el
+servidor, sin inventar el motivo. `JoinNoticeViewModel` se queda con el último rechazo, ofrece un arreglo solo cuando lo
+hay (añadir a la lista blanca, quitar el baneo, subir el límite, mandar los mods) y se quita solo cuando esa persona
+entra o el servidor se para. Un «Disconnected» a secas no es un rechazo: solo se enseña en un servidor cuyos jugadores
+pueden necesitar mods, y como posibilidad. Un nombre de Bedrock no ofrece ni lista blanca ni mods.
+
+Las tres vistas (`InviteButton`, `InviteView`, `JoinNoticeView`) son controles sueltos: `MainWindow` solo los coloca.
+Con la invitación abierta, ocupa el sitio de las cifras, la dirección y las pestañas.
 
 ### Una sola copia en marcha
 `Program.Main` reclama `SingleInstance` antes que nada. Si otra copia ya tiene el bloqueo, esta le
