@@ -7,12 +7,13 @@ estructural y las demás lenguas debajo.
     python web/_i18n/guides.py        # solo las guías (necesita las landings ya generadas)
     python web/_i18n/build.py         # landing + traducciones + guías, todo de una vez
 
-Salida: web/guias/<slug>/index.html (español) y web/<xx>/guides/<slug>/index.html.
+Salida: web/guias/<slug>/index.html (español) y web/<xx>/guides/<slug>/index.html, más la página
+que las reúne todas en cada idioma (web/guias/index.html y web/<xx>/guides/index.html).
 También reescribe las entradas de las guías en web/sitemap.xml (entre los marcadores
 guides:start y guides:end) y escribe web/llms.txt, el resumen para los asistentes de IA.
 
 Cómo se reutiliza el estilo sin duplicarlo: la hoja de estilos, el escenario, la barra, la
-sección de descargas, el pie y el script se recortan de la landing YA traducida de cada
+sección de descargas, la ayuda de las dudas, el pie y el script se recortan de la landing YA traducida de cada
 idioma (web/index.html, web/en/index.html...). Así una guía hereda cualquier cambio de la
 landing en la siguiente generación, y los textos de la interfaz (menú, descargas, pie)
 salen traducidos sin repetirlos aquí. Solo lo que es propio de la guía vive en este módulo.
@@ -28,6 +29,7 @@ import pathlib
 import posixpath
 import re
 import sys
+import unicodedata
 
 BASE_URL = "https://mc-server-launcher.vercel.app"
 LANGS = ["es", "en", "de", "fr", "pt"]
@@ -66,6 +68,11 @@ def guide_path(code, slug):
     return "guias/%s/" % slug if code == "es" else "%s/guides/%s/" % (code, slug)
 
 
+def index_path(code):
+    """Ruta de la página que reúne todas las guías de un idioma."""
+    return "guias/" if code == "es" else "%s/guides/" % code
+
+
 def rel(src, dst):
     """Enlace relativo de una página (directorio) a otra, como el resto de la web."""
     s, d = src.strip("/"), dst.strip("/")
@@ -91,7 +98,8 @@ def load():
         guides[f.stem] = json.loads(f.read_text(encoding="utf-8"))
     if not guides:
         fail("no hay ninguna guía en " + str(GUIDES_DIR))
-    return ui, guides
+    # El orden en que se enseñan en la portada, en el menú y en su página: por el campo "order".
+    return ui, dict(sorted(guides.items(), key=lambda item: item[1].get("order", 99)))
 
 
 def shape(node):
@@ -114,6 +122,15 @@ def leaves(node, path=""):
         yield path, node
 
 
+def check_lengths(problems, where, content):
+    """El título y la descripción de una página, con la medida en que un buscador los enseña enteros."""
+    title, desc = content.get("title", ""), content.get("description", "")
+    if len(title) > 78:
+        problems.append("%s: el title mide %d (>78): Google lo corta" % (where, len(title)))
+    if not 70 <= len(desc) <= 175:
+        problems.append("%s: la description mide %d (debe estar entre 70 y 175)" % (where, len(desc)))
+
+
 def validate(ui, guides):
     problems = []
 
@@ -125,6 +142,13 @@ def validate(ui, guides):
         for code in LANGS[1:]:
             if shape(ui[code]) != base:
                 problems.append("_ui.json[%s]: las claves no coinciden con las del español" % code)
+                continue
+            es_texts = dict(leaves(ui["es"]))
+            for path, text in leaves(ui[code]):
+                if len(text) > SAME_OK_MAX_LEN and es_texts[path] == text:
+                    problems.append("_ui.json[%s] sin traducir (igual que el español) en %s" % (code, path))
+        for code in LANGS:
+            check_lengths(problems, "_ui.json[%s].index" % code, ui[code].get("index", {}))
 
     slugs_seen = {}
     for gid, g in guides.items():
@@ -133,7 +157,7 @@ def validate(ui, guides):
                 problems.append("[%s] falta el idioma %s (contenido o slug)" % (gid, code))
         if any(c not in g or c not in g.get("slug", {}) for c in LANGS):
             continue
-        needed = ("published", "modified", "minutes", "icon") + (("howto_minutes",) if g.get("howto", True) else ())
+        needed = ("order", "published", "modified", "minutes", "icon") + (("howto_minutes",) if g.get("howto", True) else ())
         for key in needed:
             if key not in g:
                 problems.append("[%s] falta el campo %s" % (gid, key))
@@ -156,13 +180,9 @@ def validate(ui, guides):
                     if es_text == text:
                         problems.append("[%s/%s] sin traducir (igual que el español) en %s"
                                         % (gid, code, path))
-            title = g[code].get("title", "")
-            if len(title) > 78:
-                problems.append("[%s/%s] el title mide %d (>78): Google lo corta" % (gid, code, len(title)))
-            desc = g[code].get("description", "")
-            if not 70 <= len(desc) <= 175:
-                problems.append("[%s/%s] la description mide %d (debe estar entre 70 y 175)"
-                                % (gid, code, len(desc)))
+            check_lengths(problems, "[%s/%s]" % (gid, code), g[code])
+            if not g.get("need", {}).get(code):
+                problems.append("[%s/%s] falta «need» (para qué sirve la guía, en pocas palabras)" % (gid, code))
     if problems:
         print("\n".join(problems), file=sys.stderr)
         fail("%d problemas; corrígelos y vuelve a ejecutar." % len(problems))
@@ -202,13 +222,26 @@ def format_date(iso, ui_lang):
     return ui_lang["date"].format(d=int(d), month=ui_lang["months"][int(m) - 1], y=y)
 
 
+def anchor(text, used):
+    """Dirección de un apartado sacada de su título (#instalar-los-mods), sin repetir ninguna."""
+    flat = unicodedata.normalize("NFKD", plain(text).replace("ß", "ss")).encode("ascii", "ignore").decode().lower()
+    base = re.sub(r"[^a-z0-9]+", "-", flat).strip("-") or "apartado"
+    name, n = base, 2
+    while name in used:
+        name, n = "%s-%d" % (base, n), n + 1
+    used.append(name)
+    return name
+
+
 def render_blocks(blocks, ui_lang, code, gid, guides, src_path):
+    """El cuerpo de la guía y su índice: [(dirección, título)] de cada apartado."""
     r = lambda t: resolve_links(t, code, gid, guides, src_path)
-    out = []
+    out, toc, used = [], [], ["inicio", "descargas", "faqs", "demo", "menu", "land"]
     for b in blocks:
         (kind, val), = b.items()
         if kind == "h2":
-            out.append('<h2 class="g-h2">%s</h2>' % r(val))
+            toc.append((anchor(val, used), r(val)))
+            out.append('<h2 class="g-h2" id="%s">%s</h2>' % toc[-1])
         elif kind == "p":
             out.append("<p>%s</p>" % r(val))
         elif kind == "ul":
@@ -233,11 +266,26 @@ def render_blocks(blocks, ui_lang, code, gid, guides, src_path):
             out.append('<ol class="steps">%s</ol>' % items)
         else:
             fail("[%s/%s] tipo de bloque desconocido: %s" % (gid, code, kind))
-    return "\n".join(out)
+    return "\n".join(out), toc
 
 
 def json_ld(data):
     return '<script type="application/ld+json">\n%s\n</script>' % json.dumps(data, ensure_ascii=False, indent=2)
+
+
+# La misma identidad en todas las páginas: los @id son los de los datos estructurados de la portada.
+PUBLISHER = {"@type": "Organization", "@id": BASE_URL + "/#organization", "name": "MC Server Launcher",
+             "url": BASE_URL + "/", "logo": BASE_URL + "/assets/brand-logo.png"}
+APP = {"@type": "SoftwareApplication", "@id": BASE_URL + "/#app", "name": "MC-ServerLauncher", "url": BASE_URL + "/"}
+WEBSITE = {"@id": BASE_URL + "/#website"}
+
+
+def breadcrumbs(code, ui_lang, last=None):
+    """Portada › Guías › (la guía, si es una)."""
+    steps = [(ui_lang["home"], landing_path(code)), (ui_lang["guides"], index_path(code))] + ([last] if last else [])
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList",
+            "itemListElement": [{"@type": "ListItem", "position": i, "name": name, "item": "%s/%s" % (BASE_URL, path)}
+                                for i, (name, path) in enumerate(steps, 1)]}
 
 
 def structured_data(gid, g, code, ui_lang, guides, url, src_path):
@@ -253,7 +301,7 @@ def structured_data(gid, g, code, ui_lang, guides, url, src_path):
             "inLanguage": HREFLANG.get(code, code), "url": url, "mainEntityOfPage": url, "image": image,
             "datePublished": g["published"], "dateModified": g["modified"],
             "author": author,
-            "publisher": {"@type": "Organization", "name": "MC-ServerLauncher", "url": BASE_URL + "/"},
+            "publisher": PUBLISHER, "about": APP, "isPartOf": WEBSITE,
         },
         {
             "@context": "https://schema.org", "@type": "FAQPage", "inLanguage": HREFLANG.get(code, code),
@@ -261,16 +309,7 @@ def structured_data(gid, g, code, ui_lang, guides, url, src_path):
                             "acceptedAnswer": {"@type": "Answer", "text": resolve(q["a"])}}
                            for q in content["faq"]],
         },
-        {
-            "@context": "https://schema.org", "@type": "BreadcrumbList",
-            "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": ui_lang["home"],
-                 "item": "%s/%s" % (BASE_URL, landing_path(code))},
-                {"@type": "ListItem", "position": 2, "name": ui_lang["guides"],
-                 "item": "%s/%s#guias" % (BASE_URL, landing_path(code))},
-                {"@type": "ListItem", "position": 3, "name": content["h1"], "item": url},
-            ],
-        },
+        breadcrumbs(code, ui_lang, (content["h1"], src_path)),
     ]
     if g.get("howto", True):
         # La guía descrita como procedimiento (HowTo) usa su último bloque de pasos, que es el de la app.
@@ -288,59 +327,101 @@ def structured_data(gid, g, code, ui_lang, guides, url, src_path):
 
 # CSS propio de las guías, en assets/guide.css; va después de assets/site.css (el tema y los componentes).
 GUIDE_CSS = """
-/* ---------- GUÍAS ---------- */
-/* Texto largo sobre el cielo: va en un panel oscuro como el chat del juego, para que se lea
-   igual de día que de noche. Los títulos y los números de paso conservan la letra del juego. */
-.guide-head{padding-block:clamp(28px,6vh,56px) 0}
+/* ---------- GUIDES ---------- */
+/* The front page's design with long text: the landscape with the headline, and under it, in the dark of the
+   ground, the text with its contents at the side. */
+.ghero{position:relative; overflow-x:clip; padding-block:clamp(40px,8vh,84px) clamp(250px,34vh,330px)}
+.ghero .wrap{position:relative; z-index:1}
+.ghero .land{z-index:0}
+.ghero .lead{max-width:42em}
+.ghero .btn{margin-top:4px}
 .crumbs{display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; margin-bottom:22px; font-size:14px; color:#CBD8E8;
   text-shadow:0 1px 3px rgba(3,8,16,.9)}
-.crumbs a:hover{color:var(--mc-hover)}
+.crumbs a:hover{color:var(--mc-green)}
 .crumbs [aria-current]{color:#fff}
-.g-title{font-family:var(--f-mc); font-weight:400; font-size:24px; line-height:1.3; margin:0 0 20px; max-width:980px;
-  text-shadow:3px 3px 0 var(--mc-shadow), 0 2px 24px rgba(3,8,16,.6); -webkit-font-smoothing:none; text-wrap:balance}
-.guide-head .lead{max-width:760px}
+.g-title{max-width:20em; margin:0 0 20px; font-family:var(--f-mc); font-weight:400; font-size:24px; line-height:1.3;
+  text-shadow:3px 3px 0 var(--mc-shadow),0 2px 24px rgba(3,8,16,.6); -webkit-font-smoothing:none; text-wrap:balance}
 .g-meta{margin:18px 0 26px; color:#CBD8E8; font-size:14px; text-shadow:0 1px 3px rgba(3,8,16,.9)}
-.prose{max-width:820px; margin:clamp(28px,5vh,48px) auto 0; padding:clamp(22px,4vw,44px); text-align:left;
-  background:rgba(0,0,0,.62); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
-  box-shadow:inset 0 0 0 2px #2A2A2A, 0 0 0 2px #000, 0 18px 50px rgba(0,0,0,.45)}
-.prose p,.prose li{color:#D5DEEA; font-size:17px; line-height:1.72}
+
+/* ---------- CONTENTS AND TEXT ---------- */
+.gbody{display:grid; gap:30px}
+.isl.deep .guide-body{padding-top:0; padding-bottom:56px}
+.toc{align-self:start; padding:18px 20px; background:var(--panel); box-shadow:var(--bevel)}
+.toc b{display:block; margin-bottom:8px; font:600 14px/1.4 var(--f-body); color:#fff}
+.toc ol{list-style:none; margin:0; padding:0}
+.toc a{display:block; padding:7px 0 7px 13px; border-left:3px solid var(--line); font-size:14.5px; line-height:1.4; color:var(--soft)}
+.toc a:hover{color:#fff}
+.toc a.here{border-color:var(--mc-green); color:#fff}
+.prose{max-width:760px; text-align:left}
+.prose p,.prose li{color:#C9D3DE; font-size:17px; line-height:1.72}
 .prose p{margin:0 0 16px}
-.prose a{color:var(--bright); text-decoration:underline; text-underline-offset:3px}
-.prose a:hover{color:var(--mc-hover)}
+.prose a{color:var(--mc-green); text-decoration:underline; text-underline-offset:3px}
+.prose a:hover{color:#fff}
 .prose strong{color:#fff}
-.prose code{padding:2px 6px; background:rgba(255,255,255,.1); font-size:.92em}
+.prose code{padding:2px 6px; font-size:.92em; background:#1D2430}
 .prose ul{margin:0 0 18px; padding-left:22px}
+.prose ul ::marker{color:var(--mc-green)}
 .prose li{margin-bottom:8px}
-.g-h2{font-family:var(--f-mc); font-weight:400; font-size:24px; line-height:1.3; margin:40px 0 16px;
-  text-shadow:3px 3px 0 var(--mc-shadow); -webkit-font-smoothing:none; text-wrap:balance}
-.prose > .g-h2:first-child{margin-top:0}
-.steps{list-style:none; margin:8px 0 28px; padding:0; display:grid; gap:18px}
+.g-h2{margin:58px 0 16px; scroll-margin-top:calc(var(--nav-h) + 28px); font-family:var(--f-mc); font-weight:400; font-size:24px;
+  line-height:1.3; text-shadow:3px 3px 0 var(--mc-shadow); -webkit-font-smoothing:none; text-wrap:balance}
+.prose>.g-h2:first-child{margin-top:0}
+
+/* The number of each step sits in a slot, like the count of a stack. */
+.prose .steps{list-style:none; margin:8px 0 28px; padding:0; display:grid; gap:18px}
 .steps li{display:grid; grid-template-columns:auto minmax(0,1fr); gap:16px; margin:0}
-.steps .n{display:grid; place-items:center; width:48px; height:48px; margin-top:2px; color:#fff; background:#3C8527;
-  font-family:var(--f-mc); font-weight:400; font-size:24px; text-shadow:2px 2px 0 #1D4D13; -webkit-font-smoothing:none;
-  box-shadow:inset 0 -4px 0 #1D4D13, inset 3px 3px 0 rgba(255,255,255,.22), 0 0 0 2px #000}
-.steps h3{font-size:18px; font-weight:700; line-height:1.35; margin:0 0 6px; color:#fff}
+.steps .n{display:grid; place-items:center; width:44px; height:44px; margin-top:2px; font-family:var(--f-mc); font-weight:400; font-size:24px;
+  -webkit-font-smoothing:none; color:var(--mc-green); background:#0C1017; box-shadow:inset 2px 2px 0 #000,inset -2px -2px 0 rgba(255,255,255,.18)}
+.steps h3{margin:0 0 6px; font-size:18px; font-weight:700; line-height:1.35; color:#fff}
 .steps p{margin:0}
-.tbl{margin:8px 0 24px; overflow-x:auto}
+
+.tip{margin:22px 0; padding:18px 22px; background:var(--panel); box-shadow:inset 4px 0 0 var(--mc-green),0 0 0 2px #000}
+.tip strong{display:block; margin-bottom:4px; font:600 15px/1.4 var(--f-body)}
+.tip p{margin:0; font-size:16px; line-height:1.6}
+
+.tbl{margin:8px 0 24px; padding:4px 10px; overflow-x:auto; background:var(--panel); box-shadow:var(--bevel)}
 .tbl table{width:100%; border-collapse:collapse; font-size:15px; line-height:1.55}
-.tbl th,.tbl td{padding:10px 12px; text-align:left; vertical-align:top; color:#D5DEEA; border-bottom:1px solid rgba(255,255,255,.14)}
-.tbl thead th{color:#fff; font-weight:700; border-bottom:2px solid rgba(255,255,255,.3)}
+.tbl th,.tbl td{padding:10px 12px; text-align:left; vertical-align:top; color:#C9D3DE; border-bottom:1px solid var(--line)}
+.tbl thead th{color:#fff; font-weight:700; border-bottom:2px solid var(--line)}
 .tbl tbody th{color:#fff; font-weight:700; white-space:nowrap}
-.tip{margin:22px 0; padding:16px 20px; color:var(--gui-text); background:var(--gui);
-  box-shadow:inset 4px 4px 0 var(--gui-hi), inset -4px -4px 0 var(--gui-lo), 0 0 0 2px #000}
-.tip strong{display:block; margin-bottom:4px; color:#404040; font-family:var(--f-mc); font-weight:400; font-size:16px; -webkit-font-smoothing:none}
-.tip p{margin:0; color:#3F3F3F; font-size:15px; line-height:1.6}
-.tip a{color:#1B5E20}
-.guide-faq,.guide-more{padding-block:clamp(40px,8vh,72px) 0}
-a.card{color:var(--gui-text)}
-@media (min-width:700px){ .g-title{font-size:32px} .g-h2{font-size:24px} }
+.tbl tbody tr:last-child>*{border-bottom:0}
+
+/* ---------- ALL THE GUIDES ---------- */
+/* The list of the front page with room for what each one solves, how long it takes and when it was checked. */
+.sh .lead+.lead{margin-top:16px}
+.gl.all a{grid-template-columns:64px minmax(0,1fr) auto; gap:22px; padding-block:26px}
+.gl.all a>img{width:64px; height:64px; padding:10px}
+.gl.all a>img.iso{padding:8px}
+.gl.all .need{display:block; margin-bottom:5px; font-size:14px; font-weight:600; line-height:1.4; color:var(--mc-green)}
+.gl.all h3{font-size:20px; line-height:1.35}
+.gl.all small{margin-top:6px; font-size:16px; line-height:1.55}
+.gl.all .when{display:block; margin-top:10px; font-size:14px; line-height:1.4; color:#9FB0C3}
+
+/* ---------- SIZES ---------- */
+@media (min-width:700px){ .g-title{font-size:32px} }
 @media (min-width:1300px) and (min-height:820px){ .g-title{font-size:40px} }
-@media (max-width:640px){ .steps li{grid-template-columns:1fr; gap:10px} .prose p,.prose li{font-size:16px}
-  .tbl{overflow:visible} .tbl table,.tbl tbody,.tbl tr,.tbl th,.tbl td{display:block} .tbl thead{position:absolute; left:-9999px}
-  .tbl tr{margin-bottom:14px; padding:6px 0; background:rgba(255,255,255,.05); box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+@media (min-width:1000px){
+  .gbody{grid-template-columns:270px minmax(0,1fr); gap:clamp(48px,6vw,96px)}
+  .toc{position:sticky; top:calc(var(--nav-h) + 32px)}
+}
+/* On a phone every row of a table is a card with the name of the column before each value. */
+@media (max-width:640px){
+  .ghero{padding-bottom:250px}
+  .steps li{grid-template-columns:1fr; gap:10px}
+  .prose p,.prose li{font-size:16px}
+  .tbl{overflow:visible; padding:0; background:none; box-shadow:none}
+  .tbl table,.tbl tbody,.tbl tr,.tbl th,.tbl td{display:block}
+  .tbl thead{position:absolute; left:-9999px}
+  .tbl tr{margin-bottom:14px; padding:10px 0; background:var(--panel); box-shadow:var(--bevel)}
   .tbl th,.tbl td{border:0; padding:5px 14px; white-space:normal}
   .tbl td::before{content:attr(data-label); display:block; color:#9FB4CC; font-size:12px; letter-spacing:.04em; text-transform:uppercase}
-  .tbl tbody th{font-size:17px; padding-top:8px} }
+  .tbl tbody th{font-size:17px; padding-top:8px}
+  .gl.all a{grid-template-columns:48px minmax(0,1fr); gap:14px; align-items:start}
+  .gl.all a>img{width:48px; height:48px; padding:7px}
+  .gl.all a>img.iso{padding:5px}
+  .gl.all a>i{display:none}
+  .gl.all h3{font-size:18px}
+  .gl.all small{font-size:15px}
+}
 """
 
 
@@ -359,17 +440,18 @@ def cut_chrome(landing):
             fail("no se encontró el enlace a la hoja de estilos en la landing: ¿ha cambiado su estructura?")
         return m.group(0)
 
-    discord = re.search(r'href="(https://discord\.gg/[^"]+)">(<svg.*?</svg>)', landing)
-    if discord is None:
-        fail("no se encontró el enlace a Discord del pie en la landing: ¿ha cambiado su estructura?")
+    ask = re.search(r'<a class="btn btn-discord"[^>]*>.*?</a>', landing, re.S)
+    if ask is None:
+        fail("no se encontró el botón de Discord de las dudas en la landing: ¿ha cambiado su estructura?")
 
     return {
-        "discord_url": discord.group(1),
-        "discord_icon": discord.group(2),
+        "ask": ask.group(0),
         "css": stylesheet_link(),
         "noscript": between("<noscript>", "</noscript>", "el bloque noscript", True),
         "top": between("<body>", "<main>", "la cabecera")[len("<body>"):],
         "downloads": between('<section id="descargas">', "</section>", "la sección de descargas", True),
+        # El titular de las dudas con su invitación a preguntar; las preguntas son las de cada guía.
+        "faq_head": re.search(r'<section id="faqs">.*?(<div class="sh">.*?</div>)', landing, re.S).group(1),
         "tail": landing[landing.index("<footer>"):],
     }
 
@@ -378,51 +460,55 @@ def fix_assets(text, up):
     return re.sub(r'"(?:\.\./)?assets/', '"%sassets/' % up, text)
 
 
-def localized_top(top, g, path, home):
-    """La barra de la landing, vista desde una guía."""
-    # Marca y secciones de la landing apuntan a la landing; descargas y FAQ son de la guía.
-    top = top.replace('href="#inicio"', 'href="%s"' % home)
-    for anchor in ("caracteristicas", "como-funciona"):
-        top = top.replace('href="#%s"' % anchor, 'href="%s#%s"' % (home, anchor))
+def from_page(text, code, path, present, lang_target):
+    """Un trozo de la landing (la barra, el pie), con sus enlaces vistos desde otra página.
 
-    def lang_href(m):
-        target = m.group(3).split("-")[0].lower()
-        return '<a href="%s"%s hreflang="%s"' % (
-            rel(path, guide_path(target, g["slug"][target])), m.group(2), m.group(3))
-    return re.sub(r'<a href="([^"]*)"([^>]*?) hreflang="([\w-]+)"', lang_href, top)
+    Las secciones que la página también tiene (`present`) se quedan en ella y las demás llevan a la
+    landing; los enlaces a otras páginas se recalculan desde aquí; el selector de idioma lleva a esta misma
+    página en cada idioma (`lang_target`: idioma -> ruta). Lo que pide la simulación se quita: solo está
+    en la landing."""
+    home = rel(path, landing_path(code))
+
+    def one(m):
+        before, href, rest = m.groups()
+        lang = re.search(r'hreflang="(\w+)', rest)
+        if lang:
+            href = rel(path, lang_target(lang.group(1).lower()))
+        elif href == "#inicio":
+            href = home
+        elif href.startswith("#"):
+            href = href if href[1:] in present else home + href
+        elif not re.match(r"https?:", href):
+            href = rel(path, landing_path(code) + href)
+        return '<a%shref="%s"%s>' % (before, href, rest)
+
+    text = re.sub(r'<a( (?:[^>]*? )?)href="([^"]*)"([^>]*)>', one, text)
+    return re.sub(r' data-demo(?:-css|-js)?="[^"]*"', "", text)
 
 
 def localized_downloads(downloads, gid):
     """La sección de descargas, contando los clics como de esta guía."""
-    return re.sub(r'data-goatcounter-click="(descarga-\w+|historial-releases)"',
+    return re.sub(r'data-goatcounter-click="(descarga[\w-]+|historial-releases)"',
                   r'data-goatcounter-click="guia-%s-\1"' % gid, downloads)
 
 
-def alternate_links(g):
-    alternates = "\n".join(
-        '<link rel="alternate" hreflang="%s" href="%s/%s">' % (HREFLANG.get(c, c), BASE_URL, guide_path(c, g["slug"][c]))
-        for c in LANGS)
-    alternates += '\n<link rel="alternate" hreflang="x-default" href="%s/%s">' % (
-        BASE_URL, guide_path("es", g["slug"]["es"]))
-    return alternates
+def alternates(path_of):
+    """Las versiones de una página en cada idioma (`path_of`: idioma -> ruta), ella incluida."""
+    lines = ['<link rel="alternate" hreflang="%s" href="%s/%s">' % (HREFLANG.get(c, c), BASE_URL, path_of(c)) for c in LANGS]
+    lines.append('<link rel="alternate" hreflang="x-default" href="%s/%s">' % (BASE_URL, path_of("es")))
+    return "\n".join(lines)
 
 
-def page_head(gid, g, code, ui_lang, guides, path):
-    """Desde el doctype hasta los datos estructurados; las hojas de estilo van detrás."""
-    content = g[code]
-    url = "%s/%s" % (BASE_URL, path)
-    up = up_prefix(path)
-    alternates = alternate_links(g)
-    og_image = "%s/assets/og/%s.jpg" % (BASE_URL, code)
-    ld = "\n".join(json_ld(d) for d in structured_data(gid, g, code, ui_lang, guides, url, path))
-    desc = esc(content["description"])
-
+def page_head(code, path, path_of, content, source, data, css, article=None):
+    """Desde el doctype hasta las hojas de estilo. `article`: fechas de publicación y revisión, si es una guía."""
+    times = ('<meta property="article:published_time" content="%s">\n'
+             '<meta property="article:modified_time" content="%s">\n' % article) if article else ""
     return """<!doctype html>
 <html lang="%(lang)s">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Página generada por web/_i18n/guides.py a partir de web/_i18n/guides/%(gid)s.json.
+<!-- Página generada por web/_i18n/guides.py a partir de web/_i18n/guides/%(source)s.
      No se edita a mano: se cambia la fuente y se vuelve a ejecutar python web/_i18n/build.py. -->
 <title>%(title)s</title>
 <meta name="description" content="%(desc)s">
@@ -436,7 +522,7 @@ def page_head(gid, g, code, ui_lang, guides, path):
 <link rel="manifest" href="%(up)sassets/%(manifest)s">
 <meta name="author" content="JuanP-G">
 
-<meta property="og:type" content="article">
+<meta property="og:type" content="%(type)s">
 <meta property="og:locale" content="%(locale)s">
 <meta property="og:site_name" content="MC-ServerLauncher">
 <meta property="og:title" content="%(h1)s">
@@ -446,137 +532,203 @@ def page_head(gid, g, code, ui_lang, guides, path):
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="article:published_time" content="%(pub)s">
-<meta property="article:modified_time" content="%(mod)s">
-<meta name="twitter:card" content="summary_large_image">
+%(times)s<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="%(h1)s">
 <meta name="twitter:description" content="%(desc)s">
 <meta name="twitter:image" content="%(og)s">
 
 <link rel="preload" as="font" type="font/woff2" href="%(up)sassets/fonts/inter-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff" href="%(up)sassets/mc/minecraft.woff" crossorigin>
-<link rel="preload" as="image" href="%(up)sassets/mc/button_hover.webp">
 
 %(ld)s
 
-""" % {"code": code, "lang": HREFLANG.get(code, code), "gid": gid, "title": esc(content["title"]), "desc": desc, "url": url,
-       "alternates": alternates, "up": up, "locale": LOCALES[code], "manifest": manifest_name(code), "h1": esc(content["h1"]),
-       "og": og_image, "pub": g["published"], "mod": g["modified"], "ld": ld}
+%(css)s
+<link rel="stylesheet" href="%(up)sassets/guide.css">
+""" % {"lang": HREFLANG.get(code, code), "source": source, "title": esc(content["title"]),
+       "desc": esc(content["description"]), "url": "%s/%s" % (BASE_URL, path), "alternates": alternates(path_of),
+       "up": up_prefix(path), "manifest": manifest_name(code), "type": "article" if article else "website",
+       "locale": LOCALES[code], "h1": esc(content["h1"]), "og": "%s/assets/og/%s.jpg" % (BASE_URL, code),
+       "times": times, "ld": "\n".join(json_ld(d) for d in data), "css": fix_assets(css, up_prefix(path))}
 
 
-def guide_header(gid, g, code, ui_lang, guides, path, home):
-    """Cabecera de la guía (ruta de navegación, titular, entradilla, fecha y botón) y su cuerpo."""
+def crumbs_nav(code, ui_lang, path, current, middle=True):
+    """La ruta de navegación que se ve: la misma que declaran los datos estructurados."""
+    link = '\n        <a href="%s">%s</a><span aria-hidden="true">›</span>'
+    out = link % (rel(path, landing_path(code)), esc(ui_lang["home"]))
+    if middle:
+        out += link % (rel(path, index_path(code)), esc(ui_lang["guides"]))
+    return ('<nav class="crumbs" aria-label="%s">%s\n        <span aria-current="page">%s</span>\n      </nav>'
+            % (esc(ui_lang["crumbs"]), out, esc(current)))
+
+
+def icon(g, up):
+    iso = ' class="iso"' if g["icon"].startswith("iso_") else ""
+    return ('<img%s src="%sassets/mc/%s" alt="" width="48" height="48" loading="lazy">'
+            % (iso, up, g["icon"].replace(".png", ".webp")))
+
+
+def guide_header(gid, g, code, ui_lang, guides, path):
+    """Ruta de navegación, titular, entradilla, fecha y botón, sobre el paisaje."""
     content = g[code]
     r = lambda t: resolve_links(t, code, gid, guides, path)
     meta = "%s · %s" % (ui_lang["updated"].format(date=format_date(g["modified"], ui_lang)),
                         ui_lang["read"].format(n=g["minutes"]))
     cta_attrs = 'data-goatcounter-click="guia-%s-cta" data-goatcounter-title="Guía %s: descargar"' % (gid, gid)
-    return """<main>
-  <section class="guide-head">
+    return """
+  <section class="ghero">
     <div class="wrap">
-      <nav class="crumbs" aria-label="%(crumbs)s">
-        <a href="%(home)s">%(home_l)s</a><span aria-hidden="true">›</span>
-        <a href="%(home)s#guias">%(guides_l)s</a><span aria-hidden="true">›</span>
-        <span aria-current="page">%(h1s)s</span>
-      </nav>
-      <span class="eyebrow">%(eyebrow)s</span>
-      <h1 class="g-title">%(h1)s</h1>
-      <p class="lead">%(lead)s</p>
-      <p class="g-meta">%(meta)s</p>
-      <a class="btn btn-primary btn-lg" %(cta_attrs)s href="#descargas">%(cta)s</a>
+      %s
+      <h1 class="g-title">%s</h1>
+      <p class="lead">%s</p>
+      <p class="g-meta">%s</p>
+      <a class="btn btn-primary btn-lg" %s href="#descargas">%s</a>
     </div>
+    <div class="land" id="land" aria-hidden="true"></div>
   </section>
-
-  <section class="guide-body">
-    <div class="wrap">
-      <article class="prose">
-%(body)s
-      </article>
-    </div>
-  </section>
-""" % {"crumbs": esc(ui_lang["crumbs"]), "home": home, "home_l": esc(ui_lang["home"]),
-       "guides_l": esc(ui_lang["guides"]), "h1s": esc(content["crumb"]), "eyebrow": esc(ui_lang["guide"]),
-       "h1": r(content["h1"]), "lead": r(content["lead"]), "meta": esc(meta), "cta_attrs": cta_attrs,
-       "cta": esc(content["cta"]),
-       "body": render_blocks(content["blocks"], ui_lang, code, gid, guides, path)}
+""" % (crumbs_nav(code, ui_lang, path, content["crumb"]), r(content["h1"]), r(content["lead"]), esc(meta), cta_attrs,
+       esc(content["cta"]))
 
 
-def faq_section(gid, content, code, ui_lang, guides, path):
+def guide_text(gid, g, code, ui_lang, guides, path):
+    """El texto, con su índice al lado."""
+    body, toc = render_blocks(g[code]["blocks"], ui_lang, code, gid, guides, path)
+    entries = "\n".join('          <li><a href="#%s">%s</a></li>' % (name, plain(title)) for name, title in toc)
+    return """
+    <section class="guide-body">
+      <div class="wrap gbody">
+        <nav class="toc" aria-label="%s">
+          <b>%s</b>
+          <ol>
+%s
+          </ol>
+        </nav>
+        <div class="prose">
+%s
+        </div>
+      </div>
+    </section>
+""" % (esc(ui_lang["toc"]), esc(ui_lang["toc"]), entries, body)
+
+
+def faq_section(gid, content, code, guides, path, chrome):
     r = lambda t: resolve_links(t, code, gid, guides, path)
     faq = "\n".join(
-        '        <details><summary>%s</summary><p>%s</p></details>' % (r(q["q"]), r(q["a"]))
+        '          <details><summary>%s</summary><p>%s</p></details>' % (r(q["q"]), r(q["a"]))
         for q in content["faq"])
     return """
-  <section class="guide-faq" id="faqs">
-    <div class="wrap center">
-      <span class="eyebrow">%s</span>
-      <h2 class="h2">%s</h2>
-      <div class="faq">
+    <section id="faqs">
+      <div class="wrap split2">
+        %s
+        <div class="ql">
 %s
+        </div>
       </div>
-    </div>
-  </section>
-""" % (esc(ui_lang["faq_eyebrow"]), esc(ui_lang["faq_title"]), faq)
+    </section>
+""" % (chrome["faq_head"].replace('click="dudas-discord"', 'click="guia-%s-dudas-discord"' % gid), faq)
 
 
 def more_section(gid, code, ui_lang, guides, path):
     """Otras guías: enlaces entre guías, que es lo que hace de ellas una red y no páginas sueltas."""
-    up = up_prefix(path)
-    cards = []
-    for oid, og in guides.items():
-        if oid == gid:
-            continue
-        iso = ' class="iso"' if og["icon"].startswith("iso_") else ""
-        cards.append(
-            '<a class="card" data-goatcounter-click="guia-%s-mas-%s" data-goatcounter-title="Guía %s: más %s" href="%s">'
-            '<div class="slot"><img%s src="assets/mc/%s" alt="" width="48" height="48"></div>'
-            '<h3>%s</h3><p>%s</p></a>'
-            % (gid, oid, gid, oid, rel(path, guide_path(code, og["slug"][code])), iso, og["icon"].replace(".png", ".webp"),
-               html.escape(og[code]["card_title"]), html.escape(og[code]["card_desc"])))
-    more = """
-  <section class="guide-more">
-    <div class="wrap center">
-      <span class="eyebrow">%s</span>
-      <h2 class="h2">%s</h2>
-      <div class="grid g3">
-        %s
-      </div>
-    </div>
-  </section>
-""" % (esc(ui_lang["more_eyebrow"]), esc(ui_lang["more_title"]), "\n        ".join(cards))
-    return fix_assets(more, up)
-
-
-def help_section(ui_lang, chrome):
+    rows = "\n".join(
+        '          <a data-goatcounter-click="guia-%s-mas-%s" data-goatcounter-title="Guía %s: más %s" href="%s">'
+        '%s<div><h3>%s</h3><small>%s</small></div><i aria-hidden="true">→</i></a>'
+        % (gid, oid, gid, oid, rel(path, guide_path(code, og["slug"][code])), icon(og, up_prefix(path)),
+           esc(og[code]["card_title"]), esc(og[code]["card_desc"]))
+        for oid, og in guides.items() if oid != gid)
     return """
-  <section class="guide-help">
-    <div class="wrap">
-      <p>%s</p>
-      <a class="btn-mc" data-goatcounter-click="guia-discord" data-goatcounter-title="Guía: Discord" href="%s">%sDiscord</a>
-    </div>
-  </section>
-""" % (esc(ui_lang["discord_help"]), chrome["discord_url"], chrome["discord_icon"])
+    <section class="gmore">
+      <div class="wrap split2">
+        <div class="sh">
+          <h2 class="h2 build">%s</h2>
+          <p class="lead">%s</p>
+          <a class="btn" data-goatcounter-click="guia-%s-todas" data-goatcounter-title="Guía %s: todas las guías" href="%s">%s</a>
+        </div>
+        <div class="gl">
+%s
+        </div>
+      </div>
+    </section>
+""" % (esc(ui_lang["more_title"]), esc(ui_lang["more_lead"]), gid, gid, rel(path, index_path(code)),
+       esc(ui_lang["see_all"]), rows)
+
+
+def assemble(head, code, path, chrome, present, lang_target, main):
+    """Una página completa: cabecera propia, y la barra y el pie de la landing."""
+    up = up_prefix(path)
+    piece = lambda text: fix_assets(from_page(text, code, path, present, lang_target), up)
+    return (head + chrome["noscript"] + "\n\n</head>\n<body>\n" + piece(chrome["top"]) + main + "\n\n" + piece(chrome["tail"]))
+
+
+ISLE = '\n  <div class="isl deep">\n    <canvas class="ground" aria-hidden="true"></canvas>\n%s\n  </div>\n'
 
 
 def build_page(gid, g, code, ui, guides, chrome):
-    ui_lang = ui[code]
-    path = guide_path(code, g["slug"][code])
-    up = up_prefix(path)
-    home = rel(path, landing_path(code))
+    ui_lang, content = ui[code], g[code]
+    path_of = lambda c: guide_path(c, g["slug"][c])
+    path = path_of(code)
+    data = structured_data(gid, g, code, ui_lang, guides, "%s/%s" % (BASE_URL, path), path)
+    head = page_head(code, path, path_of, content, gid + ".json", data, chrome["css"], (g["published"], g["modified"]))
+    main = ('<main id="inicio">\n<article>' + guide_header(gid, g, code, ui_lang, guides, path)
+            + ISLE % (guide_text(gid, g, code, ui_lang, guides, path)
+                      + faq_section(gid, content, code, guides, path, chrome)
+                      + more_section(gid, code, ui_lang, guides, path)).strip("\n")
+            + "</article>\n\n  " + fix_assets(localized_downloads(chrome["downloads"], gid), up_prefix(path)) + "\n</main>")
+    return path, assemble(head, code, path, chrome, {"descargas", "faqs"}, path_of, main)
 
-    top = localized_top(chrome["top"], g, path, home)
-    downloads = localized_downloads(chrome["downloads"], gid)
-    # La hoja de la landing y, después, la de las guías: el orden es el de la cascada.
-    css = fix_assets(chrome["css"], up) + '\n<link rel="stylesheet" href="%sassets/guide.css">' % up
 
-    page = (page_head(gid, g, code, ui_lang, guides, path) + css + "\n" + chrome["noscript"]
-            + "\n\n</head>\n<body>\n" + fix_assets(top, up)
-            + guide_header(gid, g, code, ui_lang, guides, path, home)
-            + faq_section(gid, g[code], code, ui_lang, guides, path)
-            + more_section(gid, code, ui_lang, guides, path)
-            + "\n" + fix_assets(downloads, up) + help_section(ui_lang, chrome) + "\n</main>\n\n"
-            + fix_assets(chrome["tail"], up))
-    return path, page
+def build_index(code, ui, guides, chrome):
+    """La página que reúne todas las guías de un idioma: qué resuelve cada una y por cuál empezar."""
+    ui_lang, content = ui[code], ui[code]["index"]
+    path = index_path(code)
+    url = "%s/%s" % (BASE_URL, path)
+    data = [{
+        "@context": "https://schema.org", "@type": "CollectionPage",
+        "name": content["h1"], "description": content["description"], "inLanguage": HREFLANG.get(code, code),
+        "url": url, "isPartOf": WEBSITE, "about": APP, "publisher": PUBLISHER,
+        "dateModified": max(g["modified"] for g in guides.values()),
+        "mainEntity": {"@type": "ItemList", "itemListElement": [
+            {"@type": "ListItem", "position": i, "name": g[code]["h1"],
+             "url": "%s/%s" % (BASE_URL, guide_path(code, g["slug"][code]))}
+            for i, g in enumerate(guides.values(), 1)]},
+    }, breadcrumbs(code, ui_lang)]
+    rows = "\n".join(
+        '          <a data-goatcounter-click="guias-%s" data-goatcounter-title="Todas las guías: %s" href="%s">'
+        '%s<div><span class="need">%s</span><h3>%s</h3><small>%s</small><span class="when">%s · %s</span></div>'
+        '<i aria-hidden="true">→</i></a>'
+        % (gid, gid, rel(path, guide_path(code, g["slug"][code])), icon(g, up_prefix(path)), esc(g["need"][code]),
+           esc(g[code]["card_title"]), esc(g[code]["card_desc"]), esc(ui_lang["read"].format(n=g["minutes"])),
+           esc(ui_lang["updated"].format(date=format_date(g["modified"], ui_lang))))
+        for gid, g in guides.items())
+    ask = re.sub(r"(</svg>)[^<]*(</a>)", lambda m: m.group(1) + esc(content["ask"]) + m.group(2),
+                 chrome["ask"].replace('click="dudas-discord"', 'click="guias-discord"').replace("Dudas: Discord", "Todas las guías: Discord"))
+    main = """<main id="inicio">
+
+  <section class="ghero">
+    <div class="wrap">
+      %s
+      <h1 class="g-title">%s</h1>
+      <p class="lead">%s</p>
+    </div>
+    <div class="land" id="land" aria-hidden="true"></div>
+  </section>
+""" % (crumbs_nav(code, ui_lang, path, ui_lang["guides"], middle=False), esc(content["h1"]), esc(content["lead"]))
+    main += ISLE % ("""
+    <section id="guias">
+      <div class="wrap split2">
+        <div class="sh">
+          <h2 class="h2 build">%s</h2>
+          <p class="lead">%s</p>
+          <p class="lead">%s</p>
+          %s
+        </div>
+        <div class="gl all">
+%s
+        </div>
+      </div>
+    </section>""" % (esc(content["pick"]), esc(content["pick_lead"]), esc(content["help"]), ask, rows)).strip("\n")
+    main += "\n  " + fix_assets(localized_downloads(chrome["downloads"], "todas"), up_prefix(path)) + "\n</main>"
+    head = page_head(code, path, index_path, content, "_ui.json", data, chrome["css"])
+    return path, assemble(head, code, path, chrome, {"descargas", "guias"}, index_path, main)
 
 
 # ---------------------------------------------------------------- sitemap, landing, IndexNow
@@ -584,17 +736,19 @@ def build_page(gid, g, code, ui, guides, chrome):
 def all_urls():
     """Todas las direcciones de las guías, para IndexNow y el sitemap."""
     _, guides = load()
-    return ["%s/%s" % (BASE_URL, guide_path(c, g["slug"][c])) for g in guides.values() for c in LANGS]
+    return (["%s/%s" % (BASE_URL, index_path(c)) for c in LANGS]
+            + ["%s/%s" % (BASE_URL, guide_path(c, g["slug"][c])) for g in guides.values() for c in LANGS])
 
 
 def sitemap_block(guides):
+    """La página de todas las guías y cada guía, en los cinco idiomas."""
     entries = []
-    for gid, g in guides.items():
+
+    def add(path_of, modified, main, other):
         alts = "\n".join(
-            '    <xhtml:link rel="alternate" hreflang="%s" href="%s/%s"/>' % (HREFLANG.get(c, c), BASE_URL, guide_path(c, g["slug"][c]))
+            '    <xhtml:link rel="alternate" hreflang="%s" href="%s/%s"/>' % (HREFLANG.get(c, c), BASE_URL, path_of(c))
             for c in LANGS)
-        alts += '\n    <xhtml:link rel="alternate" hreflang="x-default" href="%s/%s"/>' % (
-            BASE_URL, guide_path("es", g["slug"]["es"]))
+        alts += '\n    <xhtml:link rel="alternate" hreflang="x-default" href="%s/%s"/>' % (BASE_URL, path_of("es"))
         for c in LANGS:
             entries.append("""  <url>
     <loc>%s/%s</loc>
@@ -602,7 +756,11 @@ def sitemap_block(guides):
     <changefreq>monthly</changefreq>
     <priority>%s</priority>
 %s
-  </url>""" % (BASE_URL, guide_path(c, g["slug"][c]), g["modified"], "0.8" if c == "es" else "0.7", alts))
+  </url>""" % (BASE_URL, path_of(c), modified, main if c == "es" else other, alts))
+
+    add(index_path, max(g["modified"] for g in guides.values()), "0.8", "0.7")
+    for g in guides.values():
+        add(lambda c, g=g: guide_path(c, g["slug"][c]), g["modified"], "0.8", "0.7")
     return "\n\n".join(entries)
 
 
@@ -623,20 +781,20 @@ LANG_NAMES = {"es": "Spanish", "en": "English", "de": "German", "fr": "French", 
 def llms_text(guides):
     """web/llms.txt (formato de llmstxt.org): qué es la app, en inglés, para los asistentes de IA.
 
-    Sale de la portada inglesa ya generada (tarjetas de funciones y preguntas frecuentes) y de las
+    Sale de la portada inglesa ya generada (funciones y preguntas frecuentes) y de las
     guías, así que no hay un segundo texto que mantener: cambia solo cuando cambian ellas."""
     landing = landing_file("en").read_text(encoding="utf-8")
 
     def section(sid):
-        m = re.search(r'<section id="%s">(.*?)</section>' % sid, landing, re.S)
+        m = re.search(r'<section id="%s"[^>]*>(.*?)</section>' % sid, landing, re.S)
         if not m:
             fail("llms.txt: falta la sección #%s en la portada inglesa" % sid)
         return m.group(1)
 
-    features = re.findall(r'<article class="card reveal">.*?<h3>(.*?)</h3><p>(.*?)</p>', section("caracteristicas"))
-    faq = re.findall(r'<summary>(.*?)</summary><p>(.*?)</p>', section("faqs"))
-    if len(features) < 6 or len(faq) < 5:
-        fail("llms.txt: no se encuentran las tarjetas o las preguntas de la portada inglesa")
+    features = re.findall(r'<h4>(.*?)</h4>\s*<p>(.*?)</p>', section("caracteristicas"))
+    faq = re.findall(r'<summary>(.*?)</summary>\s*<p>(.*?)</p>', section("faqs"))
+    if len(features) < 12 or len(faq) < 5:
+        fail("llms.txt: no se encuentran las funciones o las preguntas de la portada inglesa")
     what_is = next((a for q, a in faq if q.startswith("What is")), None)
     if what_is is None:
         fail("llms.txt: falta la pregunta «What is MC Server Launcher?» en la portada inglesa")
@@ -652,7 +810,8 @@ def llms_text(guides):
             "- [Source code](%s): GitHub repository, issues and release notes" % REPO_URL,
             "- [Documentation](https://juanp-g.github.io/MC-ServerLauncher/docs/): user guide, architecture and API",
             ""]
-    out += ["## Guides", ""]
+    out += ["## Guides", "",
+            "- [All the guides](%s/%s): what each one solves" % (BASE_URL, index_path("en"))]
     for gid, g in guides.items():
         out.append("- [%s](%s/%s): %s" % (plain(g["en"]["card_title"]), BASE_URL, guide_path("en", g["slug"]["en"]),
                                            plain(g["en"]["description"])))
@@ -667,9 +826,9 @@ def llms_text(guides):
 
 
 def landing_strings(code):
-    """Textos de las tarjetas de guía de la landing: (español -> idioma), para build.py."""
-    _, guides = load()
-    out = {}
+    """Textos de las guías en la landing: (español -> idioma), para build.py."""
+    ui, guides = load()
+    out = {ui["es"][k]: ui[code][k] for k in ("see_all", "all")}
     for g in guides.values():
         out[g["es"]["card_title"]] = g[code]["card_title"]
         out[g["es"]["card_desc"]] = g[code]["card_desc"]
@@ -679,9 +838,9 @@ def landing_strings(code):
 def landing_hrefs(code):
     """Enlaces de la landing española a cada guía -> el mismo enlace en la landing de `code`."""
     _, guides = load()
-    return {'href="%s"' % guide_path("es", g["slug"]["es"]):
-            'href="%s"' % rel(landing_path(code), guide_path(code, g["slug"][code]))
-            for g in guides.values()}
+    pairs = [(index_path("es"), index_path(code))]
+    pairs += [(guide_path("es", g["slug"]["es"]), guide_path(code, g["slug"][code])) for g in guides.values()]
+    return {'href="%s"' % es: 'href="%s"' % rel(landing_path(code), local) for es, local in pairs}
 
 
 # ---------------------------------------------------------------- principal
@@ -711,9 +870,12 @@ def main():
         for code in LANGS:
             pages.append((gid, code) + build_page(gid, g, code, ui, guides, chromes[code]))
 
+    pages += [("todas", code) + build_index(code, ui, guides, chromes[code]) for code in LANGS]
+
     # Comprobación final de cada página antes de escribir ninguna.
     for gid, code, path, page in pages:
-        for needle in ('<link rel="canonical"', 'hreflang="x-default"', 'data-goatcounter-click="guia-%s-cta"' % gid,
+        cta = "guias-discord" if gid == "todas" else "guia-%s-cta" % gid
+        for needle in ('<link rel="canonical"', 'hreflang="x-default"', 'data-goatcounter-click="%s"' % cta,
                        'data-goatcounter-click="guia-%s-descarga-win"' % gid, 'application/ld+json',
                        '<meta name="description"'):
             if needle not in page:
@@ -729,7 +891,7 @@ def main():
         target = ROOT / path / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(page, encoding="utf-8")
-        print("guía %-7s %s -> %sindex.html" % (gid, code, path))
+        print("guía %-11s %s -> %sindex.html" % (gid, code, path))
     write_sitemap(guides)
     print("sitemap.xml actualizado con %d páginas de guías" % len(pages))
     LLMS.write_text(llms_text(guides), encoding="utf-8", newline="\n")

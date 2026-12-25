@@ -7,6 +7,8 @@
     "fr": "serveur-minecraft-eteint-seul-quand-vide",
     "pt": "servidor-minecraft-desliga-sozinho-quando-vazio"
   },
+  "order": 4,
+  "need": {"es": "Que no gaste cuando no hay nadie", "en": "Save power when nobody is on", "de": "Strom sparen, wenn niemand spielt", "fr": "Ne rien gaspiller quand il est vide", "pt": "Não gastar quando não há ninguém"},
   "published": "2026-10-17",
   "modified": "2026-10-22",
   "minutes": 4,
@@ -153,35 +155,35 @@
     "card_desc": "Arrêt automatique en cas d'inactivité et démarrage quand quelqu'un essaie de se connecter, sans gaspiller de ressources.",
     "blocks": [
       { "h2": "Ce qu'il fait exactement" },
-      { "p": "MC-ServerLauncher mesure depuis combien de temps le serveur n'a aucun joueur. Le compte démarre quand le dernier part et repart de zéro dès que quelqu'un se connecte : il ne s'arrête donc jamais avec des gens dedans. Arrivé à zéro, il arrête le serveur proprement, en sauvegardant le monde." },
-      { "p": "Ce sont deux options indépendantes qui se complètent : <strong>s'arrêter quand il est vide</strong> et <strong>démarrer quand quelqu'un essaie de se connecter</strong>. Ensemble, le serveur « dort » quand on ne s'en sert pas et se réveille à la demande." },
+      { "p": "MC-ServerLauncher mesure depuis combien de temps le serveur n'a aucun joueur. Le compte démarre quand le dernier part et repart de zéro dès que quelqu'un se connecte : il ne s'arrête donc jamais avec des gens dedans. Arrivé à zéro, il arrête le serveur proprement, en sauvegardant le monde." },
+      { "p": "Ce sont deux options indépendantes qui se complètent : <strong>s'arrêter quand il est vide</strong> et <strong>démarrer quand quelqu'un essaie de se connecter</strong>. Ensemble, le serveur « dort » quand on ne s'en sert pas et se réveille à la demande." },
       { "h2": "Comment l'activer" },
       { "steps": [
-        { "name": "Ouvre les réglages du serveur", "text": "Sélectionne le serveur et ouvre ses réglages. La section qu'il te faut s'appelle « Allumage »." },
-        { "name": "Choisis les minutes sans joueurs", "text": "Dans « Minutes sans joueurs », indique combien de temps il doit attendre. Entre 10 et 15 est un bon point de départ : largement de quoi relancer son jeu sans que le serveur s'arrête. Avec 0, il ne s'arrête jamais, c'est la valeur par défaut." },
-        { "name": "Active le démarrage à la demande", "text": "Coche « Le démarrer quand quelqu'un essaie de se connecter ». Tant que le serveur est éteint, l'appli continue d'écouter sur son port : celui qui essaie d'entrer reçoit un message disant qu'il démarre, et le serveur se lance." },
+        { "name": "Ouvre les réglages du serveur", "text": "Sélectionne le serveur et ouvre ses réglages. La section qu'il te faut s'appelle « Allumage »." },
+        { "name": "Choisis les minutes sans joueurs", "text": "Dans « Minutes sans joueurs », indique combien de temps il doit attendre. Entre 10 et 15 est un bon point de départ : largement de quoi relancer son jeu sans que le serveur s'arrête. Avec 0, il ne s'arrête jamais, c'est la valeur par défaut." },
+        { "name": "Active le démarrage à la demande", "text": "Coche « Le démarrer quand quelqu'un essaie de se connecter ». Tant que le serveur est éteint, l'appli continue d'écouter sur son port : celui qui essaie d'entrer reçoit un message disant qu'il démarre, et le serveur se lance." },
         { "name": "Enregistre les changements", "text": "Enregistre. Si le serveur tournait, les changements s'appliquent à son redémarrage." },
-        { "name": "Surveille le compte à rebours", "text": "Quand le serveur se vide, la fenêtre affiche « Arrêt dans 9:41 ». Si quelqu'un se connecte, il disparaît." }
+        { "name": "Surveille le compte à rebours", "text": "Quand le serveur se vide, la fenêtre affiche « Arrêt dans 9:41 ». Si quelqu'un se connecte, il disparaît." }
       ] },
       { "h2": "Ce que voit un ami" },
-      { "p": "Dans la liste des serveurs de Minecraft, il lit « Éteint · rejoins pour le réveiller ». En essayant d'entrer, il reçoit « Le serveur était éteint et il démarre. Réessaie dans quelques secondes ». Une fois le serveur démarré, il se connecte normalement. Le délai dépend de ton PC et des mods : quelques secondes, ou plus avec de gros packs." },
-      { "tip": "Si tu utilises une liste blanche, laisse cochée « Si la liste blanche est activée, ne le démarrer que pour les joueurs de la liste » (activée par défaut) : ça évite que les robots qui parcourent Internet allument ton serveur par erreur." },
+      { "p": "Dans la liste des serveurs de Minecraft, il lit « Éteint · rejoins pour le réveiller ». En essayant d'entrer, il reçoit « Le serveur était éteint et il démarre. Réessaie dans quelques secondes ». Une fois le serveur démarré, il se connecte normalement. Le délai dépend de ton PC et des mods : quelques secondes, ou plus avec de gros packs." },
+      { "tip": "Si tu utilises une liste blanche, laisse cochée « Si la liste blanche est activée, ne le démarrer que pour les joueurs de la liste » (activée par défaut) : ça évite que les robots qui parcourent Internet allument ton serveur par erreur." },
       { "h2": "Bon à savoir" },
       { "ul": [
-        "L'appli doit rester ouverte sur ton PC : c'est elle qui surveille le serveur et écoute pour le réveiller.",
-        "Ça marche avec le tunnel Playit : l'adresse que tu as partagée reste la même, donc tes amis continuent d'entrer par là même quand le serveur dort. La mise en place est expliquée dans <a href='{guide:gratis}'>héberger un serveur Minecraft gratuit sans ouvrir de ports</a>.",
-        "Les notifications sont facultatives : dans « Notifications », tu peux activer « Arrêt pour inactivité » pour que l'appli te prévienne quand un serveur vide s'arrête seul.",
-        "Si personne n'a joué depuis la dernière sauvegarde, l'appli saute les sauvegardes de démarrage et d'arrêt : dormir et se réveiller ne remplit donc pas le dossier de copies identiques."
+        "L'appli doit rester ouverte sur ton PC : c'est elle qui surveille le serveur et écoute pour le réveiller.",
+        "Ça marche avec le tunnel Playit : l'adresse que tu as partagée reste la même, donc tes amis continuent d'entrer par là même quand le serveur dort. La mise en place est expliquée dans <a href='{guide:gratis}'>héberger un serveur Minecraft gratuit sans ouvrir de ports</a>.",
+        "Les notifications sont facultatives : dans « Notifications », tu peux activer « Arrêt pour inactivité » pour que l'appli te prévienne quand un serveur vide s'arrête seul.",
+        "Si personne n'a joué depuis la dernière sauvegarde, l'appli saute les sauvegardes de démarrage et d'arrêt : dormir et se réveiller ne remplit donc pas le dossier de copies identiques."
       ] },
       { "p": "Si tu n'as pas encore le serveur, commence par <a href='{guide:descargar}'>télécharger le serveur Minecraft (jar officiel)</a>. Et pour voir comment cette appli se compare à un panel web, lis le <a href='{guide:comparativa}'>comparatif des gestionnaires de serveur Minecraft</a>." }
     ],
     "faq": [
-      { "q": "Comment éteindre automatiquement un serveur Minecraft quand il n'y a aucun joueur ?", "a": "Ouvre les réglages du serveur, section « Allumage », indique le délai dans « Minutes sans joueurs » (0 = jamais) et coche « Le démarrer quand quelqu'un essaie de se connecter » pour qu'il redémarre seul. Les étapes détaillées sont plus haut." },
-      { "q": "Est-ce que je perds ma progression si le serveur s'éteint seul ?", "a": "Non. Il s'arrête comme quand tu l'arrêtes toi-même : proprement, en sauvegardant le monde." },
-      { "q": "Peut-il s'éteindre avec des joueurs dedans ?", "a": "Non. Le compte à rebours ne tourne que lorsqu'aucun joueur n'est connecté et repart de zéro dès que quelqu'un entre." },
-      { "q": "Combien de temps met-il à démarrer quand quelqu'un essaie d'entrer ?", "a": "Autant qu'un démarrage normal : quelques secondes sur un serveur léger, plus avec beaucoup de mods. On demande à celui qui essaie d'entrer de réessayer dans quelques secondes." },
-      { "q": "Est-ce que ça marche si mes amis se connectent depuis Internet ?", "a": "Oui. Avec le tunnel Playit, l'adresse que tu as déjà partagée reste valable pendant que le serveur dort." },
-      { "q": "Et si je veux qu'il ne s'éteigne jamais ?", "a": "Laisse « Minutes sans joueurs » à 0, la valeur par défaut : le serveur ne s'arrête jamais, et les serveurs que tu avais déjà se comportent comme avant." }
+      { "q": "Comment éteindre automatiquement un serveur Minecraft quand il n'y a aucun joueur ?", "a": "Ouvre les réglages du serveur, section « Allumage », indique le délai dans « Minutes sans joueurs » (0 = jamais) et coche « Le démarrer quand quelqu'un essaie de se connecter » pour qu'il redémarre seul. Les étapes détaillées sont plus haut." },
+      { "q": "Est-ce que je perds ma progression si le serveur s'éteint seul ?", "a": "Non. Il s'arrête comme quand tu l'arrêtes toi-même : proprement, en sauvegardant le monde." },
+      { "q": "Peut-il s'éteindre avec des joueurs dedans ?", "a": "Non. Le compte à rebours ne tourne que lorsqu'aucun joueur n'est connecté et repart de zéro dès que quelqu'un entre." },
+      { "q": "Combien de temps met-il à démarrer quand quelqu'un essaie d'entrer ?", "a": "Autant qu'un démarrage normal : quelques secondes sur un serveur léger, plus avec beaucoup de mods. On demande à celui qui essaie d'entrer de réessayer dans quelques secondes." },
+      { "q": "Est-ce que ça marche si mes amis se connectent depuis Internet ?", "a": "Oui. Avec le tunnel Playit, l'adresse que tu as déjà partagée reste valable pendant que le serveur dort." },
+      { "q": "Et si je veux qu'il ne s'éteigne jamais ?", "a": "Laisse « Minutes sans joueurs » à 0, la valeur par défaut : le serveur ne s'arrête jamais, et les serveurs que tu avais déjà se comportent comme avant." }
     ]
   },
 
