@@ -139,6 +139,7 @@ public partial class NewServerView
         UpdateSameWorld();
         var same = UsesTheSameWorld;
         // On a copy it matters when the loader is another; on their own world, always.
+        SameWorldLanNote.IsVisible = same;
         WorldModsNote.IsVisible = _world?.Loader is { } played && (same || played != SelectedServerType());
         if (WorldModsNote.IsVisible)
             WorldModsNote.Text = Localizer.Format(same ? "Shared_ModsFmt" : "World_ModsFmt",

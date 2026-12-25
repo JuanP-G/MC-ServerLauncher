@@ -1818,6 +1818,21 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Shared_GoneFmt" xml:space="preserve"><value>Die Welt, die dieser Server benutzt, wurde nicht gefunden: {0}. Wenn du sie verschoben oder gelöscht hast, lege sie wieder dorthin oder stelle eine Sicherung wieder her.</value></data>
   <data name="Shared_VersionMovedFmt" xml:space="preserve"><value>Du hast diese Welt mit Minecraft {0} gespielt und der Server hat {1}. So geöffnet würde sie beschädigt: Ändere zuerst die Version des Servers unter {2} &gt; {3}.</value></data>
   <data name="Shared_RestoreNote" xml:space="preserve"><value>Dieser Server benutzt dieselbe Welt wie dein Minecraft, also ersetzt die Sicherung sie auch dort.</value></data>
+  <data name="Shared_LanNote" xml:space="preserve"><value>Wenn du diese Welt in Minecraft öffnest, während die App läuft, können deine Freunde über die Adresse des Servers beitreten: Drücke jedes Mal Esc und „Im LAN öffnen“. Es gilt die Whitelist des Servers, und man braucht ein echtes Java-Konto.</value></data>
+  <data name="Msg_WorldInGame" xml:space="preserve"><value>Du hast die Welt dieses Servers in Minecraft geöffnet. Damit deine Freunde über seine Adresse beitreten können, drücke Esc und „Im LAN öffnen“.</value></data>
+  <data name="Msg_WorldOnLan" xml:space="preserve"><value>Deine Welt ist im LAN geöffnet: Wer über die Adresse des Servers beitritt, landet in deinem Spiel.</value></data>
+  <data name="Msg_WorldNotOnLan" xml:space="preserve"><value>Deine Welt ist nicht mehr im LAN geöffnet.</value></data>
+  <data name="Msg_WorldFree" xml:space="preserve"><value>Du hast die Welt in Minecraft verlassen: Der Server kann wieder starten.</value></data>
+  <data name="Msg_LanPortBusyFmt" xml:space="preserve"><value>Ein anderes Programm benutzt Port {0}, deshalb können deine Freunde dein Spiel darüber nicht erreichen.</value></data>
+  <data name="Status_WorldInGame" xml:space="preserve"><value>In Minecraft geöffnet</value></data>
+  <data name="Status_WorldOnLan" xml:space="preserve"><value>Im LAN geöffnet</value></data>
+  <data name="Notif_OptWorldInGame" xml:space="preserve"><value>Du öffnest die Welt eines Servers in Minecraft</value></data>
+  <data name="Notif_Head_WorldInGame" xml:space="preserve"><value>Welt in Minecraft geöffnet</value></data>
+  <data name="Wake_MotdInGame" xml:space="preserve"><value>Wird gespielt · nicht im LAN</value></data>
+  <data name="Wake_KickInGame" xml:space="preserve"><value>Wer den Server betreibt, spielt gerade in dieser Welt, hat sie aber nicht für andere geöffnet.
+
+Bitte darum, Esc und „Im LAN öffnen“ zu drücken.</value></data>
+  <data name="Wake_KickNotAllowed" xml:space="preserve"><value>Du kannst dieser Welt nicht beitreten: Du stehst nicht auf der Whitelist des Servers oder bist gebannt.</value></data>
   <data name="PackAdd_ShowList" xml:space="preserve"><value>Anzeigen, welche</value></data>
   <data name="Msg_BadRemoteVersionFmt" xml:space="preserve">
     <value>Der Download-Server hat eine ungültige Versionsnummer geliefert: „{0}“. Es wurde nichts heruntergeladen.</value>

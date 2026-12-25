@@ -340,7 +340,18 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             Notify: NotifyIf,
             // isAutoRestart: nobody is sitting in front of the app to answer a dialog.
             StartServer: () => _ = StartInternalAsync(isAutoRestart: true),
-            RunOnUi: UiThread.Run), _properties, _whitelist, _players);
+            RunOnUi: UiThread.Run,
+            GameHasWorld: ShowWorldUse), _properties, _whitelist, _players);
+
+    private SharedWorldUse _worldUse;
+
+    /// <summary>A stopped server whose world is open in the player's own game says so instead of "Stopped".</summary>
+    private void ShowWorldUse(SharedWorldUse use)
+    {
+        if (use == _worldUse) return;
+        _worldUse = use;
+        ShowStatus();
+    }
 
     private IdleShutdownController CreateIdleShutdown() =>
         new(new IdleHost(
@@ -608,7 +619,10 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     {
         var preparing = State == ServerState.Stopped && IsPreparing;
 
-        StatusText = preparing ? Localizer.Get("Status_Preparing") : State switch
+        var inGame = State == ServerState.Stopped && !IsPreparing && _worldUse.InGame;
+
+        StatusText = preparing ? Localizer.Get("Status_Preparing") : inGame ? Localizer.Get(_worldUse.LanPort is null
+            ? "Status_WorldInGame" : "Status_WorldOnLan") : State switch
         {
             ServerState.Stopped => Localizer.Get("Status_Stopped"),
             ServerState.Starting => Localizer.Get("Status_Starting"),
@@ -617,7 +631,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             _ => "?"
         };
 
-        StatusBrush = preparing ? BrushAmber : State switch
+        StatusBrush = preparing ? BrushAmber : inGame ? (_worldUse.LanPort is null ? BrushAmber : BrushGreen) : State switch
         {
             ServerState.Running => BrushGreen,
             ServerState.Starting or ServerState.Stopping => BrushAmber,

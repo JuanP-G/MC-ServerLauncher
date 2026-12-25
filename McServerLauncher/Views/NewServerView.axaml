@@ -277,6 +277,8 @@
                                     <RadioButton x:Name="SameWorldRadio" Content="{loc:Loc Shared_Same}" />
                                     <TextBlock Margin="28,0,0,0" FontSize="12" Opacity="0.6" TextWrapping="Wrap"
                                                Text="{loc:Loc Shared_SameNote}" />
+                                    <TextBlock x:Name="SameWorldLanNote" Margin="28,0,0,0" FontSize="12" Opacity="0.6" TextWrapping="Wrap"
+                                               IsVisible="False" Text="{loc:Loc Shared_LanNote}" />
                                     <TextBlock x:Name="SameWorldWhyNot" Margin="28,2,0,0" FontSize="12" TextWrapping="Wrap"
                                                IsVisible="False" Foreground="{StaticResource SemanticWarn}" />
                                 </StackPanel>

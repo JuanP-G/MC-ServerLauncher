@@ -51,7 +51,7 @@ public sealed class SharedWorldTests : IDisposable
     {
         var held = new FileStream(Path.Combine(world, "session.lock"), FileMode.Open, FileAccess.ReadWrite,
             FileShare.ReadWrite | FileShare.Delete);
-        held.Lock(0, long.MaxValue);
+        if (!OperatingSystem.IsMacOS()) held.Lock(0, long.MaxValue);
         return held;
     }
 

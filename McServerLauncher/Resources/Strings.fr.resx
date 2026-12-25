@@ -1818,6 +1818,21 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Shared_GoneFmt" xml:space="preserve"><value>Le monde qu’utilise ce serveur est introuvable : {0}. Si vous l’avez déplacé ou supprimé, remettez-le à cet endroit ou restaurez une sauvegarde.</value></data>
   <data name="Shared_VersionMovedFmt" xml:space="preserve"><value>Vous avez joué ce monde avec Minecraft {0} et le serveur est en {1}. L’ouvrir ainsi l’abîmerait : changez d’abord la version du serveur dans {2} &gt; {3}.</value></data>
   <data name="Shared_RestoreNote" xml:space="preserve"><value>Ce serveur utilise le même monde que votre Minecraft : la sauvegarde le remplacera donc aussi là-bas.</value></data>
+  <data name="Shared_LanNote" xml:space="preserve"><value>Si vous ouvrez ce monde dans Minecraft pendant que l’app tourne, vos amis peuvent entrer par l’adresse du serveur : appuyez sur Échap puis « Ouvrir au LAN » à chaque fois. La liste blanche du serveur s’applique, et il faut un compte Java authentique.</value></data>
+  <data name="Msg_WorldInGame" xml:space="preserve"><value>Vous avez ouvert dans Minecraft le monde de ce serveur. Pour que vos amis entrent par son adresse, appuyez sur Échap puis « Ouvrir au LAN ».</value></data>
+  <data name="Msg_WorldOnLan" xml:space="preserve"><value>Votre monde est ouvert au LAN : ceux qui entrent par l’adresse du serveur arrivent dans votre partie.</value></data>
+  <data name="Msg_WorldNotOnLan" xml:space="preserve"><value>Votre monde n’est plus ouvert au LAN.</value></data>
+  <data name="Msg_WorldFree" xml:space="preserve"><value>Vous avez quitté le monde dans Minecraft : le serveur peut de nouveau démarrer.</value></data>
+  <data name="Msg_LanPortBusyFmt" xml:space="preserve"><value>Un autre programme utilise le port {0} : vos amis ne peuvent donc pas rejoindre votre partie par ce port.</value></data>
+  <data name="Status_WorldInGame" xml:space="preserve"><value>Ouvert dans Minecraft</value></data>
+  <data name="Status_WorldOnLan" xml:space="preserve"><value>Ouvert au LAN</value></data>
+  <data name="Notif_OptWorldInGame" xml:space="preserve"><value>Vous ouvrez dans Minecraft le monde d’un serveur</value></data>
+  <data name="Notif_Head_WorldInGame" xml:space="preserve"><value>Monde ouvert dans Minecraft</value></data>
+  <data name="Wake_MotdInGame" xml:space="preserve"><value>En partie · pas ouvert au LAN</value></data>
+  <data name="Wake_KickInGame" xml:space="preserve"><value>Le propriétaire du serveur joue dans ce monde, mais ne l’a pas ouvert aux autres.
+
+Demandez-lui d’appuyer sur Échap puis « Ouvrir au LAN ».</value></data>
+  <data name="Wake_KickNotAllowed" xml:space="preserve"><value>Vous ne pouvez pas entrer dans ce monde : vous n’êtes pas sur la liste blanche du serveur ou vous êtes banni.</value></data>
   <data name="PackAdd_ShowList" xml:space="preserve"><value>Voir lesquels</value></data>
   <data name="Msg_BadRemoteVersionFmt" xml:space="preserve">
     <value>Le serveur de téléchargement a donné un numéro de version non valide : « {0} ». Rien n'a été téléchargé.</value>

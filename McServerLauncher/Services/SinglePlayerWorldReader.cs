@@ -135,6 +135,20 @@ public static class SinglePlayerWorldReader
         }
     }
 
+    /// <summary>The name the player gave the world, without looking at the rest of it; null when it cannot be read.</summary>
+    internal static string? LevelNameOf(string worldFolder)
+    {
+        try
+        {
+            using var stream = WorldFiles.OpenShared(Path.Combine(worldFolder, "level.dat"));
+            return NbtDocument.Read(stream)?.Find("Data", "LevelName")?.Text;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>The path of a player's file inside a world, in the layout it has.</summary>
     internal static string PlayerFile(Guid player, bool newLayout) =>
         (newLayout ? "players/data/" : "playerdata/") + player.ToString("D") + ".dat";
