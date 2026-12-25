@@ -1769,6 +1769,40 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Msg_WorldCopyingFmt" xml:space="preserve"><value>Copying the world: {0}%</value></data>
   <data name="Msg_WorldCopied" xml:space="preserve"><value>The server has its copy of the world. Yours is as it was.</value></data>
   <data name="Msg_WorldOwnerMissing" xml:space="preserve"><value>This world does not keep its owner’s things, so they will start on the server with an empty inventory.</value></data>
+  <data name="World_PickTitle" xml:space="preserve"><value>Or turn one of your worlds into a server</value></data>
+  <data name="World_PickDesc" xml:space="preserve"><value>The app makes a copy. Your original world stays as it is and you can keep playing it.</value></data>
+  <data name="World_Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="World_OtherFolder" xml:space="preserve"><value>Another folder</value></data>
+  <data name="World_OtherZip" xml:space="preserve"><value>A .zip</value></data>
+  <data name="World_AsList" xml:space="preserve"><value>Show as a list</value></data>
+  <data name="World_AsCards" xml:space="preserve"><value>Show as cards</value></data>
+  <data name="World_Looking" xml:space="preserve"><value>Looking for your worlds…</value></data>
+  <data name="World_Reading" xml:space="preserve"><value>Reading the world…</value></data>
+  <data name="World_NoneFound" xml:space="preserve"><value>There are no worlds in this computer’s Minecraft folder. If you keep them somewhere else, choose their folder or a .zip.</value></data>
+  <data name="World_Choose" xml:space="preserve"><value>Choose</value></data>
+  <data name="World_Change" xml:space="preserve"><value>Change</value></data>
+  <data name="World_VersionFmt" xml:space="preserve"><value>Minecraft {0}</value></data>
+  <data name="World_VersionUnknown" xml:space="preserve"><value>Unknown version</value></data>
+  <data name="World_PlayedFmt" xml:space="preserve"><value>played on {0}</value></data>
+  <data name="World_Hardcore" xml:space="preserve"><value>Hardcore</value></data>
+  <data name="World_LoaderFmt" xml:space="preserve"><value>Played with {0}</value></data>
+  <data name="World_NamedFmt" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="World_PickFolderTitle" xml:space="preserve"><value>Choose the world’s folder</value></data>
+  <data name="World_PickZipTitle" xml:space="preserve"><value>Choose the world’s .zip</value></data>
+  <data name="World_ZipFiles" xml:space="preserve"><value>Zipped world</value></data>
+  <data name="World_OwnerTitle" xml:space="preserve"><value>Your character</value></data>
+  <data name="World_OwnerNamedFmt" xml:space="preserve"><value>Join with the {0} account and you will have your inventory, your experience and your position.</value></data>
+  <data name="World_OwnerUnnamed" xml:space="preserve"><value>Join with the same account you played with and you will have your inventory, your experience and your position.</value></data>
+  <data name="World_OwnerNone" xml:space="preserve"><value>This world keeps no single-player character: everyone starts from scratch, at the spawn point.</value></data>
+  <data name="World_OpFmt" xml:space="preserve"><value>Make {0} an operator</value></data>
+  <data name="World_OpNote" xml:space="preserve"><value>They can use commands on the server, as in a world with cheats.</value></data>
+  <data name="World_ModsFmt" xml:space="preserve"><value>This world was played with {0}. If it has blocks or items from mods, without those same mods they will disappear from the copy.</value></data>
+  <data name="World_VersionSame" xml:space="preserve"><value>The same one you last played with. Older versions are not listed because they would damage the world.</value></data>
+  <data name="World_VersionNewerFmt" xml:space="preserve"><value>The copy will be converted to {0} and can no longer be opened in {1}. Your original world does not change.</value></data>
+  <data name="World_VersionMissingFmt" xml:space="preserve"><value>This world is from version {0}, which is not in Mojang’s list. Choose the same or a newer one yourself: an older one would damage the world.</value></data>
+  <data name="World_VersionUnknownNote" xml:space="preserve"><value>The world does not say which version it was played with. Choose the same or a newer one: an older one would damage it.</value></data>
+  <data name="World_KeptTitle" xml:space="preserve"><value>What is kept from the world</value></data>
+  <data name="World_KeptFmt" xml:space="preserve"><value>{0} mode and {1} difficulty, the Nether and the End, each player’s items and position, the advancements and the data packs.</value></data>
   <data name="PackAdd_ShowList" xml:space="preserve"><value>Show which ones</value></data>
   <data name="Msg_BadRemoteVersionFmt" xml:space="preserve">
     <value>The download server gave a version number that is not valid: "{0}". Nothing was downloaded.</value>

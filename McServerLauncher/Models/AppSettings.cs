@@ -134,6 +134,9 @@ public class AppSettings
     /// <summary>The notification that the Discord presence switched itself on has been shown.</summary>
     public bool DiscordNoticeShown { get; set; }
 
+    /// <summary>The new-server panel shows the person's worlds as cards instead of rows.</summary>
+    public bool WorldsAsCards { get; set; }
+
     /// <summary>What the player history keeps, and for how long.</summary>
     /// <remarks>
     /// Shared with the copy <see cref="ShallowCopy"/> makes, which is harmless: Settings replaces it

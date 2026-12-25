@@ -148,13 +148,15 @@ public partial class NewServerView
     /// <summary>Offers the types the form can end up with, keeping the picked one where it still is.</summary>
     /// <remarks>
     /// A native server is made here but only Horizon's folder can be taken over, its server.toml saying
-    /// what it is; so it is offered for an existing folder only once one has been recognised.
+    /// what it is; so it is offered for an existing folder only once one has been recognised. Neither is
+    /// offered for a world made by the game, which they do not open.
     /// </remarks>
     private void RestrictTypes(bool existing, ServerDetection? found)
     {
         var picked = TypePicker.SelectedType;
         TypePicker.Restrict(ServerTypeCatalog.All
-            .Where(e => !existing || !e.Native || e.Type == ServerType.Horizon && found?.Type == e.Type)
+            .Where(e => existing ? !e.Native || e.Type == ServerType.Horizon && found?.Type == e.Type
+                : _world is null || !e.Native)
             .Select(e => e.Type));
         TypePicker.SelectedType = picked;
         UpdateTypeDependentOptions();

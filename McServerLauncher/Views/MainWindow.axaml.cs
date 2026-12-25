@@ -29,7 +29,13 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        _viewModel = new MainViewModel { Panels = new ServerPanels() };
+        _viewModel = new MainViewModel();
+        _viewModel.Panels = new ServerPanels
+        {
+            SavesFolder = SinglePlayerWorldReader.DefaultSavesFolder(),
+            WorldsAsCards = () => _viewModel.Settings.WorldsAsCards,
+            KeepWorldsAsCards = cards => _viewModel.Settings.WorldsAsCards = cards,
+        };
         DataContext = _viewModel;
         // Opened and not Loaded, which Avalonia also raises for a window that has never been shown: with
         // the app starting hidden, the warning below failed for want of a visible owner and was lost.

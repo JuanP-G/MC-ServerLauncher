@@ -184,7 +184,10 @@ skyblock.Disk.DiskUsage = new ServerDiskUsage(380_000_000, 150_000_000, 120_000_
 // A real MainViewModel over the temporary folder. Activate() is never called: that is what starts the agent,
 // looks for updates and connects to Discord.
 var main = new MainViewModel(dataDir);
-Hidden.Set(main, "Panels", Hidden.New("McServerLauncher.Views.ServerPanels"));
+var panels = Hidden.New("McServerLauncher.Views.ServerPanels");
+// Made-up worlds: without this the panel looks nowhere, and it must never be at the real ones.
+Hidden.Set(panels, "SavesFolder", DemoWorlds.Write(Path.Combine(temp, ".minecraft"), T));
+Hidden.Set(main, "Panels", panels);
 Hidden.Get<AppSettings>(typeof(MainViewModel), main, "_appSettings").PlayitAgentSecretKey = "demo-agent-key";
 Hidden.Set(main.Settings, "_openAtLogin", false);   // or the page asks this computer
 Hidden.Set(PlayitAgentRunner.Shared, "State", AgentRunState.Running);
@@ -285,7 +288,12 @@ void SceneViews()
     main.ShowTunnelsCommand.Execute(null); rec.Settle(800); Shot("tunnels");
     main.ShowNewsCommand.Execute(null); rec.Settle(500); Shot("news");
     main.ShowSettingsCommand.Execute(null); rec.Settle(500); Shot("settings");
-    main.ShowServersCommand.Execute(null); main.Detail.ShowNewServerCommand.Execute(null); rec.Settle(800); Shot("new");
+    main.ShowServersCommand.Execute(null); main.Detail.ShowNewServerCommand.Execute(null); rec.Settle(1500); Shot("new");
+    var panel = (NewServerView)main.Detail.NewServerPanel!;
+    var worlds = panel.FindControl<WorldPickerView>("WorldPicker")!;
+    Hidden.Set(worlds, "AsCards", true); rec.Settle(400); Shot("new-cards");
+    panel.FindControl<TextBox>("ParentFolderBox")!.Text = es ? @"D:\Servidores de Minecraft" : @"D:\Minecraft servers";
+    Hidden.Call(panel, "OnWorldChosen", worlds.FindControl<Panel>("Cards")!.Children[1].Tag!); rec.Settle(2500); Shot("new-world");
 }
 
 void SceneTour()

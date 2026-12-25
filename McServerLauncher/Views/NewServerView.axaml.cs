@@ -128,6 +128,8 @@ public partial class NewServerView : UserControl, INewServerPanel
         // Typed or pasted rather than browsed to: read it once the box is left.
         ExistingFolderBox.LostFocus += (_, _) => _ = DetectFolderAsync(ExistingFolderBox.Text);
         PackPicker.Chosen += OnPackChosen;
+        WorldPicker.Chosen += OnWorldChosen;
+        VersionCombo.SelectionChanged += (_, _) => UpdateWorldNotes();
         PackVersionCombo.SelectionChanged += (_, _) => PackVersion_Changed();
         FilesStep.Finished += OnFilesFinished;
         NoticeBar.DataContext = _notice;
@@ -167,6 +169,7 @@ public partial class NewServerView : UserControl, INewServerPanel
     {
         _onPick = false;
         DropPack();
+        DropWorld();
         IsExistingMode = existing;
         _onDetails = true;
 
@@ -221,6 +224,8 @@ public partial class NewServerView : UserControl, INewServerPanel
         DetailsStep.IsVisible = inForm;
         IncompleteStep.IsVisible = _onIncomplete;
         FilesStep.IsVisible = _onFiles;
+        // Again each time: a world may have been closed in the game, or played, since the last one.
+        if (OriginStep.IsVisible) _ = WorldPicker.RefreshAsync();
 
         StepOrigin.Classes.Set("on", !_onDetails);
         StepDetails.Classes.Set("on", _onDetails);
@@ -337,6 +342,11 @@ public partial class NewServerView : UserControl, INewServerPanel
     {
         if (_allVersions.Count == 0)
             return;
+        if (_world is not null)
+        {
+            PopulateWorldVersions();
+            return;
+        }
 
         var includeSnapshots = SnapshotsCheck.IsChecked == true;
         var filtered = includeSnapshots
@@ -431,6 +441,11 @@ public partial class NewServerView : UserControl, INewServerPanel
             }
 
             await CreateFromPackAsync(plan);
+            return;
+        }
+        if (_world is not null)
+        {
+            await CreateFromWorldAsync(plan);
             return;
         }
 
@@ -539,6 +554,7 @@ public partial class NewServerView : UserControl, INewServerPanel
         HydraulicHint.IsVisible = modContent;
         HydraulicWhyNot.IsVisible = !modContent;
         if (!modContent) HydraulicCheck.IsChecked = false;
+        UpdateWorldNotes();
     }
 
     /// <summary>The picked server type.</summary>
