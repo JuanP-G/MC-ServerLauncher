@@ -106,6 +106,42 @@ public class PlayerAdminTests : IDisposable
         Assert.Equal(1, host.PlayerRefreshes);
     }
 
+    /// <summary>
+    /// On a server that does not check accounts, "whitelist add Ana" let a stranger in and left Ana out:
+    /// the server asked Mojang who Ana was. Seen on Vanilla and Fabric 26.2.
+    /// </summary>
+    [Fact]
+    public async Task OnARunningServerWithoutAccountsTheListIsWrittenAndReadAgain()
+    {
+        File.WriteAllText(Path.Combine(_dir, "server.properties"), "white-list=true\nonline-mode=false\n");
+        // What the server's own command had left there.
+        File.WriteAllText(Path.Combine(_dir, "whitelist.json"),
+            """[{"uuid":"c20dffe7-4ee0-4186-8668-1372626f5859","name":"ANA"}]""");
+        var host = new FakeHost(_dir) { IsProcessRunning = true, WhitelistEnabled = true };
+
+        Assert.True(await Admin(host).AddToWhitelistAsync("Ana"));
+
+        Assert.Equal(["whitelist reload"], host.Sent);
+        Assert.Contains(WhitelistService.OfflineUuid("Ana"), File.ReadAllText(Path.Combine(_dir, "whitelist.json")));
+        Assert.Single(new WhitelistService().ReadNames(_dir));
+
+        await Admin(host).RemoveFromWhitelistAsync("Ana");
+
+        Assert.Equal(["whitelist reload", "whitelist reload"], host.Sent);
+        Assert.Empty(new WhitelistService().ReadNames(_dir));
+    }
+
+    [Fact]
+    public async Task OnARunningServerWithAccountsItIsStillTheServersCommand()
+    {
+        File.WriteAllText(Path.Combine(_dir, "server.properties"), "white-list=true\nonline-mode=true\n");
+        var host = new FakeHost(_dir) { IsProcessRunning = true, WhitelistEnabled = true };
+
+        await Admin(host).AddToWhitelistAsync("Ana");
+
+        Assert.Equal(["whitelist add Ana"], host.Sent);
+    }
+
     [Fact]
     public async Task TheWhitelistSwitchOnAStoppedServerWritesTheFile()
     {
