@@ -29,12 +29,8 @@
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff" href="/assets/mc/minecraft.woff" crossorigin>
 <link rel="preload" as="image" type="image/webp" href="/assets/404/hero.webp">
-<link rel="preload" as="image" type="image/webp" href="/assets/mc/button_green.webp">
-<link rel="preload" as="image" type="image/webp" href="/assets/mc/button_green_hover.webp">
-<link rel="preload" as="image" type="image/webp" href="/assets/mc/button.webp">
-<link rel="preload" as="image" type="image/webp" href="/assets/mc/button_hover.webp">
-<link rel="stylesheet" href="/assets/site.css?v=d68277a960">
-<link rel="stylesheet" href="/assets/404.css?v=1324e8e00d">
+<link rel="stylesheet" href="/assets/site.css?v=98171b2d44">
+<link rel="stylesheet" href="/assets/404.css?v=4c6bbfae70">
 <!-- Sin defer: es pequeño y elige el idioma antes del primer pintado, para que quien entra en
      /de/algo no vea un destello en español. -->
 <script src="/assets/404.js?v=242019dfc7"></script>
@@ -53,11 +49,11 @@
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" id="brand" href="/"><img src="/assets/logo-80.webp" alt="MC-ServerLauncher" width="40" height="40"></a>
+    <a class="brand" id="brand" href="/"><img src="/assets/logo-80.webp" alt="" width="36" height="36"><span>MC Server Launcher</span></a>
     <!-- Cambia el idioma de ESTA página, no lleva a otra dirección. Oculto hasta que corre el script. -->
     <div class="langs" id="langs" hidden>
       <button class="lang-btn" type="button" id="langBtn" aria-expanded="false" aria-controls="langList" aria-label="Idioma"><svg class="flag" id="langFlag" viewBox="0 0 16 11" aria-hidden="true"></svg><span id="langCur">ES</span>
-        <svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 3h10L5 8z"/></svg></button>
+        <svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M0 0h2v2h2v2h2V2h2V0h2v2H8v2H6v2H4V4H2V2H0z"/></svg></button>
       <div class="lang-list" id="langList" hidden>
         <button type="button" data-set="es" aria-current="true"><svg viewBox="0 0 16 11" aria-hidden="true"><rect width="16" height="11" fill="#C60B1E"/><rect y="3" width="16" height="5" fill="#FFC400"/></svg><b aria-hidden="true">ES</b><span lang="es">Español</span></button>
         <button type="button" data-set="en"><svg viewBox="0 0 16 11" aria-hidden="true"><rect width="16" height="11" fill="#012169"/><path d="M0 0l16 11M16 0L0 11" stroke="#FFF" stroke-width="2.4"/><path d="M0 0l16 11M16 0L0 11" stroke="#C8102E" stroke-width="1.1"/><path d="M8 0v11M0 5.5h16" stroke="#FFF" stroke-width="3.6"/><path d="M8 0v11M0 5.5h16" stroke="#C8102E" stroke-width="2"/></svg><b aria-hidden="true">EN</b><span lang="en">English</span></button>
@@ -83,11 +79,11 @@
       <h1>Página no encontrada</h1>
       <p class="lead">El enlace puede estar mal escrito o la página haber cambiado de sitio. Ni siquiera el Enderman sabe dónde ha ido a parar.</p>
       <div class="acts">
-        <a class="btn-mc cta" href="/"><svg class="i" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><use href="#i-home"/></svg>Volver al inicio</a>
+        <a class="btn btn-primary cta" href="/"><svg class="i" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><use href="#i-home"/></svg>Volver al inicio</a>
         <div class="alts">
-          <a class="btn-mc" href="/#descargas"><svg class="i" viewBox="0 0 1920 1920" aria-hidden="true"><use href="#i-download"/></svg>Descargas</a>
-          <a class="btn-mc" href="https://juanp-g.github.io/MC-ServerLauncher/docs/"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-docs"/></svg>Documentación</a>
-          <a class="btn-mc" href="https://github.com/JuanP-G/MC-ServerLauncher"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+          <a class="btn btn-sm" href="/#descargas"><svg class="i" viewBox="0 0 1920 1920" aria-hidden="true"><use href="#i-download"/></svg>Descargas</a>
+          <a class="btn btn-sm" href="https://juanp-g.github.io/MC-ServerLauncher/docs/"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-docs"/></svg>Documentación</a>
+          <a class="btn btn-sm" href="https://github.com/JuanP-G/MC-ServerLauncher"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
         </div>
       </div>
       <p class="req" hidden><span>Dirección solicitada</span> <code class="path"></code></p>
@@ -98,11 +94,11 @@
       <h1>Page not found</h1>
       <p class="lead">The link may be mistyped or the page may have moved. Not even the Enderman knows where it ended up.</p>
       <div class="acts">
-        <a class="btn-mc cta" href="/en/"><svg class="i" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><use href="#i-home"/></svg>Back to the homepage</a>
+        <a class="btn btn-primary cta" href="/en/"><svg class="i" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><use href="#i-home"/></svg>Back to the homepage</a>
         <div class="alts">
-          <a class="btn-mc" href="/en/#descargas"><svg class="i" viewBox="0 0 1920 1920" aria-hidden="true"><use href="#i-download"/></svg>Downloads</a>
-          <a class="btn-mc" href="https://juanp-g.github.io/MC-ServerLauncher/docs/"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-docs"/></svg>Documentation</a>
-          <a class="btn-mc" href="https://github.com/JuanP-G/MC-ServerLauncher"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+          <a class="btn btn-sm" href="/en/#descargas"><svg class="i" viewBox="0 0 1920 1920" aria-hidden="true"><use href="#i-download"/></svg>Downloads</a>
+          <a class="btn btn-sm" href="https://juanp-g.github.io/MC-ServerLauncher/docs/"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-docs"/></svg>Documentation</a>
+          <a class="btn btn-sm" href="https://github.com/JuanP-G/MC-ServerLauncher"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
         </div>
       </div>
       <p class="req" hidden><span>Requested address</span> <code class="path"></code></p>
@@ -113,11 +109,11 @@
       <h1>Seite nicht gefunden</h1>
       <p class="lead">Der Link ist vielleicht falsch geschrieben oder die Seite wurde verschoben. Nicht einmal der Enderman weiß, wo sie geblieben ist.</p>
       <div class="acts">
-        <a class="btn-mc cta" href="/de/"><svg class="i" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><use href="#i-home"/></svg>Zur Startseite</a>
+        <a class="btn btn-primary cta" href="/de/"><svg class="i" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><use href="#i-home"/></svg>Zur Startseite</a>
         <div class="alts">
-          <a class="btn-mc" href="/de/#descargas"><svg class="i" viewBox="0 0 1920 1920" aria-hidden="true"><use href="#i-download"/></svg>Downloads</a>
-          <a class="btn-mc" href="https://juanp-g.github.io/MC-ServerLauncher/docs/"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-docs"/></svg>Dokumentation</a>
-          <a class="btn-mc" href="https://github.com/JuanP-G/MC-ServerLauncher"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+          <a class="btn btn-sm" href="/de/#descargas"><svg class="i" viewBox="0 0 1920 1920" aria-hidden="true"><use href="#i-download"/></svg>Downloads</a>
+          <a class="btn btn-sm" href="https://juanp-g.github.io/MC-ServerLauncher/docs/"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-docs"/></svg>Dokumentation</a>
+          <a class="btn btn-sm" href="https://github.com/JuanP-G/MC-ServerLauncher"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
         </div>
       </div>
       <p class="req" hidden><span>Angeforderte Adresse</span> <code class="path"></code></p>
@@ -128,11 +124,11 @@
       <h1>Page introuvable</h1>
       <p class="lead">Le lien est peut-être mal saisi ou la page a changé de place. Même l’Enderman ne sait pas où elle est passée.</p>
       <div class="acts">
-        <a class="btn-mc cta" href="/fr/"><svg class="i" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><use href="#i-home"/></svg>Retour à l’accueil</a>
+        <a class="btn btn-primary cta" href="/fr/"><svg class="i" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><use href="#i-home"/></svg>Retour à l’accueil</a>
         <div class="alts">
-          <a class="btn-mc" href="/fr/#descargas"><svg class="i" viewBox="0 0 1920 1920" aria-hidden="true"><use href="#i-download"/></svg>Téléchargements</a>
-          <a class="btn-mc" href="https://juanp-g.github.io/MC-ServerLauncher/docs/"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-docs"/></svg>Documentation</a>
-          <a class="btn-mc" href="https://github.com/JuanP-G/MC-ServerLauncher"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+          <a class="btn btn-sm" href="/fr/#descargas"><svg class="i" viewBox="0 0 1920 1920" aria-hidden="true"><use href="#i-download"/></svg>Téléchargements</a>
+          <a class="btn btn-sm" href="https://juanp-g.github.io/MC-ServerLauncher/docs/"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-docs"/></svg>Documentation</a>
+          <a class="btn btn-sm" href="https://github.com/JuanP-G/MC-ServerLauncher"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
         </div>
       </div>
       <p class="req" hidden><span>Adresse demandée</span> <code class="path"></code></p>
@@ -143,11 +139,11 @@
       <h1>Página não encontrada</h1>
       <p class="lead">O link pode estar errado ou a página pode ter mudado de lugar. Nem o Enderman sabe onde ela foi parar.</p>
       <div class="acts">
-        <a class="btn-mc cta" href="/pt/"><svg class="i" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><use href="#i-home"/></svg>Voltar ao início</a>
+        <a class="btn btn-primary cta" href="/pt/"><svg class="i" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><use href="#i-home"/></svg>Voltar ao início</a>
         <div class="alts">
-          <a class="btn-mc" href="/pt/#descargas"><svg class="i" viewBox="0 0 1920 1920" aria-hidden="true"><use href="#i-download"/></svg>Downloads</a>
-          <a class="btn-mc" href="https://juanp-g.github.io/MC-ServerLauncher/docs/"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-docs"/></svg>Documentação</a>
-          <a class="btn-mc" href="https://github.com/JuanP-G/MC-ServerLauncher"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+          <a class="btn btn-sm" href="/pt/#descargas"><svg class="i" viewBox="0 0 1920 1920" aria-hidden="true"><use href="#i-download"/></svg>Downloads</a>
+          <a class="btn btn-sm" href="https://juanp-g.github.io/MC-ServerLauncher/docs/"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-docs"/></svg>Documentação</a>
+          <a class="btn btn-sm" href="https://github.com/JuanP-G/MC-ServerLauncher"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
         </div>
       </div>
       <p class="req" hidden><span>Endereço solicitado</span> <code class="path"></code></p>

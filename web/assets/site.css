@@ -1,35 +1,18 @@
 /* Stylesheet of the landing page and the guides. This is the source: web/index.html links it and
-   web/_i18n/build.py adds the version to its URL. The paths are relative to this file. */
-/* The game's font, converted from its bitmap (web/_tools/mc_assets.py). Each
-   pixel of the game is 1/8 em, so it looks sharp at sizes that are multiples of 8 px: that is
-   why the headlines change size in steps and not with clamp(). */
-@font-face{font-family:"Minecraft Web"; src:url("mc/minecraft.woff") format("woff");
-  font-weight:400; font-display:swap}
-/* Inter, the latin subset (covers es, en, de, fr and pt) served from here: with Google Fonts
-   the font CSS blocked the first paint for ~0.8 s on a phone. A single variable file
-   serves every weight. OFL licence: https://github.com/rsms/inter/blob/master/LICENSE.txt */
-@font-face{font-family:Inter; src:url("fonts/inter-latin.woff2") format("woff2");
-  font-weight:400 800; font-style:normal; font-display:swap;
-  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{
-  --bg-base:#070B14; --bg-elev:#0D1524; --bg-card:#111C2E;
-  --border:#1E2D45; --text:#E8F0F8; --muted:#93A4BC;
-  --green:#3FB950; --bright:#5CE07B; --deep:#1B7F3B;
-  /* colours of the game's interface */
-  --mc-shadow:#3F3F3F; --mc-hover:#FFFFA0; --mc-yellow:#FFFF55; --mc-green:#80FF20;
-  --gui:#C6C6C6; --gui-hi:#FFFFFF; --gui-lo:#555555; --gui-text:#3F3F3F;
-  --f-mc:"Minecraft Web",ui-monospace,"Cascadia Mono",Consolas,monospace;
-  --f-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
-  /* Side margin: never zero. 16 px on a phone, growing with the screen up to 64 px. */
-  --gut:clamp(16px,5vw,64px); --maxw:1200px;
-  --nav-h:68px; --ground:96px; --day:0;
-}
+   web/_i18n/build.py adds the version to its URL. The paths are relative to this file.
+
+   One design for the whole site. Grey inventory: only what can be played with (the four scenes). Dark panel,
+   with the same bevel: information and menus. Green: downloading, and what is active; it marks, it does not
+   fill. The game's font: titles only. One column (--maxw), one spacing. */
+@font-face{font-family:"Minecraft Web"; src:url("mc/minecraft.woff") format("woff"); font-weight:400; font-display:swap}
+@font-face{font-family:Inter; src:url("fonts/inter-latin.woff2") format("woff2"); font-weight:400 800; font-style:normal; font-display:swap; unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--bg-base:#070B14; --bg-elev:#0D1524; --bg-card:#111C2E; --border:#1E2D45; --text:#E8F0F8; --muted:#93A4BC; --green:#3FB950; --deep:#1B7F3B;
+  --mc-shadow:#3F3F3F; --mc-hover:#FFFFA0; --mc-yellow:#FFFF55; --gui:#C6C6C6; --gui-hi:#FFFFFF; --gui-lo:#555555; --gui-text:#3F3F3F;
+  --f-mc:"Minecraft Web",ui-monospace,"Cascadia Mono",Consolas,monospace; --f-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --gut:clamp(16px,5vw,64px); --nav-h:68px; --ground:96px; --day:0}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{
-  margin:0; background:var(--bg-base); color:var(--text); font-family:var(--f-body);
-  -webkit-font-smoothing:antialiased; overflow-x:hidden;
-}
+body{margin:0; background:var(--bg-base); color:var(--text); font-family:var(--f-body); -webkit-font-smoothing:antialiased; overflow-x:hidden}
 h1,h2,h3{margin:0; line-height:1.1}
 p{margin:0; line-height:1.65}
 a{color:inherit; text-decoration:none}
@@ -37,9 +20,30 @@ img{max-width:100%; display:block}
 :focus-visible{outline:2px solid var(--mc-hover); outline-offset:3px}
 /* The usable width includes the side margin, so the content never touches the edge. */
 .wrap{width:100%; max-width:calc(var(--maxw) + var(--gut) * 2); margin:0 auto; padding-inline:var(--gut)}
-/* Text in the game's font: no smoothing, as on the game's screen, and with its shadow
-   (a copy moved one game pixel, at 25 % brightness). */
-.mc{font-family:var(--f-mc); font-weight:400; letter-spacing:0; -webkit-font-smoothing:none}
+section{position:relative; padding-block:clamp(56px,10vh,104px)}
+.h2{font-family:var(--f-mc); font-weight:400; font-size:24px; line-height:1.3; margin-bottom:16px;
+  text-shadow:3px 3px 0 var(--mc-shadow), 0 2px 18px rgba(3,8,16,.75); -webkit-font-smoothing:none; text-wrap:balance}
+.lead{max-width:640px; font-weight:500; text-shadow:0 2px 3px rgba(3,8,16,.85), 0 0 16px rgba(3,8,16,.7)}
+.creeper{width:80px; margin:0 auto 26px; image-rendering:pixelated}
+@media (min-width:700px){
+  .h2{font-size:32px}
+}
+@media (min-width:1300px) and (min-height:820px){
+  .h2{font-size:40px}
+}
+@media (max-width:640px){
+  :root{--nav-h:60px}
+  .lead{font-size:16px}
+}
+[hidden]{display:none !important}
+section{scroll-margin-top:calc(var(--nav-h) + 8px)}
+.lead{font-size:17px; color:#C9D3DE}
+:root{--maxw:1240px; --panel:#161B24; --line:rgba(255,255,255,.12); --soft:#B9C4D0;
+  --bevel:inset 3px 3px 0 rgba(255,255,255,.13),inset -3px -3px 0 rgba(0,0,0,.42),0 0 0 2px #000,0 24px 54px rgba(0,0,0,.42); --mc-green:#7DBF5C;
+  --fill:#3C8527;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' fill-opacity='.045' d='M0 0h6v3H0zM15 6h9v3h-9zM33 0h6v6h-6zM6 18h6v3H6zM27 21h9v3h-9zM42 15h6v3h-6zM12 33h9v3h-9zM36 36h6v3h-6zM0 42h6v3H0zM24 45h6v3h-6z'/%3E%3Cpath fill-opacity='.075' d='M9 3h6v3H9zM24 12h6v3h-6zM39 9h6v3h-6zM0 27h9v3H0zM18 27h6v3h-6zM36 30h9v3h-9zM6 39h6v3H6zM27 39h6v3h-6z'/%3E%3C/svg%3E");
+  --bright:var(--mc-green)}
+
 
 /* ---------- STAGE (fixed, behind everything) ---------- */
 .scene{position:fixed; inset:0; z-index:-1; overflow:hidden}
@@ -52,238 +56,504 @@ img{max-width:100%; display:block}
 .sky-day{background:linear-gradient(180deg,#0D2A4C 0%,#17416E 55%,#245A8A 100%); opacity:var(--day)}
 /* Dawn and dusk: the orange lights up half way between night and day and never
    reaches full opacity, to tint the sky without leaving the text on a light background. */
-.sky-dusk{background:linear-gradient(180deg,#16233E 0%,#7A4238 55%,#C2793E 85%,#D69A57 100%);
-  opacity:calc(var(--dusk,0) * .72)}
+.sky-dusk{background:linear-gradient(180deg,#16233E 0%,#7A4238 55%,#C2793E 85%,#D69A57 100%); opacity:calc(var(--dusk,0) * .72)}
 .stars{position:absolute; inset:0; opacity:calc(1 - var(--day))}
 .star{position:absolute; width:2px; height:2px; background:#fff; opacity:.8; animation:tw 4s infinite ease-in-out}
 @keyframes tw{0%,100%{opacity:.15}50%{opacity:.9}}
-
 /* The game's sun and moon on one axis, 180° apart: turning with the scroll, one comes out
    on one side while the other sets on the opposite one. Their textures bring the halo on a
    black background, which the game adds to the sky's light: mix-blend-mode:screen does the same. */
-.orbit{position:absolute; left:50%; top:92%; width:1px; height:1px; transform:rotate(var(--orbit,180deg));
-  mix-blend-mode:screen}   /* on the axis and not on the images: the rotation isolates its children */
+/* The moon starts to one side of the text and joins its usual path as the day comes. */
+.orbit{position:absolute; top:92%; width:1px; height:1px; transform:rotate(var(--orbit,180deg)); mix-blend-mode:screen}
 .sun,.moon{position:absolute; left:-96px; width:192px; height:192px; max-width:none; image-rendering:pixelated;
   transform:rotate(calc(var(--orbit,180deg) * -1))}
 .sun{top:-62vh}
 .moon{top:calc(62vh - 192px)}
-
 /* The game's clouds in 3D: the cloud map (clouds.webp, each pixel a cloud of 12x12
    blocks, 4 thick) as a ceiling at great height seen from the ground, as with
    "Fancy" graphics. They are drawn on a canvas behind the landscape; towards the
    horizon they melt into the sky's colour. The camera does not move: only the clouds,
    slowly and in one direction, as in the game. */
 .clouds{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
-
 /* Background landscape: three layers of the game's blocks (the far ones smaller and hazy)
    drawn on a canvas on load and when the window's width changes. At night
    a filter darkens it instead of redrawing it. */
+/* The first landscape belongs to its section, not to the window: it scrolls away and what comes next is its ground. */
 .land{position:absolute; left:0; right:0; bottom:0; pointer-events:none;
   filter:brightness(calc(.32 + var(--day) * .68)) saturate(calc(.6 + var(--day) * .4))}
 .land canvas{position:absolute; left:0; bottom:0; image-rendering:pixelated}
 /* The game's water is a strip of 32 frames of 2 ticks each (0.1 s): it is walked
    with steps(), no JavaScript. */
-.water{position:absolute; background-repeat:repeat-x; image-rendering:pixelated;
-  animation:water 3.2s steps(32) infinite}
+.water{position:absolute; background-repeat:repeat-x; image-rendering:pixelated; animation:water 3.2s steps(32) infinite}
 @keyframes water{to{background-position-y:calc(var(--b) * -32)}}
-.leaf{position:absolute; width:var(--lp); height:var(--lp); image-rendering:pixelated;
-  background-repeat:no-repeat; opacity:0; animation:fall linear infinite}
-@keyframes fall{
-  0%{opacity:0; transform:translate(0,0)}
-  8%{opacity:1}
-  25%{transform:translate(10px,calc(var(--fall) * .25))}
-  50%{transform:translate(-8px,calc(var(--fall) * .5))}
-  75%{transform:translate(12px,calc(var(--fall) * .75))}
-  92%{opacity:1}
-  100%{opacity:0; transform:translate(0,var(--fall))}
+.leaf{position:absolute; width:var(--lp); height:var(--lp); image-rendering:pixelated; background-repeat:no-repeat; opacity:0;
+  animation:fall linear infinite}
+@keyframes fall{0%{opacity:0; transform:translate(0,0)} 8%{opacity:1} 25%{transform:translate(10px,calc(var(--fall) * .25))} 50%{transform:translate(-8px,calc(var(--fall) * .5))} 75%{transform:translate(12px,calc(var(--fall) * .75))} 92%{opacity:1} 100%{opacity:0; transform:translate(0,var(--fall))}}
+@media (max-width:640px){
+  .sun,.moon{left:-64px; width:128px; height:128px}
+  .moon{top:calc(62vh - 128px)}
+}
+.land{z-index:-1}
+.land2{transform:scaleX(-1)}
+.orbit{left:calc(50% + 34% * (1 - var(--day,0)))}
+@media (max-width:1199px){
+  .orbit{left:calc(50% + 43% * (1 - var(--day,0)))}
+}
+@media (max-width:900px){
+  .orbit{left:50%; top:calc(92% - 30% * (1 - var(--day,0)))}
 }
 
-/* ---------- EXPERIENCE BAR (scroll progress) ---------- */
-/* The game's bar sprites stretched across. The scroll sets the width on
-   every frame, with no transition. */
-.xpbar{position:fixed; top:0; left:0; right:0; height:10px; z-index:60;
-  background:url("mc/xp_bg.webp") 0 0/100% 100%; image-rendering:pixelated}
-.xpbar i{display:block; height:100%; width:var(--p,0%);
-  background:url("mc/xp_fg.webp") 0 0/100vw 100%; image-rendering:pixelated}
 
 /* ---------- BUTTONS ---------- */
-/* Flat with a bevel, like the Bedrock edition's: plain colour, square corners, light
-   at the top left and a dark edge below that sinks when pressed. Ordinary font: the
-   game's is kept for titles and labels. */
-.btn{display:inline-flex; align-items:center; justify-content:center; gap:10px;
-  min-height:52px; padding:0 22px; cursor:pointer; color:#FFFFFF; background:#3A3D44; border:0;
-  font-family:var(--f-body); font-weight:600; font-size:16px; line-height:1.2; letter-spacing:.01em; text-align:center;
-  box-shadow:inset 0 -5px 0 #1E2024, inset 3px 3px 0 rgba(255,255,255,.14), 0 0 0 2px #000;
-  transition:background .12s, transform .06s, box-shadow .06s}
-.btn:hover{background:#474B53}
-.btn:active{transform:translateY(3px); box-shadow:inset 0 -2px 0 #1E2024, inset 3px 3px 0 rgba(255,255,255,.14), 0 0 0 2px #000}
+/* A block, not a rectangle: corners one pixel in, light above, weight below and the grain of the game.
+   Each kind only changes its four colours. */
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:52px; padding:0 22px; cursor:pointer; color:#FFFFFF;
+  border:0; font-family:var(--f-body); font-weight:600; font-size:16px; line-height:1.2; letter-spacing:.01em; text-align:center}
 .btn svg.i{width:20px; height:20px; flex:none; fill:currentColor}
 .btn-primary{background:#3C8527; box-shadow:inset 0 -5px 0 #1D4D13, inset 3px 3px 0 rgba(255,255,255,.22), 0 0 0 2px #000}
 .btn-primary:hover{background:#4A9C32}
 .btn-primary:active{box-shadow:inset 0 -2px 0 #1D4D13, inset 3px 3px 0 rgba(255,255,255,.22), 0 0 0 2px #000}
 .btn-lg{min-height:58px; padding:0 28px}
+.btn-sm{min-height:44px; padding:0 16px 3px; font-size:15px}
+.btn-sm svg{flex:none}
+.btn,.lang-btn,.menu-btn{--c1:#474D58; --c2:#31363F; --hi:#737B88; --lo:#191C21; --px:3px;
+  background:var(--grain),linear-gradient(var(--c1),var(--c2)); text-shadow:0 2px 0 rgba(0,0,0,.38);
+  box-shadow:inset 0 0 0 var(--px) #080A08,inset 0 -9px 0 var(--lo),inset 0 6px 0 var(--hi),inset 6px 0 0 rgba(255,255,255,.09),inset -6px 0 0 rgba(0,0,0,.17);
+  clip-path:polygon(var(--px) 0,calc(100% - var(--px)) 0,calc(100% - var(--px)) var(--px),100% var(--px),100% calc(100% - var(--px)),calc(100% - var(--px)) calc(100% - var(--px)),calc(100% - var(--px)) 100%,var(--px) 100%,var(--px) calc(100% - var(--px)),0 calc(100% - var(--px)),0 var(--px),var(--px) var(--px));
+  transition:filter .12s,transform .06s,box-shadow .06s}
+.btn-primary{--c1:#418C2C; --c2:#2E6A1E; --hi:#79B85F; --lo:#173B0D}
+.btn{padding-bottom:4px}
+.btn svg{filter:drop-shadow(0 2px 0 rgba(0,0,0,.38))}
+.btn:hover,.lang-btn:hover,.menu-btn:hover{background:var(--grain),linear-gradient(var(--c1),var(--c2)); filter:brightness(1.14)}
+.btn:active,.lang-btn:active,.menu-btn:active{transform:translateY(2px); filter:brightness(.93);
+  box-shadow:inset 0 0 0 var(--px) #080A08,inset 0 -5px 0 var(--lo),inset 0 7px 0 rgba(0,0,0,.22)}
+.btn:focus-visible,.lang-btn:focus-visible,.menu-btn:focus-visible{outline:2px solid #fff; outline-offset:-7px}
+.btn-discord{--c1:#5763D9; --c2:#3F49AE; --hi:#8D97F2; --lo:#232A6B}
+.btn-discord svg{width:22px; height:22px; fill:currentColor}
 
-/* Button with the game's sprite (the footer ones, like the main menu's): border-image
-   cuts the 200x20 sprite into 9 pieces of 3 px and stretches the middle, so it keeps the
-   exact bevel at any width. On hover, the white border and the light yellow text
-   of the game. The hover sprites are preloaded in the <head>: otherwise the first pass
-   of the mouse left the button blank while the image was downloading. */
-.btn-mc{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:46px; padding:0 16px;
-  color:#FFFFFF; font-family:var(--f-mc); font-size:16px; line-height:1; text-shadow:2px 2px 0 var(--mc-shadow);
-  -webkit-font-smoothing:none; border:6px solid transparent; border-image:url("mc/button.webp") 3 fill / 6px stretch;
-  image-rendering:pixelated}
-.btn-mc svg{width:18px; height:18px; flex:none; fill:currentColor; filter:drop-shadow(2px 2px 0 var(--mc-shadow))}
-.btn-mc:hover,.btn-mc:focus-visible{border-image-source:url("mc/button_hover.webp"); color:var(--mc-hover); outline:none}
 
-/* ---------- NAV ---------- */
-/* Header like the one of the game's menus: a dark translucent strip and a two-tone
-   separator (shadow and light) on the bottom edge. */
-.nav{position:sticky; top:10px; z-index:50; background:rgba(0,0,0,.6);
-  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-  box-shadow:0 2px 0 rgba(0,0,0,.75), 0 4px 0 rgba(255,255,255,.12)}
-/* Nothing breaks into two lines (nowrap) and the block on the right is pushed apart with
-   margin-left:auto, so that brand and sections stay together on the left. */
-.nav .wrap{display:flex; align-items:center; min-height:var(--nav-h); gap:clamp(12px,1.6vw,22px);
-  max-width:calc(1420px + var(--gut) * 2); padding-inline:clamp(16px,3vw,40px)}
-.brand{display:flex; align-items:center; gap:10px; white-space:nowrap; flex-shrink:0;
-  font-family:var(--f-mc); font-size:16px; text-shadow:2px 2px 0 var(--mc-shadow); -webkit-font-smoothing:none}
-/* Only the logo: whoever reaches the site already knows the name, and the bar can breathe. */
-.brand img{width:40px; height:40px; image-rendering:pixelated; transition:transform .15s}
+/* ---------- HEADER: bar, menus and language picker ---------- */
+/* The experience bar is the lower edge of the header and measures how far you have read. */
+.xpbar{position:fixed; left:0; right:0; z-index:60; background:url("mc/xp_bg.webp") 0 0/100% 100%; image-rendering:pixelated}
+.xpbar i{display:block; height:100%; width:var(--p,0%); background:url("mc/xp_fg.webp") 0 0/100vw 100%; image-rendering:pixelated}
+.nav{position:sticky; z-index:50}
+.nav .wrap{display:flex; align-items:center}
+.brand{display:flex; align-items:center; white-space:nowrap; flex-shrink:0; font-family:var(--f-mc); font-size:16px;
+  text-shadow:2px 2px 0 var(--mc-shadow); -webkit-font-smoothing:none}
+.brand img{image-rendering:pixelated; transition:transform .15s}
 .brand:hover img{transform:scale(1.08) rotate(-4deg)}
 .nav nav{display:flex; align-items:center; gap:clamp(14px,1.8vw,24px); white-space:nowrap}
-.nav nav a{font-family:var(--f-mc); font-size:16px; color:#E0E0E0; text-shadow:2px 2px 0 var(--mc-shadow);
-  -webkit-font-smoothing:none}
+.nav nav a{font-family:var(--f-mc); font-size:16px; color:#E0E0E0; text-shadow:2px 2px 0 var(--mc-shadow); -webkit-font-smoothing:none}
 .nav nav a:hover{color:var(--mc-hover)}
-/* Language picker: one URL per language, not a change of text by JavaScript, so that
-   search engines index each version on its own. */
-/* A single button with the flag and code of the current language, which opens the list of
-   the five on the game's purple panel. */
-.langs{position:relative; margin-left:auto; flex-shrink:0}
-.lang-btn{display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 10px 2px; cursor:pointer; border:0;
-  color:#E8E8E8; font:600 14px/1 var(--f-body); background:#2A2D33;
-  box-shadow:inset 0 -4px 0 #16181B, inset 2px 2px 0 rgba(255,255,255,.1), 0 0 0 2px #000; transition:background .12s}
-.lang-btn:hover{background:#363A41}
-.lang-btn .chev{width:10px; height:10px; fill:currentColor; opacity:.8; transition:transform .15s}
+.langs{position:relative; flex-shrink:0}
+.lang-btn{display:inline-flex; align-items:center; gap:8px; cursor:pointer; border:0; color:#E8E8E8; font:600 14px/1 var(--f-body)}
 .lang-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
 .langs svg.flag,.lang-list a svg{display:block; width:21px; height:14px; flex:none; box-shadow:0 0 0 1px rgba(0,0,0,.55)}
-.lang-list{position:absolute; right:0; top:calc(100% + 10px); z-index:60; min-width:200px; padding:6px; display:grid; gap:2px;
-  background:rgba(16,0,16,.96); box-shadow:inset 0 0 0 2px #28007F, 0 0 0 2px #100010, 0 18px 40px rgba(0,0,0,.5)}
+.lang-list{position:absolute; right:0; z-index:60; display:grid; gap:2px}
 .lang-list a{display:flex; align-items:center; gap:10px; padding:9px 10px; font-size:14px; font-weight:500; color:#FFFFFF}
-.lang-list a:hover{background:rgba(255,255,255,.08); color:var(--mc-hover)}
-.lang-list a.on{background:rgba(255,255,255,.12)}
 .lang-list a.on::after{content:"✓"; margin-left:auto; color:var(--mc-green)}
-.lang-list a b{width:24px; font-family:var(--f-mc); font-weight:400; font-size:16px; color:#AFAFAF; -webkit-font-smoothing:none}
-/* Download button: icon separated by a joint, and two lines of text. It leads to the
-   downloads section, where the system is chosen. */
-.dlbtn{min-height:52px; padding:0 0 3px; gap:0; flex-shrink:0}
-.dlbtn-ico{display:grid; place-items:center; padding:0 12px 0 14px}
-.dlbtn-sep{width:2px; align-self:stretch; margin-block:8px; background:rgba(0,0,0,.3); box-shadow:2px 0 0 rgba(255,255,255,.14)}
-.dlbtn-txt{display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:0 16px 0 14px}
-.dlbtn-txt b{font-weight:600; font-size:15px}
-/* White on the button's green: 4.6:1 (the light green before gave 3.7:1, under 4.5:1). */
-.dlbtn-txt i{font-style:normal; font-weight:500; font-size:11px; color:#FFFFFF}
-/* Menu for narrow screens: a game panel that unfolds under the bar. */
-.menu-btn{display:none; min-height:48px; padding:0 14px; margin-left:auto}
+.lang-list a b{width:24px; color:#AFAFAF; -webkit-font-smoothing:none}
 .menu-btn svg{display:block}
-.menu{position:absolute; top:100%; right:var(--gut); left:auto; width:min(320px,calc(100vw - var(--gut) * 2));
-  margin-top:8px; padding:12px; display:grid; gap:4px; background:rgba(16,0,16,.94);
-  box-shadow:inset 0 0 0 2px #28007F, 0 0 0 2px #100010, 0 18px 40px rgba(0,0,0,.5)}
+/* Narrow screens, or a language whose labels do not fit (.compact, set by site.js): the whole menu in a sheet. */
+.menu{position:absolute; display:grid}
 .menu a{padding:10px 12px; font-family:var(--f-mc); font-size:16px; text-shadow:2px 2px 0 var(--mc-shadow); -webkit-font-smoothing:none}
 .menu a:hover{background:rgba(255,255,255,.08); color:var(--mc-hover)}
+@media (max-width:640px){
+  .menu-btn{margin-left:10px}
+}
+.nav .wrap{gap:10px; min-height:var(--nav-h)}
+.brand{gap:11px; margin-right:auto; color:#fff}
+.brand img{width:36px; height:36px}
+/* The narrowest phones: the name takes two lines so that the menu button keeps its size. */
+@media (max-width:345px){ .nav .brand span{width:110px; line-height:1.15; white-space:normal} }
+.nm{display:flex; align-items:stretch; align-self:stretch; gap:2px!important; margin-right:10px}
+.nd{position:relative; display:flex}
+.nav .nm .nl{position:relative; display:flex; align-items:center; gap:8px; padding:0 13px; border:0; background:none; color:#D3DBE5;
+  font:600 15px/1 var(--f-body); text-shadow:none; cursor:pointer; -webkit-font-smoothing:auto}
+.nav .nm .nl:hover,.nm .nl[aria-expanded=true],.nm .nl.here{color:#fff}
+.nm .nl::after{content:""; position:absolute; left:13px; right:13px; height:4px; background:var(--mc-green); transform:scaleX(0);
+  transition:transform .2s steps(6)}
+.nm .nl.here::after,.nm .nl[aria-expanded=true]::after{transform:none}
+.chev,.lang-btn .chev{width:10px; height:6px; fill:currentColor; opacity:.75; transition:rotate .18s steps(4)}
+[aria-expanded=true]>.chev,[open]>summary>.chev{rotate:180deg; transform:none!important}
+/* The panel of each menu. The strip above it (::before) keeps it open while the pointer goes to it. */
+.mp{position:absolute; top:calc(100% + 18px); left:-6px; padding:10px; display:grid; gap:2px}
+.mp[hidden]{display:none}
+.mo .mp:not([hidden]),.mo .menu:not([hidden]),.mo .lang-list:not([hidden]){animation:unfold .2s steps(7,end)}
+@keyframes unfold{from{clip-path:inset(-20px -60px 100% -60px)} to{clip-path:inset(-20px -60px -60px -60px)}}
+.mrow{position:relative; isolation:isolate; display:grid; grid-template-columns:44px 1fr; gap:13px; align-items:center; padding:9px 10px}
+.mrow b{display:block; font:600 15px/1.35 var(--f-body); color:#fff}
+.mrow small{display:block; margin-top:1px; font-size:13px; line-height:1.4; color:#A9B5C2}
+.mrow>img,.ms,.ct li>img,.gl a>img{width:44px; height:44px; padding:7px; image-rendering:pixelated}
+.mrow>img.iso,.ct li>img.iso,.gl a>img.iso{image-rendering:auto; padding:5px}
+.ms{display:grid; place-items:center}
+.ms svg{width:22px; height:22px; fill:#fff}
+/* The mark of the page: under the pointer, a row gets a green edge. */
+.mrow::before,.gl a::before{content:""; position:absolute; z-index:-1; inset:0; transform:scaleX(0); transform-origin:right;
+  transition:transform .24s steps(8,end)}
+@media (hover:hover){
+  .mrow:hover::before{transform:none; transform-origin:left}
+}
+.mrow:focus-visible::before{transform:none}
+.lang-btn{min-height:44px; padding:0 12px 3px}
+.langs{margin:0 6px 0 0}
+.lang-list a.on{background:rgba(255,255,255,.08)}
+.lang-list a b{font:600 13px/1 var(--f-body)}
+.menu-btn{display:none; flex-shrink:0; place-content:center; gap:4px; width:48px; min-height:44px; padding:0 0 3px; margin:0; border:0; cursor:pointer}
+.menu-btn i{width:20px; height:4px; background:#fff; transition:translate .16s steps(4),opacity .1s,rotate .16s steps(4)}
+.menu-btn[aria-expanded=true] i:nth-child(1){translate:0 8px; rotate:45deg}
+.menu-btn[aria-expanded=true] i:nth-child(2){opacity:0}
+.menu-btn[aria-expanded=true] i:nth-child(3){translate:0 -8px; rotate:-45deg}
+@media (max-width:1079px){
+  .nm{display:none!important}
+  .nav .wrap>.menu-btn{display:grid}
+}
+.menu{left:0; right:0; top:calc(100% + 8px); width:auto; margin:0; padding:8px var(--gut) 20px; gap:0; max-height:calc(100dvh - var(--nav-h) - 8px);
+  overflow-y:auto; overscroll-behavior:contain; box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.menu{background:var(--panel)}
+.menu[hidden]{display:none}
+.menu summary,.menu .ml{display:flex; justify-content:space-between; align-items:center; min-height:56px; padding:0 4px; color:#fff;
+  font:600 17px/1.2 var(--f-body); text-shadow:none; cursor:pointer; list-style:none; -webkit-font-smoothing:auto; background:none}
+.menu summary::-webkit-details-marker{display:none}
+.menu details,.menu .ml{border-bottom:2px solid var(--line)}
+.menu summary .chev{width:15px; height:9px}
+.menu details>div{display:grid; padding-bottom:12px}
+.menu .mrow{text-shadow:none; padding:9px 4px}
+.menu .mrow:hover{background:none}
+.mlang{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:18px}
+.mlang a{display:grid; justify-items:center; gap:7px; padding:12px 0; background:#0C1017;
+  box-shadow:inset 2px 2px 0 #000,inset -2px -2px 0 rgba(255,255,255,.14); text-shadow:none}
+.mlang a.on{box-shadow:inset 0 0 0 2px var(--mc-green)}
+.mlang svg{width:24px; height:16px}
+.mlang b{font:600 13px/1 var(--f-body)}
+.mlang span{display:none}
+@media (min-width:1080px){
+  .nav:not(.compact) .menu{display:none!important}
+}
+.nav.tight .nm .nl{padding-inline:9px}
+.nav.tight .brand span{display:none}
+.nav.compact .nm{display:none!important}
+.nav.compact .menu-btn{display:grid}
+@media (max-width:640px){
+  .nav .wrap>.navdl,.nav .langs{display:none}
+  .menu{padding-bottom:104px}
+}
+html:has(.menu:not([hidden])) .dock{z-index:55}
+.fb0 .brand{margin:0}
+.nav .nm{align-items:stretch; align-self:stretch}
+.nm .nl::after{bottom:0}
+.nav .nm .mrow,.nav .menu .mrow{white-space:normal; font-family:var(--f-body); text-shadow:none; -webkit-font-smoothing:auto}
+.nav .nm .mrow:hover{color:inherit}
+.mp{width:430px}
+.mp.two{grid-template-columns:1fr 1fr; width:740px}
+.mp.end{left:auto; right:-6px; width:320px}
+.lang-list{top:calc(100% + 24px); padding:10px; min-width:236px}
+.lang-list a span{white-space:nowrap}
+#m-guias{width:510px}
+.mlang a{position:relative}
+.nav .mlang span{display:block; position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+  font-family:var(--f-body)}
+.mrow>img,.ms,.ct li>img,.gl a>img{background:#2B323D; box-shadow:inset 2px 2px 0 #06080C,inset -2px -2px 0 rgba(255,255,255,.2)}
+.xpbar i,.lv i,.night i{filter:saturate(.72) brightness(.94)}
+.nav{top:0; backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:none; background:#0B0E14}
+.mrow::before,.gl a::before{background:linear-gradient(90deg,var(--mc-green) 4px,rgba(125,191,92,.13) 4px)}
+@media (hover:hover){
+  .mrow:hover b{color:#fff}
+  .mrow:hover small{color:#C9D3DE}
+}
+.mrow:focus-visible b{color:#fff}
+.mrow:focus-visible small{color:#C9D3DE}
+.lang-list a:hover,.lang-list a.on:hover{background:rgba(125,191,92,.16); color:#fff}
+.lang-list a:hover b{color:#C9D3DE}
+.lang-list a.on:hover::after{color:var(--mc-green)}
+.xpbar{top:var(--nav-h); height:8px; box-shadow:0 2px 0 rgba(0,0,0,.55); pointer-events:none}
+.mp::before{content:""; position:absolute; height:20px; inset:-22px -26px 0}
 
-/* ---------- SECTIONS ---------- */
-/* Each part fits its content; scroll-margin-top makes up for the sticky bar
-   so that arriving from the menu does not eat the start of the section. */
-section{position:relative; padding-block:clamp(56px,10vh,104px); scroll-margin-top:calc(var(--nav-h) + 16px)}
-/* The loose text on the sky has to read as well by night as by day:
-   it carries the game's shadow and a dark halo that lifts it off the background. */
-.eyebrow{display:inline-block; margin-bottom:14px; font-family:var(--f-mc); font-size:16px;
-  color:var(--mc-yellow); text-shadow:2px 2px 0 #3F3F15, 0 0 14px rgba(3,8,16,.8); -webkit-font-smoothing:none}
-.h2{font-family:var(--f-mc); font-weight:400; font-size:24px; line-height:1.3; margin-bottom:16px;
-  text-shadow:3px 3px 0 var(--mc-shadow), 0 2px 18px rgba(3,8,16,.75); -webkit-font-smoothing:none; text-wrap:balance}
-.lead{color:#CBD8E8; font-size:18px; max-width:640px; font-weight:500;
-  text-shadow:0 2px 3px rgba(3,8,16,.85), 0 0 16px rgba(3,8,16,.7)}
-.center{text-align:center}
-.center .lead{margin:0 auto}
+/* The way to all the guides, under the list of them. */
+.mall{display:block; margin:6px 4px 2px; padding:13px 10px 9px; border-top:2px solid var(--line); font-weight:600; color:var(--mc-green)}
+.nav .nm .mall,.nav .menu .mall{font:600 15px/1.3 var(--f-body); text-shadow:none; -webkit-font-smoothing:auto}
+.mall:hover{color:#fff}
 
-/* ---------- HERO ---------- */
-/* Text and screenshot side by side only on wide landscape screens (further down); on the
-   rest, unfolded foldables included, which are almost square, they stack. */
-.hero{display:grid; grid-template-columns:minmax(0,1fr); gap:40px; align-items:center;
-  max-width:calc(1380px + var(--gut) * 2); padding-block:clamp(32px,7vh,72px) clamp(48px,10vh,120px)}
-.hero h1{font-family:var(--f-mc); font-weight:400; font-size:32px; line-height:1.25; margin:0 0 20px;
-  text-shadow:4px 4px 0 var(--mc-shadow), 0 2px 24px rgba(3,8,16,.6); -webkit-font-smoothing:none; text-wrap:balance}
-.hero h1 .kw{color:var(--mc-green); text-shadow:4px 4px 0 #204008, 0 0 30px rgba(128,255,32,.3)}
-.hero .lead{font-size:clamp(16px,1.4vw,19px)}
+/* ---------- THE WINDOW OF THE APP ---------- */
+/* Its frame and the picture inside. What works in it (assets/demo/) arrives later and draws over it. */
+.win{position:relative; scroll-margin-top:92px; display:flex; flex-direction:column; width:100%; aspect-ratio:1150/772; margin:0; overflow:hidden;
+  border-radius:10px; border:1px solid #2B3A52; background:#000; box-shadow:0 34px 90px rgba(0,0,0,.6); text-align:left}
+.wbar{display:flex; align-items:center; gap:8px; flex:none; height:34px; padding-left:11px; background:#1B1B1D; color:#E8E8E8;
+  font:500 12px/1 var(--f-body); white-space:nowrap}
+.wbar img{width:16px; height:16px; image-rendering:pixelated}
+.wbar>span{flex:1}
+.wbar button,.wbar i{display:grid; place-items:center; min-width:40px; height:100%; padding:0 9px; border:0; background:none; color:#D0D0D0;
+  font:500 11.5px/1 var(--f-body)}
+.wbar button{cursor:pointer}
+.wbar button:hover{background:rgba(255,255,255,.12); color:#fff}
+.wbar svg{width:11px; height:11px; fill:none; stroke:currentColor; stroke-width:1.1}
+.wcap{flex:1; width:100%; height:100%; min-height:0; object-fit:cover; object-position:left top}
+.win.ready .wcap{display:none}
+.wtry{display:none}
+@media (max-width:640px){
+  .win:not(.full) .wtry{position:absolute; inset:34px 0 0; z-index:8; display:grid; place-items:center; padding:0 16px; border:0;
+    background:rgba(4,8,16,.45); cursor:pointer}
+  .wbar i,.win:not(.full) .wbar button{display:none}
+}
+.hero2:has(.win.full){isolation:auto; z-index:100}
+
+
+/* ---------- FRONT PAGE ---------- */
+/* Text and window side by side only on wide landscape screens; on the rest, one under the other. */
 .hero-cta{display:flex; gap:14px; margin:30px 0 22px; flex-wrap:wrap}
 .trust{display:flex; gap:8px 22px; flex-wrap:wrap; color:#CBD8E8; font-size:14px; text-shadow:0 1px 3px rgba(3,8,16,.9)}
 .trust span::before{content:"✓ "; color:var(--mc-green); font-weight:700}
+@media (max-width:640px){
+  .hero-cta .btn{flex:1 1 100%}
+}
+.hero2{--dark:#0B0E14; position:relative; display:grid; align-items:center; min-height:calc(100svh - var(--nav-h) - 10px);
+  padding:clamp(28px,5vh,56px) 0 clamp(120px,17vh,176px); overflow-x:clip; isolation:isolate}
+.hg{display:grid; grid-template-columns:minmax(0,1fr); gap:36px; width:100%; margin:0 auto}
+.hg>*{min-width:0}
+.hero2 h1{font-family:var(--f-mc); font-weight:400; font-size:32px; line-height:1.25;
+  text-shadow:4px 4px 0 var(--mc-shadow),0 2px 24px rgba(3,8,16,.6); -webkit-font-smoothing:none; text-wrap:balance}
+.hero2 .lead{margin-top:20px; font-size:clamp(16px,1.4vw,19px)}
+.hero2 .hero-cta{margin:28px 0 20px}
+@media (min-width:760px){
+  .hero2 h1{font-size:40px}
+}
+@media (min-width:1360px) and (min-height:820px){
+  .hero2 h1{font-size:48px}
+}
+@media (min-width:1000px) and (min-aspect-ratio:6/5){
+  .hg{grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr); gap:clamp(28px,3.6vw,56px); align-items:center}
+}
+@media (max-width:999px),(max-aspect-ratio:6/5){
+  .h2win{max-width:860px}
+}
+.tryit{margin-top:14px; font-size:14.5px; color:#DCE7F3; text-shadow:0 1px 3px rgba(3,8,16,.95),0 0 10px rgba(3,8,16,.7)}
+.tryit a{margin-left:12px; font-weight:600; text-decoration:underline; text-underline-offset:4px; white-space:nowrap}
+@media (max-width:640px){
+  .hero2 .hero-cta .btn{flex:1 1 100%}
+}
+.hg,.nav .wrap{max-width:calc(var(--maxw) + var(--gut)*2); padding-inline:var(--gut)}
+.tryit a:hover,.stl:hover{color:var(--mc-green)}
+@media (max-width:640px){
+  .hero2{padding-top:32px}
+}
+.hero2 h1 .kw{color:var(--mc-green); text-shadow:4px 4px 0 #1F3815}
 
-/* window with the real screenshot */
-.shot{position:relative; margin:0; border-radius:14px; overflow:hidden; border:1px solid var(--border);
-  background:var(--bg-elev); box-shadow:0 34px 80px rgba(0,0,0,.65); width:100%; min-width:0;
-  transform:perspective(1400px) rotateY(var(--ry,-5deg)) rotateX(var(--rx,3deg));
-  transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.shot-bar{display:flex; align-items:center; gap:9px; padding:11px 14px;
-  background:var(--bg-card); border-bottom:1px solid var(--border)}
-.shot-bar img{width:18px; height:18px; image-rendering:pixelated}
-.shot-bar b{font-size:13px; font-weight:600}
-.shot-bar i{margin-left:auto; color:var(--muted); font-style:normal; font-size:12px; letter-spacing:2px}
-.shot img.cap{width:100%; height:auto}
 
-/* ---------- INVENTORY PANELS ---------- */
-/* The cards are the inventory window: the game's grey, a light bevel at the top
-   left, shadow at the bottom right, and a black outline. Each one carries its item in
-   a real slot. */
-.grid{display:grid; gap:clamp(14px,1.6vw,20px); margin-top:36px;
-  grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
-.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
-.card{position:relative; display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 16px; align-content:start;
-  padding:20px 20px 22px; text-align:left; color:var(--gui-text); background:var(--gui);
-  box-shadow:inset 4px 4px 0 var(--gui-hi), inset -4px -4px 0 var(--gui-lo), 0 0 0 2px #000, 0 12px 28px rgba(0,0,0,.35)}
-.card h3{align-self:center; font-family:var(--f-mc); font-weight:400; font-size:16px; line-height:1.45; color:#404040;
-  -webkit-font-smoothing:none}
-.card p{grid-column:1 / -1; margin-top:6px; color:#3F3F3F; font-size:15px; line-height:1.6}
-.slot{position:relative; width:60px; height:60px; display:grid; place-items:center;
-  background:url("mc/slot.webp") 0 0/100% 100%; image-rendering:pixelated}
+/* ---------- GROUND ---------- */
+/* It goes on from the landscape with the same grid: dirt, stone, and the stone fades block by block into the
+   dark. It can be mined, and in the dark the mouse carries a torch (site.js). */
+.isl.deep section{padding-block:clamp(36px,6vh,64px)}
+.ground{position:absolute; z-index:-1; left:0; top:-1px; max-width:none; image-rendering:pixelated; pointer-events:none;
+  filter:brightness(calc(.32 + var(--day)*.68)) saturate(calc(.6 + var(--day)*.4))}
+.isl .h2{text-shadow:3px 3px 0 #1c1c1c}
+.isl .lead{text-shadow:none; color:#C9D3DE}
+/* The outline of the block under the pointer, with the cracks of the game. */
+.pick{position:absolute; z-index:0; width:var(--gb); height:var(--gb); box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px rgba(255,255,255,.75);
+  pointer-events:none; background:url("mc/ores.webp") no-repeat; background-size:calc(var(--gb)*10) auto; background-position:var(--gb) 0;
+  image-rendering:pixelated}
+.pick[hidden]{display:none}
+.isl.dig{cursor:crosshair}
+/* The sparkle that gives an ore away. */
+.glint{position:absolute; width:12px; height:12px; pointer-events:none;
+  background:linear-gradient(#fff,#fff) 50% 0/4px 12px no-repeat,linear-gradient(#fff,#fff) 0 50%/12px 4px no-repeat;
+  animation:glint 3.4s steps(6) infinite}
+@keyframes glint{0%,72%,100%{opacity:0; transform:scale(.3)} 86%{opacity:.95; transform:none}}
+.bit,.loot{position:absolute; z-index:3; pointer-events:none; image-rendering:pixelated}
+.bit{width:9px; height:9px}
+.loot{width:32px; height:32px; background:url("mc/ores.webp"); background-size:320px 96px}
+.loot b{position:absolute; left:36px; top:6px; font:400 16px/1.2 var(--f-mc); color:var(--mc-green); white-space:nowrap}
+.torch{position:absolute; z-index:-1; left:-280px; top:-280px; width:560px; height:560px; overflow:hidden; pointer-events:none; opacity:0;
+  transition:opacity .4s; -webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.55) 32%,transparent 70%);
+  mask:radial-gradient(circle,#000 0,rgba(0,0,0,.55) 32%,transparent 70%)}
+.torch i{position:absolute; inset:-48px;
+  background:linear-gradient(rgba(255,150,50,.2),rgba(255,120,30,.2)),linear-gradient(rgba(11,14,20,.62),rgba(11,14,20,.62)),url("mc/stone.webp") 0 0/48px 48px;
+  image-rendering:pixelated}
+.isl+section{padding-top:clamp(170px,25vh,240px)}
+/* Over the fade: without animations nothing else lifts the headline above it. */
+.isl+section>.wrap{position:relative; z-index:1}
+.isl+section::before{content:""; position:absolute; inset:0 0 auto;
+  background:linear-gradient(180deg,#0B0E14 0%,rgba(11,14,20,.86) 28%,rgba(11,14,20,.45) 62%,rgba(11,14,20,0) 100%); pointer-events:none;
+  height:clamp(160px,24vh,230px)}
+.isl{--dark:#0B0E14; position:relative; isolation:isolate; padding:calc(var(--gb,48px)*6.2) 0 clamp(60px,9vh,100px); background:var(--dark);
+  padding-bottom:40px; overflow-x:clip}
+
+
+/* ---------- FEATURES: four scenes ---------- */
+.slot{position:relative; width:60px; height:60px; display:grid; place-items:center; background:url("mc/slot.webp") 0 0/100% 100%;
+  image-rendering:pixelated}
 .slot img{width:48px; height:48px; image-rendering:pixelated}
 .slot img.iso{image-rendering:auto}
 .slot:hover::after{content:""; position:absolute; inset:3px; background:rgba(255,255,255,.4)}
-/* Cards that are links (the guides): they light up like the slot on hover. */
-a.card{transition:filter .12s}
-a.card:hover,a.card:focus-visible{filter:brightness(1.08)}
-a.card:hover h3{color:#1B1B1B}
-/* stack number, in the corner as in the inventory */
 .slot b{position:absolute; right:3px; bottom:0; font-family:var(--f-mc); font-weight:400; font-size:16px; color:#FFFFFF;
   text-shadow:2px 2px 0 var(--mc-shadow); -webkit-font-smoothing:none}
+.fh .lead{max-width:600px}
+.chap{display:grid; gap:36px; align-items:center}
+.chap>*{min-width:0}
+.chap h3{font-family:var(--f-mc); font-weight:400; font-size:24px; line-height:1.35; text-shadow:3px 3px 0 #1c1c1c; -webkit-font-smoothing:none}
+.cl{margin:10px 0 26px; font-size:18px; color:#E3EAF2; max-width:34em}
+.chap ul{list-style:none; margin:0 0 26px; padding:0; display:grid; gap:20px}
+.ct li{display:grid; gap:15px}
+.ct h4{margin:0 0 3px; font-size:16px; font-weight:700; line-height:1.4}
+.ct li p{font-size:15px; color:#B9C4D0; line-height:1.6; max-width:38em}
+@media (min-width:980px){
+  .chap{grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(48px,7vw,104px)}
+  .chap.flip .ct{order:2}
+}
+.gui .slot{padding:0; border:0}
+button.slot{cursor:pointer}
+.slot.sel::after,.gui button.slot:focus-visible::after{content:""; position:absolute; inset:0; box-shadow:0 0 0 3px #fff,0 0 0 5px #000}
+.slot.sel{z-index:1}
+.cap{line-height:1.4}
+.cap b{display:block; font-family:var(--f-mc); font-weight:400; font-size:16px; color:#2b2b2b; -webkit-font-smoothing:none}
+.cap span{font-size:14.5px; color:#3F3F3F}
+.craft{display:grid; grid-template-columns:auto 60px auto; align-items:center; justify-content:center; gap:16px 22px}
+.craft .gt,.craft .cap{grid-column:1/-1}
+.craft .cap{min-height:46px}
+.cg{display:grid; grid-template-columns:repeat(3,64px); gap:2px}
+.craft .slot{width:64px; height:64px}
+.craft .slot img{width:44px; height:44px; object-fit:contain}
+.craft .slot.big{width:92px; height:92px}
+.craft .slot.big img{width:64px; height:64px}
+.arr{height:34px; background:#8B8B8B;
+  clip-path:polygon(0 38%,55% 38%,55% 0,68% 0,68% 14%,80% 14%,80% 28%,90% 28%,90% 42%,100% 42%,100% 58%,90% 58%,90% 72%,80% 72%,80% 86%,68% 86%,68% 100%,55% 100%,55% 62%,0 62%)}
+.cg9{display:grid; grid-template-columns:repeat(9,1fr); gap:0; margin:12px 0 16px}
+.chest .slot{width:auto; height:auto; aspect-ratio:1}
+.chest .slot img{width:74%; height:74%}
+.mul{padding:26px 24px}
+.se{display:grid; grid-template-columns:auto 1fr auto auto; gap:12px; padding:7px}
+.se>img{width:64px; height:64px; image-rendering:pixelated}
+.se b,.se p,.se>span,.addr{font-family:var(--f-mc); font-weight:400; font-size:16px; line-height:1.3; -webkit-font-smoothing:none}
+.se p{color:#AAA; font-size:16px}
+.se em{font-style:normal}
+.se .g{color:#55FF55}
+.se .y{color:#FFFF55}
+.se>span{color:#AAA}
+.pg5{display:flex; align-items:flex-end; gap:2px; height:16px}
+.pg5 u{width:3px; background:#55FF55}
+.pg5 u:nth-child(1){height:4px}
+.pg5 u:nth-child(2){height:7px}
+.pg5 u:nth-child(3){height:10px}
+.pg5 u:nth-child(4){height:13px}
+.pg5 u:nth-child(5){height:16px}
+.mul li::before{content:""; display:inline-block; width:9px; height:9px; margin-right:12px}
+.mul li b{display:inline-block; min-width:62px}
+.night li{display:grid; align-items:center}
+.night time,.night span{font-family:var(--f-mc); font-size:16px; -webkit-font-smoothing:none}
+.night span{text-align:right}
+.night img{image-rendering:pixelated}
+.night img.iso{image-rendering:auto}
+.night b{display:block; font-weight:600}
+.xb,.lvb{display:block; height:15px; background:url("mc/xp_bg.webp") 0 0/100% 100%; image-rendering:pixelated}
+.xb u,.lvb u{display:block; height:100%; width:0; background:url("mc/xp_fg.webp") 0 0/auto 100%; transition:width 1.1s cubic-bezier(.2,.7,.2,1)}
+.night.go .xb u{width:var(--w)}
+.night li:nth-child(2) u{transition-delay:.25s}
+.night li:nth-child(4) u{transition-delay:.5s}
+@media (max-width:640px){
+  .craft{grid-template-columns:auto 28px auto; gap:12px}
+  .cg{grid-template-columns:repeat(3,52px)}
+  .craft .slot{width:52px; height:52px}
+  .craft .slot img{width:36px; height:36px}
+  .craft .slot.big{width:68px; height:68px}
+  .craft .slot.big img{width:48px; height:48px}
+  .arr{height:22px}
+  .cg9{grid-template-columns:repeat(6,1fr)}
+  .night li{gap:11px}
+  .night span{grid-column:3; text-align:left; margin-top:-6px}
+  .se{grid-template-columns:auto 1fr auto}
+  .se>img{width:44px; height:44px}
+  .pg5{display:none}
+  .mul{padding:18px 12px}
+  .fh{margin-bottom:56px}
+}
+@media (min-width:900px){
+  .fh .h2{font-size:40px}
+}
+@media (min-width:1200px){
+  .fh .h2{font-size:48px; line-height:1.3}
+}
+.arr{position:relative}
+.arr::after{content:""; position:absolute; inset:0; background:#fff; transform:scaleX(0); transform-origin:left}
+.craft .slot img,.chest .slot img{transition:translate .12s}
+.craft button.slot:hover img,.chest button.slot:hover img{translate:0 -4px}
+.chap{scroll-margin-top:calc(var(--nav-h) + 40px)}
+.ct li{grid-template-columns:44px 1fr}
+.gui{color:var(--gui-text); background:var(--gui); box-shadow:inset 4px 4px 0 #fff,inset -4px -4px 0 #555,0 0 0 2px #000,0 26px 60px rgba(0,0,0,.45);
+  padding:22px 24px 24px}
+.gt{display:block; font-family:var(--f-mc); font-weight:400; font-size:16px; color:#404040; -webkit-font-smoothing:none; margin-bottom:14px}
+.craft,.chest,.mul,.nb{width:100%; max-width:520px; margin:0 auto}
+.craft{padding:22px 24px 24px}
+.craft .gt{margin:0}
+.chest{padding:22px 24px 24px}
+.cg9{margin-top:0}
+.mul{background:var(--gui); box-shadow:inset 4px 4px 0 #fff,inset -4px -4px 0 #555,0 0 0 2px #000,0 26px 60px rgba(0,0,0,.45)}
+.se.sel{color:#fff; box-shadow:inset 3px 3px 0 #373737,inset -3px -3px 0 #fff; padding:13px; background:#101010}
+.mul ul{gap:8px; margin:18px 2px 20px}
+.mul li{font-size:15px; color:#3F3F3F}
+.mul li b{color:#202020}
+.mul li::before{background:#3C8527}
+.addr{color:#E0E0E0; overflow-wrap:anywhere; border:0; box-shadow:inset 3px 3px 0 #373737,inset -3px -3px 0 #fff; background:#101010;
+  padding:14px 15px}
+.night{list-style:none; margin:0; padding:0; display:grid; gap:20px}
+.night li{grid-template-columns:56px 46px 1fr 66px; gap:13px}
+.night img{width:46px; height:46px; padding:5px; background:#8B8B8B; box-shadow:inset 2px 2px 0 #373737,inset -2px -2px 0 #fff}
+.night time{color:#404040}
+.night b{margin-bottom:7px; font-size:15px; color:#202020}
+.night span{color:#23520f}
+.fh{max-width:760px; margin-bottom:72px}
+.fh .h2{font-size:24px}
+@media (min-width:700px){
+  .fh .h2{font-size:32px}
+}
+@media (min-width:1300px) and (min-height:820px){
+  .fh .h2{font-size:40px}
+}
+.fa{display:grid; gap:clamp(80px,11vh,120px)}
+@media (max-width:640px){
+  .gui,.craft,.chest{padding:18px 16px}
+  .night li{grid-template-columns:46px 38px 1fr}
+  .night img{width:38px; height:38px}
+  .addr{font-size:16px; white-space:nowrap; padding:12px 9px; letter-spacing:-.4px}
+}
+@media (max-width:350px){
+  .addr{font:600 14px/1.2 var(--f-body); letter-spacing:0}
+}
 
-/* ---------- DOWNLOADS ---------- */
-.os{display:grid; gap:clamp(14px,1.6vw,22px); margin-top:34px;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
-.os .card{grid-template-columns:1fr; justify-items:center; text-align:center; padding:24px}
-.os h3{font-size:24px}
-.os p{margin:0 0 16px; color:#4A4A4A; font-size:15px}
-.os .btn{width:100%}
-.os .btn + .btn{margin-top:10px}      /* macOS has two: Apple Silicon and Intel */
-/* The Windows one has the white frame of the selected hotbar slot. */
-.os .card.featured{box-shadow:inset 4px 4px 0 var(--gui-hi), inset -4px -4px 0 var(--gui-lo), 0 0 0 2px #000, 0 0 0 6px #FFFFFF, 0 0 0 8px #000, 0 12px 28px rgba(0,0,0,.35)}
-/* The small loose texts (the SHA-256 note, the link to the history) have a dark
-   translucent capsule behind, like the game's chat. */
-.note{color:#CBD8E8; font-size:14px; text-align:center; margin-top:26px}
-.note, .all-releases{display:block; width:fit-content; max-width:100%; margin-left:auto; margin-right:auto;
-  padding:9px 18px; background:rgba(0,0,0,.55); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
 
-/* Published versions (from the GitHub API), like the multiplayer server
-   list: dark rows, and the latest with the frame of the selected row. */
+/* ---------- THREE LEVELS: how it works ---------- */
+.lv ol{list-style:none; margin:0; padding:0; display:grid; gap:34px}
+.lv li{position:relative}
+.lv li>b{font-family:var(--f-mc); font-weight:400; font-size:32px; color:var(--mc-green);
+  text-shadow:3px 0 0 #000,-3px 0 0 #000,0 3px 0 #000,0 -3px 0 #000; -webkit-font-smoothing:none}
+.lv h3{margin:12px 0 8px; font-family:var(--f-mc); font-weight:400; font-size:16px; -webkit-font-smoothing:none}
+.lvb{display:none}
+@media (min-width:860px){
+  .lv{margin-top:44px}
+  .lvb{display:block; height:20px}
+  .lv.go .lvb u{width:100%; transition-duration:2.2s}
+  .lv ol{grid-template-columns:repeat(3,1fr); gap:44px}
+  .lv li{padding-top:14px; text-align:center; display:grid; justify-items:center; align-content:start}
+  .lv li>b{position:absolute; top:-64px}
+}
+.lv,.dlx,.mp,.lang-list{background:var(--panel); box-shadow:var(--bevel)}
+#como-funciona{padding-block:110px; padding-bottom:56px}
+.lv{padding:26px 22px; margin-top:32px}
+@media (min-width:860px){
+  .lv{padding:84px 34px 36px}
+}
+.lv p{max-width:23em; color:var(--soft); font-weight:400; text-shadow:none; font-size:15.5px}
+.lv h3{text-shadow:2px 2px 0 #000}
+
+
+/* ---------- DOWNLOADS: the system on the left, the published versions on the right ---------- */
+.all-releases{display:block; width:fit-content; max-width:100%; margin-left:auto; margin-right:auto; padding:9px 18px; background:rgba(0,0,0,.55);
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
 .releases{max-width:860px; margin:40px auto 0; text-align:left}
-.releases-title{font-family:var(--f-mc); font-weight:400; font-size:16px; margin-bottom:16px; text-align:center;
-  text-shadow:2px 2px 0 var(--mc-shadow); -webkit-font-smoothing:none}
 .release-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px}
-.release-list li{display:flex; align-items:center; gap:8px 16px; flex-wrap:wrap; padding:12px 18px;
-  background:rgba(0,0,0,.6); box-shadow:inset 0 0 0 2px transparent}
+.release-list li{display:flex; align-items:center; gap:8px 16px; flex-wrap:wrap; padding:12px 18px; background:rgba(0,0,0,.6);
+  box-shadow:inset 0 0 0 2px transparent}
 .release-list li:hover{box-shadow:inset 0 0 0 2px #808080}
 .release-list li.latest{box-shadow:inset 0 0 0 2px #FFFFFF}
-.rel-tag{font-family:var(--f-mc); font-size:16px; color:var(--mc-green); text-shadow:2px 2px 0 #204008; -webkit-font-smoothing:none}
+.rel-tag{font-family:var(--f-mc); font-size:16px; color:var(--mc-green); -webkit-font-smoothing:none}
 .rel-name{color:var(--text); font-size:15px; flex:1 1 220px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .rel-name:hover{color:var(--mc-hover)}
 .rel-date{color:#A8A8A8; font-size:13px}
@@ -292,143 +562,256 @@ a.card:hover h3{color:#1B1B1B}
 .release-empty a{color:var(--bright)}
 .all-releases{text-align:center; margin-top:20px; color:#CBD8E8; font-size:14px}
 .all-releases:hover{color:var(--mc-hover)}
+#descargas,.final{isolation:isolate; overflow-x:clip}
+.dh{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:18px 32px; margin-bottom:24px}
+.dh .h2{margin:0; flex:1 1 420px}
+.dt{display:none}
+.js .dt{display:flex; gap:4px}
+.dt button{display:flex; align-items:center; gap:9px; min-height:46px; padding:0 18px; border:0; color:#C3CEDB; font:600 15px/1 var(--f-body);
+  cursor:pointer}
+.dt svg{width:17px; height:17px; fill:currentColor}
+.dt [aria-selected=true]{color:#fff; box-shadow:inset 0 -4px 0 var(--mc-green)}
+.dlx{display:grid}
+.dlx>*{min-width:0; padding:clamp(24px,3.4vw,46px)}
+.dl1{display:grid; gap:34px; align-content:center}
+.js .dp{display:none}
+.js .dp.on{display:block}
+.di svg{width:56px; height:56px; fill:#fff}
+.dp h3{margin:18px 0 8px; font-family:var(--f-mc); font-weight:400; font-size:24px; line-height:1.35; text-shadow:3px 3px 0 #1c1c1c;
+  -webkit-font-smoothing:none}
+.dr{color:#C9D3DE}
+.dm1{min-height:1.65em; color:#9FB0C3; font-size:15px}
+.db{display:flex; flex-wrap:wrap; gap:12px; margin-top:20px}
+.db .btn{flex:1 1 210px; max-width:360px; min-height:60px; font-size:17px}
+.dl2{border-top:2px solid rgba(255,255,255,.12)}
+.dl2 h3{margin-bottom:6px; font-family:var(--f-mc); font-weight:400; font-size:16px; -webkit-font-smoothing:none}
+.dl2 .release-list{gap:0}
+.dl2 .release-list li,.dl2 .release-list li.latest{display:grid; grid-template-columns:86px minmax(0,1fr) auto; gap:2px 14px; padding:15px 0;
+  background:none; box-shadow:none; border-bottom:1px solid rgba(255,255,255,.13)}
+.dl2 .release-list li.release-empty{display:block}
+.dl2 .rel-name{white-space:normal; line-height:1.45}
+.dl2 .rel-date{line-height:24px}
+.dl2 .rel-badge{grid-column:2; justify-self:start; margin-top:4px}
+.dl2 .all-releases{width:auto; margin:18px 0 0; padding:0; background:none; backdrop-filter:none; text-align:left; font-weight:600;
+  text-decoration:underline; text-underline-offset:4px}
+@media (min-width:960px){
+  .dlx{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+  .dl2{border-top:0; border-left:2px solid rgba(255,255,255,.12)}
+}
+.stl{display:inline-flex; align-items:center; gap:7px; margin-left:6px; font-weight:600; text-decoration:underline; text-underline-offset:4px}
+.stl svg{width:15px; height:15px}
+@media (max-width:640px){
+  .dh{align-items:start}
+  .js .dt{width:100%}
+  .dt button{flex:1; justify-content:center; padding:0 8px; font-size:14px}
+  .dl2 .release-list li,.dl2 .release-list li.latest{grid-template-columns:76px minmax(0,1fr)}
+  .dl2 .rel-date{grid-column:2}
+}
+.dt .thumb span{display:flex; align-items:center; justify-content:center; gap:9px; flex:none; font:700 15px/1 var(--f-body)}
+.dt:has(.thumb) [aria-selected=true]{box-shadow:none}
+.dl2 li:nth-child(2){--k:1}
+.dl2 li:nth-child(3){--k:2}
+.dl2 li:nth-child(4){--k:3}
+#descargas{padding-bottom:clamp(210px,30vh,300px); padding-top:56px}
+.dt{position:relative; padding:3px; background:var(--panel); box-shadow:0 0 0 2px #000}
+.dt button{background:none}
+/* The mark of the chosen system slides and inverts what it covers. */
+.dt .thumb{position:absolute; display:flex; gap:4px; background:var(--mc-green); pointer-events:none;
+  transition:clip-path .38s cubic-bezier(.3,1.25,.4,1); inset:3px}
+.dt button:hover{color:#fff}
+.dl2,.dl2 .release-list li,.dl2 .release-list li.latest{border-color:var(--line)}
+.dl2{border-width:2px}
+.stl svg{fill:var(--mc-green)}
+.sta{font-size:15px; margin:2px 0 0; padding:16px 22px; background:var(--panel); box-shadow:var(--bevel); color:var(--soft); text-shadow:none;
+  max-width:none}
+.rel-tag,.loot b{text-shadow:2px 2px 0 #1F3815}
+.dt .thumb,.dt .thumb span{background-color:var(--fill); color:#fff}
 
-/* Request for a star: under the downloads and, on one line, under the closing button. */
-.star-ask{display:grid; gap:14px; justify-items:center; text-align:center; margin-top:34px}
-.star-ask p{color:#E2ECF6; background:rgba(0,0,0,.6); padding:8px 16px}
-.star-link{margin-top:20px; font-size:14px}
-.star-link a{display:inline-flex; align-items:center; gap:8px; color:#E2ECF6; background:rgba(0,0,0,.6); padding:8px 14px; text-decoration:underline}
-.star-link a:hover{color:var(--mc-hover)}
-.star-link .i{width:16px; height:16px; fill:currentColor}
 
-/* ---------- FAQ ---------- */
-/* Dark panels like the chat's background; the long questions are in the ordinary font. */
-.faq{max-width:900px; margin:44px auto 0; display:grid; gap:10px; text-align:left}
-.faq details{background:rgba(0,0,0,.6); padding:18px 22px; box-shadow:inset 0 0 0 2px transparent; transition:box-shadow .15s}
-.faq details:hover{box-shadow:inset 0 0 0 2px #808080}
-.faq details[open]{box-shadow:inset 0 0 0 2px #FFFFFF}
-.faq summary{font-weight:700; font-size:17px; cursor:pointer; list-style:none;
-  display:flex; justify-content:space-between; gap:16px; align-items:center}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+"; font-family:var(--f-mc); font-weight:400; color:var(--mc-yellow); font-size:24px; line-height:1; flex:none;
-  text-shadow:2px 2px 0 #3F3F15}
-.faq details[open] summary::after{content:"-"}
-.faq p{color:#C8D0DA; font-size:15px; margin-top:12px}
+/* ---------- GUIDES AND QUESTIONS: lists ---------- */
+.split2{display:grid; gap:30px}
+.split2>*{min-width:0}
+.sh a{text-decoration:underline}
+@media (min-width:960px){
+  .split2{grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr); gap:64px}
+  .sh{position:sticky; top:110px; align-self:start}
+}
+.gl a{display:grid; grid-template-columns:44px 1fr auto; gap:18px; align-items:center; padding:18px 6px;
+  border-bottom:2px solid rgba(255,255,255,.13)}
+.gl a:first-child,.ql details:first-child{border-top:2px solid rgba(255,255,255,.13)}
+.gl img{width:44px; height:44px; image-rendering:pixelated}
+.gl img.iso{image-rendering:auto}
+.gl h3{margin:0; line-height:1.4; display:block; font-size:17px; font-weight:600}
+.gl small{display:block; margin-top:2px; font-size:14.5px; line-height:1.5; color:#B5C0CC}
+.gl i{font-style:normal; font-size:22px; color:#8a97a6; transition:transform .15s}
+.gl a:hover i{transform:translateX(5px)}
+.ql summary{display:flex; justify-content:space-between; gap:16px; padding:17px 6px; font-size:17px; font-weight:600; cursor:pointer; list-style:none}
+.ql summary::-webkit-details-marker{display:none}
+.ql summary::after{font-family:var(--f-mc); font-size:24px; line-height:1; font-weight:400}
+.ql p{padding:0 44px 20px 6px; color:#C3CDD8; font-size:15.5px}
+.gl a{position:relative; isolation:isolate}
+.gl a::before{content:""; position:absolute; z-index:-1; inset:0; transform:scaleX(0); transform-origin:right;
+  transition:transform .28s steps(9,end)}
+.gl a h3,.gl a small,.gl a i{transition:color .12s .08s,transform .15s}
+@media (hover:hover){
+  .gl a:hover::before{transform:none; transform-origin:left}
+  .gl a:hover img{animation:hop .45s}
+}
+.gl a:focus-visible::before{transform:none}
+@keyframes hop{35%{transform:translateY(-9px) rotate(-6deg)} 70%{transform:translateY(0) scale(1.08,.92)}}
+.gl a{padding-inline:12px}
+/* Questions open with their height, not at once (site.js). */
+.ql details{border-bottom:2px solid rgba(255,255,255,.13); overflow:hidden}
+.ql summary::after,.ql [open] summary::after{content:"+"; transition:rotate .3s steps(6)}
+.ql [open]:not(.shut) summary::after{rotate:135deg}
+.sh .lead{font-size:17px}
+.ql summary:hover{color:#fff}
+.ql summary::after{color:var(--mc-green)}
+#guias{padding-top:0!important}
+.gl a:hover h3,.gl a:focus-visible h3{color:#fff}
+.gl a:hover small,.gl a:focus-visible small{color:#C9D3DE}
+.gl a:hover>i,.gl a:focus-visible>i{color:var(--mc-green)}
+.sh .btn{margin-top:22px}
+@media (max-width:640px){
+  .sh .btn{width:100%}
+}
+.sh a.btn{text-decoration:none}
 
-/* ---------- FINAL CTA + FOOTER ---------- */
+
+/* ---------- FINAL CALL, FOOTER AND PHONE BUTTON ---------- */
 .final{text-align:center; padding-block:clamp(72px,12vh,120px) clamp(48px,8vh,90px)}
-/* .lead has a max-width, so centring it needs automatic margins. */
 .final .lead{margin:0 auto 30px}
-.creeper{width:80px; margin:0 auto 26px; image-rendering:pixelated}
-/* Footer like the bottom of the game's title screen: darkened dirt,
-   the game's grey buttons with the icons of the app's "About" window, the version
-   in the left corner and the legal notice on the right, where the game puts its copyright.
-   It is opaque and covers the fixed ground of the background on reaching the end. */
-footer{position:relative; background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.7) 45%),
-  url("mc/dirt.webp") 0 0/48px 48px; image-rendering:pixelated; box-shadow:0 -2px 0 #000, 0 -4px 0 rgba(255,255,255,.1)}
-footer .wrap{padding-block:30px calc(16px + env(safe-area-inset-bottom,0px))}
-footer nav{display:flex; flex-wrap:wrap; justify-content:center; gap:10px}
-.foot-bar{display:flex; justify-content:space-between; align-items:baseline; gap:6px 24px; flex-wrap:wrap; margin-top:26px}
+footer{position:relative; image-rendering:pixelated}
+footer nav{flex-wrap:wrap; justify-content:center; gap:10px}
+.foot-bar{display:flex; justify-content:space-between; align-items:baseline; gap:6px 24px; flex-wrap:wrap}
 .foot-ver{font-family:var(--f-mc); font-size:16px; color:#FFFFFF; text-shadow:2px 2px 0 var(--mc-shadow); -webkit-font-smoothing:none}
-.foot-privacy{font-size:11px; color:#A9B2BE; image-rendering:auto}
-.foot-legal{font-size:11px; color:#A9B2BE; image-rendering:auto}
-
-/* Fixed download button at the bottom on a phone; it hides on reaching the downloads section. */
-.dock{position:fixed; z-index:55; left:var(--gut); right:var(--gut);
-  bottom:calc(12px + env(safe-area-inset-bottom,0px)); display:none;
+.dock{position:fixed; z-index:55; left:var(--gut); right:var(--gut); bottom:calc(12px + env(safe-area-inset-bottom,0px)); display:none;
   transition:transform .25s, opacity .25s}
 .dock.away{transform:translateY(140%); opacity:0; pointer-events:none}
+@media (max-width:640px){
+  .dock{display:flex}
+}
+.final{padding-bottom:clamp(230px,34vh,330px)}
+footer{background:linear-gradient(180deg,rgba(6,9,15,.62),rgba(4,6,10,.86) 60%),url("mc/dirt.webp") 0 0/48px 48px; box-shadow:none}
+.final .hero-cta{justify-content:center; margin-top:26px}
+.final .btn svg{width:20px; height:20px; fill:currentColor}
+footer .wrap{padding-block:44px calc(26px + env(safe-area-inset-bottom,0px))}
+.fg{display:grid; gap:34px 28px; grid-template-columns:1fr 1fr}
+.fb0{grid-column:1/-1}
+.fb0 p{margin-top:14px; max-width:30em; font-size:15px; color:#C3CDD8}
+footer .foot-ver{font:600 14px/1.4 var(--f-body); color:#9FB0C3; text-shadow:none}
+footer nav{display:block}
+footer nav b{display:block; margin-bottom:12px; font:600 15px/1.3 var(--f-body); color:#fff}
+footer ul{list-style:none; margin:0; padding:0; display:grid; gap:2px}
+footer li a{display:inline-block; padding:5px 0; font-size:15px; line-height:1.45; color:#C3CDD8}
+footer li a.all{font-weight:600; color:#fff}
+footer li a:hover{color:var(--mc-green)}
+footer img{image-rendering:auto}
+.foot-bar{margin-top:34px; padding-top:18px; border-top:2px solid var(--line); font-size:13px; line-height:1.5; color:#A9B5C2}
+@media (min-width:960px){
+  .fg{grid-template-columns:1.25fr .7fr 1.7fr .8fr}
+  .fb0{grid-column:auto}
+}
+@media (max-width:640px){
+  .fg nav:nth-of-type(2){grid-column:1/-1; order:3}
+  footer .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+}
+footer li a:has(svg){display:inline-flex; align-items:center; gap:10px}
+footer li svg{width:18px; height:18px; flex:none; fill:currentColor}
+
 
 /* ---------- ENTRANCE ANIMATIONS ---------- */
 /* "placing a block": it falls, squashes on landing and lets off a flash */
 .reveal{opacity:0; transform:translateY(34px) scale(.97)}
-/* Without JavaScript nothing makes them appear: they are shown as they are instead of staying invisible. */
-@media (scripting: none){
+@media (scripting:none){
   .reveal{opacity:1; transform:none}
-  .build > span{opacity:1; transform:none}
+  .build>span{opacity:1; transform:none}
   .chunk{clip-path:none}
 }
-/* The headlines arrive as ordinary text and site.js splits them into words (class "split") when
-   the script, which is deferred, runs. In between, the whole headline was visible, vanished and
-   was put together again: a flicker in the largest element of the front page. With JavaScript on
-   the unsplit headline is hidden until then; without it, it stays visible (above). */
 @media (scripting: enabled){
   .build:not(.split){opacity:0}
 }
 /* Safety net: if site.js never gets to run (not downloaded, fails before finishing),
    `html.reveal-ready` is never set and after 3 s what was hidden is shown as it is instead of
    leaving the page blank. With a healthy script the mark is set at once and this does not apply. */
-html:not(.reveal-ready) .reveal,
-html:not(.reveal-ready) .build:not(.split),
-html:not(.reveal-ready) .chunk{animation:shownow .01s 3s forwards}
+html:not(.reveal-ready) .reveal,html:not(.reveal-ready) .build:not(.split),html:not(.reveal-ready) .chunk{animation:shownow .01s 3s forwards}
 @keyframes shownow{to{opacity:1; transform:none; clip-path:none}}
 .reveal.in{animation:place .58s cubic-bezier(.2,1.5,.35,1) forwards}
-@keyframes place{
-  0%{opacity:0; transform:translateY(34px) scale(.97)}
-  60%{opacity:1; transform:translateY(0) scale(1.03,.95)}
-  100%{opacity:1; transform:translateY(0) scale(1)}
-}
-/* headlines that are put together word by word, like blocks clicking into place */
-.build > span{display:inline-block; opacity:0; transform:translateY(-26px) rotate(-6deg)}
-/* Shorter than before (.5 s and .07 s per word): the headline is the largest element of the
-   front page, and until it finishes settling it does not count as painted. */
-.build.in > span{animation:snap .4s cubic-bezier(.2,1.6,.4,1) forwards; animation-delay:calc(var(--i) * .05s)}
+@keyframes place{0%{opacity:0; transform:translateY(34px) scale(.97)} 60%{opacity:1; transform:translateY(0) scale(1.03,.95)} 100%{opacity:1; transform:translateY(0) scale(1)}}
+.build>span{display:inline-block; opacity:0; transform:translateY(-26px) rotate(-6deg)}
+.build.in>span{animation:snap .4s cubic-bezier(.2,1.6,.4,1) forwards; animation-delay:calc(var(--i) * .05s)}
 @keyframes snap{to{opacity:1; transform:translateY(0) rotate(0)}}
 /* "chunk loading": the block appears in vertical strips, like terrain being generated */
 .chunk{clip-path:inset(0 100% 0 0)}
 .chunk.in{animation:chunkin .8s steps(8,end) forwards}
 @keyframes chunkin{to{clip-path:inset(0 0 0 0)}}
 
+
+/* ---------- MOVEMENT ---------- */
+/* Everything hangs from html.mo, which only exists with JavaScript and without "reduce motion". No text of
+   the page depends on the scroll to be read. */
+/* A strip of colour passes and leaves the title behind. */
+.mo .sweep{position:relative; width:fit-content}
+.mo .sweep>span{opacity:0}
+.mo .sweep.go::after{animation:strip .85s steps(14,end) both}
+.mo .sweep.go>span{animation:shown .01s .42s both}
+@keyframes shown{to{opacity:1}}
+@keyframes strip{0%{transform:scaleX(0); transform-origin:left} 48%{transform:scaleX(1); transform-origin:left} 52%{transform:scaleX(1); transform-origin:right} 100%{transform:scaleX(0); transform-origin:right}}
+/* Lists arrive from their side, the icon a moment later, like an item landing in its slot. */
+.mo .it{opacity:0; transform:translateX(-26px)}
+.mo .flip .it{transform:translateX(26px)}
+.mo .it.go{opacity:1; transform:none; transition:opacity .5s calc(var(--k,0)*70ms),transform .6s cubic-bezier(.2,.8,.2,1) calc(var(--k,0)*70ms)}
+.mo .it.go>img{animation:drop .5s cubic-bezier(.3,1.5,.5,1) calc(var(--k,0)*70ms + .15s) both}
+@keyframes drop{from{opacity:0; transform:translateY(-22px) scale(1.25)}}
+@keyframes pop{0%{transform:scale(.4)} 60%{transform:scale(1.18)} 100%{transform:none}}
+@supports (animation-timeline:view()){
+  @media (min-width:980px){
+    .mo .cs{animation:drift linear both; animation-timeline:view()}
+  }
+}
+@keyframes drift{from{translate:0 46px} to{translate:0 -46px}}
+/* Crafting: the grid fills, the arrow runs and the result comes out. */
+.mo .craft .cg img,.mo .chest .slot img{opacity:0}
+.mo .go .slot img{animation:drop .42s cubic-bezier(.3,1.5,.5,1) calc(var(--k,0)*75ms) both; opacity:1}
+.mo .craft .big img{opacity:0}
+.mo .craft.go .big img{opacity:1; animation:none}
+.mo .craft.run .arr::after{animation:arrow .55s steps(11,end)}
+.mo .craft.run .big img{animation:pop .35s .42s both}
+@keyframes arrow{from{transform:scaleX(0)} to{transform:scaleX(1)}}
+/* Multiplayer: the bars rise, the friends come in one by one and the address is typed. */
+.mo .pg5 u{transform:scaleY(0); transform-origin:bottom}
+.mo .go .pg5 u{transform:none; transition:transform .2s steps(3) calc(.2s + var(--k)*110ms)}
+.mo .mul li{opacity:0; transform:translateY(12px)}
+.mo .mul.go li{opacity:1; transform:none; transition:.35s calc(.7s + var(--k)*.55s)}
+.mo .addr{clip-path:inset(0 100% 0 0)}
+.mo .go .addr{clip-path:inset(0); transition:clip-path 1.1s steps(31) 2.3s}
+.mo .night li{opacity:0; transform:translateY(20px)}
+.mo .night.go li{opacity:1; transform:none; transition:.5s calc(var(--k)*.32s)}
+.mo .night.go .xb u{transition-delay:calc(.3s + var(--k)*.32s)!important}
+/* Three levels: the bar follows the scroll and each number jumps when the experience reaches it. */
+.mo .lvb u{width:calc(var(--p,0)*100%)!important; transition:none!important}
+.mo .lv li.on>b{animation:pop .4s both}
+/* Downloads: the panel opens like a pair of piston doors. */
+.mo .dlx{clip-path:inset(-70px 50%)}
+.mo .dlx.go{animation:doors .75s steps(16,end) both}
+@keyframes doors{from{clip-path:inset(-70px 50%)} to{clip-path:inset(-70px -70px)}}
+.mo .dp.on.sw .di svg{animation:pop .4s both}
+.mo .dp.on.sw>*{animation:side .4s cubic-bezier(.2,.8,.2,1) both}
+.mo .dp.on.sw>:nth-child(n+3){animation-delay:.06s}
+.mo .dp.on.sw>:last-child{animation-delay:.12s}
+@keyframes side{from{opacity:0; transform:translateX(24px)}}
+.mo .dl2 li{opacity:0}
+.mo .dlx.go .dl2 li{animation:side .45s calc(.45s + var(--k,0)*.09s) cubic-bezier(.2,.8,.2,1) both; opacity:1}
+.mo .ql [open]:not(.shut) p{animation:answer .4s .06s both}
+@keyframes answer{from{opacity:0; transform:translateY(-10px)}}
+.mo .sweep::after{content:""; position:absolute; inset:-3px -8px; transform:scaleX(0); transform-origin:left; background:var(--fill)}
+
+
+/* ---------- REDUCED MOTION ---------- */
 @media (prefers-reduced-motion:reduce){
-  .reveal,.build,.build > span,.chunk{opacity:1 !important; transform:none !important;
-    clip-path:none !important; animation:none !important}
+  .reveal,.build,.build>span,.chunk{opacity:1 !important; transform:none !important; clip-path:none !important; animation:none !important}
   html{scroll-behavior:auto}
   .star,.water{animation:none}
   .leaf{display:none}
+  .xb u,.lvb u{transition:none}
 }
-
-/* ---------- SIZES ---------- */
-/* The game's font changes in steps of 8 px to stay sharp. The height counts
-   too: on a short screen like a 13" laptop's at 150 % (1280x650) the
-   large headline pushed the buttons out of the first view. */
-@media (min-width:700px){ .h2{font-size:32px} }
-@media (min-width:900px) and (min-height:700px){ .hero h1{font-size:40px} }
-@media (min-width:1300px) and (min-height:820px){ .hero h1{font-size:48px} .h2{font-size:40px} }
-/* Side by side: wide landscape screen. */
-@media (min-width:1000px) and (min-aspect-ratio:6/5){
-  .hero{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr); gap:clamp(32px,4vw,56px);
-    min-height:calc(100svh - var(--nav-h) - 10px)}
-}
-/* The bar fits what it really measures in each language (the sections in French are
-   much longer than in English): the script first tries to tighten it (.tight: the
-   button loses its second line, which is decorative) and, if it still
-   does not fit, moves the sections into the drop-down menu (.compact). */
-.nav.tight .dlbtn-txt i{display:none}
-.nav.compact nav{display:none}
-.nav.compact .menu-btn{display:inline-flex; margin-left:0}
-.nav.compact .wrap > .langs{margin-left:auto}
-@media (max-width:640px){
-  :root{--nav-h:60px}
-  .nav .wrap > .dlbtn{display:none}
-  .nav.compact .menu-btn,.menu-btn{margin-left:10px}
-  .dock{display:flex}
-  .hero-cta .btn{flex:1 1 100%}
-  .shot{transform:none}
-  .sun,.moon{left:-64px; width:128px; height:128px}
-  .moon{top:calc(62vh - 128px)}
-  .lead{font-size:16px}
-  footer .wrap{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
-}
-[hidden]{display:none !important}
-
-/* Discord line at the end of each guide. */
-.guide-help{padding-block:clamp(32px,6vh,56px) 0}
-.guide-help .wrap{display:flex; flex-wrap:wrap; gap:14px 20px; justify-content:center; align-items:center; text-align:center}
-.guide-help p{margin:0; color:var(--gui-text, inherit)}
-
-/* Discord link standing out in the bar (and in the phone menu, which copies these links). */
-.nav-dc{display:inline-flex; align-items:center; gap:7px; background:#5865F2; color:#fff; padding:5px 12px;
-  box-shadow:inset 2px 2px 0 #7C88FF, inset -2px -2px 0 #3B45B8, 0 0 0 2px #000; text-shadow:2px 2px 0 rgba(0,0,0,.45)}
-.nav-dc svg{width:18px; height:18px; flex:none; fill:currentColor}
-.nav-dc:hover,.nav-dc:focus-visible{background:#6D79FF; color:#fff; outline:none}
-.menu .nav-dc{margin:4px 0}

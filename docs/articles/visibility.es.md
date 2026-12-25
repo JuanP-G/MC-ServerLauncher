@@ -109,7 +109,8 @@ GitHub sobre actividad no auténtica y rompe la confianza que se busca al no lle
 
 La landing compite por «servidor de Minecraft», una búsqueda muy disputada. Las guías apuntan a
 búsquedas largas y específicas, donde una página dedicada puede ganar. Hay cinco, cada una en los cinco
-idiomas (25 páginas):
+idiomas (25 páginas), y una página por idioma que las reúne (`/guias/`, `/en/guides/`, `/de/guides/`,
+`/fr/guides/`, `/pt/guides/`):
 
 | Guía (`id`) | Búsqueda a la que responde | Español |
 | --- | --- | --- |
@@ -123,7 +124,9 @@ Las demás lenguas viven en `/en/guides/`, `/de/guides/`, `/fr/guides/` y `/pt/g
 propio título, descripción, `canonical`, `hreflang` (las cinco versiones más `x-default`) y datos
 estructurados (`Article`, `HowTo`, `FAQPage` y `BreadcrumbList`; `comparativa` no lleva `HowTo` porque no es un procedimiento). Google ya no pinta el resultado
 enriquecido de `HowTo` y `FAQPage` en la mayoría de sitios, pero los datos siguen ayudando a entender la
-página.
+página. La página que las reúne es una `CollectionPage` con las guías como `ItemList`. La app, el sitio y el editor
+son los mismos tres `@id` en todas (`#app`, `#website`, `#organization`), así que un buscador o un asistente lee las
+35 páginas como un solo proyecto.
 
 **Dónde está el texto.** Cada guía es un único archivo, `web/_i18n/guides/<id>.json`, con los cinco
 idiomas dentro; el español marca la estructura (bloques, pasos y preguntas). Las páginas no se editan a
@@ -133,12 +136,26 @@ que las guías heredan sus cambios y su traducción de la interfaz sin repetirlo
 
 **Estilos y script son archivos.** El CSS y el JavaScript de la landing son `web/assets/site.css` y
 `web/assets/site.js`, y el CSS propio de las guías es `web/assets/guide.css` (se genera desde `GUIDE_CSS` en
-`guides.py`); las páginas los enlazan, así que cada una pesa unos 35 KB en lugar de 90 y el navegador guarda una
+`guides.py`); las páginas los enlazan, así que el navegador guarda, para todo el sitio, una
 sola copia. `build.py` pone `?v=<resumen>` en esas URLs, de modo que un cambio llega a los visitantes en el acto.
 Lo que cambia con el idioma (la etiqueta «ÚLTIMA», el formato de las fechas, el aviso de listado no disponible)
 viaja en atributos `data-` de la etiqueta del script, traducidos con `strings.json` como cualquier otro texto. La
 política de contenido ya no necesita hashes de script (`script-src 'self'`, nada más), y la generación falla
 si una página lleva código en línea.
+
+**La simulación de la app.** La ventana de la cabecera de la landing no es una imagen: es una copia pequeña de la app
+que funciona (`web/assets/demo/demo.js` y `demo.css`), con servidores inventados y nada real detrás. La página llega
+con la captura, que es también lo que ven los buscadores y quien no tiene JavaScript, y `site.js` carga la copia cuando
+la página ya ha terminado y el navegador está libre (en el móvil, solo si se pide), así que no hace más lenta la página. Sus textos son los de la propia app:
+`python web/_tools/demo_assets.py` los toma de `Strings*.resx`, de las notas de versión y de los resúmenes de la
+tienda, y escribe `data.<idioma>.js`. Lo que la app no tiene (los nombres de los servidores, el chat) está en
+`web/_i18n/demo.json`, en los cinco idiomas. **Ejecútalo, y después `build.py`, en cada versión**, y también cuando
+cambie una pantalla que la copia enseña: si no, la web sigue mostrando la versión anterior. Si cambia el aspecto de
+una pantalla, hay que cambiarlo a mano en `demo.js`.
+
+**El resto del decorado.** Cada escena de la landing es ante todo texto: los inventarios, el suelo que se puede picar y
+la antorcha son adornos que añade `site.js`, ocultos a los lectores de pantalla. Con «reducir movimiento» activado no
+se mueve nada y todo está en su sitio desde el principio.
 
 **Contador y cabeceras.** El `count.js` de GoatCounter (licencia ISC, 9 KB) está copiado en `web/assets/count.js` y
 se sirve desde el propio sitio: un script de otro dominio sin atributo `integrity` corre con la página entera a su
@@ -166,7 +183,10 @@ aspecto de Minecraft; el «404» de piedra (`code.webp`) sale de la textura de p
 cadena, si su estructura no coincide con la del español, si algún texto largo es idéntico al español (sin
 traducir), si un `title` pasa de 78 caracteres o una `description` se sale de 70–175, o si un enlace
 interno `{guide:id}` no existe. También reescribe las entradas de las guías en `sitemap.xml` (entre los
-marcadores `guides:start` y `guides:end`) y las tarjetas de la sección «Guías» de la landing.
+marcadores `guides:start` y `guides:end`) y las tarjetas de la sección «Guías» de la landing. En la landing falla
+además si un texto que se ve o se lee en voz alta (`alt`, `aria-label`...) es igual que en español: una frase nueva no
+puede publicarse sin traducir. Los nombres propios y las cifras que de verdad coinciden van en `SAME_TEXT`, en
+`build.py`. Una clave corta de `strings.json` lleva lo que la rodea (`>Guías<`) para no casar dentro de otra frase.
 
 **Qué buscaba la gente (22 de octubre de 2026).** Search Console, últimos 28 días: 12 clics, 177 impresiones
 y posición media 16,8. Las consultas con clics son de marca (`mc server launcher`, `server launcher`); las de
@@ -191,10 +211,11 @@ guías y `sitemap.xml`), `<html lang="pt-BR">`, `og:locale` `pt_BR` y `inLanguag
 Esa correspondencia vive en `HREFLANG` de `guides.py`. Los nombres de botones entre «» son los de la propia app,
 que sigue en portugués de Portugal.
 
-**Añadir una guía.** Crea `web/_i18n/guides/<id>.json` copiando una existente (slugs, fechas, `icon` y
-los cinco idiomas), añade su tarjeta en español a la sección `#guias` de `web/index.html` (el texto de la
-tarjeta es `card_title` / `card_desc` y la ruta es la del slug en español) y ejecuta
-`python web/_i18n/build.py`. `ping-indexnow.py` la recoge sola. Los bloques disponibles son `h2`, `p`, `ul`,
+**Añadir una guía.** Crea `web/_i18n/guides/<id>.json` copiando una existente (slugs, fechas, `icon`, `order`, la
+necesidad que resuelve en `need` y los cinco idiomas), añádela en español a los tres sitios de `web/index.html` que
+listan las guías (el menú, la sección `#guias` y el pie), con `card_title` / `card_desc` como texto y
+la ruta del slug en español como enlace, y ejecuta `python web/_i18n/build.py`. La página que las reúne se actualiza
+sola. `ping-indexnow.py` la recoge sola. Los bloques disponibles son `h2`, `p`, `ul`,
 `tip`, `steps` y `table` (cuatro columnas máximo; en el móvil se apila). Con `"howto": false` la guía no
 genera `HowTo`; si no, este usa su último bloque `steps`. Cambia `modified` cuando la edites de
 verdad: es lo que ve el sitemap. Las cinco entradas de la portada quedan fuera del bloque generado:

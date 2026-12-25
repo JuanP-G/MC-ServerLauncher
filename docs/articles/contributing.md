@@ -291,7 +291,9 @@ Each of these is here because breaking it shipped a bug that no test caught at t
   `web/index.html`, `web/_i18n/strings.json`, `web/assets/site.js` or `site.css`.** The script writes
   `web/en`, `de`, `fr`, `pt`, the guides and the `?v=` hash of every fingerprinted file; a `web-pages`
   job in `tests.yml` regenerates them on a clean checkout and fails on any difference, so a source
-  edited without the generator cannot reach `main`.
+  edited without the generator cannot reach `main`. The simulation of the app on the landing takes its texts from
+  the app: at every release, and when a screen it shows changes, run `python web/_tools/demo_assets.py` first
+  ([visibility](visibility.md), *The simulation of the app*).
 - **The architecture diagrams are generated from `docs/diagrams/diagrams.json`.** It holds both languages
   and, for every step, the file and the text of the code it stands for. When a change moves or renames that
   code, or changes what a flow sends or receives, edit the file, run `python docs/diagrams/build.py` and
@@ -453,6 +455,18 @@ This repository treats the documentation as part of the change, not as follow-up
   `.github/copilot-instructions.md` and `CLAUDE.md` so AI assistants suggest the same thing a
   reviewer would ask for.
 - A new **user-facing string** → all five `.resx` files (a test enforces this one).
+- A change in **how the app looks** → the two places that show the app, in the same pull request:
+  1. The **GIFs and screenshots of the README** that show it, recorded again: `docs/media/en` and `docs/media/es`,
+     and `docs/screenshots`.
+  2. The **simulation on the website**: `web/assets/demo/demo.js` and `demo.css` by hand, then
+     `python web/_tools/demo_assets.py` and `python web/_i18n/build.py`
+     ([visibility](visibility.md), *The simulation of the app*).
+
+  `python tools/visual-docs/check.py` says which pictures show each view you changed, and the
+  `visual-docs.yml` workflow runs it on every pull request and fails when one of the two is missing. It only
+  sees that a view (`.axaml`) changed, so when nothing looks different, say why in the description, one line each:
+  `No new GIF: <why>` and `No demo change: <why>`. A new view goes in the table of that script. A change of look
+  that comes from C# and not from a view is not detected: that one is on whoever makes it.
 
 The English and Spanish pages are the same document twice. Updating one and not the other is how a
 reader ends up trusting a page that is quietly a version behind.

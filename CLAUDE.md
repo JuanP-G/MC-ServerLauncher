@@ -73,6 +73,12 @@ The GitHub release is written from the same file, so the app and GitHub say the 
   `architecture.md` + `architecture.es.md`, and so on). The checklist is in the pull request template.
 - The translated web pages are generated: after touching `web/index.html`, `web/_i18n/strings.json`,
   `web/assets/site.js` or `site.css`, run `python web/_i18n/build.py` and commit what it writes (CI checks).
+  At every release, and when a screen the landing's simulation shows changes, run
+  `python web/_tools/demo_assets.py` first: its texts come from the app.
+- **A change in how the app looks is not finished until both places that show it are**: record again the README's
+  GIFs and screenshots that show it (`docs/media/en` **and** `es`, `docs/screenshots`) and update the website's
+  simulation (`web/assets/demo/demo.js`, `demo.css`; then `demo_assets.py` and `build.py`). Do both in the same
+  pull request, without waiting to be asked. `python tools/visual-docs/check.py` says which ones; CI runs it.
 - The architecture diagrams are generated from `docs/diagrams/diagrams.json`: after changing code a flow
   cites or what it sends, edit it, run `python docs/diagrams/build.py` and commit `docs/diagrams/img/`.
 - `web/news.json` **expires** (60 days, written by `tools\signing\sign-news.ps1`): renew it, raising `seq`,

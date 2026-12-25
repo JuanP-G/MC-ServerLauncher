@@ -108,7 +108,8 @@ inauthentic activity, and it would break the trust that having no telemetry is m
 ## Guides for specific searches
 
 The landing competes for "Minecraft server", a very crowded search. The guides target long, specific
-searches, where a dedicated page can win. There are five, each in all five languages (25 pages):
+searches, where a dedicated page can win. There are five, each in all five languages (25 pages), and one page per
+language that gathers them (`/guias/`, `/en/guides/`, `/de/guides/`, `/fr/guides/`, `/pt/guides/`):
 
 | Guide (`id`) | Search it answers | English |
 | --- | --- | --- |
@@ -122,6 +123,9 @@ Spanish lives at `/guias/<slug>/` and the other languages at `/de/guides/`, `/fr
 `/pt/guides/`. Each page has its own title, description, `canonical`, `hreflang` (all five versions plus
 `x-default`) and structured data (`Article`, `HowTo`, `FAQPage` and `BreadcrumbList`; `comparativa` has no `HowTo` because it is not a procedure). Google no longer
 shows the `HowTo` and `FAQPage` rich results for most sites, but the data still helps it understand the page.
+The page that gathers them is a `CollectionPage` with the guides as an `ItemList`. App, site and publisher are the
+same three `@id`s everywhere (`#app`, `#website`, `#organization`), so a search engine or an assistant reads the 35
+pages as one project.
 
 **Where the text lives.** Each guide is a single file, `web/_i18n/guides/<id>.json`, with all five
 languages inside; Spanish sets the structure (blocks, steps and questions). The pages are not edited by
@@ -131,11 +135,26 @@ guides inherit its changes and its interface translation without repeating them.
 
 **Styles and script are files.** The landing's CSS and JavaScript are `web/assets/site.css` and
 `web/assets/site.js`, and the guides' own CSS is `web/assets/guide.css` (generated from `GUIDE_CSS` in
-`guides.py`); the pages link them, so each page is about 35 KB instead of 90 and the browser keeps one copy.
+`guides.py`); the pages link them, so the browser keeps one copy of them for the whole site.
 `build.py` puts `?v=<hash>` on those URLs, so a change reaches visitors at once. What changes with the language
 (the "LATEST" badge, the date locale, the "could not load the list" notice) travels in `data-` attributes on the
 script tag, translated through `strings.json` like any other text. The content-security policy therefore needs
 no script hashes (`script-src 'self'`, nothing else), and generation fails if a page carries inline code.
+
+**The simulation of the app.** The window at the top of the landing is not a picture: it is a small copy of the app
+that works (`web/assets/demo/demo.js` and `demo.css`), with invented servers and nothing real behind it. The page
+arrives with the screenshot, which is also what search engines and people without JavaScript see, and `site.js`
+loads the copy once the page has finished loading and the browser is idle (on a phone, only when it is asked for),
+so it does not slow the page down. Its texts are the app's
+own: `python web/_tools/demo_assets.py` takes them from `Strings*.resx`, the release notes and the store's
+summaries and writes `data.<language>.js`. What the app does not have (the names of the servers, the chat) is in
+`web/_i18n/demo.json`, in the five languages. **Run it, and then `build.py`, at every release**, and also when a
+screen that the copy shows changes: otherwise the website keeps showing the previous version. A change in how a
+screen looks has to be made in `demo.js` by hand.
+
+**The rest of the scenery.** Each scene of the landing is text first: the inventories, the ground you can mine and
+the torch are decoration that `site.js` adds, hidden from screen readers. With "reduce motion" on nothing moves and
+everything is in place from the start.
 
 **Counter and headers.** GoatCounter's `count.js` (ISC licence, 9 KB) is copied into `web/assets/count.js` and
 served from the site itself: a script from another domain without an `integrity` attribute runs with the whole
@@ -162,7 +181,10 @@ the stone "404" (`code.webp`) is rendered from the game's stone texture by `web/
 if its structure differs from the Spanish one, if a long text is identical to the Spanish (untranslated), if
 a `title` is over 78 characters or a `description` is outside 70–175, or if an internal `{guide:id}` link
 does not exist. It also rewrites the guides' entries in `sitemap.xml` (between the `guides:start` and
-`guides:end` markers) and the cards of the landing's "Guides" section.
+`guides:end` markers) and the cards of the landing's "Guides" section. For the landing it also fails when a text that
+is seen or read aloud (`alt`, `aria-label`...) is the same as in Spanish: a new sentence cannot be published
+untranslated. Proper names and figures that really are the same go in `SAME_TEXT` in `build.py`. A short key in
+`strings.json` carries its surroundings (`>Guías<`) so that it does not match inside another sentence.
 
 **What people searched for (October 22, 2026).** Search Console, last 28 days: 12 clicks, 177 impressions
 and an average position of 16.8. The queries with clicks are brand ones (`mc server launcher`, `server
@@ -187,9 +209,10 @@ servidor de minecraft"). The URL stays `/pt/` and the internal key stays `pt`; w
 in the structured data. That mapping lives in `HREFLANG` in `guides.py`. The button names between quotes are the
 app's own, and the app is still in European Portuguese.
 
-**Adding a guide.** Create `web/_i18n/guides/<id>.json` by copying an existing one (slugs, dates, `icon` and
-the five languages), add its Spanish card to the `#guias` section of `web/index.html` (the card text is
-`card_title` / `card_desc` and the link is the Spanish slug's path) and run `python web/_i18n/build.py`.
+**Adding a guide.** Create `web/_i18n/guides/<id>.json` by copying an existing one (slugs, dates, `icon`, `order`, the
+`need` it solves and the five languages), add it in Spanish to the three places of `web/index.html` that list the
+guides (the menu, the `#guias` section and the footer), with `card_title` / `card_desc` as text and
+the Spanish slug's path as link, and run `python web/_i18n/build.py`. The page that gathers the guides updates itself.
 `ping-indexnow.py` picks it up by itself. The available blocks are `h2`, `p`, `ul`, `tip`, `steps` and `table`
 (four columns at most; it stacks on mobile). With `"howto": false` the guide generates no `HowTo`; otherwise it
 uses its last `steps` block. Change `modified` only when you really edit it: the sitemap shows it.

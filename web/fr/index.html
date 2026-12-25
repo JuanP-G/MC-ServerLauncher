@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://api.github.com https://mc-serverlauncher.goatcounter.com; img-src 'self' data: https://mc-serverlauncher.goatcounter.com; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' https://api.github.com https://mc-serverlauncher.goatcounter.com; img-src 'self' data: https://mc-serverlauncher.goatcounter.com; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- ================================================================================
      DIRECCIÓN DEL SITIO — es la de Vercel, que es la versión canónica.
@@ -53,15 +53,15 @@
 <!-- La captura solo es lo primero que se ve en pantallas anchas; en móvil queda bajo el titular y
      precargarla le quitaría ancho de banda al CSS y a las fuentes. -->
 <link rel="preload" as="image" type="image/webp" media="(min-width: 900px)" fetchpriority="high"
-      imagesrcset="../assets/app-screenshot-960.webp 960w, ../assets/app-screenshot-1600.webp 1600w" imagesizes="50vw">
+      imagesrcset="../assets/app-screenshot-640.webp 640w, ../assets/app-screenshot-960.webp 960w, ../assets/app-screenshot-1600.webp 1600w" imagesizes="(min-width: 1000px) 660px, 86vw">
 <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/inter-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff" href="../assets/mc/minecraft.woff" crossorigin>
-<link rel="preload" as="image" href="../assets/mc/button_hover.webp">
 
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
+  "@id": "https://mc-server-launcher.vercel.app/#app",
   "name": "MC-ServerLauncher",
   "alternateName": "MC Server Launcher",
   "applicationCategory": "GameApplication",
@@ -77,7 +77,22 @@
   "image": ["https://mc-server-launcher.vercel.app/assets/brand-logo.png", "https://mc-server-launcher.vercel.app/assets/og/fr.jpg"],
   "screenshot": "https://mc-server-launcher.vercel.app/assets/app-screenshot.jpg",
   "applicationSubCategory": "Minecraft server manager",
+  "featureList": [
+    "Crée des serveurs en 2 minutes",
+    "Mods et plugins de Modrinth",
+    "Change de type sans perdre le monde",
+    "Joue avec tes amis par Internet",
+    "Aussi depuis Bedrock",
+    "Console, joueurs et statistiques",
+    "S’arrête tout seul quand il est vide",
+    "N’utilise que la mémoire dont il a besoin",
+    "Te prévient quand il est à la limite",
+    "Il se relève tout seul des plantages",
+    "Sauvegardes automatiques",
+    "Garde le serveur que tu as déjà"
+  ],
   "author": { "@type": "Person", "name": "JuanP-G", "url": "https://github.com/JuanP-G" },
+  "publisher": { "@id": "https://mc-server-launcher.vercel.app/#organization" },
   "sameAs": ["https://github.com/JuanP-G/MC-ServerLauncher", "https://www.youtube.com/@mcserverlauncher", "https://alternativeto.net/software/mc-serverlauncher/about/", "https://discord.gg/zS6u7CPxh8"]
 }
 </script>
@@ -85,18 +100,22 @@
 {
   "@context": "https://schema.org",
   "@type": "WebSite",
+  "@id": "https://mc-server-launcher.vercel.app/#website",
   "name": "MC-ServerLauncher",
   "alternateName": "MC Server Launcher",
-  "url": "https://mc-server-launcher.vercel.app/fr/"
+  "url": "https://mc-server-launcher.vercel.app/",
+  "inLanguage": ["es", "en", "de", "fr", "pt-BR"],
+  "publisher": { "@id": "https://mc-server-launcher.vercel.app/#organization" }
 }
 </script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "Organization",
+  "@id": "https://mc-server-launcher.vercel.app/#organization",
   "name": "MC Server Launcher",
   "alternateName": "MC-ServerLauncher",
-  "url": "https://mc-server-launcher.vercel.app/fr/",
+  "url": "https://mc-server-launcher.vercel.app/",
   "logo": "https://mc-server-launcher.vercel.app/assets/brand-logo.png",
   "sameAs": ["https://github.com/JuanP-G/MC-ServerLauncher", "https://www.youtube.com/@mcserverlauncher", "https://alternativeto.net/software/mc-serverlauncher/about/"]
 }
@@ -112,7 +131,7 @@
   "tool": [{ "@type": "HowToTool", "name": "MC-ServerLauncher" }],
   "step": [
     { "@type": "HowToStep", "position": 1, "name": "Télécharge et installe MC-ServerLauncher",
-      "text": "Télécharge l'installateur Windows, l'AppImage Linux ou le DMG macOS. Pas besoin d'avoir Java : l'application le détecte ou le télécharge pour toi." },
+      "text": "Télécharge l'installateur Windows, l'AppImage Linux ou le DMG macOS. Pas besoin d'avoir Java : l'application le détecte ou le télécharge pour toi." },
     { "@type": "HowToStep", "position": 2, "name": "Crée ton serveur",
       "text": "Donne-lui un nom, choisis la version de Minecraft et le type de serveur (Vanilla, Paper, Purpur, Forge, NeoForge ou Fabric). Tu acceptes l'EULA de Minecraft, et l'application télécharge les fichiers officiels, vérifie leur empreinte et génère le monde. Il y a aussi Pumpkin et Horizon, expérimentaux, dont les serveurs ne tournent pas sur Java." },
     { "@type": "HowToStep", "position": 3, "name": "Démarre le serveur et joue avec tes amis",
@@ -125,31 +144,31 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    { "@type": "Question", "name": "Qu'est-ce que MC Server Launcher ?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Une application gratuite et open source pour créer et gérer des serveurs Minecraft sur ton propre ordinateur. Tu la verras aussi écrite MC-ServerLauncher. Ce n'est ni un lanceur de jeu ni un hébergement payant : le serveur tourne sur ton PC. Elle n'a aucun lien avec MCServerLauncher, le projet de MCSLTeam, ni avec les applis appelées MC Server Manager." } },
-    { "@type": "Question", "name": "Comment créer un serveur Minecraft sur mon PC ?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Installe MC-ServerLauncher, clique sur « + Nouveau », choisis « En créer un nouveau », puis la version et le type (Vanilla, Paper, Purpur, Forge, NeoForge ou Fabric), accepte l'EULA de Minecraft, et l'application télécharge les fichiers officiels et génère le monde pour toi." } },
-    { "@type": "Question", "name": "Comment héberger un serveur Minecraft gratuitement ?",
+    { "@type": "Question", "name": "Qu'est-ce que MC Server Launcher ?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Une application gratuite et open source pour créer et gérer des serveurs Minecraft sur ton propre ordinateur. Tu la verras aussi écrite MC-ServerLauncher. Ce n'est ni un lanceur de jeu ni un hébergement payant : le serveur tourne sur ton PC. Elle n'a aucun lien avec MCServerLauncher, le projet de MCSLTeam, ni avec les applis appelées MC Server Manager." } },
+    { "@type": "Question", "name": "Comment créer un serveur Minecraft sur mon PC ?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Installe MC-ServerLauncher, clique sur « + Nouveau », choisis « En créer un nouveau », puis la version et le type (Vanilla, Paper, Purpur, Forge, NeoForge ou Fabric), accepte l'EULA de Minecraft, et l'application télécharge les fichiers officiels et génère le monde pour toi." } },
+    { "@type": "Question", "name": "Comment héberger un serveur Minecraft gratuitement ?",
       "acceptedAnswer": { "@type": "Answer", "text": "En l'hébergeant toi-même sur ton propre ordinateur. MC-ServerLauncher télécharge le serveur officiel, le configure et le maintient en marche, et le tunnel intégré lui donne une adresse publique pour que tes amis rejoignent sans payer d'abonnement ni ouvrir de ports." } },
-    { "@type": "Question", "name": "Vaut-il mieux un serveur gratuit sur mon PC ou un payant ?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Sur ton PC tu ne paies rien, il n'y a pas de limite de joueurs ni de mods imposée par une offre, et le monde est à toi : les fichiers sont sur ton disque. En échange, il n'est disponible que si ton ordinateur est allumé. Un payant est toujours en ligne, mais il coûte un abonnement et limite souvent la RAM et les mods." } },
-    { "@type": "Question", "name": "Est-ce gratuit et sûr ?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Oui. C'est gratuit et open source : tu peux consulter le code sur GitHub. Tous les téléchargements (Minecraft, Java, mods et les mises à jour de l'application) sont vérifiés avec leur empreinte officielle avant d'être exécutés. Les mises à jour de l'application sont en outre signées avec une clé qui n'est pas sur GitHub." } },
-    { "@type": "Question", "name": "Dois-je ouvrir des ports sur ma box pour jouer avec des amis ?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Non. L'application intègre un tunnel Playit.gg : il te donne une adresse publique à partager, sans toucher à la configuration de ta box." } },
-    { "@type": "Question", "name": "Les joueurs Bedrock peuvent-ils entrer ?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Oui. En cochant une case, l'appli installe Geyser et Floodgate et choisit un port UDP. Pour les joueurs extérieurs, active aussi le tunnel NetherNet. Ça marche avec Paper, Purpur et Fabric ; avec NeoForge seulement parfois, et Vanilla et Forge ne le permettent pas car Geyser n'a pas de version pour eux. Pumpkin, expérimental, parle Bedrock nativement." } },
-    { "@type": "Question", "name": "Est-ce que ça marche sur Linux et macOS ?",
+    { "@type": "Question", "name": "Vaut-il mieux un serveur gratuit sur mon PC ou un payant ?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Sur ton PC tu ne paies rien, il n'y a pas de limite de joueurs ni de mods imposée par une offre, et le monde est à toi : les fichiers sont sur ton disque. En échange, il n'est disponible que si ton ordinateur est allumé. Un payant est toujours en ligne, mais il coûte un abonnement et limite souvent la RAM et les mods." } },
+    { "@type": "Question", "name": "Est-ce gratuit et sûr ?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Oui. C'est gratuit et open source : tu peux consulter le code sur GitHub. Tous les téléchargements (Minecraft, Java, mods et les mises à jour de l'application) sont vérifiés avec leur empreinte officielle avant d'être exécutés. Les mises à jour de l'application sont en outre signées avec une clé qui n'est pas sur GitHub." } },
+    { "@type": "Question", "name": "Dois-je ouvrir des ports sur ma box pour jouer avec des amis ?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Non. L'application intègre un tunnel Playit.gg : il te donne une adresse publique à partager, sans toucher à la configuration de ta box." } },
+    { "@type": "Question", "name": "Les joueurs Bedrock peuvent-ils entrer ?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Oui. En cochant une case, l'appli installe Geyser et Floodgate et choisit un port UDP. Pour les joueurs extérieurs, active aussi le tunnel NetherNet. Ça marche avec Paper, Purpur et Fabric ; avec NeoForge seulement parfois, et Vanilla et Forge ne le permettent pas car Geyser n'a pas de version pour eux. Pumpkin, expérimental, parle Bedrock nativement." } },
+    { "@type": "Question", "name": "Est-ce que ça marche sur Linux et macOS ?",
       "acceptedAnswer": { "@type": "Answer", "text": "Oui. Il y a un AppImage pour Linux et un DMG pour macOS 15 ou plus récent (Apple Silicon et Intel), en plus de l'installateur Windows." } },
-    { "@type": "Question", "name": "Puis-je installer des mods et des plugins ?",
+    { "@type": "Question", "name": "Puis-je installer des mods et des plugins ?",
       "acceptedAnswer": { "@type": "Answer", "text": "Oui, depuis le moteur de recherche Modrinth intégré, qui filtre automatiquement selon ta version de Minecraft et ton type de serveur. Tu peux aussi installer un modpack Modrinth complet (.mrpack), pour créer un nouveau serveur ou pour l'ajouter à un serveur Fabric, Forge ou NeoForge que tu as déjà." } },
-    { "@type": "Question", "name": "Que se passe-t-il si le serveur tombe ?",
+    { "@type": "Question", "name": "Que se passe-t-il si le serveur tombe ?",
       "acceptedAnswer": { "@type": "Answer", "text": "Il redémarre tout seul (jusqu'à trois tentatives) et t'indique la raison en lisant le rapport d'erreur de Minecraft, en plus de te prévenir par une notification." } }
   ]
 }
 </script>
 
-<link rel="stylesheet" href="../assets/site.css?v=d68277a960">
+<link rel="stylesheet" href="../assets/site.css?v=98171b2d44">
 <!-- Las animaciones de entrada parten de opacity:0 y las activa el script; sin JavaScript
      (algunos lectores y generadores de vistas previas) el contenido se ve directamente. -->
 <noscript><style>.reveal,.build > span,.chunk{opacity:1 !important; transform:none !important; clip-path:none !important}</style></noscript>
@@ -165,28 +184,55 @@
   <div class="stars" id="stars"></div>
   <div class="orbit" id="orbit"><img class="sun" src="../assets/mc/sun.webp" alt=""><img class="moon" src="../assets/mc/moon.webp" alt=""></div>
   <canvas class="clouds" id="clouds"></canvas>
-  <div class="land" id="land"></div>
 </div>
 
 <div class="xpbar" aria-hidden="true"><i id="xp"></i></div>
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="#inicio"><img src="../assets/logo-80.webp" alt="MC-ServerLauncher" width="40" height="40"></a>
-    <nav id="sections">
-      <a href="#caracteristicas">Fonctionnalités</a>
-      <a href="#como-funciona">Comment ça marche</a>
-      <a href="#descargas">Téléchargements</a>
-      <a href="#faqs">FAQs</a>
-      <a class="nav-dc" href="https://discord.gg/zS6u7CPxh8" data-goatcounter-click="nav-discord" data-goatcounter-title="Barra: Discord"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.3 4.6A15 15 0 0012.6 3.4l-.5 1a13.800 13.800 0 00-4.200 0l-.5-1A15 15 0 003.700 4.600C1.400 8 0.800 11.300 1.100 14.600a15 15 0 004.500 2.300l1-1.600c-.6-.2-1.100-.5-1.600-.9l.4-.3a10.700 10.700 0 009.200 0l.4.300c-.5.400-1 .7-1.600.9l1 1.600a15 15 0 004.500-2.300c.4-3.800-.6-7.100-2.600-10zM7.200 12.600c-.9 0-1.600-.8-1.600-1.800s.7-1.800 1.600-1.800 1.600.8 1.600 1.800-.7 1.800-1.600 1.800zm5.600 0c-.9 0-1.600-.8-1.600-1.800s.7-1.800 1.600-1.800 1.600.8 1.600 1.800-.7 1.800-1.600 1.800z"/></svg>Discord</a>
+    <a class="brand" href="#inicio"><img src="../assets/logo-80.webp" alt="" width="36" height="36"><span>MC Server Launcher</span></a>
+    <nav class="nm" aria-label="Principale">
+      <div class="nd">
+        <button type="button" class="nl" aria-expanded="false" aria-controls="m-car" data-for="car">Fonctionnalités<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M0 0h2v2h2v2h2V2h2V0h2v2H8v2H6v2H4V4H2V2H0z"/></svg></button>
+        <div class="mp two" id="m-car" hidden>
+          <a class="mrow" href="#crear"><img class="iso" src="../assets/mc/iso_crafting.webp" alt="" width="32" height="32" loading="lazy"><span><b>Monte-le à ta façon</b><small>Vanilla, plugins, mods ou modpacks</small></span></a>
+          <a class="mrow" href="#jugar"><img class="iso" src="../assets/mc/iso_head.webp" alt="" width="32" height="32" loading="lazy"><span><b>Joue avec qui tu veux</b><small>Tes amis par Internet, même sur Bedrock</small></span></a>
+          <a class="mrow" href="#automatico"><img class="iso" src="../assets/mc/iso_bed.webp" alt="" width="32" height="32" loading="lazy"><span><b>Il se gère tout seul</b><small>Il s’arrête, démarre et se relève</small></span></a>
+          <a class="mrow" href="#copias"><img class="iso" src="../assets/mc/iso_ender_chest.webp" alt="" width="32" height="32" loading="lazy"><span><b>Ton monde, à l’abri</b><small>Sauvegardes auto et restauration en un clic</small></span></a>
+          <a class="mrow" href="#como-funciona"><img src="../assets/mc/diamond_pickaxe.webp" alt="" width="32" height="32" loading="lazy"><span><b>Comment ça marche</b><small>De zéro au jeu en trois étapes</small></span></a>
+          <a class="mrow" href="#demo" data-demo="console"><img class="iso" src="../assets/mc/iso_command.webp" alt="" width="32" height="32" loading="lazy"><span><b>Essayer l’appli ici</b><small>La simulation, sans rien installer</small></span></a>
+        </div>
+      </div>
+      <div class="nd">
+        <button type="button" class="nl" aria-expanded="false" aria-controls="m-guias" data-for="guias">Guides<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M0 0h2v2h2v2h2V2h2V0h2v2H8v2H6v2H4V4H2V2H0z"/></svg></button>
+        <div class="mp" id="m-guias" hidden>
+          <a class="mrow" data-goatcounter-click="menu-guia-descargar-landing" data-goatcounter-title="Menú: guía descargar" href="guides/telecharger-serveur-minecraft-jar-officiel/"><img loading="lazy" src="../assets/mc/hopper.webp" alt="" width="48" height="48"><span><b>Télécharger le serveur Minecraft (jar officiel)</b><small>Tout à la main, ou plus simple</small></span></a>
+          <a class="mrow" data-goatcounter-click="menu-guia-mods-landing" data-goatcounter-title="Menú: guía mods" href="guides/creer-serveur-minecraft-avec-mods/"><img loading="lazy" src="../assets/mc/smithing_template.webp" alt="" width="48" height="48"><span><b>Comment créer un serveur Minecraft avec des mods</b><small>Fabric, Forge ou NeoForge</small></span></a>
+          <a class="mrow" data-goatcounter-click="menu-guia-gratis-landing" data-goatcounter-title="Menú: guía gratis" href="guides/heberger-serveur-minecraft-gratuit-sans-ouvrir-ports/"><img loading="lazy" class="iso" src="../assets/mc/iso_head.webp" alt="" width="48" height="48"><span><b>Héberger un serveur Minecraft gratuit sans ouvrir de ports</b><small>Avec un tunnel, sans toucher à la box</small></span></a>
+          <a class="mrow" data-goatcounter-click="menu-guia-dormir-landing" data-goatcounter-title="Menú: guía dormir" href="guides/serveur-minecraft-eteint-seul-quand-vide/"><img loading="lazy" class="iso" src="../assets/mc/iso_bed.webp" alt="" width="48" height="48"><span><b>Serveur Minecraft qui s'éteint seul quand il est vide</b><small>Et démarre quand quelqu’un arrive</small></span></a>
+          <a class="mrow" data-goatcounter-click="menu-guia-comparativa-landing" data-goatcounter-title="Menú: guía comparativa" href="guides/meilleur-gestionnaire-serveur-minecraft-windows/"><img loading="lazy" src="../assets/mc/spyglass.webp" alt="" width="48" height="48"><span><b>Meilleur gestionnaire de serveur Minecraft pour Windows</b><small>Comparé aux autres gestionnaires</small></span></a>
+          <a class="mall" data-goatcounter-click="menu-guias" data-goatcounter-title="Menú: todas las guías" href="guides/">Voir tous les guides</a>
+        </div>
+      </div>
+      <a class="nl" href="#descargas" data-for="descargas">Téléchargements</a>
+      <a class="nl" href="#faqs" data-for="faqs">FAQ</a>
+      <div class="nd">
+        <button type="button" class="nl" aria-expanded="false" aria-controls="m-com" data-for="com">Communauté<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M0 0h2v2h2v2h2V2h2V0h2v2H8v2H6v2H4V4H2V2H0z"/></svg></button>
+        <div class="mp end" id="m-com" hidden>
+          <a class="mrow" href="https://discord.gg/zS6u7CPxh8" data-goatcounter-click="menu-discord" data-goatcounter-title="Menú: Discord"><i class="ms"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.3 4.6A15 15 0 0012.6 3.4l-.5 1a13.800 13.800 0 00-4.200 0l-.5-1A15 15 0 003.700 4.600C1.400 8 0.800 11.300 1.100 14.600a15 15 0 004.500 2.300l1-1.600c-.6-.2-1.100-.5-1.600-.9l.4-.3a10.700 10.700 0 009.200 0l.4.300c-.5.400-1 .7-1.600.9l1 1.600a15 15 0 004.500-2.300c.4-3.800-.6-7.100-2.600-10zM7.200 12.600c-.9 0-1.600-.8-1.600-1.800s.7-1.800 1.600-1.800 1.600.8 1.600 1.800-.7 1.800-1.600 1.800zm5.600 0c-.9 0-1.600-.8-1.600-1.800s.7-1.800 1.600-1.800 1.600.8 1.600 1.800-.7 1.800-1.600 1.800z"/></svg></i><span><b>Discord</b><small>Pose tes questions et discute</small></span></a>
+          <a class="mrow" href="https://github.com/JuanP-G/MC-ServerLauncher" data-goatcounter-click="menu-github" data-goatcounter-title="Menú: GitHub"><i class="ms"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></i><span><b>GitHub</b><small>Le code, ouvert à tous</small></span></a>
+          <a class="mrow" href="https://www.youtube.com/@mcserverlauncher" data-goatcounter-click="menu-youtube" data-goatcounter-title="Menú: YouTube"><i class="ms"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M2 3h12a1.5 1.5 0 011.5 1.5v7A1.5 1.5 0 0114 13H2a1.5 1.5 0 01-1.5-1.5v-7A1.5 1.5 0 012 3zm4.5 2.5v5l4.5-2.5z"/></svg></i><span><b>YouTube</b><small>Vidéos et tutoriels</small></span></a>
+          <a class="mrow" href="https://github.com/JuanP-G/MC-ServerLauncher/issues" data-goatcounter-click="menu-issues" data-goatcounter-title="Menú: Signaler un bug"><i class="ms"><svg class="i" viewBox="0 0 1920 1920" aria-hidden="true"><path d="M864 240Q864 220 850.0 206.0Q836 192 816.0 192.0Q796 192 782.0 206.0Q768 220 768 240V288Q768 344 798 392Q735 406 684.5 447.0Q634 488 605 545Q576 605 576 672H528Q489 672 456.0 652.5Q423 633 403.5 600.0Q384 567 384 528V336Q384 316 370.0 302.0Q356 288 336.0 288.0Q316 288 302.0 302.0Q288 316 288 336V528Q288 593 320.5 648.0Q353 703 408.0 735.5Q463 768 528 768H576V912H240Q220 912 206.0 926.0Q192 940 192.0 960.0Q192 980 206.0 994.0Q220 1008 240 1008H576V1152H528Q463 1152 408.0 1184.5Q353 1217 320.5 1272.0Q288 1327 288 1392V1584Q288 1604 302.0 1618.0Q316 1632 336.0 1632.0Q356 1632 370.0 1618.0Q384 1604 384 1584V1392Q384 1353 403.5 1320.0Q423 1287 456.0 1267.5Q489 1248 528 1248H576Q576 1352 628 1442Q679 1529 766 1580Q856 1632 960.0 1632.0Q1064 1632 1154 1580Q1241 1529 1292 1442Q1344 1352 1344 1248H1392Q1431 1248 1464.0 1267.5Q1497 1287 1516.5 1320.0Q1536 1353 1536 1392V1584Q1536 1604 1550.0 1618.0Q1564 1632 1584.0 1632.0Q1604 1632 1618.0 1618.0Q1632 1604 1632 1584V1392Q1632 1327 1599.5 1272.0Q1567 1217 1512.0 1184.5Q1457 1152 1392 1152H1344V1008H1680Q1700 1008 1714.0 994.0Q1728 980 1728.0 960.0Q1728 940 1714.0 926.0Q1700 912 1680 912H1344V768H1392Q1457 768 1512.0 735.5Q1567 703 1599.5 648.0Q1632 593 1632 528V336Q1632 316 1618.0 302.0Q1604 288 1584.0 288.0Q1564 288 1550.0 302.0Q1536 316 1536 336V528Q1536 567 1516.5 600.0Q1497 633 1464.0 652.5Q1431 672 1392 672H1344Q1344 605 1315.0 546.5Q1286 488 1235.5 447.0Q1185 406 1122 392Q1152 344 1152 288V240Q1152 220 1138.0 206.0Q1124 192 1104.0 192.0Q1084 192 1070.0 206.0Q1056 220 1056 240V288Q1056 328 1028.0 356.0Q1000 384 960.0 384.0Q920 384 892.0 356.0Q864 328 864 288ZM1248 672V1248Q1248 1326 1209 1393Q1171 1459 1105 1497Q1038 1536 960.0 1536.0Q882 1536 815 1497Q749 1459 711 1393Q672 1326 672 1248V672Q672 620 698.0 576.0Q724 532 768.0 506.0Q812 480 864 480H1056Q1108 480 1152.0 506.0Q1196 532 1222.0 576.0Q1248 620 1248 672Z"/></svg></i><span><b>Signaler un bug</b><small>Dis-nous ce qui s’est passé</small></span></a>
+          <a class="mrow" href="https://github.com/JuanP-G/MC-ServerLauncher/releases" data-goatcounter-click="menu-releases" data-goatcounter-title="Menú: Versions"><i class="ms"><svg class="i" viewBox="0 0 1920 1920" aria-hidden="true"><path d="M1344 672Q1384 672 1412.0 644.0Q1440 616 1440.0 576.0Q1440 536 1412.0 508.0Q1384 480 1344.0 480.0Q1304 480 1276.0 508.0Q1248 536 1248.0 576.0Q1248 616 1276.0 644.0Q1304 672 1344 672ZM1068 192Q1030 192 994.5 206.5Q959 221 932 248L290 888Q253 925 240.0 974.5Q227 1024 240.0 1073.5Q253 1123 290 1160L765 1635Q802 1671 851.5 1684.0Q901 1697 950.5 1684.0Q1000 1671 1037 1635L1673 998Q1700 971 1714.5 935.5Q1729 900 1729 862V387Q1729 335 1703.0 291.0Q1677 247 1633.5 221.0Q1590 195 1538 195ZM999 316Q1013 302 1031.0 295.0Q1049 288 1068 288L1537 291Q1577 291 1605.0 319.0Q1633 347 1633 387V862Q1633 881 1626.0 899.0Q1619 917 1605 930L969 1567Q941 1595 901.0 1595.0Q861 1595 833 1567L358 1092Q339 1073 332.5 1048.5Q326 1024 332.5 999.0Q339 974 358 956Z"/></svg></i><span><b>Versions</b><small>Tout ce qui a changé</small></span></a>
+        </div>
+      </div>
     </nav>
     <!-- Los enlaces relativos los reescribe web/_i18n/build.py para cada idioma.
          Banderas dibujadas en SVG y no emoji: Windows no dibuja las banderas emoji,
          las muestra como dos letras, así que se verían rotas en muchos equipos.
          El botón muestra el idioma marcado con class="on"; lo rellena el script. -->
     <div class="langs">
-      <button class="lang-btn" type="button" id="langBtn" aria-expanded="false" aria-controls="langList" aria-label="Langue"><span id="langCur"></span>
-        <svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 3h10L5 8z"/></svg></button>
+      <button class="lang-btn" type="button" id="langBtn" aria-expanded="false" aria-controls="langList" aria-label="Langue"><span id="langCur"></span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M0 0h2v2h2v2h2V2h2V0h2v2H8v2H6v2H4V4H2V2H0z"/></svg></button>
       <div class="lang-list" id="langList" hidden>
         <a href="../" hreflang="es"><svg viewBox="0 0 16 11" aria-hidden="true"><rect width="16" height="11" fill="#C60B1E"/><rect y="3" width="16" height="5" fill="#FFC400"/></svg><b aria-hidden="true">ES</b><span lang="es">Español</span></a>
         <a href="../en/" data-goatcounter-click="idioma-en" data-goatcounter-title="Idioma en" hreflang="en"><svg viewBox="0 0 16 11" aria-hidden="true"><rect width="16" height="11" fill="#012169"/><path d="M0 0l16 11M16 0L0 11" stroke="#FFF" stroke-width="2.4"/><path d="M0 0l16 11M16 0L0 11" stroke="#C8102E" stroke-width="1.1"/><path d="M8 0v11M0 5.5h16" stroke="#FFF" stroke-width="3.6"/><path d="M8 0v11M0 5.5h16" stroke="#C8102E" stroke-width="2"/></svg><b aria-hidden="true">EN</b><span lang="en">English</span></a>
@@ -195,155 +241,401 @@
         <a href="../pt/" data-goatcounter-click="idioma-pt" data-goatcounter-title="Idioma pt" hreflang="pt-BR"><svg viewBox="0 0 16 11" aria-hidden="true"><rect width="16" height="11" fill="#009C3B"/><path d="M8 1.2L14.3 5.5 8 9.8 1.7 5.5z" fill="#FFDF00"/><circle cx="8" cy="5.5" r="2.3" fill="#002776"/></svg><b aria-hidden="true">PT</b><span lang="pt-BR">Português (BR)</span></a>
       </div>
     </div>
-    <a class="btn btn-primary dlbtn" href="#descargas">
-      <span class="dlbtn-ico" aria-hidden="true">
-        <svg viewBox="0 0 16 16" shape-rendering="crispEdges" width="20" height="20">
-          <rect x="6" y="1" width="4" height="6" fill="currentColor"/>
-          <rect x="3" y="7" width="10" height="2" fill="currentColor"/>
-          <rect x="5" y="9" width="6" height="2" fill="currentColor"/>
-          <rect x="7" y="11" width="2" height="1" fill="currentColor"/>
-          <rect x="2" y="13" width="12" height="2" fill="currentColor"/>
-        </svg>
-      </span>
-      <span class="dlbtn-sep" aria-hidden="true"></span>
-      <span class="dlbtn-txt"><b>Télécharger</b><i>MC-ServerLauncher</i></span>
-    </a>
-    <button class="btn menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Menu">
-      <svg viewBox="0 0 8 7" width="20" height="18" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h8v1H0zM0 3h8v1H0zM0 6h8v1H0z"/></svg>
-    </button>
-    <!-- El menú se rellena desde el script con los mismos enlaces e idiomas de la barra. -->
-    <div class="menu" id="menu" hidden></div>
+    <a class="btn btn-primary btn-sm navdl" href="#descargas"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6 1h4v6h3v2h-2v2H9v1H7v-1H5V9H3V7h3zM2 13h12v2H2z"/></svg>Télécharger</a>
+    <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i><i></i></button>
+    <!-- El menú del móvil copia desde el script los enlaces e idiomas de la barra (data-from), para que
+         un buscador los lea una sola vez. -->
+    <div class="menu" id="menu" hidden>
+      <details name="menu">
+        <summary>Fonctionnalités<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M0 0h2v2h2v2h2V2h2V0h2v2H8v2H6v2H4V4H2V2H0z"/></svg></summary>
+        <div data-from="m-car"></div>
+      </details>
+      <details name="menu">
+        <summary>Guides<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M0 0h2v2h2v2h2V2h2V0h2v2H8v2H6v2H4V4H2V2H0z"/></svg></summary>
+        <div data-from="m-guias"></div>
+      </details>
+      <a class="ml" href="#descargas">Téléchargements</a>
+      <a class="ml" href="#faqs">FAQ</a>
+      <details name="menu">
+        <summary>Communauté<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M0 0h2v2h2v2h2V2h2V0h2v2H8v2H6v2H4V4H2V2H0z"/></svg></summary>
+        <div data-from="m-com"></div>
+      </details>
+      <div class="mlang" role="group" aria-label="Langue" data-from="langList"></div>
+    </div>
   </div>
 </header>
 
 <main>
-  <section class="hero wrap" id="inicio">
-    <div>
-      <h1 class="build">Crée ton serveur <span class="kw">Minecraft</span> sur ton propre PC.</h1>
-      <p class="lead reveal">MC Server Launcher crée, configure et gère tes serveurs Minecraft sur Windows, Linux et macOS sans toucher à la console. Mods de Modrinth, sauvegardes automatiques et accès Internet en deux clics.</p>
-      <div class="hero-cta reveal">
-        <a class="btn btn-primary btn-lg" data-goatcounter-click="hero-descargar" data-goatcounter-title="Hero: Télécharger" href="#descargas"><svg class="i" viewBox="0 0 1920 1920" aria-hidden="true"><path d="M1488 1632Q1508 1632 1522.0 1646.0Q1536 1660 1536 1680Q1536 1698 1525.0 1711.0Q1514 1724 1497 1727L1488 1728H432Q412 1728 398.0 1714.0Q384 1700 384 1680Q384 1662 395.0 1649.0Q406 1636 423 1633L432 1632ZM960 192Q978 192 991.0 203.5Q1004 215 1007 232L1008 240V1372L1358 1022Q1370 1010 1387.5 1008.5Q1405 1007 1419 1017L1425 1022Q1438 1035 1439.5 1052.0Q1441 1069 1431 1083L1426 1090L994 1522Q984 1532 970 1535L960 1536Q936 1536 922 1517L494 1090Q480 1076 480.0 1056.0Q480 1036 494 1022Q506 1010 523.5 1008.5Q541 1007 555 1017L562 1022L912 1372V240Q912 220 926.0 206.0Q940 192 960 192Z"/></svg>Télécharger</a>
-        <a class="btn btn-lg" data-goatcounter-click="hero-github" data-goatcounter-title="Hero: GitHub" href="https://github.com/JuanP-G/MC-ServerLauncher"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Voir sur GitHub</a>
+
+  <section class="hero2" id="inicio">
+    <div class="hg">
+      <div class="h2text">
+        <h1 class="build">Crée ton serveur <span class="kw">Minecraft</span> sur ton propre PC.</h1>
+        <p class="lead reveal">MC Server Launcher crée, configure et gère tes serveurs Minecraft sur Windows, Linux et macOS sans toucher à la console. Mods de Modrinth, sauvegardes automatiques et accès Internet en deux clics.</p>
+        <div class="hero-cta reveal"> <a class="btn btn-primary btn-lg" data-goatcounter-click="hero-descargar" data-goatcounter-title="Hero: Télécharger" href="#descargas"><svg class="i" viewBox="0 0 1920 1920" aria-hidden="true"><path d="M1488 1632Q1508 1632 1522.0 1646.0Q1536 1660 1536 1680Q1536 1698 1525.0 1711.0Q1514 1724 1497 1727L1488 1728H432Q412 1728 398.0 1714.0Q384 1700 384 1680Q384 1662 395.0 1649.0Q406 1636 423 1633L432 1632ZM960 192Q978 192 991.0 203.5Q1004 215 1007 232L1008 240V1372L1358 1022Q1370 1010 1387.5 1008.5Q1405 1007 1419 1017L1425 1022Q1438 1035 1439.5 1052.0Q1441 1069 1431 1083L1426 1090L994 1522Q984 1532 970 1535L960 1536Q936 1536 922 1517L494 1090Q480 1076 480.0 1056.0Q480 1036 494 1022Q506 1010 523.5 1008.5Q541 1007 555 1017L562 1022L912 1372V240Q912 220 926.0 206.0Q940 192 960 192Z"/></svg>Télécharger</a> <a class="btn btn-lg" data-goatcounter-click="hero-github" data-goatcounter-title="Hero: GitHub" href="https://github.com/JuanP-G/MC-ServerLauncher"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Voir sur GitHub</a> </div>
+        <div class="trust reveal"><span>Gratuit et open source</span><span>Sans compte ni inscription</span><span>Windows · Linux · macOS</span></div>
       </div>
-      <div class="trust reveal">
-        <span>Gratuit et open source</span>
-        <span>Sans compte ni inscription</span>
-        <span>Windows · Linux · macOS</span>
+      <div class="h2win">
+        <!-- La ventana de la app. Empieza siendo una captura; assets/site.js carga encima la simulación
+             (assets/demo/), que en el móvil espera a que la pidan. -->
+        <figure class="win" id="demo" aria-label="Simulation interactive de MC Server Launcher">
+          <div class="wbar"><img src="../assets/logo-80.webp" alt="" width="18" height="18">MC Server Launcher<span></span> <i aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M1 6h10"/></svg></i> <button type="button" data-w="max" aria-label="Plein écran" aria-pressed="false"><svg viewBox="0 0 12 12"><path d="M1.5 1.5h9v9h-9z"/></svg></button> <i aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></i></div>
+          <img class="wcap" src="../assets/app-screenshot-640.webp" srcset="../assets/app-screenshot-640.webp 640w, ../assets/app-screenshot-960.webp 960w, ../assets/app-screenshot-1600.webp 1600w" sizes="(min-width: 1000px) 660px, 86vw" fetchpriority="high" width="1600" height="900" alt="La fenêtre de MC-ServerLauncher montrant la liste des serveurs, les statistiques de CPU et de RAM et la console en direct d'un serveur Minecraft">
+          <div class="dm" tabindex="-1"></div>
+          <button class="wtry" type="button" data-w="try"><span class="btn btn-primary">Essayer l’appli</span></button>
+        </figure>
+        <p class="tryit"><b>Ce n’est pas une capture, essaie :</b> <a href="#demo" data-demo="new">crée un serveur</a> <a href="#demo" data-demo="console">écris dans la console</a> <a href="#demo" data-demo="mods">installe un plugin</a></p>
       </div>
     </div>
-    <figure class="shot reveal" id="shot">
-      <div class="shot-bar" aria-hidden="true">
-        <img src="../assets/logo-80.webp" alt="" width="18" height="18">
-        <b>MC Server Launcher</b><i>—  ▢  ✕</i>
-      </div>
-      <img class="cap" src="../assets/app-screenshot-960.webp" width="1600" height="900" sizes="(min-width: 900px) 50vw, 100vw"
-           srcset="../assets/app-screenshot-640.webp 640w, ../assets/app-screenshot-960.webp 960w, ../assets/app-screenshot-1600.webp 1600w"
-           alt="La fenêtre de MC-ServerLauncher montrant la liste des serveurs, les statistiques de CPU et de RAM et la console en direct d'un serveur Minecraft">
-    </figure>
+    <div class="land" id="land" aria-hidden="true"></div>
   </section>
 
-  <section id="caracteristicas">
-    <div class="wrap center">
-      <span class="eyebrow reveal">FONCTIONNALITÉS</span>
-      <h2 class="h2 build">Tout ce dont ton serveur a besoin, sans ouvrir un terminal</h2>
-      <p class="lead reveal">Ce qui est d'habitude des fichiers de configuration, des commandes et des dossiers épars devient ici des boutons.</p>
-      <div class="grid">
-        <article class="card reveal"><div class="slot"><img class="iso" src="../assets/mc/iso_crafting.webp" alt="" width="48" height="48"></div><h3>Crée des serveurs en 2 minutes</h3><p>Choisis une version, accepte l'EULA et c'est tout : le JAR officiel est téléchargé et le monde généré pour toi. Vanilla, Paper, Purpur, Forge, NeoForge et Fabric. Et aussi Pumpkin et Horizon, expérimentaux : leurs serveurs ne tournent pas sur Java.</p></article>
-        <article class="card reveal"><div class="slot"><img src="../assets/mc/smithing_template.webp" alt="" width="48" height="48"></div><h3>Mods et plugins de Modrinth</h3><p>Cherche et installe des mods sans quitter l'application, filtrés selon ta version et ton type de serveur, ou installe un modpack Modrinth entier sur un serveur nouveau ou déjà existant. Chaque téléchargement est vérifié.</p></article>
-        <article class="card reveal"><div class="slot"><img class="iso" src="../assets/mc/iso_ender_chest.webp" alt="" width="48" height="48"></div><h3>Sauvegardes automatiques</h3><p>Sauvegarde ton monde avant chaque démarrage, à l'arrêt et toutes les heures pendant que l'on joue, sans interrompre la partie. Avec autant de copies que tu veux garder et une restauration en un clic.</p></article>
-        <article class="card reveal"><div class="slot"><img class="iso" src="../assets/mc/iso_head.webp" alt="" width="48" height="48"></div><h3>Joue avec tes amis par Internet</h3><p>Tunnel Playit.gg intégré : partage une adresse et ils rejoignent de n'importe où. Sans ouvrir de ports sur la box. Et si ça rame, l'appli montre l'état du réseau Playit et ton ping vers chaque région.</p></article>
-        <article class="card reveal"><div class="slot"><img class="iso" src="../assets/mc/iso_bedrock.webp" alt="" width="48" height="48"></div><h3>Aussi depuis Bedrock</h3><p>Coche une case et tes amis rejoignent le même serveur Java depuis leur téléphone ou Windows : l'appli installe et configure Geyser et Floodgate. Avec Paper, Purpur et Fabric.</p></article>
-        <article class="card reveal"><div class="slot"><img class="iso" src="../assets/mc/iso_command.webp" alt="" width="48" height="48"></div><h3>Console, joueurs et statistiques</h3><p>La mémoire que le serveur occupe vraiment, ses TPS en direct et sa taille sur le disque. Une console avec recherche qui complète les commandes pendant que tu écris, et la fiche de chaque joueur : quand il est arrivé, ce qu’il a dit et ce qu’il a miné. OP, bannissements et whitelist avec des boutons.</p></article>
-        <article class="card reveal"><div class="slot"><img src="../assets/mc/totem.webp" alt="" width="48" height="48"></div><h3>Il se relève tout seul des plantages</h3><p>Si le serveur plante, il redémarre tout seul et t'explique pourquoi en lisant le rapport d'erreur. Avec des notifications sur le bureau.</p></article>
-        <article class="card reveal"><div class="slot"><img src="../assets/mc/feather.webp" alt="" width="48" height="48"></div><h3>N’utilise que la mémoire dont il a besoin</h3><p>L’app décide combien de RAM chaque serveur peut utiliser et Java rend ce dont il n’a pas besoin : un serveur vide passe de 3,5-4,7 Go à environ 1 Go. Elle apprend de ton usage et, si le PC manque de mémoire, resserre plus tôt.</p></article>
-        <article class="card reveal"><div class="slot"><img src="../assets/mc/bell.webp" alt="" width="48" height="48"></div><h3>Te prévient quand il est à la limite</h3><p>Une carte affiche les TPS du serveur et un bandeau n’apparaît que lorsque quelque chose va mal pendant un moment. « Voir les solutions » propose des correctifs en un clic : baisser les distances, plus de mémoire ou des mods qui l’accélèrent.</p></article>
-        <article class="card reveal"><div class="slot"><img class="iso" src="../assets/mc/iso_bed.webp" alt="" width="48" height="48"></div><h3>S’arrête tout seul quand il est vide</h3><p>Arrête le serveur quand il n’y a plus personne et le démarre quand un ami essaie d’entrer, sans gaspiller de RAM ni de CPU. L’appli peut aussi s’ouvrir à la connexion et démarrer tes serveurs.</p></article>
-        <article class="card reveal"><div class="slot"><img src="../assets/mc/chest_minecart.webp" alt="" width="48" height="48"></div><h3>Garde le serveur que tu as déjà</h3><p>Indique son dossier et l'appli reconnaît le type, la version, le port et la mémoire, sans rien y modifier.</p></article>
-        <article class="card reveal"><div class="slot"><img class="iso" src="../assets/mc/iso_smithing.webp" alt="" width="48" height="48"></div><h3>Change de type sans perdre le monde</h3><p>Passe de Vanilla à Paper, Fabric, NeoForge ou Forge, et inversement, en gardant le monde et en étant prévenu de ce qui peut changer.</p></article>
+  <section id="caracteristicas" class="isl">
+    <canvas class="ground" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="fh">
+        <h2 class="h2 build">Tout ce dont ton serveur a besoin, sans ouvrir un terminal</h2>
+        <p class="lead reveal">Ce qui est d'habitude des fichiers de configuration, des commandes et des dossiers épars devient ici des boutons.</p>
+      </div>
+      <div class="fa">
+        <div id="crear" class="chap">
+          <div class="ct">
+            <h3>Monte-le à ta façon</h3>
+            <p class="cl">Vanilla, avec des plugins ou des mods. Tu choisis, et l’appli télécharge, vérifie et prépare le reste.</p>
+            <ul>
+              <li>
+                <img loading="lazy" class="iso" src="../assets/mc/iso_crafting.webp" alt="" width="48" height="48">
+                <div>
+                  <h4>Crée des serveurs en 2 minutes</h4>
+                  <p>Choisis une version, accepte l'EULA et c'est tout : le JAR officiel est téléchargé et le monde généré pour toi. Vanilla, Paper, Purpur, Forge, NeoForge et Fabric. Et aussi Pumpkin et Horizon, expérimentaux : leurs serveurs ne tournent pas sur Java.</p>
+                </div>
+              </li>
+              <li>
+                <img loading="lazy" src="../assets/mc/smithing_template.webp" alt="" width="48" height="48">
+                <div>
+                  <h4>Mods et plugins de Modrinth</h4>
+                  <p>Cherche et installe des mods sans quitter l'application, filtrés selon ta version et ton type de serveur, ou installe un modpack Modrinth entier sur un serveur nouveau ou déjà existant. Chaque téléchargement est vérifié.</p>
+                </div>
+              </li>
+              <li>
+                <img loading="lazy" class="iso" src="../assets/mc/iso_smithing.webp" alt="" width="48" height="48">
+                <div>
+                  <h4>Change de type sans perdre le monde</h4>
+                  <p>Passe de Vanilla à Paper, Fabric, NeoForge ou Forge, et inversement, en gardant le monde et en étant prévenu de ce qui peut changer.</p>
+                </div>
+              </li>
+            </ul>
+            <a class="btn btn-sm" href="#demo" data-demo="new">En créer un dans la démo</a>
+          </div>
+          <div class="cs" data-nosnippet>
+            <div class="gui craft">
+              <b class="gt">Choisis le type</b>
+              <div class="cg">
+                <button type="button" class="slot" data-n="Vanilla" data-d="Minecraft tel quel, sans ajouts" aria-label="Vanilla"><img loading="lazy" class="iso" src="../assets/demo/types/vanilla.webp" alt=""></button>
+                <button type="button" class="slot sel" data-n="Paper" data-d="Plugins et Bedrock" aria-label="Paper"><img loading="lazy" class="iso" src="../assets/demo/types/paper.webp" alt=""></button>
+                <button type="button" class="slot" data-n="Purpur" data-d="Plugins, plus de réglages et Bedrock" aria-label="Purpur"><img loading="lazy" class="iso" src="../assets/demo/types/purpur.webp" alt=""></button>
+                <button type="button" class="slot" data-n="Fabric" data-d="Mods légers et Bedrock" aria-label="Fabric"><img loading="lazy" class="iso" src="../assets/demo/types/fabric.webp" alt=""></button>
+                <span class="slot"></span>
+                <button type="button" class="slot" data-n="NeoForge" data-d="Mods, le successeur de Forge" aria-label="NeoForge"><img loading="lazy" class="iso" src="../assets/demo/types/neoforge.webp" alt=""></button>
+                <button type="button" class="slot" data-n="Forge" data-d="Mods, pour les anciens packs" aria-label="Forge"><img loading="lazy" class="iso" src="../assets/demo/types/forge.webp" alt=""></button>
+                <button type="button" class="slot" data-n="Pumpkin" data-d="En Rust, sans Java. Expérimental" aria-label="Pumpkin"><img loading="lazy" class="iso" src="../assets/demo/types/pumpkin.webp" alt=""></button>
+                <button type="button" class="slot" data-n="Horizon" data-d="En Rust, très peu de mémoire. Expérimental" aria-label="Horizon"><img loading="lazy" class="iso" src="../assets/demo/types/horizon.webp" alt=""></button>
+              </div>
+              <i class="arr"></i>
+              <div class="slot big"><img loading="lazy" class="iso" src="../assets/demo/types/paper.webp" alt=""></div>
+              <p class="cap" aria-live="polite"><b>Paper</b><span>Plugins et Bedrock</span></p>
+            </div>
+          </div>
+        </div>
+        <div id="jugar" class="chap flip">
+          <div class="ct">
+            <h3>Joue avec qui tu veux</h3>
+            <p class="cl">Tes amis tapent une adresse et ils y sont. Toi, tu vois qui est là et ce qui se passe.</p>
+            <ul>
+              <li>
+                <img loading="lazy" class="iso" src="../assets/mc/iso_head.webp" alt="" width="48" height="48">
+                <div>
+                  <h4>Joue avec tes amis par Internet</h4>
+                  <p>Tunnel Playit.gg intégré : partage une adresse et ils rejoignent de n'importe où. Sans ouvrir de ports sur la box. Et si ça rame, l'appli montre l'état du réseau Playit et ton ping vers chaque région.</p>
+                </div>
+              </li>
+              <li>
+                <img loading="lazy" class="iso" src="../assets/mc/iso_bedrock.webp" alt="" width="48" height="48">
+                <div>
+                  <h4>Aussi depuis Bedrock</h4>
+                  <p>Coche une case et tes amis rejoignent le même serveur Java depuis leur téléphone ou Windows : l'appli installe et configure Geyser et Floodgate. Avec Paper, Purpur et Fabric.</p>
+                </div>
+              </li>
+              <li>
+                <img loading="lazy" class="iso" src="../assets/mc/iso_command.webp" alt="" width="48" height="48">
+                <div>
+                  <h4>Console, joueurs et statistiques</h4>
+                  <p>La mémoire que le serveur occupe vraiment, ses TPS en direct et sa taille sur le disque. Une console avec recherche qui complète les commandes pendant que tu écris, et la fiche de chaque joueur : quand il est arrivé, ce qu’il a dit et ce qu’il a miné. OP, bannissements et whitelist avec des boutons.</p>
+                </div>
+              </li>
+            </ul>
+            <a class="btn btn-sm" href="#demo" data-demo="players">Voir les joueurs dans la démo</a>
+          </div>
+          <div class="cs" data-nosnippet>
+            <div class="gui mul">
+              <b class="gt">Multijoueur</b>
+              <div class="se sel">
+                <img loading="lazy" src="../assets/mc/grass_side.webp" alt="">
+                <div>
+                  <b>Survie</b>
+                  <p><em class="g">Survie entre amis</em> <em class="y">Saison 3</em><br>Le Nether a enfin sa gare !</p>
+                </div>
+                <span>3/20</span>
+                <i class="pg5"><u></u><u></u><u></u><u></u><u></u></i>
+              </div>
+              <ul>
+                <li><b>Alex</b> Java, depuis chez lui</li>
+                <li><b>Kai</b> Bedrock, sur son téléphone</li>
+                <li><b>Steve</b> sur ton réseau local</li>
+              </ul>
+              <p class="addr">survival-friends.gl.joinmc.link</p>
+            </div>
+          </div>
+        </div>
+        <div id="automatico" class="chap">
+          <div class="ct">
+            <h3>Il se gère tout seul</h3>
+            <p class="cl">Il consomme juste ce qu’il faut, se repose quand il n’y a personne et se relève s’il plante.</p>
+            <ul>
+              <li>
+                <img loading="lazy" class="iso" src="../assets/mc/iso_bed.webp" alt="" width="48" height="48">
+                <div>
+                  <h4>S’arrête tout seul quand il est vide</h4>
+                  <p>Arrête le serveur quand il n’y a plus personne et le démarre quand un ami essaie d’entrer, sans gaspiller de RAM ni de CPU. L’appli peut aussi s’ouvrir à la connexion et démarrer tes serveurs.</p>
+                </div>
+              </li>
+              <li>
+                <img loading="lazy" src="../assets/mc/feather.webp" alt="" width="48" height="48">
+                <div>
+                  <h4>N’utilise que la mémoire dont il a besoin</h4>
+                  <p>L’app décide combien de RAM chaque serveur peut utiliser et Java rend ce dont il n’a pas besoin : un serveur vide passe de 3,5-4,7 Go à environ 1 Go. Elle apprend de ton usage et, si le PC manque de mémoire, resserre plus tôt.</p>
+                </div>
+              </li>
+              <li>
+                <img loading="lazy" src="../assets/mc/bell.webp" alt="" width="48" height="48">
+                <div>
+                  <h4>Te prévient quand il est à la limite</h4>
+                  <p>Une carte affiche les TPS du serveur et un bandeau n’apparaît que lorsque quelque chose va mal pendant un moment. « Voir les solutions » propose des correctifs en un clic : baisser les distances, plus de mémoire ou des mods qui l’accélèrent.</p>
+                </div>
+              </li>
+              <li>
+                <img loading="lazy" src="../assets/mc/totem.webp" alt="" width="48" height="48">
+                <div>
+                  <h4>Il se relève tout seul des plantages</h4>
+                  <p>Si le serveur plante, il redémarre tout seul et t'explique pourquoi en lisant le rapport d'erreur. Avec des notifications sur le bureau.</p>
+                </div>
+              </li>
+            </ul>
+            <a class="btn btn-sm" href="#demo" data-demo="cfg-power">Voir le démarrage dans la démo</a>
+          </div>
+          <div class="cs" data-nosnippet>
+            <div class="gui nb">
+              <b class="gt">Une journée ordinaire</b>
+              <ol class="night">
+                <li><time>22:10</time><img loading="lazy" class="iso" src="../assets/mc/iso_head.webp" alt=""><div><b>Trois amis en jeu</b><i class="xb"><u style="--w:90%"></u></i></div><span>4,2 Go</span></li>
+                <li><time>23:40</time><img loading="lazy" src="../assets/mc/feather.webp" alt=""><div><b>Tout le monde part : il rend la mémoire</b><i class="xb"><u style="--w:22%"></u></i></div><span>1 Go</span></li>
+                <li><time>23:50</time><img loading="lazy" class="iso" src="../assets/mc/iso_bed.webp" alt=""><div><b>Vide depuis dix minutes : il s’arrête</b><i class="xb"><u style="--w:0%"></u></i></div><span>0 Go</span></li>
+                <li><time>17:05</time><img loading="lazy" src="../assets/mc/bell.webp" alt=""><div><b>Alex essaie d’entrer : il démarre</b><i class="xb"><u style="--w:45%"></u></i></div><span>2,1 Go</span></li>
+              </ol>
+            </div>
+          </div>
+        </div>
+        <div id="copias" class="chap flip">
+          <div class="ct">
+            <h3>Ton monde, à l’abri</h3>
+            <p class="cl">Les fichiers sont sur ton disque et il y a toujours une sauvegarde à laquelle revenir.</p>
+            <ul>
+              <li>
+                <img loading="lazy" class="iso" src="../assets/mc/iso_ender_chest.webp" alt="" width="48" height="48">
+                <div>
+                  <h4>Sauvegardes automatiques</h4>
+                  <p>Sauvegarde ton monde avant chaque démarrage, à l'arrêt et toutes les heures pendant que l'on joue, sans interrompre la partie. Avec autant de copies que tu veux garder et une restauration en un clic.</p>
+                </div>
+              </li>
+              <li>
+                <img loading="lazy" src="../assets/mc/chest_minecart.webp" alt="" width="48" height="48">
+                <div>
+                  <h4>Garde le serveur que tu as déjà</h4>
+                  <p>Indique son dossier et l'appli reconnaît le type, la version, le port et la mémoire, sans rien y modifier.</p>
+                </div>
+              </li>
+            </ul>
+            <a class="btn btn-sm" href="#demo" data-demo="backups">Faire une sauvegarde dans la démo</a>
+          </div>
+          <div class="cs" data-nosnippet>
+            <div class="gui chest">
+              <b class="gt">Sauvegardes de ton monde</b>
+              <div class="cg9">
+                <button type="button" class="slot sel" data-n="Aujourd’hui, 18:00" data-d="pendant la partie" aria-label="Aujourd’hui, 18:00"><img loading="lazy" class="iso" src="../assets/mc/iso_grass.webp" alt=""></button>
+                <button type="button" class="slot" data-n="Aujourd’hui, 17:00" data-d="pendant la partie" aria-label="Aujourd’hui, 17:00"><img loading="lazy" class="iso" src="../assets/mc/iso_grass.webp" alt=""></button>
+                <button type="button" class="slot" data-n="Aujourd’hui, 16:02" data-d="avant le démarrage" aria-label="Aujourd’hui, 16:02"><img loading="lazy" class="iso" src="../assets/mc/iso_grass.webp" alt=""></button>
+                <button type="button" class="slot" data-n="Hier, 23:50" data-d="à l’arrêt" aria-label="Hier, 23:50"><img loading="lazy" class="iso" src="../assets/mc/iso_grass.webp" alt=""></button>
+                <button type="button" class="slot" data-n="Hier, 21:00" data-d="pendant la partie" aria-label="Hier, 21:00"><img loading="lazy" class="iso" src="../assets/mc/iso_grass.webp" alt=""></button>
+                <button type="button" class="slot" data-n="Hier, 19:30" data-d="manuelle, avant d’essayer un mod" aria-label="Hier, 19:30"><img loading="lazy" class="iso" src="../assets/mc/iso_ender_chest.webp" alt=""></button>
+                <button type="button" class="slot" data-n="Dimanche, 12:15" data-d="manuelle, le château terminé" aria-label="Dimanche, 12:15"><img loading="lazy" class="iso" src="../assets/mc/iso_ender_chest.webp" alt=""></button>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+              </div>
+              <p class="cap" aria-live="polite"><b>Aujourd’hui, 18:00</b><span>pendant la partie</span></p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
-
   <!-- Los pasos llevan el número como el contador de una pila de objetos. -->
+
   <section id="como-funciona">
-    <div class="wrap center">
-      <span class="eyebrow reveal">COMMENT ÇA MARCHE</span>
+    <div class="wrap">
       <h2 class="h2 build">Comment créer un serveur Minecraft sur ton PC</h2>
       <p class="lead reveal">De zéro à en jeu en trois étapes, sans taper une seule commande.</p>
-      <div class="grid g3">
-        <article class="card reveal"><div class="slot"><img src="../assets/mc/hopper.webp" alt="" width="48" height="48"><b>1</b></div><h3>Télécharge et installe</h3><p>Un installateur classique pour Windows, un AppImage pour Linux ou un DMG pour macOS. Sans Java préinstallé : l'application le détecte ou le télécharge.</p></article>
-        <article class="card reveal"><div class="slot"><img class="iso" src="../assets/mc/iso_grass.webp" alt="" width="48" height="48"><b>2</b></div><h3>Crée ton serveur</h3><p>Donne-lui un nom, choisis la version de Minecraft et le type. L'application télécharge les fichiers officiels, vérifie leur empreinte et génère le monde.</p></article>
-        <article class="card reveal"><div class="slot"><img src="../assets/mc/diamond_pickaxe.webp" alt="" width="48" height="48"><b>3</b></div><h3>Clique sur Démarrer et joue</h3><p>Partage l'adresse avec tes amis et gère tout depuis la fenêtre : console, mods, joueurs et sauvegardes.</p></article>
+      <div class="lv" id="lv">
+        <i class="lvb"><u></u></i>
+        <ol>
+          <li><b>1</b><h3>Télécharge et installe</h3><p>Un installateur classique pour Windows, un AppImage pour Linux ou un DMG pour macOS. Sans Java préinstallé : l'application le détecte ou le télécharge.</p></li>
+          <li><b>2</b><h3>Crée ton serveur</h3><p>Donne-lui un nom, choisis la version de Minecraft et le type. L'application télécharge les fichiers officiels, vérifie leur empreinte et génère le monde.</p></li>
+          <li><b>3</b><h3>Clique sur Démarrer et joue</h3><p>Partage l'adresse avec tes amis et gère tout depuis la fenêtre : console, mods, joueurs et sauvegardes.</p></li>
+        </ol>
       </div>
     </div>
   </section>
 
   <section id="descargas">
-    <div class="wrap center">
-      <span class="eyebrow reveal">TÉLÉCHARGEMENTS</span>
-      <h2 class="h2 build">Télécharge ton serveur Minecraft gratuitement</h2>
-      <div class="os">
-        <article class="card featured reveal"><h3>Windows</h3><p>10 et 11 · 64 bits</p>
-          <a class="btn btn-primary" data-dl="win" data-goatcounter-click="descarga-win" data-goatcounter-title="Descarga win" href="https://github.com/JuanP-G/MC-ServerLauncher/releases/latest">Installateur .exe</a></article>
-        <article class="card reveal"><h3>Linux</h3><p>AppImage · x86_64</p>
-          <a class="btn" data-dl="linux" data-goatcounter-click="descarga-linux" data-goatcounter-title="Descarga linux" href="https://github.com/JuanP-G/MC-ServerLauncher/releases/latest">Télécharger l'AppImage</a></article>
-        <article class="card reveal"><h3>macOS</h3><p>macOS 15 ou plus récent</p>
-          <a class="btn" data-dl="mac" data-goatcounter-click="descarga-mac" data-goatcounter-title="Descarga mac" href="https://github.com/JuanP-G/MC-ServerLauncher/releases/latest">.dmg · Apple Silicon</a>
-          <a class="btn" data-dl="mac-intel" data-goatcounter-click="descarga-mac-intel" data-goatcounter-title="Descarga mac intel" href="https://github.com/JuanP-G/MC-ServerLauncher/releases/latest">.dmg · Intel</a></article>
+    <div class="wrap">
+      <div class="dh">
+        <h2 class="h2 build">Télécharge ton serveur Minecraft gratuitement</h2>
+        <div class="dt" role="tablist" aria-label="Système d’exploitation">
+          <button type="button" role="tab" id="dt-win" aria-controls="dp-win" data-os="win"><svg viewBox="0 0 16 16" aria-hidden="true">  <path d="M6.555 1.375 0 2.237v5.45h6.555zM0 13.795l6.555.933V8.313H0zm7.278-5.4.026 6.378L16 16V8.395zM16 0 7.33 1.244v6.414H16z"/></svg>Windows</button>
+          <button type="button" role="tab" id="dt-linux" aria-controls="dp-linux" data-os="linux"><svg viewBox="0 0 16 16" aria-hidden="true">  <path d="M8.996 4.497c.104-.076.1-.168.186-.158s.022.102-.098.207c-.12.104-.308.243-.46.323-.291.152-.631.336-.993.336s-.647-.167-.853-.33c-.102-.082-.186-.162-.248-.221-.11-.086-.096-.207-.052-.204.075.01.087.109.134.153.064.06.144.137.241.214.195.154.454.304.778.304s.702-.19.932-.32c.13-.073.297-.204.433-.304M7.34 3.781c.055-.02.123-.031.174-.003.011.006.024.021.02.034-.012.038-.074.032-.11.05-.032.017-.057.052-.093.054-.034 0-.086-.012-.09-.046-.007-.044.058-.072.1-.089m.581-.003c.05-.028.119-.018.173.003.041.017.106.045.1.09-.004.033-.057.046-.09.045-.036-.002-.062-.037-.093-.053-.036-.019-.098-.013-.11-.051-.004-.013.008-.028.02-.034"/>  <path fill-rule="evenodd" d="M8.446.019c2.521.003 2.38 2.66 2.364 4.093-.01.939.509 1.574 1.04 2.244.474.56 1.095 1.38 1.45 2.32.29.765.402 1.613.115 2.465a.8.8 0 0 1 .254.152l.001.002c.207.175.271.447.329.698.058.252.112.488.224.615.344.382.494.667.48.922-.015.254-.203.43-.435.57-.465.28-1.164.491-1.586 1.002-.443.527-.99.83-1.505.871a1.25 1.25 0 0 1-1.256-.716v-.001a1 1 0 0 1-.078-.21c-.67.038-1.252-.165-1.718-.128-.687.038-1.116.204-1.506.206-.151.331-.445.547-.808.63-.5.114-1.126 0-1.743-.324-.577-.306-1.31-.278-1.85-.39-.27-.057-.51-.157-.626-.384-.116-.226-.095-.538.07-.988.051-.16.012-.398-.026-.648a2.5 2.5 0 0 1-.037-.369c0-.133.022-.265.087-.386v-.002c.14-.266.368-.377.577-.451s.397-.125.53-.258c.143-.15.27-.374.443-.56q.036-.037.073-.07c-.081-.538.007-1.105.192-1.662.393-1.18 1.223-2.314 1.811-3.014.502-.713.65-1.287.701-2.016.042-.997-.705-3.974 2.112-4.2q.168-.015.321-.013m2.596 10.866-.03.016c-.223.121-.348.337-.427.656-.08.32-.107.733-.13 1.206v.001c-.023.37-.192.824-.31 1.267s-.176.862-.036 1.128v.002c.226.452.608.636 1.051.601s.947-.304 1.36-.795c.474-.576 1.218-.796 1.638-1.05.21-.126.324-.242.333-.4.009-.157-.097-.403-.425-.767-.17-.192-.217-.462-.274-.71-.056-.247-.122-.468-.26-.585l-.001-.001c-.18-.157-.356-.17-.565-.164q-.069.001-.14.005c-.239.275-.805.612-1.197.508-.359-.09-.562-.508-.587-.918m-7.204.03H3.83c-.189.002-.314.09-.44.225-.149.158-.276.382-.445.56v.002h-.002c-.183.184-.414.239-.61.31-.195.069-.353.143-.46.35v.002c-.085.155-.066.378-.029.624.038.245.096.507.018.746v.002l-.001.002c-.157.427-.155.678-.082.822.074.143.235.22.48.272.493.103 1.26.069 1.906.41.583.305 1.168.404 1.598.305.431-.098.712-.369.75-.867v-.002c.029-.292-.195-.673-.485-1.052-.29-.38-.633-.752-.795-1.09v-.002l-.61-1.11c-.21-.286-.43-.462-.68-.5a1 1 0 0 0-.106-.008M9.584 4.85c-.14.2-.386.37-.695.467-.147.048-.302.17-.495.28a1.3 1.3 0 0 1-.74.19.97.97 0 0 1-.582-.227c-.14-.113-.25-.237-.394-.322a3 3 0 0 1-.192-.126c-.063 1.179-.85 2.658-1.226 3.511a5.4 5.4 0 0 0-.43 1.917c-.68-.906-.184-2.066.081-2.568.297-.55.343-.701.27-.649-.266.436-.685 1.13-.848 1.844-.085.372-.1.749.01 1.097.11.349.345.67.766.931.573.351.963.703 1.193 1.015s.302.584.23.777a.4.4 0 0 1-.212.22.7.7 0 0 1-.307.056l.184.235c.094.124.186.249.266.375 1.179.805 2.567.496 3.568-.218.1-.342.197-.664.212-.903.024-.474.05-.896.136-1.245s.244-.634.53-.791a1 1 0 0 1 .138-.061q.005-.045.013-.087c.082-.546.569-.572 1.18-.303.588.266.81.499.71.814h.13c.122-.398-.133-.69-.822-1.025l-.137-.06a2.35 2.35 0 0 0-.012-1.113c-.188-.79-.704-1.49-1.098-1.838-.072-.003-.065.06.081.203.363.333 1.156 1.532.727 2.644a1.2 1.2 0 0 0-.342-.043c-.164-.907-.543-1.66-.735-2.014-.359-.668-.918-2.036-1.158-2.983M7.72 3.503a1 1 0 0 0-.312.053c-.268.093-.447.286-.559.391-.022.021-.05.04-.119.091s-.172.126-.321.238q-.198.151-.13.38c.046.15.192.325.459.476.166.098.28.23.41.334a1 1 0 0 0 .215.133.9.9 0 0 0 .298.066c.282.017.49-.068.673-.173s.34-.233.518-.29c.365-.115.627-.345.709-.564a.37.37 0 0 0-.01-.309c-.048-.096-.148-.187-.318-.257h-.001c-.354-.151-.507-.162-.705-.29-.321-.207-.587-.28-.807-.279m-.89-1.122h-.025a.4.4 0 0 0-.278.135.76.76 0 0 0-.191.334 1.2 1.2 0 0 0-.051.445v.001c.01.162.041.299.102.436.05.116.109.204.183.274l.089-.065.117-.09-.023-.018a.4.4 0 0 1-.11-.161.7.7 0 0 1-.054-.22v-.01a.7.7 0 0 1 .014-.234.4.4 0 0 1 .08-.179q.056-.069.126-.073h.013a.18.18 0 0 1 .123.05c.045.04.08.09.11.162a.7.7 0 0 1 .054.22v.01a.7.7 0 0 1-.002.17 1.1 1.1 0 0 1 .317-.143 1.3 1.3 0 0 0 .002-.194V3.23a1.2 1.2 0 0 0-.102-.437.8.8 0 0 0-.227-.31.4.4 0 0 0-.268-.102m1.95-.155a.63.63 0 0 0-.394.14.9.9 0 0 0-.287.376 1.2 1.2 0 0 0-.1.51v.015q0 .079.01.152c.114.027.278.074.406.138a1 1 0 0 1-.011-.172.8.8 0 0 1 .058-.278.5.5 0 0 1 .139-.2.26.26 0 0 1 .182-.069.26.26 0 0 1 .178.081c.055.054.094.12.124.21.029.086.042.17.04.27l-.002.012a.8.8 0 0 1-.057.277c-.024.059-.089.106-.122.145.046.016.09.03.146.052a5 5 0 0 1 .248.102 1.2 1.2 0 0 0 .244-.763 1.2 1.2 0 0 0-.11-.495.9.9 0 0 0-.294-.37.64.64 0 0 0-.39-.133z"/></svg>Linux</button>
+          <button type="button" role="tab" id="dt-mac" aria-controls="dp-mac" data-os="mac"><svg viewBox="0 0 16 16" aria-hidden="true">  <path d="M11.182.008C11.148-.03 9.923.023 8.857 1.18c-1.066 1.156-.902 2.482-.878 2.516s1.52.087 2.475-1.258.762-2.391.728-2.43m3.314 11.733c-.048-.096-2.325-1.234-2.113-3.422s1.675-2.789 1.698-2.854-.597-.79-1.254-1.157a3.7 3.7 0 0 0-1.563-.434c-.108-.003-.483-.095-1.254.116-.508.139-1.653.589-1.968.607-.316.018-1.256-.522-2.267-.665-.647-.125-1.333.131-1.824.328-.49.196-1.422.754-2.074 2.237-.652 1.482-.311 3.83-.067 4.56s.625 1.924 1.273 2.796c.576.984 1.34 1.667 1.659 1.899s1.219.386 1.843.067c.502-.308 1.408-.485 1.766-.472.357.013 1.061.154 1.782.539.571.197 1.111.115 1.652-.105.541-.221 1.324-1.059 2.238-2.758q.52-1.185.473-1.282"/>  <path d="M11.182.008C11.148-.03 9.923.023 8.857 1.18c-1.066 1.156-.902 2.482-.878 2.516s1.52.087 2.475-1.258.762-2.391.728-2.43m3.314 11.733c-.048-.096-2.325-1.234-2.113-3.422s1.675-2.789 1.698-2.854-.597-.79-1.254-1.157a3.7 3.7 0 0 0-1.563-.434c-.108-.003-.483-.095-1.254.116-.508.139-1.653.589-1.968.607-.316.018-1.256-.522-2.267-.665-.647-.125-1.333.131-1.824.328-.49.196-1.422.754-2.074 2.237-.652 1.482-.311 3.83-.067 4.56s.625 1.924 1.273 2.796c.576.984 1.34 1.667 1.659 1.899s1.219.386 1.843.067c.502-.308 1.408-.485 1.766-.472.357.013 1.061.154 1.782.539.571.197 1.111.115 1.652-.105.541-.221 1.324-1.059 2.238-2.758q.52-1.185.473-1.282"/></svg>macOS</button>
+        </div>
       </div>
-
-      <div class="star-ask reveal">
-        <p>Elle t'est utile ? Une étoile sur GitHub est gratuite et aide d'autres personnes à la trouver.</p>
-        <a class="btn" data-goatcounter-click="descargas-estrella" data-goatcounter-title="Téléchargements: estrella" href="https://github.com/JuanP-G/MC-ServerLauncher"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25l2.3 4.9 5.2.7-3.8 3.7.9 5.3L8 12.3l-4.6 2.55.9-5.3L.5 5.85l5.2-.7z"/></svg>Donner une étoile sur GitHub</a>
+      <div class="dlx">
+        <div class="dl1">
+          <div class="dp" role="tabpanel" id="dp-win" aria-labelledby="dt-win">
+            <div class="di"><svg viewBox="0 0 16 16" aria-hidden="true">  <path d="M6.555 1.375 0 2.237v5.45h6.555zM0 13.795l6.555.933V8.313H0zm7.278-5.4.026 6.378L16 16V8.395zM16 0 7.33 1.244v6.414H16z"/></svg></div>
+            <h3>MC Server Launcher pour Windows</h3>
+            <p class="dr">10 et 11 · 64 bits</p>
+            <p class="dm1" data-meta="win"></p>
+            <div class="db"><a class="btn btn-primary" data-dl="win" data-goatcounter-click="descarga-win" data-goatcounter-title="Descarga win" href="https://github.com/JuanP-G/MC-ServerLauncher/releases/latest">Télécharger pour Windows</a></div>
+          </div>
+          <div class="dp" role="tabpanel" id="dp-linux" aria-labelledby="dt-linux">
+            <div class="di"><svg viewBox="0 0 16 16" aria-hidden="true">  <path d="M8.996 4.497c.104-.076.1-.168.186-.158s.022.102-.098.207c-.12.104-.308.243-.46.323-.291.152-.631.336-.993.336s-.647-.167-.853-.33c-.102-.082-.186-.162-.248-.221-.11-.086-.096-.207-.052-.204.075.01.087.109.134.153.064.06.144.137.241.214.195.154.454.304.778.304s.702-.19.932-.32c.13-.073.297-.204.433-.304M7.34 3.781c.055-.02.123-.031.174-.003.011.006.024.021.02.034-.012.038-.074.032-.11.05-.032.017-.057.052-.093.054-.034 0-.086-.012-.09-.046-.007-.044.058-.072.1-.089m.581-.003c.05-.028.119-.018.173.003.041.017.106.045.1.09-.004.033-.057.046-.09.045-.036-.002-.062-.037-.093-.053-.036-.019-.098-.013-.11-.051-.004-.013.008-.028.02-.034"/>  <path fill-rule="evenodd" d="M8.446.019c2.521.003 2.38 2.66 2.364 4.093-.01.939.509 1.574 1.04 2.244.474.56 1.095 1.38 1.45 2.32.29.765.402 1.613.115 2.465a.8.8 0 0 1 .254.152l.001.002c.207.175.271.447.329.698.058.252.112.488.224.615.344.382.494.667.48.922-.015.254-.203.43-.435.57-.465.28-1.164.491-1.586 1.002-.443.527-.99.83-1.505.871a1.25 1.25 0 0 1-1.256-.716v-.001a1 1 0 0 1-.078-.21c-.67.038-1.252-.165-1.718-.128-.687.038-1.116.204-1.506.206-.151.331-.445.547-.808.63-.5.114-1.126 0-1.743-.324-.577-.306-1.31-.278-1.85-.39-.27-.057-.51-.157-.626-.384-.116-.226-.095-.538.07-.988.051-.16.012-.398-.026-.648a2.5 2.5 0 0 1-.037-.369c0-.133.022-.265.087-.386v-.002c.14-.266.368-.377.577-.451s.397-.125.53-.258c.143-.15.27-.374.443-.56q.036-.037.073-.07c-.081-.538.007-1.105.192-1.662.393-1.18 1.223-2.314 1.811-3.014.502-.713.65-1.287.701-2.016.042-.997-.705-3.974 2.112-4.2q.168-.015.321-.013m2.596 10.866-.03.016c-.223.121-.348.337-.427.656-.08.32-.107.733-.13 1.206v.001c-.023.37-.192.824-.31 1.267s-.176.862-.036 1.128v.002c.226.452.608.636 1.051.601s.947-.304 1.36-.795c.474-.576 1.218-.796 1.638-1.05.21-.126.324-.242.333-.4.009-.157-.097-.403-.425-.767-.17-.192-.217-.462-.274-.71-.056-.247-.122-.468-.26-.585l-.001-.001c-.18-.157-.356-.17-.565-.164q-.069.001-.14.005c-.239.275-.805.612-1.197.508-.359-.09-.562-.508-.587-.918m-7.204.03H3.83c-.189.002-.314.09-.44.225-.149.158-.276.382-.445.56v.002h-.002c-.183.184-.414.239-.61.31-.195.069-.353.143-.46.35v.002c-.085.155-.066.378-.029.624.038.245.096.507.018.746v.002l-.001.002c-.157.427-.155.678-.082.822.074.143.235.22.48.272.493.103 1.26.069 1.906.41.583.305 1.168.404 1.598.305.431-.098.712-.369.75-.867v-.002c.029-.292-.195-.673-.485-1.052-.29-.38-.633-.752-.795-1.09v-.002l-.61-1.11c-.21-.286-.43-.462-.68-.5a1 1 0 0 0-.106-.008M9.584 4.85c-.14.2-.386.37-.695.467-.147.048-.302.17-.495.28a1.3 1.3 0 0 1-.74.19.97.97 0 0 1-.582-.227c-.14-.113-.25-.237-.394-.322a3 3 0 0 1-.192-.126c-.063 1.179-.85 2.658-1.226 3.511a5.4 5.4 0 0 0-.43 1.917c-.68-.906-.184-2.066.081-2.568.297-.55.343-.701.27-.649-.266.436-.685 1.13-.848 1.844-.085.372-.1.749.01 1.097.11.349.345.67.766.931.573.351.963.703 1.193 1.015s.302.584.23.777a.4.4 0 0 1-.212.22.7.7 0 0 1-.307.056l.184.235c.094.124.186.249.266.375 1.179.805 2.567.496 3.568-.218.1-.342.197-.664.212-.903.024-.474.05-.896.136-1.245s.244-.634.53-.791a1 1 0 0 1 .138-.061q.005-.045.013-.087c.082-.546.569-.572 1.18-.303.588.266.81.499.71.814h.13c.122-.398-.133-.69-.822-1.025l-.137-.06a2.35 2.35 0 0 0-.012-1.113c-.188-.79-.704-1.49-1.098-1.838-.072-.003-.065.06.081.203.363.333 1.156 1.532.727 2.644a1.2 1.2 0 0 0-.342-.043c-.164-.907-.543-1.66-.735-2.014-.359-.668-.918-2.036-1.158-2.983M7.72 3.503a1 1 0 0 0-.312.053c-.268.093-.447.286-.559.391-.022.021-.05.04-.119.091s-.172.126-.321.238q-.198.151-.13.38c.046.15.192.325.459.476.166.098.28.23.41.334a1 1 0 0 0 .215.133.9.9 0 0 0 .298.066c.282.017.49-.068.673-.173s.34-.233.518-.29c.365-.115.627-.345.709-.564a.37.37 0 0 0-.01-.309c-.048-.096-.148-.187-.318-.257h-.001c-.354-.151-.507-.162-.705-.29-.321-.207-.587-.28-.807-.279m-.89-1.122h-.025a.4.4 0 0 0-.278.135.76.76 0 0 0-.191.334 1.2 1.2 0 0 0-.051.445v.001c.01.162.041.299.102.436.05.116.109.204.183.274l.089-.065.117-.09-.023-.018a.4.4 0 0 1-.11-.161.7.7 0 0 1-.054-.22v-.01a.7.7 0 0 1 .014-.234.4.4 0 0 1 .08-.179q.056-.069.126-.073h.013a.18.18 0 0 1 .123.05c.045.04.08.09.11.162a.7.7 0 0 1 .054.22v.01a.7.7 0 0 1-.002.17 1.1 1.1 0 0 1 .317-.143 1.3 1.3 0 0 0 .002-.194V3.23a1.2 1.2 0 0 0-.102-.437.8.8 0 0 0-.227-.31.4.4 0 0 0-.268-.102m1.95-.155a.63.63 0 0 0-.394.14.9.9 0 0 0-.287.376 1.2 1.2 0 0 0-.1.51v.015q0 .079.01.152c.114.027.278.074.406.138a1 1 0 0 1-.011-.172.8.8 0 0 1 .058-.278.5.5 0 0 1 .139-.2.26.26 0 0 1 .182-.069.26.26 0 0 1 .178.081c.055.054.094.12.124.21.029.086.042.17.04.27l-.002.012a.8.8 0 0 1-.057.277c-.024.059-.089.106-.122.145.046.016.09.03.146.052a5 5 0 0 1 .248.102 1.2 1.2 0 0 0 .244-.763 1.2 1.2 0 0 0-.11-.495.9.9 0 0 0-.294-.37.64.64 0 0 0-.39-.133z"/></svg></div>
+            <h3>MC Server Launcher pour Linux</h3>
+            <p class="dr">AppImage · x86_64</p>
+            <p class="dm1" data-meta="linux"></p>
+            <div class="db"><a class="btn btn-primary" data-dl="linux" data-goatcounter-click="descarga-linux" data-goatcounter-title="Descarga linux" href="https://github.com/JuanP-G/MC-ServerLauncher/releases/latest">Télécharger pour Linux</a></div>
+          </div>
+          <div class="dp" role="tabpanel" id="dp-mac" aria-labelledby="dt-mac">
+            <div class="di"><svg viewBox="0 0 16 16" aria-hidden="true">  <path d="M11.182.008C11.148-.03 9.923.023 8.857 1.18c-1.066 1.156-.902 2.482-.878 2.516s1.52.087 2.475-1.258.762-2.391.728-2.43m3.314 11.733c-.048-.096-2.325-1.234-2.113-3.422s1.675-2.789 1.698-2.854-.597-.79-1.254-1.157a3.7 3.7 0 0 0-1.563-.434c-.108-.003-.483-.095-1.254.116-.508.139-1.653.589-1.968.607-.316.018-1.256-.522-2.267-.665-.647-.125-1.333.131-1.824.328-.49.196-1.422.754-2.074 2.237-.652 1.482-.311 3.83-.067 4.56s.625 1.924 1.273 2.796c.576.984 1.34 1.667 1.659 1.899s1.219.386 1.843.067c.502-.308 1.408-.485 1.766-.472.357.013 1.061.154 1.782.539.571.197 1.111.115 1.652-.105.541-.221 1.324-1.059 2.238-2.758q.52-1.185.473-1.282"/>  <path d="M11.182.008C11.148-.03 9.923.023 8.857 1.18c-1.066 1.156-.902 2.482-.878 2.516s1.52.087 2.475-1.258.762-2.391.728-2.43m3.314 11.733c-.048-.096-2.325-1.234-2.113-3.422s1.675-2.789 1.698-2.854-.597-.79-1.254-1.157a3.7 3.7 0 0 0-1.563-.434c-.108-.003-.483-.095-1.254.116-.508.139-1.653.589-1.968.607-.316.018-1.256-.522-2.267-.665-.647-.125-1.333.131-1.824.328-.49.196-1.422.754-2.074 2.237-.652 1.482-.311 3.83-.067 4.56s.625 1.924 1.273 2.796c.576.984 1.34 1.667 1.659 1.899s1.219.386 1.843.067c.502-.308 1.408-.485 1.766-.472.357.013 1.061.154 1.782.539.571.197 1.111.115 1.652-.105.541-.221 1.324-1.059 2.238-2.758q.52-1.185.473-1.282"/></svg></div>
+            <h3>MC Server Launcher pour macOS</h3>
+            <p class="dr">macOS 15 ou plus récent</p>
+            <p class="dm1" data-meta="mac"></p>
+            <div class="db"><a class="btn btn-primary" data-dl="mac" data-goatcounter-click="descarga-mac" data-goatcounter-title="Descarga mac" href="https://github.com/JuanP-G/MC-ServerLauncher/releases/latest">Télécharger · Apple Silicon</a><a class="btn btn-primary" data-dl="mac-intel" data-goatcounter-click="descarga-mac-intel" data-goatcounter-title="Descarga mac intel" href="https://github.com/JuanP-G/MC-ServerLauncher/releases/latest">Télécharger · Intel</a></div>
+          </div>
+        </div>
+        <div class="dl2">
+          <h3>Versions publiées</h3>
+          <ol id="releaseList" class="release-list">
+            <li class="release-empty">Chargement des versions depuis GitHub…</li>
+          </ol>
+          <a class="all-releases" data-goatcounter-click="historial-releases" data-goatcounter-title="Historial de versiones" href="https://github.com/JuanP-G/MC-ServerLauncher/releases">Voir l'historique complet sur GitHub →</a>
+        </div>
       </div>
-
-      <div class="releases reveal">
-        <h3 class="releases-title">Versions publiées</h3>
-        <ol id="releaseList" class="release-list">
-          <li class="release-empty">Chargement des versions depuis GitHub…</li>
-        </ol>
-        <a class="all-releases" data-goatcounter-click="historial-releases" data-goatcounter-title="Historial de versiones" href="https://github.com/JuanP-G/MC-ServerLauncher/releases">Voir l'historique complet sur GitHub →</a>
-      </div>
+      <p class="sta">Elle t'est utile ? Une étoile sur GitHub est gratuite et aide d'autres personnes à la trouver. <a class="stl" data-goatcounter-click="descargas-estrella" data-goatcounter-title="Téléchargements: estrella" href="https://github.com/JuanP-G/MC-ServerLauncher"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25l2.3 4.9 5.2.7-3.8 3.7.9 5.3L8 12.3l-4.6 2.55.9-5.3L.5 5.85l5.2-.7z"/></svg>Donner une étoile sur GitHub</a></p>
     </div>
+    <div class="land land2" aria-hidden="true"></div>
   </section>
-
   <!-- Las guías las genera web/_i18n/guides.py. Los textos de estas tarjetas salen de las propias
        guías (card_title / card_desc de web/_i18n/guides/*.json): se cambian allí, no aquí. -->
-  <section id="guias">
-    <div class="wrap center">
-      <span class="eyebrow reveal">GUIDES</span>
-      <h2 class="h2 build">Guides pas à pas</h2>
-      <p class="lead reveal">Des réponses directes à ce qu'on cherche le plus en montant un serveur Minecraft.</p>
-      <div class="grid g3">
-        <a class="card reveal" data-goatcounter-click="guia-descargar-landing" data-goatcounter-title="Landing: guía descargar" href="guides/telecharger-serveur-minecraft-jar-officiel/"><div class="slot"><img src="../assets/mc/hopper.webp" alt="" width="48" height="48"></div><h3>Télécharger le serveur Minecraft (jar officiel)</h3><p>Où récupérer le server.jar officiel de Mojang, comment le lancer à la main et une façon plus simple, sans commandes.</p></a>
-        <a class="card reveal" data-goatcounter-click="guia-mods-landing" data-goatcounter-title="Landing: guía mods" href="guides/creer-serveur-minecraft-avec-mods/"><div class="slot"><img src="../assets/mc/smithing_template.webp" alt="" width="48" height="48"></div><h3>Comment créer un serveur Minecraft avec des mods</h3><p>Fabric, Forge ou NeoForge, mods Modrinth avec leurs dépendances et un pack pour tes amis.</p></a>
-        <a class="card reveal" data-goatcounter-click="guia-gratis-landing" data-goatcounter-title="Landing: guía gratis" href="guides/heberger-serveur-minecraft-gratuit-sans-ouvrir-ports/"><div class="slot"><img class="iso" src="../assets/mc/iso_head.webp" alt="" width="48" height="48"></div><h3>Héberger un serveur Minecraft gratuit sans ouvrir de ports</h3><p>Un tunnel Playit.gg intégré te donne une adresse publique à partager, sans frais ni réglages de box.</p></a>
-        <a class="card reveal" data-goatcounter-click="guia-dormir-landing" data-goatcounter-title="Landing: guía dormir" href="guides/serveur-minecraft-eteint-seul-quand-vide/"><div class="slot"><img class="iso" src="../assets/mc/iso_bed.webp" alt="" width="48" height="48"></div><h3>Serveur Minecraft qui s'éteint seul quand il est vide</h3><p>Arrêt automatique en cas d'inactivité et démarrage quand quelqu'un essaie de se connecter, sans gaspiller de ressources.</p></a>
-        <a class="card reveal" data-goatcounter-click="guia-comparativa-landing" data-goatcounter-title="Landing: guía comparativa" href="guides/meilleur-gestionnaire-serveur-minecraft-windows/"><div class="slot"><img src="../assets/mc/spyglass.webp" alt="" width="48" height="48"></div><h3>Meilleur gestionnaire de serveur Minecraft pour Windows</h3><p>Que regarder pour choisir et comment il se compare à Crafty Controller, Pterodactyl, AMP et MCSManager.</p></a>
-      </div>
-    </div>
-  </section>
 
-  <section id="faqs">
-    <div class="wrap center">
-      <span class="eyebrow reveal">QUESTIONS FRÉQUENTES</span>
-      <h2 class="h2 build">Questions courantes</h2>
-      <div class="faq">
-        <details class="reveal"><summary>Qu'est-ce que MC Server Launcher ?</summary><p>Une application gratuite et open source pour créer et gérer des serveurs Minecraft sur ton propre ordinateur. Tu la verras aussi écrite MC-ServerLauncher. Ce n'est ni un lanceur de jeu ni un hébergement payant : le serveur tourne sur ton PC. Elle n'a aucun lien avec MCServerLauncher, le projet de MCSLTeam, ni avec les applis appelées MC Server Manager.</p></details>
-        <details class="reveal"><summary>Comment créer un serveur Minecraft sur mon PC ?</summary><p>Installe MC-ServerLauncher, clique sur « + Nouveau », choisis « En créer un nouveau », puis la version et le type (Vanilla, Paper, Purpur, Forge, NeoForge ou Fabric), accepte l'EULA de Minecraft, et l'application télécharge les fichiers officiels et génère le monde pour toi.</p></details>
-        <details class="reveal"><summary>Comment héberger un serveur Minecraft gratuitement ?</summary><p>En l'hébergeant toi-même sur ton propre ordinateur. MC-ServerLauncher télécharge le serveur officiel, le configure et le maintient en marche, et le tunnel intégré lui donne une adresse publique pour que tes amis rejoignent sans payer d'abonnement ni ouvrir de ports.</p></details>
-        <details class="reveal"><summary>Vaut-il mieux un serveur gratuit sur mon PC ou un payant ?</summary><p>Sur ton PC tu ne paies rien, il n'y a pas de limite de joueurs ni de mods imposée par une offre, et le monde est à toi : les fichiers sont sur ton disque. En échange, il n'est disponible que si ton ordinateur est allumé. Un payant est toujours en ligne, mais il coûte un abonnement et limite souvent la RAM et les mods.</p></details>
-        <details class="reveal"><summary>Est-ce gratuit et sûr ?</summary><p>Oui. C'est gratuit et open source : tu peux consulter le code sur GitHub. Tous les téléchargements (Minecraft, Java, mods et les mises à jour de l'application) sont vérifiés avec leur empreinte officielle avant d'être exécutés. Les mises à jour de l'application sont en outre signées avec une clé qui n'est pas sur GitHub.</p></details>
-        <details class="reveal"><summary>Dois-je ouvrir des ports sur ma box pour jouer avec des amis ?</summary><p>Non. L'application intègre un tunnel Playit.gg : il te donne une adresse publique à partager, sans toucher à la configuration de ta box.</p></details>
-        <details class="reveal"><summary>Les joueurs Bedrock peuvent-ils entrer ?</summary><p>Oui. En cochant une case, l'appli installe Geyser et Floodgate et choisit un port UDP. Pour les joueurs extérieurs, active aussi le tunnel NetherNet. Ça marche avec Paper, Purpur et Fabric ; avec NeoForge seulement parfois, et Vanilla et Forge ne le permettent pas car Geyser n'a pas de version pour eux. Pumpkin, expérimental, parle Bedrock nativement.</p></details>
-        <details class="reveal"><summary>Est-ce que ça marche sur Linux et macOS ?</summary><p>Oui. Il y a un AppImage pour Linux et un DMG pour macOS 15 ou plus récent (Apple Silicon et Intel), en plus de l'installateur Windows.</p></details>
-        <details class="reveal"><summary>Puis-je installer des mods et des plugins ?</summary><p>Oui, depuis le moteur de recherche Modrinth intégré, qui filtre automatiquement selon ta version de Minecraft et ton type de serveur. Tu peux aussi installer un modpack Modrinth complet (.mrpack), pour créer un nouveau serveur ou pour l'ajouter à un serveur Fabric, Forge ou NeoForge que tu as déjà.</p></details>
-        <details class="reveal"><summary>Que se passe-t-il si le serveur tombe ?</summary><p>Il redémarre tout seul (jusqu'à trois tentatives) et t'indique la raison en lisant le rapport d'erreur de Minecraft, en plus de te prévenir par une notification.</p></details>
+  <div class="isl deep">
+    <canvas class="ground" aria-hidden="true"></canvas>
+    <section id="guias">
+      <div class="wrap split2">
+        <div class="sh">
+          <h2 class="h2 build">Guides pas à pas</h2>
+          <p class="lead">Des réponses directes à ce qu'on cherche le plus en montant un serveur Minecraft.</p>
+          <a class="btn" data-goatcounter-click="landing-guias" data-goatcounter-title="Landing: todas las guías" href="guides/">Voir tous les guides</a>
+        </div>
+        <div class="gl">
+          <a data-goatcounter-click="guia-descargar-landing" data-goatcounter-title="Landing: guía descargar" href="guides/telecharger-serveur-minecraft-jar-officiel/"><img loading="lazy" src="../assets/mc/hopper.webp" alt="" width="48" height="48"><div><h3>Télécharger le serveur Minecraft (jar officiel)</h3><small>Où récupérer le server.jar officiel de Mojang, comment le lancer à la main et une façon plus simple, sans commandes.</small></div><i>→</i></a>
+          <a data-goatcounter-click="guia-mods-landing" data-goatcounter-title="Landing: guía mods" href="guides/creer-serveur-minecraft-avec-mods/"><img loading="lazy" src="../assets/mc/smithing_template.webp" alt="" width="48" height="48"><div><h3>Comment créer un serveur Minecraft avec des mods</h3><small>Fabric, Forge ou NeoForge, mods Modrinth avec leurs dépendances et un pack pour tes amis.</small></div><i>→</i></a>
+          <a data-goatcounter-click="guia-gratis-landing" data-goatcounter-title="Landing: guía gratis" href="guides/heberger-serveur-minecraft-gratuit-sans-ouvrir-ports/"><img loading="lazy" class="iso" src="../assets/mc/iso_head.webp" alt="" width="48" height="48"><div><h3>Héberger un serveur Minecraft gratuit sans ouvrir de ports</h3><small>Un tunnel Playit.gg intégré te donne une adresse publique à partager, sans frais ni réglages de box.</small></div><i>→</i></a>
+          <a data-goatcounter-click="guia-dormir-landing" data-goatcounter-title="Landing: guía dormir" href="guides/serveur-minecraft-eteint-seul-quand-vide/"><img loading="lazy" class="iso" src="../assets/mc/iso_bed.webp" alt="" width="48" height="48"><div><h3>Serveur Minecraft qui s'éteint seul quand il est vide</h3><small>Arrêt automatique en cas d'inactivité et démarrage quand quelqu'un essaie de se connecter, sans gaspiller de ressources.</small></div><i>→</i></a>
+          <a data-goatcounter-click="guia-comparativa-landing" data-goatcounter-title="Landing: guía comparativa" href="guides/meilleur-gestionnaire-serveur-minecraft-windows/"><img loading="lazy" src="../assets/mc/spyglass.webp" alt="" width="48" height="48"><div><h3>Meilleur gestionnaire de serveur Minecraft pour Windows</h3><small>Que regarder pour choisir et comment il se compare à Crafty Controller, Pterodactyl, AMP et MCSManager.</small></div><i>→</i></a>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+    <section id="faqs">
+      <div class="wrap split2">
+        <div class="sh">
+          <h2 class="h2 build">Questions courantes</h2>
+          <p class="lead">Tu ne trouves pas la tienne ? Demande-nous, on t’aide.</p>
+          <a class="btn btn-discord" data-goatcounter-click="dudas-discord" data-goatcounter-title="Dudas: Discord" href="https://discord.gg/zS6u7CPxh8"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.3 4.6A15 15 0 0012.6 3.4l-.5 1a13.800 13.800 0 00-4.200 0l-.5-1A15 15 0 003.700 4.600C1.400 8 0.800 11.300 1.100 14.600a15 15 0 004.500 2.300l1-1.600c-.6-.2-1.100-.5-1.600-.9l.4-.3a10.700 10.700 0 009.200 0l.4.300c-.5.400-1 .7-1.600.9l1 1.600a15 15 0 004.500-2.300c.4-3.800-.6-7.100-2.600-10zM7.200 12.600c-.9 0-1.600-.8-1.600-1.800s.7-1.800 1.600-1.800 1.600.8 1.600 1.800-.7 1.800-1.600 1.800zm5.600 0c-.9 0-1.600-.8-1.600-1.800s.7-1.800 1.600-1.800 1.600.8 1.600 1.800-.7 1.800-1.600 1.800z"/></svg>Demander sur Discord</a>
+        </div>
+        <div class="ql">
+          <details>
+            <summary>Qu'est-ce que MC Server Launcher ?</summary>
+            <p>Une application gratuite et open source pour créer et gérer des serveurs Minecraft sur ton propre ordinateur. Tu la verras aussi écrite MC-ServerLauncher. Ce n'est ni un lanceur de jeu ni un hébergement payant : le serveur tourne sur ton PC. Elle n'a aucun lien avec MCServerLauncher, le projet de MCSLTeam, ni avec les applis appelées MC Server Manager.</p>
+          </details>
+          <details>
+            <summary>Comment créer un serveur Minecraft sur mon PC ?</summary>
+            <p>Installe MC-ServerLauncher, clique sur « + Nouveau », choisis « En créer un nouveau », puis la version et le type (Vanilla, Paper, Purpur, Forge, NeoForge ou Fabric), accepte l'EULA de Minecraft, et l'application télécharge les fichiers officiels et génère le monde pour toi.</p>
+          </details>
+          <details>
+            <summary>Comment héberger un serveur Minecraft gratuitement ?</summary>
+            <p>En l'hébergeant toi-même sur ton propre ordinateur. MC-ServerLauncher télécharge le serveur officiel, le configure et le maintient en marche, et le tunnel intégré lui donne une adresse publique pour que tes amis rejoignent sans payer d'abonnement ni ouvrir de ports.</p>
+          </details>
+          <details>
+            <summary>Vaut-il mieux un serveur gratuit sur mon PC ou un payant ?</summary>
+            <p>Sur ton PC tu ne paies rien, il n'y a pas de limite de joueurs ni de mods imposée par une offre, et le monde est à toi : les fichiers sont sur ton disque. En échange, il n'est disponible que si ton ordinateur est allumé. Un payant est toujours en ligne, mais il coûte un abonnement et limite souvent la RAM et les mods.</p>
+          </details>
+          <details>
+            <summary>Est-ce gratuit et sûr ?</summary>
+            <p>Oui. C'est gratuit et open source : tu peux consulter le code sur GitHub. Tous les téléchargements (Minecraft, Java, mods et les mises à jour de l'application) sont vérifiés avec leur empreinte officielle avant d'être exécutés. Les mises à jour de l'application sont en outre signées avec une clé qui n'est pas sur GitHub.</p>
+          </details>
+          <details>
+            <summary>Dois-je ouvrir des ports sur ma box pour jouer avec des amis ?</summary>
+            <p>Non. L'application intègre un tunnel Playit.gg : il te donne une adresse publique à partager, sans toucher à la configuration de ta box.</p>
+          </details>
+          <details>
+            <summary>Les joueurs Bedrock peuvent-ils entrer ?</summary>
+            <p>Oui. En cochant une case, l'appli installe Geyser et Floodgate et choisit un port UDP. Pour les joueurs extérieurs, active aussi le tunnel NetherNet. Ça marche avec Paper, Purpur et Fabric ; avec NeoForge seulement parfois, et Vanilla et Forge ne le permettent pas car Geyser n'a pas de version pour eux. Pumpkin, expérimental, parle Bedrock nativement.</p>
+          </details>
+          <details>
+            <summary>Est-ce que ça marche sur Linux et macOS ?</summary>
+            <p>Oui. Il y a un AppImage pour Linux et un DMG pour macOS 15 ou plus récent (Apple Silicon et Intel), en plus de l'installateur Windows.</p>
+          </details>
+          <details>
+            <summary>Puis-je installer des mods et des plugins ?</summary>
+            <p>Oui, depuis le moteur de recherche Modrinth intégré, qui filtre automatiquement selon ta version de Minecraft et ton type de serveur. Tu peux aussi installer un modpack Modrinth complet (.mrpack), pour créer un nouveau serveur ou pour l'ajouter à un serveur Fabric, Forge ou NeoForge que tu as déjà.</p>
+          </details>
+          <details>
+            <summary>Que se passe-t-il si le serveur tombe ?</summary>
+            <p>Il redémarre tout seul (jusqu'à trois tentatives) et t'indique la raison en lisant le rapport d'erreur de Minecraft, en plus de te prévenir par une notification.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </div>
 
   <section class="final">
+    <div class="land land2" aria-hidden="true"></div>
     <div class="wrap">
       <svg class="creeper chunk" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">
         <rect width="8" height="8" fill="#5BA84E"/>
@@ -354,35 +646,61 @@
         <rect x="2" y="5" width="1" height="2" fill="#0E1A0E"/>
         <rect x="5" y="5" width="1" height="2" fill="#0E1A0E"/>
       </svg>
-      <h2 class="h2 build">Prêt à créer ton monde ?</h2>
+      <h2 class="h2 build">Prêt à créer ton monde ?</h2>
       <p class="lead reveal">Télécharge MC-ServerLauncher et monte ton serveur aujourd'hui.</p>
-      <a class="btn btn-primary btn-lg reveal" href="#descargas">Télécharger MC-ServerLauncher</a>
-      <p class="star-link reveal"><a data-goatcounter-click="final-estrella" data-goatcounter-title="Final: estrella" href="https://github.com/JuanP-G/MC-ServerLauncher"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25l2.3 4.9 5.2.7-3.8 3.7.9 5.3L8 12.3l-4.6 2.55.9-5.3L.5 5.85l5.2-.7z"/></svg>Donner une étoile sur GitHub</a></p>
+      <div class="hero-cta reveal"><a class="btn btn-primary" href="#descargas">Télécharger MC-ServerLauncher</a> <a class="btn" data-goatcounter-click="final-estrella" data-goatcounter-title="Final: estrella" href="https://github.com/JuanP-G/MC-ServerLauncher"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25l2.3 4.9 5.2.7-3.8 3.7.9 5.3L8 12.3l-4.6 2.55.9-5.3L.5 5.85l5.2-.7z"/></svg>Donner une étoile sur GitHub</a></div>
     </div>
   </section>
 </main>
 
 <!-- Iconos de la ventana «Acerca de» de la app (Fluent UI System Icons, licencia MIT). -->
+
 <footer>
   <div class="wrap">
-    <nav>
-      <a class="btn-mc" data-goatcounter-click="pie-github" data-goatcounter-title="Pie: GitHub" href="https://github.com/JuanP-G/MC-ServerLauncher"><svg class="i" viewBox="0 0 1920 1920" aria-hidden="true"><path d="M1245 353Q1252 335 1244.0 316.5Q1236 298 1217.5 291.0Q1199 284 1180.5 292.0Q1162 300 1155 319L675 1567Q668 1585 676.0 1603.5Q684 1622 702.5 1629.0Q721 1636 739.5 1628.0Q758 1620 765 1601ZM559 588Q574 601 575.5 620.5Q577 640 564 655L303 960L564 1265Q577 1280 575.5 1300.0Q574 1320 559.0 1332.5Q544 1345 524.0 1343.5Q504 1342 492 1327L204 991Q192 978 192.0 960.0Q192 942 204 929L492 593Q504 578 524.0 576.5Q544 575 559 588ZM1361 1380Q1346 1368 1344.5 1348.0Q1343 1328 1356 1313L1617 1008L1356 703Q1343 688 1344.5 668.5Q1346 649 1361.0 636.0Q1376 623 1396.0 624.5Q1416 626 1428 641L1716 977Q1728 990 1728.0 1008.0Q1728 1026 1716 1039L1428 1375Q1416 1390 1396.0 1391.5Q1376 1393 1361 1380Z"/></svg>Dépôt</a>
-      <a class="btn-mc" data-goatcounter-click="pie-issues" data-goatcounter-title="Pie: Issues" href="https://github.com/JuanP-G/MC-ServerLauncher/issues"><svg class="i" viewBox="0 0 1920 1920" aria-hidden="true"><path d="M864 240Q864 220 850.0 206.0Q836 192 816.0 192.0Q796 192 782.0 206.0Q768 220 768 240V288Q768 344 798 392Q735 406 684.5 447.0Q634 488 605 545Q576 605 576 672H528Q489 672 456.0 652.5Q423 633 403.5 600.0Q384 567 384 528V336Q384 316 370.0 302.0Q356 288 336.0 288.0Q316 288 302.0 302.0Q288 316 288 336V528Q288 593 320.5 648.0Q353 703 408.0 735.5Q463 768 528 768H576V912H240Q220 912 206.0 926.0Q192 940 192.0 960.0Q192 980 206.0 994.0Q220 1008 240 1008H576V1152H528Q463 1152 408.0 1184.5Q353 1217 320.5 1272.0Q288 1327 288 1392V1584Q288 1604 302.0 1618.0Q316 1632 336.0 1632.0Q356 1632 370.0 1618.0Q384 1604 384 1584V1392Q384 1353 403.5 1320.0Q423 1287 456.0 1267.5Q489 1248 528 1248H576Q576 1352 628 1442Q679 1529 766 1580Q856 1632 960.0 1632.0Q1064 1632 1154 1580Q1241 1529 1292 1442Q1344 1352 1344 1248H1392Q1431 1248 1464.0 1267.5Q1497 1287 1516.5 1320.0Q1536 1353 1536 1392V1584Q1536 1604 1550.0 1618.0Q1564 1632 1584.0 1632.0Q1604 1632 1618.0 1618.0Q1632 1604 1632 1584V1392Q1632 1327 1599.5 1272.0Q1567 1217 1512.0 1184.5Q1457 1152 1392 1152H1344V1008H1680Q1700 1008 1714.0 994.0Q1728 980 1728.0 960.0Q1728 940 1714.0 926.0Q1700 912 1680 912H1344V768H1392Q1457 768 1512.0 735.5Q1567 703 1599.5 648.0Q1632 593 1632 528V336Q1632 316 1618.0 302.0Q1604 288 1584.0 288.0Q1564 288 1550.0 302.0Q1536 316 1536 336V528Q1536 567 1516.5 600.0Q1497 633 1464.0 652.5Q1431 672 1392 672H1344Q1344 605 1315.0 546.5Q1286 488 1235.5 447.0Q1185 406 1122 392Q1152 344 1152 288V240Q1152 220 1138.0 206.0Q1124 192 1104.0 192.0Q1084 192 1070.0 206.0Q1056 220 1056 240V288Q1056 328 1028.0 356.0Q1000 384 960.0 384.0Q920 384 892.0 356.0Q864 328 864 288ZM1248 672V1248Q1248 1326 1209 1393Q1171 1459 1105 1497Q1038 1536 960.0 1536.0Q882 1536 815 1497Q749 1459 711 1393Q672 1326 672 1248V672Q672 620 698.0 576.0Q724 532 768.0 506.0Q812 480 864 480H1056Q1108 480 1152.0 506.0Q1196 532 1222.0 576.0Q1248 620 1248 672Z"/></svg>Signaler un bug</a>
-      <a class="btn-mc" data-goatcounter-click="pie-releases" data-goatcounter-title="Pie: Releases" href="https://github.com/JuanP-G/MC-ServerLauncher/releases"><svg class="i" viewBox="0 0 1920 1920" aria-hidden="true"><path d="M1344 672Q1384 672 1412.0 644.0Q1440 616 1440.0 576.0Q1440 536 1412.0 508.0Q1384 480 1344.0 480.0Q1304 480 1276.0 508.0Q1248 536 1248.0 576.0Q1248 616 1276.0 644.0Q1304 672 1344 672ZM1068 192Q1030 192 994.5 206.5Q959 221 932 248L290 888Q253 925 240.0 974.5Q227 1024 240.0 1073.5Q253 1123 290 1160L765 1635Q802 1671 851.5 1684.0Q901 1697 950.5 1684.0Q1000 1671 1037 1635L1673 998Q1700 971 1714.5 935.5Q1729 900 1729 862V387Q1729 335 1703.0 291.0Q1677 247 1633.5 221.0Q1590 195 1538 195ZM999 316Q1013 302 1031.0 295.0Q1049 288 1068 288L1537 291Q1577 291 1605.0 319.0Q1633 347 1633 387V862Q1633 881 1626.0 899.0Q1619 917 1605 930L969 1567Q941 1595 901.0 1595.0Q861 1595 833 1567L358 1092Q339 1073 332.5 1048.5Q326 1024 332.5 999.0Q339 974 358 956Z"/></svg>Versions</a>
-      <a class="btn-mc" data-goatcounter-click="pie-youtube" data-goatcounter-title="Pie: YouTube" href="https://www.youtube.com/@mcserverlauncher"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M2 3h12a1.5 1.5 0 011.5 1.5v7A1.5 1.5 0 0114 13H2a1.5 1.5 0 01-1.5-1.5v-7A1.5 1.5 0 012 3zm4.5 2.5v5l4.5-2.5z"/></svg>YouTube</a>
-      <a class="btn-mc" data-goatcounter-click="pie-discord" data-goatcounter-title="Pie: Discord" href="https://discord.gg/zS6u7CPxh8"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.3 4.6A15 15 0 0012.6 3.4l-.5 1a13.800 13.800 0 00-4.200 0l-.5-1A15 15 0 003.700 4.600C1.400 8 0.800 11.300 1.100 14.600a15 15 0 004.500 2.300l1-1.600c-.6-.2-1.100-.5-1.600-.9l.4-.3a10.700 10.700 0 009.200 0l.4.300c-.5.400-1 .7-1.600.9l1 1.600a15 15 0 004.500-2.300c.4-3.800-.6-7.100-2.600-10zM7.200 12.600c-.9 0-1.600-.8-1.600-1.800s.7-1.800 1.600-1.800 1.600.8 1.600 1.800-.7 1.800-1.600 1.800zm5.600 0c-.9 0-1.600-.8-1.600-1.800s.7-1.800 1.600-1.800 1.600.8 1.600 1.800-.7 1.800-1.600 1.800z"/></svg>Discord</a>
-    </nav>
-    <div class="foot-bar">
-      <span class="foot-ver" id="footVer">MC-ServerLauncher</span>
-      <span class="foot-privacy">Statistiques anonymes sans cookies (GoatCounter) : aucune donnée personnelle n’est conservée.</span>
-      <span class="foot-legal">Ceci n’est pas un produit officiel de Minecraft. Non approuvé par Mojang ou Microsoft, ni associé à ces sociétés.</span>
+    <div class="fg">
+      <div class="fb0">
+        <a class="brand" href="#inicio"><img src="../assets/logo-80.webp" alt="" width="36" height="36" loading="lazy"><span>MC Server Launcher</span></a>
+        <p>Des serveurs Minecraft sur ton propre PC, gratuits et open source.</p>
+        <p class="foot-ver" id="footVer">MC-ServerLauncher</p>
+      </div>
+      <nav aria-label="L’appli">
+        <b>L’appli</b>
+        <ul>
+          <li><a href="#caracteristicas">Fonctionnalités</a></li>
+          <li><a href="#como-funciona">Comment ça marche</a></li>
+          <li><a href="#descargas">Téléchargements</a></li>
+          <li><a href="#faqs">FAQ</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Guides">
+        <b>Guides</b>
+        <ul>
+          <li><a data-goatcounter-click="pie-guia-descargar-landing" data-goatcounter-title="Pie: guía descargar" href="guides/telecharger-serveur-minecraft-jar-officiel/">Télécharger le serveur Minecraft (jar officiel)</a></li>
+          <li><a data-goatcounter-click="pie-guia-mods-landing" data-goatcounter-title="Pie: guía mods" href="guides/creer-serveur-minecraft-avec-mods/">Comment créer un serveur Minecraft avec des mods</a></li>
+          <li><a data-goatcounter-click="pie-guia-gratis-landing" data-goatcounter-title="Pie: guía gratis" href="guides/heberger-serveur-minecraft-gratuit-sans-ouvrir-ports/">Héberger un serveur Minecraft gratuit sans ouvrir de ports</a></li>
+          <li><a data-goatcounter-click="pie-guia-dormir-landing" data-goatcounter-title="Pie: guía dormir" href="guides/serveur-minecraft-eteint-seul-quand-vide/">Serveur Minecraft qui s'éteint seul quand il est vide</a></li>
+          <li><a data-goatcounter-click="pie-guia-comparativa-landing" data-goatcounter-title="Pie: guía comparativa" href="guides/meilleur-gestionnaire-serveur-minecraft-windows/">Meilleur gestionnaire de serveur Minecraft pour Windows</a></li>
+          <li><a class="all" data-goatcounter-click="pie-guias" data-goatcounter-title="Pie: todas las guías" href="guides/">Tous les guides</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Communauté">
+        <b>Communauté</b>
+        <ul>
+          <li><a data-goatcounter-click="pie-discord" data-goatcounter-title="Pie: Discord" href="https://discord.gg/zS6u7CPxh8"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.3 4.6A15 15 0 0012.6 3.4l-.5 1a13.800 13.800 0 00-4.200 0l-.5-1A15 15 0 003.700 4.600C1.400 8 0.800 11.300 1.100 14.600a15 15 0 004.500 2.300l1-1.600c-.6-.2-1.100-.5-1.600-.9l.4-.3a10.700 10.700 0 009.200 0l.4.300c-.5.400-1 .7-1.600.9l1 1.600a15 15 0 004.500-2.300c.4-3.800-.6-7.100-2.600-10zM7.200 12.600c-.9 0-1.600-.8-1.600-1.800s.7-1.800 1.600-1.800 1.600.8 1.600 1.800-.7 1.800-1.600 1.800zm5.600 0c-.9 0-1.600-.8-1.600-1.800s.7-1.800 1.600-1.800 1.600.8 1.600 1.800-.7 1.800-1.600 1.800z"/></svg>Discord</a></li>
+          <li><a data-goatcounter-click="pie-github" data-goatcounter-title="Pie: GitHub" href="https://github.com/JuanP-G/MC-ServerLauncher"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></li>
+          <li><a data-goatcounter-click="pie-youtube" data-goatcounter-title="Pie: YouTube" href="https://www.youtube.com/@mcserverlauncher"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M2 3h12a1.5 1.5 0 011.5 1.5v7A1.5 1.5 0 0114 13H2a1.5 1.5 0 01-1.5-1.5v-7A1.5 1.5 0 012 3zm4.5 2.5v5l4.5-2.5z"/></svg>YouTube</a></li>
+          <li><a data-goatcounter-click="pie-issues" data-goatcounter-title="Pie: Issues" href="https://github.com/JuanP-G/MC-ServerLauncher/issues"><svg class="i" viewBox="0 0 1920 1920" aria-hidden="true"><path d="M864 240Q864 220 850.0 206.0Q836 192 816.0 192.0Q796 192 782.0 206.0Q768 220 768 240V288Q768 344 798 392Q735 406 684.5 447.0Q634 488 605 545Q576 605 576 672H528Q489 672 456.0 652.5Q423 633 403.5 600.0Q384 567 384 528V336Q384 316 370.0 302.0Q356 288 336.0 288.0Q316 288 302.0 302.0Q288 316 288 336V528Q288 593 320.5 648.0Q353 703 408.0 735.5Q463 768 528 768H576V912H240Q220 912 206.0 926.0Q192 940 192.0 960.0Q192 980 206.0 994.0Q220 1008 240 1008H576V1152H528Q463 1152 408.0 1184.5Q353 1217 320.5 1272.0Q288 1327 288 1392V1584Q288 1604 302.0 1618.0Q316 1632 336.0 1632.0Q356 1632 370.0 1618.0Q384 1604 384 1584V1392Q384 1353 403.5 1320.0Q423 1287 456.0 1267.5Q489 1248 528 1248H576Q576 1352 628 1442Q679 1529 766 1580Q856 1632 960.0 1632.0Q1064 1632 1154 1580Q1241 1529 1292 1442Q1344 1352 1344 1248H1392Q1431 1248 1464.0 1267.5Q1497 1287 1516.5 1320.0Q1536 1353 1536 1392V1584Q1536 1604 1550.0 1618.0Q1564 1632 1584.0 1632.0Q1604 1632 1618.0 1618.0Q1632 1604 1632 1584V1392Q1632 1327 1599.5 1272.0Q1567 1217 1512.0 1184.5Q1457 1152 1392 1152H1344V1008H1680Q1700 1008 1714.0 994.0Q1728 980 1728.0 960.0Q1728 940 1714.0 926.0Q1700 912 1680 912H1344V768H1392Q1457 768 1512.0 735.5Q1567 703 1599.5 648.0Q1632 593 1632 528V336Q1632 316 1618.0 302.0Q1604 288 1584.0 288.0Q1564 288 1550.0 302.0Q1536 316 1536 336V528Q1536 567 1516.5 600.0Q1497 633 1464.0 652.5Q1431 672 1392 672H1344Q1344 605 1315.0 546.5Q1286 488 1235.5 447.0Q1185 406 1122 392Q1152 344 1152 288V240Q1152 220 1138.0 206.0Q1124 192 1104.0 192.0Q1084 192 1070.0 206.0Q1056 220 1056 240V288Q1056 328 1028.0 356.0Q1000 384 960.0 384.0Q920 384 892.0 356.0Q864 328 864 288ZM1248 672V1248Q1248 1326 1209 1393Q1171 1459 1105 1497Q1038 1536 960.0 1536.0Q882 1536 815 1497Q749 1459 711 1393Q672 1326 672 1248V672Q672 620 698.0 576.0Q724 532 768.0 506.0Q812 480 864 480H1056Q1108 480 1152.0 506.0Q1196 532 1222.0 576.0Q1248 620 1248 672Z"/></svg>Signaler un bug</a></li>
+          <li><a data-goatcounter-click="pie-releases" data-goatcounter-title="Pie: Releases" href="https://github.com/JuanP-G/MC-ServerLauncher/releases"><svg class="i" viewBox="0 0 1920 1920" aria-hidden="true"><path d="M1344 672Q1384 672 1412.0 644.0Q1440 616 1440.0 576.0Q1440 536 1412.0 508.0Q1384 480 1344.0 480.0Q1304 480 1276.0 508.0Q1248 536 1248.0 576.0Q1248 616 1276.0 644.0Q1304 672 1344 672ZM1068 192Q1030 192 994.5 206.5Q959 221 932 248L290 888Q253 925 240.0 974.5Q227 1024 240.0 1073.5Q253 1123 290 1160L765 1635Q802 1671 851.5 1684.0Q901 1697 950.5 1684.0Q1000 1671 1037 1635L1673 998Q1700 971 1714.5 935.5Q1729 900 1729 862V387Q1729 335 1703.0 291.0Q1677 247 1633.5 221.0Q1590 195 1538 195ZM999 316Q1013 302 1031.0 295.0Q1049 288 1068 288L1537 291Q1577 291 1605.0 319.0Q1633 347 1633 387V862Q1633 881 1626.0 899.0Q1619 917 1605 930L969 1567Q941 1595 901.0 1595.0Q861 1595 833 1567L358 1092Q339 1073 332.5 1048.5Q326 1024 332.5 999.0Q339 974 358 956Z"/></svg>Versions</a></li>
+        </ul>
+      </nav>
     </div>
+    <div class="foot-bar"><span>Statistiques anonymes sans cookies (GoatCounter) : aucune donnée personnelle n’est conservée.</span><span>Ceci n’est pas un produit officiel de Minecraft. Non approuvé par Mojang ou Microsoft, ni associé à ces sociétés.</span></div>
   </div>
 </footer>
 
-<a class="btn btn-primary dock" id="dock" data-goatcounter-click="dock-descargar" data-goatcounter-title="Dock: Télécharger" href="#descargas">Télécharger</a>
+<a class="btn btn-primary dock away" id="dock" data-goatcounter-click="dock-descargar" data-goatcounter-title="Dock: Télécharger" href="#descargas">Télécharger</a>
 
-<script src="../assets/site.js?v=30240fc55a" defer data-titles="{&quot;v1.24.1&quot;: &quot;Modpacks et un Playit plus fiable&quot;, &quot;v1.24.0&quot;: &quot;Nouveautés repensées et Horizon&quot;, &quot;v1.23.4&quot;: &quot;Le russe et le chinois dans la console&quot;, &quot;v1.23.3&quot;: &quot;Présence Discord, Bedrock 26.60 et Noël&quot;, &quot;v1.23.2&quot;: &quot;Playit à jour et son réseau dans Tunnels&quot;, &quot;v1.23.1&quot;: &quot;Espace disque, ouverture à la connexion et commandes qui se complètent&quot;, &quot;v1.23.0&quot;: &quot;Nouveautés, Pumpkin et des tunnels plus fiables&quot;, &quot;v1.22.0&quot;: &quot;Des tunnels plus clairs et Avalonia 12&quot;, &quot;v1.21.6&quot;: &quot;Bedrock réveille aussi le serveur&quot;, &quot;v1.21.5&quot;: &quot;Le bouton « client uniquement » tient en entier&quot;, &quot;v1.21.4&quot;: &quot;La recherche sait ce que tu as déjà&quot;, &quot;v1.21.3&quot;: &quot;Des notifications sobres&quot;}" data-latest="DERNIÈRE" data-locale="fr-FR" data-load-error="Impossible de charger la liste des versions pour le moment." data-load-error-link="À voir sur GitHub"></script>
+<script src="../assets/site.js?v=5bc0b4e267" defer data-demo-css="demo.css?v=f3a6e8857e" data-demo-js="data.fr.js?v=4709bb7a8d icons.js?v=e5c80b5e10 demo.js?v=e90f58fc95" data-version="Version" data-titles="{&quot;v1.24.1&quot;: &quot;Modpacks et un Playit plus fiable&quot;, &quot;v1.24.0&quot;: &quot;Nouveautés repensées et Horizon&quot;, &quot;v1.23.4&quot;: &quot;Le russe et le chinois dans la console&quot;, &quot;v1.23.3&quot;: &quot;Présence Discord, Bedrock 26.60 et Noël&quot;, &quot;v1.23.2&quot;: &quot;Playit à jour et son réseau dans Tunnels&quot;, &quot;v1.23.1&quot;: &quot;Espace disque, ouverture à la connexion et commandes qui se complètent&quot;, &quot;v1.23.0&quot;: &quot;Nouveautés, Pumpkin et des tunnels plus fiables&quot;, &quot;v1.22.0&quot;: &quot;Des tunnels plus clairs et Avalonia 12&quot;, &quot;v1.21.6&quot;: &quot;Bedrock réveille aussi le serveur&quot;, &quot;v1.21.5&quot;: &quot;Le bouton « client uniquement » tient en entier&quot;, &quot;v1.21.4&quot;: &quot;La recherche sait ce que tu as déjà&quot;, &quot;v1.21.3&quot;: &quot;Des notifications sobres&quot;}" data-latest="DERNIÈRE" data-locale="fr-FR" data-load-error="Impossible de charger la liste des versions pour le moment." data-load-error-link="À voir sur GitHub"></script>
 <!-- Analítica sin cookies ni banner (GoatCounter, gratis). El código del sitio es la parte de
      «mc-serverlauncher» en https://mc-serverlauncher.goatcounter.com. Los clics con
      data-goatcounter-click se cuentan como eventos; el panel puede hacerse público en

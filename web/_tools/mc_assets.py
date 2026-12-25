@@ -54,6 +54,10 @@ def main():
 
     def save(im, name):
         im.save(SRC / (name + ".png"), optimize=True)
+        if name.startswith("iso_"):   # drawn, not pixel by pixel: twice the 48 px they are shown at is enough
+            im = im.resize((96, 96), Image.LANCZOS) if im.width > 96 else im
+            im.save(OUT / (name + ".webp"), quality=90, method=6)
+            return
         im.save(OUT / (name + ".webp"), lossless=True, method=6)   # the site only serves this one
 
     def tint(im, rgb):
@@ -87,6 +91,16 @@ def main():
         strip.paste(l, (x, 0))
         x += l.width
     save(strip, "leaf_particles")
+
+    # Ores the visitor can mine: the blocks, what they drop and the ten stages of the crack, 16 px each.
+    ores = Image.new("RGBA", (160, 48))
+    for x, (ore, drop) in enumerate((("coal", "coal"), ("iron", "raw_iron"), ("gold", "raw_gold"),
+                                     ("redstone", "redstone"), ("emerald", "emerald"), ("diamond", "diamond"))):
+        ores.paste(load("block/%s_ore" % ore), (x * 16, 0))
+        ores.paste(load("item/" + drop), (x * 16, 16))
+    for x in range(10):
+        ores.paste(load("block/destroy_stage_%d" % x), (x * 16, 32))
+    save(ores, "ores")
 
     # ---------- interface ----------
     for path, name in (("gui/sprites/widget/button", "button"),

@@ -317,7 +317,9 @@ Cada una está aquí porque saltársela publicó un fallo que ninguna prueba pil
   `web/index.html`, `web/_i18n/strings.json`, `web/assets/site.js` o `site.css`.** El script escribe
   `web/en`, `de`, `fr`, `pt`, las guías y el `?v=` de cada archivo con huella; un trabajo `web-pages` de
   `tests.yml` las regenera en un checkout limpio y falla ante cualquier diferencia, así que una fuente
-  editada sin pasar el generador no puede llegar a `main`.
+  editada sin pasar el generador no puede llegar a `main`. La simulación de la app que hay en la landing toma sus
+  textos de la app: en cada versión, y cuando cambie una pantalla que enseña, ejecuta antes
+  `python web/_tools/demo_assets.py` ([visibilidad](visibility.es.md), *La simulación de la app*).
 - **Un doble que comparten las pruebas entrega copias.** `FakeBackupHost.Lines` era la lista viva, y una
   prueba que la recorría mientras una copia aún informaba de su progreso fallaba de vez en cuando con
   «Collection was modified». Una propiedad que una prueba lee mientras el código probado aún escribe
@@ -478,6 +480,18 @@ En este repositorio la documentación es parte del cambio, no trabajo para despu
   `.github/copilot-instructions.md` y `CLAUDE.md` para que los asistentes de IA sugieran lo mismo que
   pediría una revisión.
 - Un **texto nuevo visible para el usuario** → los cinco `.resx` (esto lo comprueba una prueba).
+- Un cambio en **cómo se ve la app** → los dos sitios que la enseñan, en el mismo pull request:
+  1. Los **GIF y las capturas del README** donde sale, grabados de nuevo: `docs/media/en` y `docs/media/es`,
+     y `docs/screenshots`.
+  2. La **simulación de la web**: `web/assets/demo/demo.js` y `demo.css` a mano, y después
+     `python web/_tools/demo_assets.py` y `python web/_i18n/build.py`
+     ([visibilidad](visibility.es.md), *La simulación de la app*).
+
+  `python tools/visual-docs/check.py` dice qué imágenes enseñan cada vista que has cambiado, y el flujo
+  `visual-docs.yml` lo ejecuta en cada pull request y falla si falta uno de los dos. Solo ve que ha cambiado
+  una vista (`.axaml`), así que, si nada se ve distinto, di por qué en la descripción, una línea para cada uno:
+  `No new GIF: <motivo>` y `No demo change: <motivo>`. Una vista nueva se añade a la tabla de ese script. Un
+  cambio de aspecto que viene del C# y no de una vista no se detecta: ese le toca a quien lo hace.
 
 Las páginas en inglés y en español son el mismo documento dos veces. Actualizar una y no la otra es
 justo como alguien acaba fiándose de una página que va una versión por detrás sin saberlo.
