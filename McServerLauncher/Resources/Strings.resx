@@ -1796,6 +1796,25 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="PackAdd_Close" xml:space="preserve"><value>Listo</value></data>
   <data name="Msg_PackDoesNotFitFmt" xml:space="preserve"><value>«{0}» es para Minecraft {1} con {2}, y este servidor usa Minecraft {3} con {4}.</value></data>
   <data name="Msg_PackInUse" xml:space="preserve"><value>No se pudo escribir un archivo del modpack. Si el servidor está encendido, apágalo y vuelve a intentarlo.</value></data>
+  <data name="Msg_WorldNotFound" xml:space="preserve"><value>En esta carpeta no hay ningún mundo de Minecraft Java. Elige la carpeta del mundo, la que tiene dentro el archivo level.dat.</value></data>
+  <data name="Msg_WorldSeveralFmt" xml:space="preserve"><value>En esta carpeta hay varios mundos: {0}. Elige la carpeta de uno de ellos.</value></data>
+  <data name="Msg_WorldZipEmpty" xml:space="preserve"><value>En este .zip no hay ningún mundo de Minecraft Java.</value></data>
+  <data name="Msg_WorldZipSeveralFmt" xml:space="preserve"><value>En este .zip hay varios mundos: {0}. Descomprímelo y elige la carpeta de uno de ellos.</value></data>
+  <data name="Msg_WorldZipUnreadable" xml:space="preserve"><value>No se puede leer este .zip: está dañado o tiene contraseña.</value></data>
+  <data name="Msg_WorldZipTooBig" xml:space="preserve"><value>Este .zip dice contener muchísimo más de lo que ocupa un mundo de verdad. No se ha descomprimido.</value></data>
+  <data name="Msg_WorldUnsafePathFmt" xml:space="preserve"><value>El .zip trae un archivo con un nombre que no se puede guardar sin riesgo: {0}. No se ha copiado nada.</value></data>
+  <data name="Msg_WorldNoSpaceFmt" xml:space="preserve"><value>No hay sitio en el disco: hacen falta {0} y quedan {1} libres.</value></data>
+  <data name="Msg_WorldInUse" xml:space="preserve"><value>Este mundo está abierto en Minecraft. Vuelve al menú principal del juego y prueba otra vez.</value></data>
+  <data name="Msg_WorldChanged" xml:space="preserve"><value>El mundo ha cambiado mientras se copiaba, así que la copia no vale y se ha borrado. Cierra Minecraft y prueba otra vez.</value></data>
+  <data name="Msg_WorldUnreadable" xml:space="preserve"><value>No se puede leer este mundo: su archivo level.dat está dañado.</value></data>
+  <data name="Msg_WorldBedrock" xml:space="preserve"><value>Es un mundo de Minecraft Bedrock (móvil, consola o la edición de Windows). Un servidor de Java no puede abrirlo.</value></data>
+  <data name="Msg_WorldTooOld" xml:space="preserve"><value>Este mundo es de antes de Minecraft 1.2. Ábrelo una vez en el juego para que lo convierta y prueba otra vez.</value></data>
+  <data name="Msg_WorldIntoItself" xml:space="preserve"><value>La carpeta del servidor no puede estar dentro del propio mundo. Elige otra.</value></data>
+  <data name="Msg_WorldFolderHasOne" xml:space="preserve"><value>En la carpeta elegida ya hay un mundo y no se va a sustituir. Elige una carpeta vacía para el servidor.</value></data>
+  <data name="Msg_WorldOlderVersionFmt" xml:space="preserve"><value>Este mundo se jugó por última vez con Minecraft {0}, y {1} es anterior: abrirlo lo dañaría. Elige {0} o una versión más nueva.</value></data>
+  <data name="Msg_WorldCopyingFmt" xml:space="preserve"><value>Copiando el mundo: {0} %</value></data>
+  <data name="Msg_WorldCopied" xml:space="preserve"><value>El servidor tiene su copia del mundo. El tuyo sigue como estaba.</value></data>
+  <data name="Msg_WorldOwnerMissing" xml:space="preserve"><value>Este mundo no guarda las cosas de su dueño, así que empezará en el servidor con el inventario vacío.</value></data>
   <data name="PackAdd_ShowList" xml:space="preserve"><value>Ver cuáles son</value></data>
   <data name="Msg_BadRemoteVersionFmt" xml:space="preserve">
     <value>El servidor de descargas dio un número de versión que no es válido: «{0}». No se ha descargado nada.</value>

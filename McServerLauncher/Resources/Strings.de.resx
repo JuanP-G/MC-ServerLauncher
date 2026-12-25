@@ -1750,6 +1750,25 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="PackAdd_Close" xml:space="preserve"><value>Fertig</value></data>
   <data name="Msg_PackDoesNotFitFmt" xml:space="preserve"><value>„{0}“ ist für Minecraft {1} mit {2}, und dieser Server nutzt Minecraft {3} mit {4}.</value></data>
   <data name="Msg_PackInUse" xml:space="preserve"><value>Eine Datei des Modpacks konnte nicht geschrieben werden. Läuft der Server, schalte ihn aus und versuche es erneut.</value></data>
+  <data name="Msg_WorldNotFound" xml:space="preserve"><value>In diesem Ordner ist keine Minecraft-Java-Welt. Wähle den Ordner der Welt selbst, in dem die Datei level.dat liegt.</value></data>
+  <data name="Msg_WorldSeveralFmt" xml:space="preserve"><value>In diesem Ordner sind mehrere Welten: {0}. Wähle den Ordner einer davon.</value></data>
+  <data name="Msg_WorldZipEmpty" xml:space="preserve"><value>In dieser .zip-Datei ist keine Minecraft-Java-Welt.</value></data>
+  <data name="Msg_WorldZipSeveralFmt" xml:space="preserve"><value>In dieser .zip-Datei sind mehrere Welten: {0}. Entpacke sie und wähle den Ordner einer davon.</value></data>
+  <data name="Msg_WorldZipUnreadable" xml:space="preserve"><value>Diese .zip-Datei kann nicht gelesen werden: Sie ist beschädigt oder hat ein Passwort.</value></data>
+  <data name="Msg_WorldZipTooBig" xml:space="preserve"><value>Diese .zip-Datei gibt an, viel mehr zu enthalten, als eine echte Welt belegt. Sie wurde nicht entpackt.</value></data>
+  <data name="Msg_WorldUnsafePathFmt" xml:space="preserve"><value>Die .zip-Datei enthält eine Datei, deren Name nicht sicher gespeichert werden kann: {0}. Es wurde nichts kopiert.</value></data>
+  <data name="Msg_WorldNoSpaceFmt" xml:space="preserve"><value>Auf dem Datenträger ist nicht genug Platz: Benötigt werden {0}, frei sind {1}.</value></data>
+  <data name="Msg_WorldInUse" xml:space="preserve"><value>Diese Welt ist gerade in Minecraft geöffnet. Geh zurück ins Hauptmenü des Spiels und versuche es erneut.</value></data>
+  <data name="Msg_WorldChanged" xml:space="preserve"><value>Die Welt hat sich während des Kopierens geändert, die Kopie ist daher unbrauchbar und wurde gelöscht. Schließe Minecraft und versuche es erneut.</value></data>
+  <data name="Msg_WorldUnreadable" xml:space="preserve"><value>Diese Welt kann nicht gelesen werden: Ihre Datei level.dat ist beschädigt.</value></data>
+  <data name="Msg_WorldBedrock" xml:space="preserve"><value>Das ist eine Minecraft-Bedrock-Welt (Handy, Konsole oder die Windows-Edition). Ein Java-Server kann sie nicht öffnen.</value></data>
+  <data name="Msg_WorldTooOld" xml:space="preserve"><value>Diese Welt stammt aus der Zeit vor Minecraft 1.2. Öffne sie einmal im Spiel, damit es sie umwandelt, und versuche es erneut.</value></data>
+  <data name="Msg_WorldIntoItself" xml:space="preserve"><value>Der Ordner des Servers darf nicht in der Welt selbst liegen. Wähle einen anderen.</value></data>
+  <data name="Msg_WorldFolderHasOne" xml:space="preserve"><value>Der gewählte Ordner enthält bereits eine Welt, und sie wird nicht ersetzt. Wähle einen leeren Ordner für den Server.</value></data>
+  <data name="Msg_WorldOlderVersionFmt" xml:space="preserve"><value>Diese Welt wurde zuletzt mit Minecraft {0} gespielt, und {1} ist älter: Sie zu öffnen würde sie beschädigen. Wähle {0} oder eine neuere Version.</value></data>
+  <data name="Msg_WorldCopyingFmt" xml:space="preserve"><value>Welt wird kopiert: {0} %</value></data>
+  <data name="Msg_WorldCopied" xml:space="preserve"><value>Der Server hat seine Kopie der Welt. Deine ist unverändert.</value></data>
+  <data name="Msg_WorldOwnerMissing" xml:space="preserve"><value>Diese Welt enthält die Sachen ihres Besitzers nicht, er beginnt auf dem Server also mit leerem Inventar.</value></data>
   <data name="PackAdd_ShowList" xml:space="preserve"><value>Anzeigen, welche</value></data>
   <data name="Msg_BadRemoteVersionFmt" xml:space="preserve">
     <value>Der Download-Server hat eine ungültige Versionsnummer geliefert: „{0}“. Es wurde nichts heruntergeladen.</value>

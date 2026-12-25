@@ -1750,6 +1750,25 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="PackAdd_Close" xml:space="preserve"><value>Done</value></data>
   <data name="Msg_PackDoesNotFitFmt" xml:space="preserve"><value>“{0}” is for Minecraft {1} with {2}, and this server runs Minecraft {3} with {4}.</value></data>
   <data name="Msg_PackInUse" xml:space="preserve"><value>A file of the modpack could not be written. If the server is on, turn it off and try again.</value></data>
+  <data name="Msg_WorldNotFound" xml:space="preserve"><value>There is no Minecraft Java world in this folder. Choose the world’s own folder, the one with the level.dat file inside.</value></data>
+  <data name="Msg_WorldSeveralFmt" xml:space="preserve"><value>There are several worlds in this folder: {0}. Choose the folder of one of them.</value></data>
+  <data name="Msg_WorldZipEmpty" xml:space="preserve"><value>There is no Minecraft Java world in this .zip.</value></data>
+  <data name="Msg_WorldZipSeveralFmt" xml:space="preserve"><value>There are several worlds in this .zip: {0}. Unzip it and choose the folder of one of them.</value></data>
+  <data name="Msg_WorldZipUnreadable" xml:space="preserve"><value>This .zip cannot be read: it is damaged or has a password.</value></data>
+  <data name="Msg_WorldZipTooBig" xml:space="preserve"><value>This .zip claims to hold far more than a real world takes. It was not unpacked.</value></data>
+  <data name="Msg_WorldUnsafePathFmt" xml:space="preserve"><value>The .zip has a file whose name cannot be saved safely: {0}. Nothing was copied.</value></data>
+  <data name="Msg_WorldNoSpaceFmt" xml:space="preserve"><value>There is not enough room on the disk: {0} are needed and {1} are free.</value></data>
+  <data name="Msg_WorldInUse" xml:space="preserve"><value>This world is open in Minecraft. Go back to the game’s main menu and try again.</value></data>
+  <data name="Msg_WorldChanged" xml:space="preserve"><value>The world changed while it was being copied, so the copy is no good and was deleted. Close Minecraft and try again.</value></data>
+  <data name="Msg_WorldUnreadable" xml:space="preserve"><value>This world cannot be read: its level.dat file is damaged.</value></data>
+  <data name="Msg_WorldBedrock" xml:space="preserve"><value>This is a Minecraft Bedrock world (phone, console or the Windows edition). A Java server cannot open it.</value></data>
+  <data name="Msg_WorldTooOld" xml:space="preserve"><value>This world is from before Minecraft 1.2. Open it once in the game so that it converts it, and try again.</value></data>
+  <data name="Msg_WorldIntoItself" xml:space="preserve"><value>The server’s folder cannot be inside the world itself. Choose another one.</value></data>
+  <data name="Msg_WorldFolderHasOne" xml:space="preserve"><value>The chosen folder already has a world, and it will not be replaced. Choose an empty folder for the server.</value></data>
+  <data name="Msg_WorldOlderVersionFmt" xml:space="preserve"><value>This world was last played with Minecraft {0}, and {1} is older: opening it would damage it. Choose {0} or a newer version.</value></data>
+  <data name="Msg_WorldCopyingFmt" xml:space="preserve"><value>Copying the world: {0}%</value></data>
+  <data name="Msg_WorldCopied" xml:space="preserve"><value>The server has its copy of the world. Yours is as it was.</value></data>
+  <data name="Msg_WorldOwnerMissing" xml:space="preserve"><value>This world does not keep its owner’s things, so they will start on the server with an empty inventory.</value></data>
   <data name="PackAdd_ShowList" xml:space="preserve"><value>Show which ones</value></data>
   <data name="Msg_BadRemoteVersionFmt" xml:space="preserve">
     <value>The download server gave a version number that is not valid: "{0}". Nothing was downloaded.</value>

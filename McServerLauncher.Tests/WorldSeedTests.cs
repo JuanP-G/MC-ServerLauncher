@@ -1,7 +1,6 @@
-using System.Buffers.Binary;
 using System.IO.Compression;
-using System.Text;
 using McServerLauncher.Services;
+using static McServerLauncher.Tests.TestNbt;
 
 namespace McServerLauncher.Tests;
 
@@ -26,72 +25,6 @@ public class WorldSeedTests : IDisposable
     public void Dispose()
     {
         try { Directory.Delete(_root, recursive: true); } catch { /* best-effort */ }
-    }
-
-    // --- A minimal NBT writer: just enough to build the files Minecraft writes ---
-
-    /// <summary>A named tag: its type, name, and payload bytes.</summary>
-    private sealed record Tag(byte Type, string Name, byte[] Payload);
-
-    private static byte[] Str(string s)
-    {
-        var bytes = Encoding.UTF8.GetBytes(s);
-        return new[] { (byte)(bytes.Length >> 8), (byte)bytes.Length }.Concat(bytes).ToArray();
-    }
-
-    private static Tag Long(string name, long value)
-    {
-        var b = new byte[8];
-        BinaryPrimitives.WriteInt64BigEndian(b, value);
-        return new Tag(4, name, b);
-    }
-
-    private static Tag Int(string name, int value)
-    {
-        var b = new byte[4];
-        BinaryPrimitives.WriteInt32BigEndian(b, value);
-        return new Tag(3, name, b);
-    }
-
-    private static Tag Text(string name, string value) => new(8, name, Str(value));
-
-    private static Tag IntList(string name, params int[] values)
-    {
-        var b = new List<byte> { 3 };
-        var n = new byte[4];
-        BinaryPrimitives.WriteInt32BigEndian(n, values.Length);
-        b.AddRange(n);
-        foreach (var v in values)
-        {
-            BinaryPrimitives.WriteInt32BigEndian(n, v);
-            b.AddRange(n);
-        }
-        return new Tag(9, name, b.ToArray());
-    }
-
-    private static Tag Compound(string name, params Tag[] children)
-    {
-        var b = new List<byte>();
-        foreach (var c in children)
-        {
-            b.Add(c.Type);
-            b.AddRange(Str(c.Name));
-            b.AddRange(c.Payload);
-        }
-        b.Add(0);
-        return new Tag(10, name, b.ToArray());
-    }
-
-    private static byte[] Gzip(Tag root)
-    {
-        var raw = new List<byte> { root.Type };
-        raw.AddRange(Str(root.Name));
-        raw.AddRange(root.Payload);
-
-        using var ms = new MemoryStream();
-        using (var gz = new GZipStream(ms, CompressionLevel.Fastest, leaveOpen: true))
-            gz.Write(raw.ToArray());
-        return ms.ToArray();
     }
 
     private string Server(string? properties = "level-name=world\n")
