@@ -91,7 +91,7 @@ public class WorldBackupService
         string? protectFromPruning = null, CancellationToken ct = default)
     {
         var levelName = GetLevelName(config);
-        if (WorldLayout.WorldFolderFor(config.FolderPath, levelName) is not { } worldDir)
+        if (WorldLayout.WorldFolderFor(config, levelName) is not { } worldDir)
         {
             // Said and skipped rather than thrown: this runs before every start, and a backup that
             // cannot be made is not a reason to keep the server down.
@@ -183,7 +183,7 @@ public class WorldBackupService
             if (BackupStateFile.Read(BackupsDir(config)) is not { } state) return false;
             if (!File.Exists(Path.Combine(BackupsDir(config), state.Zip))) return false;
             var levelName = GetLevelName(config);
-            if (WorldLayout.WorldFolderFor(config.FolderPath, levelName) is not { } worldDir
+            if (WorldLayout.WorldFolderFor(config, levelName) is not { } worldDir
                 || !Directory.Exists(worldDir)) return false;
             return state.Fingerprint == BackupStateFile.Fingerprint(worldDir,
                 WorldLayout.DimensionsBeside(config.FolderPath, levelName));
@@ -219,7 +219,7 @@ public class WorldBackupService
             if (BackupStateFile.Read(BackupsDir(config)) is not { } state) return;
             if (!File.Exists(Path.Combine(BackupsDir(config), state.Zip))) return;
             var levelName = GetLevelName(config);
-            if (WorldLayout.WorldFolderFor(config.FolderPath, levelName) is not { } worldDir
+            if (WorldLayout.WorldFolderFor(config, levelName) is not { } worldDir
                 || !Directory.Exists(worldDir)) return;
             var fingerprint = BackupStateFile.Fingerprint(worldDir,
                 WorldLayout.DimensionsBeside(config.FolderPath, levelName));
@@ -297,9 +297,13 @@ public class WorldBackupService
         // Checked before anything is touched: what follows deletes this folder recursively, and
         // with level-name set to "." that used to be the whole server, backups — and the zip about
         // to be read — included.
-        var worldDir = WorldLayout.WorldFolderFor(config.FolderPath, levelName)
+        var worldDir = WorldLayout.WorldFolderFor(config, levelName)
             ?? throw new UserFacingException(
                 Localizer.Format("Msg_BackupBadLevelNameFmt", levelName));
+
+        // The server is stopped, so whoever has it open is the game: replacing it would leave the player
+        // walking on a world that is no longer there, and saving over the one just restored.
+        if (SharedWorld.IsOpenElsewhere(config)) throw new UserFacingException(Localizer.Get("Shared_InUse"));
 
         if (Directory.Exists(worldDir))
         {

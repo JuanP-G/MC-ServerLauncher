@@ -181,6 +181,64 @@ public class NewServerFromWorldTests(AvaloniaFixture ui)
         Assert.Equal(expected, Named<TextBox>(view, "NameBox").Text);
     });
 
+    // ---------------------------------------------------------------- a copy or the same one
+
+    [Fact]
+    public void TheSameWorldHasToBeAskedForEachTime() => ui.Run(() =>
+    {
+        if (OperatingSystem.IsMacOS()) return;
+        using var game = new TestWorld();
+        var world = SinglePlayerWorldReader.Read(game.Old("Uno")) with { Loader = null };
+        var view = Panel();
+        view.OnWorldChosen(world);
+        var (copy, same) = (Named<RadioButton>(view, "CopyWorldRadio"), Named<RadioButton>(view, "SameWorldRadio"));
+        Assert.True(copy.IsChecked);
+        Assert.True(same.IsEnabled);
+
+        same.IsChecked = true;
+        Assert.False(copy.IsChecked);
+        view.OnWorldChosen(world);
+
+        Assert.True(copy.IsChecked);
+        Assert.False(same.IsChecked);
+    });
+
+    [Fact]
+    public void WhatWouldChangeTheirWorldTakesTheChoiceAwayAndSaysWhy() => ui.Run(() =>
+    {
+        if (OperatingSystem.IsMacOS()) return;
+        using var game = new TestWorld();
+        var view = Panel();
+        view.OnWorldChosen(SinglePlayerWorldReader.Read(game.Old("Uno")) with { Loader = null });
+        var same = Named<RadioButton>(view, "SameWorldRadio");
+        var why = Named<TextBlock>(view, "SameWorldWhyNot");
+        same.IsChecked = true;
+
+        Named<ComboBox>(view, "VersionCombo").SelectedItem = Versions[0];
+        Assert.False(same.IsEnabled);
+        Assert.Equal(Localizer.Format("Shared_SameVersionFmt", "1.21.11"), why.Text);
+
+        Named<ComboBox>(view, "VersionCombo").SelectedItem = Versions[3];
+        Assert.True(same.IsEnabled);
+        Assert.True(same.IsChecked);   // and is still what they asked for
+        Assert.False(why.IsVisible);
+    });
+
+    [Fact]
+    public void OnTheirOwnWorldItsModsMatterWithTheSameLoaderToo() => ui.Run(() =>
+    {
+        if (OperatingSystem.IsMacOS()) return;
+        using var game = new TestWorld();
+        var view = Panel();
+        view.OnWorldChosen(SinglePlayerWorldReader.Read(game.Old("Uno")));   // played with Fabric
+        var note = Named<TextBlock>(view, "WorldModsNote");
+        Assert.False(note.IsVisible);
+
+        Named<RadioButton>(view, "SameWorldRadio").IsChecked = true;
+
+        Assert.Equal(Localizer.Format("Shared_ModsFmt", "Fabric"), note.Text);
+    });
+
     // ---------------------------------------------------------------- the list
 
     [Fact]

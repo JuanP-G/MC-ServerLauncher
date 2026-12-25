@@ -1025,6 +1025,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         if (!_preflight.BedrockPortIsFree())
             return false;
 
+        if (!await _preflight.SharedWorldIsReadyAsync())
+            return false;
+
         // Paper and Purpur refuse to run from a path with "+" or "!" in it. Checked here
         // rather than left to fail: the server would exit cleanly on every attempt, which reads
         // as a crash and burns the whole auto-restart budget on something a retry cannot change.
@@ -1086,6 +1089,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         BackupCoordinator.StartAsync(() =>
         {
             if (shutdowns != _shutdowns) return;
+            SharedWorld.HandOver(Config);
             MemoryBudget.Reserve(Config.Id, plan.CeilingMb);
             Resources.BeginMemoryRun(plan);
             try

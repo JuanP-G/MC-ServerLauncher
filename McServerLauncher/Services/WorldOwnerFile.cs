@@ -24,14 +24,21 @@ namespace McServerLauncher.Services;
 /// while the server is played, and a backup made into a server again, or taken back to single-player,
 /// would give the owner their old things.
 /// </para>
-/// <para>Only ever called on the copy.</para>
+/// <para>
+/// Called on a copy when it is made, and before every start on a world the server shares with the game
+/// (<see cref="SharedWorld"/>). There the game finds the player again in the same file: with none in
+/// <c>level.dat</c>, 1.21.11 loads it from <c>playerdata</c>.
+/// </para>
 /// </remarks>
 internal static class WorldOwnerFile
 {
     /// <summary>Gives the owner of the world in <paramref name="worldFolder"/> a player file.</summary>
-    /// <param name="worldFolder">The copy of the world.</param>
+    /// <param name="worldFolder">The world.</param>
     /// <param name="world">What it was read as.</param>
-    public static void Write(string worldFolder, SinglePlayerWorld world)
+    /// <param name="newest">
+    /// Whether what is in <c>level.dat</c> is known to be the latest, whoever had the world before.
+    /// </param>
+    public static void Write(string worldFolder, SinglePlayerWorld world, bool newest = false)
     {
         if (world.OwnerData != OwnerData.InWorldFile || world.Owner is not { } owner) return;
 
@@ -43,7 +50,7 @@ internal static class WorldOwnerFile
 
         var target = Path.Combine(worldFolder, SinglePlayerWorldReader.PlayerFile(owner, newLayout: false));
         // A server that had the world kept this file up to date, and never the copy in level.dat.
-        if (!world.PlayedOnAServer || !File.Exists(target))
+        if (newest || !world.PlayedOnAServer || !File.Exists(target))
         {
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             WriteAtomically(target, PlayerDocument(player.Payload, level.Find("Data", "Player", "DataVersion") is null

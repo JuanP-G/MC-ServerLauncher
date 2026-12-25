@@ -286,6 +286,12 @@ public partial class LoaderSection : UserControl, IServerSettingsSection
         if (BukkitPathRule.Rejects(folder, target))
             return Localizer.Format("Msg_BukkitPathFmt", BukkitPathRule.OffendingCharacter(folder)!.Value);
 
+        // On the player's own world a type or a version it was not played with damages it, and the next
+        // start would refuse anyway.
+        if (SharedWorld.FolderOf(_draft.Live) is { } shared && File.Exists(Path.Combine(shared, "level.dat"))
+            && SharedWorld.WhyNot(SinglePlayerWorldReader.Read(shared), target, chosen.Id) is { } refused)
+            return refused;
+
         version = chosen;
         return null;
     }

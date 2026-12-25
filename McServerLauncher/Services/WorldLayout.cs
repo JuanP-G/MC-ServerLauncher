@@ -1,3 +1,5 @@
+using McServerLauncher.Models;
+
 namespace McServerLauncher.Services;
 
 /// <summary>
@@ -32,6 +34,13 @@ internal static class WorldLayout
         }
         return found;
     }
+
+    /// <summary>
+    /// The world folder of a server: the player's own when it shares it with their game, which is the only
+    /// one outside the server's folder that is accepted, or else what the check below says.
+    /// </summary>
+    internal static string? WorldFolderFor(ServerConfig config, string levelName) =>
+        SharedWorld.FolderOf(config, levelName) ?? WorldFolderFor(config.FolderPath, levelName);
 
     /// <summary>
     /// The folder <paramref name="levelName"/> points at, or null when it is not a world folder

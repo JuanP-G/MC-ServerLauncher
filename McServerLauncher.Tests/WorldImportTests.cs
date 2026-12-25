@@ -25,8 +25,7 @@ public sealed class WorldImportTests : IDisposable
 
     private Task<ServerConfig> CreateAsync(string source, int jarFormat = 4671, NewServerPlan? plan = null,
         bool op = false, List<string>? log = null, long? free = null, Action? whileInstalling = null) =>
-        new ServerProvisioningService(new OfflineVersions(), new FakeInstaller(jarFormat, whileInstalling), java: new NoJava(),
-                worlds: new WorldImporter(_ => free))
+        FakeProvisioning.Service(jarFormat, whileInstalling, new WorldImporter(_ => free))
             .CreateFromWorldAsync(plan ?? Plan(), source, op, line => { lock (_w) log?.Add(line); });
 
     private string World => Path.Combine(_server, "world");
@@ -434,39 +433,5 @@ public sealed class WorldImportTests : IDisposable
         public SyncProgress(Action<string> told) => _told = told;
 
         public void Report(string value) => _told(value);
-    }
-
-    private sealed class OfflineVersions : MinecraftVersionService
-    {
-        public override Task<VersionDetails> GetVersionDetailsAsync(MinecraftVersion version,
-            CancellationToken ct = default) => Task.FromResult(new VersionDetails("", 21, null));
-    }
-
-    private sealed class NoJava : JavaService
-    {
-        public override Task<string> EnsureJavaAsync(int requiredMajor, IProgress<string>? log,
-            CancellationToken ct = default) => Task.FromResult("java");
-    }
-
-    private sealed class FakeInstaller : ServerJarInstaller
-    {
-        private readonly int _format;
-        private readonly Action? _before;
-
-        public FakeInstaller(int format, Action? before)
-        {
-            _format = format;
-            _before = before;
-        }
-
-        public override Task<InstallResult> InstallAsync(ServerType type, string folder, string mcVersion,
-            MinecraftVersionService.VersionDetails? details, string javaPath, int minRamGb, int maxRamGb,
-            IProgress<string>? log, bool writeLoaderJvmArgs = true, string? loaderVersion = null,
-            CancellationToken ct = default)
-        {
-            _before?.Invoke();
-            TestJars.Write(Path.Combine(folder, "server.jar"), _format);
-            return Task.FromResult(new InstallResult("server.jar", "", ""));
-        }
     }
 }

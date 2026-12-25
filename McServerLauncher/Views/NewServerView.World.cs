@@ -59,8 +59,21 @@ public partial class NewServerView
         UpdateWorldNotes();
     }
 
+    /// <summary>Whether the server is to open the person's own world instead of a copy.</summary>
+    private bool UsesTheSameWorld => _world is not null && SameWorldRadio is { IsChecked: true, IsEnabled: true };
+
+    /// <summary>One of the two was picked: the other lets go, as with the memory ones.</summary>
+    /// <remarks>By hand, since a group of radio buttons only acts while the panel is in a window.</remarks>
+    private void ChooseWorldUse(bool same)
+    {
+        CopyWorldRadio.IsChecked = !same;
+        SameWorldRadio.IsChecked = same;
+        UpdateWorldNotes();
+    }
+
     private void FillWorld(SinglePlayerWorld world)
     {
+        ChooseWorldUse(same: false);   // always asked for, never carried over from another world
         WorldPanel.IsVisible = WorldKeptCard.IsVisible = true;
         WorldName.Text = WorldText.Title(world);
         WorldFacts.Text = WorldText.Facts(world);
@@ -123,9 +136,13 @@ public partial class NewServerView
     /// <summary>What the type and the version picked mean for the copy.</summary>
     private void UpdateWorldNotes()
     {
-        WorldModsNote.IsVisible = _world?.Loader is { } played && played != SelectedServerType();
+        UpdateSameWorld();
+        var same = UsesTheSameWorld;
+        // On a copy it matters when the loader is another; on their own world, always.
+        WorldModsNote.IsVisible = _world?.Loader is { } played && (same || played != SelectedServerType());
         if (WorldModsNote.IsVisible)
-            WorldModsNote.Text = Localizer.Format("World_ModsFmt", ServerTypeCatalog.For(_world!.Loader!.Value).DisplayName);
+            WorldModsNote.Text = Localizer.Format(same ? "Shared_ModsFmt" : "World_ModsFmt",
+                ServerTypeCatalog.For(_world!.Loader!.Value).DisplayName);
 
         WorldVersionNote.IsVisible = _world is not null && _allVersions.Count > 0;
         // Which release is the latest says nothing to somebody who should stay on their world's.
@@ -134,12 +151,23 @@ public partial class NewServerView
 
         var own = WorldsVersion;
         var picked = VersionCombo.SelectedItem as MinecraftVersion;
-        var same = own is not null && (picked is null || picked == own);
-        WorldVersionNote.Text = same ? Localizer.Get("World_VersionSame")
+        var isOwn = own is not null && (picked is null || picked == own);
+        WorldVersionNote.Text = isOwn ? Localizer.Get("World_VersionSame")
             : _world!.VersionName is not { } name ? Localizer.Get("World_VersionUnknownNote")
             : own is null || picked is null ? Localizer.Format("World_VersionMissingFmt", name)
             : Localizer.Format("World_VersionNewerFmt", picked.Id, name);
-        WorldVersionNote.Foreground = same ? Brush("TextFillColorSecondaryBrush") : Brush("SemanticWarn");
+        WorldVersionNote.Foreground = isOwn ? Brush("TextFillColorSecondaryBrush") : Brush("SemanticWarn");
+    }
+
+    /// <summary>Whether the type and version picked let the server open the person's own world.</summary>
+    /// <remarks>The choice is kept while it cannot be, so that trying another type does not lose it.</remarks>
+    private void UpdateSameWorld()
+    {
+        if (_world is not { } world) return;
+        var whyNot = SharedWorld.WhyNot(world, SelectedServerType(), (VersionCombo.SelectedItem as MinecraftVersion)?.Id);
+        SameWorldRadio.IsEnabled = whyNot is null;
+        SameWorldWhyNot.IsVisible = whyNot is not null;
+        SameWorldWhyNot.Text = whyNot;
     }
 
     private IBrush? Brush(string key) =>
@@ -157,15 +185,26 @@ public partial class NewServerView
     private async Task CreateFromWorldAsync(NewServerPlan plan)
     {
         var world = _world!;
+        var same = UsesTheSameWorld;
+        // Asked for and no longer possible: a copy is not what they asked for, so it is not made for them.
+        if (!same && SameWorldRadio.IsChecked == true)
+        {
+            Warn(SameWorldWhyNot.Text ?? string.Empty);
+            return;
+        }
+
         SetBusy(true);
         try
         {
-            var config = await _provisioning.CreateFromWorldAsync(plan, world.Path,
-                ownerIsOperator: WorldOperatorCheck.IsChecked == true && world.OwnerName is not null, AppendLog);
+            var asOperator = WorldOperatorCheck.IsChecked == true && world.OwnerName is not null;
+            var config = same
+                ? await _provisioning.CreateAroundWorldAsync(plan, world.Path, asOperator, AppendLog)
+                : await _provisioning.CreateFromWorldAsync(plan, world.Path, asOperator, AppendLog);
             _log.Stop();
             Completed?.Invoke(new NewServerResult(
                 config, IsNew: true,
-                AutoStart: AutoStartCheck.IsChecked == true,
+                // Started without the mods it was played with, it would take their blocks out of their world.
+                AutoStart: AutoStartCheck.IsChecked == true && !(same && world.Loader is not null),
                 CreateTunnel: config.PlayitEnabled && CreateTunnelCheck.IsChecked == true));
         }
         catch (Exception ex)

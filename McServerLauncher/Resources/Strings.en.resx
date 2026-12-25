@@ -1770,7 +1770,7 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Msg_WorldCopied" xml:space="preserve"><value>The server has its copy of the world. Yours is as it was.</value></data>
   <data name="Msg_WorldOwnerMissing" xml:space="preserve"><value>This world does not keep its owner’s things, so they will start on the server with an empty inventory.</value></data>
   <data name="World_PickTitle" xml:space="preserve"><value>Or turn one of your worlds into a server</value></data>
-  <data name="World_PickDesc" xml:space="preserve"><value>The app makes a copy. Your original world stays as it is and you can keep playing it.</value></data>
+  <data name="World_PickDesc" xml:space="preserve"><value>By default the app makes a copy: your original world stays as it is and you can keep playing it.</value></data>
   <data name="World_Refresh" xml:space="preserve"><value>Refresh</value></data>
   <data name="World_OtherFolder" xml:space="preserve"><value>Another folder</value></data>
   <data name="World_OtherZip" xml:space="preserve"><value>A .zip</value></data>
@@ -1803,6 +1803,21 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="World_VersionUnknownNote" xml:space="preserve"><value>The world does not say which version it was played with. Choose the same or a newer one: an older one would damage it.</value></data>
   <data name="World_KeptTitle" xml:space="preserve"><value>What is kept from the world</value></data>
   <data name="World_KeptFmt" xml:space="preserve"><value>{0} mode and {1} difficulty, the Nether and the End, each player’s items and position, the advancements and the data packs.</value></data>
+  <data name="Shared_Title" xml:space="preserve"><value>Which world the server uses</value></data>
+  <data name="Shared_Copy" xml:space="preserve"><value>A copy (recommended)</value></data>
+  <data name="Shared_CopyNote" xml:space="preserve"><value>Your original world does not change. What is played on the server stays on the server.</value></data>
+  <data name="Shared_Same" xml:space="preserve"><value>The same world</value></data>
+  <data name="Shared_SameNote" xml:space="preserve"><value>The server opens your Minecraft world without copying it: what you do in one place is there in the other. It cannot be open in both at once. The app keeps a backup first.</value></data>
+  <data name="Shared_ModsFmt" xml:space="preserve"><value>This world was played with {0}. Put the same mods on the server before starting it: without them, their blocks and items would be deleted from your world. That is why it will not start by itself once created.</value></data>
+  <data name="Shared_NotOnMac" xml:space="preserve"><value>On macOS the app cannot tell whether Minecraft has the world open, so it can only use a copy.</value></data>
+  <data name="Shared_NotAZip" xml:space="preserve"><value>A world inside a .zip can only be copied.</value></data>
+  <data name="Shared_NotThisTypeFmt" xml:space="preserve"><value>{0} moves parts of the world to another place and Minecraft would no longer find them. To use the same world, choose Vanilla, Fabric, Forge or NeoForge.</value></data>
+  <data name="Shared_NoVersion" xml:space="preserve"><value>This world does not say which version it is from, so it can only be copied.</value></data>
+  <data name="Shared_SameVersionFmt" xml:space="preserve"><value>To use the same world, the server has to be on its version, {0}: another one would change it for good.</value></data>
+  <data name="Shared_InUse" xml:space="preserve"><value>This server uses your Minecraft world, and right now the game or another server has it open. Leave the world and try again.</value></data>
+  <data name="Shared_GoneFmt" xml:space="preserve"><value>The world this server uses cannot be found: {0}. If you moved or deleted it, put it back there or restore a backup.</value></data>
+  <data name="Shared_VersionMovedFmt" xml:space="preserve"><value>You have played this world with Minecraft {0} and the server is on {1}. Opening it like this would damage it: first change the server’s version in {2} &gt; {3}.</value></data>
+  <data name="Shared_RestoreNote" xml:space="preserve"><value>This server uses the same world as your Minecraft, so the backup will replace it there too.</value></data>
   <data name="PackAdd_ShowList" xml:space="preserve"><value>Show which ones</value></data>
   <data name="Msg_BadRemoteVersionFmt" xml:space="preserve">
     <value>The download server gave a version number that is not valid: "{0}". Nothing was downloaded.</value>

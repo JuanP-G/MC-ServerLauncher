@@ -265,6 +265,22 @@
                                             Click="WorldChange_Click" />
                                 </Grid>
                             </Border>
+                            <!-- A copy, or the very world. The reason the second cannot be is said, not only its
+                                 greyed-out button. -->
+                            <Border Classes="card" Margin="0" Padding="12">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="{loc:Loc Shared_Title}" FontWeight="SemiBold" />
+                                    <!-- Their group name is given in code-behind, one per panel. -->
+                                    <RadioButton x:Name="CopyWorldRadio" IsChecked="True" Content="{loc:Loc Shared_Copy}" />
+                                    <TextBlock Margin="28,0,0,0" FontSize="12" Opacity="0.6" TextWrapping="Wrap"
+                                               Text="{loc:Loc Shared_CopyNote}" />
+                                    <RadioButton x:Name="SameWorldRadio" Content="{loc:Loc Shared_Same}" />
+                                    <TextBlock Margin="28,0,0,0" FontSize="12" Opacity="0.6" TextWrapping="Wrap"
+                                               Text="{loc:Loc Shared_SameNote}" />
+                                    <TextBlock x:Name="SameWorldWhyNot" Margin="28,2,0,0" FontSize="12" TextWrapping="Wrap"
+                                               IsVisible="False" Foreground="{StaticResource SemanticWarn}" />
+                                </StackPanel>
+                            </Border>
                             <Border Classes="card" Margin="0" Padding="12">
                                 <StackPanel Spacing="4">
                                     <TextBlock Text="{loc:Loc World_OwnerTitle}" FontWeight="SemiBold" />

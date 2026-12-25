@@ -58,6 +58,7 @@ public sealed class ServerProvisioningService
     private readonly JavaService _java;
     private readonly MrpackInstaller _packs;
     private readonly WorldImporter _worlds;
+    private readonly WorldBackupService _backups;
     private readonly Func<IProgress<string>, Task<HorizonSetup.Ready>> _horizonBuild;
     private readonly Action<string, IDictionary<string, string>, string> _horizonWrite;
 
@@ -65,8 +66,9 @@ public sealed class ServerProvisioningService
         ServerJarInstaller? installer = null, ServerCreationService? creation = null,
         JavaService? java = null, Func<IProgress<string>, Task<HorizonSetup.Ready>>? horizonBuild = null,
         Action<string, IDictionary<string, string>, string>? horizonWrite = null,
-        MrpackInstaller? packs = null, WorldImporter? worlds = null)
+        MrpackInstaller? packs = null, WorldImporter? worlds = null, WorldBackupService? backups = null)
     {
+        _backups = backups ?? new WorldBackupService();
         _packs = packs ?? new MrpackInstaller();
         _worlds = worlds ?? new WorldImporter();
         _horizonBuild = horizonBuild ?? (progress => new HorizonSetup().EnsureReadyAsync(progress));
@@ -215,6 +217,57 @@ public sealed class ServerProvisioningService
         if (staged.World.OwnerData == OwnerData.Missing) log(Localizer.Get("Msg_WorldOwnerMissing"));
         log(Localizer.Get("Msg_ServerCreated"));
         return ToConfig(plan, installed, javaPath);
+    }
+
+    /// <summary>
+    /// Creates a server that opens the player's own world where it is, instead of a copy of it.
+    /// </summary>
+    /// <remarks>
+    /// The world is not written here, only read into a first backup, which is made whatever the server's
+    /// backup settings are: from the first start on, a mistake is made on the player's own world.
+    /// </remarks>
+    /// <param name="plan">The form, already checked. Its seed is ignored: the world has its own.</param>
+    /// <param name="worldFolder">The world's folder.</param>
+    /// <param name="ownerIsOperator">Whether the player the world belongs to may use every command.</param>
+    /// <param name="log">Told what is happening, line by line.</param>
+    /// <param name="ct">Cancels the downloads and the backup.</param>
+    /// <exception cref="UserFacingException">The world cannot be shared, or not with a server like this.</exception>
+    public async Task<ServerConfig> CreateAroundWorldAsync(NewServerPlan plan, string worldFolder, bool ownerIsOperator,
+        Action<string> log, CancellationToken ct = default)
+    {
+        // Read again and not taken from the form: it may have been played, or opened, since it was picked.
+        var world = await Task.Run(() => SinglePlayerWorldReader.Read(worldFolder), ct);
+        if ((world.ProblemText ?? SharedWorld.WhyNot(world, plan.Type, plan.Version.Id)) is { } refused)
+            throw new UserFacingException(refused);
+        WorldImporter.TargetIn(plan.Folder);   // a world already there would be left behind without a word
+
+        var progress = new Progress<string>(log);
+        Directory.CreateDirectory(plan.Folder);
+
+        log(Localizer.Format("Msg_Resolving", plan.Version.Id));
+        var details = await _versions.GetVersionDetailsAsync(plan.Version, ct);
+
+        log(Localizer.Format("Msg_CheckingJava", plan.Version.Id, details.JavaMajor));
+        var javaPath = await EnsureJavaOrSystemAsync(details.JavaMajor, progress, log,
+            ex => Localizer.Format("Msg_JavaPrepareFail", details.JavaMajor, ErrorMessages.Describe(ex)));
+
+        var installed = await _installer.InstallAsync(
+            plan.Type, plan.Folder, plan.Version.Id, details, javaPath, plan.MinRamGb, plan.MaxRamGb, progress, ct: ct);
+        RequireNotOlder(world, plan, installed.JarFile);
+
+        WriteInitialFiles(plan with { Seed = null }, installed.JarFile, javaPath, log);
+        var properties = WorldSettings.ToProperties(world, plan.Version.Id);
+        properties[ServerPropertiesService.LevelNameKey] = SharedWorld.LevelNameFor(worldFolder);
+        new ServerPropertiesService().Update(Path.Combine(plan.Folder, "server.properties"), properties);
+        if (ownerIsOperator) WorldOwnerOperator.Add(plan.Folder, world);
+
+        var config = ToConfig(plan, installed, javaPath);
+        config.SharedWorldFolder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(worldFolder));
+        if (await _backups.CreateBackupAsync(config, "manual", progress, ct: ct) is null)
+            throw new UserFacingException(Localizer.Format("Shared_GoneFmt", worldFolder));
+
+        log(Localizer.Get("Msg_ServerCreated"));
+        return config;
     }
 
     /// <summary>

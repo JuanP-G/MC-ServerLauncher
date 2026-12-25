@@ -129,6 +129,9 @@ public partial class NewServerView : UserControl, INewServerPanel
         ExistingFolderBox.LostFocus += (_, _) => _ = DetectFolderAsync(ExistingFolderBox.Text);
         PackPicker.Chosen += OnPackChosen;
         WorldPicker.Chosen += OnWorldChosen;
+        CopyWorldRadio.GroupName = SameWorldRadio.GroupName = "NewServerWorld-" + Guid.NewGuid().ToString("N");
+        CopyWorldRadio.IsCheckedChanged += (_, _) => ChooseWorldUse(same: CopyWorldRadio.IsChecked != true);
+        SameWorldRadio.IsCheckedChanged += (_, _) => ChooseWorldUse(same: SameWorldRadio.IsChecked == true);
         VersionCombo.SelectionChanged += (_, _) => UpdateWorldNotes();
         PackVersionCombo.SelectionChanged += (_, _) => PackVersion_Changed();
         FilesStep.Finished += OnFilesFinished;
