@@ -13,12 +13,13 @@
 version: 2
 
 updates:
-  # Aplicación, tests y grabador de GIF (NuGet)
+  # Aplicación, tests y los dos grabadores, el de vídeos y el de GIF (NuGet)
   - package-ecosystem: "nuget"
     directories:
       # The root: the solution (app and tests) and .config/dotnet-tools.json.
       - "/"
       - "/promo/recorder"
+      - "/tools/media-recorder"
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 3

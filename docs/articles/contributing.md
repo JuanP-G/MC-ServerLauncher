@@ -215,9 +215,11 @@ Each of these is here because breaking it shipped a bug that no test caught at t
   (`x:CompileBindings="False"`), so a property that moved compiles and shows nothing.
   `ViewBindingPathTests` reads every `{Binding}` in the views, follows the data context the way Avalonia
   does and fails on a name its view model no longer has; add a view to its list when you add one.
-- **Moving or renaming a view, or a member of a view model, can break the video recorder.**
-  `promo/recorder` opens the real views from outside the solution, so neither the tests nor CI build it, and
-  its mods scene stayed broken without anybody knowing. Build it: `dotnet build promo/recorder -c Release`.
+- **Moving or renaming a view, or a member of a view model, can break the two recorders.**
+  `promo/recorder` (the videos) and `tools/media-recorder` (the README's GIFs) open the real views from outside
+  the solution, so neither the tests nor CI build them, and the mods scene of the first stayed broken without
+  anybody knowing. Build them: `dotnet build promo/recorder -c Release` and
+  `dotnet build tools/media-recorder -c Release`.
 - **A test for a fix has to fail against the old code.** Check it — put the old file back for a
   moment (`git show HEAD:<path>`, or a second worktree), run the test, watch it go red. Not with
   `git stash`: the stash list is shared by every worktree. A test that passes either way proves
@@ -527,6 +529,41 @@ line icons in `docs/media/icons/` (24 px, `#2da44e`), the way the feature grid i
   interface as an optional last argument if its tests need a fake. Add the view to `ViewBindingPathTests`.
 - **Service:** add a focused class in `Services/`, keep it UI-free, and make it in the class whose job needs
   it, which is seldom the biggest one.
+
+### Record the README's GIFs
+One command records a scene in English and Spanish:
+
+```powershell
+python tools/media-recorder/record.py tour
+```
+
+It takes several scenes, or `all`, and needs the .NET 10 SDK, Python 3 and Pillow (`pip install Pillow`). It
+drives the real window with a simulated mouse and keyboard and shows nothing on screen.
+
+1. Record the scene. The result goes to `tools/media-recorder/out/en` and `out/es`, which git ignores.
+2. **Look at it**: beside each GIF there is a `.sheet.png` with its frames. A scene can finish and still show the
+   wrong thing.
+3. Run `python tools/media-recorder/record.py --publish tour`, which records nothing: it copies what you have just
+   looked at over the pictures of the README. Commit those.
+   Publish only the scenes whose screen has changed: every GIF adds its weight to the repository for good.
+
+| Scene | What it makes |
+|---|---|
+| `tour`, `create`, `internet`, `network`, `mods`, `console`, `backups`, `update` | The GIF of that name in `docs/media/en` and `docs/media/es` |
+| `screenshots` | `main.png`, `players.png`, `new-server.png` and `settings.png` of `docs/screenshots`, which are in English |
+| `views` | Every section at rest, to look at them quickly. Not published |
+
+`install.gif`, the `modpack-*.png` and `mods-plugins.png` have no scene yet: they were captured another way.
+
+- **It does not touch the data of whoever runs it.** Each recording has a temporary home that is deleted at the
+  end, and the recorder refuses to start if the app would use a folder outside it. The servers and the Playit
+  account are made up.
+- **`tour`, `mods`, `create`, `internet`, `network`, `screenshots` and `views` use the Internet**: the store, the
+  list of Minecraft versions and the ping to Playit are the real ones of that moment, measured from that computer.
+- The window is loaded without its own code, which would open the real data. What that code does has to be
+  repeated in `Program.cs` when a scene needs it, like the greyed rest of a command in the console.
+- A scene is a method in `Program.cs`, its name in the `switch` there and in `GIFS` in `record.py`. When it says
+  that a member is no longer in the app, that member was renamed: update the recorder.
 
 ### Release a new version
 1. Bump `<Version>` in `McServerLauncher/McServerLauncher.csproj` — that's the **single source of

@@ -105,7 +105,9 @@ The GitHub release is written from the same file, so the app and GitHub say the 
   another job for `ServerViewModel`, `MainViewModel` or `ServerModsViewModel` ("Layering" in contributing).
 - New UI goes inside the main window, never in a new `Window` ("Add a new screen, page or service").
 - A test that needs a free port asks `TestPorts.Next()`, never port 0 of its own.
-- After moving or renaming a view or a view model's member, build the video recorder, which CI does not:
-  `dotnet build promo/recorder -c Release`.
+- After moving or renaming a view or a view model's member, build the two recorders, which CI does not:
+  `dotnet build promo/recorder -c Release` and `dotnet build tools/media-recorder -c Release`.
+- The README's GIFs are recorded with `python tools/media-recorder/record.py <scene>`, in both languages and
+  without windows: look at the result, then `--publish <scene>` copies it ("Record the README's GIFs" in contributing).
 - A new convention or workflow goes into `docs/articles/contributing.md`, `contributing.es.md`,
   `.github/copilot-instructions.md` **and this file**.
