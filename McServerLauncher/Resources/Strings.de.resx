@@ -1878,4 +1878,20 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Unit_GbFmt" xml:space="preserve"><value>{0} GB</value></data>
   <data name="Uptime_HmsFmt" xml:space="preserve"><value>{0} h {1} min {2} s</value></data>
   <data name="Uptime_MsFmt" xml:space="preserve"><value>{0} min {1} s</value></data>
+  <data name="Chat_Tab" xml:space="preserve"><value>Chat</value></data>
+  <data name="Chat_UnreadTip" xml:space="preserve"><value>Ungelesene Nachrichten</value></data>
+  <data name="Chat_Me" xml:space="preserve"><value>Du, als Server</value></data>
+  <data name="Chat_CommandBlock" xml:space="preserve"><value>Befehlsblock</value></data>
+  <data name="Chat_Today" xml:space="preserve"><value>Heute</value></data>
+  <data name="Chat_Yesterday" xml:space="preserve"><value>Gestern</value></data>
+  <data name="Chat_JoinedFmt" xml:space="preserve"><value>{0} ist beigetreten</value></data>
+  <data name="Chat_LeftFmt" xml:space="preserve"><value>{0} ist gegangen</value></data>
+  <data name="Chat_ServerOff" xml:space="preserve"><value>Der Server ist aus. Starte ihn, um zu schreiben.</value></data>
+  <data name="Chat_ServerBusy" xml:space="preserve"><value>Du kannst schreiben, sobald der Server läuft.</value></data>
+  <data name="Chat_Empty" xml:space="preserve"><value>Hier siehst du, was deine Spieler im Spielchat schreiben.</value></data>
+  <data name="Chat_ToEnd" xml:space="preserve"><value>Neueste Nachrichten</value></data>
+  <data name="Chat_Placeholder" xml:space="preserve"><value>Schreib allen, die gerade online sind</value></data>
+  <data name="Chat_Online" xml:space="preserve"><value>Gerade online</value></data>
+  <data name="Chat_Nobody" xml:space="preserve"><value>Gerade ist niemand online.</value></data>
+  <data name="Chat_PersonTip" xml:space="preserve"><value>Profil ansehen</value></data>
 </root>

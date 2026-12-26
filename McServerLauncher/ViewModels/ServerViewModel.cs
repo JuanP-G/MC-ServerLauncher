@@ -131,6 +131,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     /// <summary>The console: its lines and filters, the command box and what completes it.</summary>
     public ServerConsoleViewModel Console { get; }
 
+    /// <summary>What the players say to each other, and what is said to them from here.</summary>
+    public ServerChatViewModel Chat { get; }
+
     /// <summary>Geyser, the Bedrock address and the plugins for other versions.</summary>
     public CrossplayViewModel Crossplay { get; }
 
@@ -284,6 +287,16 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             Notify: NotifyIf,
             WorldTouched: () => BackupCoordinator!.NoteWorldTouched(),     // likewise
             CountChanged: UpdatePlayerCount));
+        Chat = new ServerChatViewModel(Players.ConnectedPlayers, new ChatHost(
+            State: () => State,
+            Submit: Submit,
+            MayNotEcho: () => IsNative,
+            OnlineNames: () => Players.OnlineNames,
+            FloodgatePrefix: () => Players.FloodgatePrefix,
+            History: () => PlayerHistoryStore.For(config.Id),
+            OpenPlayer: name => Players.History.OpenCommand.Execute(Players.List.RowOf(name)),
+            Picture: () => ServerIcon ?? ServerTypeLogos.For(config.Type),
+            Start: StartCommand));
         _idle = CreateIdleShutdown();
         Firewall = new FirewallNoticeViewModel(config, () => State, () => Crossplay.IsCrossplayOn, () => ConfigChanged?.Invoke());
 
@@ -695,6 +708,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         StopCommand.NotifyCanExecuteChanged();
         RestartCommand.NotifyCanExecuteChanged();
         Console.SendCommandCommand.NotifyCanExecuteChanged();
+        Chat.StateChanged();
     }
 
     /// <summary>
@@ -730,7 +744,11 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
 
         // Here, on the output's own thread, so writing the history to disk never holds up the UI.
         // Before the chat guard below: chat is something the history records on purpose.
-        if (source == ConsoleSource.Stdout) Players.History.OnServerLine(line, Players.OnlineNames);
+        if (source == ConsoleSource.Stdout)
+        {
+            Players.History.OnServerLine(line, Players.OnlineNames);
+            Chat.Keep(line, kind);
+        }
 
         // Chat is the one part of the console a player writes, so nothing below may react to it:
         // each detector is anchored on its own, and this keeps one that is not — or a future one —
@@ -811,6 +829,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     {
         foreach (var line in batch)
         {
+            Chat.Take(line);
+
             // Only what the server says about itself. Chat is typed by players, and the app's own
             // lines and the echoed commands are not events at all: "x: Bob left the game" in chat
             // used to take Bob off the list, and with the list empty the idle timer stopped a
@@ -1278,7 +1298,11 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         PortText = port?.ToString() ?? "—";
     }
 
-    partial void OnServerIconChanged(Bitmap? value) => OnPropertyChanged(nameof(HasIcon));
+    partial void OnServerIconChanged(Bitmap? value)
+    {
+        OnPropertyChanged(nameof(HasIcon));
+        Chat?.PictureChanged();   // the icon is first read before there is a chat
+    }
 
     /// <summary>Re-reads data from disk (after editing server.properties).</summary>
     public void RefreshFromDisk()
@@ -1360,6 +1384,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         _process.Dispose();
         BackupCoordinator.Dispose();
         Mods.Dispose();
+        Chat.Dispose();
         _connectionTest?.Dispose();
         Solutions?.Dispose();
         _idle.Dispose();

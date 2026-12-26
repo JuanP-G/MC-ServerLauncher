@@ -64,6 +64,9 @@ public partial class MainWindow : Window
                 ServerTabs.SelectedIndex = 0;
         };
 
+        // A name pressed in the chat: its profile is on the Players tab, which the chat knows nothing about.
+        AddHandler(ServerChatView.PlayerOpenedEvent, (_, _) => ServerTabs.SelectedItem = PlayersTab);
+
         InitCommandCompletion();
 
     }

@@ -20,6 +20,7 @@ internal static class TestDataFolders
         PlayerHeads.Source = _ => Task.FromResult<Bitmap?>(null);   // no test asks a website for faces
         PlayerHeads.SkinSource = _ => Task.FromResult<byte[]?>(null);
         GameArt.Source = (_, _) => Task.FromResult<GameArt?>(null);       // nor downloads Minecraft for its pictures
+        PlayerHistoryStore.RootDirectory = Path.Combine(folder, "players");   // showing a chat opens its history
         AppDomain.CurrentDomain.ProcessExit += (_, _) =>
         {
             try { Directory.Delete(folder, recursive: true); } catch { /* never created, or best-effort */ }

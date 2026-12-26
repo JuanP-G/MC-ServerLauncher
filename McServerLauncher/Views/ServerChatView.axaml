@@ -1,0 +1,229 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:McServerLauncher.ViewModels"
+             xmlns:b="using:McServerLauncher.Behaviors"
+             xmlns:loc="using:McServerLauncher.Localization"
+             xmlns:ic="using:FluentIcons.Avalonia"
+             x:Class="McServerLauncher.Views.ServerChatView"
+             x:DataType="vm:ServerChatViewModel"
+             x:CompileBindings="False">
+
+    <UserControl.Styles>
+        <!-- The rows are only a way of laying the conversation out: none is lit, picked or pressed. -->
+        <Style Selector="ListBox.chat ListBoxItem">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="Transparent" />
+            </Style>
+            <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="Transparent" />
+            </Style>
+            <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="Transparent" />
+            </Style>
+        </Style>
+
+        <Style Selector="Border.bubble">
+            <Setter Property="Background" Value="{StaticResource SurfaceChip}" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="11,6,11,7" />
+            <Setter Property="MaxWidth" Value="460" />
+            <Setter Property="Margin" Value="0,3,0,0" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style Selector="Border.bubble.mine">
+            <Setter Property="Background" Value="{StaticResource AccentSelectedFill}" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+
+        <Style Selector="ContentControl.heading">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style Selector="ContentControl.heading.mine">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+
+        <Style Selector="ContentControl.face">
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Margin" Value="0,3,0,0" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="ContentControl.face.mine">
+            <Setter Property="Grid.Column" Value="2" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+        <Style Selector="ContentControl.face.player">
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+
+        <Style Selector="Button.person">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+    </UserControl.Styles>
+
+    <UserControl.DataTemplates>
+        <!-- A face, or the initial where there is none. The size is whatever holds it says. -->
+        <DataTemplate DataType="vm:ChatPersonViewModel">
+            <Border CornerRadius="5" ClipToBounds="True" Background="{StaticResource SurfaceChipStrong}">
+                <Panel>
+                    <TextBlock Text="{Binding Initial}" FontWeight="SemiBold" Opacity="0.7"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               IsVisible="{Binding Head, Converter={x:Static ObjectConverters.IsNull}}" />
+                    <!-- A face is a few pixels blown up; a server's icon is a picture made smaller. -->
+                    <Image Source="{Binding Head}" Stretch="UniformToFill" IsVisible="{Binding !IsMe}"
+                           RenderOptions.BitmapInterpolationMode="None" />
+                    <Image Source="{Binding Head}" Stretch="UniformToFill" IsVisible="{Binding IsMe}"
+                           RenderOptions.BitmapInterpolationMode="HighQuality" />
+                </Panel>
+            </Border>
+        </DataTemplate>
+        <!-- Who, and when. -->
+        <DataTemplate DataType="vm:ChatHeading">
+            <StackPanel Orientation="Horizontal" Spacing="7" Margin="2,8,2,0">
+                <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Time}" FontSize="12" Opacity="0.55" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <Grid Margin="0,8,0,0" ColumnDefinitions="*,Auto">
+        <Grid RowDefinitions="*,Auto">
+            <!-- The room above and below is the list's margin and not its padding, or following the last
+                 message would leave it against the edge. -->
+            <Border Classes="card stat" Margin="0" Padding="0,8,0,10" ClipToBounds="True"
+                    Background="{StaticResource GroundPopup}">
+                <Panel>
+                    <ListBox x:Name="ChatList" Classes="chat" ItemsSource="{Binding Rows}"
+                             b:AutoScrollBehavior.AutoScroll="True"
+                             Background="Transparent" BorderThickness="0" Padding="14,0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <!-- All of it is laid out, not only what is in sight. Messages are as tall as they are
+                             long, and a list that guesses the height of the rest changes its mind as it is
+                             scrolled: whoever went up to read was sent back to the end. The view model keeps
+                             few enough of them for the page to open at once. -->
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Classes="flow" />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.DataTemplates>
+                            <DataTemplate DataType="vm:ChatDayViewModel">
+                                <TextBlock Text="{Binding Text}" FontSize="12" FontWeight="SemiBold" Opacity="0.6"
+                                           HorizontalAlignment="Center" Margin="0,12,0,4" />
+                            </DataTemplate>
+                            <DataTemplate DataType="vm:ChatNoticeViewModel">
+                                <TextBlock FontSize="12" Opacity="0.6" HorizontalAlignment="Center" Margin="0,6,0,2"
+                                           TextWrapping="Wrap" Classes.arriving="{Binding IsArriving}">
+                                    <Run Text="{Binding Text, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding TimeText, Mode=OneWay}" />
+                                </TextBlock>
+                            </DataTemplate>
+                            <DataTemplate DataType="vm:ChatMessageViewModel">
+                                <!-- The name and the face are contents, empty in most rows: with nothing to
+                                     show nothing is built, and there are hundreds of rows. -->
+                                <Grid ColumnDefinitions="42,*,42" RowDefinitions="Auto,Auto"
+                                      Classes.arriving="{Binding IsArriving}" Classes.mine="{Binding IsMine}">
+                                    <ContentControl Grid.Row="1" Content="{Binding Face}" Classes="face"
+                                                    Classes.mine="{Binding IsMine}" Classes.player="{Binding Person.IsPlayer}"
+                                                    Tapped="Face_Tapped" />
+                                    <ContentControl Grid.Column="1" Content="{Binding Heading}" Classes="heading"
+                                                    Classes.mine="{Binding IsMine}" />
+                                    <Border Grid.Row="1" Grid.Column="1" Classes="bubble" Classes.mine="{Binding IsMine}"
+                                            ToolTip.Tip="{Binding TimeText}">
+                                        <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.DataTemplates>
+                    </ListBox>
+
+                    <StackPanel IsVisible="{Binding IsEmpty}" IsHitTestVisible="False" Spacing="8" Margin="24"
+                                HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <ic:FluentIcon Icon="Chat" FontSize="30" Opacity="0.5" HorizontalAlignment="Center" />
+                        <TextBlock Text="{loc:Loc Chat_Empty}" Opacity="0.7" TextWrapping="Wrap" TextAlignment="Center"
+                                   MaxWidth="360" />
+                    </StackPanel>
+
+                    <!-- On a ground of its own: the button is see-through, and there is text behind it. -->
+                    <Border x:Name="ToEnd" IsVisible="False" Background="{StaticResource GroundPopup}" CornerRadius="6"
+                            HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,4"
+                            BoxShadow="0 2 10 0 #80000000">
+                        <Button Click="ToEnd_Click" Padding="12,4" CornerRadius="6">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ic:FluentIcon Icon="ArrowDown" />
+                                <TextBlock Text="{loc:Loc Chat_ToEnd}" />
+                            </StackPanel>
+                        </Button>
+                    </Border>
+                </Panel>
+            </Border>
+
+            <Grid Grid.Row="1" Margin="0,12,0,0" ColumnDefinitions="*,Auto" IsVisible="{Binding CanTalk}">
+                <TextBox x:Name="DraftBox" Text="{Binding Draft}" MaxLength="{x:Static vm:ServerChatViewModel.MaxLength}"
+                         PlaceholderText="{loc:Loc Chat_Placeholder}">
+                    <TextBox.KeyBindings>
+                        <KeyBinding Gesture="Enter" Command="{Binding SendCommand}" />
+                    </TextBox.KeyBindings>
+                </TextBox>
+                <Button Grid.Column="1" Classes="accent" Margin="8,0,0,0" Command="{Binding SendCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <ic:FluentIcon Icon="Send" />
+                        <TextBlock Text="{loc:Loc Send}" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+            <Grid Grid.Row="1" Margin="0,12,0,0" MinHeight="32" ColumnDefinitions="*,Auto" IsVisible="{Binding !CanTalk}">
+                <TextBlock Text="{Binding CannotTalkText}" Opacity="0.7" TextWrapping="Wrap" VerticalAlignment="Center"
+                           Margin="4,0,8,0" />
+                <Button Grid.Column="1" Command="{Binding StartCommand}" IsVisible="{Binding IsOff}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <ic:FluentIcon Icon="Play" />
+                        <TextBlock Text="{loc:Loc Start}" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Grid>
+
+        <!-- Who is on. It goes when there is no room for both: the conversation is what the page is for. -->
+        <Border x:Name="People" Grid.Column="1" Classes="card stat" Width="190" Margin="8,0,0,0" Padding="8,10">
+            <Grid RowDefinitions="Auto,*">
+                <StackPanel Orientation="Horizontal" Margin="6,0,6,6">
+                    <TextBlock Text="{loc:Loc Chat_Online}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Online.Count, StringFormat=' ({0})'}" FontWeight="SemiBold" />
+                </StackPanel>
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <Panel>
+                        <TextBlock Text="{loc:Loc Chat_Nobody}" Classes="statLabel" TextWrapping="Wrap" Margin="6,0"
+                                   IsVisible="{Binding !Online.Count}" />
+                        <ItemsControl ItemsSource="{Binding Online}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:ChatPersonViewModel">
+                                    <Button Classes="person fadein" Click="Person_Click" ToolTip.Tip="{loc:Loc Chat_PersonTip}"
+                                            Command="{Binding DataContext.OpenPlayerCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}">
+                                        <Grid ColumnDefinitions="24,*">
+                                            <ContentControl Content="{Binding}" Width="24" Height="24"
+                                                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Name}" Margin="8,0,0,0"
+                                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Panel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
