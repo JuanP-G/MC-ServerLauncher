@@ -549,7 +549,7 @@ drives the real window with a simulated mouse and keyboard and shows nothing on 
 
 | Scene | What it makes |
 |---|---|
-| `tour`, `create`, `internet`, `network`, `mods`, `console`, `backups`, `update` | The GIF of that name in `docs/media/en` and `docs/media/es` |
+| `tour`, `create`, `world`, `internet`, `network`, `mods`, `console`, `backups`, `update` | The GIF of that name in `docs/media/en` and `docs/media/es` |
 | `screenshots` | `main.png`, `players.png`, `new-server.png` and `settings.png` of `docs/screenshots`, which are in English |
 | `views` | Every section at rest, to look at them quickly. Not published |
 
@@ -558,7 +558,7 @@ drives the real window with a simulated mouse and keyboard and shows nothing on 
 - **It does not touch the data of whoever runs it.** Each recording has a temporary home that is deleted at the
   end, and the recorder refuses to start if the app would use a folder outside it. The servers and the Playit
   account are made up.
-- **`tour`, `mods`, `create`, `internet`, `network`, `screenshots` and `views` use the Internet**: the store, the
+- **`tour`, `mods`, `create`, `world`, `internet`, `network`, `screenshots` and `views` use the Internet**: the store, the
   list of Minecraft versions and the ping to Playit are the real ones of that moment, measured from that computer.
 - The window is loaded without its own code, which would open the real data. What that code does has to be
   repeated in `Program.cs` when a scene needs it, like the greyed rest of a command in the console.

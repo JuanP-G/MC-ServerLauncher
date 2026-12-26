@@ -593,6 +593,11 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   un `PackTarget` para filtrar por loader y versión del juego; lo que se instala es lo que declara el archivo, no
   donde lo clasifica Modrinth. `CreateFromPackAsync` prepara primero el pack, así que un mod que no se puede bajar
   para antes de instalar un loader, y luego instala el loader fijado y mueve los archivos.
+- **`SinglePlayerWorldReader`** / **`WorldPickerView`** / **`ServerProvisioningService.CreateFromWorldAsync`** — el camino *desde uno de
+  tus mundos* del panel de nuevo servidor; ver *Un servidor a partir de un mundo de un jugador* más abajo.
+  `SinglePlayerWorldReader` encuentra los mundos y dice qué es cada uno (`SinglePlayerWorld`), `WorldFiles` da los archivos de
+  uno igual si es una carpeta que si es un zip, y `NbtDocument` lee y escribe los pocos valores NBT que hacen falta y deja
+  los bytes de todo lo demás como estaban.
 - **`MissingFilesAssistant`** / **`PendingFiles`** — los archivos que un pack no puede traer (los lista su
   `config/missing_mods_checker.json`, solo mods: un servidor nunca carga sus resource packs). La app abre una página de
   CurseForge cada vez (https en `curseforge.com`, nada más); la persona descarga en su navegador; el asistente solo
@@ -1182,11 +1187,11 @@ está en pantalla.
 
 - **Servidores** es la lista y el detalle del servidor elegido. **«+ Nuevo»** abre `NewServerView` en
   el detalle en lugar de un diálogo: un clic en una tarjeta elige de dónde sale el servidor (hecho
-  aquí, o una carpeta que ya tiene uno) y pasa a un único formulario en dos columnas. Lanza
+  aquí, una carpeta que ya tiene uno, un modpack o un mundo de un jugador) y pasa a un único formulario en dos columnas. Lanza
   `Completed(NewServerResult)` o `Cancelled`, y `MainViewModel.FinishNewServerAsync` (con `NewServerSetup`) hace los mismos
   pasos tras cualquiera de los dos orígenes. Lo que comprueba antes de escribir nada, y en qué orden, es
   `NewServerChecks`; el panel lee sus controles, enseña lo que le devuelve y está repartido por tareas
-  (`NewServerView.Pack.cs`, `NewServerView.Existing.cs`). Un rechazo o una pregunta no son una ventana:
+  (`NewServerView.Pack.cs`, `NewServerView.Existing.cs`, `NewServerView.World.cs`). Un rechazo o una pregunta no son una ventana:
   salen en una franja encima de los botones (`NoticeStrip`, que pinta un `NoticeViewModel` al que el
   panel espera), con el formulario cerrado mientras una pregunta aguarda respuesta. Elegir un servidor con el panel abierto enseña ese
   servidor y guarda el panel como borrador (`HasNewServerDraft`); una descarga ya empezada sigue y el
@@ -1284,6 +1289,42 @@ arrancan una animación de estilo corta, y el halo de la marca que late en Noved
 **Diagrama de secuencia: crear un servidor.** Qué envía y recibe cada capa, paso a paso. [Versión interactiva](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.es.html#flow-create-server), con la línea de código de cada paso.
 
 [![Crear un servidor](../diagrams/img/create-server.es.svg)](../diagrams/img/create-server.es.svg)
+
+### Un servidor a partir de un mundo de un jugador
+El panel de nuevo servidor enseña los mundos de la carpeta `saves` del jugador, y acepta cualquier otra carpeta o un
+`.zip`. Por defecto el servidor recibe **una copia** y en el original no se escribe nunca: `WorldFiles` solo sabe abrir
+archivos para leerlos, y los comparte con quien más los tenga abiertos.
+
+`WorldImporter` copia en dos pasos, como se instala un modpack: `StageAsync` copia a una carpeta propia dentro de la del
+servidor, y `Commit` la pone en su sitio de una vez. Se rechazan un mundo abierto en el juego, uno que cambió mientras se
+copiaba, un archivo cuya suma de comprobación no cuadra y un zip inseguro o que dice ocupar un tamaño increíble, y el
+servidor nunca llega a tener medio mundo. Lo que un servidor no hace por sí mismo se hace en la copia:
+
+- **El inventario y la posición del dueño** (`WorldOwnerFile`). Hasta la 1.21.11 el juego guarda a su dueño dentro de
+  `level.dat`, donde un servidor no mira, así que el jugador se pasa a `playerdata/<id>.dat`. Los bytes se mueven, no se
+  reescriben.
+- **Las reglas** (`WorldSettings`). El modo de juego, la dificultad y el modo extremo se escriben en `server.properties`,
+  que manda sobre el mundo: sin ellas, un mundo en Creativo y Pacífico salió en Supervivencia y con monstruos.
+- **El Nether y el End** se quedan donde los tiene el juego (`DIM-1`, `DIM1`, o `dimensions/` desde la 26.1). Paper y
+  Purpur los sacan de ahí ellos solos en el primer arranque.
+- **La versión** (`WorldVersionOrder`). Una más antigua que la del mundo se rechaza, porque lo daña y el juego no siempre
+  lo dice. Las fechas de salida por sí solas dan un orden equivocado, así que la última palabra la tiene el jar ya descargado.
+
+**El mismo mundo en vez de una copia** (`SharedWorld`, `CreateAroundWorldAsync`) es una opción del formulario, apagada de
+serie. `level-name` recibe la ruta entera de la carpeta y `ServerConfig.SharedWorldFolder` recuerda que lo hizo la app;
+los dos tienen que coincidir o el servidor se trata como uno con mundo propio. La app hace una copia de seguridad al crear
+el servidor. Antes de cada arranque (`StartPreflight.SharedWorldIsReadyAsync`, y `SharedWorld.HandOver` justo antes de
+lanzarlo) pregunta si el juego tiene el mundo abierto y si su versión sigue siendo la del servidor. Paper, Purpur y los
+tipos nativos quedan fuera, porque mueven las dimensiones a donde el juego ya no las encuentra; y también macOS, donde .NET
+no puede preguntar por el bloqueo que Minecraft mantiene sobre `session.lock`.
+
+**Cuando el jugador abre ese mundo en el juego**, con el servidor parado, `SharedWorldWatch` lo nota por ese bloqueo, cada
+dos segundos, y `LanAnnouncements` escucha el mensaje de *Abrir en LAN* del juego, en `224.0.2.60:4445` y solo si sale de
+este ordenador. `WakeOnDemandController` se lo dice entonces a quien vea el servidor en su lista, y nunca lo arranca encima
+del mundo abierto. Cuando ya está abierto en LAN, `LanRelay` ocupa el puerto del servidor y pasa cada jugador al juego: la
+dirección y el túnel que ya tienen los amigos siguen sirviendo. El juego no conoce la lista blanca ni los baneos del
+servidor, así que los consulta el relé con el nombre del inicio de sesión, y luego el propio juego comprueba la cuenta. Los
+jugadores de Bedrock no pueden entrar así. Lo fijan `SharedWorldTests` y `SharedWorldInGameTests`.
 
 ### Java automático
 Al **crear**, `NewServerView` pide a `MinecraftVersionService` el Java necesario y llama a
@@ -1552,7 +1593,9 @@ Qué carpeta es esa lo dice `level-name`, un valor de un archivo que la app no e
 servidor y fuera de `backups/`** (`worlds/survival` vale). Con `level-name=.` restaurar borraba el
 servidor entero, incluido el zip que iba a leer; `..` o una ruta absoluta llegaban fuera de él. Con un
 valor así, restaurar se niega antes de tocar nada, y la copia lo dice en la consola y se salta en vez de
-impedir que el servidor arranque (`BackupLevelNameTests`).
+impedir que el servidor arranque (`BackupLevelNameTests`). La única excepción es el mundo que un
+servidor comparte con el juego del jugador, y solo si la ruta es exactamente la que apuntó la app
+(`SharedWorld.FolderOf`).
 
 El cambio en sí es todo o nada (`WorldRestorer.ReplaceWorld`): el zip se desempaqueta junto al
 mundo como `<mundo>.restoring`, y solo una copia completa ocupa su lugar, renombrando. Antes se borraba
@@ -1872,6 +1915,9 @@ cliente ante un rechazo, porque ninguno de los dos protocolos define un mensaje.
 Un jugador de Java al que otro servidor manda aquí con `/transfer` (desde la 1.20.5) llega con el
 estado siguiente 3 en vez de 2 e inicia sesión igual; el listener trata los dos como un intento de
 entrar.
+
+Un servidor que comparte el mundo del propio jugador hace algo más mientras está parado; ver *Un servidor a partir de un
+mundo de un jugador*.
 
 Dormirse y despertarse sin que nadie entre **no deja copias**: la parada ve que nadie ha jugado y el
 arranque encuentra el mundo igual que en la última copia (ver *Copias del mundo*).

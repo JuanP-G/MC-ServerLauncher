@@ -579,7 +579,7 @@ la ventana real con un ratón y un teclado simulados y no muestra nada en la pan
 
 | Escena | Qué produce |
 |---|---|
-| `tour`, `create`, `internet`, `network`, `mods`, `console`, `backups`, `update` | El GIF con ese nombre en `docs/media/en` y `docs/media/es` |
+| `tour`, `create`, `world`, `internet`, `network`, `mods`, `console`, `backups`, `update` | El GIF con ese nombre en `docs/media/en` y `docs/media/es` |
 | `screenshots` | `main.png`, `players.png`, `new-server.png` y `settings.png` de `docs/screenshots`, que están en inglés |
 | `views` | Todas las secciones en reposo, para mirarlas deprisa. No se publica |
 
@@ -588,7 +588,7 @@ la ventana real con un ratón y un teclado simulados y no muestra nada en la pan
 - **No toca los datos de quien lo ejecuta.** Cada grabación tiene una carpeta de usuario temporal que se borra al
   acabar, y el grabador se niega a empezar si la app fuera a usar una carpeta de fuera. Los servidores y la
   cuenta de Playit son inventados.
-- **`tour`, `mods`, `create`, `internet`, `network`, `screenshots` y `views` usan Internet**: la tienda, la lista
+- **`tour`, `mods`, `create`, `world`, `internet`, `network`, `screenshots` y `views` usan Internet**: la tienda, la lista
   de versiones de Minecraft y el ping a Playit son los reales de ese momento, medidos desde ese ordenador.
 - La ventana se carga sin su propio código, que abriría los datos reales. Lo que hace ese código hay que
   repetirlo en `Program.cs` cuando una escena lo necesita, como el resto en gris de una orden en la consola.

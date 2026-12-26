@@ -623,13 +623,13 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
 
         StatusText = preparing ? Localizer.Get("Status_Preparing") : inGame ? Localizer.Get(_worldUse.LanPort is null
             ? "Status_WorldInGame" : "Status_WorldOnLan") : State switch
-        {
-            ServerState.Stopped => Localizer.Get("Status_Stopped"),
-            ServerState.Starting => Localizer.Get("Status_Starting"),
-            ServerState.Running => Localizer.Get("Status_Running"),
-            ServerState.Stopping => Localizer.Get("Status_Stopping"),
-            _ => "?"
-        };
+            {
+                ServerState.Stopped => Localizer.Get("Status_Stopped"),
+                ServerState.Starting => Localizer.Get("Status_Starting"),
+                ServerState.Running => Localizer.Get("Status_Running"),
+                ServerState.Stopping => Localizer.Get("Status_Stopping"),
+                _ => "?"
+            };
 
         StatusBrush = preparing ? BrushAmber : inGame ? (_worldUse.LanPort is null ? BrushAmber : BrushGreen) : State switch
         {

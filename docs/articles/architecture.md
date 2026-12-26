@@ -573,6 +573,11 @@ are no hard-coded machine paths.
   filter by loader and game version; what is installed is what the file declares, not
   what Modrinth files it under. `CreateFromPackAsync` stages the pack first, so a mod that cannot be fetched stops
   things before a loader is installed, then installs the pinned loader and commits.
+- **`SinglePlayerWorldReader`** / **`WorldPickerView`** / **`ServerProvisioningService.CreateFromWorldAsync`** — the *from one of your
+  worlds* path of the new-server panel; see *A server from a single-player world* below. `SinglePlayerWorldReader` finds the
+  worlds and says what each one is (`SinglePlayerWorld`), `WorldFiles` gives the files of one the same way for a folder and
+  for a zip, and `NbtDocument` reads and writes the few NBT values this needs, leaving the bytes of everything else as they
+  were.
 - **`MissingFilesAssistant`** / **`PendingFiles`** — the files a pack cannot ship (listed in its
   `config/missing_mods_checker.json`, mods only: a server never loads its resource packs). The app opens one
   CurseForge page at a time (https on `curseforge.com`, nothing else); the person downloads in their browser; the
@@ -1130,11 +1135,11 @@ of `MainWindow` and switched by `IsVisible` (`MainViewModel.Section`), so a sect
 
 - **Servers** is the list and the selected server's detail. **"+ New"** opens `NewServerView` in the
   detail area instead of a dialog: one click on a card picks where the server comes from (made here, or
-  a folder that already holds one) and goes on to a single form in two columns. It raises
+  a folder that already holds one, a modpack, or a single-player world) and goes on to a single form in two columns. It raises
   `Completed(NewServerResult)` or `Cancelled`, and `MainViewModel.FinishNewServerAsync` (and `NewServerSetup`) runs the same
   steps after either origin. What it checks before writing anything, and in which order, is
   `NewServerChecks`; the panel reads its controls, shows what comes back and is split by task
-  (`NewServerView.Pack.cs`, `NewServerView.Existing.cs`). A refusal or a question is not a window: it
+  (`NewServerView.Pack.cs`, `NewServerView.Existing.cs`, `NewServerView.World.cs`). A refusal or a question is not a window: it
   comes up in a strip above the buttons (`NoticeStrip` drawing a `NoticeViewModel`, which the panel
   awaits), with the form shut while a question waits. Picking a server while the panel is open shows that server and keeps the
   panel as a draft (`HasNewServerDraft`); a download already started goes on and the server joins the
@@ -1228,6 +1233,41 @@ of the pulsing mark on What's new (`Border.newspulse`) is there too.
 **Sequence diagram: creating a server.** What each layer sends and receives, step by step. [Interactive version](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.html#flow-create-server), with the line of code behind every step.
 
 [![Creating a server](../diagrams/img/create-server.en.svg)](../diagrams/img/create-server.en.svg)
+
+### A server from a single-player world
+The new-server panel lists the worlds in the player's `saves` folder, and takes any other folder or a `.zip`.
+By default the server gets **a copy**, and the original is never written to: `WorldFiles` can only open files for
+reading, and shares them with whoever else has them open.
+
+`WorldImporter` copies in two steps, as a modpack is installed: `StageAsync` copies to a folder of its own inside the
+server's, and `Commit` moves it into place in one go. A world that is open in the game, one that changed while it was
+being copied, a file whose checksum is wrong and a zip that is unsafe or claims an unbelievable size are refused, and
+the server never had half a world. What a server does not do by itself is done on the copy:
+
+- **The owner's inventory and position** (`WorldOwnerFile`). Up to 1.21.11 the game keeps its owner inside `level.dat`,
+  where a server does not look, so the player is moved to `playerdata/<id>.dat`. The bytes are moved, not rewritten.
+- **The rules** (`WorldSettings`). Game mode, difficulty and hardcore are written to `server.properties`, which wins over
+  the world: without them a Creative and Peaceful world came up in Survival with monsters.
+- **The Nether and the End** are left where the player's game has them (`DIM-1`, `DIM1`, or `dimensions/` from 26.1).
+  Paper and Purpur move them out by themselves on the first start.
+- **The version** (`WorldVersionOrder`). An older one than the world's is refused, because it damages the world and the
+  game does not always say so. Release dates alone get the order wrong, so the jar has the last word once downloaded.
+
+**The same world instead of a copy** (`SharedWorld`, `CreateAroundWorldAsync`) is a choice in the form, off by default.
+`level-name` gets the folder's whole path, and `ServerConfig.SharedWorldFolder` records that the app did it; both have
+to agree, or the server is treated as one with a world of its own. The app makes a backup when the server is created.
+Before every start (`StartPreflight.SharedWorldIsReadyAsync`, and `SharedWorld.HandOver` just before the launch) it asks
+whether the game has the world open and whether its version is still the server's. Paper, Purpur and the native types
+are left out, since they move the dimensions to where the game no longer finds them; so is macOS, where .NET cannot
+ask about the lock Minecraft holds on `session.lock`.
+
+**When the player opens that world in the game**, with the server stopped, `SharedWorldWatch` notices it by the lock,
+every two seconds, and `LanAnnouncements` listens for the game's *Open to LAN* message, on `224.0.2.60:4445` and only
+from this computer. `WakeOnDemandController` then says so to whoever finds the server in their list, and never starts it
+over the open world. Once it is open to LAN, `LanRelay` takes the server's port and passes each player on to the game:
+the address and the tunnel friends already have keep working. The game has no whitelist or bans of the server's, so the
+relay asks for those with the name in the login, and the game itself then checks the account. Bedrock players cannot come
+in this way. `SharedWorldTests` and `SharedWorldInGameTests` hold this down.
 
 ### Java auto-install
 At **create** time, `NewServerView` asks `MinecraftVersionService` for the required Java major
@@ -1483,7 +1523,9 @@ Which folder that is comes from `level-name`, a value in a file the app did not 
 folder and outside `backups/`** (`worlds/survival` is fine). With `level-name=.` a restore used to
 delete the whole server, the zip it was about to read included; `..` or an absolute path reached
 outside it. A restore with such a value refuses before touching anything, and a backup says why in
-the console and is skipped rather than keeping the server from starting (`BackupLevelNameTests`).
+the console and is skipped rather than keeping the server from starting (`BackupLevelNameTests`). The one
+exception is the world a server shares with the player's game, when the path is exactly the one the app
+recorded (`SharedWorld.FolderOf`).
 
 The swap itself is all or nothing (`WorldRestorer.ReplaceWorld`): the zip is unpacked beside the
 world as `<world>.restoring`, and only a complete copy takes its place, by renaming. It used to delete
@@ -1783,6 +1825,9 @@ refusal — neither protocol defines a message.
 
 A Java player sent here by another server's `/transfer` (1.20.5 onwards) arrives with next state 3
 instead of 2 and logs in the same way; the listener treats both as a join.
+
+A server that shares the player's own world does one thing more while it is stopped; see *A server from a
+single-player world*.
 
 A sleep and a wake with nobody coming in leave **no backups**: the stop sees nobody played and the
 start finds the world still the last backup's (see *World backups*).
