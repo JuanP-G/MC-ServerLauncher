@@ -13,7 +13,7 @@ Crea, configura y comparte **servidores de Minecraft** en **Windows, Linux y mac
 archivos `.bat`, ventanas de consola ni configuraciones a mano**.
 
 <p align="center">
-  <img src="docs/media/es/tour.gif" width="900" alt="Un paseo por la app: la consola de un servidor encendido, sus jugadores, la tienda de plugins, Túneles, Novedades y Ajustes">
+  <img src="docs/media/es/tour.gif" width="900" alt="Un paseo por la app: la consola de un servidor encendido, su chat, sus jugadores, la tienda de plugins, Túneles, Novedades y Ajustes">
 </p>
 
 <p align="center">
@@ -128,6 +128,20 @@ con lo que encaja y qué es cada opción. **Tab** coge la de arriba, las flechas
 uso del comando. Los comandos de mods y plugins también salen, porque vienen del `help` del propio servidor.
 
 <img src="docs/media/es/console.gif" width="900" alt="Escribir time set en la caja de comandos: la lista de lo que encaja, Tab para coger cada palabra y el uso debajo">
+
+</details>
+
+<details>
+<summary><img src="docs/media/icons/chat.svg" width="20" height="20" alt="" align="absmiddle"> <b>Hablar con tus jugadores</b></summary>
+
+<br>
+
+La pestaña **Chat** enseña solo la conversación: lo que escriben tus jugadores, quién entra y quién se va. Escribe en
+la caja y lo lee en el juego todo el que esté dentro, firmado por el servidor. En la conversación, tus mensajes llevan el
+icono del servidor, y al pulsar la cara de un jugador se abre su ficha. Un número en la pestaña dice cuántos mensajes te
+quedan por leer.
+
+<img src="docs/media/es/chat.gif" width="900" alt="La pestaña Chat marca un mensaje sin leer; se abre, se contesta a la pregunta de un jugador y responden dos">
 
 </details>
 
@@ -419,6 +433,10 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
 - **Historial de jugadores** — todos los que han entrado alguna vez, con su última conexión. Se rellena la primera vez
   con los logs antiguos, ocupa poco (500 eventos y 90 días por jugador de serie, y unos 2.000 jugadores como mucho por servidor) y se queda en tu equipo. **La IP
   no se guarda nunca.**
+- **Chat** — lo que escriben tus jugadores en el juego, como una conversación, con sus caras, quién entra y quién se va,
+  y una caja para contestar a todos como el servidor. Al abrirlo están los últimos 100 mensajes de días anteriores, con los mismos
+  límites que el historial de jugadores. Si un plugin cambia cómo se escribe el chat en la consola, puede que la app no
+  reconozca sus mensajes: siguen estando en la consola.
 - **Consola legible** — cada línea con su color (errores, avisos, chat, entradas y salidas, comandos, y lo
   que dice la app aparte de lo que dice el servidor), **un filtro por categoría con su contador** y lo que
   buscas **marcado dentro de la línea**. La app **resuelve los avisos de arranque que le tocan**: activa el
@@ -568,14 +586,14 @@ del mundo nunca la lee.
 
 **Privacidad:** no se envía nada a ningún sitio para recogerlo — no hay telemetría. Lo que queda en este
 equipo: el historial de jugadores (entradas, salidas, muertes, logros y, salvo que lo desactives en Ajustes →
-Jugadores, el chat; 90 días por defecto, nunca IPs) y los logs de consola de arriba, que guardan **todas** las
+Jugadores, el chat, con lo que escribes como servidor; 90 días por defecto, nunca IPs) y los logs de consola de arriba, que guardan **todas** las
 líneas —el chat y las IPs de las líneas de conexión incluidos— digan lo que digan los ajustes del historial.
 A qué servicios pide cosas la app, y qué ven además de tu IP: Mojang, Paper, Purpur, Fabric, Forge, NeoForge, Pumpkin y Horizon
 (descargas del servidor; Mojang, además, el nombre de un jugador cuando lo añades a la whitelist, le das OP o lo baneas sin que el servidor lo haya visto nunca, y, la primera
 vez que abres una ficha en cada versión de Minecraft, el archivo de esa versión y sus nombres en tu idioma, para las imágenes de bloques y objetos), Modrinth y GeyserMC
 (mods y plugins), Adoptium (Java), GitHub (actualizaciones, y el catálogo de temas y resúmenes de la tienda, un
 archivo público que se baja como mucho una vez al día), Playit (túneles; al vincular una cuenta, el código de un solo uso y la clave que devuelve Playit pasan por el
-proxy propio del proyecto, un Worker de Cloudflare que añade la clave de socio y no guarda ninguna de las dos, ver `playit-proxy/`), **mc-heads.net** (la cara de cada jugador que se ve en la pestaña Jugadores y la skin de la ficha que abras, pedidas por su nombre) y la
+proxy propio del proyecto, un Worker de Cloudflare que añade la clave de socio y no guarda ninguna de las dos, ver `playit-proxy/`), **mc-heads.net** (la cara de cada jugador que se ve en la pestaña Jugadores y en el chat mientras lo tengas abierto, y la skin de la ficha que abras, pedidas por su nombre) y la
 propia web del proyecto (`mc-server-launcher.vercel.app`, con `juanp-g.github.io` de respaldo), que sirve el
 archivo firmado de [anuncios](https://juanp-g.github.io/MC-ServerLauncher/docs/articles/announcements.es.html):
 una petición sin tu versión, tu idioma ni ningún identificador, una vez al arrancar y cada 5 minutos (unos cientos de bytes si nada cambió), y ninguna

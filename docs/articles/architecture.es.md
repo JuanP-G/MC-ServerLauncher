@@ -76,7 +76,7 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 | `ViewModels/` | El estado y los comandos a los que se enlaza la interfaz (`MainViewModel`, `ServerViewModel` y uno por zona de su página, uno por panel: `ServerModsViewModel`, `ServerBackupsViewModel`, `ModDetailsViewModel`, y uno por sección de la ventana: `TunnelsViewModel`, `SettingsViewModel`). Estado enlazable y `RelayCommand`s, no controles de Avalonia. |
 | `Views/` | Las ventanas, los diálogos y las secciones de la ventana principal en `.axaml` (XAML de Avalonia), y su code-behind ligero. |
 | `Localization/` | El sistema de traducción (`Localizer` + la extensión de marcado `{loc:Loc}`). |
-| `Behaviors/` | Comportamientos adjuntos: `AutoScrollBehavior` (la consola sigue la última línea mientras se esté abajo del todo), `ResetScrollBehavior` (una lista vuelve arriba cuando su contenido se *sustituye*, no cuando se añade), las dos sobre `ItemsSourceWatcher` (los cambios de la colección que muestre la lista en cada momento), el color del MOTD en `MinecraftMotd` y el Markdown en `MarkdownBody`. |
+| `Behaviors/` | Comportamientos adjuntos: `AutoScrollBehavior` (la consola y el chat siguen la última línea mientras se esté abajo del todo), `ResetScrollBehavior` (una lista vuelve arriba cuando su contenido se *sustituye*, no cuando se añade), las dos sobre `ItemsSourceWatcher` (los cambios de la colección que muestre la lista en cada momento), el color del MOTD en `MinecraftMotd` y el Markdown en `MarkdownBody`. |
 | `Controls/` | Controles propios: `Sparkline` para las mini-gráficas de CPU/RAM, `PlayCalendar`, `HourBars` y `ShareBar` (los días que jugó alguien, las horas, y cuánto es una cosa respecto a la que más), `CardGridPanel` (tarjetas de un mismo tamaño, tantas por fila como quepan), `MarqueeText` para los nombres que se deslizan cuando no caben, `ButtonBar` (la barra del panel de servidor nuevo: la casilla del centro pasa a su propia fila si los textos no caben), y las marcas que viajan por los menús (`SlidingIndicator`, `TabUnderline`, `SelectionMarker`). |
 | `Converters/` | En qué convierte un enlace un valor: `BoolOpacityConverter`, `ConsoleBrushConverter` y `ConsoleHighlightConverter` (el color de una línea de consola y el resaltado de lo buscado), `NoticeBrushConverter` (el fondo del aviso de instalación), `StepStateConverters` (el color del veredicto de la prueba de conexión) y `WholeNumberConverter` (un ajuste `int` hacia un `NumericUpDown`, cuyo valor es un `decimal?` que es nulo mientras la caja está vacía). Solo los usan las vistas. |
 | `Styles/` | `Shared.axaml`: los estilos que necesita más de una vista (`Border.card`, `Border.tile`, el texto de las estadísticas, los botones secundarios…), y `Motion.axaml`: todo el movimiento de la app. Los dos se incluyen desde `App.axaml`. |
@@ -213,7 +213,7 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 >   se prueba sola con un host falso y, donde importa el tiempo, un reloj inyectado
 >   (`IdleShutdownControllerTests`, `StartPreflightTests`, `PlayerAdminTests`…).
 > - **Un view model por zona de la página del servidor.** `Disk` (`ServerDiskViewModel`),
-> `Firewall` (`FirewallNoticeViewModel`), `Console` (`ServerConsoleViewModel`), `Crossplay`
+> `Firewall` (`FirewallNoticeViewModel`), `Console` (`ServerConsoleViewModel`), `Chat` (`ServerChatViewModel`), `Crossplay`
 > (`CrossplayViewModel`), `Players` (`ServerPlayersViewModel`), `Tunnel` (`ServerTunnelViewModel`)
 > y `Resources` (`ServerResourcesViewModel`: memoria, CPU y velocidad) son propiedades de
 > `ServerViewModel` a las que el XAML llega por la ruta (`{Binding Tunnel.TunnelAddress}`). Cada
@@ -452,6 +452,18 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   el nombre y la descripción de sus líneas `/nombre: descripción`. `ServerConsoleViewModel.Completion` guarda la
   lista, la selección y el resto en gris; `MainWindow.Completion` lleva Tab, las flechas y Escape hasta él
   en la fase de túnel, antes de que la navegación del foco se quede con Tab.
+- **`ChatEntry`**, **`ServerChatViewModel`** — la pestaña Chat. No abre otra vía hacia el servidor: lo que se dice sale
+  de las mismas líneas de la consola, que `ChatEntry` lee con los detectores de la propia consola, y una respuesta es un
+  `say` escrito en ella. La respuesta se pinta cuando el servidor la repite (`[Server] …`), que es la prueba de que
+  se ha dicho; los tipos nativos pueden no repetirla (Pumpkin no lo hacía hasta la 0.3.0), así que con ellos se pinta
+  tras tres segundos de silencio. Lo dicho antes de abrir la app sale de `PlayerHistoryStore.RecentChat`, que junta los
+  eventos de cada jugador con los mensajes del dueño (`said/server.jsonl`, con los mismos límites; se borra con el
+  historial de todos). Las dos mitades se unen en el segundo en que se creó el view model, así que nada sale dos
+  veces. La lista se maqueta entera, sin virtualizar: las filas tienen altos distintos y una lista virtualizada calcula a ojo
+  las que aún no ha medido, y eso devolvía al final a quien estaba leyendo más arriba. Por eso guarda tan pocas
+  (`MaxPast`, `MaxRows`). Cada fila es un view model pequeño de `ChatRows.cs`. Los mensajes del dueño enseñan el icono
+  del servidor, o el logo de su tipo si no tiene (`ChatHost.Picture`), y la cara de un jugador abre su ficha de la
+  pestaña Jugadores.
 - **`ByteSize`** — una sola forma de escribir un tamaño en disco (potencias de 1024; las velocidades de
   la línea siguen en decimal, como los Mb/s que tienen al lado).
 - **`MinecraftIds`** — convierte `minecraft:deepslate_diamond_ore` en «Deepslate diamond ore», para cuando no
@@ -1306,7 +1318,10 @@ subclases dicen dónde —`TabUnderline` bajo el título de la pestaña elegida,
 o detrás del hijo de un panel con la clase `on` (el menú lateral, las páginas de Ajustes)—.
 `Behaviors/BeaconBehavior` da a «+ Nuevo» su recordatorio periódico alternando dos clases que
 arrancan una animación de estilo corta, y el halo de la marca que late en Novedades
-(`Border.newspulse`) también está ahí.
+(`Border.newspulse`) también está ahí. En el chat, un mensaje que llega mientras alguien mira entra deslizándose
+desde su lado, los de los jugadores desde la izquierda y los del dueño desde la derecha (`Grid.arriving`), y el resto
+de la conversación sube para hacerle sitio (`StackPanel.flow`): `ServerChatView` la baja lo mismo que se ha
+desplazado la lista y una transición la devuelve. Lo que ya estaba al abrir la pestaña no se mueve.
 
 > **Los fotogramas no pueden depender del idioma.** Avalonia lee `Cue` y `KeySpline` con la cultura del
 > sistema: en un Windows en español `Cue="96.4%"` y `KeySpline="0.45,0,0.25,1"` no se entienden y la

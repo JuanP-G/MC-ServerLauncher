@@ -75,7 +75,7 @@ The project (`McServerLauncher/`) is organized by responsibility:
 | `ViewModels/` | The state and commands the UI binds to (`MainViewModel`, `ServerViewModel` and one per area of its page, one per panel: `ServerModsViewModel`, `ServerBackupsViewModel`, `ModDetailsViewModel`, and one per section of the window: `TunnelsViewModel`, `SettingsViewModel`). Bindable state and `RelayCommand`s, not Avalonia controls. |
 | `Views/` | The `.axaml` windows, dialogs and sections of the main window (Avalonia XAML) and their thin code-behind. |
 | `Localization/` | The translation system (`Localizer` + `{loc:Loc}` markup extension). |
-| `Behaviors/` | Attached behaviors: `AutoScrollBehavior` (the console follows the tail while the reader is at the bottom), `ResetScrollBehavior` (a list goes back to the top when its contents are *replaced*, not appended), both over `ItemsSourceWatcher` (the changes of whichever collection a list shows), MOTD coloring in `MinecraftMotd` and Markdown rendering in `MarkdownBody`. |
+| `Behaviors/` | Attached behaviors: `AutoScrollBehavior` (the console and the chat follow the tail while the reader is at the bottom), `ResetScrollBehavior` (a list goes back to the top when its contents are *replaced*, not appended), both over `ItemsSourceWatcher` (the changes of whichever collection a list shows), MOTD coloring in `MinecraftMotd` and Markdown rendering in `MarkdownBody`. |
 | `Controls/` | Custom controls: `Sparkline` for the CPU/RAM mini-charts, `PlayCalendar`, `HourBars` and `ShareBar` (the days somebody played, the hours, and how much of the most one thing is), `CardGridPanel` (cards of one size, as many per row as fit), `MarqueeText` for names that slide when they do not fit, `ButtonBar` (the new-server panel's bar: the box in the middle takes its own row when the texts do not fit), and the sliding menu marks (`SlidingIndicator`, `TabUnderline`, `SelectionMarker`). |
 | `Converters/` | What a binding turns a value into: `BoolOpacityConverter`, `ConsoleBrushConverter` and `ConsoleHighlightConverter` (the colour of a console line and the marking of what was searched for), `NoticeBrushConverter` (the install banner's background), `StepStateConverters` (the colour of the connection test's verdict) and `WholeNumberConverter` (an `int` setting to a `NumericUpDown`, whose value is a `decimal?` that is null while the box is empty). Only the views use them. |
 | `Styles/` | `Shared.axaml`: the styles more than one view needs (`Border.card`, `Border.tile`, the stat text, the secondary buttons…), and `Motion.axaml`: all of the app's motion. Both included from `App.axaml`. |
@@ -206,7 +206,7 @@ The project (`McServerLauncher/`) is organized by responsibility:
 >   so each is tested alone with a fake host and, where time matters, an injected clock
 >   (`IdleShutdownControllerTests`, `StartPreflightTests`, `PlayerAdminTests`…).
 > - **One view model per area of the server's page.** `Disk` (`ServerDiskViewModel`), `Firewall`
-> (`FirewallNoticeViewModel`), `Console` (`ServerConsoleViewModel`), `Crossplay`
+> (`FirewallNoticeViewModel`), `Console` (`ServerConsoleViewModel`), `Chat` (`ServerChatViewModel`), `Crossplay`
 > (`CrossplayViewModel`), `Players` (`ServerPlayersViewModel`), `Tunnel` (`ServerTunnelViewModel`)
 > and `Resources` (`ServerResourcesViewModel`: memory, CPU and speed) are properties of
 > `ServerViewModel` that the XAML reaches by path (`{Binding Tunnel.TunnelAddress}`). Each asks its
@@ -433,6 +433,17 @@ are no hard-coded machine paths.
   description. `ServerConsoleViewModel.Completion` holds the list, the selection and the greyed rest;
   `MainWindow.Completion` routes Tab, the arrows and Escape to it on the tunnel phase, before focus
   navigation takes Tab.
+- **`ChatEntry`**, **`ServerChatViewModel`** — the Chat tab. It opens no second way into the server: what is said
+  comes from the same console lines, read by `ChatEntry` with the console's own detectors, and an answer is a `say`
+  typed into the console. The answer is drawn when the server repeats it (`[Server] …`), which proves that it was
+  said; the native types may not repeat it (Pumpkin did not until 0.3.0), so for them it is drawn after three
+  seconds of silence. What was said before the app opened comes from `PlayerHistoryStore.RecentChat`, which joins every
+  player's events with the owner's own messages (`said/server.jsonl`, same limits, deleted with everyone's history).
+  The two halves meet at the second the view model was built, so nothing is in both. The list is laid out whole, not
+  virtualized: rows differ in height and a virtualizing list guesses the ones it has not measured, which sent whoever was
+  reading further up back to the end. That is why it keeps so few (`MaxPast`, `MaxRows`).
+  Each row is a small view model of `ChatRows.cs`. The owner's messages show the server's icon, or the logo of its type
+  when it has none (`ChatHost.Picture`), and a player's face opens the profile of the Players tab.
 - **`ByteSize`** — one way to write a size on disk (powers of 1024; line speeds stay decimal, like the
   Mb/s beside them).
 - **`MinecraftIds`** — turns `minecraft:deepslate_diamond_ore` into "Deepslate diamond ore", for when the
@@ -1246,7 +1257,10 @@ their own. Menus have a single mark that slides to what was picked instead of on
 say where — `TabUnderline` under the picked tab's title, `SelectionMarker` beside or behind the child
 of a panel carrying the class `on` (the rail, the Settings pages). `Behaviors/BeaconBehavior` gives
 "+ New" its periodic reminder by toggling two classes that start a short style animation, and the halo
-of the pulsing mark on What's new (`Border.newspulse`) is there too.
+of the pulsing mark on What's new (`Border.newspulse`) is there too. In the chat, a message that arrives while somebody is looking slides in from
+its side, the players' from the left and the owner's from the right (`Grid.arriving`), while the rest of the
+conversation glides up to make room (`StackPanel.flow`): `ServerChatView` moves it down by as much as the list has
+scrolled, and a transition takes it back. What was already there when the tab is opened does not move.
 
 > **Keyframes must not depend on the culture.** Avalonia parses `Cue` and `KeySpline` with the system's
 > culture: on a Spanish system `Cue="96.4%"` and `KeySpline="0.45,0,0.25,1"` do not parse and the

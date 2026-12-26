@@ -177,6 +177,21 @@ Console_(survival, StartLog("paper-26.2.jar", "26.2", 25565).Concat(new[]
     $"[18:58:14 INFO]: <Kai> {T("¿quién viene a asaltar un bastión?", "who wants to raid a bastion?")}",
 }), online);
 SeedHistory(survival);
+// What the chat reads back: the same conversation, as the player history kept it. After the evenings before it.
+{
+    var history = PlayerHistoryStore.For(survival.Config.Id);
+    var began = DateTime.UtcNow.AddMinutes(-24);
+    void Did(double minute, PlayerEventKind kind, string who, string? text = null) => history.Record(new PlayerEvent(kind, who, text), began.AddMinutes(minute));
+    Did(0, PlayerEventKind.Join, "Steve");
+    Did(0.1, PlayerEventKind.Chat, "Steve", T("¡buenas! ¿alguien se apunta al nether?", "evening! anyone up for the nether?"));
+    Did(1, PlayerEventKind.Join, "Alex");
+    Did(1.2, PlayerEventKind.Chat, "Alex", T("dame 5 minutos, que acabo la granja", "give me 5 min, finishing the farm"));
+    history.RecordServerMessage(T("sin prisa, os espero en el portal", "no rush, I'll wait at the portal"), began.AddMinutes(1.6));
+    Did(7, PlayerEventKind.Join, "Kai");
+    Did(9.8, PlayerEventKind.Chat, "Alex", T("...otra vez no", "...not again"));
+    Did(9.9, PlayerEventKind.Chat, "Alex", T("un piglin me ha tirado a la lava", "a piglin knocked me into the lava"));
+    Did(14, PlayerEventKind.Chat, "Kai", T("¿quién viene a asaltar un bastión?", "who wants to raid a bastion?"));
+}
 Run(creative, "1/10", "6 %", "2.1 GB", "3h 02m", "25566");
 creative.Tunnel.TunnelAddress = "builds-castle.gl.joinmc.link"; creative.Tunnel.TunnelState = TunnelAddressState.Ready;
 creative.Disk.DiskUsage = new ServerDiskUsage(910_000_000, 520_000_000, 240_000_000, 60_000_000, 9_000_000, 5);
@@ -241,6 +256,8 @@ void PlaceGhost()
     ghost.Opacity = atEnd && !scrolled ? 1 : 0;
 }
 
+// The tabs of a server, in the order of MainWindow.axaml.
+const int ConsoleTab = 0, ChatTab = 1, PlayersTab = 2, ContentTab = 3, BackupsTab = 4;
 TabItem Tab(int i) => (TabItem)rec.Find<TabControl>(t => t.Name == "ServerTabs").ContainerFromIndex(i)!;
 Button Rail(int i) => rec.Find<Grid>(g => g.Name == "RailItems").GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("rail")).ElementAt(i);
 void Reset(ServerViewModel sel, int tab = 0)
@@ -267,6 +284,7 @@ switch (scene)
     case "update": SceneUpdate(); break;
     case "mods": SceneMods(); break;
     case "console": SceneConsole(); break;
+    case "chat": SceneChat(); break;
     case "network": SceneNetwork(); break;
     case "screenshots": SceneScreenshots(); break;
     case "views": SceneViews(); break;
@@ -325,7 +343,8 @@ void Shot(string name)
 void SceneViews()
 {
     Reset(survival); Shot("console");
-    Reset(survival, 1); Shot("players");
+    Reset(survival, ChatTab); rec.Settle(1500); Shot("chat");
+    Reset(survival, PlayersTab); Shot("players");
     survival.Players.History.OpenCommand.Execute(survival.Players.List.Rows.Single(r => r.Name == "Steve")); rec.Settle(1500);
     foreach (var page in Enumerable.Range(0, 5))
     {
@@ -333,8 +352,8 @@ void SceneViews()
         Shot($"players-profile-{page + 1}");
     }
     survival.Players.History.Details!.BackCommand.Execute(null);
-    Reset(survival, 2); rec.Settle(2500); Shot("plugins");
-    Reset(creative, 3); Shot("backups");
+    Reset(survival, ContentTab); rec.Settle(2500); Shot("plugins");
+    Reset(creative, BackupsTab); Shot("backups");
     main.ShowTunnelsCommand.Execute(null); rec.Settle(800); Shot("tunnels");
     main.ShowNewsCommand.Execute(null); rec.Settle(500); Shot("news");
     main.ShowSettingsCommand.Execute(null); rec.Settle(500); Shot("settings");
@@ -346,11 +365,13 @@ void SceneTour()
     Reset(survival);
     rec.Begin(Path.Combine(outRoot, "tour"), new Point(800, 560));
     rec.Hold(1100);
-    rec.ClickOn(Tab(1));
+    rec.ClickOn(Tab(ChatTab));
+    rec.Hold(1500);
+    rec.ClickOn(Tab(PlayersTab));
     rec.Hold(1300);
     rec.ClickOn(rec.Find<Button>(b => b.Command == survival.Players.List.ShowAsGridCommand));
     rec.Hold(1500);
-    rec.ClickOn(Tab(2));
+    rec.ClickOn(Tab(ContentTab));
     Wait(() => survival.Mods.Search.SearchResults.Count > 0, 20000);
     rec.Hold(1300);
     rec.ClickOn(Rail(1));
@@ -361,7 +382,7 @@ void SceneTour()
     rec.Hold(1500);
     rec.ClickOn(Rail(0));
     rec.Hold(300);
-    rec.ClickOn(Tab(0));
+    rec.ClickOn(Tab(ConsoleTab));
     rec.Hold(900);
     rec.End();
 }
@@ -420,6 +441,36 @@ void SceneConsole()
     rec.End();
 }
 
+void SceneChat()
+{
+    Reset(survival);
+    var chat = survival.Chat;
+    void Says(string body)
+    {
+        rec.Settle(20);   // an animation counts from the clock's last step, and writing the last frame took a while
+        Hidden.Call(chat, "Take", new ConsoleLine("[19:05:00 INFO]: " + body, ConsoleLineKind.Chat));
+        rec.Follow();
+    }
+    rec.Begin(Path.Combine(outRoot, "chat"), new Point(900, 520));
+    rec.Hold(700);
+    Says($"<Kai> {T("¿a qué hora se reinicia hoy el servidor?", "what time does the server restart today?")}");   // the count on the tab
+    rec.Hold(1300);
+    rec.ClickOn(Tab(ChatTab));
+    rec.Hold(1500);
+    rec.ClickOn(rec.Find<TextBox>(t => t.Name == "DraftBox"));
+    var reply = T("a las once, cinco minutos", "at eleven, five minutes");
+    rec.Type(reply);
+    rec.Hold(400);
+    chat.SendCommand.Execute(null);
+    Says("[Server] " + reply);   // there is no server here to repeat it
+    rec.Hold(1300);
+    Says($"<Kai> {T("genial, me da tiempo", "great, plenty of time")}");
+    rec.Hold(700);
+    Says($"<Alex> {T("¡gracias por avisar!", "thanks for the heads-up!")}");
+    rec.Hold(2200);
+    rec.End();
+}
+
 void SceneMods()
 {
     Reset(creative);
@@ -427,7 +478,7 @@ void SceneMods()
     Directory.CreateDirectory(folder);
     rec.Begin(Path.Combine(outRoot, "mods"), new Point(700, 300));
     rec.Hold(600);
-    rec.ClickOn(Tab(2));
+    rec.ClickOn(Tab(ContentTab));
     rec.Hold(900);
     var search = rec.Find<TextBox>(tb => tb.PlaceholderText is not null && tb.PlaceholderText.Contains("Modrinth"));
     rec.ClickOn(search);
@@ -451,7 +502,7 @@ void SceneBackups()
     SetState(creative, ServerState.Stopped);
     creative.Resources.CpuText = "—"; creative.Resources.RamText = "—"; creative.Resources.UptimeText = "—"; creative.PlayerCountText = "0/10";
     creative.Players.ConnectedPlayers.Clear();
-    Reset(creative, 3);
+    Reset(creative, BackupsTab);
     var backupNow = creative.Backups.BackupNowCommand;
     backupNow.Execute(null);
     for (var k = 0; k < 100 && !Directory.Exists(Path.Combine(creative.Config.FolderPath, "backups")); k++) rec.Settle(100);
@@ -550,12 +601,43 @@ void SceneCreate()
 }
 
 // The pictures of docs/screenshots. The last frame of each folder is the picture.
+// The store with a card in each state: installed, switched off, waiting for an update, for the pack, and not here.
+void ShotOfTheStore()
+{
+    w.Height = 1500;
+    Reset(creative, ContentTab);
+    var mods = creative.Mods;
+    void Install(string project, bool pack = false, McServerLauncher.Models.Modrinth.VersionResult? version = null)
+    {
+        var done = mods.InstallModAsync(project, version, pack);
+        Wait(() => done.IsCompleted, 90000);
+        if (!done.IsCompletedSuccessfully || !done.Result) throw new InvalidOperationException($"{project} could not be installed");
+    }
+    Install("fabric-api");
+    Install("appleskin");   // it needs the Fabric API, or the app would offer to remove that
+    Install("lithium");
+    Install("ferrite-core");
+    Install("sodium", pack: true);
+    var builds = new ModrinthService().GetProjectVersionsAsync("entityculling", ServerType.Fabric);
+    Wait(() => builds.IsCompleted, 20000);
+    var newest = builds.Result!.First(v => v.GameVersions.Contains("26.2"));
+    Install("entityculling", pack: true, version: builds.Result!.SkipWhile(v => v != newest).Skip(1).First());
+    mods.ToggleModCommand.Execute(mods.InstalledMods.Single(m => m.FilePath.Contains("ferrite", StringComparison.OrdinalIgnoreCase)));
+    Wait(() => mods.Search.SearchResults.Count > 0 && !mods.Search.IsSearching);
+    mods.RefreshInstalledModsCommand.Execute(null);
+    var settled = Hidden.Get<Task>(typeof(ServerModsViewModel), mods, "InstallStatesSettled");
+    Wait(() => settled.IsCompleted, 20000);
+    mods.Notice.DismissInstallNoticeCommand.Execute(null);
+    rec.Settle(2500);   // the icons arrive
+    rec.Begin(Path.Combine(outRoot, "mods-plugins"), new Point(1500, 1480)); rec.Hold(300); rec.End();
+}
+
 void SceneScreenshots()
 {
     Reset(survival);
     rec.Begin(Path.Combine(outRoot, "main"), new Point(1500, 880)); rec.Hold(300); rec.End();
     w.Height = 1100;   // taller, for the lists to fit; record.py cuts the top
-    Reset(survival, 1); rec.Settle(1500);
+    Reset(survival, PlayersTab); rec.Settle(1500);
     rec.Begin(Path.Combine(outRoot, "players"), new Point(1500, 1080)); rec.Hold(300); rec.End();
     survival.Players.History.OpenCommand.Execute(survival.Players.List.Rows.Single(r => r.Name == "Steve")); rec.Settle(1500);
     rec.Begin(Path.Combine(outRoot, "player-profile"), new Point(1500, 1080)); rec.Hold(300); rec.End();
@@ -563,6 +645,7 @@ void SceneScreenshots()
     survival.Players.History.Details!.Mined.ToggleCommand.Execute(null); rec.Settle(500);
     rec.Begin(Path.Combine(outRoot, "player-blocks"), new Point(1500, 1080)); rec.Hold(300); rec.End();
     survival.Players.History.Details!.BackCommand.Execute(null);
+    ShotOfTheStore();
     w.Height = H;
     Reset(survival);
     main.Detail.ShowNewServerCommand.Execute(null); rec.Settle(500);

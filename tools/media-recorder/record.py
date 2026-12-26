@@ -10,8 +10,8 @@ What it records goes to tools/media-recorder/out/<en|es>, each GIF with a .sheet
 It drives the real window without showing anything on screen, with made-up servers and a temporary home that is
 deleted at the end: the servers, settings and Playit account of whoever runs it are not read or written.
 
-Needs the .NET SDK of the app and Pillow (pip install Pillow). All scenes but console, backups and update use
-the Internet for real: the store, the list of Minecraft versions and the ping to Playit are those of the moment.
+Needs the .NET SDK of the app and Pillow (pip install Pillow). All scenes but console, chat, backups and update
+use the Internet for real: the store, the list of Minecraft versions and the ping to Playit are those of the moment.
 """
 import argparse
 import os
@@ -30,14 +30,15 @@ ROOT = HERE.parents[1]
 OUT = HERE / "out"
 RECORDER = HERE / "bin" / "Release" / "net10.0" / "MediaRecorder.dll"
 
-GIFS = ["tour", "create", "internet", "network", "mods", "console", "backups", "update"]
+GIFS = ["tour", "create", "internet", "network", "mods", "console", "chat", "backups", "update"]
 STILLS = ["screenshots", "views"]
 SCENES = GIFS + STILLS
 LANGUAGES = ["en", "es"]
 
 # The part of the window that docs/screenshots shows, when it is not all of it. It is 1600x900, 1100 for players.
 CROPS = {"players": (370, 330, 1600, 1095), "player-profile": (370, 330, 1600, 1095),
-         "player-blocks": (370, 330, 1600, 1095), "settings": (370, 0, 1600, 900)}
+         "player-blocks": (370, 330, 1600, 1095), "settings": (370, 0, 1600, 900),
+         "mods-plugins": (370, 330, 1600, 1495)}
 TIMEOUT = 600
 
 
