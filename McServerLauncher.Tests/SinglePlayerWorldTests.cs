@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.IO.Compression;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
@@ -103,56 +102,19 @@ public sealed class SinglePlayerWorldTests : IDisposable
         Assert.Equal(WorldProblem.TooOld, SinglePlayerWorldReader.Read(folder).Problem);
     }
 
-    /// <summary>
-    /// Windows only: there two handles of one process compete for a lock. On Linux a process never
-    /// competes with itself, so this same test would pass with nothing being checked.
-    /// </summary>
     [Fact]
     public void AWorldTheGameHoldsOpenIsInUse()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (OperatingSystem.IsMacOS()) return;
         var folder = _w.Old("Abierto");
-        using (var game = new FileStream(Path.Combine(folder, "session.lock"), FileMode.Create,
-                   FileAccess.Write, FileShare.ReadWrite | FileShare.Delete))
+        using (new HeldWorld(folder))
         {
-            game.Write("☃"u8);
-            game.Flush();
-            game.Lock(0, long.MaxValue);   // what the game's FileChannel.tryLock() takes
             Assert.Equal(WorldProblem.InUse, SinglePlayerWorldReader.Read(folder).Problem);
+            // Asking must not have taken the lock away from whoever holds it.
+            Assert.True(SinglePlayerWorldReader.IsOpen(folder));
         }
 
         Assert.Equal(WorldProblem.None, SinglePlayerWorldReader.Read(folder).Problem);
-    }
-
-    /// <summary>
-    /// The same on Linux, where only another process can hold the lock: Python stands for the game and
-    /// takes the lock Java's <c>FileChannel.tryLock()</c> takes there, one of <c>fcntl</c>.
-    /// </summary>
-    [Fact]
-    public void OnLinuxAWorldAnotherProcessHoldsOpenIsInUse()
-    {
-        if (!OperatingSystem.IsLinux() || !File.Exists("/usr/bin/python3")) return;
-        var folder = _w.Old("Abierto en Linux");
-
-        var game = new ProcessStartInfo("/usr/bin/python3") { RedirectStandardInput = true, RedirectStandardOutput = true };
-        game.ArgumentList.Add("-c");
-        game.ArgumentList.Add("import fcntl, sys; f = open(sys.argv[1], 'r+b'); fcntl.lockf(f, fcntl.LOCK_EX); print('held', flush=True); sys.stdin.read()");
-        game.ArgumentList.Add(Path.Combine(folder, "session.lock"));
-        using var process = Process.Start(game)!;
-        try
-        {
-            Assert.Equal("held", process.StandardOutput.ReadLine());
-            Assert.Equal(WorldProblem.InUse, SinglePlayerWorldReader.Read(folder).Problem);
-            // Asking must not have taken anything away from whoever holds it.
-            Assert.True(SinglePlayerWorldReader.IsOpen(folder));
-        }
-        finally
-        {
-            process.StandardInput.Close();   // the end of its input is what it waits for
-            if (!process.WaitForExit(10_000)) process.Kill();
-        }
-
-        Assert.False(SinglePlayerWorldReader.IsOpen(folder));
     }
 
     // --- Damaged files ---

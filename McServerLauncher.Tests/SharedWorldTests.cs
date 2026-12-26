@@ -46,15 +46,6 @@ public sealed class SharedWorldTests : IDisposable
     private static void PlayOnTheServer(string world, string item) =>
         TestWorld.Put(world, $"playerdata/{TestWorld.Owner:D}.dat", Gzip(Compound("", TestWorld.Carrying("minecraft:" + item))));
 
-    /// <summary>Holds the world as the game does while it is open.</summary>
-    private static FileStream OpenInTheGame(string world)
-    {
-        var held = new FileStream(Path.Combine(world, "session.lock"), FileMode.Open, FileAccess.ReadWrite,
-            FileShare.ReadWrite | FileShare.Delete);
-        if (!OperatingSystem.IsMacOS()) held.Lock(0, long.MaxValue);
-        return held;
-    }
-
     // --- Making it ---
 
     [Fact]
@@ -135,7 +126,7 @@ public sealed class SharedWorldTests : IDisposable
         var config = await CreateAsync(world);
         Assert.Null(SharedWorld.ProblemOf(config));
 
-        using (OpenInTheGame(world))
+        using (new HeldWorld(world))
         {
             Assert.Equal(Localizer.Get("Shared_InUse"), SharedWorld.ProblemOf(config));
             Assert.Throws<UserFacingException>(() => SharedWorld.HandOver(config));   // opened during the backup
@@ -270,7 +261,7 @@ public sealed class SharedWorldTests : IDisposable
         host.Config.SharedWorldFolder = config.SharedWorldFolder;
         using var coordinator = new BackupCoordinator(host, new WorldBackupService());
 
-        using (OpenInTheGame(world))
+        using (new HeldWorld(world))
         {
             await Assert.ThrowsAsync<UserFacingException>(() => coordinator.BackupAsync("manual"));
             await Assert.ThrowsAsync<UserFacingException>(() => new WorldBackupService().RestoreBackupAsync(config, backup));
@@ -290,7 +281,7 @@ public sealed class SharedWorldTests : IDisposable
             new JavaService(), new PortService(), new ServerPropertiesService());
 
         Assert.True(await preflight.SharedWorldIsReadyAsync());
-        using (OpenInTheGame(world)) Assert.False(await preflight.SharedWorldIsReadyAsync());
+        using (new HeldWorld(world)) Assert.False(await preflight.SharedWorldIsReadyAsync());
 
         Assert.Equal([Localizer.Get("Shared_InUse")], said);
     }

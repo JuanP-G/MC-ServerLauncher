@@ -210,6 +210,12 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   instala el **Java** adecuado (Temurin) si hace falta. Fabric, Forge y NeoForge usan **mods**; Paper y Purpur
   usan **plugins**. El mismo panel puede **usar una carpeta que ya existe**: reconoce el tipo, la versión de
   Minecraft y del loader, el puerto y la memoria, y no cambia nada en la carpeta.
+- **Convertir uno de tus mundos en servidor** — desde los mundos de tu Minecraft, otra carpeta o un `.zip`. El servidor
+  recibe una copia, con tu inventario, tu posición y las reglas del mundo, y nunca una versión más antigua que la del
+  mundo. O abre **el mismo mundo** en el que juegas: la app nunca lo arranca mientras el juego lo tiene abierto, y cuando
+  pulsas **Abrir en LAN** tus amigos entran por la dirección del servidor. Para eso hace falta Vanilla, Fabric, Forge o
+  NeoForge en la misma versión del mundo, y no está disponible en macOS; un jugador de Bedrock no puede entrar en un
+  mundo abierto en el juego.
 - **Cambiar el tipo de un servidor** — a Paper/Purpur/Fabric/Forge/NeoForge o de vuelta a Vanilla,
   **conservando el mundo**, con avisos por colores de lo que puede afectar cada cambio.
 - **Pumpkin (experimental)** — [Pumpkin](https://github.com/Pumpkin-MC/Pumpkin) es un servidor de Minecraft
@@ -431,7 +437,8 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   la consola; sí queda en el log del servidor), los jugadores de quién está conectado y quién ha jugado, y
   un panel de **ayuda de comandos**.
 - **Notificaciones** — cuando un jugador entra o sale, alguien muere (PvP), el servidor se cae, el reinicio
-  automático se rinde, o un servidor se apaga o se enciende solo. Por tipo, de forma global y **por servidor**.
+  automático se rinde, un servidor se apaga o se enciende solo, o abres en el juego un
+  mundo que comparte un servidor. Por tipo, de forma global y **por servidor**.
   En Windows callan cuando calla el sistema: No molestar, notificaciones apagadas, un juego a pantalla completa o
   una presentación.
 - **Cada aviso se distingue de un vistazo** — un color apagado y un icono por tipo, con lo ocurrido en la

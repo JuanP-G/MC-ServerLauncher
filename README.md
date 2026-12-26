@@ -207,6 +207,11 @@ stays where it is, also when you come from an earlier version (installers up to 
   installs the correct **Java** (Temurin) if needed. Fabric, Forge and NeoForge use **mods**; Paper and Purpur
   use **plugins**. The same panel can **use a folder that already exists**: it recognises the type, the
   Minecraft and loader versions, the port and the memory, and changes nothing in the folder.
+- **Turn one of your worlds into a server** — from your Minecraft's worlds, another folder or a `.zip`. The server gets a
+  copy, with your inventory, your position and the world's rules, and never an older version than the world's. Or it
+  opens **the same world** you play in the game: the app never starts it while the game has it open, and when you
+  press **Open to LAN** your friends join through the server's own address. That needs Vanilla, Fabric, Forge or NeoForge in
+  the world's own version, and is not available on macOS; Bedrock players cannot join a world open in the game.
 - **Change a server's type** — to Paper/Purpur/Fabric/Forge/NeoForge or back to Vanilla, **keeping the world**,
   with colour-coded warnings about what each change can affect.
 - **Pumpkin (experimental)** — [Pumpkin](https://github.com/Pumpkin-MC/Pumpkin) is a Minecraft server written
@@ -424,7 +429,8 @@ stays where it is, also when you come from an earlier version (installers up to 
   `help` (asked quietly the first time you type, so its answer stays out of the console; it is still in the
   server's own log), players from who is online and who has played, and a **command-help** panel.
 - **Notifications** — when a player joins or leaves, someone dies (PvP), the server crashes, auto-restart
-  gives up, or a server stops or starts by itself. Per kind, globally and **per server**. On Windows they keep
+  gives up, a server stops or starts by itself, or you open in the game a world a
+  server shares. Per kind, globally and **per server**. On Windows they keep
   quiet when the system does: Do not disturb, notifications switched off, a full-screen game or a presentation.
 - **Every notification tells itself apart at a glance** — a muted colour and an icon per kind, with what
   happened in the heading and the server in small print beside the time. A bar along the bottom shows how long

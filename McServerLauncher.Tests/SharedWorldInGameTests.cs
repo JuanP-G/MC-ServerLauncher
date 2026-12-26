@@ -242,7 +242,7 @@ public sealed class SharedWorldInGameTests : IDisposable
     {
         private readonly string _world;
         private readonly TcpListener _lan = new(IPAddress.Loopback, TestPorts.Next());
-        private FileStream? _lock;
+        private HeldWorld? _lock;
         private int _visits;
 
         public Game(string world)
@@ -255,13 +255,13 @@ public sealed class SharedWorldInGameTests : IDisposable
         public int Port => ((IPEndPoint)_lan.LocalEndpoint).Port;
         public int Visits => Volatile.Read(ref _visits);
 
-        public void Open()
-        {
-            _lock = new FileStream(Path.Combine(_world, "session.lock"), FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
-            if (!OperatingSystem.IsMacOS()) _lock.Lock(0, long.MaxValue);
-        }
+        public void Open() => _lock = new HeldWorld(_world);
 
-        public void Close() => _lock?.Dispose();
+        public void Close()
+        {
+            _lock?.Dispose();
+            _lock = null;
+        }
 
         public void Dispose()
         {
