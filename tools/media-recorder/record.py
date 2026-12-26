@@ -36,7 +36,8 @@ SCENES = GIFS + STILLS
 LANGUAGES = ["en", "es"]
 
 # The part of the window that docs/screenshots shows, when it is not all of it. It is 1600x900, 1100 for players.
-CROPS = {"players": (370, 330, 1600, 1095), "settings": (370, 0, 1600, 900)}
+CROPS = {"players": (370, 330, 1600, 1095), "player-profile": (370, 330, 1600, 1095),
+         "player-blocks": (370, 330, 1600, 1095), "settings": (370, 0, 1600, 900)}
 TIMEOUT = 600
 
 

@@ -404,12 +404,19 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
 
 <br>
 
-- **Jugadores** — conectados en vivo, operadores, lista blanca y baneados, con botones en vez de comandos. La
+- **Jugadores** — todos los que conoce el servidor en una sola lista, con su cara, en filas o en fichas:
+  filtra por conectados, operadores o baneados, y da o quita OP, expulsa, banea (con un motivo que leerán y
+  que queda a la vista) y desbanea sin abrir su ficha. Al banear a un operador, una casilla decide si pierde
+  también el OP. El OP y los baneos también funcionan con el servidor apagado. La
   lista blanca tiene su propio interruptor: apagada deja entrar a cualquiera y guarda los nombres; añadir a
   alguien la enciende. Los servidores nuevos empiezan con ella apagada (Minecraft 26.3 la trae encendida).
-- **Historial de jugadores** — todos los que han entrado alguna vez, con su última conexión. Su ficha:
-  entradas y salidas, chat, muertes y logros, tiempo jugado, bloques minados y objetos usados —con su
-  porcentaje— y curiosidades (saltos, daño, lo recorrido a pie, volando y con elytra). Se rellena la primera vez
+- **Una ficha para cada jugador** — su skin, nivel, vida, hambre y dónde estaba la última vez que se guardó el
+  mundo, y cinco páginas: un **resumen** (tiempo jugado, su puesto entre todos los del servidor, qué días y a
+  qué hora juega), **bloques y objetos** (lo que mina, coloca, fabrica, rompe, recoge y tira, y los minerales que
+  ha encontrado), **combate** (a qué mata y qué lo mata), **viajes y logros**, y su **actividad**, visita a
+  visita, con el chat. Cada lista se abre entera, con su propio scroll. Los bloques, objetos y criaturas llevan
+  la imagen del propio juego y su nombre en tu idioma, y los de un mod salen de su jar.
+- **Historial de jugadores** — todos los que han entrado alguna vez, con su última conexión. Se rellena la primera vez
   con los logs antiguos, ocupa poco (500 eventos y 90 días por jugador de serie, y unos 2.000 jugadores como mucho por servidor) y se queda en tu equipo. **La IP
   no se guarda nunca.**
 - **Consola legible** — cada línea con su color (errores, avisos, chat, entradas y salidas, comandos, y lo
@@ -496,6 +503,12 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
 
 ![Gestión de jugadores](docs/screenshots/players.png)
 
+**La ficha de un jugador**
+
+![La ficha de un jugador: su skin, nivel, vida y posición, sus cifras, y los días y las horas a los que juega](docs/screenshots/player-profile.png)
+
+![Los bloques y objetos de un jugador, con una de las listas abierta entera](docs/screenshots/player-blocks.png)
+
 **Configuración del servidor**
 
 ![La configuración de un servidor, dentro de la ventana](docs/screenshots/settings.png)
@@ -547,7 +560,7 @@ discrepen del artículo de arquitectura, manda el artículo.
 > - «¿Qué tengo que tocar para añadir un tipo de servidor?»
 
 **Datos:** en `%APPDATA%\McServerLauncher\` (`~/.config/McServerLauncher/` en Linux y macOS): `servers.json`,
-`settings.json`, lo que has leído en Novedades en `news-state.json`, el `java\` que instala la app, los `logs\` de consola (14 días, 50 MB al día como mucho), la `cache\` de la tienda y de los anuncios, lo que recuerda
+`settings.json`, lo que has leído en Novedades en `news-state.json`, el `java\` que instala la app, los `logs\` de consola (14 días, 50 MB al día como mucho), la `cache\` de la tienda, de los anuncios y de los jugadores (en `cache\game\`, las imágenes y los nombres del juego), lo que recuerda
 el panel de limpieza en `content\`, lo que la app ha aprendido de la memoria de cada servidor en `memory\` (sus últimas 30 sesiones, y en `memory-agent-failures.json` las versiones de Java que rechazaron el agente de memoria), el agente en `playit-agent\`, el `instance.lock` que mantiene una sola copia abierta y, en Linux/macOS,
 `.secret.key` con su `.secret.key.lock`. Cada servidor guarda sus copias en su carpeta `backups\`, y una carpeta oculta `.mcserverlauncher-memory\`
 junto a su mundo con el log de GC (dos archivos rotativos, 16 MB como mucho) y el jar del agente de memoria con dos archivos pequeños; la copia
@@ -558,10 +571,11 @@ equipo: el historial de jugadores (entradas, salidas, muertes, logros y, salvo q
 Jugadores, el chat; 90 días por defecto, nunca IPs) y los logs de consola de arriba, que guardan **todas** las
 líneas —el chat y las IPs de las líneas de conexión incluidos— digan lo que digan los ajustes del historial.
 A qué servicios pide cosas la app, y qué ven además de tu IP: Mojang, Paper, Purpur, Fabric, Forge, NeoForge, Pumpkin y Horizon
-(descargas del servidor, y Mojang el nombre de un jugador cuando lo añades a la whitelist), Modrinth y GeyserMC
+(descargas del servidor; Mojang, además, el nombre de un jugador cuando lo añades a la whitelist, le das OP o lo baneas sin que el servidor lo haya visto nunca, y, la primera
+vez que abres una ficha en cada versión de Minecraft, el archivo de esa versión y sus nombres en tu idioma, para las imágenes de bloques y objetos), Modrinth y GeyserMC
 (mods y plugins), Adoptium (Java), GitHub (actualizaciones, y el catálogo de temas y resúmenes de la tienda, un
 archivo público que se baja como mucho una vez al día), Playit (túneles; al vincular una cuenta, el código de un solo uso y la clave que devuelve Playit pasan por el
-proxy propio del proyecto, un Worker de Cloudflare que añade la clave de socio y no guarda ninguna de las dos, ver `playit-proxy/`), **mc-heads.net** (el avatar de cada jugador, por su nombre, en el historial) y la
+proxy propio del proyecto, un Worker de Cloudflare que añade la clave de socio y no guarda ninguna de las dos, ver `playit-proxy/`), **mc-heads.net** (la cara de cada jugador que se ve en la pestaña Jugadores y la skin de la ficha que abras, pedidas por su nombre) y la
 propia web del proyecto (`mc-server-launcher.vercel.app`, con `juanp-g.github.io` de respaldo), que sirve el
 archivo firmado de [anuncios](https://juanp-g.github.io/MC-ServerLauncher/docs/articles/announcements.es.html):
 una petición sin tu versión, tu idioma ni ningún identificador, una vez al arrancar y cada 5 minutos (unos cientos de bytes si nada cambió), y ninguna

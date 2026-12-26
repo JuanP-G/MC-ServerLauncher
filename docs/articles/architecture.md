@@ -71,19 +71,25 @@ The project (`McServerLauncher/`) is organized by responsibility:
 |---|---|
 | `Models/` | Plain data: persisted config (`ServerConfig`), settings (`AppSettings`), enums (`ServerState`, `PlayitState`). Two subfolders hold the shapes that come from elsewhere: `Modrinth/` (what the API returns) and `Store/` (what the store shows, independent of where it came from). |
 | `Services/` | All the logic with no UI: processes, files, network, Java, Playit, ports, etc. Each service is a small, focused class. |
-| `Imaging/` | What is read into a picture or a colour, with nothing on screen: `ImageCache` (the store's images), `GifFrames` (an animated GIF as its pictures), `PictureFit` (how large an article's picture may be drawn) and `ColorPalette` (the chooser's swatches and how readable a colour is). |
+| `Imaging/` | What is read into a picture or a colour, with nothing on screen: `ImageCache` (the store's images), `PlayerHeads` (a player's face from mc-heads.net, four at a time and only for names a Java account can have), `PlayerBust` (the head and shoulders of their profile, put together from their skin), `GameArt` (the picture of a block, an item or a mob, over `GameCatalog`), `GifFrames` (an animated GIF as its pictures), `PictureFit` (how large an article's picture may be drawn) and `ColorPalette` (the chooser's swatches and how readable a colour is). |
 | `ViewModels/` | The state and commands the UI binds to (`MainViewModel`, `ServerViewModel` and one per area of its page, one per panel: `ServerModsViewModel`, `ServerBackupsViewModel`, `ModDetailsViewModel`, and one per section of the window: `TunnelsViewModel`, `SettingsViewModel`). Bindable state and `RelayCommand`s, not Avalonia controls. |
 | `Views/` | The `.axaml` windows, dialogs and sections of the main window (Avalonia XAML) and their thin code-behind. |
 | `Localization/` | The translation system (`Localizer` + `{loc:Loc}` markup extension). |
 | `Behaviors/` | Attached behaviors: `AutoScrollBehavior` (the console follows the tail while the reader is at the bottom), `ResetScrollBehavior` (a list goes back to the top when its contents are *replaced*, not appended), both over `ItemsSourceWatcher` (the changes of whichever collection a list shows), MOTD coloring in `MinecraftMotd` and Markdown rendering in `MarkdownBody`. |
-| `Controls/` | Custom controls: `Sparkline` for the CPU/RAM mini-charts, `MarqueeText` for names that slide when they do not fit, `ButtonBar` (the new-server panel's bar: the box in the middle takes its own row when the texts do not fit), and the sliding menu marks (`SlidingIndicator`, `TabUnderline`, `SelectionMarker`). |
+| `Controls/` | Custom controls: `Sparkline` for the CPU/RAM mini-charts, `PlayCalendar`, `HourBars` and `ShareBar` (the days somebody played, the hours, and how much of the most one thing is), `CardGridPanel` (cards of one size, as many per row as fit), `MarqueeText` for names that slide when they do not fit, `ButtonBar` (the new-server panel's bar: the box in the middle takes its own row when the texts do not fit), and the sliding menu marks (`SlidingIndicator`, `TabUnderline`, `SelectionMarker`). |
 | `Converters/` | What a binding turns a value into: `BoolOpacityConverter`, `ConsoleBrushConverter` and `ConsoleHighlightConverter` (the colour of a console line and the marking of what was searched for), `NoticeBrushConverter` (the install banner's background), `StepStateConverters` (the colour of the connection test's verdict) and `WholeNumberConverter` (an `int` setting to a `NumericUpDown`, whose value is a `decimal?` that is null while the box is empty). Only the views use them. |
 | `Styles/` | `Shared.axaml`: the styles more than one view needs (`Border.card`, `Border.tile`, the stat text, the secondary buttons…), and `Motion.axaml`: all of the app's motion. Both included from `App.axaml`. |
 | `Resources/` | `Strings*.resx` (translations), `app.ico`, and the store's two data files (`store-tags.json`, `store-summaries.json`). |
 
 > **The smaller view models** hang off those: `PlayerHistoryViewModel` (records what players do from the
-> server's console and shows everyone who has been on it, with each profile; built by `ServerPlayersViewModel`
-> as `History`), `TunnelRowViewModel` and
+> server's console and shows each one's profile; built by `ServerPlayersViewModel` as `History`),
+> `PlayerListViewModel` (the Players tab's one list, as `List`: everybody in the history, `usercache.json` or
+> any of the server's lists, with filters, search, thirty at a time, as rows or as cards), `PlayerRowViewModel`
+> (one player and what can be done to them; the same object in the list, the whitelist and the profile, and
+> kept between refreshes so a half-written ban reason survives them), `PlayerDetailsViewModel` (the profile
+> that is open: it reads the world's files once, off the UI thread, and hands each page its share),
+> `StatListViewModel` (one list of it, which shows a few and opens whole), `PlayerActivityViewModel` (what they
+> did, visit by visit), `GameRowViewModel` (a line with a picture of the game), `TunnelRowViewModel` and
 > `TunnelSuggestionViewModel` (one line of the Tunnels table and of its "things I can fix" panel),
 > `CleanupSuggestionViewModel` (one row of the clean-up panel), `ConnectionStepViewModel` and `ProbeRow`
 > (one stretch of the connection test and one row of its technical table), `ConsoleKindFilter` (a
@@ -192,7 +198,7 @@ The project (`McServerLauncher/`) is organized by responsibility:
 > - **What a running server decides for itself.** `IdleShutdownController` (with `IdlePolicy`, the
 >   pure rules: when the countdown runs, when it is long enough, the wake grace),
 >   `WakeOnDemandController`, `StartPreflight` (the checks before a start), `PlayerAdmin` (op, ban,
->   whitelist and kick through the console), `TunnelAddressTracker` (looking the public address up
+>   whitelist and kick: through the console, or in the server's files while it is stopped), `TunnelAddressTracker` (looking the public address up
 >   and keeping it) and `ConsoleBuffer` (the lines, their filters and their counts).
 > - **How they talk to the view model.** Each takes a small *host*: a record of delegates
 >   (`IdleHost`, `WakeHost`, `PreflightHost`, `TunnelHost`) or, for `PlayerAdmin`,
@@ -394,6 +400,17 @@ are no hard-coded machine paths.
   while running and in the file while stopped, never touching `whitelist.json`, and adding a name turns it on.
   A true/false key is read with `ServerPropertiesService.ParseBool`/`GetBool`, the way the server reads
   it (only `true` is true: `online-mode=yes` is an offline server).
+  `PlayersService` also gives and takes OP and bans while the server is stopped. It edits the JSON in place, so
+  fields the app does not know survive, and a file it cannot read is an error and is left alone. The date of a
+  ban is Minecraft's (`+0000`) or Pumpkin's (`+00:00`): Pumpkin discards the whole list over one it cannot read.
+  `ReadBans` gives each ban's reason and date; the reason Minecraft writes when nobody gives one counts as none.
+  A ban does not take OP away, in Minecraft either: `PlayerAdmin` takes it afterwards when the
+  question's checkbox says so: on a running server with the command after the ban's; on a stopped one, only if
+  the ban could be written. The last answer is kept in `AppSettings.BanTakesOpAway`, for every
+  server.
+- **`PlayerUuids`** — which UUID a name stands for, since the lists are kept by it: the one the server or the
+  history already has (the only way for a Bedrock player), then Mojang, or the offline one when `online-mode`
+  is off. An offline UUID does not count on a server that checks accounts.
 - **`PlayerNames`** — what a Minecraft Java name looks like (`IsValid`, and `Pattern` for picking one out
   of a line). One rule for the five places that used to keep a regex of their own; it is also what stops
   a name from carrying a line break into a console command or becoming part of a path.
@@ -418,10 +435,18 @@ are no hard-coded machine paths.
   navigation takes Tab.
 - **`ByteSize`** — one way to write a size on disk (powers of 1024; line speeds stay decimal, like the
   Mb/s beside them).
-- **`MinecraftIds`** — turns `minecraft:deepslate_diamond_ore` into "Deepslate diamond ore". Deliberately
-  not translated: there are well over a thousand blocks, more with every version and every mod, and what is
-  translated is the label above the list rather than the game's own vocabulary inside it. A block from a mod
+- **`MinecraftIds`** — turns `minecraft:deepslate_diamond_ore` into "Deepslate diamond ore", for when the
+  game's own name is not at hand (no connection, a version that cannot be read). A block from a mod
   keeps its namespace, because "Source gem" on its own is a mystery.
+- **`GameFiles`**, **`GameCatalog`** — what Minecraft's things look like and are called. A server only knows
+  them by their id, and the pictures are not the app's to ship, so they come from the game: the jar the official
+  launcher already has or, failing that, Mojang's, downloaded once per version with its hash checked
+  (`TrustedHosts.MojangGame` and `MojangAssets`). What is kept is a zip with the textures, models, advancements
+  and English names in `cache\game\`; the other languages are a file each among the game's assets. `GameCatalog`
+  follows an item's model to its picture as the game does (from 1.21.4, through the file that says which model
+  it has), and reads a mod's out of its jar in the server's
+  `mods` folder, opening and closing it each time: held open, Windows would not let the mod be updated.
+  Without any of it the profile is the same, without pictures.
 - **`PlayerEventParser`**, **`PlayerHistoryStore`**, **`PlayerLogImporter`**, **`PlayerStatsReader`** — the
   player history. One parser turns a log line into something a player did, built from the console's own
   detectors (`NameBefore`, `ChatOf`, `DeathMessageDetector`), and serves both the live console and the
@@ -455,7 +480,14 @@ are no hard-coded machine paths.
   block a player has ever broken. `minecraft:mined` is exact; `minecraft:used` is the closest thing to
   "blocks placed", since Minecraft counts using an item rather than placing it, and it is shown as it is
   with a line saying so rather than filtered against a hand-kept list of block ids that would go stale
-  every release.
+  every release. Damage is counted in tenths of a health point, so hearts are the number over twenty.
+- **`PlayerDataFiles`**, **`PlayerStateReader`**, **`PlayerAdvancements`**, **`PlayerRanking`**,
+  **`PlayerVisits`** — the rest of a profile. The first knows where a world keeps each kind of file, before and
+  from 26.1. The state (level, health, hunger, mode and place) is from the last time the world was saved, some
+  minutes behind for somebody who is playing, so it is shown with its date. The ranking reads everybody's
+  statistics, up to 500 players; past that no place is given. `PlayerVisits` puts the single events of the
+  history back together into visits and makes nothing up: a visit nobody saw end finishes at the last thing
+  known of it, and the days before the oldest event kept are drawn as unknown, not as empty.
 - **`ServerCreationService`** — writes the initial files of a new server: `eula.txt` (only once the user has
   ticked *I accept the Minecraft EULA* beside the Create button, which stays shut until then; the app used to
   accept it on their behalf),
