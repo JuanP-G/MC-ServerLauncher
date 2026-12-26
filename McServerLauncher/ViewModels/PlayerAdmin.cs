@@ -34,6 +34,12 @@ internal interface IPlayerAdminHost
     /// <summary>Re-reads the player lists (ops, bans, known players, whitelist) from disk.</summary>
     void RefreshPlayers();
 
+    /// <summary>Something is about to be done, so what went wrong with the last thing no longer matters.</summary>
+    void Starting() { }
+
+    /// <summary>The UUID this player was last seen with, when the app has it; null otherwise.</summary>
+    string? KnownUuid(string name) => null;
+
     /// <summary>Shows the whitelist switch as on or off without reading the file.</summary>
     void ShowWhitelistEnabled(bool on);
 
@@ -63,17 +69,19 @@ internal sealed class PlayerAdmin
     private readonly ServerPropertiesService _properties;
     private readonly WhitelistService _whitelist;
     private readonly PlayersService _players;
+    private readonly PlayerUuids _uuids;
 
     /// <summary>What the settings page saved into server.properties while the server ran.</summary>
     private readonly PropertiesSavedWhileRunning _savedWhileRunning = new();
 
     public PlayerAdmin(IPlayerAdminHost host, ServerPropertiesService properties,
-        WhitelistService whitelist, PlayersService players)
+        WhitelistService whitelist, PlayersService players, PlayerUuids? uuids = null)
     {
         _host = host;
         _properties = properties;
         _whitelist = whitelist;
         _players = players;
+        _uuids = uuids ?? new PlayerUuids();
     }
 
     private ServerConfig Config => _host.Config;
@@ -94,11 +102,12 @@ internal sealed class PlayerAdmin
     /// </summary>
     /// <param name="name">What the owner typed.</param>
     /// <param name="bedrockToo">Also accept a Bedrock player's name, with the prefix this server's Floodgate gives it.
-    /// Only for commands on somebody already connected; never for the whitelist or ban files.</param>
+    /// Only for commands on a player the server has seen; never for a name that is new to it.</param>
     public string? ValidNameOrWarn(string? name, bool bedrockToo = false)
     {
         name = name?.Trim();
         if (string.IsNullOrEmpty(name)) return null;
+        _host.Starting();
         if (bedrockToo ? PlayerNames.IsOnServer(name, _host.FloodgatePrefix) : PlayerNames.IsValid(name))
             return name;
 
@@ -199,6 +208,7 @@ internal sealed class PlayerAdmin
     /// </remarks>
     public async Task SetWhitelistAsync(bool on)
     {
+        _host.Starting();
         try
         {
             if (_host.IsProcessRunning)
@@ -237,54 +247,107 @@ internal sealed class PlayerAdmin
 
     // ---------------------------------------------------------------- commands on a player
 
-    /// <summary>Makes a player an operator. Needs the server running.</summary>
-    public Task OpAsync(string? typed) => RunningCommandAsync(typed, "op", "Action_Op");
+    /// <summary>The longest reason kept for a ban: a line on the screen of whoever is turned away.</summary>
+    internal const int MaxReasonLength = 200;
 
-    /// <summary>Takes operator rights from a player. Needs the server running.</summary>
-    public Task DeopAsync(string? typed) => RunningCommandAsync(typed, "deop", "Action_Deop");
+    /// <summary>Makes a player an operator.</summary>
+    public Task OpAsync(string? typed) => ChangeAsync(typed, name => $"op {name}",
+        (name, uuid) => _players.Op(Config.FolderPath, name, uuid, OpLevel()));
 
-    /// <summary>Kicks a player. Needs the server running.</summary>
-    public Task KickAsync(string? typed) => RunningCommandAsync(typed, "kick", "Action_Kick");
+    /// <summary>Takes operator rights from a player.</summary>
+    public Task DeopAsync(string? typed) => ChangeAsync(typed, name => $"deop {name}",
+        name => _players.Deop(Config.FolderPath, name));
 
-    /// <summary>Bans a player. Needs the server running.</summary>
-    public Task BanAsync(string? typed) => RunningCommandAsync(typed, "ban", "Action_Ban");
-
-    /// <summary>Lifts a ban: by command while the server runs, by editing the ban list otherwise.</summary>
-    public async Task PardonAsync(string? typed)
+    /// <summary>Bans a player.</summary>
+    /// <param name="typed">Who.</param>
+    /// <param name="reason">What they will read when they try to join; optional.</param>
+    /// <param name="takeOpAway">Whether they stop being an operator too, which a ban by itself does not do.</param>
+    public async Task BanAsync(string? typed, string? reason = null, bool takeOpAway = false)
     {
-        if (ValidNameOrWarn(typed) is not { } name) return;
+        var why = CleanReason(reason);
+        var isDone = await ChangeAsync(typed, name => why.Length == 0 ? $"ban {name}" : $"ban {name} {why}",
+            (name, uuid) => _players.Ban(Config.FolderPath, name, uuid, why, DateTime.UtcNow));
+        // After it, and not when the ban could not be written: they would lose what they had and still get in.
+        if (isDone && takeOpAway) await DeopAsync(typed);
+    }
+
+    /// <summary>Lifts a ban.</summary>
+    public Task PardonAsync(string? typed) => ChangeAsync(typed, name => $"pardon {name}",
+        name => _players.Unban(Config.FolderPath, name));
+
+    /// <summary>Kicks a player. Needs the server running: there is nobody to kick otherwise.</summary>
+    public async Task KickAsync(string? typed)
+    {
+        if (ValidNameOrWarn(typed, bedrockToo: true) is not { } name) return;
+        if (_host.IsProcessRunning) await CommandAsync($"kick {name}");
+        else _host.Say(Localizer.Format("Msg_NeedRunningFor", Localizer.Get("Action_Kick")));
+    }
+
+    /// <summary>
+    /// A reason as one line of plain text. It travels in the same line as the command, so a line break
+    /// in it would be a second command.
+    /// </summary>
+    internal static string CleanReason(string? reason)
+    {
+        var line = string.Join(' ', new string((reason ?? "").Select(c =>
+                char.IsControl(c) || c is '\u2028' or '\u2029' ? ' ' : c).ToArray())
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        return line.Length <= MaxReasonLength ? line : line[..MaxReasonLength].TrimEnd();
+    }
+
+    /// <summary>What this server gives a new operator: <c>op-permission-level</c>, or Minecraft's own 4.</summary>
+    private int OpLevel() => Math.Clamp(
+        ServerPropertiesService.GetInt(_properties.Read(Config.PropertiesPath), "op-permission-level", 4), 1, 4);
+
+    /// <summary>The change for which the name is enough.</summary>
+    private Task<bool> ChangeAsync(string? typed, Func<string, string> command, Action<string> inFile) =>
+        ChangeAsync(typed, command, name => { inFile(name); return Task.CompletedTask; });
+
+    /// <summary>The change that writes a new entry, which needs to know who the name is.</summary>
+    private Task<bool> ChangeAsync(string? typed, Func<string, string> command, Action<string, string> inFile) =>
+        ChangeAsync(typed, command, async name =>
+        {
+            var props = _properties.Read(Config.PropertiesPath);
+            var uuid = await _uuids.ResolveAsync(name,
+                ServerPropertiesService.GetBool(props, "online-mode", fallback: true),
+                [_players.UuidOf(Config.FolderPath, name), _host.KnownUuid(name)]);
+            if (uuid is null) throw new UserFacingException(Localizer.Format("Msg_PlayerNotFoundMojang", name));
+
+            // Mojang takes its time, and the server may have been started meanwhile: it has read its
+            // lists by then, and would write over this change without ever seeing it.
+            if (_host.IsProcessRunning) await CommandAsync(command(name));
+            else inFile(name, uuid);
+        });
+
+    /// <summary>
+    /// Asks a running server for the change, or makes it in its file while it is stopped.
+    /// </summary>
+    /// <remarks>
+    /// A Bedrock player's name (".Steve") is accepted: these act on somebody the server has seen, and
+    /// "ban .Steve" is how an owner deals with them. The whitelist stays strict.
+    /// </remarks>
+    /// <returns>Whether the server was asked or the file is written.</returns>
+    private async Task<bool> ChangeAsync(string? typed, Func<string, string> command, Func<string, Task> inFile)
+    {
+        if (ValidNameOrWarn(typed, bedrockToo: true) is not { } name) return false;
         if (_host.IsProcessRunning)
         {
-            await CommandAsync($"pardon {name}");
+            await CommandAsync(command(name));
+            return true;
         }
-        else
+
+        var isDone = false;
+        try
         {
-            try
-            {
-                _players.Unban(Config.FolderPath, name);
-            }
-            catch (Exception ex)
-            {
-                _host.Say(Localizer.Format("Msg_BanListError", ErrorMessages.Describe(ex)));
-            }
-            _host.RefreshPlayers();
+            await inFile(name);
+            isDone = true;
         }
-    }
-
-    private async Task RunningCommandAsync(string? typed, string verb, string actionKey)
-    {
-        // Commands on a player already on the server: a Bedrock player (".Steve") is one, and
-        // "kick .Steve" is how an owner removes them. The whitelist and the ban files stay strict.
-        if (ValidNameOrWarn(typed, bedrockToo: true) is not { } name
-            || !EnsureRunning(Localizer.Get(actionKey))) return;
-        await CommandAsync($"{verb} {name}");
-    }
-
-    private bool EnsureRunning(string action)
-    {
-        if (_host.IsProcessRunning) return true;
-        _host.Say(Localizer.Format("Msg_NeedRunningFor", action));
-        return false;
+        catch (Exception ex)
+        {
+            _host.Say(Localizer.Format("Msg_PlayersError", ErrorMessages.Describe(ex)));
+        }
+        _host.RefreshPlayers();
+        return isDone;
     }
 
     private async Task CommandAsync(string command)

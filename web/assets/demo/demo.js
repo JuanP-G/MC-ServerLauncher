@@ -109,7 +109,7 @@
   const later = (ms, f) => { const id = setTimeout(() => { timers = timers.filter(x => x !== id); f(); }, reduced ? Math.min(ms, 400) : ms); timers.push(id); };
 
   function server(p){
-    const s = Object.assign({ id: nextId++, state: 'off', players: [], known: [], ops: [], white: [], whiteOn: false, banned: [], installed: [], backups: [],
+    const s = Object.assign({ id: nextId++, state: 'off', players: [], known: [], left: {}, ops: [], white: [], whiteOn: false, banned: [], why: {}, installed: [], backups: [],
       log: [], cfg: {}, max: 20, cpu: 0, ram: 0, cpuH: [], ramH: [], up: 0, disk: [0.3, 0, 0.02, 0.4], motd: [p.name, ''], seed: '-4172144997902289642' }, p);
     s.ramBase = s.ram || 2.2;
     for (let i = 0; i < 40; i++) { s.cpuH.push(s.cpu + Math.sin(i / 3) * 2); s.ramH.push(s.ram * (0.86 + i * 0.0035)); }
@@ -120,8 +120,8 @@
     timers.forEach(clearTimeout); timers = []; nextId = 1;
     const now = Date.now(), H = 3600e3;
     const line = (at, text, kind) => ({ t: at, text, kind: kind || 'info' });
-    const sv = server({ name: o('srv1'), type: 'Paper', ver: '26.2', port: 25565, state: 'on', players: ['Steve', 'Alex', 'Kai'], known: ['Alex', 'Kai', 'Steve', 'Sunny'],
-      ops: ['Steve'], white: ['Steve', 'Alex', 'Kai', 'Sunny'], banned: ['Griefer99'], cpu: 14, ram: 3.4, up: 4560, disk: [1.38, 0.64, 0.02, 0.12],
+    const sv = server({ name: o('srv1'), type: 'Paper', ver: '26.2', port: 25565, state: 'on', players: ['Steve', 'Alex', 'Kai'], known: ['Alex', 'Kai', 'Steve', 'Sunny', 'Noor', 'Zuri'],
+      ops: ['Steve'], white: ['Steve', 'Alex', 'Kai', 'Sunny'], banned: ['Griefer99'], why: { Griefer99: { text: 'Griefing', at: now - 120 * H } }, cpu: 14, ram: 3.4, up: 4560, disk: [1.38, 0.64, 0.02, 0.12],
       motd: ['§a' + o('motd1') + ' §8| §e' + o('motd2'), '§7' + o('motd3')], grass: 1, addr: 'survival-friends.gl.joinmc.link', installed: [{ slug: 'luckperms', tag: 'permissions', on: 1 }] });
     sv.log = bootLines(sv).map(l => line('18:42:0' + (3 + Math.min(6, l[2] || 0)), l[0], l[1])).concat([
       line('18:44:31', 'Steve joined the game', 'players'), line('18:44:35', '<Steve> ' + o('chat1'), 'chat'), line('18:45:02', 'Alex joined the game', 'players'),
@@ -185,7 +185,7 @@
   function stop(s, then){
     if (s.state !== 'on') return;
     s.state = 'stopping'; log(s, 'Stopping the server'); render();
-    later(500, () => { s.players.forEach(p => log(s, p + ' left the game', 'players')); s.players = []; log(s, 'Saving worlds'); render(); });
+    later(500, () => { s.players.slice().forEach(p => leave(s, p)); log(s, 'Saving worlds'); render(); });
     later(1500, () => {
       log(s, 'All dimensions are saved'); s.state = 'off'; s.cpu = s.ram = s.up = 0;
       if (cfgOf(s, 'Backup_EnabledCheck', 1)) addBackup(s, 'Backup_TriggerStop', 1);
@@ -198,11 +198,24 @@
     s.players.push(p); if (!s.known.includes(p)) s.known.push(p);
     log(s, p + ' joined the game', 'players'); render();
   }
-  function leave(s, p, why){ if (!s.players.includes(p)) return; s.players = s.players.filter(x => x !== p); if (why) log(s, why); log(s, p + ' left the game', 'players'); }
+  function leave(s, p, why){ if (!s.players.includes(p)) return; s.players = s.players.filter(x => x !== p); s.left[p] = Date.now(); if (why) log(s, why); log(s, p + ' left the game', 'players'); }
   function addBackup(s, why, auto){
     s.backups.unshift({ id: nextId++, at: Date.now(), why, auto, mb: Math.round(s.disk[0] * 440) + 5 });
     const max = cfgOf(s, auto ? 'Backup_RetentionLabel' : 'Backup_ManualRetentionLabel', 5);
     let n = 0; s.backups = s.backups.filter(b => !!b.auto !== !!auto || ++n <= max);
+  }
+
+  // What a command changes about a player, and what the server says of it. The buttons do the same, also with
+  // the server stopped: the app writes its lists then, and there is no console to say so.
+  const ADMIN = {
+    op: (s, p) => { if (!s.ops.includes(p)) s.ops.push(p); return 'Made ' + p + ' a server operator'; },
+    deop: (s, p) => { s.ops = s.ops.filter(x => x !== p); return 'Made ' + p + ' no longer a server operator'; },
+    ban: (s, p, why) => { if (!s.banned.includes(p)) { s.banned.push(p); s.why[p] = { text: why, at: Date.now() }; } return 'Banned ' + p + ': ' + (why || 'Banned by an operator.'); },
+    pardon: (s, p) => { s.banned = s.banned.filter(x => x !== p); return 'Unbanned ' + p; }
+  };
+  function admin(s, verb, p, why){
+    const said = ADMIN[verb](s, p, why); if (s.state !== 'on') return;
+    log(s, '> ' + verb + ' ' + p + (why ? ' ' + why : ''), 'command'); log(s, said); if (verb === 'ban') leave(s, p);
   }
 
   const MODES = { survival: 'Survival', creative: 'Creative', adventure: 'Adventure', spectator: 'Spectator' };
@@ -210,18 +223,18 @@
     const text = raw.trim().replace(/^\//, ''); if (!text || s.state !== 'on') return;
     ui.hist.unshift(text); log(s, '> ' + text, 'command');
     const a = text.split(/\s+/), c = a[0].toLowerCase(), who = a[1], rest = a.slice(1).join(' ');
-    const find = n => s.known.find(p => p.toLowerCase() === (n || '').toLowerCase()) || n;
+    const find = n => everybody(s).find(p => p.toLowerCase() === (n || '').toLowerCase()) || n;
     const p = find(who), bad = () => { log(s, 'Unknown or incomplete command, see below for error', 'error'); log(s, text + '<--[HERE]', 'error'); };
     const online = n => s.players.includes(n) || (log(s, 'No player was found', 'error'), false);
     const act = {
       say: () => rest ? (log(s, '[Server] ' + rest, 'chat'), s.players.length && later(1400, () => { const q = pick(s.players.length ? s.players : ['Steve']); if (s.state === 'on' && s.players.length) log(s, '<' + q + '> ' + pick([o('re1'), o('re2'), o('re3')]), 'chat'); })) : bad(),
       list: () => log(s, 'There are ' + s.players.length + ' of a max of ' + s.max + ' players online: ' + s.players.join(', ')),
       help: () => COMMANDS.forEach(k => log(s, '/' + t('Cmd_' + k + '_Title'))),
-      op: () => who ? (s.ops.includes(p) || s.ops.push(p), log(s, 'Made ' + p + ' a server operator')) : bad(),
-      deop: () => who ? (s.ops = s.ops.filter(x => x !== p), log(s, 'Made ' + p + ' no longer a server operator')) : bad(),
+      op: () => who ? log(s, ADMIN.op(s, p)) : bad(),
+      deop: () => who ? log(s, ADMIN.deop(s, p)) : bad(),
       kick: () => who ? online(p) && leave(s, p, 'Kicked ' + p + ': ' + (a.slice(2).join(' ') || 'Kicked by an operator')) : bad(),
-      ban: () => who ? (s.banned.includes(p) || s.banned.push(p), log(s, 'Banned ' + p + ': ' + (a.slice(2).join(' ') || 'Banned by an operator.')), leave(s, p)) : bad(),
-      pardon: () => who ? (s.banned = s.banned.filter(x => x !== p), log(s, 'Unbanned ' + p)) : bad(),
+      ban: () => who ? (log(s, ADMIN.ban(s, p, a.slice(2).join(' '))), leave(s, p)) : bad(),
+      pardon: () => who ? log(s, ADMIN.pardon(s, p)) : bad(),
       whitelist: () => {
         const q = find(a[2]);
         if (who === 'on' || who === 'off') { s.whiteOn = who === 'on'; log(s, 'Whitelist is now turned ' + who); }
@@ -326,28 +339,180 @@
       '<form class="cmd" data-f="cmd"><div class="sug">' + suggestBox() + '</div>' + input('cmd', ui.cmd, off ? o('consoleOff') : t('Command_Placeholder'), off ? 'disabled' : '') + btn(t('Commands'), 'help', 'question_circle', 'low') + '<button class="b send" ' + (off || !ui.cmd.trim() ? 'disabled' : '') + '>' + ic('send') + '<span>' + t('Send') + '</span></button></form>';
   }
 
+  // The made-up players are called as the game's own skins; the order is the one of mc/faces.webp (mc_assets.py).
+  const SKINS = ['Alex', 'Ari', 'Efe', 'Kai', 'Makena', 'Noor', 'Steve', 'Sunny', 'Zuri'];
+  const faceOf = (s, p, cls) => { const i = SKINS.indexOf(p); return '<span class="pf ' + (cls || '') + '">' + (i < 0 ? '<i>' + esc((p.match(/[^\W_]/) || '?')[0].toUpperCase()) + '</i>' : '<i style="background-image:url(' + mc('faces') + ');background-position:' + i * 100 / (SKINS.length - 1) + '% 0"></i>') + (s.players.includes(p) ? '<u></u>' : '') + '</span>'; };
+  const everybody = s => [...new Set(s.players.concat(s.known, s.ops, s.banned, s.white))];
+  const seenAt = (s, p) => s.players.includes(p) ? Infinity : s.left[p] || +s.known.includes(p);
+  function seenText(s, p){
+    const at = seenAt(s, p), min = Math.floor((Date.now() - at) / 6e4);
+    return at === Infinity ? t('History_OnlineNow') : !at ? t('History_NeverRecorded') : at === 1 ? t('Time_OneDayAgo') : min ? t('Time_MinutesAgoFmt', min) : t('Time_JustNow');
+  }
+  // Why somebody is banned goes after when they were last on; on a card, where only one fits, instead of it.
+  const banWhy = (s, p) => !s.banned.includes(p) ? '' : s.why[p].text ? t('Players_BanWhyFmt', s.why[p].text) : t('Players_BanNoReason');
+  function underName(s, p){
+    const seen = seenText(s, p), why = banWhy(s, p);
+    return '<small title="' + esc(seen + (why && ' · ' + why)) + '">' + (why ? (S.pgrid ? '' : seen + ' · ') + esc(why) : seen) + '</small>';
+  }
+  const isBadge = (on, text, cls) => on ? '<em class="pb ' + (cls || '') + '">' + text + '</em>' : '';
+  function playerActions(s, p){
+    const op = s.ops.includes(p), no = s.banned.includes(p);
+    return '<div class="pa">' + (no && !op ? '' : btn(t(op ? 'RemoveOp' : 'Players_GiveOp'), 'op:' + p, 0, 'low')) + (no ? btn(t('Unban'), 'pardon:' + p, 0, 'low') : (s.players.includes(p) ? btn(t('Kick'), 'kick:' + p, 0, 'low') : '') + btn(t('Ban'), 'ban:' + p, 0, 'low red')) + '</div>';
+  }
+  // A ban leaves the rights of an operator alone, as in the game, unless told here. The answer is kept for the next one.
+  const takesOp = () => '<label class="ck" ' + tip(t('Players_BanTakesOpTip')) + '><input type="checkbox" data-k="q.takeop"' + (ui.q.takeop ? ' checked' : '') + '><span class="lg">' + t('Players_BanTakesOp') + '</span><span class="sh">' + t('RemoveOp') + '</span></label>';
+  // It takes the place of what was in the row or the card, which keeps its room: nothing around it moves.
+  const banQuestion = (s, p) => ui.ban !== p ? '' : '<form class="pq" data-f="ban"><div>' + faceOf(s, p) + '<p><b>' + esc(t('Players_BanQuestionFmt', p)) + '</b>' + (s.ops.includes(p) ? takesOp() : '<small>' + t('Players_BanReasonHint') + '</small>') + '</p>' + input('q.ban', ui.q.ban, t('Players_BanReason'), 'maxlength="200" title="' + t('Players_BanReasonHint') + '"') + '<span class="line"><button class="b danger">' + t('Ban') + '</button><button type="button" class="b" data-a="banno" aria-label="' + t('Cancel') + '"><span>' + t('Cancel') + '</span>' + ic('dismiss') + '</button></span></div></form>';
+  const asking = p => ui.ban === p ? ' ask' : '';
+
   function playersTab(s){
     if (ui.player) return playerCard(s, ui.player);
-    const off = s.state !== 'on' ? 'disabled' : '', q = (ui.q.player || '').toLowerCase();
-    const row = (n, b) => '<div class="row"><span>' + esc(n) + '</span>' + b + '</div>';
+    const all = everybody(s), q = (ui.q.player || '').trim().toLowerCase(), now = ui.pf || 'all';
+    const F = { all: ['Players_FilterAll', all], on: ['Players_FilterOnline', s.players], ops: ['Players_Ops', s.ops], ban: ['Players_Banned', s.banned] };
+    const list = all.filter(p => F[now][1].includes(p) && p.toLowerCase().includes(q)).sort((a, b) => seenAt(s, a) === seenAt(s, b) ? a.localeCompare(b) : seenAt(s, a) < seenAt(s, b) ? 1 : -1);
+    const view = (grid, icon, label) => '<button type="button" class="pc sq' + (!!S.pgrid === grid ? ' on' : '') + '" aria-pressed="' + (!!S.pgrid === grid) + '" data-a="pgrid:' + (grid ? 1 : '') + '" ' + tip(t(label)) + '>' + ic(icon) + '</button>';
+    // One button over the whole row opens the profile, and the others lie on top of it: a button cannot go inside another.
+    const row = p => '<div class="pr' + asking(p) + '"><button type="button" class="po" data-a="player:' + esc(p) + '" aria-label="' + esc(t('Players_OpenProfileFmt', p)) + '"></button>' + faceOf(s, p) + '<div class="pn"><b>' + esc(p) + '</b>' + isBadge(s.ops.includes(p), 'OP') + isBadge(s.banned.includes(p), t('PlayerDetails_Banned'), 'bad') + underName(s, p) + '</div>' + playerActions(s, p) + ic('chevron_right') + banQuestion(s, p) + '</div>';
     return '<div class="scr pad" data-s="players"><div class="hd top"><b>' + t('Players_Manage') + '</b><s></s>' + btn(t('Refresh'), 'nop', 'arrow_clockwise', 'low') + '</div>' +
-      '<div class="c"><b>' + t('Players_Connected') + ' (' + s.players.length + ')</b><small>' + t('Players_ConnectedHint') + '</small>' + s.players.map(p => row(p, btn('OP', 'op:' + p, 0, s.ops.includes(p) ? 'lit' : '', off) + btn(t('Kick'), 'kick:' + p, 0, '', off) + btn(t('Ban'), 'ban:' + p, 0, 'danger', off))).join('') + '</div>' +
-      '<div class="c"><b>' + t('History_Players') + ' (' + s.known.length + ')</b><small>' + t('History_PlayersHint') + '</small>' + input('q.player', ui.q.player, t('History_Search')) + s.known.filter(p => p.toLowerCase().includes(q)).map(p => '<button type="button" class="row link" data-a="player:' + esc(p) + '"><i class="dot ' + (s.players.includes(p) ? 'ok' : '') + '"></i><span>' + esc(p) + '</span><small>' + (s.players.includes(p) ? t('History_OnlineNow') : o('yesterday')) + '</small>' + ic('chevron_right') + '</button>').join('') + '</div>' +
-      '<div class="c"><b>' + t('Players_Ops') + ' (' + s.ops.length + ')</b>' + s.ops.map(p => row(p, btn(t('RemoveOp'), 'deop:' + p, 0, '', off))).join('') + '</div>' +
+      '<div class="c pl"><div class="hd"><div class="chips">' + Object.keys(F).map(k => '<button type="button" class="pc' + (now === k ? ' on' : '') + '" aria-pressed="' + (now === k) + '" data-a="pf:' + k + '">' + t(F[k][0]) + ' (' + F[k][1].length + ')</button>').join('') + '</div><s></s>' + view(false, 'apps_list', 'Players_AsList') + view(true, 'grid', 'Players_AsGrid') + '</div>' +
+      '<small>' + t('Players_ListHint') + '</small>' + input('q.player', ui.q.player, t('History_Search')) +
+      (list.length ? '<div class="' + (S.pgrid ? 'pg2' : 'pg1') + '">' + list.map(row).join('') + '</div>' : '<p class="pe">' + t(all.length ? 'Players_NobodyMatches' : 'Players_NobodyYet') + '</p>') + '</div>' +
       '<div class="c"><div class="hd"><b>' + t('Players_Whitelist') + ' (' + s.white.length + ')</b><small>' + t(s.whiteOn ? 'Whitelist_On' : 'Whitelist_Off') + '</small>' + toggle(s.whiteOn, 'white', t('Players_Whitelist')) + '</div><small>' + t(s.whiteOn ? 'Whitelist_HintOn' : 'Whitelist_HintOff') + '</small>' +
-      '<form class="line" data-f="white">' + input('q.white', ui.q.white, t('Player_Placeholder')) + '<button class="b pri">' + ic('person_add') + '<span>' + t('Add') + '</span></button></form>' + s.white.map(p => row(p, btn(t('Remove'), 'unwhite:' + p))).join('') + '</div>' +
-      '<div class="c"><b>' + t('Players_Banned') + ' (' + s.banned.length + ')</b>' + s.banned.map(p => row(p, btn(t('Unban'), 'pardon:' + p))).join('') + '</div></div>';
+      '<form class="line" data-f="white">' + input('q.white', ui.q.white, t('Player_Placeholder')) + '<button class="b pri">' + ic('person_add') + '<span>' + t('Add') + '</span></button></form>' +
+      '<div class="pw' + (s.whiteOn ? '' : ' dim') + '">' + s.white.map(p => '<span>' + faceOf(s, p, 's') + esc(p) + '<button type="button" class="ghost" data-a="unwhite:' + esc(p) + '" ' + tip(t('Remove') + ': ' + p) + '>' + ic('dismiss') + '</button></span>').join('') + '</div></div></div>';
+  }
+
+  // ---- A player's profile. What it tells is made up from their name, so it is the same on every visit.
+  // The order of the pictures in mc/things.webp, 16 to a row, and of the names in "things" (mc_assets.py).
+  const THINGS = ('stone deepslate dirt netherrack sand oak_log gravel andesite cobblestone tuff granite diorite clay obsidian iron_ore coal_ore ' +
+    'redstone_ore copper_ore lapis_ore gold_ore diamond_ore emerald_ore quartz_ore debris pickaxe torch planks bricks bread beef stone_axe water ' +
+    'glass ladder bow iron_pickaxe shovel rod stick iron raw_iron cobbled flesh bone string arrow coal seeds ' +
+    'zombie skeleton creeper spider enderman cow pig drowned blaze pillager clock xp apple grass eye sword ' +
+    'boots elytra boat saddle minecart wheat emerald rabbit chest book bed table lava chestplate diamond flint ' +
+    'stone_pickaxe iron_sword blackstone crossbow').split(' ');
+  const ADVS = ['diamond', 'flint', 'iron', 'iron_pickaxe', 'chestplate', 'stone_pickaxe', 'book', 'iron_sword', 'emerald', 'bow', 'rod', 'wheat', 'blackstone', 'debris', 'crossbow'];
+  const thing = (id, size) => { const i = THINGS.indexOf(id); return '<i class="thg" style="width:' + size + 'px;height:' + size + 'px;background-image:url(' + mc('things') + ');background-position:' + i % 16 * 100 / 15 + '% ' + Math.floor(i / 16) * 20 + '%"></i>'; };
+  const nameOf = id => o('things').split('|')[THINGS.indexOf(id)];
+  const count = n => Math.round(n).toLocaleString(D.locale, { useGrouping: 'always' });
+  // A number from 0 to 1 that is always the same for the same words.
+  const chance = w => { let h = 2166136261; for (const c of w) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h = Math.imul(h ^ h >>> 15, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+  const long = h => h * 60 < 60 ? t('Time_MinutesFmt', Math.round(h * 60)) : t('Time_HoursMinutesFmt', count(Math.floor(h)), Math.floor(h % 1 * 60));
+  const dayAgo = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d; };
+  const dayText = n => n === 0 ? t('Time_Today') : n === 1 ? t('Time_Yesterday') : dayAgo(n).toLocaleDateString(D.locale, { day: 'numeric', month: 'long' });
+
+  const MINED = { stone: 18240, deepslate: 9630, dirt: 5120, netherrack: 3410, sand: 2260, oak_log: 1980, gravel: 1320, andesite: 1105, cobblestone: 930, coal_ore: 760, iron_ore: 612, tuff: 540, granite: 402, diorite: 377, copper_ore: 260, clay: 184, redstone_ore: 149, quartz_ore: 97, diamond_ore: 74, lapis_ore: 52, gold_ore: 48, obsidian: 30, emerald_ore: 11, debris: 6 };
+  const USED = { pickaxe: 21400, bricks: 9310, cobblestone: 4870, planks: 4120, stone_axe: 3040, torch: 2690, glass: 1240, ladder: 610, shovel: 540, beef: 318, bow: 260, bread: 204, seeds: 180, water: 96, rod: 63 };
+  const CRAFTED = { torch: 3200, planks: 2840, bricks: 2400, stick: 1650, ladder: 640, glass: 512, bread: 210, arrow: 192, iron_pickaxe: 9 };
+  const BROKEN = { stone_axe: 9, iron_pickaxe: 6, shovel: 4, bow: 2, rod: 1 };
+  const PICKED = { cobblestone: 16000, cobbled: 9000, dirt: 5000, sand: 2100, oak_log: 1900, coal: 1420, raw_iron: 610, bone: 402, flesh: 388, arrow: 260, string: 171 };
+  const DROPPED = { flesh: 300, dirt: 210, seeds: 160, cobblestone: 128, andesite: 96, string: 40, bone: 22 };
+  const KILLED = { zombie: 214, skeleton: 151, spider: 96, creeper: 82, enderman: 31, cow: 22, pig: 18, drowned: 9, blaze: 6, pillager: 4 };
+  const KILLED_BY = { creeper: 6, zombie: 4, drowned: 3, skeleton: 2 };
+  const WAYS = [['PlayerDetails_OnFoot', 'boots', 208], ['PlayerDetails_ByElytra', 'elytra', 58], ['PlayerDetails_ByBoat', 'boat', 27], ['PlayerDetails_ByHorse', 'saddle', 13], ['PlayerDetails_ByMinecart', 'minecart', 6.2], ['PlayerDetails_InWater', 'water', 4.1], ['PlayerDetails_Climbing', 'ladder', .9]];
+  const WAY_COLORS = ['#8CC2FF', '#4189D8', '#2B629F', '#7D8B9C', '#5D6875', '#454D57', '#454D57'];
+  const ODDITIES = [['PlayerDetails_StatFish', 'rod', 63], ['PlayerDetails_StatBred', 'wheat', 118], ['PlayerDetails_StatTrades', 'emerald', 204], ['PlayerDetails_StatJumps', 'rabbit', 41870], ['PlayerDetails_StatChests', 'chest', 2316], ['PlayerDetails_StatEnchanted', 'book', 37], ['PlayerDetails_StatSlept', 'bed', 88], ['PlayerDetails_StatTables', 'table', 940]];
+  const PAGES = { sum: 'PlayerDetails_Summary', blocks: 'PlayerDetails_Blocks', fight: 'PlayerDetails_Combat', travel: 'PlayerDetails_Travel', act: 'PlayerDetails_Activity' };
+  const EVENTS = { all: 'PlayerDetails_FilterAll', conn: 'PlayerDetails_FilterConnections', chat: 'PlayerDetails_FilterChat', death: 'PlayerDetails_FilterDeaths', adv: 'PlayerDetails_FilterAdvancements' };
+
+  const factor = p => .4 + chance(p + 'much');
+  const counted = (p, list) => Object.keys(list).map(id => ({ id, n: Math.round(list[id] * factor(p) * (.8 + .4 * chance(p + id))) })).filter(x => x.n).sort((a, b) => b.n - a.n);
+  const sumOf = rows => rows.reduce((n, x) => n + x.n, 0);
+  const FIGURES = {
+    hours: p => 76 * factor(p), mined: p => sumOf(counted(p, MINED)), kills: p => sumOf(counted(p, KILLED)), deaths: p => sumOf(counted(p, KILLED_BY)) + 4, km: p => WAYS.reduce((n, w) => n + w[2], 0) * factor(p)
+  };
+  /* Hours played on each of the last days, the newest first; before the oldest one there is no record. */
+  const DAYS = 91, RECORD = 80;
+  const played = (p, ago) => ago >= RECORD || ago && chance(p + 'day' + ago) > (dayAgo(ago).getDay() % 6 ? .42 : .8) ? 0 : ago ? .3 + 4.6 * Math.pow(chance(p + 'long' + ago), 2) : 0;
+
+  // A list of the profile: the first few or, in the same room, all of them with a scroll.
+  function listCard(id, title, hint, rows, few, high, above){
+    const all = ui.all && ui.all[id];
+    return '<div class="c lc"><div class="hd"><b>' + t(title) + '</b>' + (rows.length > few ? btn(all ? t('PlayerDetails_ShowLess') : t('PlayerDetails_ShowAllFmt', rows.length), 'pall:' + id, 0, 'low') : '') + '</div><small>' + (rows.length ? hint : t('PlayerDetails_Nothing')) + '</small>' + (above || '') +
+      '<div class="' + (all ? 'scr' : 'few') + '" data-s="pl-' + id + '" ' + (all ? 'tabindex="0" role="region" aria-label="' + t(title) + '" ' : '') + 'style="height:' + Math.min(rows.length, few) * high + 'px">' + (all ? rows : rows.slice(0, few)).join('') + '</div></div>';
+  }
+  const bars = list => { const all = sumOf(list) || 1; return list.map(x => '<div class="br">' + (x.icon ? thing(x.icon, 28) : thing(x.id, 28)) + '<div><p><span>' + esc(x.name || nameOf(x.id)) + '</span>' + count(x.n) + '<small>' + dec(x.n * 100 / all, 1) + ' %</small></p><i><u style="width:' + Math.max(1, x.n * 100 / list[0].n) + '%"></u></i></div></div>'); };
+  const total = list => t('PlayerDetails_TotalFmt', count(sumOf(list)));
+
+  function calendar(p){
+    const today = (new Date().getDay() + 6) % 7, weeks = 13, step = 26, LIT = ['#262626', '#1F3B5C', '#2B629F', '#4189D8', '#8CC2FF'];
+    let out = '', month = -1;
+    for (let w = 0; w < weeks; w++) for (let d = 0; d < 7; d++) {
+      const ago = (weeks - 1 - w) * 7 + today - d; if (ago < 0) continue;
+      const h = played(p, ago), day = dayAgo(ago), x = 36 + w * step, y = 18 + d * step, none = ago >= RECORD;
+      if (!d && day.getMonth() !== month) { month = day.getMonth(); if (w < weeks - 1) out += '<text x="' + x + '" y="11">' + esc(day.toLocaleDateString(D.locale, { month: 'short' }).replace('.', '')) + '</text>'; }
+      out += '<rect x="' + (x + .5) + '" y="' + (y + .5) + '" width="' + (step - 6) + '" height="' + (step - 6) + '" rx="3" ' + (none ? 'fill="none" stroke="#454545"' : 'fill="' + LIT[!h ? 0 : h < .7 ? 1 : h < 1.6 ? 2 : h < 3 ? 3 : 4] + '"') + '><title>' +
+        esc(t('PlayerDetails_DayTipFmt', day.toLocaleDateString(D.locale, { day: 'numeric', month: 'long' }), none ? t('PlayerDetails_DayUnknown') : h ? long(h) : t('PlayerDetails_DayNone'))) + '</title></rect>';
+    }
+    for (const d of [0, 2, 4, 6]) out += '<text x="0" y="' + (32 + d * step) + '">' + esc(dayAgo(today - d).toLocaleDateString(D.locale, { weekday: 'short' }).replace('.', '')) + '</text>';
+    const W = 36 + weeks * step, H = 18 + 7 * step;
+    return '<svg class="cal" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + t('PlayerDetails_Days') + '">' + out + '</svg><small class="key">' + t('PlayerDetails_Less') + LIT.map(c => '<i style="background:' + c + '"></i>').join('') + t('PlayerDetails_More') + '</small>';
+  }
+  function hoursOf(p){
+    const at = 18 + Math.round(chance(p + 'at') * 3), h = [...Array(24).keys()].map(i => { const far = Math.min(Math.abs(i - at), 24 - Math.abs(i - at)); return Math.max(.01, Math.exp(-far * far / 9) * (.8 + .3 * chance(p + 'h' + i))); }), top = Math.max(...h);
+    const clockAt = i => new Date(2026, 0, 1, (i + 24) % 24).toLocaleTimeString(D.locale, { hour: 'numeric', minute: '2-digit' });
+    return '<div class="c"><div class="hd"><b>' + t('PlayerDetails_Hours') + '</b></div><small>' + t('PlayerDetails_UsualHoursFmt', clockAt(at - 3), clockAt(at + 3)) + '</small><div class="hrs" role="img" aria-label="' + t('PlayerDetails_Hours') + '">' +
+      h.map((v, i) => '<span><i' + (v === top ? ' class="top"' : '') + ' style="height:' + v * 100 / top + '%"></i>' + (i % 3 ? '' : '<small>' + i + '</small>') + '</span>').join('') + '</div></div>';
+  }
+
+  /* What they did, visit by visit: today's is what the console says; the older ones are made up. */
+  function visitsOf(s, p){
+    const kind = x => x.startsWith('<') ? 'chat' : / (joined|left) the game$/.test(x) ? 'conn' : /made the advancement/.test(x) ? 'adv' : / (was|tried|fell|drowned|burned) /.test(x) ? 'death' : '';
+    const said = x => / joined /.test(x) ? t('History_EventJoin') : / left /.test(x) ? t('History_EventLeave') : x.startsWith('<') ? x.slice(p.length + 3) : /\[(.+)\]$/.test(x) ? t('History_EventAdvancementFmt', x.match(/\[(.+)\]$/)[1]) : x;
+    const now = s.log.filter(l => (l.text.startsWith('<' + p + '>') || l.text.startsWith(p + ' ')) && kind(l.text)).map(l => ({ at: l.t.slice(0, 5), kind: kind(l.text), text: said(l.text), on: / joined /.test(l.text) })).reverse();
+    const out = now.length ? [{ ago: 0, on: s.players.includes(p), len: .7, list: now }] : [];
+    for (let ago = 1; ago < RECORD && out.length < 9; ago++) {
+      const h = played(p, ago); if (!h) continue;
+      const from = 17 + chance(p + 'from' + ago) * 2, at = q => { const m = Math.round((from + h * q) * 60) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }, r = chance(p + 'what' + ago);
+      const list = [{ at: at(0), kind: 'conn', on: 1, text: t('History_EventJoin') }, { at: at(.3), kind: 'chat', text: o('talk' + (1 + Math.floor(r * 6))) }];
+      if (r < .5) list.push({ at: at(.6), kind: 'death', text: p + (r < .25 ? ' was blown up by Creeper' : ' tried to swim in lava') });
+      if (r > .35) list.push({ at: at(.8), kind: 'adv', text: t('History_EventAdvancementFmt', o('advs').split('|')[Math.floor(r * 15)]) });
+      out.push({ ago, len: h, list: list.concat({ at: at(1), kind: 'conn', text: t('History_EventLeave') }).reverse() });
+    }
+    return out;
+  }
+  function activity(s, p, known){
+    const now = ui.pact || 'all', all = known ? visitsOf(s, p) : [], ICON = { chat: 'chat', death: 'dismiss', adv: 'sparkle' };
+    const list = all.map(v => Object.assign({}, v, { list: v.list.filter(e => now === 'all' || e.kind === now) })).filter(v => v.list.length);
+    return '<div class="c"><b>' + t('PlayerDetails_Activity') + '</b>' + (known ? '<small class="bl">' + t('PlayerDetails_ActivityHintFmt', count(210 * factor(p))) + '</small>' : '') +
+      '<div class="chips">' + Object.keys(EVENTS).map(k => '<button type="button" class="pc' + (now === k ? ' on' : '') + '" aria-pressed="' + (now === k) + '" data-a="pact:' + k + '">' + t(EVENTS[k]) + '</button>').join('') + '</div>' +
+      (list.length ? list.map(v => { const n = k => all.find(x => x.ago === v.ago).list.filter(e => e.kind === k).length, d = n('death'), a = n('adv');
+        return '<div class="vis"><b>' + esc(dayText(v.ago)) + '</b><small>' + [v.on ? t('PlayerDetails_VisitOpenFmt', long(v.len)) : long(v.len), d && t('PlayerDetails_VisitDeathsFmt', d), a && t('PlayerDetails_VisitAdvancementsFmt', a)].filter(Boolean).join(' · ') + '</small></div>' +
+          v.list.map(e => '<div class="act"><small>' + e.at + '</small>' + ic(ICON[e.kind] || (e.on ? 'person_add' : 'arrow_right')) + '<span>' + esc(e.text) + '</span></div>').join(''); }).join('')
+        : '<p class="pe">' + t(all.length ? 'PlayerDetails_NoSuchActivity' : 'PlayerDetails_NoActivity') + '</p>') + '</div>';
   }
 
   function playerCard(s, p){
-    const n = p.length * 7 + p.charCodeAt(0) % 9, on = s.players.includes(p), off = on && s.state === 'on' ? '' : 'disabled';
-    const cell = (k, v) => '<div class="c"><small>' + t(k) + '</small><b>' + v + '</b></div>';
-    const said = s.log.filter(l => l.text.startsWith('<' + p + '>') || l.text.startsWith(p + ' '));
-    const ores = [['stone', 48], ['dirt', 22], ['oak_log', 11], ['sand', 6]];
-    return '<div class="scr pad" data-s="player"><div class="hd">' + btn(t('PlayerDetails_Back'), 'player:', 'arrow_left') + '<dm-h4>' + esc(p) + '</dm-h4><small class="' + (on ? 'ok' : '') + '">' + (on ? t('History_OnlineNow') : o('yesterday')) + '</small><s></s>' + btn('OP', 'op:' + p, 0, s.ops.includes(p) ? 'lit' : '', off) + btn(t('Kick'), 'kick:' + p, 0, '', off) + btn(t('Ban'), 'ban:' + p, 0, 'danger', s.banned.includes(p) ? 'disabled' : off) + '</div>' +
-      '<div class="cells">' + cell('PlayerDetails_Sessions', n) + cell('PlayerDetails_Played', Math.round(n * 1.6) + 'h ' + (n % 60) + 'm') + cell('PlayerDetails_Messages', n * 6) + cell('PlayerDetails_StatDeaths', n % 23) + cell('PlayerDetails_StatMobKills', n * 31) + cell('PlayerDetails_StatDistance', dec(n * 2.3, 1) + ' km') + '</div>' +
-      '<div class="c"><b>' + t('PlayerDetails_Mined') + '</b>' + ores.map(b => '<div class="mined"><img src="' + mc(b[0]) + '" alt=""><i><u style="width:' + b[1] * 2 + '%"></u></i><small>' + (b[1] * n * 3).toLocaleString(D.locale) + '</small></div>').join('') + '</div>' +
-      '<div class="c"><b>' + t('PlayerDetails_Activity') + '</b>' + (said.length ? said.slice(-8).reverse().map(l => '<div class="act"><small>' + l.t + '</small>' + esc(l.text) + '</div>').join('') : '<small>' + t('PlayerDetails_NoActivity') + '</small>') + '</div></div>';
+    const known = !!seenAt(s, p), on = s.players.includes(p), f = factor(p), page = ui.pt || 'sum', hours = FIGURES.hours(p), others = everybody(s).filter(x => seenAt(s, x));
+    const place = k => t('PlayerDetails_PlaceFmt', 1 + others.filter(x => FIGURES[k](x) > FIGURES[k](p)).length, others.length);
+    const figure = (icon, label, value, k) => '<div class="c"><small>' + thing(icon, 18) + t(label) + '</small><b>' + value + '</b>' + (others.length > 1 ? '<small>' + place(k) + '</small>' : '') + '</div>';
+    const fact = (icon, label, value) => '<span>' + thing(icon, 18) + '<small>' + t(label) + '</small> ' + value + '</span>';
+    const small = (icon, value, label) => '<div>' + thing(icon, 28) + '<p><b>' + value + '</b><small>' + label + '</small></p></div>';
+    const advs = () => { const names = o('advs').split('|'); return names.map((n, i) => ({ n, icon: ADVS[i], ago: Math.floor(chance(p + n) * RECORD) })).filter(a => chance(p + 'has' + a.icon) < .4 + f / 2).sort((a, b) => a.ago - b.ago).map(a => '<div class="adv"><em>' + thing(a.icon, 22) + '</em><span>' + esc(a.n) + '</span><small>' + esc(dayText(a.ago)) + '</small></div>'); };
+    const advCard = () => { const list = advs(); return listCard('adv', 'PlayerDetails_Advancements', t('PlayerDetails_AdvancementsHintFmt', list.length), list, 5, 42); };
+    const of = list => counted(p, list), rest = (id, title, list) => { const l = of(list); return listCard(id, title, total(l), bars(l), 5, 37); };
+    const V = {
+      sum: () => '<div class="cells five">' + figure('clock', 'PlayerDetails_StatPlayTime', long(hours), 'hours') + figure('pickaxe', 'PlayerDetails_StatMined', count(FIGURES.mined(p)), 'mined') + figure('sword', 'PlayerDetails_StatMobKills', count(FIGURES.kills(p)), 'kills') + figure('bone', 'PlayerDetails_StatDeaths', count(FIGURES.deaths(p)), 'deaths') + figure('boots', 'PlayerDetails_StatDistance', dec(FIGURES.km(p), 1) + ' km', 'km') + '</div>' +
+        '<div class="two"><div class="c"><div class="hd"><b>' + t('PlayerDetails_Days') + '</b></div><small>' + t('PlayerDetails_DaysHintFmt', long(Math.max(...[...Array(DAYS).keys()].map(d => played(p, d))))) + '</small>' + calendar(p) + '</div>' + hoursOf(p) + '</div>' +
+        '<div class="two">' + advCard() + '<div class="c"><div class="hd"><b>' + t('PlayerDetails_Curiosities') + '</b></div><small>' + t('PlayerDetails_CuriositiesHint') + '</small><div class="odd">' + ODDITIES.map(x => '<div>' + thing(x[1], 20) + '<small>' + t(x[0]) + '</small>' + count(x[2] * f * (.8 + .4 * chance(p + x[1]))) + '</div>').join('') + '</div></div></div>',
+      blocks: () => { const mined = of(MINED), used = of(USED), ores = mined.filter(x => /_ore$|debris/.test(x.id)), n = sumOf(mined);
+        return '<div class="two">' + listCard('mined', 'PlayerDetails_Mined', t('PlayerDetails_MinedHintFmt', count(n), count(n / hours)), bars(mined), 8, 37) + listCard('used', 'PlayerDetails_Used', total(used) + ' ' + t('PlayerDetails_UsedHint'), bars(used), 8, 37) + '</div>' +
+          '<div class="c"><b>' + t('PlayerDetails_Ores') + '</b><small class="bl">' + t('PlayerDetails_OresPerHourFmt', dec(sumOf(ores) / hours, 1)) + ' ' + t('PlayerDetails_OresHint') + '</small><div class="sm">' + ores.map(x => small(x.id, count(x.n), esc(nameOf(x.id)))).join('') + '</div></div>' +
+          '<div class="two">' + rest('crafted', 'PlayerDetails_Crafted', CRAFTED) + rest('broken', 'PlayerDetails_Broken', BROKEN) + rest('picked', 'PlayerDetails_PickedUp', PICKED) + rest('dropped', 'PlayerDetails_Dropped', DROPPED) + '</div>'; },
+      fight: () => { const killed = of(KILLED), by = of(KILLED_BY).concat({ id: 'lava', icon: 'lava', name: t('PlayerDetails_OtherCauses'), n: 4 }).sort((a, b) => b.n - a.n), n = sumOf(killed);
+        return '<div class="two">' + listCard('killed', 'PlayerDetails_Killed', t('PlayerDetails_KilledHintFmt', count(n), count(2 * f)), bars(killed), 6, 37) + listCard('by', 'PlayerDetails_KilledBy', total(by), bars(by), 6, 37) + '</div>' +
+          '<div class="c"><b>' + t('PlayerDetails_Damage') + '</b><div class="sm">' + small('iron_sword', count(6100 * f), t('PlayerDetails_StatDamageDealt')) + small('chestplate', count(2980 * f), t('PlayerDetails_StatDamageTaken')) + small('bow', dec(n / hours, 1), t('PlayerDetails_StatKillsPerHour')) + small('bone', dec(hours / FIGURES.deaths(p), 1), t('PlayerDetails_StatHoursPerDeath')) + '</div></div>'; },
+      travel: () => { const ways = WAYS.map(w => ({ label: t(w[0]), icon: w[1], km: w[2] * f * (.8 + .4 * chance(p + w[1])) })).sort((a, b) => b.km - a.km), km = ways.reduce((n, w) => n + w.km, 0);
+        return '<div class="two">' + listCard('ways', 'PlayerDetails_Journeys', t('PlayerDetails_TotalFmt', dec(km, 1) + ' km'), ways.map((w, i) => '<div class="way"><i style="background:' + WAY_COLORS[i] + '"></i>' + thing(w.icon, 22) + '<span>' + w.label + '</span>' + dec(w.km, 1) + ' km</div>'), 6, 30, '<div class="share">' + ways.map((w, i) => '<i style="flex:' + w.km.toFixed(2) + ';background:' + WAY_COLORS[i] + '" title="' + esc(w.label) + '"></i>').join('') + '</div>') + advCard() + '</div>'; },
+      act: () => activity(s, p, known)
+    };
+    const i = SKINS.indexOf(p), seen = on ? t('PlayerDetails_OnForFmt', long(.7)) : known ? t('PlayerDetails_SeenFmt', seenText(s, p)) : t('History_NeverRecorded');
+    return '<div class="scr pad" data-s="player' + page + '"><div class="hd">' + btn(t('PlayerDetails_Back'), 'player:', 'arrow_left', 'low') + '</div>' +
+      '<div class="c pp' + asking(p) + '"><div class="bust">' + (i < 0 ? faceOf(s, p, 'l') : '<i style="background-image:url(' + mc('busts') + ');background-position:' + i * 100 / (SKINS.length - 1) + '% 0"></i>') + '</div><div class="who"><div class="pnm"><div><dm-h3>' + esc(p) + '</dm-h3>' + isBadge(1, seen, on ? 'ok' : '') + isBadge(s.ops.includes(p), 'OP', 'wn') + isBadge(s.white.includes(p), t('Players_Whitelist')) + isBadge(s.banned.includes(p), t('PlayerDetails_Banned'), 'bad') + '</div>' + playerActions(s, p) + '</div>' +
+      (s.banned.includes(p) ? '<small class="bw">' + t('PlayerDetails_BannedSinceFmt', new Date(s.why[p].at).toLocaleString(D.locale, { dateStyle: 'short', timeStyle: 'short' })) + ' ' + esc(banWhy(s, p)) + '</small>' : '') +
+      (known ? '<small>' + t('PlayerDetails_StoryFmt', dayAgo(RECORD - 1).toLocaleDateString(D.locale, { dateStyle: 'full' }), count(47 * f), long(hours * 1.05)) + '</small><div class="facts">' + fact('xp', 'PlayerDetails_Level', count(30 * f)) + fact('apple', 'PlayerDetails_Health', t('PlayerDetails_Of20Fmt', 20 - Math.floor(chance(p + 'hp') * 5))) + fact('bread', 'PlayerDetails_Food', t('PlayerDetails_Of20Fmt', 20 - Math.floor(chance(p + 'food') * 8))) + fact('grass', 'PlayerDetails_Mode', t('PlayerDetails_Survival')) + fact('eye', 'PlayerDetails_Where', 'Overworld, ' + Math.round(chance(p + 'x') * 900 - 450) + ' 71 ' + Math.round(chance(p + 'z') * 900 - 450)) + '</div>'
+        : '<small>' + t('PlayerDetails_NoStory') + '</small>') + '</div>' + banQuestion(s, p) + '</div>' +
+      '<div class="tabs pts" role="tablist">' + Object.keys(PAGES).map(k => '<button type="button" role="tab" aria-selected="' + (k === page) + '" class="' + (k === page ? 'on' : '') + '" data-a="pt:' + k + '">' + t(PAGES[k]) + '</button>').join('') + '</div>' +
+      (known || page === 'act' ? V[page]() : '<div class="c"><small>' + t('PlayerDetails_NoStats') + '</small></div>') + '</div>';
   }
 
   // Choosing a modpack: the same list when a server is made and when a pack is added to one.
@@ -613,7 +778,7 @@
   function toast(x){ toasts = toasts.concat(x).slice(-2); render(); later(2600, () => { toasts = toasts.filter(y => y !== x); render(); }); }
 
   // ------------------------------------------------------------------ actions
-  const go = p => { Object.assign(ui, { view: '', del: 0, player: '', help: 0, draft: {}, ltype: '', lver: '', net: 0, packs: 0, pack: '', packed: 0, mod: '', tag: '', filt: 0, more: 0, pops: 0 }, p); };
+  const go = p => { Object.assign(ui, { view: '', del: 0, player: '', ban: '', help: 0, draft: {}, ltype: '', lver: '', net: 0, packs: 0, pack: '', packed: 0, mod: '', tag: '', filt: 0, more: 0, pops: 0 }, p); };
   const flash = (sel) => { const e = root.querySelector(sel); if (e) { e.classList.add('flash'); setTimeout(() => e.classList.remove('flash'), 1800); } };
   const freePort = () => { let p = 25565; while (S.servers.some(s => s.port === p)) p++; return p; };
   const bump = (o1, k, d, by) => { o1[k] = Math.max(0, (k in o1 ? +o1[k] || 0 : d) + by); };
@@ -621,19 +786,21 @@
     nop: () => {}, inapp: () => toast(o('inapp')), mod: v => { ui.mod = v; }, filt: () => { ui.filt = !ui.filt; }, tagf: v => { ui.tag = ui.tag === v ? '' : v; }, more: () => { ui.more = 1; },
     chk: () => { ui.chk = 1; later(1300, () => { ui.chk = 0; toast(o('upToDate')); }); }, tread: () => { ui.read = clock().slice(0, 5); toast(t('Tun_LastReadFmt', ui.read)); }, tuse: v => { const x = S.tunnels.find(y => y.id === +v); x.name = S.servers.find(y => y.port === x.port).name; },
     nfilt: () => { ui.nfo = !ui.nfo; }, nf: v => { ui.nf = v; }, ntab: v => { ui.ntab = v; }, ntest: () => toast(t('Notif_Test')), colreset: () => { Object.assign(S.colors, COLORS); }, snum: v => { const a = v.split(':'); bump(S.set, a[0], +a[1], +a[2] * (a[0] === 'History_MaxEvents' ? 50 : 10)); },
-    nport: v => { ui.nw.port = Math.min(65535, Math.max(1, (+ui.nw.port || 25565) + +v)); }, nmin: v => bump(ui.nw, 'rmin', 2, +v), nmax: v => bump(ui.nw, 'rmax', 4, +v), dsk: () => { ui.dsk = clock().slice(0, 5); toast(t('Disk_MeasuredFmt', ui.dsk)); }, forget: () => { cur().known = []; },
+    nport: v => { ui.nw.port = Math.min(65535, Math.max(1, (+ui.nw.port || 25565) + +v)); }, nmin: v => bump(ui.nw, 'rmin', 2, +v), nmax: v => bump(ui.nw, 'rmax', 4, +v), dsk: () => { ui.dsk = clock().slice(0, 5); toast(t('Disk_MeasuredFmt', ui.dsk)); }, forget: () => { const s = cur(); s.known = []; s.left = {}; },
     pic: v => { const L = ['grass_side', 'stone', 'oak_log', 'sand', 'gravel'], s = cur(), now = cfgOf(s, 'pic', s.pic || (s.grass ? 'grass_side' : '')); ui.draft.pic = v === '0' ? '' : L[(L.indexOf(now) + 1) % L.length]; },
     mcol: v => { ui.draft.st = { c: v, f: look(cur()).st.f }; }, mfmt: v => { const m = look(cur()).st; ui.draft.st = { c: m.c, f: m.f.includes(v) ? m.f.filter(x => x !== v) : m.f.concat(v) }; }, mclr: () => { ui.draft.st = { c: '7', f: [] }; },
-    sec: v => go({ sec: v }), tab: v => { ui.tab = v; ui.player = ''; }, kind: v => { ui.kinds[v] = !ui.kinds[v]; },
+    sec: v => go({ sec: v }), tab: v => { ui.tab = v; ui.player = ui.ban = ''; }, kind: v => { ui.kinds[v] = !ui.kinds[v]; },
     sel: v => go({ sel: +v, find: '' }), del: () => { go({ del: 1 }); }, delno: () => { ui.del = 0; },
     delyes: () => { const s = cur(); s.state = 'off'; S.servers = S.servers.filter(x => x !== s); go({ sel: (S.servers[0] || {}).id }); },
     start: () => start(cur()), stop: () => stop(cur()), restart: () => { const s = cur(); stop(s, () => start(s)); },
     clear: () => { cur().log = []; }, help: () => { ui.help = !ui.help; },
     fill: v => { ui.cmd = v + ' '; ui.noSuggest = 0; render(); const e = root.querySelector('[data-k=cmd]'); if (e && !e.disabled) { e.focus({ preventScroll: true }); e.setSelectionRange(99, 99); } return 1; },
     copy: v => { if (navigator.clipboard) navigator.clipboard.writeText(v).catch(() => {}); toast(o('copied')); },
-    op: v => { const s = cur(); command(s, (s.ops.includes(v) ? 'deop ' : 'op ') + v); }, deop: v => command(cur(), 'deop ' + v), kick: v => command(cur(), 'kick ' + v), ban: v => command(cur(), 'ban ' + v),
-    pardon: v => { const s = cur(); s.banned = s.banned.filter(x => x !== v); }, unwhite: v => { const s = cur(); s.white = s.white.filter(x => x !== v); }, white: () => { const s = cur(); s.whiteOn = !s.whiteOn; },
-    player: v => { ui.player = v; },
+    op: v => { const s = cur(); admin(s, s.ops.includes(v) ? 'deop' : 'op', v); }, kick: v => command(cur(), 'kick ' + v), pardon: v => admin(cur(), 'pardon', v),
+    ban: v => { ui.ban = v; ui.q.ban = ''; ui.q.takeop = S.takeop; render(); const e = root.querySelector('[data-k="q.ban"]'); if (e) e.focus({ preventScroll: true }); return 1; }, banno: () => { ui.ban = ''; },
+    pf: v => { ui.pf = v; ui.ban = ''; }, pgrid: v => { S.pgrid = !!v; },
+    unwhite: v => { const s = cur(); s.white = s.white.filter(x => x !== v); }, white: () => { const s = cur(); s.whiteOn = !s.whiteOn; },
+    player: v => { ui.player = v; ui.pt = ui.pact = ''; ui.all = {}; }, pt: v => { ui.pt = v; }, pact: v => { ui.pact = v; }, pall: v => { ui.all = Object.assign({}, ui.all, { [v]: !ui.all[v] }); },
     install: v => { const s = cur(); ui.inst = v; later(1300, () => { ui.inst = ''; s.installed.push({ slug: v, on: 1 }); toast(o('installed', (D.store[v] || {}).title || v)); }); },
     packs: v => { ui.packs = +v; ui.pack = ''; ui.packed = 0; },
     pack: v => { const p = PACKS.find(x => x.id === v); if (ui.view === 'new') { ui.nw.pack = v; if (p) { ui.nw.type = p.type; ui.nw.ver = p.ver; ui.nw.name = ui.nw.name || o(v); } } else ui.pack = v; },
@@ -699,10 +866,11 @@
     if (d < 0) typed(k, v); else { const g = k.slice(0, d), f = k.slice(d + 1); ({ q: ui.q, nw: ui.nw, c: ui.draft, col: S.colors, set: S.set })[g][f] = v; }
     if (d > 0 && k.slice(0, d) === 'col') { paint(); const h = root.querySelector('[data-k="hex.' + k.slice(4) + '"]'); if (h) h.value = v.toUpperCase(); return; } // drawing again would shut the colour picker
     if (k === 'cmd') { ui.noSuggest = 0; root.querySelector('.sug').innerHTML = suggestBox(); root.querySelector('.send').disabled = !v.trim(); }
-    else if (k === 'tname' || k === 'nw.name' || k === 'nw.seed' || k === 'nw.port' || k === 'nw.rmin' || k === 'nw.rmax' || k === 'q.white') return;
+    else if (k === 'tname' || k === 'nw.name' || k === 'nw.seed' || k === 'nw.port' || k === 'nw.rmin' || k === 'nw.rmax' || k === 'q.white' || k === 'q.ban' || k === 'q.takeop') return;
     else render();
   }
   function onKey(e){
+    if (e.target.dataset.k === 'q.ban' && e.key === 'Escape') { e.stopPropagation(); ui.ban = ''; render(); return; }
     if (e.target.dataset.k !== 'cmd') return;
     const s = suggestions();
     if (e.key === 'Tab' && !e.shiftKey && s.length) { e.preventDefault(); ACT.fill(s[0].word); }
@@ -712,7 +880,8 @@
   function onSubmit(e){
     e.preventDefault(); const f = e.target.dataset.f, s = cur();
     if (f === 'cmd') { const c = ui.cmd; ui.cmd = ''; ui.at = undefined; command(s, c); const b = root.querySelector('.log'); render(); if (b) root.querySelector('.log').scrollTop = 1e6; return; }
-    if (f === 'white') { const n = (ui.q.white || '').trim(); if (n && !s.white.includes(n)) s.white.push(n); if (n) s.whiteOn = true; ui.q.white = ''; }
+    if (f === 'ban') { const p = ui.ban; ui.ban = ''; admin(s, 'ban', p, (ui.q.ban || '').trim()); if (s.ops.includes(p) && (S.takeop = ui.q.takeop)) admin(s, 'deop', p); }
+    if (f === 'white') { const w = (ui.q.white || '').trim(), n = everybody(s).find(p => p.toLowerCase() === w.toLowerCase()) || w; if (n && !s.white.includes(n)) s.white.push(n); if (n) s.whiteOn = true; ui.q.white = ''; }
     if (f === 'tren') { const x = S.tunnels.find(y => y.id === ui.tren); if (ui.tname.trim()) x.name = ui.tname.trim(); ui.tren = 0; }
     render();
   }

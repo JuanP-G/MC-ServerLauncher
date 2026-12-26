@@ -48,6 +48,13 @@ CultureInfo.CurrentCulture = culture; CultureInfo.CurrentUICulture = culture;
 CultureInfo.DefaultThreadCurrentCulture = culture; CultureInfo.DefaultThreadCurrentUICulture = culture;
 _ = typeof(FluentIcons.Avalonia.FluentIcon);
 _ = new TunnelsView();
+// The players are called as the game's own skins and have their faces: the real ones would come from the
+// Internet, and somebody is called Kai.
+Hidden.Set(typeof(McServerLauncher.Imaging.PlayerHeads), "Source", (Func<string, Task<Bitmap?>>)(url => Task.FromResult(Face(url.Split('/')[^2]))));
+var play = new Play(repo, temp, lang);
+var gameArt = play.Art();
+Hidden.Set(typeof(McServerLauncher.Imaging.PlayerHeads), "SkinSource", (Func<string, Task<byte[]?>>)(url => Task.FromResult(play.Skin(url.Split('/')[^1]))));
+Hidden.Set(typeof(McServerLauncher.Imaging.GameArt), "Source", (Func<string, string, Task<McServerLauncher.Imaging.GameArt?>>)((_, _) => Task.FromResult<McServerLauncher.Imaging.GameArt?>(gameArt)));
 
 // The window's XAML without its class: its own code would make another MainViewModel, over the real data folder.
 // What is lost with it is done here by hand (see PlaceGhost and SceneConsole).
@@ -169,6 +176,7 @@ Console_(survival, StartLog("paper-26.2.jar", "26.2", 25565).Concat(new[]
     $"[18:53:52 INFO]: <Alex> {T("...otra vez no", "...not again")}",
     $"[18:58:14 INFO]: <Kai> {T("¿quién viene a asaltar un bastión?", "who wants to raid a bastion?")}",
 }), online);
+SeedHistory(survival);
 Run(creative, "1/10", "6 %", "2.1 GB", "3h 02m", "25566");
 creative.Tunnel.TunnelAddress = "builds-castle.gl.joinmc.link"; creative.Tunnel.TunnelState = TunnelAddressState.Ready;
 creative.Disk.DiskUsage = new ServerDiskUsage(910_000_000, 520_000_000, 240_000_000, 60_000_000, 9_000_000, 5);
@@ -268,6 +276,44 @@ switch (scene)
 Environment.Exit(0);
 return 0;
 
+// Who played and when, for the list to have people who are not on. Steve, Alex and Kai are.
+void SeedHistory(ServerViewModel vm)
+{
+    var store = PlayerHistoryStore.For(vm.Config.Id);
+    var now = DateTime.UtcNow;
+    // Three months of evenings for whoever has their profile opened, the same in every recording.
+    var chance = new Random(7);
+    for (var day = 88; day > 0; day--)
+    {
+        if (chance.NextDouble() > 0.5) continue;
+        var from = now.Date.AddDays(-day).AddHours(15 + chance.NextDouble() * 5);
+        store.Record(new PlayerEvent(PlayerEventKind.Join, "Steve", null), from);
+        store.Record(new PlayerEvent(PlayerEventKind.Leave, "Steve", null), from.AddHours(0.3 + 4 * Math.Pow(chance.NextDouble(), 2)));
+    }
+    Play.World(vm.Config.FolderPath, [("Steve", "0b3b1d5e-0000-4000-8000-000000000001"), ("Alex", "0b3b1d5e-0000-4000-8000-000000000002"),
+        ("Kai", "0b3b1d5e-0000-4000-8000-000000000003"), ("Sunny", "0b3b1d5e-0000-4000-8000-000000000004")]);
+    foreach (var (name, hours) in new[] { ("Alex", 0.3), ("Kai", 0.2), ("Steve", 0.4), ("Noor", 2.5), ("Sunny", 5.5), ("Zuri", 26), ("Efe", 30), ("Makena", 50), ("Ari", 75) })
+    {
+        store.Record(new PlayerEvent(PlayerEventKind.Join, name, null), now.AddHours(-hours - 1));
+        if (hours > 1) store.Record(new PlayerEvent(PlayerEventKind.Leave, name, null), now.AddHours(-hours));
+    }
+    store.Flush();
+    vm.Players.History.Start();   // the app opens it when it activates the server, which is never done here
+    vm.Players.List.Refresh();
+}
+
+// A face of the strip that web/_tools/mc_assets.py takes from the game, in the order it has there.
+Bitmap? Face(string name)
+{
+    var at = Array.IndexOf(["Alex", "Ari", "Efe", "Kai", "Makena", "Noor", "Steve", "Sunny", "Zuri"], name);
+    if (at < 0) return null;
+    using var strip = SKBitmap.Decode(Path.Combine(repo, "web", "_tools", "mc-src", "faces.png"));
+    using var face = new SKBitmap(64, 64);
+    for (var y = 0; y < 64; y++) for (var x = 0; x < 64; x++) face.SetPixel(x, y, strip.GetPixel(at * 8 + x / 8, y / 8));
+    using var png = SKImage.FromBitmap(face).Encode(SKEncodedImageFormat.Png, 100);
+    return new Bitmap(png.AsStream());
+}
+
 void Shot(string name)
 {
     rec.Begin(Path.Combine(outRoot, name), new Point(700, 300));
@@ -280,6 +326,13 @@ void SceneViews()
 {
     Reset(survival); Shot("console");
     Reset(survival, 1); Shot("players");
+    survival.Players.History.OpenCommand.Execute(survival.Players.List.Rows.Single(r => r.Name == "Steve")); rec.Settle(1500);
+    foreach (var page in Enumerable.Range(0, 5))
+    {
+        w.GetVisualDescendants().OfType<TabControl>().Single(t => t.Name == "Pages").SelectedIndex = page; rec.Settle(800);
+        Shot($"players-profile-{page + 1}");
+    }
+    survival.Players.History.Details!.BackCommand.Execute(null);
     Reset(survival, 2); rec.Settle(2500); Shot("plugins");
     Reset(creative, 3); Shot("backups");
     main.ShowTunnelsCommand.Execute(null); rec.Settle(800); Shot("tunnels");
@@ -294,6 +347,8 @@ void SceneTour()
     rec.Begin(Path.Combine(outRoot, "tour"), new Point(800, 560));
     rec.Hold(1100);
     rec.ClickOn(Tab(1));
+    rec.Hold(1300);
+    rec.ClickOn(rec.Find<Button>(b => b.Command == survival.Players.List.ShowAsGridCommand));
     rec.Hold(1500);
     rec.ClickOn(Tab(2));
     Wait(() => survival.Mods.Search.SearchResults.Count > 0, 20000);
@@ -502,6 +557,12 @@ void SceneScreenshots()
     w.Height = 1100;   // taller, for the lists to fit; record.py cuts the top
     Reset(survival, 1); rec.Settle(1500);
     rec.Begin(Path.Combine(outRoot, "players"), new Point(1500, 1080)); rec.Hold(300); rec.End();
+    survival.Players.History.OpenCommand.Execute(survival.Players.List.Rows.Single(r => r.Name == "Steve")); rec.Settle(1500);
+    rec.Begin(Path.Combine(outRoot, "player-profile"), new Point(1500, 1080)); rec.Hold(300); rec.End();
+    w.GetVisualDescendants().OfType<TabControl>().Single(t => t.Name == "Pages").SelectedIndex = 1; rec.Settle(800);
+    survival.Players.History.Details!.Mined.ToggleCommand.Execute(null); rec.Settle(500);
+    rec.Begin(Path.Combine(outRoot, "player-blocks"), new Point(1500, 1080)); rec.Hold(300); rec.End();
+    survival.Players.History.Details!.BackCommand.Execute(null);
     w.Height = H;
     Reset(survival);
     main.Detail.ShowNewServerCommand.Execute(null); rec.Settle(500);

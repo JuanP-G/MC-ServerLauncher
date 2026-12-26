@@ -72,19 +72,26 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 |---|---|
 | `Models/` | Datos puros: configuración persistida (`ServerConfig`), ajustes (`AppSettings`), enums (`ServerState`, `PlayitState`). Dos subcarpetas guardan las formas que vienen de fuera: `Modrinth/` (lo que devuelve la API) y `Store/` (lo que enseña la tienda, independientemente de su origen). |
 | `Services/` | Toda la lógica sin interfaz: procesos, archivos, red, Java, Playit, puertos, etc. Cada servicio es una clase pequeña y centrada. |
-| `Imaging/` | Lo que se lee como imagen o como color, sin nada en pantalla: `ImageCache` (las imágenes de la tienda), `GifFrames` (un GIF animado, imagen por imagen), `PictureFit` (hasta qué tamaño se dibuja la imagen de un artículo) y `ColorPalette` (las muestras del selector y cuánto se lee un color). |
+| `Imaging/` | Lo que se lee como imagen o como color, sin nada en pantalla: `ImageCache` (las imágenes de la tienda), `PlayerHeads` (la cara de un jugador desde mc-heads.net, de cuatro en cuatro y solo para nombres que pueda tener una cuenta de Java), `PlayerBust` (la cabeza y los hombros de su ficha, montados con su skin), `GameArt` (la imagen de un bloque, un objeto o una criatura, sobre `GameCatalog`), `GifFrames` (un GIF animado, imagen por imagen), `PictureFit` (hasta qué tamaño se dibuja la imagen de un artículo) y `ColorPalette` (las muestras del selector y cuánto se lee un color). |
 | `ViewModels/` | El estado y los comandos a los que se enlaza la interfaz (`MainViewModel`, `ServerViewModel` y uno por zona de su página, uno por panel: `ServerModsViewModel`, `ServerBackupsViewModel`, `ModDetailsViewModel`, y uno por sección de la ventana: `TunnelsViewModel`, `SettingsViewModel`). Estado enlazable y `RelayCommand`s, no controles de Avalonia. |
 | `Views/` | Las ventanas, los diálogos y las secciones de la ventana principal en `.axaml` (XAML de Avalonia), y su code-behind ligero. |
 | `Localization/` | El sistema de traducción (`Localizer` + la extensión de marcado `{loc:Loc}`). |
 | `Behaviors/` | Comportamientos adjuntos: `AutoScrollBehavior` (la consola sigue la última línea mientras se esté abajo del todo), `ResetScrollBehavior` (una lista vuelve arriba cuando su contenido se *sustituye*, no cuando se añade), las dos sobre `ItemsSourceWatcher` (los cambios de la colección que muestre la lista en cada momento), el color del MOTD en `MinecraftMotd` y el Markdown en `MarkdownBody`. |
-| `Controls/` | Controles propios: `Sparkline` para las mini-gráficas de CPU/RAM, `MarqueeText` para los nombres que se deslizan cuando no caben, `ButtonBar` (la barra del panel de servidor nuevo: la casilla del centro pasa a su propia fila si los textos no caben), y las marcas que viajan por los menús (`SlidingIndicator`, `TabUnderline`, `SelectionMarker`). |
+| `Controls/` | Controles propios: `Sparkline` para las mini-gráficas de CPU/RAM, `PlayCalendar`, `HourBars` y `ShareBar` (los días que jugó alguien, las horas, y cuánto es una cosa respecto a la que más), `CardGridPanel` (tarjetas de un mismo tamaño, tantas por fila como quepan), `MarqueeText` para los nombres que se deslizan cuando no caben, `ButtonBar` (la barra del panel de servidor nuevo: la casilla del centro pasa a su propia fila si los textos no caben), y las marcas que viajan por los menús (`SlidingIndicator`, `TabUnderline`, `SelectionMarker`). |
 | `Converters/` | En qué convierte un enlace un valor: `BoolOpacityConverter`, `ConsoleBrushConverter` y `ConsoleHighlightConverter` (el color de una línea de consola y el resaltado de lo buscado), `NoticeBrushConverter` (el fondo del aviso de instalación), `StepStateConverters` (el color del veredicto de la prueba de conexión) y `WholeNumberConverter` (un ajuste `int` hacia un `NumericUpDown`, cuyo valor es un `decimal?` que es nulo mientras la caja está vacía). Solo los usan las vistas. |
 | `Styles/` | `Shared.axaml`: los estilos que necesita más de una vista (`Border.card`, `Border.tile`, el texto de las estadísticas, los botones secundarios…), y `Motion.axaml`: todo el movimiento de la app. Los dos se incluyen desde `App.axaml`. |
 | `Resources/` | `Strings*.resx` (traducciones), `app.ico` y los dos archivos de datos de la tienda (`store-tags.json`, `store-summaries.json`). |
 
 > **Los view models pequeños** cuelgan de esos: `PlayerHistoryViewModel` (anota lo que hacen los
-> jugadores desde la consola del servidor y muestra a todos los que han pasado por él, con su ficha;
-> lo construye `ServerPlayersViewModel` como `History`), `TunnelRowViewModel` y `TunnelSuggestionViewModel`
+> jugadores desde la consola del servidor y muestra la ficha de cada uno;
+> lo construye `ServerPlayersViewModel` como `History`), `PlayerListViewModel` (la lista única de la pestaña
+> Jugadores, como `List`: todos los del historial, de `usercache.json` o de cualquier lista del servidor, con
+> filtros, buscador, de treinta en treinta, en filas o en fichas), `PlayerRowViewModel` (un jugador y lo que se
+> le puede hacer; el mismo objeto en la lista, la lista blanca y la ficha, y se conserva entre refrescos para
+> no perder un motivo de baneo a medio escribir), `PlayerDetailsViewModel` (la ficha abierta: lee una vez los
+> archivos del mundo, fuera del hilo de la interfaz, y da a cada página lo suyo), `StatListViewModel` (una lista
+> de la ficha, que enseña unos pocos y se abre entera), `PlayerActivityViewModel` (lo que hizo, visita a
+> visita), `GameRowViewModel` (una línea con una imagen del juego), `TunnelRowViewModel` y `TunnelSuggestionViewModel`
 > (una línea de la tabla de Túneles y de su panel de «cosas que puedo arreglar»),
 > `CleanupSuggestionViewModel` (una fila del panel de limpieza), `ConnectionStepViewModel` y `ProbeRow`
 > (un tramo de la prueba de conexión y una fila de su tabla técnica), `ConsoleKindFilter` (un tipo de
@@ -196,7 +203,8 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 > - **Lo que un servidor en marcha decide por sí mismo.** `IdleShutdownController` (con
 >   `IdlePolicy`, las reglas puras: cuándo corre la cuenta atrás, cuándo es suficiente, la gracia
 >   tras despertar), `WakeOnDemandController`, `StartPreflight` (las comprobaciones antes de
->   arrancar), `PlayerAdmin` (op, ban, whitelist y expulsar por la consola), `TunnelAddressTracker`
+>   arrancar), `PlayerAdmin` (op, ban, whitelist y expulsar: por la consola, o en
+>   los archivos del servidor si está parado), `TunnelAddressTracker`
 >   (buscar la dirección pública y conservarla) y `ConsoleBuffer` (las líneas, sus filtros y sus
 >   cuentas).
 > - **Cómo hablan con el view model.** Cada una recibe un pequeño *host*: un record de delegados
@@ -410,6 +418,17 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   `whitelist.json`, y añadir un nombre la enciende. Una clave verdadero/falso se lee con
   `ServerPropertiesService.ParseBool`/`GetBool`, como la lee el servidor (solo `true` es verdadero:
   `online-mode=yes` es un servidor sin conexión).
+  `PlayersService` también da y quita OP y baneos con el servidor parado. Edita el JSON que hay, así que los
+  campos que la app no conoce se conservan, y un archivo que no puede leer es un error y no se toca. La fecha
+  de un baneo es la de Minecraft (`+0000`) o la de Pumpkin (`+00:00`): Pumpkin descarta la lista entera por una
+  que no entienda. `ReadBans` da el motivo y la fecha de cada baneo; el motivo que Minecraft pone cuando nadie
+  escribe uno cuenta como ninguno. Un baneo no quita el OP, tampoco en Minecraft: `PlayerAdmin` lo quita después
+  cuando se marca en la pregunta: con el servidor encendido, con la orden siguiente a la del baneo; apagado,
+  solo si el baneo se pudo escribir. Lo último que se contestó se guarda en
+  `AppSettings.BanTakesOpAway` y vale para todos los servidores.
+- **`PlayerUuids`** — qué UUID corresponde a un nombre, que es por lo que se guían las listas: el que ya tienen
+  el servidor o el historial (la única forma con un jugador de Bedrock), luego Mojang, o el offline si
+  `online-mode` está apagado. Un UUID offline no cuenta en un servidor que comprueba las cuentas.
 - **`PlayerNames`** — cómo es un nombre de Minecraft Java (`IsValid`, y `Pattern` para sacar uno de una
   línea). Una sola regla para los cinco sitios que guardaban cada uno su expresión regular; también es lo
   que impide que un nombre lleve un salto de línea a un comando de consola o acabe en una ruta.
@@ -435,10 +454,18 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   en la fase de túnel, antes de que la navegación del foco se quede con Tab.
 - **`ByteSize`** — una sola forma de escribir un tamaño en disco (potencias de 1024; las velocidades de
   la línea siguen en decimal, como los Mb/s que tienen al lado).
-- **`MinecraftIds`** — convierte `minecraft:deepslate_diamond_ore` en «Deepslate diamond ore». A propósito
-  sin traducir: hay más de mil bloques, más con cada versión y cada mod, y lo que se traduce es la etiqueta
-  de la lista, no el vocabulario del propio juego que va dentro. Un bloque de un mod conserva su espacio de
-  nombres, porque «Source gem» a secas no dice nada.
+- **`MinecraftIds`** — convierte `minecraft:deepslate_diamond_ore` en «Deepslate diamond ore», para cuando no
+  se tiene a mano el nombre del propio juego (sin conexión, una versión que no se puede leer). Un bloque de un
+  mod conserva su espacio de nombres, porque «Source gem» a secas no dice nada.
+- **`GameFiles`**, **`GameCatalog`** — qué aspecto tienen y cómo se llaman las cosas de Minecraft. Un servidor
+  solo las conoce por su id, y las imágenes no son de la app para repartirlas, así que salen del juego: del jar
+  que ya tenga el launcher oficial o, si no, del de Mojang, que se descarga una vez por versión comprobando su
+  hash (`TrustedHosts.MojangGame` y `MojangAssets`). Se guarda un zip con las texturas, los modelos, los logros
+  y los nombres en inglés en `cache\game\`; los demás idiomas son un archivo cada uno entre los recursos del
+  juego. `GameCatalog` sigue el modelo de un objeto hasta su imagen como hace el juego (desde la 1.21.4, pasando
+  por el archivo que dice qué modelo tiene), y lee las de un mod de
+  su jar en la carpeta `mods` del servidor, abriéndolo y cerrándolo cada vez: abierto, Windows no dejaría
+  actualizar el mod. Sin nada de esto la ficha es la misma, sin imágenes.
 - **`PlayerEventParser`**, **`PlayerHistoryStore`**, **`PlayerLogImporter`**, **`PlayerStatsReader`** — el
   historial de jugadores. Un único lector convierte una línea del log en algo que hizo un jugador, hecho con
   los detectores de la propia consola (`NameBefore`, `ChatOf`, `DeathMessageDetector`), y sirve tanto a la
@@ -471,7 +498,16 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   la interfaz, porque el lector ahora recorre todos los bloques que un jugador ha roto. `minecraft:mined` es
   exacto; `minecraft:used` es lo más parecido a «bloques colocados», porque Minecraft cuenta usar un objeto y
   no colocarlo, y se enseña tal cual con una línea que lo explica en vez de filtrarlo contra una lista de ids
-  de bloques mantenida a mano que se quedaría vieja cada versión.
+  de bloques mantenida a mano que se quedaría vieja cada versión. El daño se cuenta en décimas de punto de vida,
+  así que los corazones son el número entre veinte.
+- **`PlayerDataFiles`**, **`PlayerStateReader`**, **`PlayerAdvancements`**, **`PlayerRanking`**,
+  **`PlayerVisits`** — el resto de una ficha. El primero sabe dónde guarda un mundo cada clase de archivo, antes
+  y desde la 26.1. El estado (nivel, vida, hambre, modo y sitio) es el de la última vez que se guardó el mundo,
+  con unos minutos de retraso para quien está jugando, y por eso se enseña con su fecha. El puesto se saca de
+  las estadísticas de todos, hasta 500 jugadores; con más no se dice ninguno. `PlayerVisits` vuelve a juntar los
+  eventos sueltos del historial en visitas y no se inventa nada: una visita que nadie vio acabar termina en lo
+  último que se sabe de ella, y los días anteriores al evento más antiguo se pintan como desconocidos, no como
+  vacíos.
 - **`ServerCreationService`** — escribe los archivos iniciales de un servidor nuevo: `eula.txt` (solo cuando
   el usuario marca *Acepto el EULA de Minecraft* junto al botón Crear, que no se activa hasta entonces; antes la
   app lo aceptaba en su nombre),

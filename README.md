@@ -398,12 +398,19 @@ stays where it is, also when you come from an earlier version (installers up to 
 
 <br>
 
-- **Players** — connected (live), operators, whitelist and banned, with buttons instead of commands. The
+- **Players** — everyone the server knows in one list, with their face, as rows or as cards: filter by
+  connected, operators or banned, and give or remove OP, kick, ban (with a reason they will read, and
+  that stays in sight) and unban without opening their profile. Banning an operator, a checkbox decides whether
+  they lose OP too. OP and bans also work with the server stopped. The
   whitelist has its own switch: off lets anyone in and keeps the names; adding someone turns it on. New servers
   start with it off (Minecraft 26.3 turned it on by default).
-- **Player history** — everyone who has ever joined, with their last connection. Their profile: joins and
-  leaves, chat, deaths and advancements, time played, blocks broken and items used — each with its share — and
-  odds and ends (jumps, damage, distance on foot, flying and by elytra). Filled from the old logs the first
+- **A profile for each player** — their skin, level, health, hunger and where they were when the world was last
+  saved, and five pages: a **summary** (time played, their place among everybody on the server, which days and at
+  what time they play), **blocks and items** (what they mine, place, craft, break, pick up and drop, and the ores
+  they found), **combat** (what they kill and what kills them), **travel and advancements**, and their
+  **activity**, visit by visit, with the chat. Every list opens whole, with its own scroll. Blocks, items and
+  mobs have the game's own pictures and names in your language, and a mod's come from its jar.
+- **Player history** — everyone who has ever joined, with their last connection. Filled from the old logs the first
   time, kept small (500 events and 90 days per player by default, and at most about 2,000 players per server) and on your computer only. **IP addresses are
   never kept.**
 - **A console you can read** — every line coloured for what it is (errors, warnings, chat, joins and leaves,
@@ -487,6 +494,12 @@ stays where it is, also when you come from an earlier version (installers up to 
 
 ![Player management](docs/screenshots/players.png)
 
+**A player's profile**
+
+![A player's profile: their skin, level, health and position, their figures, and the days and hours they play](docs/screenshots/player-profile.png)
+
+![The blocks and items of a player, with one of the lists opened whole](docs/screenshots/player-blocks.png)
+
 **Server settings**
 
 ![A server's settings, inside the window](docs/screenshots/settings.png)
@@ -539,8 +552,8 @@ disagree with the architecture article, the article wins.
 > - “What do I have to touch to add a server type?”
 
 **Data:** under `%APPDATA%\McServerLauncher\` (`~/.config/McServerLauncher/` on Linux and macOS):
-`servers.json`, `settings.json`, what you have read in What's new in `news-state.json`, the installed `java\`, the console `logs\` (kept 14 days, at most 50 MB a day), the store's and the announcements'
-`cache\`, what the clean-up panel remembers in `content\`, what the app has learned about each server's memory in `memory\` (its last 30 sessions, and the Java versions that refused the memory agent in `memory-agent-failures.json`), the `playit-agent\` binary, the `instance.lock` that keeps the app to one running copy, and, on
+`servers.json`, `settings.json`, what you have read in What's new in `news-state.json`, the installed `java\`, the console `logs\` (kept 14 days, at most 50 MB a day), the store's, the announcements' and the players'
+`cache\` (in `cache\game\`, the game's pictures and names), what the clean-up panel remembers in `content\`, what the app has learned about each server's memory in `memory\` (its last 30 sessions, and the Java versions that refused the memory agent in `memory-agent-failures.json`), the `playit-agent\` binary, the `instance.lock` that keeps the app to one running copy, and, on
 Linux/macOS, `.secret.key` with its `.secret.key.lock`. Each server keeps its backups in its own `backups\` folder, and a hidden `.mcserverlauncher-memory\` folder
 beside its world with the GC log (two rotating files, 16 MB at most) and the memory agent's jar and two small files; the world backup
 never reads it.
@@ -550,10 +563,11 @@ the player history (joins, leaves, deaths, advancements and, unless you turn it 
 chat; 90 days by default, never IP addresses) and the console logs above, which keep **every** line —
 chat and the IPs in login lines included — whatever the history settings say. What the app asks other
 services for, and what they see besides your IP: Mojang, Paper, Purpur, Fabric, Forge, NeoForge, Pumpkin and Horizon (server
-downloads, and Mojang a player's name when you add them to the whitelist), Modrinth and GeyserMC (mods and
+downloads; Mojang also a player's name when you add them to the whitelist, give them OP or ban them and the server has never seen them, and, the first time you open a
+profile on each version of Minecraft, that version's file and its names in your language, for the pictures of blocks and items), Modrinth and GeyserMC (mods and
 plugins), Adoptium (Java), GitHub (updates, and the store's catalogue of topics and summaries, a public file
 downloaded at most once a day), Playit (tunnels; when linking an account the one-time setup code and the key Playit returns pass through the
-project's own proxy, a Cloudflare Worker that adds the partner key and stores neither, see `playit-proxy/`), **mc-heads.net** (each player's avatar, by name, in the player history) and the project's own
+project's own proxy, a Cloudflare Worker that adds the partner key and stores neither, see `playit-proxy/`), **mc-heads.net** (the face of each player shown in the Players tab and the skin of the profile you open, asked for by their name) and the project's own
 website (`mc-server-launcher.vercel.app`, with `juanp-g.github.io` as a fallback), which serves the signed
 file of [announcements](https://juanp-g.github.io/MC-ServerLauncher/docs/articles/announcements.html):
 a request without your version, language or any identifier, once after start and every 5 minutes (a few hundred bytes when nothing changed), and none at all

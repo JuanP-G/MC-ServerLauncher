@@ -102,6 +102,11 @@ def main():
         ores.paste(load("block/destroy_stage_%d" % x), (x * 16, 32))
     save(ores, "ores")
 
+    # The players of the simulation and of the README's pictures are called as the game's own skins.
+    save(faces(load), "faces")
+    save(busts(load), "busts")
+    save(things(load, tint), "things")
+
     # ---------- interface ----------
     for path, name in (("gui/sprites/widget/button", "button"),
                        ("gui/sprites/widget/button_highlighted", "button_hover"),
@@ -143,6 +148,69 @@ def main():
     # ---------- font ----------
     build_font(jar)
     print("Done:", len(list(OUT.iterdir())), "files in", OUT)
+
+
+# In this order in the strip: demo.js and tools/media-recorder count on it.
+SKINS = ("alex", "ari", "efe", "kai", "makena", "noor", "steve", "sunny", "zuri")
+
+
+# What a player's profile shows in the simulation, 16 to a row and in the order of THINGS in demo.js, which
+# finds each one by its place. Those of a mob are its face, cut out of its texture (x, y, side).
+THINGS = """block/stone block/deepslate block/dirt block/netherrack block/sand block/oak_log block/gravel block/andesite
+    block/cobblestone block/tuff block/granite block/diorite block/clay block/obsidian block/iron_ore block/coal_ore
+    block/redstone_ore block/copper_ore block/lapis_ore block/gold_ore block/diamond_ore block/emerald_ore
+    block/nether_quartz_ore block/ancient_debris_side item/diamond_pickaxe block/torch block/oak_planks block/stone_bricks
+    item/bread item/cooked_beef item/stone_axe item/water_bucket block/glass block/ladder item/bow item/iron_pickaxe
+    item/iron_shovel item/fishing_rod item/stick item/iron_ingot item/raw_iron block/cobbled_deepslate item/rotten_flesh
+    item/bone item/string item/arrow item/coal item/wheat_seeds
+    zombie/zombie:8,8,8 skeleton/skeleton:8,8,8 creeper/creeper:8,8,8 spider/spider:40,12,8 enderman/enderman:8,8,8
+    cow/cow:6,6,8 pig/pig:8,8,8 zombie/drowned:8,8,8 blaze:8,8,8 illager/pillager:8,8,8
+    item/clock_00 item/experience_bottle item/golden_apple block/grass_block_side item/ender_eye item/diamond_sword
+    item/iron_boots item/elytra item/oak_boat item/saddle item/minecart item/wheat item/emerald item/rabbit_foot
+    item/chest_minecart item/enchanted_book block/red_wool block/crafting_table_front item/lava_bucket item/iron_chestplate
+    item/diamond item/flint_and_steel item/stone_pickaxe item/iron_sword block/polished_blackstone_bricks
+    item/crossbow_standby""".split()
+
+
+def things(load, tint):
+    sheet = Image.new("RGBA", (256, (len(THINGS) + 15) // 16 * 16))
+    for i, name in enumerate(THINGS):
+        path, _, face = name.partition(":")
+        if face:
+            x, y, side = map(int, face.split(","))
+            im = load("entity/" + path).crop((x, y, x + side, y + side)).resize((16, 16), Image.NEAREST)
+        else:
+            im = load(path).crop((0, 0, 16, 16))
+            if path == "block/grass_block_side":
+                im.alpha_composite(tint(load(path + "_overlay"), GRASS))
+        sheet.paste(im, (i % 16 * 16, i // 16 * 16))
+    return sheet
+
+
+def busts(load):
+    """The same players from the waist up and seen from the front, 16x18 each: both layers of the skin."""
+    strip = Image.new("RGBA", (16 * len(SKINS), 18))
+    for i, name in enumerate(SKINS):
+        arm = 3 if name == "alex" else 4
+        skin = load("entity/player/%s/%s" % ("slim" if arm == 3 else "wide", name))
+        one = Image.new("RGBA", (16, 20))
+        for x, y, w, h, tx, ty in ((20, 20, 8, 12, 4, 8), (44, 20, arm, 12, 4 - arm, 8), (36, 52, arm, 12, 12, 8),
+                                   (20, 36, 8, 12, 4, 8), (44, 36, arm, 12, 4 - arm, 8), (52, 52, arm, 12, 12, 8),
+                                   (8, 8, 8, 8, 4, 0), (40, 8, 8, 8, 4, 0)):
+            one.alpha_composite(skin.crop((x, y, x + w, y + h)), (tx, ty))
+        strip.paste(one.crop((0, 0, 16, 18)), (i * 16, 0))
+    return strip
+
+
+def faces(load):
+    """The faces of the default skins in a strip, 8 px each, with the outer layer (hair, hats) over them."""
+    strip = Image.new("RGBA", (8 * len(SKINS), 8))
+    for i, name in enumerate(SKINS):
+        skin = load("entity/player/%s/%s" % ("slim" if name == "alex" else "wide", name))
+        face = skin.crop((8, 8, 16, 16))
+        face.alpha_composite(skin.crop((40, 8, 48, 16)))
+        strip.paste(face, (i * 8, 0))
+    return strip
 
 
 # ---------------------------------------------------------------- isometric
