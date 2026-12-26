@@ -44,28 +44,29 @@ public class ConsoleBufferTests(AvaloniaFixture ui)
     }
 
     [Fact]
-    public async Task LinesFromAnotherThreadWaitForTheUiThreadAndArriveTogether()
+    public void LinesFromAnotherThreadWaitForTheUiThreadAndArriveTogether()
     {
-        ConsoleBuffer buffer = null!;
-        var batches = new List<int>();
         ui.Run(() =>
         {
-            buffer = new ConsoleBuffer();
+            var buffer = new ConsoleBuffer();
+            var batches = new List<int>();
             buffer.Flushed += b => batches.Add(b.Count);
-        });
 
-        await Task.Run(() =>
-        {
-            for (var i = 0; i < 50; i++) buffer.Enqueue(Line("line " + i));
-        });
+            // The UI thread stays busy here until every line is in. Left free, it could show each one as it
+            // came, which is right too, and the test failed whenever the machine was slow enough. A thread of
+            // its own, because waiting for a task may run it on the thread that waits.
+            var server = new Thread(() =>
+            {
+                for (var i = 0; i < 50; i++) buffer.Enqueue(Line("line " + i));
+            });
+            server.Start();
+            Assert.True(server.Join(TimeSpan.FromSeconds(30)), "queueing a line must not wait for the UI thread");
 
-        // Nothing has reached the screen yet: the UI thread has not been given a turn.
-        ui.Run(() =>
-        {
+            Assert.Empty(buffer.Lines);
+
             AvaloniaFixture.Pump();
-            Assert.Equal(50, buffer.Lines.Count);
-            Assert.Equal(50, batches.Sum());
-            Assert.True(batches.Count < 50, "one trip per line is what the buffer exists to avoid");
+            Assert.Equal(Enumerable.Range(0, 50).Select(i => "line " + i), buffer.Lines.Select(l => l.Text));
+            Assert.Equal([50], batches);
         });
     }
 
