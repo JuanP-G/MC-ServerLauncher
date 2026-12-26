@@ -21,7 +21,6 @@
     "re1": "¡hola!",
     "re2": "¡recibido!",
     "re3": "jajaja vale",
-    "yesterday": "Ayer, 22:14",
     "consoleOff": "Enciende el servidor para escribir comandos",
     "nothing": "Nada coincide. En la app real se busca en todo Modrinth.",
     "copied": "Dirección copiada",
@@ -44,7 +43,9 @@
     "p3": "Magia y mazmorras",
     "p3d": "Hechizos, jefes y torres que explorar con amigos.",
     "inapp": "Esto funciona en la app instalada: aquí es una simulación.",
-    "upToDate": "Todo está al día."
+    "upToDate": "Todo está al día.",
+    "things": "Piedra|Pizarra profunda|Tierra|Netherrack|Arena|Tronco de roble|Grava|Andesita|Roca|Toba|Granito|Diorita|Bloque de arcilla|Obsidiana|Mena de hierro|Mena de carbón|Mena de redstone|Mena de cobre|Mena de lapislázuli|Mena de oro|Mena de diamante|Mena de esmeralda|Mena de cuarzo del Nether|Escombros ancestrales|Pico de diamante|Antorcha|Tablones de roble|Ladrillos de piedra|Pan|Filete asado|Hacha de piedra|Cubo con agua|Cristal|Escalera de mano|Arco|Pico de hierro|Pala de hierro|Caña de pescar|Palo|Lingote de hierro|Hierro en bruto|Pizarra profunda rocosa|Carne podrida|Hueso|Hilo|Flecha|Carbón|Semillas de trigo|Zombi|Esqueleto|Creeper|Araña|Enderman|Vaca|Cerdo|Ahogado|Blaze|Saqueador",
+    "advs": "¡Diamantes!|Plus ultra|La Edad de Hierro|¿No es hierrónico?|Vístete|Mejorando herramientas|Aprendiz de mago|Monster Hunter|¡Menudo ofertón!|¡Diana!|Un asunto escamoso|Tortolitos|Qué tiempos aquellos|Escondido en las profundidades|La vieja Betsy"
   },
   "en": {
     "srv1": "Survival",
@@ -67,7 +68,6 @@
     "re1": "hi!",
     "re2": "got it!",
     "re3": "haha ok",
-    "yesterday": "Yesterday, 22:14",
     "consoleOff": "Start the server to type commands",
     "nothing": "No matches. The real app searches all of Modrinth.",
     "copied": "Address copied",
@@ -90,7 +90,9 @@
     "p3": "Magic and dungeons",
     "p3d": "Spells, bosses and towers to explore with friends.",
     "inapp": "This works in the installed app: here it is a simulation.",
-    "upToDate": "Everything is up to date."
+    "upToDate": "Everything is up to date.",
+    "things": "Stone|Deepslate|Dirt|Netherrack|Sand|Oak Log|Gravel|Andesite|Cobblestone|Tuff|Granite|Diorite|Clay|Obsidian|Iron Ore|Coal Ore|Redstone Ore|Copper Ore|Lapis Lazuli Ore|Gold Ore|Diamond Ore|Emerald Ore|Nether Quartz Ore|Ancient Debris|Diamond Pickaxe|Torch|Oak Planks|Stone Bricks|Bread|Steak|Stone Axe|Water Bucket|Glass|Ladder|Bow|Iron Pickaxe|Iron Shovel|Fishing Rod|Stick|Iron Ingot|Raw Iron|Cobbled Deepslate|Rotten Flesh|Bone|String|Arrow|Coal|Wheat Seeds|Zombie|Skeleton|Creeper|Spider|Enderman|Cow|Pig|Drowned|Blaze|Pillager",
+    "advs": "Diamonds!|We Need to Go Deeper|Acquire Hardware|Isn't It Iron Pick|Suit Up|Getting an Upgrade|Enchanter|Monster Hunter|What a Deal!|Take Aim|Fishy Business|The Parrots and the Bats|Those Were the Days|Hidden in the Depths|Ol' Betsy"
   },
   "de": {
     "srv1": "Survival",
@@ -113,7 +115,6 @@
     "re1": "hi!",
     "re2": "alles klar!",
     "re3": "haha ok",
-    "yesterday": "Gestern, 22:14",
     "consoleOff": "Starte den Server, um Befehle einzugeben",
     "nothing": "Keine Treffer. Die echte App durchsucht ganz Modrinth.",
     "copied": "Adresse kopiert",
@@ -136,7 +137,9 @@
     "p3": "Magie und Verliese",
     "p3d": "Zauber, Bosse und Türme, die du mit Freunden erkundest.",
     "inapp": "Das funktioniert in der installierten App: Hier ist es eine Simulation.",
-    "upToDate": "Alles ist aktuell."
+    "upToDate": "Alles ist aktuell.",
+    "things": "Stein|Tiefenschiefer|Erde|Netherrack|Sand|Eichenstamm|Kies|Andesit|Bruchstein|Tuffstein|Granit|Diorit|Ton|Obsidian|Eisenerz|Steinkohle|Redstone-Erz|Kupfererz|Lapislazulierz|Golderz|Diamanterz|Smaragderz|Netherquarzerz|Antiker Schrott|Diamantspitzhacke|Fackel|Eichenholzbretter|Steinziegel|Brot|Steak|Steinaxt|Wassereimer|Glas|Leiter|Bogen|Eisenspitzhacke|Eisenschaufel|Angel|Stock|Eisenbarren|Roheisen|Bruchtiefenschiefer|Verrottetes Fleisch|Knochen|Faden|Pfeil|Kohle|Weizenkörner|Zombie|Skelett|Creeper|Spinne|Enderman|Kuh|Schwein|Ertrunkener|Lohe|Plünderer",
+    "advs": "Diamanten!|Wir müssen noch tiefer|Metallurgie|Zu viel Eisen im Blut|Mach dich fein|Technischer Fortschritt|Verzauberer|Monsterjäger|Was für ein Geschäft!|Zielübungen|Anglerglück|Die Hühnchen und die Blümchen|Das waren noch Zeiten …|Verborgen in den Tiefen|Ich habe die Knarre gesichert"
   },
   "fr": {
     "srv1": "Survie",
@@ -159,7 +162,6 @@
     "re1": "salut !",
     "re2": "bien reçu !",
     "re3": "haha ok",
-    "yesterday": "Hier, 22:14",
     "consoleOff": "Démarre le serveur pour écrire des commandes",
     "nothing": "Aucun résultat. La vraie appli cherche dans tout Modrinth.",
     "copied": "Adresse copiée",
@@ -182,7 +184,9 @@
     "p3": "Magie et donjons",
     "p3d": "Des sorts, des boss et des tours à explorer entre amis.",
     "inapp": "Ça fonctionne dans l’appli installée : ici, c’est une simulation.",
-    "upToDate": "Tout est à jour."
+    "upToDate": "Tout est à jour.",
+    "things": "Roche|Ardoise des abîmes|Terre|Netherrack|Sable|Bûche de chêne|Gravier|Andésite|Pierres|Tuf|Granite|Diorite|Argile|Obsidienne|Minerai de fer|Minerai de charbon|Minerai de redstone|Minerai de cuivre|Minerai de lapis-lazuli|Minerai d'or|Minerai de diamant|Minerai d'émeraude|Minerai de quartz du Nether|Débris antiques|Pioche en diamant|Torche|Planches de chêne|Pierre taillée|Pain|Steak|Hache en pierre|Seau d'eau|Verre|Échelle|Arc|Pioche en fer|Pelle en fer|Canne à pêche|Bâton|Lingot de fer|Fer brut|Pierres des abîmes|Chair putréfiée|Os|Ficelle|Flèche|Charbon|Graines de blé|Zombie|Squelette|Creeper|Araignée|Enderman|Vache|Cochon|Noyé|Blaze|Pillard",
+    "advs": "Des diamants !|Aller au fond des choses|L'âge du fer|Bonne pioche !|Un corps d'acier|Qualité supérieure|Enchanté !|Chasseur de monstres|Adjugé, vendu !|Dans la ligne de mire|Merci pour le poisson|Il y a de l'amour dans l'air|Le bon vieux temps|Caché dans les profondeurs|La vieille Bertha"
   },
   "pt": {
     "srv1": "Sobrevivência",
@@ -205,7 +209,6 @@
     "re1": "oi!",
     "re2": "recebido!",
     "re3": "kkkk beleza",
-    "yesterday": "Ontem, 22:14",
     "consoleOff": "Ligue o servidor para escrever comandos",
     "nothing": "Nenhum resultado. O app de verdade busca em todo o Modrinth.",
     "copied": "Endereço copiado",
@@ -228,6 +231,8 @@
     "p3": "Magia e masmorras",
     "p3d": "Feitiços, chefes e torres para explorar com os amigos.",
     "inapp": "Isto funciona no app instalado: aqui é uma simulação.",
-    "upToDate": "Tudo está atualizado."
+    "upToDate": "Tudo está atualizado.",
+    "things": "Pedra|Ardosiabissal|Terra|Netherrack|Areia|Tronco de Carvalho|Cascalho|Andesito|Pedregulho|Tufo|Granito|Diorito|Argila|Obsidiana|Minério de Ferro|Minério de Carvão|Minério de Redstone|Minério de Cobre|Minério de Lápis-Lazúli|Minério de Ouro|Minério de Diamante|Minério de Esmeralda|Minério de Quartzo do Nether|Detritos Ancestrais|Picareta de Diamante|Tocha|Tábuas de Carvalho|Tijolos de Pedra|Pão|Filé|Machado de Pedra|Balde de Água|Vidro|Escada de Mão|Arco|Picareta de Ferro|Pá de Ferro|Vara de Pesca|Graveto|Lingote de Ferro|Ferro Bruto|Pedregulho de Ardosiabissal|Carne Podre|Osso|Linha|Flecha|Carvão|Sementes de Trigo|Zumbi|Esqueleto|Creeper|Aranha|Enderman|Vaca|Porco|Afogado|Blaze|Saqueador",
+    "advs": "Diamantes!|O buraco é mais embaixo|A Idade do Ferro|Ferrou!|Quem com ferro fere...|Salto de qualidade|Aprendiz de feiticeiro|Caçador de monstros|Negócio fechado!|Boa mira|O mar está pra peixe|O amor está no ar|Anos dourados|Adeus, diamantes!|Primeiro disparo"
   }
 }
