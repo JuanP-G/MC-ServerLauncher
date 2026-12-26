@@ -110,6 +110,19 @@ public static class ImageCache
         catch { return null; }
     }
 
+    /// <summary>
+    /// The file behind an address, from disk or the network, for what is made out of a picture rather
+    /// than shown. Null for everything <see cref="GetAsync"/> gives null for.
+    /// </summary>
+    internal static Task<byte[]?> GetBytesAsync(string url) => Task.Run(async () =>
+    {
+        if (!AppHttp.IsAllowedUrl(url, TrustedHosts.Images)) return null;
+        if (ReadDisk(Disk.PathFor(url)) is { } kept) return kept;
+        if (await DownloadAsync(url, MaxIconBytes) is not { } bytes) return null;
+        Disk.Write(url, bytes);
+        return bytes;
+    });
+
     private static async Task<Bitmap?> LoadAsync(string url, string key, int maxBytes, int maxWidth)
     {
         var path = Disk.PathFor(url);

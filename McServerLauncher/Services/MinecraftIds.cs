@@ -6,11 +6,9 @@ namespace McServerLauncher.Services;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Deliberately not translated. There are well over a thousand blocks and items, more with every
-/// version and every mod, and translating them would mean either shipping Minecraft's own language
-/// files or leaving most of a player's list in English anyway with a handful of words in the middle
-/// in Spanish. What is translated is the label above the list; what is in it is the game's own
-/// vocabulary, which is what people read on the wiki and type into commands.
+/// What a thing is called when the game's own names are not at hand (see <see cref="GameFiles"/>): they
+/// are downloaded, so there may be no connection, and a mod may bring none. Not translated here: there
+/// are well over a thousand blocks and items, more with every version.
 /// </para>
 /// <para>
 /// The namespace is dropped only when it is <c>minecraft</c>. A block from a mod keeps it, because

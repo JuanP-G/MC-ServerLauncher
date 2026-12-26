@@ -36,43 +36,69 @@ public class PlayersTabBindingTests
         var current = type;
         foreach (var part in path.Split('.'))
         {
-            var property = current.GetProperty(part, BindingFlags.Public | BindingFlags.Instance);
+            // An interface does not list what it takes from the ones it extends (a list's Count).
+            var property = current.GetInterfaces().Prepend(current)
+                .Select(t => t.GetProperty(part, BindingFlags.Public | BindingFlags.Instance)).FirstOrDefault(p => p is not null);
             Assert.True(property is not null,
                 $"{current.Name} has no property «{part}», which {where} binds to ({path})");
             current = property!.PropertyType;
         }
     }
 
-    /// <summary>
-    /// The profile has three kinds of item template, and each binds to a different row.
-    /// </summary>
-    /// <remarks>
-    /// Two of them are the "most of what" lists — blocks broken and items used — and the third is a
-    /// line of the player's activity. They are told apart by what they contain rather than by their
-    /// order in the file, so adding a fourth card above them does not quietly start checking the
-    /// wrong type.
-    /// </remarks>
-    [Fact]
-    public void EveryNameTheProfileBindsToExists()
+    /// <summary>What the pieces of the profile bind to, when it is not the profile itself.</summary>
+    private static readonly Dictionary<string, Type> Pieces = new()
     {
-        var view = View("PlayerDetailsView.axaml");
-        var templates = Templates(view);
-        Assert.NotEmpty(templates);
+        ["Activity"] = typeof(PlayerActivityViewModel),
+        ["Curiosities"] = typeof(StatListViewModel),
+    };
 
-        foreach (var name in BoundNames(Outside(view, templates)))
-            AssertResolves(typeof(PlayerDetailsViewModel), name, "PlayerDetailsView");
+    /// <summary>The profile, the pieces of it with a context of their own and their templates.</summary>
+    [Theory]
+    [InlineData("PlayerDetailsView.axaml", typeof(PlayerDetailsViewModel))]
+    [InlineData("StatListView.axaml", typeof(StatListViewModel))]
+    [InlineData("GamePictureView.axaml", typeof(GameRowViewModel))]
+    public void EveryNameTheProfileBindsToExists(string file, Type context)
+    {
+        System.Xml.Linq.XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+        var seen = 0;
 
-        foreach (var template in templates)
+        void Walk(System.Xml.Linq.XElement element, Type type)
         {
-            var isBar = template.Contains("Percent", StringComparison.Ordinal);
-            foreach (var name in BoundNames(template))
-                AssertResolves(isBar ? typeof(StatBarViewModel) : typeof(PlayerEventRowViewModel), name,
-                    isBar ? "a row of a blocks list" : "a line of a player's activity");
+            // Every template of these views says what it is of.
+            if (element.Name.LocalName == "DataTemplate")
+                type = (string?)element.Attribute("DataType") is { } of
+                    ? typeof(PlayerDetailsViewModel).Assembly.GetType("McServerLauncher.ViewModels." + of["vm:".Length..], true)!
+                    : typeof(object);
+
+            // The style of the lines of a list is theirs, the same as their template.
+            if (element.Name.LocalName == "Style" && (string?)element.Attribute("Selector") is { } on && on.EndsWith("ContentPresenter"))
+                type = element.Ancestors().First(e => e.Name.LocalName == "ItemsControl").Descendants()
+                    .Where(e => e.Name.LocalName == "DataTemplate").Select(e => (string)e.Attribute("DataType")!)
+                    .Select(of => typeof(PlayerDetailsViewModel).Assembly.GetType("McServerLauncher.ViewModels." + of["vm:".Length..], true)!)
+                    .First();
+
+            // Its own context is asked for from the one it is in.
+            if (element.Attribute("DataContext") is { } own)
+            {
+                var name = BoundNames(own.Value).Single();
+                AssertResolves(type, name, file);
+                type = Pieces.GetValueOrDefault(name) ?? type.GetProperty(name)!.PropertyType;
+            }
+            foreach (var attribute in element.Attributes().Where(a => a.Name.LocalName != "DataContext" && a.Name != x + "DataType"))
+            {
+                foreach (var name in BoundNames(attribute.Value))
+                {
+                    AssertResolves(type, name, file);
+                    seen++;
+                }
+                foreach (Match m in Regex.Matches(attribute.Value, @"\{Binding #Profile\.DataContext\.([A-Za-z0-9_.]+)"))
+                    AssertResolves(typeof(PlayerDetailsViewModel), m.Groups[1].Value, file);
+            }
+            foreach (var child in element.Elements()) Walk(child, type);
         }
 
-        // Both kinds are actually present, so neither branch above can be vacuously satisfied.
-        Assert.Contains(templates, t => t.Contains("Percent", StringComparison.Ordinal));
-        Assert.Contains(templates, t => t.Contains("TimeText", StringComparison.Ordinal));
+        Walk(System.Xml.Linq.XDocument.Parse(View(file)).Root!, context);
+        Assert.True(seen > 0);
     }
 
     /// <summary>
@@ -100,11 +126,23 @@ public class PlayersTabBindingTests
                 if (name.StartsWith("DataContext.", StringComparison.Ordinal))
                     AssertResolves(typeof(ServerPlayersViewModel), name["DataContext.".Length..],
                         "a row of the Players tab");
-                else if (template.Contains("History.OpenCommand", StringComparison.Ordinal))
-                    AssertResolves(typeof(PlayerRowViewModel), name, "a row of the player list");
+                else
+                    AssertResolves(typeof(PlayerRowViewModel), name, "a player's row");
             }
 
         Assert.Contains("DataContext.History.OpenCommand", view);
+    }
+
+    /// <summary>The pieces the rows, the cards and the profile share are all about one player.</summary>
+    [Theory]
+    [InlineData("PlayerHeadView.axaml")]
+    [InlineData("PlayerActionsView.axaml")]
+    [InlineData("PlayerBanQuestion.axaml")]
+    public void EveryNameAPlayersPiecesBindToExists(string file)
+    {
+        var names = BoundNames(View(file)).ToList();
+        Assert.NotEmpty(names);
+        foreach (var name in names) AssertResolves(typeof(PlayerRowViewModel), name, file);
     }
 
     [Fact]

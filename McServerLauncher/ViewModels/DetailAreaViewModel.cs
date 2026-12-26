@@ -249,7 +249,7 @@ public sealed partial class DetailAreaViewModel : ObservableObject
 
         // Forgetting a server's players happens the moment it is confirmed, not on Save, so the
         // Players tab would otherwise go on listing people whose history is no longer there.
-        panel.HistoryCleared += () => server.Players.History.Refresh();
+        panel.HistoryCleared += () => server.Players.List.RequestRefresh();
         return panel;
     }
 

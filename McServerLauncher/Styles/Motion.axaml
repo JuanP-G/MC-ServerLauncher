@@ -235,8 +235,16 @@
     <!-- ===================== NEW SERVER =====================
          The cards of the first step: one click and on. Background and edge already fade like on any
          button; on top of that the arrow steps forward a little under the pointer, which is what
-         says "this takes you somewhere". -->
-    <Style Selector="Button.origin :is(Control).go">
+         says "this takes you somewhere". A player's row does the same: it opens their profile. -->
+    <Style Selector="Border.playerrow">
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.14" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.14" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.origin :is(Control).go, Border.playerrow :is(Control).go">
         <Setter Property="RenderTransform" Value="translateX(0px)" />
         <Setter Property="Opacity" Value="0.55" />
         <Setter Property="Transitions">
@@ -246,7 +254,7 @@
             </Transitions>
         </Setter>
     </Style>
-    <Style Selector="Button.origin:pointerover :is(Control).go">
+    <Style Selector="Button.origin:pointerover :is(Control).go, Border.playerrow:pointerover :is(Control).go">
         <Setter Property="RenderTransform" Value="translateX(5px)" />
         <Setter Property="Opacity" Value="1" />
     </Style>

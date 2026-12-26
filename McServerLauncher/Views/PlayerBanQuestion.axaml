@@ -1,0 +1,133 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:McServerLauncher.ViewModels"
+             xmlns:views="using:McServerLauncher.Views"
+             xmlns:loc="using:McServerLauncher.Localization"
+             xmlns:ic="using:FluentIcons.Avalonia"
+             x:Class="McServerLauncher.Views.PlayerBanQuestion"
+             x:DataType="vm:PlayerRowViewModel"
+             x:CompileBindings="False"
+             Background="Transparent">
+    <!-- Asked where the player is, not in a window: who is about to be banned stays in sight. It takes the
+         place of what was there and needs no more room than it, so nothing around it moves.
+         Painted, if with nothing: a click between its buttons, or on its edge, must stop here and not reach
+         what opens the profile. -->
+    <UserControl.Styles>
+        <!-- One line, for a row of the list and the profile... -->
+        <Style Selector="StackPanel#Reply">
+            <Setter Property="Grid.Column" Value="2" />
+        </Style>
+        <Style Selector="TextBox#Reason">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Margin" Value="12,0,8,0" />
+        </Style>
+        <Style Selector="TextBlock#Hint">
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="TextBlock#Question">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="MaxLines" Value="2" />
+        </Style>
+        <Style Selector="ic|FluentIcon#CancelIcon">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <!-- About an operator there is one thing more to answer. It goes where the explanation was, which the
+             box for the reason also gives when pointed at. The margin takes back the room a box to tick keeps
+             around itself, or the row would grow. -->
+        <Style Selector="CheckBox#TakesOpAway">
+            <Setter Property="Margin" Value="0,-6" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="Grid#Who:not(.op) CheckBox#TakesOpAway, Grid#Who.op TextBlock#Hint">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|PlayerBanQuestion:not(.card) Grid#Who.op TextBlock#Question">
+            <Setter Property="TextWrapping" Value="NoWrap" />
+        </Style>
+        <Style Selector="TextBlock#TakesOpShort">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <!-- In a narrow window what gives way is the explanation and a word, not the room for the reason... -->
+        <Style Selector="views|PlayerBanQuestion.narrow:not(.card)">
+            <Style Selector="^ TextBlock#Hint, ^ TextBlock#CancelText, ^ TextBlock#TakesOpLong">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="^ ic|FluentIcon#CancelIcon, ^ TextBlock#TakesOpShort">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </Style>
+        <Style Selector="views|PlayerBanQuestion.tight TextBlock#TakesOpLong">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|PlayerBanQuestion.tight TextBlock#TakesOpShort">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <!-- ...or one thing under another, for a card. -->
+        <Style Selector="views|PlayerBanQuestion.card Grid#Who">
+            <Setter Property="Grid.ColumnSpan" Value="3" />
+        </Style>
+        <Style Selector="views|PlayerBanQuestion.card TextBlock#Hint">
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="views|PlayerBanQuestion.card TextBox#Reason">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="3" />
+            <Setter Property="Margin" Value="0,8" />
+        </Style>
+        <Style Selector="views|PlayerBanQuestion.card StackPanel#Reply">
+            <Setter Property="Grid.Row" Value="2" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="3" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="views|PlayerHeadView">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|PlayerBanQuestion.card:not(.tall) views|PlayerHeadView">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="views|PlayerBanQuestion.card.tall StackPanel#Reply">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,Auto" VerticalAlignment="Center">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*" />
+            <ColumnDefinition Width="2*" MinWidth="140" MaxWidth="420" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Grid x:Name="Who" Classes.op="{Binding IsOp}" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" VerticalAlignment="Center">
+            <views:PlayerHeadView Grid.RowSpan="2" Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center" />
+            <TextBlock x:Name="Question" Grid.Column="1" Text="{Binding BanQuestion}" FontWeight="SemiBold"
+                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding BanQuestion}" />
+            <TextBlock x:Name="Hint" Grid.Row="1" Grid.Column="1" Classes="statLabel" Text="{loc:Loc Players_BanReasonHint}"
+                       ToolTip.Tip="{loc:Loc Players_BanReasonHint}" />
+            <CheckBox x:Name="TakesOpAway" Grid.Row="1" Grid.Column="1" IsChecked="{Binding TakesOpAway}"
+                      ToolTip.Tip="{loc:Loc Players_BanTakesOpTip}">
+                <Panel>
+                    <TextBlock x:Name="TakesOpLong" Text="{loc:Loc Players_BanTakesOp}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                    <TextBlock x:Name="TakesOpShort" Text="{loc:Loc RemoveOp}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                </Panel>
+            </CheckBox>
+        </Grid>
+        <TextBox x:Name="Reason" Text="{Binding BanReason}" MaxLength="200" PlaceholderText="{loc:Loc Players_BanReason}"
+                 VerticalAlignment="Center" ToolTip.Tip="{loc:Loc Players_BanReasonHint}">
+            <TextBox.KeyBindings>
+                <KeyBinding Gesture="Enter" Command="{Binding ConfirmBanCommand}" />
+                <KeyBinding Gesture="Escape" Command="{Binding CancelBanCommand}" />
+            </TextBox.KeyBindings>
+        </TextBox>
+        <StackPanel x:Name="Reply" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Button Content="{loc:Loc Ban}" Padding="10,3" Background="{StaticResource DangerButton}" Foreground="White"
+                    Command="{Binding ConfirmBanCommand}" />
+            <Button Padding="10,3" Command="{Binding CancelBanCommand}" AutomationProperties.Name="{loc:Loc Cancel}">
+                <Panel>
+                    <TextBlock x:Name="CancelText" Text="{loc:Loc Cancel}" />
+                    <ic:FluentIcon x:Name="CancelIcon" Icon="Dismiss" ToolTip.Tip="{loc:Loc Cancel}" />
+                </Panel>
+            </Button>
+        </StackPanel>
+    </Grid>
+</UserControl>

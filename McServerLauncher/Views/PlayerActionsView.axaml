@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:McServerLauncher.ViewModels"
+             xmlns:loc="using:McServerLauncher.Localization"
+             x:Class="McServerLauncher.Views.PlayerActionsView"
+             x:DataType="vm:PlayerRowViewModel"
+             x:CompileBindings="False"
+             ClipToBounds="False">
+    <!-- What can be done to a player, wherever they are shown: a row, a card or their profile.
+         Not clipped: the buttons rise 1 px under the pointer, and this is exactly as tall as they are. -->
+    <WrapPanel ItemSpacing="6" LineSpacing="6" ItemsAlignment="Center">
+        <Button Content="{Binding OpText}" Padding="10,3" Command="{Binding ToggleOpCommand}" IsVisible="{Binding CanToggleOp}" />
+        <Button Content="{loc:Loc Kick}" Padding="10,3" Command="{Binding KickCommand}" IsVisible="{Binding CanKick}" />
+        <!-- Red letters, not a red button: in a list of thirty, thirty red buttons say nothing. -->
+        <Button Content="{loc:Loc Ban}" Padding="10,3" Foreground="{StaticResource DangerIcon}"
+                Command="{Binding AskBanCommand}" IsVisible="{Binding CanChange}" />
+        <Button Content="{loc:Loc Unban}" Padding="10,3" Command="{Binding UnbanCommand}" IsVisible="{Binding CanUnban}" />
+    </WrapPanel>
+</UserControl>

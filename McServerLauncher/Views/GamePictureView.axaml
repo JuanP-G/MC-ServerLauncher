@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:McServerLauncher.ViewModels"
+             x:Class="McServerLauncher.Views.GamePictureView"
+             x:DataType="vm:GameRowViewModel"
+             x:CompileBindings="False"
+             IsVisible="{Binding HasPictures}">
+    <!-- A block, an item or a mob, as the game draws it: enlarged by whole pixels, never blurred. The
+         size is whatever the view that uses it says. -->
+    <Image Source="{Binding Picture}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None" />
+</UserControl>
