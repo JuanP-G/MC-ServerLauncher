@@ -110,7 +110,7 @@
 
   function server(p){
     const s = Object.assign({ id: nextId++, state: 'off', players: [], known: [], left: {}, ops: [], white: [], whiteOn: false, banned: [], why: {}, installed: [], backups: [],
-      log: [], cfg: {}, max: 20, cpu: 0, ram: 0, cpuH: [], ramH: [], up: 0, disk: [0.3, 0, 0.02, 0.4], motd: [p.name, ''], seed: '-4172144997902289642' }, p);
+      chat: [], unread: 0, log: [], cfg: {}, max: 20, cpu: 0, ram: 0, cpuH: [], ramH: [], up: 0, disk: [0.3, 0, 0.02, 0.4], motd: [p.name, ''], seed: '-4172144997902289642' }, p);
     s.ramBase = s.ram || 2.2;
     for (let i = 0; i < 40; i++) { s.cpuH.push(s.cpu + Math.sin(i / 3) * 2); s.ramH.push(s.ram * (0.86 + i * 0.0035)); }
     return s;
@@ -138,7 +138,8 @@
     const tun = (name, addr, port, paused) => ({ id: nextId++, name, addr, port, paused: !!paused });
     S = { servers: [sv, cr, ad, sk], linked: true, set: {}, colors: Object.assign({}, COLORS), read: Object.fromEntries(D.news.map((_, i) => [i, i > 0])),
       tunnels: [tun(cr.name, cr.addr, 25566), tun(cr.name + ' 2', 'builds-castle-2.gl.joinmc.link', 25566), tun('old-test', 'old-test.gl.joinmc.link', 25590), tun('Skyblock', sk.addr, 25568), tun(sv.name, sv.addr, 25565)] };
-    ui = { sec: 'servers', sel: sv.id, tab: 'console', kinds: {}, find: '', cmd: '', hist: [], q: {}, bk: 'all', nf: 'all', side: 0, sort: 0, page: 'look', set: 'general', news: 0, draft: {} };
+    [sv, cr].forEach(s => { s.chat = s.log.filter(inChat); });
+    ui = { sec: 'servers', sel: sv.id, tab: 'console', kinds: {}, find: '', cmd: '', msg: '', hist: [], q: {}, bk: 'all', nf: 'all', side: 0, sort: 0, page: 'look', set: 'general', news: 0, draft: {} };
   }
 
   const cur = () => S.servers.find(s => s.id === ui.sel);
@@ -158,9 +159,29 @@
       ['Preparing level "world"', 'info', 4], ['Preparing spawn area: 100%', 'info', 6], ['Done (' + (native ? '0.412' : '8.914') + 's)! For help, type "help"', 'info', 6]]);
   }
 
+  // The chat is the part of the console that is conversation: what is said, and who comes and goes.
+  const inChat = l => l.kind === 'chat' || l.kind === 'players' && / (joined|left) the game$/.test(l.text);
+  const chatting = s => s.id === ui.sel && ui.sec === 'servers' && ui.tab === 'chat' && !ui.view;
+  function heard(s, l){
+    s.chat.push(l); if (s.chat.length > 120) s.chat.shift();
+    l.born = performance.now();
+    if (chatting(s)) return rise(render);
+    if (l.text[0] === '<') s.unread++;
+    const b = s.id === ui.sel && root.querySelector('[data-unread]'); if (b) b.textContent = unread(s);
+  }
+  // The conversation goes up to make room for what has come, instead of jumping.
+  function rise(draw){
+    const box = root.querySelector('.msgs'), was = box ? box.scrollHeight : 0, end = box && box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+    draw();
+    const now = root.querySelector('.msgs'), by = now && end ? now.scrollHeight - was : 0;
+    if (by > 0 && !matchMedia('(prefers-reduced-motion:reduce)').matches) [...now.children].forEach(e => e.animate({ translate: ['0 ' + by + 'px', '0 0'] }, { duration: 180, easing: 'ease-out' }));
+  }
+  const unread = s => s.unread > 9 ? '9+' : s.unread || '';
+
   function log(s, text, kind){
     const l = { t: clock(), text, kind: kind || 'info' };
     s.log.push(l); if (s.log.length > 220) s.log.shift();
+    if (inChat(l)) heard(s, l);
     if (s.id !== ui.sel || ui.sec !== 'servers' || ui.tab !== 'console' || ui.view) return;
     const box = root.querySelector('.log'); if (!box) return;
     const end = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
@@ -306,7 +327,8 @@
 
   function detail(s){
     const busy = s.state === 'starting' || s.state === 'stopping';
-    const tab = (id, label) => '<button type="button" role="tab" aria-selected="' + (ui.tab === id) + '" class="' + (ui.tab === id ? 'on' : '') + '" data-a="tab:' + id + '">' + esc(label) + '</button>';
+    if (ui.tab === 'chat') s.unread = 0;
+    const tab = (id, label, more) => '<button type="button" role="tab" aria-selected="' + (ui.tab === id) + '" class="' + (ui.tab === id ? 'on' : '') + '" data-a="tab:' + id + '">' + esc(label) + (more || '') + '</button>';
     const total = s.disk.reduce((a, b) => a + b, 0), f = family(s);
     if (ui.tab === 'mods' && !f) ui.tab = 'console';
     return (ui.del ? '<div class="band bad">' + '<span>' + esc(t('Del_ConfirmFmt', s.name)) + '</span>' + btn(t('Del_Delete'), 'delyes', 0, 'danger') + btn(t('Cancel'), 'delno') + '</div>' : '') +
@@ -317,8 +339,8 @@
       '<div class="stats"><div class="c" data-live="cpu">' + cpuBox(s) + '</div><div class="c" data-live="ram">' + ramBox(s) + '</div><div class="c" data-live="up">' + upBox(s) + '</div><div class="c"><small>' + t('Port') + '</small><b>' + s.port + '</b></div><div class="c" data-live="tps">' + tpsBox(s) + '</div></div>' +
       '<div class="c play"><div><b>Playit.gg</b><small>' + (s.addr && S.linked ? t('Playit_Active') : t('Playit_Stopped')) + '</small></div><input class="in" readonly aria-label="Playit.gg" value="' + esc(s.addr || '') + '" placeholder="' + esc(t('Tunnel_Placeholder')) + '">' +
       (s.addr ? btn(t('Copy'), 'copy:' + s.addr, 'copy') : btn(t('Tun_Fix_Create'), 'mktun:' + s.id, 'add')) + btn(t('Nav_Tunnels'), 'sec:tunnels', 'globe') + btn(t('Net_TestButton'), 'nettest', 'pulse') + '<p>' + (s.addr ? t('Tunnel_StateReady') : t('Tunnel_StateNoTunnel')) + '</p></div>' +
-      '<div class="tabs" role="tablist">' + tab('console', t('Console')) + tab('players', t('Players')) + (f ? tab('mods', t(f === 'Mods' ? 'Mods' : 'Plugins')) : '') + tab('backups', t('Backups')) + '</div>' +
-      '<div class="tab">' + { console: consoleTab, players: playersTab, mods: modsTab, backups: backupsTab }[ui.tab](s, busy) + '</div>';
+      '<div class="tabs" role="tablist">' + tab('console', t('Console')) + tab('chat', t('Chat_Tab'), '<em data-unread ' + tip(t('Chat_UnreadTip')) + '>' + unread(s) + '</em>') + tab('players', t('Players')) + (f ? tab('mods', t(f === 'Mods' ? 'Mods' : 'Plugins')) : '') + tab('backups', t('Backups')) + '</div>' +
+      '<div class="tab">' + { console: consoleTab, chat: chatTab, players: playersTab, mods: modsTab, backups: backupsTab }[ui.tab](s, busy) + '</div>';
   }
 
   const lineShown = l => !ui.kinds[l.kind] && (!ui.find || l.text.toLowerCase().includes(ui.find.toLowerCase()));
@@ -364,6 +386,24 @@
   // It takes the place of what was in the row or the card, which keeps its room: nothing around it moves.
   const banQuestion = (s, p) => ui.ban !== p ? '' : '<form class="pq" data-f="ban"><div>' + faceOf(s, p) + '<p><b>' + esc(t('Players_BanQuestionFmt', p)) + '</b>' + (s.ops.includes(p) ? takesOp() : '<small>' + t('Players_BanReasonHint') + '</small>') + '</p>' + input('q.ban', ui.q.ban, t('Players_BanReason'), 'maxlength="200" title="' + t('Players_BanReasonHint') + '"') + '<span class="line"><button class="b danger">' + t('Ban') + '</button><button type="button" class="b" data-a="banno" aria-label="' + t('Cancel') + '"><span>' + t('Cancel') + '</span>' + ic('dismiss') + '</button></span></div></form>';
   const asking = p => ui.ban === p ? ' ask' : '';
+  // A message from here has the server's own picture. One that has just come slides in from its side; the page is
+  // drawn again at every beat, so it takes up the slide where it was.
+  function chatTab(s){
+    const on = s.state === 'on', SLIDE = 180;
+    let last = '';
+    const rows = s.chat.map(l => {
+      const age = performance.now() - l.born, come = age < SLIDE, late = come ? ' style="animation-delay:-' + Math.round(age) + 'ms"' : '', cls = come ? ' come' : '';
+      const m = /^(?:<([^>]+)>|\[Server\]) (.*)$/.exec(l.text), at = l.t.slice(0, 5);
+      if (!m) { last = ''; const w = l.text.split(' ')[0]; return '<p class="' + cls + '"' + late + '>' + esc(t(/joined/.test(l.text) ? 'Chat_JoinedFmt' : 'Chat_LeftFmt', w)) + ' · ' + at + '</p>'; }
+      const who = m[1] || '', first = who !== last || !last && !who; last = who || ' ';
+      return '<div class="' + (who ? '' : 'me') + cls + '"' + late + '>' + (first ? '<small><b>' + esc(who || t('Chat_Me')) + '</b> ' + at + '</small>' : '') +
+        (!first ? '' : who ? '<button type="button" class="cf" data-a="who:' + esc(who) + '" title="' + esc(t('Chat_PersonTip')) + '">' + faceOf({ players: [] }, who) + '</button>' : '<i class="cf">' + face(s) + '</i>') + '<span>' + esc(m[2]) + '</span></div>';
+    }).join('');
+    return '<div class="cht"><div><div class="c scr msgs" data-s="chat" tabindex="0" role="log" aria-label="' + t('Chat_Tab') + '">' + (rows ? '<p><b>' + t('Chat_Today') + '</b></p>' + rows : '<div class="none">' + ic('chat') + t('Chat_Empty') + '</div>') + '</div>' +
+      (on ? '<form class="cmd" data-f="msg">' + input('msg', ui.msg, t('Chat_Placeholder'), 'maxlength="256"') + '<button class="b pri send" ' + (ui.msg.trim() ? '' : 'disabled') + '>' + ic('send') + '<span>' + t('Send') + '</span></button></form>'
+        : '<div class="cmd off"><span>' + t(s.state === 'off' ? 'Chat_ServerOff' : 'Chat_ServerBusy') + '</span>' + (s.state === 'off' ? btn(t('Start'), 'start', 'play') : '') + '</div>') + '</div>' +
+      '<div class="c cwho"><b>' + t('Chat_Online') + ' (' + s.players.length + ')</b>' + (s.players.length ? s.players.slice().sort().map(p => '<button type="button" data-a="who:' + esc(p) + '" title="' + esc(t('Chat_PersonTip')) + '">' + faceOf(s, p, 's') + '<span>' + esc(p) + '</span></button>').join('') : '<small>' + t('Chat_Nobody') + '</small>') + '</div></div>';
+  }
 
   function playersTab(s){
     if (ui.player) return playerCard(s, ui.player);
@@ -757,14 +797,14 @@
 
   function render(){
     const pos = {}, a = document.activeElement, held = a && root.contains(a) ? { k: a.dataset.k, a: a.dataset.a, s: a.selectionStart, e: a.selectionEnd } : null;
-    const box = root.querySelector('.log'), atEnd = !box || box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+    const box = root.querySelector('.log,.msgs'), atEnd = !box || box.scrollHeight - box.scrollTop - box.clientHeight < 40;
     root.querySelectorAll('[data-s]').forEach(e => { pos[e.dataset.s] = e.scrollTop; });
     const view = [ui.sec, ui.view, ui.sel, ui.tab, ui.page, ui.set, ui.player].join();
     root.innerHTML = rail() + '<div class="body v-' + ui.sec + (view === lastView ? '' : ' fresh') + '">' + { servers: serversView, tunnels: tunnelsView, news: newsView, settings: settingsView, about: aboutView }[ui.sec]() + '</div>' + '<div class="toasts" role="status">' + toasts.map(x => '<div>' + ic('checkmark_circle') + esc(x) + '</div>').join('') + '</div>';
     nameFields();
     paint();
     root.querySelectorAll('[data-s]').forEach(e => { if (view === lastView && pos[e.dataset.s]) e.scrollTop = pos[e.dataset.s]; });
-    const now = root.querySelector('.log'); if (now && (atEnd || view !== lastView)) now.scrollTop = now.scrollHeight;
+    const now = root.querySelector('.log,.msgs'); if (now && (atEnd || view !== lastView)) now.scrollTop = now.scrollHeight;
     lastView = view;
     if (held) {
       const e = held.k ? root.querySelector('[data-k="' + held.k + '"]') : held.a ? [...root.querySelectorAll('[data-a]')].find(x => x.dataset.a === held.a && !x.disabled) : null;
@@ -790,7 +830,7 @@
     pic: v => { const L = ['grass_side', 'stone', 'oak_log', 'sand', 'gravel'], s = cur(), now = cfgOf(s, 'pic', s.pic || (s.grass ? 'grass_side' : '')); ui.draft.pic = v === '0' ? '' : L[(L.indexOf(now) + 1) % L.length]; },
     mcol: v => { ui.draft.st = { c: v, f: look(cur()).st.f }; }, mfmt: v => { const m = look(cur()).st; ui.draft.st = { c: m.c, f: m.f.includes(v) ? m.f.filter(x => x !== v) : m.f.concat(v) }; }, mclr: () => { ui.draft.st = { c: '7', f: [] }; },
     sec: v => go({ sec: v }), tab: v => { ui.tab = v; ui.player = ui.ban = ''; }, kind: v => { ui.kinds[v] = !ui.kinds[v]; },
-    sel: v => go({ sel: +v, find: '' }), del: () => { go({ del: 1 }); }, delno: () => { ui.del = 0; },
+    sel: v => go({ sel: +v, find: '', msg: '' }), del: () => { go({ del: 1 }); }, delno: () => { ui.del = 0; },
     delyes: () => { const s = cur(); s.state = 'off'; S.servers = S.servers.filter(x => x !== s); go({ sel: (S.servers[0] || {}).id }); },
     start: () => start(cur()), stop: () => stop(cur()), restart: () => { const s = cur(); stop(s, () => start(s)); },
     clear: () => { cur().log = []; }, help: () => { ui.help = !ui.help; },
@@ -800,7 +840,7 @@
     ban: v => { ui.ban = v; ui.q.ban = ''; ui.q.takeop = S.takeop; render(); const e = root.querySelector('[data-k="q.ban"]'); if (e) e.focus({ preventScroll: true }); return 1; }, banno: () => { ui.ban = ''; },
     pf: v => { ui.pf = v; ui.ban = ''; }, pgrid: v => { S.pgrid = !!v; },
     unwhite: v => { const s = cur(); s.white = s.white.filter(x => x !== v); }, white: () => { const s = cur(); s.whiteOn = !s.whiteOn; },
-    player: v => { ui.player = v; ui.pt = ui.pact = ''; ui.all = {}; }, pt: v => { ui.pt = v; }, pact: v => { ui.pact = v; }, pall: v => { ui.all = Object.assign({}, ui.all, { [v]: !ui.all[v] }); },
+    player: v => { ui.player = v; ui.pt = ui.pact = ''; ui.all = {}; }, who: v => { ui.tab = 'players'; ui.player = v; ui.pt = ui.pact = ''; ui.all = {}; }, pt: v => { ui.pt = v; }, pact: v => { ui.pact = v; }, pall: v => { ui.all = Object.assign({}, ui.all, { [v]: !ui.all[v] }); },
     install: v => { const s = cur(); ui.inst = v; later(1300, () => { ui.inst = ''; s.installed.push({ slug: v, on: 1 }); toast(o('installed', (D.store[v] || {}).title || v)); }); },
     packs: v => { ui.packs = +v; ui.pack = ''; ui.packed = 0; },
     pack: v => { const p = PACKS.find(x => x.id === v); if (ui.view === 'new') { ui.nw.pack = v; if (p) { ui.nw.type = p.type; ui.nw.ver = p.ver; ui.nw.name = ui.nw.name || o(v); } } else ui.pack = v; },
@@ -855,7 +895,7 @@
   }
   // The boxes that write straight to the state, by name: a key taken from the page could write anywhere in it.
   function typed(k, v){
-    if (k === 'cmd') ui.cmd = v; else if (k === 'find') ui.find = v; else if (k === 'tname') ui.tname = v;
+    if (k === 'cmd') ui.cmd = v; else if (k === 'msg') ui.msg = v; else if (k === 'find') ui.find = v; else if (k === 'tname') ui.tname = v;
     else if (k === 'sort') ui.sort = v; else if (k === 'lver') ui.lver = v; else if (k === 'lsnap') ui.lsnap = v;
   }
   function onInput(e){
@@ -866,6 +906,7 @@
     if (d < 0) typed(k, v); else { const g = k.slice(0, d), f = k.slice(d + 1); ({ q: ui.q, nw: ui.nw, c: ui.draft, col: S.colors, set: S.set })[g][f] = v; }
     if (d > 0 && k.slice(0, d) === 'col') { paint(); const h = root.querySelector('[data-k="hex.' + k.slice(4) + '"]'); if (h) h.value = v.toUpperCase(); return; } // drawing again would shut the colour picker
     if (k === 'cmd') { ui.noSuggest = 0; root.querySelector('.sug').innerHTML = suggestBox(); root.querySelector('.send').disabled = !v.trim(); }
+    else if (k === 'msg') root.querySelector('.send').disabled = !v.trim();
     else if (k === 'tname' || k === 'nw.name' || k === 'nw.seed' || k === 'nw.port' || k === 'nw.rmin' || k === 'nw.rmax' || k === 'q.white' || k === 'q.ban' || k === 'q.takeop') return;
     else render();
   }
@@ -880,6 +921,7 @@
   function onSubmit(e){
     e.preventDefault(); const f = e.target.dataset.f, s = cur();
     if (f === 'cmd') { const c = ui.cmd; ui.cmd = ''; ui.at = undefined; command(s, c); const b = root.querySelector('.log'); render(); if (b) root.querySelector('.log').scrollTop = 1e6; return; }
+    if (f === 'msg') { const m = ui.msg.trim(); ui.msg = ''; if (m) command(s, 'say ' + m); render(); root.querySelector('.msgs').scrollTop = 1e6; return; }
     if (f === 'ban') { const p = ui.ban; ui.ban = ''; admin(s, 'ban', p, (ui.q.ban || '').trim()); if (s.ops.includes(p) && (S.takeop = ui.q.takeop)) admin(s, 'deop', p); }
     if (f === 'white') { const w = (ui.q.white || '').trim(), n = everybody(s).find(p => p.toLowerCase() === w.toLowerCase()) || w; if (n && !s.white.includes(n)) s.white.push(n); if (n) s.whiteOn = true; ui.q.white = ''; }
     if (f === 'tren') { const x = S.tunnels.find(y => y.id === ui.tren); if (ui.tname.trim()) x.name = ui.tname.trim(); ui.tren = 0; }
@@ -931,7 +973,7 @@
     new IntersectionObserver(l => { seen = l[0].isIntersecting; }).observe(win);
     // A console nobody has touched stays at its end when the window changes size.
     scale(); new ResizeObserver(scale).observe(win);
-    new ResizeObserver(() => { const l = root.querySelector('.log'); if (l && !root.classList.contains('live')) l.scrollTop = l.scrollHeight; }).observe(root);
+    new ResizeObserver(() => { const l = root.querySelector('.log,.msgs'); if (l && !root.classList.contains('live')) l.scrollTop = l.scrollHeight; }).observe(root);
     setInterval(tick, 1000);
     // Links of the page that open a screen of the app: <a href="#demo" data-demo="backups">.
     document.addEventListener('click', e => {
