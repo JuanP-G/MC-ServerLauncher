@@ -580,14 +580,16 @@ la ventana real con un ratón y un teclado simulados y no muestra nada en la pan
 | Escena | Qué produce |
 |---|---|
 | `tour`, `create`, `internet`, `network`, `mods`, `console`, `backups`, `update` | El GIF con ese nombre en `docs/media/en` y `docs/media/es` |
-| `screenshots` | `main.png`, `players.png`, `new-server.png` y `settings.png` de `docs/screenshots`, que están en inglés |
+| `screenshots` | `main.png`, `players.png`, `player-profile.png`, `player-blocks.png`, `new-server.png` y `settings.png` de `docs/screenshots`, que están en inglés |
 | `views` | Todas las secciones en reposo, para mirarlas deprisa. No se publica |
 
 `install.gif`, los `modpack-*.png` y `mods-plugins.png` aún no tienen escena: se capturaron de otra manera.
 
 - **No toca los datos de quien lo ejecuta.** Cada grabación tiene una carpeta de usuario temporal que se borra al
   acabar, y el grabador se niega a empezar si la app fuera a usar una carpeta de fuera. Los servidores y la
-  cuenta de Playit son inventados.
+  cuenta de Playit son inventados. También los jugadores: se llaman como las pieles del propio juego y sus caras salen
+  de `web/_tools/mc-src/faces.png`, porque las reales serían las de quien tenga ese nombre. Lo que enseña una
+  ficha se inventa en `Play.cs`, con las imágenes del juego que ya tiene la simulación de la web.
 - **`tour`, `mods`, `create`, `internet`, `network`, `screenshots` y `views` usan Internet**: la tienda, la lista
   de versiones de Minecraft y el ping a Playit son los reales de ese momento, medidos desde ese ordenador.
 - La ventana se carga sin su propio código, que abriría los datos reales. Lo que hace ese código hay que

@@ -134,6 +134,14 @@ public class AppSettings
     /// <summary>The notification that the Discord presence switched itself on has been shown.</summary>
     public bool DiscordNoticeShown { get; set; }
 
+    /// <summary>The Players tab draws its players as cards with a big face, instead of as rows.</summary>
+    /// <remarks>One choice for every server, made with the button in the tab itself.</remarks>
+    public bool PlayersAsGrid { get; set; }
+
+    /// <summary>Banning an operator takes their rights away too: what was last answered in the question.</summary>
+    /// <remarks>Off until somebody says so, because Minecraft leaves a banned player's rights alone.</remarks>
+    public bool BanTakesOpAway { get; set; }
+
     /// <summary>What the player history keeps, and for how long.</summary>
     /// <remarks>
     /// Shared with the copy <see cref="ShallowCopy"/> makes, which is harmless: Settings replaces it

@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:McServerLauncher.ViewModels"
+             xmlns:loc="using:McServerLauncher.Localization"
+             x:Class="McServerLauncher.Views.PlayerHeadView"
+             x:DataType="vm:PlayerRowViewModel"
+             x:CompileBindings="False"
+             ClipToBounds="False">
+    <!-- A player's face, with their initial behind it until it comes (or for good, if there is none),
+         and a green dot while they are on. The size is whatever the view that uses it says. -->
+    <Panel ClipToBounds="False">
+        <Border CornerRadius="5" ClipToBounds="True" Background="{StaticResource SurfaceChipStrong}">
+            <Panel>
+                <Viewbox Margin="5" IsVisible="{Binding Head, Converter={x:Static ObjectConverters.IsNull}}">
+                    <TextBlock Text="{Binding Initial}" FontWeight="SemiBold" Opacity="0.7" />
+                </Viewbox>
+                <Image Source="{Binding Head}" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="None" />
+            </Panel>
+        </Border>
+        <Ellipse Width="12" Height="12" Margin="0,0,-4,-4" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                 Fill="{StaticResource SemanticOk}" Stroke="{StaticResource GroundWell}" StrokeThickness="2"
+                 IsVisible="{Binding IsOnline}" />
+    </Panel>
+</UserControl>

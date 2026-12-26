@@ -27,9 +27,24 @@
   <data name="Tip_Commands" xml:space="preserve"><value>See available commands and what they do</value></data>
   <data name="Send" xml:space="preserve"><value>Send</value></data>
   <data name="Players_Manage" xml:space="preserve"><value>Player management</value></data>
+  <data name="Players_FilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="Players_FilterOnline" xml:space="preserve"><value>Online</value></data>
+  <data name="Players_ListHint" xml:space="preserve"><value>Everyone the server knows. Click anywhere on a player to see their profile: connections, chat and statistics.</value></data>
+  <data name="Players_AsList" xml:space="preserve"><value>View as a list</value></data>
+  <data name="Players_AsGrid" xml:space="preserve"><value>View as a grid</value></data>
+  <data name="Players_GiveOp" xml:space="preserve"><value>Give OP</value></data>
+  <data name="Players_OpenProfileFmt" xml:space="preserve"><value>See {0}'s profile</value></data>
+  <data name="Players_BanQuestionFmt" xml:space="preserve"><value>Ban {0}?</value></data>
+  <data name="Players_BanReason" xml:space="preserve"><value>Reason (optional)</value></data>
+  <data name="Players_BanReasonHint" xml:space="preserve"><value>They will see the reason when they try to join.</value></data>
+  <data name="Players_BanTakesOp" xml:space="preserve"><value>Take OP away too</value></data>
+  <data name="Players_BanTakesOpTip" xml:space="preserve"><value>A ban does not take OP away: if you unban them, they have it as before. What you choose here is remembered.</value></data>
+  <data name="Players_BanWhyFmt" xml:space="preserve"><value>Reason: {0}</value></data>
+  <data name="Players_BanNoReason" xml:space="preserve"><value>No reason given</value></data>
+  <data name="Players_NobodyYet" xml:space="preserve"><value>Nobody has joined this server yet.</value></data>
+  <data name="Players_NobodyMatches" xml:space="preserve"><value>No player matches.</value></data>
+  <data name="Msg_PlayersError" xml:space="preserve"><value>[Players] {0}</value></data>
   <data name="Refresh" xml:space="preserve"><value>Refresh</value></data>
-  <data name="Players_Connected" xml:space="preserve"><value>Connected now</value></data>
-  <data name="Players_ConnectedHint" xml:space="preserve"><value>Actions available when the server is running.</value></data>
   <data name="Kick" xml:space="preserve"><value>Kick</value></data>
   <data name="Ban" xml:space="preserve"><value>Ban</value></data>
   <data name="Players_Ops" xml:space="preserve"><value>Operators</value></data>
@@ -380,10 +395,7 @@
   <data name="Msg_TunnelCreateError" xml:space="preserve"><value>[Playit] Error creating the tunnel: {0}</value></data>
   <data name="Msg_WhitelistError" xml:space="preserve"><value>[Whitelist] {0}</value></data>
   <data name="Msg_NeedRunningFor" xml:space="preserve"><value>[Players] The server must be running to {0}.</value></data>
-  <data name="Action_Op" xml:space="preserve"><value>grant OP</value></data>
-  <data name="Action_Deop" xml:space="preserve"><value>remove OP</value></data>
   <data name="Action_Kick" xml:space="preserve"><value>kick</value></data>
-  <data name="Action_Ban" xml:space="preserve"><value>ban</value></data>
   <data name="Msg_OtherApp" xml:space="preserve"><value>another application</value></data>
   <data name="Msg_PortBusyTitle" xml:space="preserve"><value>Port in use</value></data>
   <data name="Msg_PortBusyConfirm" xml:space="preserve"><value>Port {0} is already in use by {1}. This usually happens if a previous server got stuck. Do you want to close that process and start the server?</value></data>
@@ -1083,6 +1095,7 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Time_JustNow" xml:space="preserve"><value>just now</value></data>
   <data name="Time_MinutesAgoFmt" xml:space="preserve"><value>{0} min ago</value></data>
   <data name="Time_HoursAgoFmt" xml:space="preserve"><value>{0} h ago</value></data>
+  <data name="Time_OneDayAgo" xml:space="preserve"><value>1 day ago</value></data>
   <data name="Time_DaysAgoFmt" xml:space="preserve"><value>{0} days ago</value></data>
   <data name="Time_HoursMinutesFmt" xml:space="preserve"><value>{0} h {1} min</value></data>
   <data name="Time_MinutesFmt" xml:space="preserve"><value>{0} min</value></data>
@@ -1091,8 +1104,6 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="History_EventJoin" xml:space="preserve"><value>Joined the server</value></data>
   <data name="History_EventLeave" xml:space="preserve"><value>Left the server</value></data>
   <data name="History_EventAdvancementFmt" xml:space="preserve"><value>Advancement: {0}</value></data>
-  <data name="History_Players" xml:space="preserve"><value>Players</value></data>
-  <data name="History_PlayersHint" xml:space="preserve"><value>Everyone who has ever joined, with their last connection. Click one to see their profile: connections, chat and statistics.</value></data>
   <data name="History_Importing" xml:space="preserve"><value>Reading the server's old logs to fill in the history…</value></data>
   <data name="History_DisabledHint" xml:space="preserve"><value>The history is turned off in Settings: only the server's own list is shown, without connections or chat.</value></data>
   <data name="History_Search" xml:space="preserve"><value>Search player…</value></data>
@@ -1107,38 +1118,107 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Cfg_HistoryClear" xml:space="preserve"><value>Clear the history</value></data>
   <data name="Cfg_HistoryClearConfirmFmt" xml:space="preserve"><value>Clear the player history of “{0}”? It cannot be undone. Your other servers keep theirs.</value></data>
   <data name="PlayerDetails_Blocks" xml:space="preserve"><value>Blocks and items</value></data>
-  <data name="PlayerDetails_BlocksHint" xml:space="preserve"><value>Minecraft counts the blocks you break exactly. What it does not count is placing them: what it keeps is “times you used this item”, which for a block means placing it, but for a shovel means a swing and for bread means a meal.</value></data>
-  <data name="PlayerDetails_Mined" xml:space="preserve"><value>Blocks mined</value></data>
-  <data name="PlayerDetails_Used" xml:space="preserve"><value>Items used or placed</value></data>
-  <data name="PlayerDetails_BlocksTotalFmt" xml:space="preserve"><value>{0} in total</value></data>
   <data name="PlayerDetails_Curiosities" xml:space="preserve"><value>Odds and ends</value></data>
-  <data name="PlayerDetails_CuriositiesHint" xml:space="preserve"><value>Other things the server counts on its own. They are loose numbers, not a verdict about anybody.</value></data>
   <data name="PlayerDetails_StatJumps" xml:space="preserve"><value>Jumps</value></data>
   <data name="PlayerDetails_StatDamageDealt" xml:space="preserve"><value>Damage dealt (hearts)</value></data>
   <data name="PlayerDetails_StatDamageTaken" xml:space="preserve"><value>Damage taken (hearts)</value></data>
-  <data name="PlayerDetails_StatWalked" xml:space="preserve"><value>On foot</value></data>
-  <data name="PlayerDetails_StatFlown" xml:space="preserve"><value>Flying</value></data>
-  <data name="PlayerDetails_StatElytra" xml:space="preserve"><value>By elytra</value></data>
-  <data name="PlayerDetails_StatBlocksPerHour" xml:space="preserve"><value>Blocks per hour</value></data>
-  <data name="PlayerDetails_StatOresPerHour" xml:space="preserve"><value>Ores per hour</value></data>
-  <data name="PlayerDetails_StatTopKill" xml:space="preserve"><value>Killed most</value></data>
-  <data name="PlayerDetails_StatTopKiller" xml:space="preserve"><value>Killed by most</value></data>
-  <data name="History_Privacy" xml:space="preserve"><value>The history is kept on this computer only, without players' IP addresses, and anything past the limits is removed automatically. Separately, the console log (logs folder, 14 days) keeps every line, chat and IPs included, even with chat turned off here. Avatars are fetched from mc-heads.net by each player's name.</value></data>
+  <data name="History_Privacy" xml:space="preserve"><value>The history is kept on this computer only, without players' IP addresses, and anything past the limits is removed automatically. Separately, the console log (logs folder, 14 days) keeps every line, chat and IPs included, even with chat turned off here. Faces and skins are fetched from mc-heads.net by each player's name. The pictures and names of blocks, items and creatures are downloaded once per version from Mojang's servers, without sending anything about your players.</value></data>
   <data name="History_SizeFmt" xml:space="preserve"><value>Uses {0}</value></data>
+  <data name="Game_LanguageCode" xml:space="preserve"><value>en_us</value></data>
+  <data name="Time_Today" xml:space="preserve"><value>today</value></data>
+  <data name="Time_Yesterday" xml:space="preserve"><value>yesterday</value></data>
+  <data name="Time_DaysFmt" xml:space="preserve"><value>{0} days</value></data>
+  <data name="PlayerDetails_ShowAllFmt" xml:space="preserve"><value>See all ({0})</value></data>
+  <data name="PlayerDetails_ShowLess" xml:space="preserve"><value>See less</value></data>
+  <data name="PlayerDetails_Nothing" xml:space="preserve"><value>Nothing yet.</value></data>
+  <data name="PlayerDetails_NoStats" xml:space="preserve"><value>The world has no statistics for this player yet. Minecraft saves them when the player leaves and every time the world is saved.</value></data>
+  <data name="PlayerDetails_FetchingArt" xml:space="preserve"><value>Downloading the pictures and names of the items from Mojang. This is only needed once per version.</value></data>
+  <data name="PlayerDetails_OnForFmt" xml:space="preserve"><value>Online for {0}</value></data>
+  <data name="PlayerDetails_SeenFmt" xml:space="preserve"><value>Last seen: {0}</value></data>
+  <data name="PlayerDetails_StoryFmt" xml:space="preserve"><value>First seen: {0}. Since then, {1} visits adding up to {2}.</value></data>
+  <data name="PlayerDetails_StoryOnceFmt" xml:space="preserve"><value>First seen: {0}. Since then, {1} visit of {2}.</value></data>
+  <data name="PlayerDetails_NoStory" xml:space="preserve"><value>The history has nothing about this player yet.</value></data>
+  <data name="PlayerDetails_StateSavedFmt" xml:space="preserve"><value>This is how they were when the world was last saved: {0}.</value></data>
+  <data name="PlayerDetails_Level" xml:space="preserve"><value>Level</value></data>
+  <data name="PlayerDetails_Health" xml:space="preserve"><value>Health</value></data>
+  <data name="PlayerDetails_Food" xml:space="preserve"><value>Hunger</value></data>
+  <data name="PlayerDetails_Of20Fmt" xml:space="preserve"><value>{0} of 20</value></data>
+  <data name="PlayerDetails_Mode" xml:space="preserve"><value>Mode</value></data>
+  <data name="PlayerDetails_Where" xml:space="preserve"><value>Is at</value></data>
+  <data name="PlayerDetails_Survival" xml:space="preserve"><value>Survival</value></data>
+  <data name="PlayerDetails_Creative" xml:space="preserve"><value>Creative</value></data>
+  <data name="PlayerDetails_Adventure" xml:space="preserve"><value>Adventure</value></data>
+  <data name="PlayerDetails_Spectator" xml:space="preserve"><value>Spectator</value></data>
+  <data name="PlayerDetails_StatMined" xml:space="preserve"><value>Blocks mined</value></data>
+  <data name="PlayerDetails_PlaceFmt" xml:space="preserve"><value>#{0} of {1} on the server</value></data>
+  <data name="PlayerDetails_Days" xml:space="preserve"><value>When they play</value></data>
+  <data name="PlayerDetails_DaysHintFmt" xml:space="preserve"><value>Each square is a day; the lighter, the more hours. Their longest visit on record: {0}.</value></data>
+  <data name="PlayerDetails_NoVisits" xml:space="preserve"><value>The history has no visits from this player yet.</value></data>
+  <data name="PlayerDetails_Less" xml:space="preserve"><value>Less</value></data>
+  <data name="PlayerDetails_More" xml:space="preserve"><value>More</value></data>
+  <data name="PlayerDetails_DayTipFmt" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="PlayerDetails_DayUnknown" xml:space="preserve"><value>no data</value></data>
+  <data name="PlayerDetails_DayNone" xml:space="preserve"><value>did not play</value></data>
+  <data name="PlayerDetails_Hours" xml:space="preserve"><value>At what time</value></data>
+  <data name="PlayerDetails_UsualHoursFmt" xml:space="preserve"><value>Usually on between {0} and {1}.</value></data>
+  <data name="PlayerDetails_AnyHour" xml:space="preserve"><value>Plays at any time of the day.</value></data>
+  <data name="PlayerDetails_TotalFmt" xml:space="preserve"><value>{0} in total.</value></data>
+  <data name="PlayerDetails_Mined" xml:space="preserve"><value>What they mine most</value></data>
+  <data name="PlayerDetails_MinedHintFmt" xml:space="preserve"><value>{0} blocks, {1} per hour played.</value></data>
+  <data name="PlayerDetails_Used" xml:space="preserve"><value>What they use or place most</value></data>
+  <data name="PlayerDetails_UsedHint" xml:space="preserve"><value>A block is placed, a pickaxe hits and bread is eaten: Minecraft counts them the same.</value></data>
+  <data name="PlayerDetails_Ores" xml:space="preserve"><value>Ores found</value></data>
+  <data name="PlayerDetails_OresPerHourFmt" xml:space="preserve"><value>{0} per hour played.</value></data>
+  <data name="PlayerDetails_OresHint" xml:space="preserve"><value>Many of a rare one in a few hours stand out, but prove nothing.</value></data>
+  <data name="PlayerDetails_Crafted" xml:space="preserve"><value>What they craft most</value></data>
+  <data name="PlayerDetails_Broken" xml:space="preserve"><value>Tools they wear out</value></data>
+  <data name="PlayerDetails_PickedUp" xml:space="preserve"><value>What they pick up most</value></data>
+  <data name="PlayerDetails_Dropped" xml:space="preserve"><value>What they drop most</value></data>
+  <data name="PlayerDetails_Combat" xml:space="preserve"><value>Combat</value></data>
+  <data name="PlayerDetails_Killed" xml:space="preserve"><value>What they kill</value></data>
+  <data name="PlayerDetails_KilledHintFmt" xml:space="preserve"><value>Mobs: {0}. Players: {1}.</value></data>
+  <data name="PlayerDetails_KilledBy" xml:space="preserve"><value>What kills them</value></data>
+  <data name="PlayerDetails_LastDeathFmt" xml:space="preserve"><value>The last one, {0}: “{1}”</value></data>
+  <data name="PlayerDetails_OtherCauses" xml:space="preserve"><value>Other causes</value></data>
+  <data name="PlayerDetails_Damage" xml:space="preserve"><value>Damage</value></data>
+  <data name="PlayerDetails_StatKillsPerHour" xml:space="preserve"><value>Mobs per hour</value></data>
+  <data name="PlayerDetails_StatHoursPerDeath" xml:space="preserve"><value>Hours per death</value></data>
+  <data name="PlayerDetails_StatSinceDeath" xml:space="preserve"><value>Since the last death</value></data>
+  <data name="PlayerDetails_HeartsFmt" xml:space="preserve"><value>{0} hearts</value></data>
+  <data name="PlayerDetails_Travel" xml:space="preserve"><value>Travel and advancements</value></data>
+  <data name="PlayerDetails_Journeys" xml:space="preserve"><value>How they get around</value></data>
+  <data name="PlayerDetails_OnFoot" xml:space="preserve"><value>On foot and running</value></data>
+  <data name="PlayerDetails_InWater" xml:space="preserve"><value>In water</value></data>
+  <data name="PlayerDetails_ByElytra" xml:space="preserve"><value>With elytra</value></data>
+  <data name="PlayerDetails_Flying" xml:space="preserve"><value>Flying in creative</value></data>
+  <data name="PlayerDetails_ByBoat" xml:space="preserve"><value>By boat</value></data>
+  <data name="PlayerDetails_ByHorse" xml:space="preserve"><value>On horseback</value></data>
+  <data name="PlayerDetails_ByMinecart" xml:space="preserve"><value>By minecart</value></data>
+  <data name="PlayerDetails_Climbing" xml:space="preserve"><value>Climbing</value></data>
+  <data name="PlayerDetails_Advancements" xml:space="preserve"><value>Advancements</value></data>
+  <data name="PlayerDetails_AdvancementsHintFmt" xml:space="preserve"><value>Earned: {0}. Newest first.</value></data>
+  <data name="PlayerDetails_StatFish" xml:space="preserve"><value>Fish caught</value></data>
+  <data name="PlayerDetails_StatBred" xml:space="preserve"><value>Animals bred</value></data>
+  <data name="PlayerDetails_StatTrades" xml:space="preserve"><value>Trades with villagers</value></data>
+  <data name="PlayerDetails_StatChests" xml:space="preserve"><value>Chests opened</value></data>
+  <data name="PlayerDetails_StatEnchanted" xml:space="preserve"><value>Items enchanted</value></data>
+  <data name="PlayerDetails_StatSlept" xml:space="preserve"><value>Nights in bed</value></data>
+  <data name="PlayerDetails_StatTables" xml:space="preserve"><value>Crafting tables used</value></data>
+  <data name="PlayerDetails_CuriositiesHint" xml:space="preserve"><value>Everything else the server keeps count of.</value></data>
+  <data name="PlayerDetails_ActivityHintFmt" xml:space="preserve"><value>What they have done, visit by visit. Chat messages: {0}.</value></data>
+  <data name="PlayerDetails_NoSuchActivity" xml:space="preserve"><value>There is nothing of this kind in what has been kept.</value></data>
+  <data name="PlayerDetails_FilterDeaths" xml:space="preserve"><value>Deaths</value></data>
+  <data name="PlayerDetails_FilterAdvancements" xml:space="preserve"><value>Advancements</value></data>
+  <data name="PlayerDetails_VisitOpenFmt" xml:space="preserve"><value>In progress, {0}</value></data>
+  <data name="PlayerDetails_VisitDeathsFmt" xml:space="preserve"><value>Deaths: {0}</value></data>
+  <data name="PlayerDetails_VisitAdvancementsFmt" xml:space="preserve"><value>Advancements: {0}</value></data>
   <data name="PlayerDetails_Back" xml:space="preserve"><value>Back</value></data>
   <data name="PlayerDetails_Banned" xml:space="preserve"><value>Banned</value></data>
+  <data name="PlayerDetails_BannedSinceFmt" xml:space="preserve"><value>Banned since {0}.</value></data>
   <data name="PlayerDetails_Summary" xml:space="preserve"><value>Summary</value></data>
-  <data name="PlayerDetails_LastSeen" xml:space="preserve"><value>Last seen</value></data>
-  <data name="PlayerDetails_FirstSeen" xml:space="preserve"><value>First seen</value></data>
-  <data name="PlayerDetails_Sessions" xml:space="preserve"><value>Sessions</value></data>
-  <data name="PlayerDetails_Played" xml:space="preserve"><value>Time played</value></data>
-  <data name="PlayerDetails_Messages" xml:space="preserve"><value>Messages</value></data>
-  <data name="PlayerDetails_Stats" xml:space="preserve"><value>Server statistics</value></data>
-  <data name="PlayerDetails_StatsHint" xml:space="preserve"><value>The ones Minecraft itself counts since the player first joined, even before the history began.</value></data>
   <data name="PlayerDetails_StatPlayTime" xml:space="preserve"><value>Time in the world</value></data>
   <data name="PlayerDetails_StatDeaths" xml:space="preserve"><value>Deaths</value></data>
   <data name="PlayerDetails_StatMobKills" xml:space="preserve"><value>Mobs killed</value></data>
-  <data name="PlayerDetails_StatPlayerKills" xml:space="preserve"><value>Players killed</value></data>
   <data name="PlayerDetails_StatDistance" xml:space="preserve"><value>Distance travelled</value></data>
   <data name="PlayerDetails_Activity" xml:space="preserve"><value>Activity</value></data>
   <data name="PlayerDetails_FilterAll" xml:space="preserve"><value>All</value></data>
@@ -1549,7 +1629,6 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Msg_FileUnreadableFmt" xml:space="preserve"><value>This file could not be read; another program (an antivirus, for example) may have it open. So that nothing in it is lost, nothing will be saved to it during this session. Close the app and open it again.&#10;&#10;{0}</value></data>
   <data name="Title_FileUnreadable" xml:space="preserve"><value>A file could not be read</value></data>
   <data name="Msg_ListUnreadableFmt" xml:space="preserve"><value>{0} could not be read, so it has not been changed. Check that no other program has it open and that its content is valid.</value></data>
-  <data name="Msg_BanListError" xml:space="preserve"><value>Ban list error: {0}</value></data>
   <data name="Libraries_AutoUpdateTitle" xml:space="preserve"><value>Update libraries when starting</value></data>
   <data name="Libraries_AutoUpdateHint" xml:space="preserve"><value>When you start the server by hand, Fabric API and the other library mods are brought to their newest compatible version. Libraries only: an ordinary mod can need others updated with it, so those are still updated from the Mods tab. Nothing is updated when the server restarts by itself after a crash or when the app opens.</value></data>
   <data name="Msg_LibrariesCheckFailed" xml:space="preserve"><value>Could not check for newer library versions. Starting with the ones installed.</value></data>

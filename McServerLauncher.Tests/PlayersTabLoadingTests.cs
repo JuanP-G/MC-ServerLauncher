@@ -53,7 +53,7 @@ public class PlayersTabLoadingTests : IDisposable
 
             // The names were read — the other lists need them — but nobody turned them into rows.
             Assert.Contains("Alice", server.Players.KnownPlayers);
-            Assert.Empty(server.Players.History.Rows);
+            Assert.Empty(server.Players.List.Rows);
         });
     }
 
@@ -64,9 +64,9 @@ public class PlayersTabLoadingTests : IDisposable
         {
             var server = new ServerViewModel(ServerThatKnows("Alice"));
 
-            server.Players.History.EnsureLoaded();
+            server.Players.List.EnsureLoaded();
 
-            Assert.Equal(new[] { "Alice" }, server.Players.History.Rows.Select(r => r.Name));
+            Assert.Equal(new[] { "Alice" }, server.Players.List.Rows.Select(r => r.Name));
         });
     }
 
@@ -76,13 +76,13 @@ public class PlayersTabLoadingTests : IDisposable
         _ui.Run(() =>
         {
             var server = new ServerViewModel(ServerThatKnows("Alice"));
-            server.Players.History.EnsureLoaded();
-            var first = server.Players.History.Rows[0];
+            server.Players.List.EnsureLoaded();
+            var first = server.Players.List.Rows[0];
 
-            server.Players.History.EnsureLoaded();
+            server.Players.List.EnsureLoaded();
 
             // Same row object: the second call did not rebuild the list behind it.
-            Assert.Same(first, server.Players.History.Rows[0]);
+            Assert.Same(first, server.Players.List.Rows[0]);
         });
     }
 
@@ -92,15 +92,15 @@ public class PlayersTabLoadingTests : IDisposable
         _ui.Run(() =>
         {
             var server = new ServerViewModel(ServerThatKnows("Alice"));
-            server.Players.History.EnsureLoaded();
-            var before = server.Players.History.Rows[0];
+            server.Players.List.EnsureLoaded();
+            var before = server.Players.List.Rows[0];
 
             // Ten players arriving at once is the case this protects: each one used to pay for a
             // full rebuild, on the UI thread, there and then.
-            for (var i = 0; i < 10; i++) server.Players.History.RequestRefresh();
+            for (var i = 0; i < 10; i++) server.Players.List.RequestRefresh();
 
-            Assert.Same(before, server.Players.History.Rows[0]);
-            server.Players.History.Shutdown();
+            Assert.Same(before, server.Players.List.Rows[0]);
+            server.Players.List.Shutdown();
         });
     }
 
@@ -111,9 +111,9 @@ public class PlayersTabLoadingTests : IDisposable
         {
             var server = new ServerViewModel(ServerThatKnows("Alice"));
 
-            server.Players.History.RequestRefresh();
+            server.Players.List.RequestRefresh();
 
-            Assert.Empty(server.Players.History.Rows);
+            Assert.Empty(server.Players.List.Rows);
         });
     }
 

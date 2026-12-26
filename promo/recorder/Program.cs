@@ -207,7 +207,7 @@ void SeedHistory(ServerViewModel vm)
         store.Record(new PlayerEvent(PlayerEventKind.Leave, who[k], null), start.AddMinutes(rnd.Next(25, 140)));
     }
     store.Flush();
-    vm.Players.History.Refresh();
+    vm.Players.List.Refresh();
 }
 
 void DemoTunnels()

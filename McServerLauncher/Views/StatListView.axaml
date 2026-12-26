@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:McServerLauncher.ViewModels"
+             xmlns:views="using:McServerLauncher.Views"
+             xmlns:loc="using:McServerLauncher.Localization"
+             x:Class="McServerLauncher.Views.StatListView"
+             x:DataType="vm:StatListViewModel"
+             x:CompileBindings="False"
+             x:Name="Root"
+             ClipToBounds="False">
+    <!-- A card with a list of the profile. The list keeps the height its first lines take: with all of
+         them it scrolls in the same room, and nothing around it moves. -->
+    <Border Classes="card profile">
+        <Grid RowDefinitions="Auto,Auto,Auto,*" ClipToBounds="False">
+            <Grid ColumnDefinitions="*,Auto" ClipToBounds="False">
+                <TextBlock Classes="cardTitle" Text="{Binding Title}" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="seeall" Content="{Binding ToggleText}" Command="{Binding ToggleCommand}"
+                        IsVisible="{Binding HasMore}" />
+            </Grid>
+            <StackPanel Grid.Row="1" Margin="0,2,0,12">
+                <TextBlock Classes="cardHint" Text="{Binding Hint}" IsVisible="{Binding !IsEmpty}" />
+                <TextBlock Classes="cardHint" Text="{loc:Loc PlayerDetails_Nothing}" IsVisible="{Binding IsEmpty}" />
+            </StackPanel>
+            <ContentPresenter Grid.Row="2" Content="{Binding #Root.Above}" />
+            <ScrollViewer x:Name="Scroll" Grid.Row="3" VerticalAlignment="Top" VerticalScrollBarVisibility="Auto" AllowAutoHide="False">
+                <!-- With all of them, room for the scroll bar beside the figures. -->
+                <ItemsControl ItemsSource="{Binding Rows}" Classes.all="{Binding IsExpanded}">
+                    <ItemsControl.Styles>
+                        <Style Selector="ItemsControl.all"><Setter Property="Margin" Value="0,0,10,0" /></Style>
+                    </ItemsControl.Styles>
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.DataTemplates>
+                        <DataTemplate DataType="vm:StatBarViewModel">
+                            <Grid Height="37" ColumnDefinitions="Auto,*" Background="Transparent" ToolTip.Tip="{Binding Label}" ToolTip.ShowDelay="900">
+                                <views:GamePictureView Width="28" Height="28" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                                    <Grid ColumnDefinitions="*,Auto,52">
+                                        <TextBlock Text="{Binding Label}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="13" Margin="8,0,0,0" />
+                                        <TextBlock Grid.Column="2" Classes="statLabel" Text="{Binding PercentText}" TextAlignment="Right" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <ProgressBar Classes="share" Value="{Binding BarLength}" Height="4" MinHeight="4" MinWidth="0" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                        <DataTemplate DataType="vm:TravelRowViewModel">
+                            <Grid Height="30" ColumnDefinitions="Auto,Auto,*,Auto">
+                                <Border Width="10" Height="10" CornerRadius="2" Background="{Binding Colour}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                <views:GamePictureView Grid.Column="1" Width="22" Height="22" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text="{Binding Label}" FontSize="13" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="3" Text="{Binding Value}" FontSize="13" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            </Grid>
+                        </DataTemplate>
+                        <DataTemplate DataType="vm:GameRowViewModel">
+                            <Grid Height="42" ColumnDefinitions="Auto,*,Auto">
+                                <Border Padding="5" Margin="0,0,10,0" CornerRadius="5" VerticalAlignment="Center" IsVisible="{Binding HasPictures}"
+                                        Background="{StaticResource SurfaceChip}">
+                                    <views:GamePictureView Width="22" Height="22" />
+                                </Border>
+                                <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="13" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding Label}" />
+                                <TextBlock Grid.Column="2" Classes="cardHint" Text="{Binding Value}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.DataTemplates>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+    </Border>
+</UserControl>

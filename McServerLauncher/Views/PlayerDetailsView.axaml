@@ -3,15 +3,19 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:McServerLauncher.ViewModels"
+             xmlns:views="using:McServerLauncher.Views"
+             xmlns:controls="using:McServerLauncher.Controls"
              xmlns:loc="using:McServerLauncher.Localization"
              xmlns:ic="using:FluentIcons.Avalonia"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
              x:Class="McServerLauncher.Views.PlayerDetailsView"
              x:DataType="vm:PlayerDetailsViewModel"
-             x:CompileBindings="False">
+             x:CompileBindings="False"
+             x:Name="Profile">
 
-    <ScrollViewer Margin="0,8,0,0" VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="4,0,4,8" Spacing="8">
+    <ScrollViewer Margin="0,6,0,0" VerticalScrollBarVisibility="Auto">
+        <!-- The 2 px at the top are for the first button, which rises under the pointer. -->
+        <StackPanel Margin="4,2,4,8" Spacing="10">
 
             <!-- Back -->
             <Button HorizontalAlignment="Left" Padding="8,2" Command="{Binding BackCommand}">
@@ -22,218 +26,312 @@
             </Button>
 
             <!-- Who -->
-            <Border Classes="card stat">
-                <Grid ColumnDefinitions="Auto,*,Auto">
-                    <Border Grid.Column="0" Width="64" Height="64" CornerRadius="6" ClipToBounds="True"
-                            Background="{StaticResource GroundImage}" Margin="0,0,14,0">
-                        <Image Source="{Binding Avatar}" Stretch="UniformToFill"
-                               RenderOptions.BitmapInterpolationMode="None" />
+            <Border Classes="card profile">
+                <Grid ColumnDefinitions="Auto,*">
+                    <Border Width="112" Height="120" Margin="0,0,18,0" CornerRadius="6" ClipToBounds="True" VerticalAlignment="Top" Background="{StaticResource GroundPortrait}">
+                        <Panel>
+                            <Image Source="{Binding Bust}" Width="96" Height="108" VerticalAlignment="Bottom"
+                                   RenderOptions.BitmapInterpolationMode="None" />
+                            <views:PlayerHeadView DataContext="{Binding Row}" Width="64" Height="64" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                  IsVisible="{Binding #Profile.DataContext.Bust, Converter={x:Static ObjectConverters.IsNull}}" />
+                        </Panel>
                     </Border>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Ellipse Width="10" Height="10" Fill="{StaticResource SemanticOk}" IsVisible="{Binding IsOnline}"
-                                     VerticalAlignment="Center" />
-                            <TextBlock Text="{Binding Name}" FontSize="20" FontWeight="SemiBold" />
-                        </StackPanel>
-                        <SelectableTextBlock Text="{Binding Uuid}" FontFamily="{StaticResource MonoFont}" FontSize="12"
-                                             Opacity="0.6" IsVisible="{Binding Uuid, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        <WrapPanel Orientation="Horizontal">
-                            <Border IsVisible="{Binding IsOp}" Background="{StaticResource SurfaceChipStrong}" CornerRadius="4"
-                                    Padding="6,1" Margin="0,0,6,0">
-                                <TextBlock Text="OP" FontSize="11" />
-                            </Border>
-                            <Border IsVisible="{Binding IsWhitelisted}" Background="{StaticResource SurfaceChipStrong}" CornerRadius="4"
-                                    Padding="6,1" Margin="0,0,6,0">
-                                <TextBlock Text="{loc:Loc Players_Whitelist}" FontSize="11" />
-                            </Border>
-                            <Border IsVisible="{Binding IsBanned}" Background="{StaticResource SemanticDangerPanel}" CornerRadius="4"
-                                    Padding="6,1" Margin="0,0,6,0">
-                                <TextBlock Text="{loc:Loc PlayerDetails_Banned}" FontSize="11" />
-                            </Border>
-                        </WrapPanel>
+                    <StackPanel Grid.Column="1" Spacing="6" Classes.asking="{Binding Row.IsAskingBan}">
+                        <!-- The buttons are beside the name only, so what is under it has the whole width. -->
+                        <Grid ColumnDefinitions="*,Auto">
+                            <WrapPanel ItemSpacing="8" LineSpacing="4" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Name}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <Border Classes="badge" Classes.ok="{Binding IsOnline}"><TextBlock Text="{Binding SeenText}" ToolTip.Tip="{Binding SeenExactText}" /></Border>
+                                <Border Classes="badge warn" IsVisible="{Binding Row.IsOp}"><TextBlock Text="OP" /></Border>
+                                <Border Classes="badge" IsVisible="{Binding IsWhitelisted}"><TextBlock Text="{loc:Loc Players_Whitelist}" /></Border>
+                                <Border Classes="badge danger" IsVisible="{Binding Row.IsBanned}"><TextBlock Text="{loc:Loc PlayerDetails_Banned}" /></Border>
+                            </WrapPanel>
+                            <views:PlayerActionsView Grid.Column="1" DataContext="{Binding Row}" VerticalAlignment="Top" Margin="8,0,0,0" />
+                        </Grid>
+                        <!-- What they did to be banned is asked before what they did besides. -->
+                        <SelectableTextBlock Text="{Binding Row.BanStory}" FontSize="12.5" TextWrapping="Wrap" Foreground="{StaticResource DangerIcon}"
+                                             IsVisible="{Binding Row.BanStory, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <TextBlock Classes="cardHint" Text="{Binding StoryText}" />
+                        <ItemsControl ItemsSource="{Binding State}" ToolTip.Tip="{Binding StateSavedText}" IsVisible="{Binding State.Count}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel ItemSpacing="20" LineSpacing="6" /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:GameRowViewModel">
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <views:GamePictureView Width="18" Height="18" />
+                                        <TextBlock Classes="cardHint" Text="{Binding Label}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding Value}" FontSize="12.5" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Classes="statLabel" Text="{Binding StateSavedText}" TextWrapping="Wrap" IsVisible="{Binding State.Count}" />
+                        <SelectableTextBlock Text="{Binding Uuid}" FontFamily="{StaticResource MonoFont}" FontSize="11" TextWrapping="Wrap"
+                                             Opacity="0.5" IsVisible="{Binding Uuid, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </StackPanel>
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
-                        <Button Content="OP" Padding="8,2" Command="{Binding OpCommand}" CommandParameter="{Binding Name}" />
-                        <Button Content="{loc:Loc Kick}" Padding="8,2" Command="{Binding KickCommand}" CommandParameter="{Binding Name}"
-                                IsVisible="{Binding IsOnline}" />
-                        <Button Content="{loc:Loc Ban}" Padding="8,2" Background="{StaticResource DangerButton}" Foreground="White"
-                                Command="{Binding BanCommand}" CommandParameter="{Binding Name}" />
-                    </StackPanel>
+                    <ContentControl Grid.Column="1" Content="{Binding Row.Asking}" IsVisible="{Binding Row.IsAskingBan}"
+                                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                        <ContentControl.DataTemplates>
+                            <DataTemplate DataType="vm:PlayerRowViewModel"><views:PlayerBanQuestion Classes="tall" /></DataTemplate>
+                        </ContentControl.DataTemplates>
+                    </ContentControl>
                 </Grid>
             </Border>
 
-            <!-- What the history knows -->
-            <Border Classes="card stat">
-                <StackPanel>
-                    <TextBlock FontWeight="SemiBold" Text="{loc:Loc PlayerDetails_Summary}" Margin="0,0,0,6" />
-                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
-                        <TextBlock Grid.Row="0" Grid.Column="0" Classes="statLabel" Text="{loc:Loc PlayerDetails_LastSeen}" Margin="0,2,16,2" />
-                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding LastSeenText}" Margin="0,2" />
-                        <TextBlock Grid.Row="1" Grid.Column="0" Classes="statLabel" Text="{loc:Loc PlayerDetails_FirstSeen}" Margin="0,2,16,2" />
-                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding FirstSeenText}" Margin="0,2" />
-                        <TextBlock Grid.Row="2" Grid.Column="0" Classes="statLabel" Text="{loc:Loc PlayerDetails_Sessions}" Margin="0,2,16,2" />
-                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SessionsText}" Margin="0,2" />
-                        <TextBlock Grid.Row="3" Grid.Column="0" Classes="statLabel" Text="{loc:Loc PlayerDetails_Played}" Margin="0,2,16,2" />
-                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding PlayedText}" Margin="0,2" />
-                        <TextBlock Grid.Row="4" Grid.Column="0" Classes="statLabel" Text="{loc:Loc PlayerDetails_Messages}" Margin="0,2,16,2" />
-                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding MessagesText}" Margin="0,2" />
-                    </Grid>
-                </StackPanel>
-            </Border>
+            <TextBlock Classes="cardHint" Margin="4,0" Text="{loc:Loc PlayerDetails_FetchingArt}" IsVisible="{Binding IsFetchingArt}" />
 
-            <!-- What the server itself counts -->
-            <Border Classes="card stat" IsVisible="{Binding HasStats}">
-                <StackPanel>
-                    <TextBlock FontWeight="SemiBold" Text="{loc:Loc PlayerDetails_Stats}" />
-                    <TextBlock Classes="statLabel" TextWrapping="Wrap" Text="{loc:Loc PlayerDetails_StatsHint}" Margin="0,0,0,6" />
-                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
-                        <TextBlock Grid.Row="0" Grid.Column="0" Classes="statLabel" Text="{loc:Loc PlayerDetails_StatPlayTime}" Margin="0,2,16,2" />
-                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding StatsPlayTime}" Margin="0,2" />
-                        <TextBlock Grid.Row="1" Grid.Column="0" Classes="statLabel" Text="{loc:Loc PlayerDetails_StatDeaths}" Margin="0,2,16,2" />
-                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding StatsDeaths}" Margin="0,2" />
-                        <TextBlock Grid.Row="2" Grid.Column="0" Classes="statLabel" Text="{loc:Loc PlayerDetails_StatMobKills}" Margin="0,2,16,2" />
-                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding StatsMobKills}" Margin="0,2" />
-                        <TextBlock Grid.Row="3" Grid.Column="0" Classes="statLabel" Text="{loc:Loc PlayerDetails_StatPlayerKills}" Margin="0,2,16,2" />
-                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding StatsPlayerKills}" Margin="0,2" />
-                        <TextBlock Grid.Row="4" Grid.Column="0" Classes="statLabel" Text="{loc:Loc PlayerDetails_StatDistance}" Margin="0,2,16,2" />
-                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding StatsDistance}" Margin="0,2" />
-                    </Grid>
-                </StackPanel>
-            </Border>
-
-            <!-- Blocks broken and items used, by kind, with each one's share of the total -->
-            <Border Classes="card stat" IsVisible="{Binding HasBlocks}">
-                <StackPanel>
-                    <TextBlock FontWeight="SemiBold" Text="{loc:Loc PlayerDetails_Blocks}" />
-                    <TextBlock Classes="statLabel" TextWrapping="Wrap" Text="{loc:Loc PlayerDetails_BlocksHint}" Margin="0,0,0,8" />
-
-                    <Grid ColumnDefinitions="*,*">
-                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                            <TextBlock Text="{loc:Loc PlayerDetails_Mined}" FontWeight="SemiBold" FontSize="13" />
-                            <TextBlock Classes="statLabel" Text="{Binding MinedTotalText}" Margin="0,0,0,6" />
-                            <ItemsControl ItemsSource="{Binding MinedBlocks}">
+            <Panel>
+                <controls:TabUnderline Tabs="{Binding #Pages}" ZIndex="1" />
+                <TabControl x:Name="Pages" Classes="profile" Background="Transparent" Padding="0">
+                    <TabItem Header="{loc:Loc PlayerDetails_Summary}">
+                        <StackPanel Margin="0,10,0,0" Spacing="10">
+                            <Border Classes="card profile" IsVisible="{Binding !HasStats}">
+                                <TextBlock Classes="cardHint" Text="{loc:Loc PlayerDetails_NoStats}" />
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding Figures}" IsVisible="{Binding HasStats}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><controls:CardGridPanel MinCardWidth="150" MaxColumns="5" Spacing="10" /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Margin="0,0,0,7">
-                                            <Grid ColumnDefinitions="*,Auto,Auto">
-                                                <TextBlock Grid.Column="0" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Grid.Column="1" Classes="statLabel" Text="{Binding CountText}" Margin="8,0,8,0" VerticalAlignment="Center" />
-                                                <TextBlock Grid.Column="2" Classes="statLabel" Text="{Binding PercentText}" VerticalAlignment="Center" />
-                                            </Grid>
-                                            <ProgressBar Classes="share" Value="{Binding Percent}" Margin="0,2,0,0" />
-                                        </StackPanel>
+                                    <DataTemplate DataType="vm:GameRowViewModel">
+                                        <Border Classes="card profile" Padding="14,12">
+                                            <StackPanel Spacing="3">
+                                                <Grid ColumnDefinitions="Auto,*">
+                                                    <views:GamePictureView Width="18" Height="18" Margin="0,0,8,0" />
+                                                    <TextBlock Grid.Column="1" Classes="cardHint" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="{Binding Label}" VerticalAlignment="Center" />
+                                                </Grid>
+                                                <TextBlock Text="{Binding Value}" FontSize="20" FontWeight="SemiBold" />
+                                                <TextBlock Classes="cardHint" Text="{Binding Note}" IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                            </StackPanel>
+                                        </Border>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                        </StackPanel>
 
-                        <StackPanel Grid.Column="1" Margin="10,0,0,0">
-                            <TextBlock Text="{loc:Loc PlayerDetails_Used}" FontWeight="SemiBold" FontSize="13" />
-                            <TextBlock Classes="statLabel" Text="{Binding UsedTotalText}" Margin="0,0,0,6" />
-                            <ItemsControl ItemsSource="{Binding UsedItems}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Margin="0,0,0,7">
-                                            <Grid ColumnDefinitions="*,Auto,Auto">
-                                                <TextBlock Grid.Column="0" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Grid.Column="1" Classes="statLabel" Text="{Binding CountText}" Margin="8,0,8,0" VerticalAlignment="Center" />
-                                                <TextBlock Grid.Column="2" Classes="statLabel" Text="{Binding PercentText}" VerticalAlignment="Center" />
-                                            </Grid>
-                                            <ProgressBar Classes="share" Value="{Binding Percent}" Margin="0,2,0,0" />
+                            <controls:CardGridPanel MinCardWidth="360" MaxColumns="2" Spacing="10">
+                                <Border Classes="card profile">
+                                    <StackPanel>
+                                        <TextBlock Classes="cardTitle" Text="{loc:Loc PlayerDetails_Days}" />
+                                        <TextBlock Classes="cardHint" Text="{Binding DaysHint}" Margin="0,2,0,12" />
+                                        <controls:PlayCalendar Days="{Binding Days}" />
+                                        <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,8,0,0" HorizontalAlignment="Right" IsVisible="{Binding HasVisits}">
+                                            <TextBlock Classes="statLabel" Text="{loc:Loc PlayerDetails_Less}" VerticalAlignment="Center" />
+                                            <ItemsControl ItemsSource="{x:Static controls:PlayCalendar.Legend}" VerticalAlignment="Center">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate><Border Width="12" Height="12" CornerRadius="3" Background="{Binding}" /></DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <TextBlock Classes="statLabel" Text="{loc:Loc PlayerDetails_More}" VerticalAlignment="Center" />
                                         </StackPanel>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                                <Border Classes="card profile" IsVisible="{Binding HasVisits}">
+                                    <Grid RowDefinitions="Auto,Auto,*">
+                                        <TextBlock Classes="cardTitle" Text="{loc:Loc PlayerDetails_Hours}" />
+                                        <TextBlock Grid.Row="1" Classes="cardHint" Text="{Binding HoursHint}" Margin="0,2,0,12" />
+                                        <controls:HourBars Grid.Row="2" Hours="{Binding Hours}" MinHeight="140" />
+                                    </Grid>
+                                </Border>
+                            </controls:CardGridPanel>
+
+                            <controls:CardGridPanel MinCardWidth="360" MaxColumns="2" Spacing="10">
+                                <views:StatListView DataContext="{Binding Advancements}" />
+                                <Border Classes="card profile" IsVisible="{Binding HasStats}">
+                                    <Grid RowDefinitions="Auto,Auto,*" DataContext="{Binding Curiosities}">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Classes="cardTitle" Text="{Binding Title}" VerticalAlignment="Center" />
+                                            <Button Grid.Column="1" Classes="seeall" Content="{Binding ToggleText}" Command="{Binding ToggleCommand}" IsVisible="{Binding HasMore}" />
+                                        </Grid>
+                                        <TextBlock Grid.Row="1" Classes="cardHint" Text="{Binding Hint}" Margin="0,2,0,12" />
+                                        <!-- As tall with eight as with all of them, in one column or in two. -->
+                                        <ScrollViewer Grid.Row="2" Height="210" VerticalAlignment="Top" VerticalScrollBarVisibility="Auto" AllowAutoHide="False">
+                                            <ItemsControl ItemsSource="{Binding Rows}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate><controls:CardGridPanel MinCardWidth="230" Spacing="0" /></ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate DataType="vm:GameRowViewModel">
+                                                        <Grid Height="26" Margin="0,0,20,0" ColumnDefinitions="Auto,*,Auto">
+                                                            <views:GamePictureView Width="20" Height="20" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                                            <TextBlock Grid.Column="1" Classes="cardHint" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="{Binding Label}" VerticalAlignment="Center" ToolTip.Tip="{Binding Label}" />
+                                                            <TextBlock Grid.Column="2" Text="{Binding Value}" FontSize="13" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                    </Grid>
+                                </Border>
+                            </controls:CardGridPanel>
                         </StackPanel>
-                    </Grid>
+                    </TabItem>
 
-                    <Button HorizontalAlignment="Center" Margin="0,4,0,0" Padding="10,3"
-                            Content="{loc:Loc PlayerDetails_ShowMore}"
-                            Command="{Binding ShowAllBlocksCommand}" IsVisible="{Binding HasMoreBars}" />
-                </StackPanel>
-            </Border>
+                    <TabItem Header="{loc:Loc PlayerDetails_Blocks}">
+                        <Panel Margin="0,10,0,0">
+                            <Border Classes="card profile" IsVisible="{Binding !HasStats}">
+                                <TextBlock Classes="cardHint" Text="{loc:Loc PlayerDetails_NoStats}" />
+                            </Border>
+                            <StackPanel Spacing="10" IsVisible="{Binding HasStats}">
+                            <controls:CardGridPanel MinCardWidth="360" MaxColumns="2" Spacing="10">
+                                <views:StatListView DataContext="{Binding Mined}" />
+                                <views:StatListView DataContext="{Binding Used}" />
+                            </controls:CardGridPanel>
+                            <Border Classes="card profile">
+                                <StackPanel>
+                                    <TextBlock Classes="cardTitle" Text="{loc:Loc PlayerDetails_Ores}" />
+                                    <TextBlock Classes="cardHint" Text="{Binding OresHint}" Margin="0,2,0,0" />
+                                    <ItemsControl ItemsSource="{Binding Ores}" Margin="0,12,0,0" IsVisible="{Binding HasOres}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><controls:CardGridPanel MinCardWidth="180" Spacing="10" /></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="vm:GameRowViewModel">
+                                                <Grid ColumnDefinitions="Auto,*">
+                                                    <views:GamePictureView Width="30" Height="30" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock Text="{Binding Value}" FontSize="17" FontWeight="SemiBold" />
+                                                        <TextBlock Classes="cardHint" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Text="{Binding Label}" ToolTip.Tip="{Binding Label}" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                            <controls:CardGridPanel MinCardWidth="360" MaxColumns="2" Spacing="10">
+                                <views:StatListView DataContext="{Binding Crafted}" />
+                                <views:StatListView DataContext="{Binding Broken}" />
+                                <views:StatListView DataContext="{Binding PickedUp}" />
+                                <views:StatListView DataContext="{Binding Dropped}" />
+                            </controls:CardGridPanel>
+                            </StackPanel>
+                        </Panel>
+                    </TabItem>
 
-            <!-- The odds and ends the server also happens to count -->
-            <Border Classes="card stat" IsVisible="{Binding HasCuriosities}">
-                <StackPanel>
-                    <TextBlock FontWeight="SemiBold" Text="{loc:Loc PlayerDetails_Curiosities}" />
-                    <TextBlock Classes="statLabel" TextWrapping="Wrap" Text="{loc:Loc PlayerDetails_CuriositiesHint}" Margin="0,0,0,6" />
-                    <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
-                        <TextBlock Grid.Row="0" Grid.Column="0" Classes="statLabel" Text="{loc:Loc PlayerDetails_StatJumps}" Margin="0,2,16,2" />
-                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding StatsJumps}" Margin="0,2,24,2" />
-                        <TextBlock Grid.Row="0" Grid.Column="2" Classes="statLabel" Text="{loc:Loc PlayerDetails_StatWalked}" Margin="0,2,16,2" />
-                        <TextBlock Grid.Row="0" Grid.Column="3" Text="{Binding StatsWalked}" Margin="0,2" />
+                    <TabItem Header="{loc:Loc PlayerDetails_Combat}">
+                        <Panel Margin="0,10,0,0">
+                            <Border Classes="card profile" IsVisible="{Binding !HasStats}">
+                                <TextBlock Classes="cardHint" Text="{loc:Loc PlayerDetails_NoStats}" />
+                            </Border>
+                            <StackPanel Spacing="10" IsVisible="{Binding HasStats}">
+                            <controls:CardGridPanel MinCardWidth="360" MaxColumns="2" Spacing="10">
+                                <views:StatListView DataContext="{Binding Killed}" />
+                                <views:StatListView DataContext="{Binding KilledBy}" />
+                            </controls:CardGridPanel>
+                            <Border Classes="card profile">
+                                <StackPanel>
+                                    <TextBlock Classes="cardTitle" Text="{loc:Loc PlayerDetails_Damage}" />
+                                    <ItemsControl ItemsSource="{Binding Damage}" Margin="0,12,0,0">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><controls:CardGridPanel MinCardWidth="160" MaxColumns="5" Spacing="10" /></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="vm:GameRowViewModel">
+                                                <Grid ColumnDefinitions="Auto,*">
+                                                    <views:GamePictureView Width="28" Height="28" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock Text="{Binding Value}" FontSize="17" FontWeight="SemiBold" />
+                                                        <TextBlock Classes="cardHint" Text="{Binding Label}" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                            </StackPanel>
+                        </Panel>
+                    </TabItem>
 
-                        <TextBlock Grid.Row="1" Grid.Column="0" Classes="statLabel" Text="{loc:Loc PlayerDetails_StatDamageDealt}" Margin="0,2,16,2" />
-                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding StatsDamageDealt}" Margin="0,2,24,2" />
-                        <TextBlock Grid.Row="1" Grid.Column="2" Classes="statLabel" Text="{loc:Loc PlayerDetails_StatFlown}" Margin="0,2,16,2" />
-                        <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding StatsFlown}" Margin="0,2" />
-
-                        <TextBlock Grid.Row="2" Grid.Column="0" Classes="statLabel" Text="{loc:Loc PlayerDetails_StatDamageTaken}" Margin="0,2,16,2" />
-                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding StatsDamageTaken}" Margin="0,2,24,2" />
-                        <TextBlock Grid.Row="2" Grid.Column="2" Classes="statLabel" Text="{loc:Loc PlayerDetails_StatElytra}" Margin="0,2,16,2" />
-                        <TextBlock Grid.Row="2" Grid.Column="3" Text="{Binding StatsElytra}" Margin="0,2" />
-
-                        <TextBlock Grid.Row="3" Grid.Column="0" Classes="statLabel" Text="{loc:Loc PlayerDetails_StatBlocksPerHour}" Margin="0,2,16,2" />
-                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding StatsBlocksPerHour}" Margin="0,2,24,2" />
-                        <TextBlock Grid.Row="3" Grid.Column="2" Classes="statLabel" Text="{loc:Loc PlayerDetails_StatOresPerHour}" Margin="0,2,16,2" />
-                        <TextBlock Grid.Row="3" Grid.Column="3" Text="{Binding StatsOresPerHour}" Margin="0,2" />
-
-                        <TextBlock Grid.Row="4" Grid.Column="0" Classes="statLabel" Text="{loc:Loc PlayerDetails_StatTopKill}" Margin="0,2,16,2" />
-                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding StatsTopKill}" Margin="0,2,24,2" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Grid.Row="4" Grid.Column="2" Classes="statLabel" Text="{loc:Loc PlayerDetails_StatTopKiller}" Margin="0,2,16,2" />
-                        <TextBlock Grid.Row="4" Grid.Column="3" Text="{Binding StatsTopKiller}" Margin="0,2" TextTrimming="CharacterEllipsis" />
-                    </Grid>
-                </StackPanel>
-            </Border>
-
-            <!-- Activity -->
-            <Border Classes="card stat">
-                <StackPanel>
-                    <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock FontWeight="SemiBold" Text="{loc:Loc PlayerDetails_Activity}" VerticalAlignment="Center" />
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
-                            <ToggleButton Padding="8,2" Content="{loc:Loc PlayerDetails_FilterAll}"
-                                          IsChecked="{Binding IsFilterAll, Mode=OneWay}" Command="{Binding ShowAllCommand}" />
-                            <ToggleButton Padding="8,2" Content="{loc:Loc PlayerDetails_FilterConnections}"
-                                          IsChecked="{Binding IsFilterConnections, Mode=OneWay}" Command="{Binding ShowConnectionsCommand}" />
-                            <ToggleButton Padding="8,2" Content="{loc:Loc PlayerDetails_FilterChat}"
-                                          IsChecked="{Binding IsFilterChat, Mode=OneWay}" Command="{Binding ShowChatCommand}" />
+                    <TabItem Header="{loc:Loc PlayerDetails_Travel}">
+                        <StackPanel Margin="0,10,0,0" Spacing="10">
+                            <Border Classes="card profile" IsVisible="{Binding !HasStats}">
+                                <TextBlock Classes="cardHint" Text="{loc:Loc PlayerDetails_NoStats}" />
+                            </Border>
+                            <controls:CardGridPanel MinCardWidth="360" MaxColumns="2" Spacing="10">
+                                <views:StatListView DataContext="{Binding Journeys}" IsVisible="{Binding #Profile.DataContext.HasStats}">
+                                    <views:StatListView.Above>
+                                        <ItemsControl Height="14" Margin="0,0,0,10" ItemsSource="{Binding #Profile.DataContext.Travel}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><controls:ShareBar /></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.Styles>
+                                                <Style Selector="ItemsControl > ContentPresenter" x:DataType="vm:TravelRowViewModel">
+                                                    <Setter Property="controls:ShareBar.Amount" Value="{Binding Centimetres}" />
+                                                </Style>
+                                            </ItemsControl.Styles>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="vm:TravelRowViewModel">
+                                                    <Border Background="{Binding Colour}" CornerRadius="2" ToolTip.Tip="{Binding Label}" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </views:StatListView.Above>
+                                </views:StatListView>
+                                <views:StatListView DataContext="{Binding Advancements}" />
+                            </controls:CardGridPanel>
                         </StackPanel>
-                    </Grid>
+                    </TabItem>
 
-                    <TextBlock Classes="statLabel" Text="{loc:Loc PlayerDetails_NoActivity}" Margin="0,8,0,0"
-                               IsVisible="{Binding IsEmpty}" TextWrapping="Wrap" />
+                    <TabItem Header="{loc:Loc PlayerDetails_Activity}">
+                        <StackPanel Margin="0,10,0,0" Spacing="10">
+                            <Border Classes="card profile">
+                                <StackPanel DataContext="{Binding Activity}">
+                                    <TextBlock Classes="cardTitle" Text="{loc:Loc PlayerDetails_Activity}" />
+                                    <TextBlock Classes="cardHint" Text="{Binding Hint}" Margin="0,2,0,10" />
+                                    <WrapPanel ItemSpacing="4" LineSpacing="4">
+                                    <Button Classes="chip" Classes.on="{Binding IsFilterAll}" Content="{loc:Loc PlayerDetails_FilterAll}" Command="{Binding ShowAllCommand}" />
+                                    <Button Classes="chip" Classes.on="{Binding IsFilterConnections}" Content="{loc:Loc PlayerDetails_FilterConnections}" Command="{Binding ShowConnectionsCommand}" />
+                                    <Button Classes="chip" Classes.on="{Binding IsFilterChat}" Content="{loc:Loc PlayerDetails_FilterChat}" Command="{Binding ShowChatCommand}" />
+                                    <Button Classes="chip" Classes.on="{Binding IsFilterDeaths}" Content="{loc:Loc PlayerDetails_FilterDeaths}" Command="{Binding ShowDeathsCommand}" />
+                                    <Button Classes="chip" Classes.on="{Binding IsFilterAdvancements}" Content="{loc:Loc PlayerDetails_FilterAdvancements}" Command="{Binding ShowAdvancementsCommand}" />
+                                    </WrapPanel>
 
-                    <ItemsControl ItemsSource="{Binding Events}" Margin="0,6,0,0">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Grid ColumnDefinitions="Auto,24,*" Margin="0,2">
-                                    <TextBlock Grid.Column="0" Text="{Binding TimeText}" Opacity="0.6" FontSize="12"
-                                               VerticalAlignment="Top" Margin="0,1,10,0" MinWidth="110" />
-                                    <ic:FluentIcon Grid.Column="1" Icon="{Binding Icon}" FontSize="14" Opacity="0.75"
-                                                   HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,2,0,0" />
-                                    <SelectableTextBlock Grid.Column="2" Text="{Binding Text}" TextWrapping="Wrap" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                                    <TextBlock Classes="cardHint" Text="{Binding EmptyText}" Margin="0,12,0,0" IsVisible="{Binding IsEmpty}" />
 
-                    <Button Margin="0,8,0,0" Content="{loc:Loc PlayerDetails_ShowMore}" Command="{Binding ShowMoreCommand}"
-                            IsVisible="{Binding HasMore}" />
-                </StackPanel>
-            </Border>
+                                    <ItemsControl ItemsSource="{Binding Rows}">
+                                        <ItemsControl.DataTemplates>
+                                            <DataTemplate DataType="vm:PlayerVisitRowViewModel">
+                                                <Border BorderBrush="{StaticResource SurfaceEdge}" BorderThickness="0,0,0,1" Margin="0,16,0,5" Padding="0,0,0,5">
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <TextBlock Text="{Binding DayText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                        <TextBlock Grid.Column="1" Classes="cardHint" Text="{Binding SummaryText}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                            <DataTemplate DataType="vm:PlayerEventRowViewModel">
+                                                <Grid ColumnDefinitions="64,24,*" Margin="0,2">
+                                                    <TextBlock Classes="cardHint" TextWrapping="NoWrap" Text="{Binding TimeText}" ToolTip.Tip="{Binding ExactText}" VerticalAlignment="Top" />
+                                                    <ic:FluentIcon Grid.Column="1" Icon="{Binding Icon}" FontSize="14" Opacity="0.75"
+                                                                   HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,2,0,0" />
+                                                    <SelectableTextBlock Grid.Column="2" Text="{Binding Text}" FontSize="13" TextWrapping="Wrap" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.DataTemplates>
+                                    </ItemsControl>
 
-            <!-- Forget -->
-            <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button Content="{loc:Loc PlayerDetails_Clear}" Command="{Binding ClearHistoryCommand}"
-                        IsVisible="{Binding !ConfirmingClear}" />
-                <TextBlock Text="{loc:Loc PlayerDetails_ClearConfirm}" VerticalAlignment="Center" TextWrapping="Wrap"
-                           IsVisible="{Binding ConfirmingClear}" />
-                <Button Content="{loc:Loc PlayerDetails_ClearYes}" Background="{StaticResource DangerButton}" Foreground="White"
-                        Command="{Binding ClearHistoryCommand}" IsVisible="{Binding ConfirmingClear}" />
-                <Button Content="{loc:Loc Cancel}" Command="{Binding CancelClearCommand}" IsVisible="{Binding ConfirmingClear}" />
-            </StackPanel>
+                                    <Button Margin="0,12,0,0" Content="{loc:Loc PlayerDetails_ShowMore}" Command="{Binding ShowMoreCommand}"
+                                            IsVisible="{Binding HasMore}" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Forget -->
+                            <WrapPanel ItemSpacing="8" LineSpacing="8">
+                                <Button Content="{loc:Loc PlayerDetails_Clear}" Command="{Binding ClearHistoryCommand}"
+                                        IsVisible="{Binding !ConfirmingClear}" />
+                                <TextBlock Text="{loc:Loc PlayerDetails_ClearConfirm}" VerticalAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding ConfirmingClear}" />
+                                <Button Content="{loc:Loc PlayerDetails_ClearYes}" Background="{StaticResource DangerButton}" Foreground="White"
+                                        Command="{Binding ClearHistoryCommand}" IsVisible="{Binding ConfirmingClear}" />
+                                <Button Content="{loc:Loc Cancel}" Command="{Binding CancelClearCommand}" IsVisible="{Binding ConfirmingClear}" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </TabItem>
+                </TabControl>
+            </Panel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

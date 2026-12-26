@@ -226,6 +226,9 @@ public partial class MainViewModel : ObservableObject
 
         Load();
         _appSettings = _settings.Load();
+        // The servers were built before the settings were read.
+        ShowPlayersAsGrid(_appSettings.PlayersAsGrid);
+        SetBanTakesOpAway(_appSettings.BanTakesOpAway);
         Tunnels = new TunnelsViewModel(Servers, _appSettings, _settings, server => Detail.ConfigureServerAsync(server),
             SayPlayitNotes);
         Settings = new SettingsViewModel(this, _appSettings, _settings, ApplyConsoleColours,
@@ -571,11 +574,47 @@ public partial class MainViewModel : ObservableObject
         vm.Crossplay.BedrockPortsInUse = () => BedrockPortsOf(vm);
         vm.BedrockPortOwners = () =>
             CrossplayService.BedrockPortOwners(Servers.Select(s => s.Config), vm.Config);
+        vm.Players.List.IsGrid = _appSettings?.PlayersAsGrid ?? false;   // null while Load builds the first ones
+        vm.Players.List.GridChosen += KeepPlayersAsGrid;
+        vm.Players.List.BanTakesOpAway = _appSettings?.BanTakesOpAway ?? false;
+        vm.Players.List.BanTakesOpAwayChosen += KeepBanTakesOpAway;
         Servers.Add(vm);
         // A server registered while the app is already running has nobody else to switch it on. The
         // ones Load builds at startup wait for Activate, which reaches all of them at once.
         if (_activated) vm.Activate();
         return vm;
+    }
+
+    private void ShowPlayersAsGrid(bool grid)
+    {
+        foreach (var server in Servers) server.Players.List.IsGrid = grid;
+    }
+
+    /// <summary>The user chose rows or cards on one server's players: all of them follow, now and next time.</summary>
+    private void KeepPlayersAsGrid(bool grid)
+    {
+        ShowPlayersAsGrid(grid);
+        _appSettings.PlayersAsGrid = grid;
+        KeepPlayerChoices();
+    }
+
+    private void SetBanTakesOpAway(bool takes)
+    {
+        foreach (var server in Servers) server.Players.List.BanTakesOpAway = takes;
+    }
+
+    /// <summary>What was answered about an operator's rights on banning them is where the next question starts.</summary>
+    private void KeepBanTakesOpAway(bool takes)
+    {
+        SetBanTakesOpAway(takes);
+        _appSettings.BanTakesOpAway = takes;
+        KeepPlayerChoices();
+    }
+
+    private void KeepPlayerChoices()
+    {
+        try { _settings.Save(_appSettings); }
+        catch (Exception ex) { Safe.Note("Players", "a choice made in the Players tab could not be saved", ex); }
     }
 
     /// <summary>Registers what the panel produced and does what was asked for it.</summary>
