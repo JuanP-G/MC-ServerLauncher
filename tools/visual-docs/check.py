@@ -31,6 +31,7 @@ VIEWS = {
     "Controls/NoticeGlyph.axaml": (["update.gif"], True),
     "Controls/NoticeStrip.axaml": (["update.gif"], True),
     "Views/MainWindow.axaml": (["tour.gif", "console.gif", "docs/screenshots/main.png"], True),
+    "Views/ServerChatView.axaml": (["chat.gif"], True),
     "Views/ServerCardView.axaml": (["tour.gif", "docs/screenshots/main.png"], True),
     "Views/NewServerView.axaml": (["create.gif", "docs/screenshots/new-server.png"], True),
     "Views/ServerTypePicker.axaml": (["create.gif", "docs/screenshots/new-server.png"], True),

@@ -13,7 +13,7 @@ Create, configure and share **Minecraft servers** on **Windows, Linux and macOS*
 files, black console windows or editing config files by hand**.
 
 <p align="center">
-  <img src="docs/media/en/tour.gif" width="900" alt="A tour of the app: a running server's console, its players, the plugin store, Tunnels, What's new and Settings">
+  <img src="docs/media/en/tour.gif" width="900" alt="A tour of the app: a running server's console, its chat, its players, the plugin store, Tunnels, What's new and Settings">
 </p>
 
 <p align="center">
@@ -126,6 +126,19 @@ what each option is. **Tab** takes the one on top, the arrows pick another, and 
 underneath. Mod and plugin commands are there too, because they come from the server's own `help`.
 
 <img src="docs/media/en/console.gif" width="900" alt="Typing time set in the command box: the list of what fits, Tab to take each word and the usage underneath">
+
+</details>
+
+<details>
+<summary><img src="docs/media/icons/chat.svg" width="20" height="20" alt="" align="absmiddle"> <b>Talk with your players</b></summary>
+
+<br>
+
+The **Chat** tab shows only the conversation: what your players write, who comes in and who leaves. Write in the box
+and everyone who is on reads it in the game, signed by the server. In the conversation your messages carry the server's
+icon, and pressing a player's face opens their profile. A number on the tab says how many messages you have not read yet.
+
+<img src="docs/media/en/chat.gif" width="900" alt="The Chat tab shows one unread message; it is opened, a player's question is answered and two players reply">
 
 </details>
 
@@ -413,6 +426,10 @@ stays where it is, also when you come from an earlier version (installers up to 
 - **Player history** — everyone who has ever joined, with their last connection. Filled from the old logs the first
   time, kept small (500 events and 90 days per player by default, and at most about 2,000 players per server) and on your computer only. **IP addresses are
   never kept.**
+- **Chat** — what your players write in the game as a conversation, with their faces, who comes in and who leaves,
+  and a box to answer them all as the server. The last 100 messages from earlier days are there when you open it,
+  with the same limits as the player history. If a plugin changes how the chat is written in the console, the app may not
+  recognise its messages: they are still in the console.
 - **A console you can read** — every line coloured for what it is (errors, warnings, chat, joins and leaves,
   commands, and what the app says told apart from what the server says), **a filter per category with its own
   count**, and what you search for **marked inside the line**. The app **answers the start-up warnings that
@@ -560,14 +577,14 @@ never reads it.
 
 **Privacy:** nothing is sent anywhere to be collected — there is no telemetry. What stays on this computer:
 the player history (joins, leaves, deaths, advancements and, unless you turn it off in Settings → Players,
-chat; 90 days by default, never IP addresses) and the console logs above, which keep **every** line —
+chat, with what you write as the server; 90 days by default, never IP addresses) and the console logs above, which keep **every** line —
 chat and the IPs in login lines included — whatever the history settings say. What the app asks other
 services for, and what they see besides your IP: Mojang, Paper, Purpur, Fabric, Forge, NeoForge, Pumpkin and Horizon (server
 downloads; Mojang also a player's name when you add them to the whitelist, give them OP or ban them and the server has never seen them, and, the first time you open a
 profile on each version of Minecraft, that version's file and its names in your language, for the pictures of blocks and items), Modrinth and GeyserMC (mods and
 plugins), Adoptium (Java), GitHub (updates, and the store's catalogue of topics and summaries, a public file
 downloaded at most once a day), Playit (tunnels; when linking an account the one-time setup code and the key Playit returns pass through the
-project's own proxy, a Cloudflare Worker that adds the partner key and stores neither, see `playit-proxy/`), **mc-heads.net** (the face of each player shown in the Players tab and the skin of the profile you open, asked for by their name) and the project's own
+project's own proxy, a Cloudflare Worker that adds the partner key and stores neither, see `playit-proxy/`), **mc-heads.net** (the face of each player shown in the Players tab, and in the chat while you have it open, and the skin of the profile you open, asked for by their name) and the project's own
 website (`mc-server-launcher.vercel.app`, with `juanp-g.github.io` as a fallback), which serves the signed
 file of [announcements](https://juanp-g.github.io/MC-ServerLauncher/docs/articles/announcements.html):
 a request without your version, language or any identifier, once after start and every 5 minutes (a few hundred bytes when nothing changed), and none at all

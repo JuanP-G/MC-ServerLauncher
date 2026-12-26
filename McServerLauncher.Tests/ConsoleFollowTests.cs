@@ -119,6 +119,41 @@ public class ConsoleFollowTests(AvaloniaFixture ui)
         console.Window.Close();
     });
 
+    /// <summary>
+    /// The list guesses the height of the lines it has not measured, and corrects itself as they come into
+    /// sight. A correction is not a new line, and must not take the reader back to the end.
+    /// </summary>
+    [Fact]
+    public void ScrollingUpThroughLongAndShortLinesNeverJumps() => ui.Run(() =>
+    {
+        var lines = new BulkObservableCollection<string>();
+        lines.AddRange(Enumerable.Range(0, 500).Select(i => string.Join('\n', Enumerable.Repeat("line " + i, 1 + i * 7 % 9))).ToList());
+        var list = new ListBox { ItemsSource = lines };
+        AutoScrollBehavior.SetAutoScroll(list, true);
+        var window = new Window { Content = list, Width = 400, Height = 300 };
+        window.Show();
+        Settle();
+        var scroll = (ScrollViewer)list.Scroll!;
+
+        for (var step = 0; step < 150; step++)
+        {
+            var from = scroll.Offset.Y;
+            scroll.Offset = new Vector(0, from - 50);
+            Settle();
+            Assert.True(scroll.Offset.Y < from, $"step {step}: from {from} to {scroll.Offset.Y}");
+        }
+        window.Close();
+
+        void Settle()
+        {
+            for (var i = 0; i < 3; i++)
+            {
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+            }
+        }
+    });
+
     [Fact]
     public void GoingBackToTheBottomFollowsAgain() => ui.Run(() =>
     {

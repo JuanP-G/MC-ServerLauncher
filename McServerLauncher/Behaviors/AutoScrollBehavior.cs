@@ -34,6 +34,25 @@ public static class AutoScrollBehavior
     public static bool GetAutoScroll(ListBox o) => o.GetValue(AutoScrollProperty);
     public static void SetAutoScroll(ListBox o, bool value) => o.SetValue(AutoScrollProperty, value);
 
+    /// <summary>Whether the reader is at the end. False while they read something further up.</summary>
+    public static readonly AttachedProperty<bool> IsFollowingProperty =
+        AvaloniaProperty.RegisterAttached<ListBox, bool>("IsFollowing", typeof(AutoScrollBehavior), defaultValue: true);
+
+    public static bool GetIsFollowing(ListBox o) => o.GetValue(IsFollowingProperty);
+
+    /// <summary>Goes back to the end and stays there, for whoever was reading further up.</summary>
+    public static void ReturnToEnd(ListBox listBox)
+    {
+        Follow(listBox, Followed.GetOrCreateValue(listBox), true);
+        RequestScroll(listBox);
+    }
+
+    private static void Follow(ListBox listBox, Following follow, bool on)
+    {
+        follow.IsOn = on;
+        listBox.SetValue(IsFollowingProperty, on);
+    }
+
     static AutoScrollBehavior()
     {
         AutoScrollProperty.Changed.AddClassHandler<ListBox>((lb, e) => OnChanged(lb, e));
@@ -104,9 +123,13 @@ public static class AutoScrollBehavior
         if (follow.IsRestoring) return;   // the layout after a trim, not the reader
 
         if (view.Extent.Height - view.Viewport.Height - view.Offset.Y <= EndTolerance)
-            follow.IsOn = true;
+            Follow(listBox, follow, true);
         else if (e.OffsetDelta.Y < 0 && e.ExtentDelta.Y >= 0 && e.ViewportDelta.Y == 0)
-            follow.IsOn = false;
+            Follow(listBox, follow, false);
+        else if (follow.IsOn && e.ViewportDelta != default)
+            // The window was resized. Only then: a virtualized list also corrects the height it had
+            // guessed, while somebody scrolls up through it, and that must not send them back.
+            RequestScroll(listBox);
     }
 
     private static readonly ItemsSourceWatcher Watcher = new(OnItemsChanged, OnSourceChanged);
@@ -114,8 +137,7 @@ public static class AutoScrollBehavior
     /// <summary>Another list of lines (another server, say) is followed from its end.</summary>
     private static void OnSourceChanged(ListBox listBox)
     {
-        Followed.GetOrCreateValue(listBox).IsOn = true;
-        RequestScroll(listBox);
+        ReturnToEnd(listBox);
     }
 
     // One coalescer per list: two consoles on screen must not swallow each other's scrolls.
@@ -152,7 +174,7 @@ public static class AutoScrollBehavior
             KeepPlace(lb, follow);
         if (e.Action is not (NotifyCollectionChangedAction.Add or NotifyCollectionChangedAction.Reset)) return;
 
-        if (e.Action == NotifyCollectionChangedAction.Reset) follow.IsOn = true;
+        if (e.Action == NotifyCollectionChangedAction.Reset) Follow(lb, follow, true);
         if (follow.IsOn) RequestScroll(lb);
     }
 

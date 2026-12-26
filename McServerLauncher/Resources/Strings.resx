@@ -1924,4 +1924,20 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Unit_GbFmt" xml:space="preserve"><value>{0} GB</value></data>
   <data name="Uptime_HmsFmt" xml:space="preserve"><value>{0} h {1} min {2} s</value></data>
   <data name="Uptime_MsFmt" xml:space="preserve"><value>{0} min {1} s</value></data>
+  <data name="Chat_Tab" xml:space="preserve"><value>Chat</value></data>
+  <data name="Chat_UnreadTip" xml:space="preserve"><value>Mensajes sin leer</value></data>
+  <data name="Chat_Me" xml:space="preserve"><value>Tú, como Servidor</value></data>
+  <data name="Chat_CommandBlock" xml:space="preserve"><value>Bloque de comandos</value></data>
+  <data name="Chat_Today" xml:space="preserve"><value>Hoy</value></data>
+  <data name="Chat_Yesterday" xml:space="preserve"><value>Ayer</value></data>
+  <data name="Chat_JoinedFmt" xml:space="preserve"><value>{0} ha entrado</value></data>
+  <data name="Chat_LeftFmt" xml:space="preserve"><value>{0} se ha ido</value></data>
+  <data name="Chat_ServerOff" xml:space="preserve"><value>El servidor está apagado. Inícialo para escribir.</value></data>
+  <data name="Chat_ServerBusy" xml:space="preserve"><value>Podrás escribir cuando el servidor esté encendido.</value></data>
+  <data name="Chat_Empty" xml:space="preserve"><value>Aquí verás lo que escriben tus jugadores en el chat del juego.</value></data>
+  <data name="Chat_ToEnd" xml:space="preserve"><value>Ir a lo último</value></data>
+  <data name="Chat_Placeholder" xml:space="preserve"><value>Escribe a todos los que están dentro</value></data>
+  <data name="Chat_Online" xml:space="preserve"><value>Dentro ahora</value></data>
+  <data name="Chat_Nobody" xml:space="preserve"><value>No hay nadie ahora mismo.</value></data>
+  <data name="Chat_PersonTip" xml:space="preserve"><value>Ver su ficha</value></data>
 </root>

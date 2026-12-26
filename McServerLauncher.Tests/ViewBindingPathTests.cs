@@ -32,6 +32,7 @@ public class ViewBindingPathTests
 
     [Theory]
     [InlineData("PlayersTabView.axaml", typeof(ServerPlayersViewModel))]
+    [InlineData("ServerChatView.axaml", typeof(ServerChatViewModel))]
     [InlineData("ServerModsView.axaml", typeof(ServerModsViewModel))]
     [InlineData("ServerBackupsView.axaml", typeof(ServerBackupsViewModel))]
     [InlineData("TunnelsView.axaml", typeof(TunnelsViewModel))]

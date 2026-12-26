@@ -1878,4 +1878,20 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Unit_GbFmt" xml:space="preserve"><value>{0} GB</value></data>
   <data name="Uptime_HmsFmt" xml:space="preserve"><value>{0}h {1}m {2}s</value></data>
   <data name="Uptime_MsFmt" xml:space="preserve"><value>{0}m {1}s</value></data>
+  <data name="Chat_Tab" xml:space="preserve"><value>Chat</value></data>
+  <data name="Chat_UnreadTip" xml:space="preserve"><value>Unread messages</value></data>
+  <data name="Chat_Me" xml:space="preserve"><value>You, as the server</value></data>
+  <data name="Chat_CommandBlock" xml:space="preserve"><value>Command block</value></data>
+  <data name="Chat_Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Chat_Yesterday" xml:space="preserve"><value>Yesterday</value></data>
+  <data name="Chat_JoinedFmt" xml:space="preserve"><value>{0} joined</value></data>
+  <data name="Chat_LeftFmt" xml:space="preserve"><value>{0} left</value></data>
+  <data name="Chat_ServerOff" xml:space="preserve"><value>The server is off. Start it to write.</value></data>
+  <data name="Chat_ServerBusy" xml:space="preserve"><value>You can write once the server is running.</value></data>
+  <data name="Chat_Empty" xml:space="preserve"><value>What your players write in the game chat will show up here.</value></data>
+  <data name="Chat_ToEnd" xml:space="preserve"><value>Latest messages</value></data>
+  <data name="Chat_Placeholder" xml:space="preserve"><value>Write to everyone who is on</value></data>
+  <data name="Chat_Online" xml:space="preserve"><value>Online now</value></data>
+  <data name="Chat_Nobody" xml:space="preserve"><value>Nobody is on right now.</value></data>
+  <data name="Chat_PersonTip" xml:space="preserve"><value>See their profile</value></data>
 </root>

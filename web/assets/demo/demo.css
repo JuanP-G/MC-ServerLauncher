@@ -125,6 +125,7 @@ dm-h2,dm-h3,dm-h4,dm-h5{display:block; font-weight:700}
 .dm .play{display:grid; grid-template-columns:auto 1fr auto auto auto; gap:5px 8px; align-items:center; margin:0 4px; padding:10px 14px} .dm .play>div b,.dm .play>div small{display:block; line-height:16px} .dm .play>div b{font-size:13px}
 .dm .play>div{margin-right:4px; max-width:150px} .dm .play p{grid-column:1/-1; font-size:11px; line-height:15px; color:#B8B8B8}
 .dm .tabs{display:flex; gap:24px; margin:13px 16px 13px} .dm .tabs button{padding:0 0 9px; border:0; border-bottom:2px solid transparent; background:none; color:#9C9C9C; font-size:24px; font-weight:300; line-height:32px; white-space:nowrap}
+.dm .tabs button{position:relative} .dm .tabs em{position:absolute; top:-3px; right:-12px; min-width:18px; padding:0 5px; border-radius:9px; background:var(--acc); color:#06121f; font:600 11px/17px "Segoe UI",system-ui,sans-serif; text-align:center} .dm .tabs em:empty{display:none}
 .dm .tabs button:hover{color:#ddd} .dm .tabs .on{color:#fff; border-color:var(--pri)}
 .dm .tab{flex:1; min-height:0; margin:0 16px; display:flex; flex-direction:column; position:relative}
 .dm .pad{flex:1; min-height:0; display:grid; gap:8px; align-content:start; padding-right:6px}
@@ -138,6 +139,16 @@ dm-h2,dm-h3,dm-h4,dm-h5{display:block; font-weight:700}
 .dm .chip.on{background:var(--pri)} .dm .chip i{width:7px; height:7px; border-radius:50%}
 .dm .log{flex:1; min-height:0; padding:4px 8px 6px; font:500 12px/14px var(--mono); overflow-wrap:anywhere; color:#DDD}
 .dm .k-error{color:var(--bad)} .dm .k-warn{color:var(--warn)} .dm .k-chat{color:var(--chat)} .dm .k-players{color:var(--join)} .dm .k-command{color:#fff} .dm .k-launcher{color:var(--info)}
+/* The chat: bubbles, and who is on beside them. */
+.dm .cht{flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 190px; gap:8px} .dm .cht>div:first-child{display:flex; flex-direction:column; min-height:0}
+.dm .msgs{flex:1; min-height:0; padding:4px 14px 10px; background:#1E1E1E} .dm .msgs p{margin:8px 0 3px; text-align:center; font-size:12px; opacity:.62}
+.dm .msgs>div:not(.none){position:relative; padding:0 42px} .dm .msgs small{display:block; margin:8px 2px 2px} .dm .msgs small b{margin-right:4px; color:#fff}
+.dm .msgs>div>span{display:inline-block; max-width:460px; margin-top:3px; padding:6px 11px 7px; border-radius:10px; background:#3A3A3A; overflow-wrap:anywhere} .dm .msgs .me{text-align:right} .dm .msgs .me>span{background:#2B3C55; text-align:left}
+.dm .cf{position:absolute; left:0; width:30px; height:30px; margin-top:3px; padding:0; border:0; border-radius:5px; background:none; overflow:hidden} .dm .cf .pf,.dm .cf img{display:block; width:100%; height:100%} .dm .me .cf{left:auto; right:0; display:grid; place-items:center; background:#1A1A1A; color:#999} .dm .cf .ic{width:16px; height:16px}
+.dm .msgs .come{animation:dmleft .18s ease-out both} .dm .msgs .me.come{animation-name:dmright} .dm .msgs p.come{animation-name:dmfade} @keyframes dmleft{from{transform:translateX(-72px); opacity:0}} @keyframes dmright{from{transform:translateX(72px); opacity:0}} @keyframes dmfade{from{opacity:0}}
+.dm .msgs .none{display:grid; justify-items:center; align-content:center; gap:8px; height:100%; color:#aaa; text-align:center} .dm .msgs .none .ic{width:30px; height:30px}
+.dm .cwho{align-content:start; padding:10px 8px; overflow:auto} .dm .cwho>b{display:block; margin:0 6px 6px} .dm .cwho>small{margin:0 6px} .dm .cwho button{display:flex; align-items:center; gap:8px; width:100%; padding:4px 6px; border:0; border-radius:4px; background:none; text-align:left} .dm .cwho button:hover{background:#2a2a2a}
+.dm .cmd.off{min-height:32px; color:#aaa} .dm .cmd.off>span{flex:1} .dm .cht .cmd .in{font-family:inherit}
 .dm .cmd{position:relative; display:flex; align-items:center; gap:8px; margin-top:12px} .dm .cmd .in{flex:1; font-family:var(--mono); font-size:13px}
 .dm .sug{position:absolute; left:0; bottom:calc(100% + 4px); z-index:3; width:min(560px,100%); border-radius:6px; overflow:hidden; background:#1E1E1E; box-shadow:0 0 0 1px #444,0 10px 24px rgba(0,0,0,.6)} .dm .sug:empty{display:none}
 .dm .sug button,.dm .cmds button{display:flex; gap:12px; width:100%; padding:5px 10px; border:0; background:none; text-align:left; font-size:12.5px} .dm .sug b,.dm .cmds b{font-family:var(--mono); font-weight:400; white-space:nowrap}
@@ -267,9 +278,9 @@ dm-h2,dm-h3,dm-h4,dm-h5{display:block; font-weight:700}
   .dm .head{flex-direction:column; gap:7px} .dm .mcl{min-height:0} .dm .head .face{width:46px; height:46px} .dm .ops{flex-direction:row; flex-wrap:wrap; align-items:center} .dm .ops>div{width:100%} .dm .ops .b{flex:1; padding:0 4px; font-size:13px} .dm .ops .b .ic{width:16px; height:16px}
   .dm .stats{grid-template-columns:repeat(3,1fr); margin:7px 0} .dm .stats .c{height:72px; padding:6px 9px} .dm .stats .c:nth-child(n+4){display:none} .dm .stats b{font-size:15px}
   .dm .play{padding:7px 9px} .dm .play p,.dm .play>div small,.dm .play .b span{display:none} .dm .b,.dm .nf .b{height:40px} .dm .in,.dm .num{height:40px; font-size:16px} .dm .cmd .in{font-size:16px} .dm .row>.b{height:36px} .dm .b.low{height:36px}
-  .dm .tabs{gap:16px; margin:8px 2px; overflow-x:auto; flex:none} .dm .tabs button{font-size:18px; padding-bottom:5px}
+  .dm .tabs{gap:16px; margin:8px 2px; overflow-x:auto; flex:none} .dm .tabs button{font-size:18px; padding-bottom:5px} .dm .tabs em{top:0}
   .dm .tab{min-height:300px; flex:1 0 300px; margin:0} .dm .con header>.in,.dm .con header>.b,.dm .con header>b{display:none} .dm .con .chips{flex-wrap:nowrap; overflow-x:auto} .dm .chip{height:28px; border-radius:14px}
-  .dm .cmd .b span{display:none}
+  .dm .cmd .b span{display:none} .dm .cmd.off .b span{display:inline} .dm .cht{grid-template-columns:minmax(0,1fr)} .dm .cwho{display:none}
   .dm .pg1 .pr{grid-template-columns:auto minmax(0,1fr) auto} .dm .pg1 .pa,.dm .pp .pa{grid-column:1/-1; grid-row:2; justify-content:flex-start; margin-top:9px} .dm .pg2 .pq .line{gap:6px} .dm .pg2 .pq .line .b{min-width:0; padding:0 7px} .dm .pg1 .pq>div,.dm .pp .pq>div{grid-template-columns:minmax(0,1fr) auto; gap:8px} .dm .pg1 .pq p,.dm .pp .pq p{grid-column:1/-1} .dm .pg1 .pr>.ic{grid-column:3; grid-row:1} .dm .pc{height:34px; border-radius:17px} .dm .pc.sq{height:40px} .dm .pg2{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))} .dm .pw .ghost{width:36px; height:36px}
   .dm .two{grid-template-columns:minmax(0,1fr)} .dm .cells.five{grid-template-columns:repeat(2,1fr)} .dm .pp{gap:12px} .dm .bust{width:80px; height:90px} .dm .bust>i{width:64px; height:72px} .dm .pnm{flex-wrap:wrap} .dm .pnm>div:first-child{flex-basis:100%} .dm .pnm .pa{margin:0} .dm .pp .pq{inset:0 3px 0 105px} .dm .tabs.pts{margin:2px 0 0; gap:4px 18px; overflow:visible} .dm .tabs.pts button{min-height:40px; font-size:15px}
   .dm .mods{display:block; overflow-y:auto} .dm .mods>.c{display:block} .dm .mods .c+.c{margin-top:8px} .dm article:not(.c){grid-template-columns:48px minmax(0,1fr)} .dm .mb{grid-column:1/-1; width:auto; grid-template-columns:1fr 48px} .dm .mb .b{height:40px} .dm article>.b{grid-column:1/-1}

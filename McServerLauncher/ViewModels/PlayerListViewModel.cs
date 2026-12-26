@@ -236,6 +236,14 @@ public sealed partial class PlayerListViewModel : ObservableObject
     /// <summary>The row of a player, for the profile: the same one, so both say the same.</summary>
     internal PlayerRowViewModel? Find(string name) => _byName.GetValueOrDefault(name);
 
+    /// <summary>The row of somebody pressed outside this tab, which may not have been opened yet nor have heard of them.</summary>
+    internal PlayerRowViewModel? RowOf(string name)
+    {
+        EnsureLoaded();
+        if (Find(name) is null) Refresh();
+        return Find(name);
+    }
+
     private void ShowRows()
     {
         // Replacing the rows takes the box the reason is being written in away from under the user.
