@@ -1864,8 +1864,8 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Shared_GoneFmt" xml:space="preserve"><value>No se encuentra el mundo que usa este servidor: {0}. Si lo has movido o borrado, vuelve a ponerlo ahí o restaura una copia de seguridad.</value></data>
   <data name="Shared_VersionMovedFmt" xml:space="preserve"><value>Has jugado este mundo con Minecraft {0} y el servidor es de la {1}. Abrirlo así lo estropearía: cambia antes la versión del servidor en {2} &gt; {3}.</value></data>
   <data name="Shared_RestoreNote" xml:space="preserve"><value>Este servidor usa el mismo mundo que tu Minecraft, así que la copia también lo sustituirá allí.</value></data>
-  <data name="Shared_LanNote" xml:space="preserve"><value>Si abres este mundo en Minecraft con la app en marcha, tus amigos pueden entrar por la dirección del servidor: pulsa Esc y «Abrir en LAN» cada vez. Vale la lista blanca del servidor, y se entra con cuenta original de Java.</value></data>
-  <data name="Msg_WorldInGame" xml:space="preserve"><value>Has abierto en Minecraft el mundo de este servidor. Para que tus amigos entren por su dirección, pulsa Esc y «Abrir en LAN».</value></data>
+  <data name="Shared_LanNote" xml:space="preserve"><value>Si abres este mundo en Minecraft con la app en marcha, tus amigos pueden entrar por la dirección del servidor: ábrelo a los demás cada vez con Esc, «Opciones del mundo» y «LAN» (en versiones más antiguas, Esc y «Abrir en LAN»). Vale la lista blanca del servidor, y se entra con cuenta original de Java.</value></data>
+  <data name="Msg_WorldInGame" xml:space="preserve"><value>Has abierto en Minecraft el mundo de este servidor. Para que tus amigos entren por su dirección, pulsa Esc, entra en «Opciones del mundo» y activa «LAN». En versiones más antiguas, pulsa Esc y «Abrir en LAN».</value></data>
   <data name="Msg_WorldOnLan" xml:space="preserve"><value>Tu mundo está abierto en LAN: quien entre por la dirección del servidor llega a tu partida.</value></data>
   <data name="Msg_WorldNotOnLan" xml:space="preserve"><value>Tu mundo ya no está abierto en LAN.</value></data>
   <data name="Msg_WorldFree" xml:space="preserve"><value>Has salido del mundo en Minecraft: el servidor ya puede encenderse.</value></data>
@@ -1877,7 +1877,7 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Wake_MotdInGame" xml:space="preserve"><value>En partida · falta abrir a LAN</value></data>
   <data name="Wake_KickInGame" xml:space="preserve"><value>Quien tiene el servidor está jugando en este mundo, pero no lo ha abierto a los demás.
 
-Pídele que pulse Esc y «Abrir en LAN».</value></data>
+Pídele que pulse Esc y active «LAN» en «Opciones del mundo», o que pulse «Abrir en LAN» en versiones más antiguas.</value></data>
   <data name="Wake_KickNotAllowed" xml:space="preserve"><value>No puedes entrar en este mundo: no estás en la lista blanca del servidor o te han expulsado.</value></data>
   <data name="PackAdd_ShowList" xml:space="preserve"><value>Ver cuáles son</value></data>
   <data name="Msg_BadRemoteVersionFmt" xml:space="preserve">

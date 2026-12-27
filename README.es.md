@@ -80,8 +80,8 @@ nada en ella.
 **A partir de un mundo de un jugador** — el mismo panel enseña los mundos de tu Minecraft, en lista o en tarjetas,
 o abre otra carpeta o un `.zip`. Por defecto el servidor recibe una **copia** y el tuyo no se toca; conservas el
 inventario y la posición. También puedes elegir **El mismo mundo**: el servidor abre tu propia carpeta, nunca a la
-vez que el juego, y si abres ese mundo en Minecraft con la app en marcha y pulsas **Abrir en LAN**, tus amigos
-entran por la dirección del servidor.
+vez que el juego, y si abres ese mundo en Minecraft con la app en marcha y activas **LAN** en **Opciones del
+mundo** (**Abrir en LAN** en versiones más antiguas), tus amigos entran por la dirección del servidor.
 
 <img src="docs/media/es/world.gif" width="900" alt="Convertir un mundo de un jugador en servidor">
 

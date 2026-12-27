@@ -79,8 +79,8 @@ nothing in it.
 **From a single-player world** — the same panel lists the worlds of your Minecraft, as a list or as cards, or
 opens another folder or a `.zip`. By default the server gets a **copy**, and yours is not touched; you keep your
 inventory and position. You can also pick **The same world**: the server opens your own folder, never at the same
-time as the game, and if you open that world in Minecraft with the app running and press **Open to LAN**, your
-friends join through the server's address.
+time as the game, and if you open that world in Minecraft with the app running and turn on **LAN** in **World
+Options** (**Open to LAN** in older versions), your friends join through the server's address.
 
 <img src="docs/media/en/world.gif" width="900" alt="Turning a single-player world into a server">
 

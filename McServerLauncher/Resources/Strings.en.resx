@@ -1818,8 +1818,8 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Shared_GoneFmt" xml:space="preserve"><value>The world this server uses cannot be found: {0}. If you moved or deleted it, put it back there or restore a backup.</value></data>
   <data name="Shared_VersionMovedFmt" xml:space="preserve"><value>You have played this world with Minecraft {0} and the server is on {1}. Opening it like this would damage it: first change the server’s version in {2} &gt; {3}.</value></data>
   <data name="Shared_RestoreNote" xml:space="preserve"><value>This server uses the same world as your Minecraft, so the backup will replace it there too.</value></data>
-  <data name="Shared_LanNote" xml:space="preserve"><value>If you open this world in Minecraft while the app is running, your friends can join through the server’s address: press Esc and “Open to LAN” each time. The server’s whitelist applies, and they need a genuine Java account.</value></data>
-  <data name="Msg_WorldInGame" xml:space="preserve"><value>You opened this server’s world in Minecraft. To let your friends in through its address, press Esc and “Open to LAN”.</value></data>
+  <data name="Shared_LanNote" xml:space="preserve"><value>If you open this world in Minecraft while the app is running, your friends can join through the server’s address: open it to others each time with Esc, “World Options” and “LAN” (in older versions, Esc and “Open to LAN”). The server’s whitelist applies, and they need a genuine Java account.</value></data>
+  <data name="Msg_WorldInGame" xml:space="preserve"><value>You opened this server’s world in Minecraft. To let your friends in through its address, press Esc, go to “World Options” and turn on “LAN”. In older versions, press Esc and “Open to LAN”.</value></data>
   <data name="Msg_WorldOnLan" xml:space="preserve"><value>Your world is open to LAN: whoever joins through the server’s address reaches your game.</value></data>
   <data name="Msg_WorldNotOnLan" xml:space="preserve"><value>Your world is no longer open to LAN.</value></data>
   <data name="Msg_WorldFree" xml:space="preserve"><value>You left the world in Minecraft: the server can start again.</value></data>
@@ -1831,7 +1831,7 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Wake_MotdInGame" xml:space="preserve"><value>Being played · not open to LAN</value></data>
   <data name="Wake_KickInGame" xml:space="preserve"><value>The server’s owner is playing in this world but has not opened it to others.
 
-Ask them to press Esc and “Open to LAN”.</value></data>
+Ask them to press Esc and turn on “LAN” in “World Options”, or to press “Open to LAN” in older versions.</value></data>
   <data name="Wake_KickNotAllowed" xml:space="preserve"><value>You cannot join this world: you are not on the server’s whitelist, or you are banned.</value></data>
   <data name="PackAdd_ShowList" xml:space="preserve"><value>Show which ones</value></data>
   <data name="Msg_BadRemoteVersionFmt" xml:space="preserve">
