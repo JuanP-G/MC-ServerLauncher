@@ -335,12 +335,22 @@ public static class HorizonConfig
     /// Runs Horizon to its end and gives its exit code and the last line it wrote.
     /// </summary>
     /// <remarks>
+    /// <para>
     /// Synchronous on purpose: it is called where a <c>server.properties</c> would have been written,
-    /// from code that is not asynchronous, and nothing here waits on the UI thread. <c>config set</c>
-    /// only edits a file and is done in well under a second; one that hangs is killed after
-    /// <see cref="Timeout"/>.
+    /// from code that is not asynchronous, the UI thread's included. <c>config set</c> only edits a file
+    /// and is done in well under a second; one that hangs is killed after <see cref="Timeout"/>.
+    /// </para>
+    /// <para>
+    /// The reading is under the same deadline: a stream ends when the last process that has it open
+    /// closes it, so a child Horizon left behind would otherwise hold the caller for as long as it lived.
+    /// Horizon itself did end, so its exit code and what it wrote are given all the same.
+    /// </para>
     /// </remarks>
-    internal static (int Code, string Message) Run(string program, IReadOnlyList<string> args)
+    internal static (int Code, string Message) Run(string program, IReadOnlyList<string> args) =>
+        Run(program, args, Timeout);
+
+    /// <summary><see cref="Run(string, IReadOnlyList{string})"/> with the deadline given.</summary>
+    internal static (int Code, string Message) Run(string program, IReadOnlyList<string> args, TimeSpan timeout)
     {
         var psi = new ProcessStartInfo
         {
@@ -356,6 +366,7 @@ public static class HorizonConfig
         };
         foreach (var arg in args) psi.ArgumentList.Add(arg);
 
+        var clock = Stopwatch.StartNew();
         Process? process;
         try
         {
@@ -370,18 +381,59 @@ public static class HorizonConfig
         using (process)
         {
             process.StandardInput.Close();
-            var output = process.StandardOutput.ReadToEndAsync();
-            var error = process.StandardError.ReadToEndAsync();
-            if (!process.WaitForExit(Timeout))
+            var output = new StringBuilder();
+            var error = new StringBuilder();
+            Task[] reading = [ReadInto(output, process.StandardOutput), ReadInto(error, process.StandardError)];
+            if (!process.WaitForExit(timeout))
             {
-                try { process.Kill(entireProcessTree: true); }
-                catch (InvalidOperationException) { /* it ended just now */ }
+                Stop(process);
                 throw new UserFacingException(Localizer.Format("Msg_HorizonConfigRefusedFmt",
                     Localizer.Get("Msg_HorizonConfigTimeout")));
             }
-            process.WaitForExit();
-            return (process.ExitCode, LastLine(error.Result) ?? LastLine(output.Result) ?? string.Empty);
+
+            var left = timeout - clock.Elapsed;
+            if (!Task.WaitAll(reading, left > LeastReading ? left : LeastReading))
+                Stop(process);   // Windows still finds the child; elsewhere it has no parent left to be found by
+
+            return (process.ExitCode, LastLine(TextOf(error)) ?? LastLine(TextOf(output)) ?? string.Empty);
         }
+    }
+
+    /// <summary>
+    /// The least the reading gets once Horizon has ended, for when it ends right at its deadline: what it
+    /// wrote is already there, and only has to be picked up.
+    /// </summary>
+    private static readonly TimeSpan LeastReading = TimeSpan.FromMilliseconds(500);
+
+    /// <summary>Reads <paramref name="reader"/> to its end into <paramref name="text"/>. Never fails.</summary>
+    /// <remarks>
+    /// On a thread of its own: with the thread pool busy, what a quick program wrote can arrive seconds
+    /// late. It closes the stream itself, since nobody waits for it past the deadline.
+    /// </remarks>
+    private static Task ReadInto(StringBuilder text, StreamReader reader) => Task.Factory.StartNew(() =>
+    {
+        try
+        {
+            using (reader)
+            {
+                var buffer = new char[1024];
+                int read;
+                while ((read = reader.Read(buffer, 0, buffer.Length)) > 0)
+                    lock (text) text.Append(buffer, 0, read);
+            }
+        }
+        catch (Exception ex) { Safe.Note("Horizon", "what a program wrote could not be read to its end", ex); }
+    }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+
+    private static string TextOf(StringBuilder text)
+    {
+        lock (text) return text.ToString();
+    }
+
+    private static void Stop(Process process)
+    {
+        try { process.Kill(entireProcessTree: true); }
+        catch (Exception ex) { Safe.Note("Horizon", "a program could not be stopped", ex); }
     }
 
     /// <summary>
