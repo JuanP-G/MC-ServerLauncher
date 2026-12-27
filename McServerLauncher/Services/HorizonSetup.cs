@@ -273,9 +273,27 @@ public partial class HorizonSetup
             throw new UserFacingException(Localizer.Format("Msg_HorizonPrepareFailedFmt", last));
     }
 
+    /// <summary>
+    /// How long the output of a program that has ended may take to end too. Generous: all it wrote is
+    /// already there, and a line of <c>--check</c> lost would prepare everything again.
+    /// </summary>
+    private static readonly TimeSpan LateOutput = TimeSpan.FromSeconds(15);
+
     /// <summary>Runs one of Horizon's programs to its end, handing over each line it prints.</summary>
+    /// <remarks>
+    /// The program itself has no deadline, since preparing the game files takes minutes. Its output does,
+    /// once it has ended: a child it left behind can keep the output open for as long as it lives.
+    /// </remarks>
+    internal static Task<int> RunAsync(string program, IReadOnlyList<string> args, string? javaHome,
+        Action<string>? onLine, CancellationToken ct) =>
+        RunAsync(program, args, javaHome, onLine, LateOutput, ct);
+
+    /// <summary>
+    /// <see cref="RunAsync(string, IReadOnlyList{string}, string?, Action{string}?, CancellationToken)"/>
+    /// with the wait for late output given.
+    /// </summary>
     internal static async Task<int> RunAsync(string program, IReadOnlyList<string> args, string? javaHome,
-        Action<string>? onLine, CancellationToken ct)
+        Action<string>? onLine, TimeSpan lateOutput, CancellationToken ct)
     {
         var psi = new ProcessStartInfo
         {
@@ -292,12 +310,19 @@ public partial class HorizonSetup
         foreach (var arg in args) psi.ArgumentList.Add(arg);
         if (javaHome is not null) psi.Environment["JAVA_HOME"] = javaHome;
 
-        using var process = new Process { StartInfo = psi };
+        using var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
+        var ended = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        process.Exited += (_, _) => ended.TrySetResult();
         var gate = new object();
+        var closed = false;
         void Line(object _, DataReceivedEventArgs e)
         {
             if (string.IsNullOrWhiteSpace(e.Data)) return;
-            lock (gate) onLine?.Invoke(AnsiEscapes.Strip(e.Data));
+            lock (gate)
+            {
+                // The caller has its answer by then and is reading what the lines left.
+                if (!closed) onLine?.Invoke(AnsiEscapes.Strip(e.Data));
+            }
         }
         process.OutputDataReceived += Line;
         process.ErrorDataReceived += Line;
@@ -308,15 +333,34 @@ public partial class HorizonSetup
         process.BeginErrorReadLine();
         try
         {
-            await process.WaitForExitAsync(ct);
+            await ended.Task.WaitAsync(ct);
+            using var late = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            late.CancelAfter(lateOutput);
+            try
+            {
+                await process.WaitForExitAsync(late.Token);   // it has ended: only its output is waited for
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+            {
+                Stop(process);   // Windows still finds the child; elsewhere it has no parent left to be found by
+            }
         }
         catch (OperationCanceledException)
         {
-            try { process.Kill(entireProcessTree: true); }
-            catch (Exception ex) { Safe.Note("Horizon", "a cancelled program could not be stopped", ex); }
+            Stop(process);
             throw;
         }
+        finally
+        {
+            lock (gate) closed = true;
+        }
         return process.ExitCode;
+    }
+
+    private static void Stop(Process process)
+    {
+        try { process.Kill(entireProcessTree: true); }
+        catch (Exception ex) { Safe.Note("Horizon", "a program could not be stopped", ex); }
     }
 
     [GeneratedRegex(@"^\d[0-9A-Za-z.\-]{0,30}$")]
