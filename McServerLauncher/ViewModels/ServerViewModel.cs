@@ -356,7 +356,18 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             Notify: NotifyIf,
             // isAutoRestart: nobody is sitting in front of the app to answer a dialog.
             StartServer: () => _ = StartInternalAsync(isAutoRestart: true),
-            RunOnUi: UiThread.Run), _properties, _whitelist, _players);
+            RunOnUi: UiThread.Run,
+            GameHasWorld: ShowWorldUse), _properties, _whitelist, _players);
+
+    private SharedWorldUse _worldUse;
+
+    /// <summary>A stopped server whose world is open in the player's own game says so instead of "Stopped".</summary>
+    private void ShowWorldUse(SharedWorldUse use)
+    {
+        if (use == _worldUse) return;
+        _worldUse = use;
+        ShowStatus();
+    }
 
     private IdleShutdownController CreateIdleShutdown() =>
         new(new IdleHost(
@@ -624,16 +635,19 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     {
         var preparing = State == ServerState.Stopped && IsPreparing;
 
-        StatusText = preparing ? Localizer.Get("Status_Preparing") : State switch
-        {
-            ServerState.Stopped => Localizer.Get("Status_Stopped"),
-            ServerState.Starting => Localizer.Get("Status_Starting"),
-            ServerState.Running => Localizer.Get("Status_Running"),
-            ServerState.Stopping => Localizer.Get("Status_Stopping"),
-            _ => "?"
-        };
+        var inGame = State == ServerState.Stopped && !IsPreparing && _worldUse.InGame;
 
-        StatusBrush = preparing ? BrushAmber : State switch
+        StatusText = preparing ? Localizer.Get("Status_Preparing") : inGame ? Localizer.Get(_worldUse.LanPort is null
+            ? "Status_WorldInGame" : "Status_WorldOnLan") : State switch
+            {
+                ServerState.Stopped => Localizer.Get("Status_Stopped"),
+                ServerState.Starting => Localizer.Get("Status_Starting"),
+                ServerState.Running => Localizer.Get("Status_Running"),
+                ServerState.Stopping => Localizer.Get("Status_Stopping"),
+                _ => "?"
+            };
+
+        StatusBrush = preparing ? BrushAmber : inGame ? (_worldUse.LanPort is null ? BrushAmber : BrushGreen) : State switch
         {
             ServerState.Running => BrushGreen,
             ServerState.Starting or ServerState.Stopping => BrushAmber,
@@ -1051,6 +1065,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         if (!_preflight.BedrockPortIsFree())
             return false;
 
+        if (!await _preflight.SharedWorldIsReadyAsync())
+            return false;
+
         // Paper and Purpur refuse to run from a path with "+" or "!" in it. Checked here
         // rather than left to fail: the server would exit cleanly on every attempt, which reads
         // as a crash and burns the whole auto-restart budget on something a retry cannot change.
@@ -1112,6 +1129,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         BackupCoordinator.StartAsync(() =>
         {
             if (shutdowns != _shutdowns) return;
+            SharedWorld.HandOver(Config);
             MemoryBudget.Reserve(Config.Id, plan.CeilingMb);
             Resources.BeginMemoryRun(plan);
             try

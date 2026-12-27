@@ -134,6 +134,9 @@ public class AppSettings
     /// <summary>The notification that the Discord presence switched itself on has been shown.</summary>
     public bool DiscordNoticeShown { get; set; }
 
+    /// <summary>The new-server panel shows the person's worlds as cards instead of rows.</summary>
+    public bool WorldsAsCards { get; set; }
+
     /// <summary>The Players tab draws its players as cards with a big face, instead of as rows.</summary>
     /// <remarks>One choice for every server, made with the button in the tab itself.</remarks>
     public bool PlayersAsGrid { get; set; }

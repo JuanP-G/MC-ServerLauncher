@@ -32,6 +32,9 @@ internal static class WakeSign
         (starting ? StartingStyle : SleepingStyle) +
         Localizer.Get(starting ? "Wake_MotdStarting" : "Wake_MotdSleeping");
 
+    /// <summary>The notice while the owner plays the world in their own game and nobody else can come in yet.</summary>
+    public static string InGameNotice => SleepingStyle + Localizer.Get("Wake_MotdInGame");
+
     /// <summary>Builds the two-line server-list entry: the owner's MOTD, then the notice.</summary>
     /// <param name="rawMotd">The value of <c>motd=</c> as stored: escapes and <c>§</c> codes
     /// included.</param>

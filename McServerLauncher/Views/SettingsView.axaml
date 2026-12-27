@@ -253,6 +253,10 @@
                                 <TextBlock Text="{loc:Loc Notif_OptWoke}" VerticalAlignment="Center" TextWrapping="Wrap" />
                                 <ToggleSwitch Grid.Column="1" IsChecked="{Binding Notifications.WokeOnDemand, Mode=TwoWay}" />
                             </Grid>
+                            <Grid Grid.Row="3" Grid.Column="2" ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{loc:Loc Notif_OptWorldInGame}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding Notifications.WorldInGame, Mode=TwoWay}" />
+                            </Grid>
                         </Grid>
                     </Border>
                 </StackPanel>

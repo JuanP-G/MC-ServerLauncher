@@ -184,6 +184,8 @@ public static class ServerConfigEffects
             "Recorded for the installer; the badge shows the type and the Minecraft version."),
         Unshown(nameof(ServerConfig.PreviousModLoaderVersion),
             "Read by the Horizon version card when it is shown."),
+        Unshown(nameof(ServerConfig.SharedWorldFolder),
+            "Set when the server is made and never changed after; read when it starts."),
         Unshown(nameof(ServerConfig.ModpackName),
             "A record of where the server came from; nothing on screen reads it yet."),
         Unshown(nameof(ServerConfig.ModpackVersion),

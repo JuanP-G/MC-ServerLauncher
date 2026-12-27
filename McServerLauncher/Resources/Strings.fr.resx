@@ -1830,6 +1830,89 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="PackAdd_Close" xml:space="preserve"><value>Terminé</value></data>
   <data name="Msg_PackDoesNotFitFmt" xml:space="preserve"><value>« {0} » est prévu pour Minecraft {1} avec {2}, et ce serveur utilise Minecraft {3} avec {4}.</value></data>
   <data name="Msg_PackInUse" xml:space="preserve"><value>Un fichier du modpack n’a pas pu être écrit. Si le serveur est allumé, éteignez-le et réessayez.</value></data>
+  <data name="Msg_WorldNotFound" xml:space="preserve"><value>Il n’y a aucun monde Minecraft Java dans ce dossier. Choisissez le dossier du monde, celui qui contient le fichier level.dat.</value></data>
+  <data name="Msg_WorldSeveralFmt" xml:space="preserve"><value>Il y a plusieurs mondes dans ce dossier : {0}. Choisissez le dossier de l’un d’eux.</value></data>
+  <data name="Msg_WorldZipEmpty" xml:space="preserve"><value>Il n’y a aucun monde Minecraft Java dans ce .zip.</value></data>
+  <data name="Msg_WorldZipSeveralFmt" xml:space="preserve"><value>Il y a plusieurs mondes dans ce .zip : {0}. Décompressez-le et choisissez le dossier de l’un d’eux.</value></data>
+  <data name="Msg_WorldZipUnreadable" xml:space="preserve"><value>Impossible de lire ce .zip : il est endommagé ou protégé par un mot de passe.</value></data>
+  <data name="Msg_WorldZipTooBig" xml:space="preserve"><value>Ce .zip prétend contenir bien plus que ce qu’occupe un vrai monde. Il n’a pas été décompressé.</value></data>
+  <data name="Msg_WorldUnsafePathFmt" xml:space="preserve"><value>Le .zip contient un fichier dont le nom ne peut pas être enregistré sans risque : {0}. Rien n’a été copié.</value></data>
+  <data name="Msg_WorldNoSpaceFmt" xml:space="preserve"><value>Il n’y a pas assez de place sur le disque : il faut {0} et il reste {1} libres.</value></data>
+  <data name="Msg_WorldInUse" xml:space="preserve"><value>Ce monde est ouvert dans Minecraft. Revenez au menu principal du jeu et réessayez.</value></data>
+  <data name="Msg_WorldChanged" xml:space="preserve"><value>Le monde a changé pendant la copie : elle n’est donc pas valable et a été supprimée. Fermez Minecraft et réessayez.</value></data>
+  <data name="Msg_WorldUnreadable" xml:space="preserve"><value>Impossible de lire ce monde : son fichier level.dat est endommagé.</value></data>
+  <data name="Msg_WorldBedrock" xml:space="preserve"><value>C’est un monde Minecraft Bedrock (mobile, console ou l’édition Windows). Un serveur Java ne peut pas l’ouvrir.</value></data>
+  <data name="Msg_WorldTooOld" xml:space="preserve"><value>Ce monde date d’avant Minecraft 1.2. Ouvrez-le une fois dans le jeu pour qu’il le convertisse, puis réessayez.</value></data>
+  <data name="Msg_WorldIntoItself" xml:space="preserve"><value>Le dossier du serveur ne peut pas se trouver dans le monde lui-même. Choisissez-en un autre.</value></data>
+  <data name="Msg_WorldFolderHasOne" xml:space="preserve"><value>Le dossier choisi contient déjà un monde, qui ne sera pas remplacé. Choisissez un dossier vide pour le serveur.</value></data>
+  <data name="Msg_WorldOlderVersionFmt" xml:space="preserve"><value>Ce monde a été joué pour la dernière fois avec Minecraft {0}, et {1} est plus ancien : l’ouvrir l’endommagerait. Choisissez {0} ou une version plus récente.</value></data>
+  <data name="Msg_WorldCopyingFmt" xml:space="preserve"><value>Copie du monde : {0} %</value></data>
+  <data name="Msg_WorldCopied" xml:space="preserve"><value>Le serveur a sa copie du monde. Le vôtre est resté tel quel.</value></data>
+  <data name="Msg_WorldOwnerMissing" xml:space="preserve"><value>Ce monde ne contient pas les affaires de son propriétaire, qui commencera donc sur le serveur avec un inventaire vide.</value></data>
+  <data name="World_PickTitle" xml:space="preserve"><value>Ou transformez l’un de vos mondes en serveur</value></data>
+  <data name="World_PickDesc" xml:space="preserve"><value>Par défaut, l’app en fait une copie : votre monde d’origine reste tel quel et vous pouvez continuer à y jouer.</value></data>
+  <data name="World_Refresh" xml:space="preserve"><value>Actualiser</value></data>
+  <data name="World_OtherFolder" xml:space="preserve"><value>Autre dossier</value></data>
+  <data name="World_OtherZip" xml:space="preserve"><value>Un .zip</value></data>
+  <data name="World_AsList" xml:space="preserve"><value>Afficher en liste</value></data>
+  <data name="World_AsCards" xml:space="preserve"><value>Afficher en cartes</value></data>
+  <data name="World_Looking" xml:space="preserve"><value>Recherche de vos mondes…</value></data>
+  <data name="World_Reading" xml:space="preserve"><value>Lecture du monde…</value></data>
+  <data name="World_NoneFound" xml:space="preserve"><value>Il n’y a aucun monde dans le dossier Minecraft de cet ordinateur. S’ils sont ailleurs, choisissez leur dossier ou un .zip.</value></data>
+  <data name="World_Choose" xml:space="preserve"><value>Choisir</value></data>
+  <data name="World_Change" xml:space="preserve"><value>Changer</value></data>
+  <data name="World_VersionFmt" xml:space="preserve"><value>Minecraft {0}</value></data>
+  <data name="World_VersionUnknown" xml:space="preserve"><value>Version inconnue</value></data>
+  <data name="World_PlayedFmt" xml:space="preserve"><value>joué le {0}</value></data>
+  <data name="World_Hardcore" xml:space="preserve"><value>Hardcore</value></data>
+  <data name="World_LoaderFmt" xml:space="preserve"><value>Joué avec {0}</value></data>
+  <data name="World_NamedFmt" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="World_PickFolderTitle" xml:space="preserve"><value>Choisissez le dossier du monde</value></data>
+  <data name="World_PickZipTitle" xml:space="preserve"><value>Choisissez le .zip du monde</value></data>
+  <data name="World_ZipFiles" xml:space="preserve"><value>Monde compressé</value></data>
+  <data name="World_OwnerTitle" xml:space="preserve"><value>Votre personnage</value></data>
+  <data name="World_OwnerNamedFmt" xml:space="preserve"><value>Connectez-vous avec le compte {0} et vous retrouverez votre inventaire, votre expérience et votre position.</value></data>
+  <data name="World_OwnerUnnamed" xml:space="preserve"><value>Connectez-vous avec le compte avec lequel vous jouiez et vous retrouverez votre inventaire, votre expérience et votre position.</value></data>
+  <data name="World_OwnerNone" xml:space="preserve"><value>Ce monde ne garde aucun personnage solo : tout le monde commence à zéro, au point d’apparition.</value></data>
+  <data name="World_OpFmt" xml:space="preserve"><value>Nommer {0} opérateur</value></data>
+  <data name="World_OpNote" xml:space="preserve"><value>Il ou elle pourra utiliser les commandes sur le serveur, comme dans un monde avec triche.</value></data>
+  <data name="World_ModsFmt" xml:space="preserve"><value>Ce monde a été joué avec {0}. S’il contient des blocs ou des objets de mods, sans ces mêmes mods ils disparaîtront de la copie.</value></data>
+  <data name="World_VersionSame" xml:space="preserve"><value>La même qu’à votre dernière partie. Les versions plus anciennes ne sont pas proposées, car elles abîmeraient le monde.</value></data>
+  <data name="World_VersionNewerFmt" xml:space="preserve"><value>La copie sera convertie en {0} et ne pourra plus être ouverte en {1}. Votre monde d’origine ne change pas.</value></data>
+  <data name="World_VersionMissingFmt" xml:space="preserve"><value>Ce monde vient de la version {0}, absente de la liste de Mojang. Choisissez vous-même une version égale ou plus récente : une plus ancienne abîmerait le monde.</value></data>
+  <data name="World_VersionUnknownNote" xml:space="preserve"><value>Le monde n’indique pas avec quelle version il a été joué. Choisissez la même ou une plus récente : une plus ancienne l’abîmerait.</value></data>
+  <data name="World_KeptTitle" xml:space="preserve"><value>Ce qui est conservé du monde</value></data>
+  <data name="World_KeptFmt" xml:space="preserve"><value>Le mode {0} et la difficulté {1}, le Nether et l’End, les objets et la position de chaque joueur, les progrès et les packs de données.</value></data>
+  <data name="Shared_Title" xml:space="preserve"><value>Quel monde utilise le serveur</value></data>
+  <data name="Shared_Copy" xml:space="preserve"><value>Une copie (recommandé)</value></data>
+  <data name="Shared_CopyNote" xml:space="preserve"><value>Votre monde d’origine ne change pas. Ce qui est joué sur le serveur reste sur le serveur.</value></data>
+  <data name="Shared_Same" xml:space="preserve"><value>Le même monde</value></data>
+  <data name="Shared_SameNote" xml:space="preserve"><value>Le serveur ouvre votre monde Minecraft sans le copier : ce que vous faites d’un côté se retrouve de l’autre. Il ne peut pas être ouvert des deux côtés à la fois. L’app en garde d’abord une sauvegarde.</value></data>
+  <data name="Shared_ModsFmt" xml:space="preserve"><value>Ce monde a été joué avec {0}. Mettez les mêmes mods sur le serveur avant de le démarrer : sans eux, leurs blocs et leurs objets seraient supprimés de votre monde. C’est pourquoi il ne démarrera pas tout seul une fois créé.</value></data>
+  <data name="Shared_NotOnMac" xml:space="preserve"><value>Sous macOS, l’app ne peut pas savoir si Minecraft a le monde ouvert ; elle ne peut donc utiliser qu’une copie.</value></data>
+  <data name="Shared_NotAZip" xml:space="preserve"><value>Un monde dans un .zip ne peut être que copié.</value></data>
+  <data name="Shared_NotThisTypeFmt" xml:space="preserve"><value>{0} déplace des parties du monde et Minecraft ne les retrouverait plus. Pour utiliser le même monde, choisissez Vanilla, Fabric, Forge ou NeoForge.</value></data>
+  <data name="Shared_NoVersion" xml:space="preserve"><value>Ce monde n’indique pas sa version ; il ne peut donc être que copié.</value></data>
+  <data name="Shared_SameVersionFmt" xml:space="preserve"><value>Pour utiliser le même monde, le serveur doit être dans sa version, la {0} : une autre le modifierait sans retour possible.</value></data>
+  <data name="Shared_InUse" xml:space="preserve"><value>Ce serveur utilise votre monde Minecraft, et le jeu ou un autre serveur l’a ouvert en ce moment. Quittez le monde et réessayez.</value></data>
+  <data name="Shared_GoneFmt" xml:space="preserve"><value>Le monde qu’utilise ce serveur est introuvable : {0}. Si vous l’avez déplacé ou supprimé, remettez-le à cet endroit ou restaurez une sauvegarde.</value></data>
+  <data name="Shared_VersionMovedFmt" xml:space="preserve"><value>Vous avez joué ce monde avec Minecraft {0} et le serveur est en {1}. L’ouvrir ainsi l’abîmerait : changez d’abord la version du serveur dans {2} &gt; {3}.</value></data>
+  <data name="Shared_RestoreNote" xml:space="preserve"><value>Ce serveur utilise le même monde que votre Minecraft : la sauvegarde le remplacera donc aussi là-bas.</value></data>
+  <data name="Shared_LanNote" xml:space="preserve"><value>Si vous ouvrez ce monde dans Minecraft pendant que l’app tourne, vos amis peuvent entrer par l’adresse du serveur : ouvrez-le aux autres à chaque fois avec Échap, « Options du monde » et « Réseau local » (dans les versions plus anciennes, Échap puis « Ouvrir au LAN »). La liste blanche du serveur s’applique, et il faut un compte Java authentique.</value></data>
+  <data name="Msg_WorldInGame" xml:space="preserve"><value>Vous avez ouvert dans Minecraft le monde de ce serveur. Pour que vos amis entrent par son adresse, appuyez sur Échap, allez dans « Options du monde » et activez « Réseau local ». Dans les versions plus anciennes, appuyez sur Échap puis « Ouvrir au LAN ».</value></data>
+  <data name="Msg_WorldOnLan" xml:space="preserve"><value>Votre monde est ouvert au LAN : ceux qui entrent par l’adresse du serveur arrivent dans votre partie.</value></data>
+  <data name="Msg_WorldNotOnLan" xml:space="preserve"><value>Votre monde n’est plus ouvert au LAN.</value></data>
+  <data name="Msg_WorldFree" xml:space="preserve"><value>Vous avez quitté le monde dans Minecraft : le serveur peut de nouveau démarrer.</value></data>
+  <data name="Msg_LanPortBusyFmt" xml:space="preserve"><value>Un autre programme utilise le port {0} : vos amis ne peuvent donc pas rejoindre votre partie par ce port.</value></data>
+  <data name="Status_WorldInGame" xml:space="preserve"><value>Ouvert dans Minecraft</value></data>
+  <data name="Status_WorldOnLan" xml:space="preserve"><value>Ouvert au LAN</value></data>
+  <data name="Notif_OptWorldInGame" xml:space="preserve"><value>Vous ouvrez dans Minecraft le monde d’un serveur</value></data>
+  <data name="Notif_Head_WorldInGame" xml:space="preserve"><value>Monde ouvert dans Minecraft</value></data>
+  <data name="Wake_MotdInGame" xml:space="preserve"><value>En partie · pas ouvert au LAN</value></data>
+  <data name="Wake_KickInGame" xml:space="preserve"><value>Le propriétaire du serveur joue dans ce monde, mais ne l’a pas ouvert aux autres.
+
+Demandez-lui d’appuyer sur Échap et d’activer « Réseau local » dans « Options du monde », ou d’appuyer sur « Ouvrir au LAN » dans les versions plus anciennes.</value></data>
+  <data name="Wake_KickNotAllowed" xml:space="preserve"><value>Vous ne pouvez pas entrer dans ce monde : vous n’êtes pas sur la liste blanche du serveur ou vous êtes banni.</value></data>
   <data name="PackAdd_ShowList" xml:space="preserve"><value>Voir lesquels</value></data>
   <data name="Msg_BadRemoteVersionFmt" xml:space="preserve">
     <value>Le serveur de téléchargement a donné un numéro de version non valide : « {0} ». Rien n'a été téléchargé.</value>

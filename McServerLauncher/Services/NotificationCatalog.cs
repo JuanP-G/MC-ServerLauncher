@@ -50,7 +50,8 @@ public static class NotificationCatalog
         // Down, but because it was told to be. Not an error, and not nothing either: if you were
         // away expecting it up, this is the line on the list you might want to do something about.
         new Entry(NotificationKind.IdleShutdown, NotificationLevel.Warning, Icon.WeatherMoon),
-        new Entry(NotificationKind.WokeOnDemand, NotificationLevel.Success, Icon.Power)
+        new Entry(NotificationKind.WokeOnDemand, NotificationLevel.Success, Icon.Power),
+        new Entry(NotificationKind.WorldInGame, NotificationLevel.Info, Icon.Globe)
     };
 
     private static readonly Dictionary<NotificationKind, Entry> ByKind =

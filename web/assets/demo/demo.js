@@ -39,6 +39,12 @@
     { id: 'p2', type: 'Fabric', ver: '26.2', i: 'feather', c: '#3a4660', n: 1.4, v: ['2.0.1', '1.9.0'], mods: ['fabric-api', 'lithium', 'ferrite-core'] },
     { id: 'p3', type: 'NeoForge', ver: '26.1', i: 'smithing_template', c: '#2f4d27', n: 5.6, v: ['1.8.0', '1.7.2'], mods: ['ferrite-core', 'chunky', 'simple-voice-chat'] }
   ];
+  // The single-player worlds a new server can be made from. m: its mode and difficulty.
+  const WORLDS = [
+    { id: 'w1', ver: '1.21.11', m: ['Gm_Survival', 'Diff_Normal'], mb: 412, days: 1, i: 'iso_grass', c: '#5b8fb8' },
+    { id: 'w2', ver: '1.20.1', m: ['Gm_Survival', 'Diff_Hard'], mb: 1330, days: 4, i: 'iso_smithing', c: '#8a4f3a', mod: 'Fabric' },
+    { id: 'w3', ver: '26.4.1', m: ['Gm_Creative', 'Diff_Peaceful'], mb: 188, days: 12, i: 'iso_bed', c: '#3b4a7a' }
+  ];
   const STORE = {
     Plugins: [
       { slug: 'veinminer', tag: 'qol', by: 'Miraculixx', n: 116.5, i: 'diamond_pickaxe', c: '#1d5c63' },
@@ -73,7 +79,7 @@
 
   // The pages of a server's settings: "cards" is a list of cards and a card a list of rows.
   // A row: control, title, description, value, and the options of a list or what it depends on.
-  const NOTIF = ['Notif_Join', 'Notif_Leave', 'Notif_Death', 'Notif_Crash', 'Notif_OptGaveUp', 'Notif_OptIdleStop', 'Notif_OptWoke'];
+  const NOTIF = ['Notif_Join', 'Notif_Leave', 'Notif_Death', 'Notif_Crash', 'Notif_OptGaveUp', 'Notif_OptIdleStop', 'Notif_OptWoke', 'Notif_OptWorldInGame'];
   const CFG = {
     look: { ic: 'image', n: 'Sset_Appearance', h: 'Sset_AppearanceHint' },
     game: { g: 'Sset_GroupGame', ic: 'games', n: 'Sset_Game', h: 'Sset_GameHint', cards: [
@@ -635,16 +641,24 @@
 
   function newView(){
     const n = ui.nw, steps = '<header class="nh"><dm-h2>' + t('New_Title') + '</dm-h2><span class="step' + (n.step === 1 ? ' on' : '') + '">' + t('New_StepOrigin') + '</span><span class="step' + (n.step === 2 ? ' on' : '') + '">' + t('New_StepDetails') + '</span></header>';
+    const worldFacts = w => [t('World_VersionFmt', w.ver), t(w.m[0]), w.mod ? t('World_LoaderFmt', w.mod) : '', w.mb < 1024 ? w.mb + ' MB' : dec(w.mb / 1024, 1) + ' GB', t('World_PlayedFmt', new Date(Date.now() - w.days * 864e5).toLocaleDateString(D.locale, { day: 'numeric', month: 'short' }))].filter(Boolean).join(' · ');
+    const worldPic = w => '<span class="wp" style="background:' + w.c + '"><img src="' + mc(w.i) + '" alt=""></span>';
+    const look = (v, i, k) => '<button type="button" class="b' + (+!!ui.wcards === v ? ' on' : '') + '" data-a="wlook:' + v + '" aria-pressed="' + (+!!ui.wcards === v) + '" aria-label="' + t(k) + '" title="' + t(k) + '">' + (i ? ic(i) : '<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6v6H3zm1 1v4h4V4zm7-1h6v6h-6zm1 1v4h4V4zM3 11h6v6H3zm1 1v4h4v-4zm7-1h6v6h-6zm1 1v4h4v-4z"/></svg>') + '</button>';
+    const worlds = () => '<div class="line wh"><b>' + t('World_PickTitle') + '</b>' + look(0, 'list', 'World_AsList') + look(1, '', 'World_AsCards') + btn(t('World_OtherFolder'), 'inapp', 'folder_open') + btn(t('World_OtherZip'), 'inapp', 'archive') + '</div><small>' + t('World_PickDesc') + '</small><div class="ws' + (ui.wcards ? ' cards' : '') + '">' +
+      WORLDS.map(w => '<button type="button" class="w" data-a="world:' + w.id + '">' + worldPic(w) + '<span><b>' + esc(o(w.id)) + '</b><small>' + worldFacts(w) + '</small></span><u>' + t('World_Choose') + '</u></button>').join('') + '</div>';
     const card = (a, i, h, d) => '<button type="button" class="org" data-a="' + a + '"><i>' + ic(i) + '</i><b>' + t(h) + '</b><small>' + t(d) + '</small>' + ic('arrow_right') + '</button>';
-    if (n.step === 1) return steps + '<div class="orgs">' + card('origin:make', 'sparkle', 'New_CreateTitle', 'New_CreateDesc') + card('origin:add', 'folder_open', 'New_AddTitle', 'New_AddDesc') + card('origin:pack', 'box', 'New_PackTitle', 'New_PackDesc') + '</div><footer class="nf"><s></s>' + btn(t('Cancel'), 'newno') + '</footer>';
-    const add = n.mode === 'add', T = TYPES[n.type], P = PACKS.find(x => x.id === n.pack);
+    if (n.step === 1) return steps + '<div class="scr og" data-s="origin"><div class="orgs">' + card('origin:make', 'sparkle', 'New_CreateTitle', 'New_CreateDesc') + card('origin:add', 'folder_open', 'New_AddTitle', 'New_AddDesc') + card('origin:pack', 'box', 'New_PackTitle', 'New_PackDesc') + '</div>' + worlds() + '</div><footer class="nf"><s></s>' + btn(t('Cancel'), 'newno') + '</footer>';
+    const add = n.mode === 'add', T = TYPES[n.type], P = PACKS.find(x => x.id === n.pack), W = WORLDS.find(x => x.id === n.world);
+    // An older version would damage the world, and on their own world so would any other.
+    const versions = W ? VERSIONS.slice(0, VERSIONS.indexOf(W.ver) + 1) : VERSIONS;
+    const whyNot = W && (T.fam === 'Plugins' || T.exp ? t('Shared_NotThisTypeFmt', n.type) : n.ver !== W.ver ? t('Shared_SameVersionFmt', W.ver) : ''), same = W && +n.same && !whyNot;
     if (n.mode === 'pack' && !P) return steps + '<dm-h4>' + t('Pack_Title') + '</dm-h4><div class="scr packs pad1" data-s="packs">' + packPicker(PACKS) + '</div><footer class="nf">' + btn(t('New_Back'), 'newback', 'arrow_left') + '<s></s>' + btn(t('Cancel'), 'newno') + '</footer>';
     const plug = T.fam === 'Plugins', used = S.servers.map(x => x.port).sort().join(', ');
-    return steps + '<div class="scr nb" data-s="new"><div><label class="fl">' + t('Cs_Name') + input('nw.name', n.name, t('Cs_NamePlaceholder')) + '</label>' + (n.err ? '<small class="bad">' + esc(n.err) + '</small>' : '') +
+    return steps + '<div class="scr nform" data-s="new"><div>' + (W ? '<div class="c hd">' + worldPic(W) + '<div><b>' + esc(o(W.id)) + '</b><small>' + worldFacts(W) + '</small></div><s></s>' + btn(t('World_Change'), 'newback') + '</div><div class="c wu"><b>' + t('Shared_Title') + '</b>' + radio('nw.same', !same, 0, t('Shared_Copy')) + '<small>' + t('Shared_CopyNote') + '</small><span' + (whyNot ? ' class="dis"' : '') + '>' + radio('nw.same', same, 1, t('Shared_Same')) + '</span><small>' + t('Shared_SameNote') + '</small>' + (same ? '<small>' + t('Shared_LanNote') + '</small>' : '') + (whyNot ? '<small class="warn">' + whyNot + '</small>' : '') + '</div>' : '') + '<label class="fl">' + t('Cs_Name') + input('nw.name', n.name, t('Cs_NamePlaceholder')) + '</label>' + (n.err ? '<small class="bad">' + esc(n.err) + '</small>' : '') +
       '<div class="fl">' + t(add ? 'Cs_ExistingFolder' : 'Cs_ParentFolder') + '<span class="line"><input class="in" readonly aria-label="' + t(add ? 'Cs_ExistingFolder' : 'Cs_ParentFolder') + '" value="' + esc(add ? 'D:\\' + o('oldFolder') : 'D:\\Minecraft') + '">' + browse() + '</span></div>' +
       (add ? '<div class="c found">' + ic('checkmark_circle') + '<span><b>' + o('found') + '</b><small>Paper 26.2 · ' + t('Cs_DetectedPortFmt', n.port) + ' · ' + t('Cs_DetectedWorld') + '</small></span></div>' :
       P ? '<div class="c hd">' + packIcon(P) + '<div><b>' + esc(o(P.id)) + '</b><small>' + packFacts(P) + '</small></div><s></s>' + btn(t('Pack_Change'), 'pack:') + '</div><label class="fl">' + t('Pack_VersionLabel') + select('nw.pv', P.v.map((v, i) => [v, v + (i ? '' : ' (' + t('Pack_Recommended') + ')')]), n.pv) + '</label>' :
-      '<div class="sw0">' + t('Cs_Software') + typeCards(n.type, 'ntype') + '</div><div class="fl">' + t('Cs_Version') + '<span class="line">' + select('nw.ver', VERSIONS, n.ver) + check('nw.snap', n.snap, t('Cs_Snapshots')) + '</span></div><label class="fl">' + t('Cs_Seed') + input('nw.seed', n.seed, t('Cs_SeedPlaceholder')) + '</label><small>' + t('Cs_SeedNote') + '</small>') + '</div>' +
+      '<div class="sw0">' + t('Cs_Software') + typeCards(n.type, 'ntype') + '</div><div class="fl">' + t('Cs_Version') + '<span class="line">' + select('nw.ver', versions, n.ver) + check('nw.snap', n.snap, t('Cs_Snapshots')) + '</span></div>' + (W ? '<small>' + (n.ver === W.ver ? t('World_VersionSame') : t('World_VersionNewerFmt', n.ver, W.ver)) + '</small>' + (W.mod && (same || n.type !== W.mod) ? '<small class="warn">' + t(same ? 'Shared_ModsFmt' : 'World_ModsFmt', W.mod) + '</small>' : '') + '<div class="c"><b>' + t('World_KeptTitle') + '</b><small>' + t('World_KeptFmt', t(W.m[0]), t(W.m[1])) + '</small></div>' : '<label class="fl">' + t('Cs_Seed') + input('nw.seed', n.seed, t('Cs_SeedPlaceholder')) + '</label><small>' + t('Cs_SeedNote') + '</small>')) + '</div>' +
       '<div><div class="c"><b>' + t('New_GroupResources') + '</b><div class="fl">' + t('Port') + num('nw.port', n.port, t('Port'), 'nport') + '</div><div class="fl">' + t('Sset_RamTitle') + '<span class="rds">' + radio('nw.mem', !+n.mem, 0, t('Mem_ModeAutomatic')) + radio('nw.mem', +n.mem, 1, t('Mem_ModeManual')) + '</span></div>' +
       (+n.mem ? '<div class="line two"><div class="fl">' + t('Cs_RamMin') + num('nw.rmin', n.rmin || 2, t('Cs_RamMin'), 'nmin') + '</div><div class="fl">' + t('Cs_RamMax') + num('nw.rmax', n.rmax || 4, t('Cs_RamMax'), 'nmax') + '</div></div>' : '') + '<small class="hi">' + t('Msg_PortsInUseByServers', used) + '</small><small>' + t('Cs_PortNote') + '</small></div>' +
       '<div class="c"><b>' + t('New_GroupPlayers') + '</b>' + check('nw.bed', T.bed && n.bed, t('Crossplay_Check'), T.bed ? '' : t(n.type === 'Vanilla' ? 'Crossplay_UnsupportedVanilla' : 'Crossplay_Unsupported'), !T.bed) + check('nw.mv', plug && n.mv, t('MultiVersion_Check'), plug ? '' : t('MultiVersion_Unsupported'), !plug) + check('nw.hyd', n.type === 'Fabric' && n.hyd, t('Hydraulic_Check'), n.type === 'Fabric' ? '' : t('Hydraulic_Unsupported'), n.type !== 'Fabric') + '</div>' +
@@ -865,6 +879,8 @@
     new: () => go({ view: 'new', nw: { step: 1 } }), newno: () => go({}), newback: () => { if (ui.nw.pack) ui.nw.pack = ''; else ui.nw = { step: 1 }; },
     origin: v => { ui.nw = { step: 2, mode: v, name: v === 'add' ? o('oldName') : '', type: v === 'add' ? 'Paper' : 'Vanilla', ver: VERSIONS[0], port: freePort(), use: 1, playit: 1, auto: 1, eula: 0, bed: 0, seed: '' }; },
     ntype: v => { ui.nw.type = v; },
+    wlook: v => { ui.wcards = +v; },
+    world: v => { const w = WORLDS.find(x => x.id === v); ACT.origin('world'); Object.assign(ui.nw, { world: v, name: o(v), ver: w.ver, type: w.mod || 'Vanilla' }); },
     create: () => {
       const n = ui.nw; if (!n.name.trim()) { n.err = o('needName'); return; }
       n.err = ''; n.busy = 1;
@@ -872,7 +888,7 @@
         const add = n.mode === 'add', s = server({ name: n.name.trim(), type: add ? 'Paper' : n.type, ver: add ? '26.2' : n.ver, port: +n.port || freePort(), known: add ? ['Steve', 'Alex'] : [] });
         s.ramBase = TYPES[s.type].exp ? 0.2 : 1.9; if (n.seed) s.seed = n.seed; if (n.bed) s.cfg.Crossplay_Check = 1;
         if (n.pack) s.installed = PACKS.find(x => x.id === n.pack).mods.map(m => ({ slug: m, on: 1 }));
-        S.servers.push(s); go({ sel: s.id, tab: 'console' }); if (n.use && n.playit) tunnelFor(s); render(); if (n.auto) start(s);
+        S.servers.push(s); go({ sel: s.id, tab: 'console' }); if (n.use && n.playit) tunnelFor(s); render(); if (n.auto && !(n.world && +n.same && WORLDS.find(x => x.id === n.world).mod)) start(s);
       });
     },
     mktun: v => tunnelFor(S.servers.find(s => s.id === +v)), pops: () => { ui.pops = !ui.pops; }, link: () => { S.linked = !S.linked; },

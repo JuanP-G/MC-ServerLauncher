@@ -105,6 +105,13 @@ public partial class ServerConfig : ObservableObject
     [ObservableProperty]
     private string _gameVersion = string.Empty;
 
+    /// <summary>
+    /// The folder of the player's own world this server opens instead of having one, as a whole path;
+    /// empty for every other server. See <c>SharedWorld</c>.
+    /// </summary>
+    [ObservableProperty]
+    private string _sharedWorldFolder = string.Empty;
+
     /// <summary>Version of the mod loader (e.g. 0.16.2 for Fabric).</summary>
     [ObservableProperty]
     private string _modLoaderVersion = string.Empty;

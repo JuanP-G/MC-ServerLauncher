@@ -42,6 +42,7 @@ public partial class NewServerView
     private void OnPackChosen(PackChoice choice)
     {
         DropPack();
+        DropWorld();
         _pack = choice;
         _onPick = false;
         IsExistingMode = false;
@@ -68,7 +69,8 @@ public partial class NewServerView
         TypePanel.IsVisible = !pack;
         if (!pack)
         {
-            SeedPanel.IsVisible = !IsExistingMode;
+            // A world of the person's own already has its seed too.
+            SeedPanel.IsVisible = !IsExistingMode && _world is null;
             return;
         }
 
