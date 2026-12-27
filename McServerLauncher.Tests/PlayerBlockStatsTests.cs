@@ -121,15 +121,16 @@ public class PlayerBlockStatsTests
     }
 
     [Fact]
-    public void ALongListIsCutBeforeItBecomesObjects()
+    public void ALongListComesWhole()
     {
-        // A player who has been at it for years touches hundreds of block types and nobody reads
-        // past the first few; cutting in the reader means the rest is never built at all.
+        // It used to stop at 200, and a player with a few mods goes past that: the profile offers to show
+        // them all, and the totals are added up from this same list.
         var many = string.Join(",", Enumerable.Range(0, 500).Select(i => $"\"minecraft:b{i}\":{1000 - i}"));
         var stats = PlayerStatsReader.Parse("{\"stats\":{\"minecraft:mined\":{" + many + "}}}")!;
 
-        Assert.Equal(200, stats.Mined.Count);
-        Assert.Equal("minecraft:b0", stats.Mined[0].Id);     // the biggest survived the cut
+        Assert.Equal(500, stats.Mined.Count);
+        Assert.Equal("minecraft:b0", stats.Mined[0].Id);
+        Assert.Equal(Enumerable.Range(0, 500).Sum(i => 1000L - i), stats.BlocksMined);
     }
 
     // --- The share each one has of its list ---
@@ -138,19 +139,23 @@ public class PlayerBlockStatsTests
     public void EachRowKnowsItsShareOfTheTotal()
     {
         var stats = PlayerStatsReader.Parse(Full)!;
-        var rows = stats.Mined.Select(e => new StatBarViewModel(e, stats.BlocksMined)).ToList();
+        var rows = stats.Mined.Select(e => new StatBarViewModel(e, stats.BlocksMined, stats.Mined[0].Count)).ToList();
 
         Assert.Equal(80, rows[0].Percent, 3);
         Assert.Equal(15, rows[1].Percent, 3);
         Assert.Equal(100, rows.Sum(r => r.Percent), 3);
+        // The bars are measured against the first one, which is what they are compared with.
+        Assert.Equal(100, rows[0].BarLength, 3);
+        Assert.Equal(18.75, rows[1].BarLength, 3);
     }
 
     [Fact]
     public void AnEmptyListDoesNotDivideByZero()
     {
-        var row = new StatBarViewModel(new StatEntry("minecraft:stone", 5), total: 0);
+        var row = new StatBarViewModel(new StatEntry("minecraft:stone", 5), total: 0, most: 0);
 
         Assert.Equal(0, row.Percent);
+        Assert.Equal(0, row.BarLength);
     }
 
     // --- Names people can read ---

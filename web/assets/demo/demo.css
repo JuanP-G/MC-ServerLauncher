@@ -82,7 +82,6 @@ dm-h2,dm-h3,dm-h4,dm-h5{display:block; font-weight:700}
 .dm .row{display:flex; align-items:center; gap:7px; min-height:31px; width:100%}
 .dm .row>span{flex:1; min-width:0; overflow-wrap:anywhere} .dm .row.dim>span{opacity:.5}
 .dm .row>.b{height:25px}
-.dm .row.link{min-height:30px; margin-top:4px; padding:0 9px; border:1px solid #333; border-radius:3px; background:#1B1B1B; text-align:left} .dm .row.link .ic{width:15px; height:15px} .dm .row.link .dot{width:8px; height:8px} .dm .row.link:hover{background:#2a2a2a}
 .dm .load,.dm .fill{display:block; position:relative; height:4px; border-radius:2px; overflow:hidden; background:#3a3a3a}
 .dm .fill u{display:block; height:100%; border-radius:2px; background:var(--acc)}
 .dm .load i{position:absolute; inset:0 auto 0 0; width:35%; border-radius:2px; background:var(--acc); animation:dmload 1.1s ease-in-out infinite}
@@ -126,6 +125,7 @@ dm-h2,dm-h3,dm-h4,dm-h5{display:block; font-weight:700}
 .dm .play{display:grid; grid-template-columns:auto 1fr auto auto auto; gap:5px 8px; align-items:center; margin:0 4px; padding:10px 14px} .dm .play>div b,.dm .play>div small{display:block; line-height:16px} .dm .play>div b{font-size:13px}
 .dm .play>div{margin-right:4px; max-width:150px} .dm .play p{grid-column:1/-1; font-size:11px; line-height:15px; color:#B8B8B8}
 .dm .tabs{display:flex; gap:24px; margin:13px 16px 13px} .dm .tabs button{padding:0 0 9px; border:0; border-bottom:2px solid transparent; background:none; color:#9C9C9C; font-size:24px; font-weight:300; line-height:32px; white-space:nowrap}
+.dm .tabs button{position:relative} .dm .tabs em{position:absolute; top:-3px; right:-12px; min-width:18px; padding:0 5px; border-radius:9px; background:var(--acc); color:#06121f; font:600 11px/17px "Segoe UI",system-ui,sans-serif; text-align:center} .dm .tabs em:empty{display:none}
 .dm .tabs button:hover{color:#ddd} .dm .tabs .on{color:#fff; border-color:var(--pri)}
 .dm .tab{flex:1; min-height:0; margin:0 16px; display:flex; flex-direction:column; position:relative}
 .dm .pad{flex:1; min-height:0; display:grid; gap:8px; align-content:start; padding-right:6px}
@@ -139,6 +139,16 @@ dm-h2,dm-h3,dm-h4,dm-h5{display:block; font-weight:700}
 .dm .chip.on{background:var(--pri)} .dm .chip i{width:7px; height:7px; border-radius:50%}
 .dm .log{flex:1; min-height:0; padding:4px 8px 6px; font:500 12px/14px var(--mono); overflow-wrap:anywhere; color:#DDD}
 .dm .k-error{color:var(--bad)} .dm .k-warn{color:var(--warn)} .dm .k-chat{color:var(--chat)} .dm .k-players{color:var(--join)} .dm .k-command{color:#fff} .dm .k-launcher{color:var(--info)}
+/* The chat: bubbles, and who is on beside them. */
+.dm .cht{flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 190px; gap:8px} .dm .cht>div:first-child{display:flex; flex-direction:column; min-height:0}
+.dm .msgs{flex:1; min-height:0; padding:4px 14px 10px; background:#1E1E1E} .dm .msgs p{margin:8px 0 3px; text-align:center; font-size:12px; opacity:.62}
+.dm .msgs>div:not(.none){position:relative; padding:0 42px} .dm .msgs small{display:block; margin:8px 2px 2px} .dm .msgs small b{margin-right:4px; color:#fff}
+.dm .msgs>div>span{display:inline-block; max-width:460px; margin-top:3px; padding:6px 11px 7px; border-radius:10px; background:#3A3A3A; overflow-wrap:anywhere} .dm .msgs .me{text-align:right} .dm .msgs .me>span{background:#2B3C55; text-align:left}
+.dm .cf{position:absolute; left:0; width:30px; height:30px; margin-top:3px; padding:0; border:0; border-radius:5px; background:none; overflow:hidden} .dm .cf .pf,.dm .cf img{display:block; width:100%; height:100%} .dm .me .cf{left:auto; right:0; display:grid; place-items:center; background:#1A1A1A; color:#999} .dm .cf .ic{width:16px; height:16px}
+.dm .msgs .come{animation:dmleft .18s ease-out both} .dm .msgs .me.come{animation-name:dmright} .dm .msgs p.come{animation-name:dmfade} @keyframes dmleft{from{transform:translateX(-72px); opacity:0}} @keyframes dmright{from{transform:translateX(72px); opacity:0}} @keyframes dmfade{from{opacity:0}}
+.dm .msgs .none{display:grid; justify-items:center; align-content:center; gap:8px; height:100%; color:#aaa; text-align:center} .dm .msgs .none .ic{width:30px; height:30px}
+.dm .cwho{align-content:start; padding:10px 8px; overflow:auto} .dm .cwho>b{display:block; margin:0 6px 6px} .dm .cwho>small{margin:0 6px} .dm .cwho button{display:flex; align-items:center; gap:8px; width:100%; padding:4px 6px; border:0; border-radius:4px; background:none; text-align:left} .dm .cwho button:hover{background:#2a2a2a}
+.dm .cmd.off{min-height:32px; color:#aaa} .dm .cmd.off>span{flex:1} .dm .cht .cmd .in{font-family:inherit}
 .dm .cmd{position:relative; display:flex; align-items:center; gap:8px; margin-top:12px} .dm .cmd .in{flex:1; font-family:var(--mono); font-size:13px}
 .dm .sug{position:absolute; left:0; bottom:calc(100% + 4px); z-index:3; width:min(560px,100%); border-radius:6px; overflow:hidden; background:#1E1E1E; box-shadow:0 0 0 1px #444,0 10px 24px rgba(0,0,0,.6)} .dm .sug:empty{display:none}
 .dm .sug button,.dm .cmds button{display:flex; gap:12px; width:100%; padding:5px 10px; border:0; background:none; text-align:left; font-size:12.5px} .dm .sug b,.dm .cmds b{font-family:var(--mono); font-weight:400; white-space:nowrap}
@@ -148,9 +158,52 @@ dm-h2,dm-h3,dm-h4,dm-h5{display:block; font-weight:700}
 /* players, mods, backups */
 .dm .line{display:flex; align-items:center; gap:8px} .dm .pad .c>.in,.dm .pad .c>.line{margin:8px 0 5px}
 .dm .hd.top b{font-size:15px} .dm small>.dot{margin-right:7px} .dm .pad .c>.hd>b{flex:1} .dm .pad .c>small+.row{margin-top:3px}
+/* The players: the same row is a line of the list (.pg1) or a card (.pg2); .po is the button that covers it. */
+.dm .pl{display:grid; gap:8px} .dm .pad .pl>.in{margin:0} .dm .pl .chips{gap:6px} .dm .pl>.hd{align-items:flex-start; gap:4px}
+.dm .pc{display:inline-flex; align-items:center; height:27px; padding:0 12px; border:1px solid rgba(255,255,255,.2); border-radius:14px; background:none; font-size:12.5px; white-space:nowrap} .dm .pc:hover{background:rgba(255,255,255,.13)}
+.dm .pc.sq{height:34px; padding:0 10px; border:0; border-radius:8px} .dm .pc.on{background:rgba(88,166,255,.22); border-color:var(--acc)}
+.dm .pg1{display:grid; gap:4px} .dm .pg2{display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px} .dm .pe{margin:14px 0; text-align:center; opacity:.7}
+.dm .pr{position:relative; display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center; gap:0 14px; min-width:0; padding:8px 12px 8px 10px; border:1px solid rgba(255,255,255,.13); border-radius:6px; background:rgba(255,255,255,.1); transition:background .12s}
+.dm .pr:hover{border-color:rgba(255,255,255,.29); background:rgba(255,255,255,.2)}
+.dm .po{position:absolute; inset:0; border:0; border-radius:6px; background:none} .dm .pr>.pf,.dm .pr>.pn,.dm .pr>.ic{pointer-events:none} .dm .pr>.ic{width:16px; height:16px; opacity:.8}
+.dm .pf{position:relative; flex:none; width:36px; height:36px} .dm .pf.s{width:24px; height:24px} .dm .pf.l{width:64px; height:64px}
+.dm .pf i{display:grid; place-items:center; width:100%; height:100%; border-radius:5px; background:rgba(255,255,255,.16) 0 0/900% 100%; image-rendering:pixelated; font:600 18px/1 var(--f-body); color:#ccc} .dm .pf.s i{font-size:13px}
+.dm .pf u{position:absolute; right:-4px; bottom:-4px; width:12px; height:12px; border:2px solid #1A1A1A; border-radius:50%; background:var(--ok)}
+.dm .pn{display:flex; flex-wrap:wrap; align-items:center; gap:1px 8px; min-width:0} .dm .pn b{max-width:100%; overflow:hidden; text-overflow:ellipsis} .dm .pn small{flex:0 0 100%}
+.dm .pb{padding:0 6px; border-radius:4px; background:rgba(255,255,255,.16); font-size:11px; line-height:17px} .dm .pb.bad{background:rgba(219,122,121,.2); color:#fff}
+.dm .pa{position:relative; display:flex; flex-wrap:wrap; justify-content:center; gap:6px; pointer-events:none} .dm .pa .b{pointer-events:auto} .dm .b.red{color:#E8908F}
+/* "Ban them?" lies over what was there, which keeps its room (.ask): the row or the card never changes size. */
+.dm .ask>*{visibility:hidden} .dm .ask>.po,.dm .ask>.pq,.dm .pg1 .ask>.pf,.dm .pp.ask>.bust{visibility:visible}
+.dm .pq{position:absolute; inset:0 0 0 60px; padding-right:12px; display:grid; align-items:center; container-type:inline-size} .dm .pp .pq{inset:0 3px 0 147px}
+.dm .pq>div{display:grid; grid-template-columns:minmax(0,1fr) clamp(140px,34%,420px) auto; align-items:center; gap:0 8px} .dm .pq .pf{display:none} .dm .pq .line{flex-wrap:nowrap; margin:0}
+.dm .pq p{min-width:0; margin:0} .dm .pq b{display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; line-height:1.3} .dm .pq small{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.dm .pq .ck{gap:7px; align-items:center; font-size:12px; line-height:16px} .dm .pq .sh{display:none} .dm .who .bw{color:#F28B82; overflow-wrap:anywhere}
+.dm .pq .in{width:100%; min-width:0} .dm .pq .line .ic{display:none}
+@container (max-width:599px){.dm :is(.pg1,.pp) .pq small,.dm :is(.pg1,.pp) .pq .line span,.dm .pg1 .pq .lg{display:none} .dm :is(.pg1,.pp) .pq .line .ic,.dm .pg1 .pq .sh{display:block}}
+@container (max-width:280px){.dm .pg2 .pq .lg{display:none} .dm .pg2 .pq .sh{display:block}}
+.dm .pg2 .pq{inset:0; padding:0 10px} .dm .pg2 .pq>div{grid-template-columns:auto minmax(0,1fr); gap:8px 12px} .dm .pg2 .pq .pf{display:block; width:36px; height:36px} .dm .pg2 .pq .pf i{font-size:18px} .dm .pg2 .pq small{white-space:normal} .dm .pg2 .pq input,.dm .pg2 .pq .line{grid-column:1/-1} .dm .pg2 .pq .line{justify-content:center}
+.dm .pg2 .pr{display:flex; flex-direction:column; gap:8px; min-height:192px; padding:16px 10px 10px} .dm .pg2 .pr>.ic{display:none} .dm .pg2 .pf{width:72px; height:72px} .dm .pg2 .pf i{font-size:36px} .dm .pg2 .pn{justify-content:center; gap:3px 6px; width:100%} .dm .pg2 .pn b{flex:0 0 100%; text-align:center} .dm .pg2 .pn small{flex:none; order:-1} .dm .pg2 .pn b{order:-2}
+.dm .pw{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px} .dm .pw.dim{opacity:.5} .dm .pw>span{display:inline-flex; align-items:center; gap:8px; max-width:100%; padding:4px 2px 4px 6px; border-radius:6px; background:rgba(255,255,255,.13); overflow-wrap:anywhere} .dm .pw .ghost .ic{width:14px; height:14px}
 .dm .cells{display:grid; grid-template-columns:repeat(3,1fr); gap:8px} .dm .cells b{font-size:16px} .dm .cells .c{padding:10px 14px}
-.dm .mined{display:flex; align-items:center; gap:10px; margin-top:7px} .dm .mined img{width:22px; height:22px} .dm .mined>i{flex:1; height:5px; border-radius:3px; background:#333} .dm .mined u{display:block; max-width:100%; height:100%; border-radius:3px; background:var(--acc)}
-.dm .act{padding:3px 0; font-size:13px} .dm .act small{margin-right:9px}
+/* A player's profile. Its lists are as tall with all of them (.scr) as with the first few (.few). */
+.dm .pp{position:relative; display:flex; align-items:flex-start; gap:18px} .dm .bust{flex:none; display:grid; place-items:end center; width:112px; height:120px; border-radius:6px; background:#22303F; overflow:hidden} .dm .bust .pf{place-self:center} .dm .bust>i{width:96px; height:108px; background:0 0/900% 100%; image-rendering:pixelated}
+.dm .who{flex:1; min-width:0; display:grid; gap:7px} .dm .pnm{display:flex; align-items:flex-start; gap:8px} .dm .pnm>div:first-child{flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px} .dm .pnm dm-h3{font-size:22px; overflow-wrap:anywhere} .dm .pnm .pa{flex-wrap:nowrap}
+.dm .pb.ok{background:rgba(111,181,127,.24); color:#fff} .dm .pb.wn{background:rgba(217,182,101,.24); color:#fff}
+.dm .facts{display:flex; flex-wrap:wrap; gap:5px 20px; font-size:12.5px} .dm .facts span{display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
+.dm .thg{display:inline-block; flex:none; background-size:1600% 600%; image-rendering:pixelated}
+.dm .tabs.pts{gap:22px; margin:3px 10px 0; flex-wrap:wrap} .dm .tabs.pts button{padding-bottom:6px; font-size:15px; font-weight:400; line-height:22px}
+.dm .cells.five{grid-template-columns:repeat(5,1fr)} .dm .five small{display:flex; align-items:center; gap:6px} .dm .five b{display:block; margin:5px 0 2px; font-size:19px}
+.dm .two{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px} .dm .bl{display:block; margin-top:2px} .dm .pad .lc>.hd{min-height:26px} .dm .lc>.hd b{overflow:hidden; text-overflow:ellipsis; white-space:nowrap} .dm .few{overflow:hidden} .dm .lc>.few,.dm .lc>.scr{margin-top:8px} .dm .lc>.scr>div{margin-right:10px}
+.dm .br{display:flex; align-items:center; gap:10px; height:37px} .dm .br>div{flex:1; min-width:0} .dm .br p,.dm .way,.dm .adv{display:flex; align-items:center; font-size:13px} .dm .br span,.dm .way span,.dm .adv span{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap} .dm .br small{width:52px; text-align:right}
+.dm .br i:not(.thg){display:block; height:4px; margin-top:3px; border-radius:2px; background:#333} .dm .br u{display:block; height:100%; border-radius:2px; background:var(--acc)}
+.dm .adv{height:42px; gap:10px} .dm .adv em{display:grid; padding:5px; border-radius:5px; background:rgba(255,255,255,.12)} .dm .way{height:30px; gap:10px} .dm .way>i:first-child{width:10px; height:10px; border-radius:2px}
+.dm .share{display:flex; gap:2px; height:14px; margin:10px 0 2px} .dm .share i{min-width:2px; border-radius:2px}
+.dm .sm{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px 8px; margin-top:12px} .dm .sm>div{display:flex; align-items:center; gap:10px} .dm .sm b,.dm .sm small{display:block} .dm .sm b{font-size:15px}
+.dm .odd{display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:8px 20px; margin-top:12px; font-size:13px} .dm .odd>div{display:flex; align-items:center; gap:8px} .dm .odd small{flex:1; min-width:0}
+.dm .cal{display:block; width:100%; max-width:374px; margin-top:12px} .dm .cal text{fill:#A8A8A8; font-size:11px} .dm .c>.key{display:flex; align-items:center; justify-content:flex-end; gap:4px; margin-top:6px} .dm .key i{width:11px; height:11px; border-radius:2px}
+.dm .hrs{display:flex; align-items:flex-end; gap:3px; height:190px; margin:14px 0 18px} .dm .hrs span{position:relative; flex:1; height:100%; display:flex; align-items:flex-end} .dm .hrs i{width:100%; border-radius:2px; background:#2B629F} .dm .hrs .top{background:#8CC2FF} .dm .hrs small{position:absolute; left:50%; top:100%; margin-top:3px; transform:translateX(-50%); font-size:11px}
+.dm .vis{display:flex; align-items:baseline; gap:10px; margin:14px 0 4px; padding-bottom:4px; border-bottom:1px solid var(--edge)} .dm .vis b{flex:1} .dm .vis b::first-letter{text-transform:uppercase} .dm .c>.chips{gap:6px; margin-top:8px}
+.dm .act{display:flex; align-items:center; gap:9px; padding:3px 0; font-size:13px} .dm .act small{width:40px} .dm .act .ic{width:14px; height:14px; opacity:.75} .dm .act span{min-width:0; overflow-wrap:anywhere}
 .dm .mods{flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:8px} .dm .mods>.c{display:flex; flex-direction:column; min-height:0; padding:12px} .dm .mods>.c>.scr{flex:1; min-height:0}
 .dm .find{display:flex; gap:8px} .dm .tagr{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0} .dm .tagr .ty{border-radius:10px; padding:0 9px; line-height:20px; font-weight:400; font-size:12px} .dm .tagr .ty.g{background:#505050}
 .dm .filt{display:grid; gap:8px; margin-top:8px; padding:10px 12px; border:1px solid #333; border-radius:6px} .dm .filt label{display:flex; align-items:center; gap:10px}
@@ -230,9 +283,11 @@ dm-h2,dm-h3,dm-h4,dm-h5{display:block; font-weight:700}
   .dm .head{flex-direction:column; gap:7px} .dm .mcl{min-height:0} .dm .head .face{width:46px; height:46px} .dm .ops{flex-direction:row; flex-wrap:wrap; align-items:center} .dm .ops>div{width:100%} .dm .ops .b{flex:1; padding:0 4px; font-size:13px} .dm .ops .b .ic{width:16px; height:16px}
   .dm .stats{grid-template-columns:repeat(3,1fr); margin:7px 0} .dm .stats .c{height:72px; padding:6px 9px} .dm .stats .c:nth-child(n+4){display:none} .dm .stats b{font-size:15px}
   .dm .play{padding:7px 9px} .dm .play p,.dm .play>div small,.dm .play .b span{display:none} .dm .b,.dm .nf .b{height:40px} .dm .in,.dm .num{height:40px; font-size:16px} .dm .cmd .in{font-size:16px} .dm .row>.b{height:36px} .dm .b.low{height:36px}
-  .dm .tabs{gap:16px; margin:8px 2px; overflow-x:auto; flex:none} .dm .tabs button{font-size:18px; padding-bottom:5px}
+  .dm .tabs{gap:16px; margin:8px 2px; overflow-x:auto; flex:none} .dm .tabs button{font-size:18px; padding-bottom:5px} .dm .tabs em{top:0}
   .dm .tab{min-height:300px; flex:1 0 300px; margin:0} .dm .con header>.in,.dm .con header>.b,.dm .con header>b{display:none} .dm .con .chips{flex-wrap:nowrap; overflow-x:auto} .dm .chip{height:28px; border-radius:14px}
-  .dm .cmd .b span{display:none}
+  .dm .cmd .b span{display:none} .dm .cmd.off .b span{display:inline} .dm .cht{grid-template-columns:minmax(0,1fr)} .dm .cwho{display:none}
+  .dm .pg1 .pr{grid-template-columns:auto minmax(0,1fr) auto} .dm .pg1 .pa,.dm .pp .pa{grid-column:1/-1; grid-row:2; justify-content:flex-start; margin-top:9px} .dm .pg2 .pq .line{gap:6px} .dm .pg2 .pq .line .b{min-width:0; padding:0 7px} .dm .pg1 .pq>div,.dm .pp .pq>div{grid-template-columns:minmax(0,1fr) auto; gap:8px} .dm .pg1 .pq p,.dm .pp .pq p{grid-column:1/-1} .dm .pg1 .pr>.ic{grid-column:3; grid-row:1} .dm .pc{height:34px; border-radius:17px} .dm .pc.sq{height:40px} .dm .pg2{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))} .dm .pw .ghost{width:36px; height:36px}
+  .dm .two{grid-template-columns:minmax(0,1fr)} .dm .cells.five{grid-template-columns:repeat(2,1fr)} .dm .pp{gap:12px} .dm .bust{width:80px; height:90px} .dm .bust>i{width:64px; height:72px} .dm .pnm{flex-wrap:wrap} .dm .pnm>div:first-child{flex-basis:100%} .dm .pnm .pa{margin:0} .dm .pp .pq{inset:0 3px 0 105px} .dm .tabs.pts{margin:2px 0 0; gap:4px 18px; overflow:visible} .dm .tabs.pts button{min-height:40px; font-size:15px}
   .dm .mods{display:block; overflow-y:auto} .dm .mods>.c{display:block} .dm .mods .c+.c{margin-top:8px} .dm article:not(.c){grid-template-columns:48px minmax(0,1fr)} .dm .mb{grid-column:1/-1; width:auto; grid-template-columns:1fr 48px} .dm .mb .b{height:40px} .dm article>.b{grid-column:1/-1}
   .dm .bkp{overflow-y:auto} .dm .bkp>*{flex:none} .dm .bkp .row{flex-wrap:wrap} .dm .bkp .hd,.dm .page .hd,.dm .ag,.dm .nr,.dm .fx .row,.dm .pad>.hd{flex-wrap:wrap} .dm .piles,.dm .cells{grid-template-columns:repeat(2,1fr)} .dm .piles .c:nth-child(3){grid-column:1/-1}
   .dm .nform,.dm .orgs,.dm .ws.cards{grid-template-columns:minmax(0,1fr)} .dm .wh{flex-wrap:wrap} .dm .wh>b{flex:1 0 100%} .dm .nf{flex-wrap:wrap} .dm .nf .b{min-width:0; flex:1} .dm .nf s{display:none} .dm .nf .ck{order:-1; width:100%} .dm .types,.dm .rows .types{grid-template-columns:repeat(2,minmax(0,1fr))} .dm .tc{height:auto; min-height:104px} .dm .tc img{width:28px; height:28px}

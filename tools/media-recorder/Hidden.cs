@@ -23,15 +23,19 @@ internal static class Hidden
         else (type.GetProperty(name, Any) ?? throw Missing(type, name)).SetValue(target, value);
     }
 
+    /// <summary>Sets a static property.</summary>
+    public static void Set(Type type, string name, object? value) =>
+        (type.GetProperty(name, Any) ?? throw Missing(type, name)).SetValue(null, value);
+
     public static void Call(object target, string name, params object[] args) =>
         (target.GetType().GetMethod(name, Any) ?? throw Missing(target.GetType(), name)).Invoke(target, args);
 
     /// <summary>A new instance of a class of the app that is internal.</summary>
-    public static object New(string fullName)
+    public static object New(string fullName, params object?[] args)
     {
         var type = typeof(McServerLauncher.App).Assembly.GetType(fullName)
             ?? throw new MissingMemberException($"{fullName} is no longer in the app: update tools/media-recorder.");
-        return Activator.CreateInstance(type, nonPublic: true)!;
+        return Activator.CreateInstance(type, Any & ~BindingFlags.Static | BindingFlags.CreateInstance, null, args, null)!;
     }
 
     private static MissingMemberException Missing(Type type, string name) =>

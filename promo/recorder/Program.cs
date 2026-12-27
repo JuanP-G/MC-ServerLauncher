@@ -207,7 +207,7 @@ void SeedHistory(ServerViewModel vm)
         store.Record(new PlayerEvent(PlayerEventKind.Leave, who[k], null), start.AddMinutes(rnd.Next(25, 140)));
     }
     store.Flush();
-    vm.Players.History.Refresh();
+    vm.Players.List.Refresh();
 }
 
 void DemoTunnels()
@@ -290,6 +290,8 @@ void SceneCreate()
 }
 
 
+// The tabs of a server, in the order of MainWindow.axaml.
+const int ConsoleTab = 0, PlayersTab = 2, ContentTab = 3, BackupsTab = 4;
 TabItem Tab(int i) => (TabItem)rec.Find<TabControl>(t => t.Name == "ServerTabs").ContainerFromIndex(i)!;
 Button Rail(int i) => rec.Find<Grid>(g => g.Name == "RailItems").GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("rail")).ElementAt(i);
 void Reset(ServerViewModel sel, int tab = 0)
@@ -306,9 +308,9 @@ void SceneTour()
     Reset(survival);
     rec.Begin(Path.Combine(outRoot, $"tour-{lang}"), new Point(800, 560));
     rec.Hold(1100);
-    rec.ClickOn(Tab(1));
+    rec.ClickOn(Tab(PlayersTab));
     rec.Hold(1500);
-    rec.ClickOn(Tab(2));
+    rec.ClickOn(Tab(ContentTab));
     rec.Hold(1300);
     rec.ClickOn(Rail(1));
     rec.Hold(1700);
@@ -320,7 +322,7 @@ void SceneTour()
     rec.Hold(1300);
     rec.ClickOn(Rail(0));
     rec.Hold(300);
-    rec.ClickOn(Tab(0));
+    rec.ClickOn(Tab(ConsoleTab));
     rec.Hold(900);
     rec.End();
 }
@@ -353,7 +355,7 @@ void SceneMods()
     Reset(creative);
     rec.Begin(Path.Combine(outRoot, $"mods-{lang}"), new Point(700, 300));
     rec.Hold(600);
-    rec.ClickOn(Tab(2));
+    rec.ClickOn(Tab(ContentTab));
     rec.Hold(900);
     var search = rec.Find<TextBox>(tb => tb.PlaceholderText?.Contains("Modrinth") == true);
     rec.ClickOn(search);
@@ -375,7 +377,7 @@ void SceneMods()
 
 void SceneBackups()
 {
-    Reset(creative, 3);
+    Reset(creative, BackupsTab);
     // A tab with history: the automatic pile full, the way a server that has been played on looks.
     var dir = Path.Combine(creative.Config.FolderPath, "backups");
     Directory.CreateDirectory(dir);
@@ -492,7 +494,7 @@ void SceneConsole()
 void ScenePlayers()
 {
     // The Players tab, then one player's profile.
-    Reset(survival, 1);
+    Reset(survival, PlayersTab);
     rec.Begin(Path.Combine(outRoot, $"players-{lang}"), new Point(1000, 300));
     rec.Hold(900);
     var open = rec.All<Button>(b => b.Command == survival.Players.History.OpenCommand).FirstOrDefault();

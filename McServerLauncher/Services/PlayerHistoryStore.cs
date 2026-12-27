@@ -59,6 +59,12 @@ public sealed class PlayerHistoryStore : IDisposable
     private readonly object _lock = new();
     private readonly string _directory;
     private readonly PlayerEventLog _events;
+
+    /// <summary>What was said as the server. Not in <see cref="_events"/>: a player can be called Server.</summary>
+    private readonly PlayerEventLog _said;
+    private const string SaidKey = "server";
+    private int? _saidCount;
+
     private readonly Func<PlayerHistorySettings> _settings;
     private readonly Func<DateTime> _utcNow;
     private readonly Timer _saveTimer;
@@ -74,6 +80,7 @@ public sealed class PlayerHistoryStore : IDisposable
         _maxPlayers = maxPlayers;
         _directory = directory;
         _events = new PlayerEventLog(directory);
+        _said = new PlayerEventLog(directory, "said");
         _settings = settings ?? (() => PlayerHistoryPreferences.Current.Clamped());
         _utcNow = utcNow ?? (() => DateTime.UtcNow);
         _index = LoadIndex();
@@ -116,6 +123,25 @@ public sealed class PlayerHistoryStore : IDisposable
             rec.EventCount++;
             if (rec.EventCount > settings.MaxEventsPerPlayer * 5 / 4) Compact(key, rec,
                 settings.MaxEventsPerPlayer, null);
+        }
+    }
+
+    /// <summary>
+    /// Keeps something said as the server, with the limits of a player's chat, so that a conversation
+    /// read back later has both halves.
+    /// </summary>
+    public void RecordServerMessage(string text, DateTime atUtc)
+    {
+        lock (_lock)
+        {
+            var settings = _settings();
+            if (!settings.Enabled || !settings.RecordChat) return;
+
+            _saidCount ??= _said.Lines(SaidKey).Count();
+            var kept = text.Length > MaxText ? text[..MaxText] : text;
+            if (!_said.TryAppend(SaidKey, PlayerEventLog.Serialize(atUtc, PlayerEventKind.Chat, kept))) return;
+            _saidCount++;
+            if (_saidCount > settings.MaxEventsPerPlayer * 5 / 4) CompactSaid(settings.MaxEventsPerPlayer, null);
         }
     }
 
@@ -183,7 +209,11 @@ public sealed class PlayerHistoryStore : IDisposable
             _dirty = true;
         }
         Flush();
+        ImportEnded?.Invoke();
     }
+
+    /// <summary>The old logs have just been read in. Raised on the thread that read them.</summary>
+    public event Action? ImportEnded;
 
     // --- Reading ---
 
@@ -216,7 +246,42 @@ public sealed class PlayerHistoryStore : IDisposable
         }
     }
 
+    /// <summary>
+    /// The last <paramref name="max"/> things said, and who came and went between them, oldest first.
+    /// </summary>
+    /// <remarks>
+    /// One player's file at a time, letting go of the lock in between: the thread reading the server's
+    /// output waits on it. Whoever was last seen before the oldest line already in hand has nothing to
+    /// add, so a server that knows thousands of players does not have thousands of files read.
+    /// </remarks>
+    public IReadOnlyList<ChatEntry> RecentChat(int max)
+    {
+        List<StoredEvent> said;
+        lock (_lock) said = _said.Read(SaidKey).ToList();
+        var found = Newest(said.Select(e => new ChatEntry(e.At, ChatEntryKind.Said, null, e.Text ?? "")), max);
+
+        foreach (var player in Players().OrderByDescending(p => p.LastSeen ?? DateTime.MinValue))
+        {
+            if (found.Count >= max && (player.LastSeen ?? DateTime.MinValue) < found[0].At) break;
+
+            List<StoredEvent> events;
+            lock (_lock) events = _events.Read(Key(player.Name)).ToList();
+            found = Newest(found.Concat(events.Select(e => ChatEntry.From(e, player.Name)).OfType<ChatEntry>()), max);
+        }
+        return found;
+    }
+
+    /// <remarks>Times are kept to the second, and within one the server is more likely the one answering.</remarks>
+    private static List<ChatEntry> Newest(IEnumerable<ChatEntry> entries, int max) =>
+        entries.OrderBy(e => e.At).ThenBy(e => e.Who is null).TakeLast(max).ToList();
+
     // --- Forgetting ---
+
+    /// <summary>
+    /// A player was forgotten, or everyone when it is null: whatever still shows what they said must
+    /// stop. Raised on the thread that asked.
+    /// </summary>
+    public event Action<string?>? Forgotten;
 
     /// <summary>Forgets one player completely.</summary>
     public void Clear(string player)
@@ -230,6 +295,7 @@ public sealed class PlayerHistoryStore : IDisposable
             _dirty = true;
         }
         Flush();
+        Forgotten?.Invoke(player);
     }
 
     /// <summary>Forgets every player of this server. Imported logs are not imported again.</summary>
@@ -239,9 +305,12 @@ public sealed class PlayerHistoryStore : IDisposable
         {
             _index = new Index { Imported = true };
             _events.DeleteAll();
+            _said.DeleteAll();
+            _saidCount = 0;
             _dirty = true;
         }
         Flush();
+        Forgotten?.Invoke(null);
     }
 
     /// <summary>
@@ -267,6 +336,7 @@ public sealed class PlayerHistoryStore : IDisposable
                 }
                 Compact(key, rec, settings.MaxEventsPerPlayer, cutoff);
             }
+            CompactSaid(settings.MaxEventsPerPlayer, cutoff);
             trimmed = TrimPlayers(keep: null, slack: 0);
         }
         // Outside the lock: a history already swollen means thousands of files, and the thread
@@ -326,6 +396,12 @@ public sealed class PlayerHistoryStore : IDisposable
         if (_events.Compact(key, max, cutoff) is not { } result) return;
         if (result.Rewritten) _dirty = true;
         rec.EventCount = result.Count;
+    }
+
+    /// <summary>The same for what was said as the server. Under <see cref="_lock"/>.</summary>
+    private void CompactSaid(int max, DateTime? cutoff)
+    {
+        if (_said.Compact(SaidKey, max, cutoff) is { } result) _saidCount = result.Count;
     }
 
     // --- Disk ---
