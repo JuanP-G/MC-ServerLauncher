@@ -80,6 +80,7 @@ public partial class AppearanceSection : UserControl, IServerSettingsSection
         // saved through Horizon into server.toml.
         MotdCard.IsVisible = !ServerTypeCatalog.IsNative(draft.Live.Type) || draft.Live.Type == ServerType.Horizon;
         PreviewAsleep.IsCheckedChanged += (_, _) => Refresh();
+        if (IsBedrock) BindBedrockName();
 
         for (var line = 0; line < _boxes.Length; line++)
         {
@@ -99,10 +100,32 @@ public partial class AppearanceSection : UserControl, IServerSettingsSection
         Reload();
     }
 
+    private bool IsBedrock => ServerTypeCatalog.IsBedrock(_draft.Live.Type);
+
+    /// <summary>
+    /// A Bedrock server shows a name and no picture, so the picture goes too: offering one that nobody
+    /// would ever see is worse than not having it.
+    /// </summary>
+    private void BindBedrockName()
+    {
+        ImageCard.IsVisible = false;
+        BedrockNameCard.IsVisible = true;
+        var saved = _draft.FileValue(BedrockServer.NameKey);
+        _draft.Track(BedrockServer.NameKey,
+            BedrockServer.SafeName(string.IsNullOrWhiteSpace(saved) ? BedrockServer.DefaultName : saved));
+        BedrockNameBox.TextChanged += (_, _) =>
+        {
+            if (_loading) return;
+            _draft.Set(BedrockServer.NameKey, BedrockServer.SafeName(BedrockNameBox.Text ?? string.Empty));
+            Refresh();
+        };
+    }
+
     /// <inheritdoc />
     public void Reload()
     {
         _loading = true;
+        if (IsBedrock) BedrockNameBox.Text = _draft.Get(BedrockServer.NameKey);
         _doc = MotdDocument.FromProperties(_draft.Get("motd"));
         _pending[0] = _pending[1] = null;
         Line1Box.Text = _doc.GetText(0);
@@ -136,7 +159,7 @@ public partial class AppearanceSection : UserControl, IServerSettingsSection
     // ---------------------------------------------------------------- preview
 
     /// <summary>The page's own "join to start it", saved or not: the preview shows what Save would.</summary>
-    private bool Wake => _draft.Config.WakeOnDemand;
+    private bool Wake => _draft.Config.WakeOnDemand && !IsBedrock;
 
     /// <summary>Max players as the Game page has it now, or as the file says if it is not open.</summary>
     private string MaxPlayers
@@ -145,7 +168,8 @@ public partial class AppearanceSection : UserControl, IServerSettingsSection
         {
             var edited = _draft.Get("max-players");
             var value = edited.Length > 0 ? edited : _draft.FileValue("max-players");
-            var players = int.TryParse(value, out var n) ? n : ServerPropertiesService.DefaultMaxPlayers;
+            var players = int.TryParse(value, out var n) ? n
+                : IsBedrock ? BedrockServer.DefaultMaxPlayers : ServerPropertiesService.DefaultMaxPlayers;
             return players.ToString();
         }
     }
@@ -157,7 +181,8 @@ public partial class AppearanceSection : UserControl, IServerSettingsSection
 
         // The sleeping preview goes through the same code the listener uses to answer the game, so
         // what is shown here cannot differ from what a player is sent.
-        Preview.Motd = asleep
+        Preview.Motd = IsBedrock ? _draft.Get(BedrockServer.NameKey)
+            : asleep
             ? WakeSign.Compose(_doc.ToProperties(), WakeSign.Notice(starting: false))
             : _doc.ToCodes();
 

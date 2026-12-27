@@ -300,7 +300,7 @@ public sealed class RakNetWakeListener : IDisposable
         var title = notice.Length == 0 ? name : name.Length == 0 ? notice : $"{name} - {notice}";
         if (title.Length > MaxNameChars) title = title[..MaxNameChars];
 
-        return string.Join(';', "MCPE", title, NetherNetWakeListener.ProtocolNumber,
+        return string.Join(';', "MCPE", title, status.Protocol,
             Clean(status.VersionName), 0, status.MaxPlayers, guid, notice, "Survival", 1, port, port) + ";";
     }
 

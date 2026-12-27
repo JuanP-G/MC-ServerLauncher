@@ -1799,4 +1799,325 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Unit_GbFmt" xml:space="preserve"><value>{0} Go</value></data>
   <data name="Uptime_HmsFmt" xml:space="preserve"><value>{0} h {1} min {2} s</value></data>
   <data name="Uptime_MsFmt" xml:space="preserve"><value>{0} min {1} s</value></data>
+  <data name="TypeDesc_Bedrock" xml:space="preserve"><value>Le serveur officiel de Mojang. Sans Java.</value></data>
+  <data name="Cs_TypeGroupBedrock" xml:space="preserve"><value>Bedrock Edition · mobile, console et Windows</value></data>
+  <data name="Badge_Official" xml:space="preserve"><value>Officiel</value></data>
+  <data name="Badge_Packs" xml:space="preserve"><value>Packs</value></data>
+  <data name="Bedrock_VersionNote" xml:space="preserve"><value>Les mobiles et les consoles se mettent à jour tout seuls et n'entrent que si le serveur a la même version. C'est pourquoi la dernière est toujours installée.</value></data>
+  <data name="Bedrock_Stable" xml:space="preserve"><value>Stable</value></data>
+  <data name="Bedrock_Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Bedrock_PreviewNote" xml:space="preserve"><value>La version de test de Mojang. Seules les personnes ayant installé Minecraft Preview peuvent entrer.</value></data>
+  <data name="Bedrock_MemoryNote" xml:space="preserve"><value>Bedrock n'utilise pas la mémoire de Java : il prend ce dont il a besoin, sans rien à régler.</value></data>
+  <data name="Bedrock_InviteOnly" xml:space="preserve"><value>Seulement les personnes que j'invite (recommandé)</value></data>
+  <data name="Bedrock_InviteOnlyHint" xml:space="preserve"><value>Écrivez leur nom de joueur Xbox, avec ses espaces s'il en a.</value></data>
+  <data name="Bedrock_Anyone" xml:space="preserve"><value>Toute personne qui a l'adresse</value></data>
+  <data name="Bedrock_AnyoneHint" xml:space="preserve"><value>Il faut être connecté avec son compte Microsoft.</value></data>
+  <data name="Eula_AcceptBedrock" xml:space="preserve"><value>J'accepte l'EULA et la politique de confidentialité de Minecraft</value></data>
+  <data name="Eula_PrivacyTip" xml:space="preserve"><value>Lire la politique de confidentialité (ouvre le navigateur)</value></data>
+  <data name="Guests_Title" xml:space="preserve"><value>Liste des invités</value></data>
+  <data name="Guests_Desc" xml:space="preserve"><value>Seules les personnes de cette liste peuvent entrer. Ajouter ou retirer quelqu'un s'applique aussitôt, sans enregistrer.</value></data>
+  <data name="Guests_Placeholder" xml:space="preserve"><value>Nom de joueur Xbox</value></data>
+  <data name="Guests_Add" xml:space="preserve"><value>Ajouter</value></data>
+  <data name="Guests_RemoveFmt" xml:space="preserve"><value>Retirer {0}</value></data>
+  <data name="Guests_Empty" xml:space="preserve"><value>Il n'y a encore personne sur la liste.</value></data>
+  <data name="Guests_BadName" xml:space="preserve"><value>Ce ne peut pas être un nom de joueur. Écrivez-le comme il apparaît sur son profil Xbox.</value></data>
+  <data name="Msg_BedrockNoGuests" xml:space="preserve"><value>Ajoutez au moins une personne à la liste des invités (commencez par vous), ou choisissez de laisser entrer toute personne qui a l'adresse.</value></data>
+  <data name="Msg_BedrockGuestsUnreadableFmt" xml:space="preserve"><value>La liste des invités ({0}) est illisible, elle n'a donc pas été modifiée. Ouvrez-la et corrigez-la, ou supprimez-la pour en commencer une nouvelle.</value></data>
+  <data name="Msg_BedrockGuestsKept" xml:space="preserve"><value>Le dossier contenait déjà une liste d'invités : elle est conservée telle quelle.</value></data>
+  <data name="Msg_BedrockResolving" xml:space="preserve"><value>Recherche de la dernière version de Bedrock…</value></data>
+  <data name="Msg_BedrockDownloadingFmt" xml:space="preserve"><value>Téléchargement du serveur Bedrock {0} ({1} Mo)…</value></data>
+  <data name="Msg_BedrockDownloading" xml:space="preserve"><value>Téléchargement du serveur Bedrock…</value></data>
+  <data name="Msg_BedrockUnpacking" xml:space="preserve"><value>Extraction des fichiers…</value></data>
+  <data name="Msg_BedrockNoBuild" xml:space="preserve"><value>Mojang ne publie pas le serveur Bedrock pour ce système : seulement pour Windows et Linux.</value></data>
+  <data name="Msg_BedrockNoRelease" xml:space="preserve"><value>Mojang n'a indiqué aucune version de Bedrock à télécharger. Réessayez dans un moment.</value></data>
+  <data name="Msg_BedrockNotSigned" xml:space="preserve"><value>Le programme téléchargé ne porte pas la signature de Microsoft, il n'a donc pas été installé. Réessayez.</value></data>
+  <data name="Msg_BedrockBadArchive" xml:space="preserve"><value>Le fichier téléchargé est incomplet ou endommagé. Réessayez.</value></data>
+  <data name="Msg_BedrockEulaRequired" xml:space="preserve"><value>Pour installer le serveur Bedrock, il faut d'abord accepter l'EULA et la politique de confidentialité de Minecraft.</value></data>
+  <data name="Msg_BedrockBackupNotReady" xml:space="preserve"><value>Le serveur n'a pas préparé les fichiers du monde à temps, la sauvegarde n'a donc pas été faite. Réessayez ou arrêtez d'abord le serveur.</value></data>
+  <data name="Msg_BedrockConfigRefused" xml:space="preserve"><value>[Launcher] Le serveur n'a pas accepté sa configuration et s'est fermé. La ligne d'erreur ci-dessus indique le réglage en cause ; corrigez-le dans Configurer et redémarrez-le.</value></data>
+  <data name="Msg_BedrockPortHeldFmt" xml:space="preserve"><value>[Launcher] Le port {0} est déjà utilisé par « {1} », qui est allumé : les joueurs arriveraient au hasard sur l'un ou l'autre serveur. Arrêtez-le ou changez le port dans Configurer › Réseau ; le {2} est libre.</value></data>
+  <data name="Msg_BedrockPortBusyFmt" xml:space="preserve"><value>[Launcher] Un autre programme utilise déjà le port {0}. Fermez-le ou changez le port dans Configurer › Réseau ; le {1} est libre.</value></data>
+  <data name="Crossplay_IsBedrock" xml:space="preserve"><value>C'est déjà un serveur Bedrock : les mobiles et les consoles y entrent directement.</value></data>
+  <data name="Bds_Name" xml:space="preserve"><value>Nom dans la liste des serveurs</value></data>
+  <data name="Bds_NameDesc" xml:space="preserve"><value>Ce que les joueurs voient sur leur mobile ou console. Sans couleurs ni image : Bedrock ne les affiche pas.</value></data>
+  <data name="Bds_PortDesc" xml:space="preserve"><value>Bedrock utilise le même numéro en TCP et en UDP. L'application empêche deux serveurs de le partager.</value></data>
+  <data name="Bds_OnlineMode" xml:space="preserve"><value>Exiger un compte Microsoft</value></data>
+  <data name="Bds_OnlineModeDesc" xml:space="preserve"><value>Vérifie que chacun est bien qui il prétend être. Le désactiver ne sert que sur votre réseau et oblige à désactiver la liste des invités.</value></data>
+  <data name="Bds_ListNeedsAccounts" xml:space="preserve"><value>La liste des invités exige un compte Microsoft. Activez cette option ou désactivez la liste : ainsi, le serveur ne démarre pas.</value></data>
+  <data name="Bds_FileDesc" xml:space="preserve"><value>Tous les réglages du serveur sont ici, y compris ceux que ces pages ne montrent pas. Ils sont lus au démarrage.</value></data>
+  <data name="Bds_OpenFile" xml:space="preserve"><value>Ouvrir le fichier</value></data>
+  <data name="Bds_FileMissing" xml:space="preserve"><value>Le fichier n'est pas dans le dossier du serveur.</value></data>
+  <data name="Bds_GamemodeDesc" xml:space="preserve"><value>Celui avec lequel commence chaque nouveau joueur.</value></data>
+  <data name="Bds_ForceGamemode" xml:space="preserve"><value>Donner ce mode à tous à l'arrivée</value></data>
+  <data name="Bds_ForceGamemodeDesc" xml:space="preserve"><value>Y compris à ceux qui jouaient déjà dans un autre mode.</value></data>
+  <data name="Bds_MaxPlayersDesc" xml:space="preserve"><value>Combien peuvent être connectés en même temps.</value></data>
+  <data name="Bds_Cheats" xml:space="preserve"><value>Autoriser les triches</value></data>
+  <data name="Bds_CheatsDesc" xml:space="preserve"><value>Les opérateurs peuvent utiliser des commandes comme /give ou /tp dans le jeu.</value></data>
+  <data name="Bds_IdleKick" xml:space="preserve"><value>Expulser les joueurs inactifs</value></data>
+  <data name="Bds_IdleKickDesc" xml:space="preserve"><value>Minutes d'immobilité avant la déconnexion. 0 = jamais.</value></data>
+  <data name="Bds_PackRequired" xml:space="preserve"><value>Exiger les packs de textures du monde</value></data>
+  <data name="Bds_PackRequiredDesc" xml:space="preserve"><value>Qui ne veut pas les télécharger ne pourra pas entrer.</value></data>
+  <data name="Bds_ViewDistDesc" xml:space="preserve"><value>Jusqu'où l'on voit le monde, par morceaux de 16 blocs. Plus de distance consomme plus de mémoire et de connexion.</value></data>
+  <data name="Bds_TickDist" xml:space="preserve"><value>Distance active</value></data>
+  <data name="Bds_TickDistDesc" xml:space="preserve"><value>Jusqu'où les cultures poussent et les animaux bougent. Entre 4 et 12.</value></data>
+  <data name="Bds_ClientChunks" xml:space="preserve"><value>Laisser chaque appareil dessiner le lointain</value></data>
+  <data name="Bds_ClientChunksDesc" xml:space="preserve"><value>Soulage le serveur : le mobile ou la console génère le paysage du fond.</value></data>
+  <data name="Bds_GroupTickAreas" xml:space="preserve"><value>Zones toujours actives</value></data>
+  <data name="Bds_TickAreas" xml:space="preserve"><value>Combien de zones peuvent être enregistrées</value></data>
+  <data name="Bds_TickAreasDesc" xml:space="preserve"><value>Celles qui existent ne sont pas supprimées si le nombre baisse. 0 = sans limite.</value></data>
+  <data name="Bds_TickAreaSize" xml:space="preserve"><value>Taille maximale d'une nouvelle zone</value></data>
+  <data name="Bds_TickAreaSizeDesc" xml:space="preserve"><value>En morceaux de 16 blocs. 0 = sans limite.</value></data>
+  <data name="Bds_TickAreaPack" xml:space="preserve"><value>Maximum que chaque pack peut activer</value></data>
+  <data name="Bds_TickAreaPackDesc" xml:space="preserve"><value>En morceaux de 16 blocs. Une valeur élevée consomme de la mémoire. 0 = sans limite.</value></data>
+  <data name="Bds_GroupCheats" xml:space="preserve"><value>Contre la triche</value></data>
+  <data name="Bds_Movement" xml:space="preserve"><value>Surveiller les déplacements</value></data>
+  <data name="Bds_MovementDesc" xml:space="preserve"><value>Corrige ceux qui volent ou courent trop vite.</value></data>
+  <data name="Bds_Dismount" xml:space="preserve"><value>Surveiller la descente des montures et bateaux</value></data>
+  <data name="Bds_DismountDesc" xml:space="preserve"><value>Corrige la position à la descente.</value></data>
+  <data name="Bds_Interactions" xml:space="preserve"><value>Surveiller les échanges avec les animaux et les joueurs</value></data>
+  <data name="Bds_InteractionsDesc" xml:space="preserve"><value>Plus strict pour frapper, monter ou commercer.</value></data>
+  <data name="Bds_AttackKind" xml:space="preserve"><value>Coups impossibles</value></data>
+  <data name="Bds_AttackKindDesc" xml:space="preserve"><value>Des attaques qui ne correspondent pas à l'objet tenu en main.</value></data>
+  <data name="Bds_AttackRange" xml:space="preserve"><value>Coups portés de trop loin</value></data>
+  <data name="Bds_AttackRangeDesc" xml:space="preserve"><value>Des attaques au-delà de la portée normale.</value></data>
+  <data name="Bds_AttackMargin" xml:space="preserve"><value>Marge des coups</value></data>
+  <data name="Bds_AttackMarginDesc" xml:space="preserve"><value>Blocs supplémentaires tolérés à cause du décalage.</value></data>
+  <data name="Bds_PositionMargin" xml:space="preserve"><value>Marge de la position</value></data>
+  <data name="Bds_PositionMarginDesc" xml:space="preserve"><value>Plus haut corrige moins ; au-dessus de 1, davantage de triches passent.</value></data>
+  <data name="Bds_Aim" xml:space="preserve"><value>Précision de la visée</value></data>
+  <data name="Bds_AimDesc" xml:space="preserve"><value>À quel point l'action du joueur doit correspondre à l'endroit qu'il regarde. 1 = exactement.</value></data>
+  <data name="Bds_Reach" xml:space="preserve"><value>Portée pour casser des blocs</value></data>
+  <data name="Bds_ReachDesc" xml:space="preserve"><value>Multiplie la distance normale.</value></data>
+  <data name="Bds_Off" xml:space="preserve"><value>Désactivé</value></data>
+  <data name="Bds_Observe" xml:space="preserve"><value>Observer seulement</value></data>
+  <data name="Bds_Enforce" xml:space="preserve"><value>L'empêcher</value></data>
+  <data name="Bds_GroupTogether" xml:space="preserve"><value>Vivre ensemble</value></data>
+  <data name="Bds_Chat" xml:space="preserve"><value>Chat</value></data>
+  <data name="Bds_ChatDesc" xml:space="preserve"><value>Sans chat : qui écrit est averti qu'il est désactivé. Masqué : seuls les opérateurs le voient.</value></data>
+  <data name="Bds_ChatNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Bds_ChatDropped" xml:space="preserve"><value>Sans chat</value></data>
+  <data name="Bds_ChatDisabled" xml:space="preserve"><value>Masqué</value></data>
+  <data name="Bds_NoInteraction" xml:space="preserve"><value>Empêcher les joueurs de se gêner</value></data>
+  <data name="Bds_NoInteractionDesc" xml:space="preserve"><value>Chacun ignore les autres en construisant ou en interagissant.</value></data>
+  <data name="Bds_NoSkins" xml:space="preserve"><value>Retirer les skins personnalisés</value></data>
+  <data name="Bds_NoSkinsDesc" xml:space="preserve"><value>Seuls ceux de la boutique et du jeu sont visibles.</value></data>
+  <data name="Bds_Lan" xml:space="preserve"><value>S'annoncer sur le réseau local</value></data>
+  <data name="Bds_LanDesc" xml:space="preserve"><value>Les mobiles et consoles de votre réseau le voient dans « Amis » sans écrire l'adresse.</value></data>
+  <data name="Bds_Permission" xml:space="preserve"><value>Permission à la première connexion</value></data>
+  <data name="Bds_PermissionDesc" xml:space="preserve"><value>Visiteur : regarde seulement. Membre : joue et construit. Opérateur : utilise aussi des commandes.</value></data>
+  <data name="Bds_Visitor" xml:space="preserve"><value>Visiteur</value></data>
+  <data name="Bds_Member" xml:space="preserve"><value>Membre</value></data>
+  <data name="Bds_Operator" xml:space="preserve"><value>Opérateur</value></data>
+  <data name="Bds_Threads" xml:space="preserve"><value>Fils du processeur</value></data>
+  <data name="Bds_ThreadsDesc" xml:space="preserve"><value>Combien il peut en utiliser au maximum. 0 = tous.</value></data>
+  <data name="Bds_SlowWarning" xml:space="preserve"><value>Avertir en cas de lenteur</value></data>
+  <data name="Bds_SlowWarningDesc" xml:space="preserve"><value>Millisecondes que peut prendre une étape du jeu avant un avertissement dans la console. 0 = jamais.</value></data>
+  <data name="Bds_SlowCooldown" xml:space="preserve"><value>Pause entre les avertissements</value></data>
+  <data name="Bds_SlowCooldownDesc" xml:space="preserve"><value>Minutes d'attente avant un nouvel avertissement.</value></data>
+  <data name="Bds_CompressFrom" xml:space="preserve"><value>Compresser à partir de</value></data>
+  <data name="Bds_CompressFromDesc" xml:space="preserve"><value>Taille en octets des données envoyées. Une valeur élevée consomme moins de processeur et plus de connexion.</value></data>
+  <data name="Bds_CompressWith" xml:space="preserve"><value>Type de compression</value></data>
+  <data name="Bds_CompressWithDesc" xml:space="preserve"><value>zlib prend moins de place ; snappy consomme moins de processeur.</value></data>
+  <data name="Bds_Zlib" xml:space="preserve"><value>zlib</value></data>
+  <data name="Bds_Snappy" xml:space="preserve"><value>snappy</value></data>
+  <data name="Bds_BuildRatio" xml:space="preserve"><value>Quelle part du paysage le serveur génère</value></data>
+  <data name="Bds_BuildRatioDesc" xml:space="preserve"><value>Chaque appareil dessine le reste. En automatique, le serveur décide.</value></data>
+  <data name="Bds_BuildAuto" xml:space="preserve"><value>Automatique</value></data>
+  <data name="Bds_Build25" xml:space="preserve"><value>Un quart</value></data>
+  <data name="Bds_Build50" xml:space="preserve"><value>La moitié</value></data>
+  <data name="Bds_Build75" xml:space="preserve"><value>Les trois quarts</value></data>
+  <data name="Bds_Build100" xml:space="preserve"><value>Tout</value></data>
+  <data name="Bds_GroupLog" xml:space="preserve"><value>Erreurs des packs</value></data>
+  <data name="Bds_LogConsole" xml:space="preserve"><value>Afficher les erreurs des packs dans la console</value></data>
+  <data name="Bds_LogConsoleDesc" xml:space="preserve"><value>Utile si un pack ne fonctionne pas comme il devrait.</value></data>
+  <data name="Bds_LogFile" xml:space="preserve"><value>Les enregistrer aussi dans un fichier</value></data>
+  <data name="Bds_LogFileDesc" xml:space="preserve"><value>Il est créé dans le dossier du serveur.</value></data>
+  <data name="Bds_LogLevel" xml:space="preserve"><value>Niveau de détail</value></data>
+  <data name="Bds_LogLevelDesc" xml:space="preserve"><value>Chaque option inclut aussi ce que montrent les précédentes.</value></data>
+  <data name="Bds_LogError" xml:space="preserve"><value>Erreurs seulement</value></data>
+  <data name="Bds_LogWarning" xml:space="preserve"><value>Avertissements</value></data>
+  <data name="Bds_LogInfo" xml:space="preserve"><value>Informations</value></data>
+  <data name="Bds_LogVerbose" xml:space="preserve"><value>Tout</value></data>
+  <data name="Rule_Pvp" xml:space="preserve"><value>JcJ</value></data>
+  <data name="Rule_PvpDesc" xml:space="preserve"><value>Les joueurs peuvent se blesser entre eux.</value></data>
+  <data name="Rule_KeepInventory" xml:space="preserve"><value>Garder l’inventaire</value></data>
+  <data name="Rule_KeepInventoryDesc" xml:space="preserve"><value>On ne perd rien en mourant.</value></data>
+  <data name="Rule_Coordinates" xml:space="preserve"><value>Afficher les coordonnées</value></data>
+  <data name="Rule_CoordinatesDesc" xml:space="preserve"><value>Chaque joueur voit où il est.</value></data>
+  <data name="Rule_Days" xml:space="preserve"><value>Afficher les jours joués</value></data>
+  <data name="Rule_DaysDesc" xml:space="preserve"><value>Affichés à côté des coordonnées.</value></data>
+  <data name="Rule_DayCycle" xml:space="preserve"><value>Le temps passe</value></data>
+  <data name="Rule_DayCycleDesc" xml:space="preserve"><value>Le jour et la nuit alternent.</value></data>
+  <data name="Rule_Weather" xml:space="preserve"><value>La météo change</value></data>
+  <data name="Rule_WeatherDesc" xml:space="preserve"><value>Il pleut et il y a des orages.</value></data>
+  <data name="Rule_Fire" xml:space="preserve"><value>Le feu se propage</value></data>
+  <data name="Rule_FireDesc" xml:space="preserve"><value>Il peut brûler les maisons en bois.</value></data>
+  <data name="Rule_Tnt" xml:space="preserve"><value>La TNT explose</value></data>
+  <data name="Rule_TntDesc" xml:space="preserve"><value>Sinon, elle ne casse rien.</value></data>
+  <data name="Rule_MobGriefing" xml:space="preserve"><value>Les monstres cassent des blocs</value></data>
+  <data name="Rule_MobGriefingDesc" xml:space="preserve"><value>Les creepers et les endermen, par exemple.</value></data>
+  <data name="Rule_MobSpawning" xml:space="preserve"><value>Monstres et animaux apparaissent</value></data>
+  <data name="Rule_MobSpawningDesc" xml:space="preserve"><value>Naturellement.</value></data>
+  <data name="Rule_Regeneration" xml:space="preserve"><value>Manger redonne de la vie</value></data>
+  <data name="Rule_RegenerationDesc" xml:space="preserve"><value>Avec la faim pleine.</value></data>
+  <data name="Rule_Respawn" xml:space="preserve"><value>Réapparaître sans attendre</value></data>
+  <data name="Rule_RespawnDesc" xml:space="preserve"><value>Sans l’écran de mort.</value></data>
+  <data name="Rule_Phantoms" xml:space="preserve"><value>Phantoms si vous ne dormez pas</value></data>
+  <data name="Rule_PhantomsDesc" xml:space="preserve"><value>Ils viennent après trois nuits blanches.</value></data>
+  <data name="Rule_FallDamage" xml:space="preserve"><value>Dégâts de chute</value></data>
+  <data name="Rule_FallDamageDesc" xml:space="preserve"><value>En tombant de haut.</value></data>
+  <data name="Rule_FireDamage" xml:space="preserve"><value>Dégâts du feu</value></data>
+  <data name="Rule_FireDamageDesc" xml:space="preserve"><value>Ceux de la lave aussi.</value></data>
+  <data name="Rule_Drowning" xml:space="preserve"><value>Dégâts de noyade</value></data>
+  <data name="Rule_DrowningDesc" xml:space="preserve"><value>Quand l’air manque sous l’eau.</value></data>
+  <data name="Rule_Freeze" xml:space="preserve"><value>Dégâts de gel</value></data>
+  <data name="Rule_FreezeDesc" xml:space="preserve"><value>Dans la neige poudreuse.</value></data>
+  <data name="Rule_Sleeping" xml:space="preserve"><value>Combien doivent dormir</value></data>
+  <data name="Rule_SleepingDesc" xml:space="preserve"><value>Pourcentage de joueurs pour passer la nuit.</value></data>
+  <data name="Rule_SpawnRadius" xml:space="preserve"><value>Zone d’apparition</value></data>
+  <data name="Rule_SpawnRadiusDesc" xml:space="preserve"><value>Blocs autour du départ où apparaissent les joueurs.</value></data>
+  <data name="Rule_TickSpeed" xml:space="preserve"><value>Vitesse des cultures</value></data>
+  <data name="Rule_TickSpeedDesc" xml:space="preserve"><value>Plus haut, ça pousse plus vite et le serveur travaille plus. 0 = rien ne pousse.</value></data>
+  <data name="Rule_BlockDrops" xml:space="preserve"><value>Les blocs donnent des objets</value></data>
+  <data name="Rule_BlockDropsDesc" xml:space="preserve"><value>Quand on les casse.</value></data>
+  <data name="Rule_MobLoot" xml:space="preserve"><value>Les monstres donnent des objets</value></data>
+  <data name="Rule_MobLootDesc" xml:space="preserve"><value>Quand on les tue.</value></data>
+  <data name="Rule_EntityDrops" xml:space="preserve"><value>Bateaux et wagonnets donnent des objets</value></data>
+  <data name="Rule_EntityDropsDesc" xml:space="preserve"><value>Quand on les casse.</value></data>
+  <data name="Rule_TntDecay" xml:space="preserve"><value>La TNT détruit des objets</value></data>
+  <data name="Rule_TntDecayDesc" xml:space="preserve"><value>Une partie des blocs cassés est perdue.</value></data>
+  <data name="Rule_BedsExplode" xml:space="preserve"><value>Les lits explosent dans le Nether</value></data>
+  <data name="Rule_BedsExplodeDesc" xml:space="preserve"><value>Et les ancres de réapparition en dehors.</value></data>
+  <data name="Rule_Projectiles" xml:space="preserve"><value>Les projectiles cassent des blocs</value></data>
+  <data name="Rule_ProjectilesDesc" xml:space="preserve"><value>Une flèche sur un pot, par exemple.</value></data>
+  <data name="Rule_Recipes" xml:space="preserve"><value>Les recettes se découvrent</value></data>
+  <data name="Rule_RecipesDesc" xml:space="preserve"><value>Elles apparaissent dans le livre avec les matériaux.</value></data>
+  <data name="Rule_LimitedCrafting" xml:space="preserve"><value>Fabriquer seulement le découvert</value></data>
+  <data name="Rule_LimitedCraftingDesc" xml:space="preserve"><value>Sans la recette dans le livre, impossible.</value></data>
+  <data name="Rule_RecipeMessages" xml:space="preserve"><value>Annoncer les nouvelles recettes</value></data>
+  <data name="Rule_RecipeMessagesDesc" xml:space="preserve"><value>Avec un message à l’écran.</value></data>
+  <data name="Rule_DeathMessages" xml:space="preserve"><value>Annoncer les morts</value></data>
+  <data name="Rule_DeathMessagesDesc" xml:space="preserve"><value>Tout le monde le lit dans le chat.</value></data>
+  <data name="Rule_Locator" xml:space="preserve"><value>Barre qui indique les autres</value></data>
+  <data name="Rule_LocatorDesc" xml:space="preserve"><value>Elle montre la direction de chaque joueur.</value></data>
+  <data name="Rule_Tags" xml:space="preserve"><value>Montrer où un objet peut servir</value></data>
+  <data name="Rule_TagsDesc" xml:space="preserve"><value>Seulement sur les objets limités, dans les cartes d’aventure.</value></data>
+  <data name="Rule_Border" xml:space="preserve"><value>Effet sur les blocs de bordure</value></data>
+  <data name="Rule_BorderDesc" xml:space="preserve"><value>Des particules là où on ne passe pas.</value></data>
+  <data name="Rule_CommandBlocks" xml:space="preserve"><value>Blocs de commande</value></data>
+  <data name="Rule_CommandBlocksDesc" xml:space="preserve"><value>Ceux du monde fonctionnent.</value></data>
+  <data name="Rule_CommandBlockOutput" xml:space="preserve"><value>Les blocs de commande informent</value></data>
+  <data name="Rule_CommandBlockOutputDesc" xml:space="preserve"><value>Ils écrivent ce qu’ils font dans le chat des opérateurs.</value></data>
+  <data name="Rule_Feedback" xml:space="preserve"><value>Les commandes répondent</value></data>
+  <data name="Rule_FeedbackDesc" xml:space="preserve"><value>Qui tape une commande voit si elle a marché.</value></data>
+  <data name="Rule_ChainLength" xml:space="preserve"><value>Blocs de commande en chaîne</value></data>
+  <data name="Rule_ChainLengthDesc" xml:space="preserve"><value>Combien peuvent s’enchaîner au maximum.</value></data>
+  <data name="Rule_FunctionLimit" xml:space="preserve"><value>Commandes par fonction</value></data>
+  <data name="Rule_FunctionLimitDesc" xml:space="preserve"><value>Combien un pack peut en exécuter d’un coup.</value></data>
+  <data name="Rules_Title" xml:space="preserve"><value>Règles du monde</value></data>
+  <data name="Rules_Hint" xml:space="preserve"><value>Serveur allumé, elles changent aussitôt. S’il est arrêté, l’app les garde et les applique au démarrage.</value></data>
+  <data name="Rules_All" xml:space="preserve"><value>Voir toutes les règles</value></data>
+  <data name="Rules_Fewer" xml:space="preserve"><value>Voir seulement les principales</value></data>
+  <data name="Worlds_Title" xml:space="preserve"><value>Mondes de ce serveur</value></data>
+  <data name="Worlds_Hint" xml:space="preserve"><value>On joue dans un seul à la fois. En choisir un autre n’efface pas le précédent.</value></data>
+  <data name="Worlds_InUse" xml:space="preserve"><value>utilisé</value></data>
+  <data name="Worlds_NotMade" xml:space="preserve"><value>créé au démarrage</value></data>
+  <data name="Worlds_SeedFmt" xml:space="preserve"><value>Graine {0}</value></data>
+  <data name="Worlds_Export" xml:space="preserve"><value>Enregistrer en .mcworld</value></data>
+  <data name="Worlds_Import" xml:space="preserve"><value>Importer un monde</value></data>
+  <data name="Worlds_New" xml:space="preserve"><value>Nouveau monde</value></data>
+  <data name="Worlds_Name" xml:space="preserve"><value>Nom du monde</value></data>
+  <data name="Worlds_Seed" xml:space="preserve"><value>Graine (facultative)</value></data>
+  <data name="Worlds_Create" xml:space="preserve"><value>Créer le monde</value></data>
+  <data name="Worlds_NeedsStopped" xml:space="preserve"><value>Arrêtez le serveur pour changer de monde ou en créer un autre.</value></data>
+  <data name="Worlds_NameTaken" xml:space="preserve"><value>Un monde porte déjà ce nom.</value></data>
+  <data name="Worlds_NameEmpty" xml:space="preserve"><value>Écrivez un nom pour le monde.</value></data>
+  <data name="Worlds_ImportedFmt" xml:space="preserve"><value>« {0} » est dans la liste. Choisissez-le pour y jouer.</value></data>
+  <data name="Worlds_ExportedFmt" xml:space="preserve"><value>Monde enregistré dans {0}</value></data>
+  <data name="Worlds_Working" xml:space="preserve"><value>En cours…</value></data>
+  <data name="Worlds_ExportFailed" xml:space="preserve"><value>Le monde n’a pas pu être copié. Réessayez dans un instant.</value></data>
+  <data name="Msg_BedrockNotAWorld" xml:space="preserve"><value>Ce fichier ne contient pas de monde Bedrock.</value></data>
+  <data name="Msg_BedrockBackupOfAnotherWorldFmt" xml:space="preserve"><value>Cette sauvegarde est celle du monde « {0} », et on joue dans un autre. Choisissez ce monde dans Configurer &gt; Monde et restaurez-la à nouveau.</value></data>
+  <data name="Bds_WorldHint" xml:space="preserve"><value>Dans quel monde on joue et quelle part reste active.</value></data>
+  <data name="Bds_AdvancedHint" xml:space="preserve"><value>Dossier, performances et journal des erreurs.</value></data>
+  <data name="Bds_LoaderHint" xml:space="preserve"><value>Quelle version de Bedrock le serveur utilise et comment il reste à jour.</value></data>
+  <data name="Bds_SeedUnknown" xml:space="preserve"><value>Pas encore connue. Démarrez le serveur une fois pour qu’il crée le monde.</value></data>
+  <data name="New_GroupVersionPort" xml:space="preserve"><value>Version et port</value></data>
+  <data name="Packs" xml:space="preserve"><value>Packs</value></data>
+  <data name="BedrockUpdate_Title" xml:space="preserve"><value>Version de Bedrock</value></data>
+  <data name="BedrockUpdate_AvailableFmt" xml:space="preserve"><value>Il y a une nouvelle version : {0}</value></data>
+  <data name="BedrockUpdate_OlderFmt" xml:space="preserve"><value>Ce canal a la {0}, plus ancienne que la vôtre</value></data>
+  <data name="BedrockUpdate_UpToDate" xml:space="preserve"><value>Vous avez la dernière version</value></data>
+  <data name="BedrockUpdate_Unknown" xml:space="preserve"><value>On ne sait pas quelle version vous avez. Ce sera connu au démarrage du serveur.</value></data>
+  <data name="BedrockUpdate_UnknownVersion" xml:space="preserve"><value>version précédente</value></data>
+  <data name="BedrockUpdate_HaveFmt" xml:space="preserve"><value>Vous avez la {0}.</value></data>
+  <data name="BedrockUpdate_BehindFmt" xml:space="preserve"><value>Vous avez la {0}. Ceux dont le téléphone ou la console est déjà à jour risquent de ne plus pouvoir entrer.</value></data>
+  <data name="BedrockUpdate_Steps" xml:space="preserve"><value>Télécharge la version officielle et la vérifie, prévient les joueurs, arrête le serveur et copie le monde. Mondes, packs, invités, permissions, identité et réglages sont gardés, et il redémarre s’il était allumé.</value></data>
+  <data name="BedrockUpdate_Now" xml:space="preserve"><value>Mettre à jour</value></data>
+  <data name="BedrockUpdate_SwitchFmt" xml:space="preserve"><value>Passer à {0}</value></data>
+  <data name="BedrockUpdate_When" xml:space="preserve"><value>Quand mettre à jour</value></data>
+  <data name="BedrockUpdate_WhenDesc" xml:space="preserve"><value>Automatique attend que personne ne joue et fait toujours une sauvegarde avant.</value></data>
+  <data name="BedrockUpdate_Notify" xml:space="preserve"><value>Me prévenir</value></data>
+  <data name="BedrockUpdate_Automatic" xml:space="preserve"><value>Automatique</value></data>
+  <data name="BedrockUpdate_Never" xml:space="preserve"><value>Jamais</value></data>
+  <data name="BedrockUpdate_Channel" xml:space="preserve"><value>Canal</value></data>
+  <data name="BedrockUpdate_ChannelDesc" xml:space="preserve"><value>Preview est la version de test : seuls ceux qui ont Minecraft Preview entrent, et le monde ne peut pas revenir en arrière.</value></data>
+  <data name="BedrockUpdate_Back" xml:space="preserve"><value>Revenir à la version précédente</value></data>
+  <data name="BedrockUpdate_BackFmt" xml:space="preserve"><value>{0}, gardée sur ce PC. Le monde d’avant la mise à jour revient aussi.</value></data>
+  <data name="BedrockUpdate_BackButtonFmt" xml:space="preserve"><value>Revenir à la {0}</value></data>
+  <data name="BedrockUpdate_BackConfirm" xml:space="preserve"><value>Le serveur va s’arrêter et le monde redeviendra comme avant la mise à jour. Ce qui a été construit depuis reste dans une sauvegarde. Continuer ?</value></data>
+  <data name="BedrockUpdate_BackupGone" xml:space="preserve"><value>La sauvegarde du monde d’avant la mise à jour n’est plus là, et sans elle la version précédente ne pourrait pas l’ouvrir.</value></data>
+  <data name="BedrockUpdate_Repair" xml:space="preserve"><value>Réparer l’installation</value></data>
+  <data name="BedrockUpdate_RepairDesc" xml:space="preserve"><value>Remet les fichiers officiels sans toucher au monde ni aux réglages. Seulement avec la dernière version, la seule téléchargeable.</value></data>
+  <data name="BedrockUpdate_RepairButton" xml:space="preserve"><value>Réparer</value></data>
+  <data name="BedrockUpdate_Repaired" xml:space="preserve"><value>Installation réparée.</value></data>
+  <data name="BedrockUpdate_Checking" xml:space="preserve"><value>Recherche de la dernière version…</value></data>
+  <data name="BedrockUpdate_BackingUp" xml:space="preserve"><value>Copie du monde avant la mise à jour…</value></data>
+  <data name="BedrockUpdate_InstallingFmt" xml:space="preserve"><value>Mise en place de la version {0}…</value></data>
+  <data name="BedrockUpdate_DoneFmt" xml:space="preserve"><value>Le serveur a maintenant la version {0}.</value></data>
+  <data name="BedrockUpdate_Stopping" xml:space="preserve"><value>Arrêt du serveur…</value></data>
+  <data name="BedrockUpdate_NotStopped" xml:space="preserve"><value>Impossible de commencer : le serveur n’est pas arrêté ou est occupé. Réessayez dans un instant.</value></data>
+  <data name="BedrockUpdate_TellPlayers" xml:space="preserve"><value>Le serveur redémarre dans quelques secondes pour se mettre à jour.</value></data>
+  <data name="BedrockUpdate_NoticeFmt" xml:space="preserve"><value>Il y a une nouvelle version de Bedrock ({0}). Ceux déjà à jour risquent de ne pas pouvoir entrer.</value></data>
+  <data name="Packs_NotAPack" xml:space="preserve"><value>Le fichier ne contient aucun pack utilisable par un serveur Bedrock.</value></data>
+  <data name="Packs_StopToReplace" xml:space="preserve"><value>Arrêtez le serveur pour remplacer ou supprimer un pack déjà présent.</value></data>
+  <data name="Packs_NoWorld" xml:space="preserve"><value>Le monde n’existe pas encore. Démarrez le serveur une fois pour le créer, puis activez les packs ici.</value></data>
+  <data name="Packs_UsedByFmt" xml:space="preserve"><value>« {0} » en a besoin. Désactivez-le d’abord.</value></data>
+  <data name="Packs_MissingNeed" xml:space="preserve"><value>Il manque un autre pack dont il a besoin. Ajoutez-le pour pouvoir l’activer.</value></data>
+  <data name="Packs_FromWorld" xml:space="preserve"><value>Fourni avec le monde</value></data>
+  <data name="Packs_HasNeeds" xml:space="preserve"><value>A besoin d’un autre pack, activé avec lui</value></data>
+  <data name="Packs_ConfirmDeleteFmt" xml:space="preserve"><value>Supprimer le pack « {0} » de ce serveur ? Il est retiré du dossier et c’est irréversible.</value></data>
+  <data name="Packs_WorldBroughtFmt" xml:space="preserve"><value>Monde « {0} » ajouté. Choisissez-le dans Configurer, Monde.</value></data>
+  <data name="Packs_BroughtFmt" xml:space="preserve"><value>Ajouté et activé : {0}.</value></data>
+  <data name="Packs_BroughtNoWorldFmt" xml:space="preserve"><value>Ajouté : {0}. Il pourra être activé quand le monde existera.</value></data>
+  <data name="Packs_BroughtMissingFmt" xml:space="preserve"><value>Ajouté : {0}. Il manque un autre pack pour tout activer.</value></data>
+  <data name="Packs_Up" xml:space="preserve"><value>Monter</value></data>
+  <data name="Packs_Down" xml:space="preserve"><value>Descendre</value></data>
+  <data name="Packs_Delete" xml:space="preserve"><value>Supprimer le pack</value></data>
+  <data name="Packs_Drop" xml:space="preserve"><value>Déposez ici un pack ou un monde</value></data>
+  <data name="Packs_DropDesc" xml:space="preserve"><value>Fichiers .mcpack, .mcaddon et .mcworld. L’application les ouvre, vérifie qu’ils sont complets et active les packs dans ce monde.</value></data>
+  <data name="Packs_Choose" xml:space="preserve"><value>Choisir un fichier</value></data>
+  <data name="Packs_NeedsRestart" xml:space="preserve"><value>Les changements s’appliquent au redémarrage du serveur.</value></data>
+  <data name="Packs_Empty" xml:space="preserve"><value>Ce serveur n’a pas de packs ajoutés.</value></data>
+  <data name="Packs_Behavior" xml:space="preserve"><value>Packs de comportement</value></data>
+  <data name="Packs_BehaviorDesc" xml:space="preserve"><value>Ils changent le fonctionnement du jeu. Si deux changent la même chose, celui du haut l’emporte.</value></data>
+  <data name="Packs_Resource" xml:space="preserve"><value>Packs de ressources</value></data>
+  <data name="Packs_ResourceDesc" xml:space="preserve"><value>Ils changent les textures et les sons. L’ordre compte quand deux changent la même chose.</value></data>
+  <data name="Bedrock_ExistingNoProgram" xml:space="preserve"><value>Il manque à ce dossier le programme du serveur Bedrock pour ce système.</value></data>
+  <data name="Bedrock_ExistingNote" xml:space="preserve"><value>Le serveur du dossier est utilisé, avec ses invités, ses permissions et ses réglages. Sa version sera connue au démarrage.</value></data>
+  <data name="Bds_WakeHint" xml:space="preserve"><value>Tant qu’il est éteint, l’application répond sur son port. Quiconque essaie d’entrer le démarre, invité ou non, et doit réessayer une fois qu’il est prêt. Endormi, il n’apparaît pas tout seul dans « Amis » : il faut passer par l’adresse enregistrée.</value></data>
+  <data name="Bds_RouterTitle" xml:space="preserve"><value>Faire entrer des joueurs de l’extérieur</value></data>
+  <data name="Bds_RouterStepsFmt" xml:space="preserve"><value>Sur votre réseau, on peut toujours entrer. Pour l’extérieur, ouvrez sur votre routeur le port {0}, en TCP et en UDP, vers ce PC, et indiquez ci-dessous votre adresse publique. Cela ne marche pas si votre opérateur partage l’adresse entre plusieurs clients. L’application ne crée pas encore de tunnels Playit pour ce type de serveur.</value></data>
+  <data name="Bds_PublicAddress" xml:space="preserve"><value>Adresse publique</value></data>
+  <data name="Bds_PublicAddressDesc" xml:space="preserve"><value>L’IP de votre domicile sur Internet, en chiffres. Le serveur la donne aux joueurs de l’extérieur. Vide si l’on ne joue que sur votre réseau.</value></data>
+  <data name="Bds_PublicAddressBad" xml:space="preserve"><value>Indiquez l’adresse en chiffres, comme 203.0.113.7, sans port ni nom.</value></data>
+  <data name="Bds_UdpPorts" xml:space="preserve"><value>Ports UDP du jeu</value></data>
+  <data name="Bds_UdpPortsDesc" xml:space="preserve"><value>Vide : le port du serveur. Si celui de l’extérieur est différent, indiquez l’extérieur, deux-points et l’intérieur : 29489:19132.</value></data>
+  <data name="Bds_UdpPortsBad" xml:space="preserve"><value>Indiquez un port, comme 19132, ou l’extérieur et l’intérieur, comme 29489:19132.</value></data>
+  <data name="Bds_Identity" xml:space="preserve"><value>Identité du serveur</value></data>
+  <data name="Bds_IdentitySaved" xml:space="preserve"><value>Gardée dans le dossier du serveur. C’est ainsi que les joueurs savent que c’est bien le même serveur. Elle est privée : ne partagez pas le dossier « keys ».</value></data>
+  <data name="Bds_IdentityPending" xml:space="preserve"><value>Elle sera gardée toute seule au prochain démarrage, pour que les joueurs le reconnaissent toujours.</value></data>
+  <data name="BedrockUpdate_NoBackup" xml:space="preserve"><value>Le monde n’a pas pu être copié, donc rien n’a été mis à jour.</value></data>
+  <data name="BedrockUpdate_WorldIsNewer" xml:space="preserve"><value>Le monde actuel a été créé par la nouvelle version, et la précédente ne pourrait pas l’ouvrir.</value></data>
+  <data name="BedrockUpdate_BackNoWorldFmt" xml:space="preserve"><value>{0}, gardée sur ce PC. Le retour n’est possible que tant que la nouvelle version n’a pas créé le monde.</value></data>
 </root>

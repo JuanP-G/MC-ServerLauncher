@@ -10,7 +10,7 @@
          writes at once, so it has its own button, and it waits for the rest of the page to be saved
          or discarded first. -->
     <StackPanel x:Name="Cards">
-        <Border Classes="card">
+        <Border x:Name="CurrentCard" Classes="card">
             <StackPanel>
                 <TextBlock Text="{loc:Loc Loader_Section}" Classes="title" />
                 <TextBlock x:Name="CurrentText" Classes="desc" />

@@ -62,6 +62,9 @@ public partial class LoaderSection : UserControl, IServerSettingsSection
     /// <summary>Shown instead of the change of type on a Horizon server; null on any other.</summary>
     private readonly HorizonVersionCard? _horizon;
 
+    /// <summary>The same on a Bedrock server.</summary>
+    private readonly BedrockVersionCard? _bedrock;
+
     // Buffered progress log (see LogBatcher: the Forge installer prints thousands of lines).
     private readonly LogBatcher _log;
 
@@ -72,7 +75,7 @@ public partial class LoaderSection : UserControl, IServerSettingsSection
     public event Action<string>? BuildDropped;
 
     /// <summary>True while an install is downloading or writing into the server's folder.</summary>
-    public bool IsBusy => _busy || _horizon?.IsBusy == true;
+    public bool IsBusy => _busy || _horizon?.IsBusy == true || _bedrock?.IsBusy == true;
 
     // Parameterless constructor for the Avalonia XAML loader / designer only.
     public LoaderSection()
@@ -90,8 +93,10 @@ public partial class LoaderSection : UserControl, IServerSettingsSection
         // anything converts nothing. The old drop-down opened on Fabric whatever the
         // server was, which made the destructive option the default one.
         // Horizon is set up only when a server is created: its folder is written by its own set-up,
-        // which a change of type does not run.
-        TypePicker.Restrict(ServerTypeCatalog.All.Select(e => e.Type).Where(t => t != ServerType.Horizon));
+        // which a change of type does not run. Bedrock is another game: its world is of another format,
+        // so there is nothing a change of type could keep.
+        TypePicker.Restrict(ServerTypeCatalog.All.Select(e => e.Type)
+            .Where(t => t != ServerType.Horizon && !ServerTypeCatalog.IsBedrock(t)));
         TypePicker.SelectedType = draft.Live.Type;
         TypePicker.SelectionChanged += (_, _) => UpdateWarning();
         draft.Changed += UpdateInstallable;
@@ -104,6 +109,14 @@ public partial class LoaderSection : UserControl, IServerSettingsSection
             _horizon.BuildDropped += tag => BuildDropped?.Invoke(tag);
             Cards.Children.Add(_horizon);
         }
+        else if (ServerTypeCatalog.IsBedrock(draft.Live.Type))
+        {
+            // Its card says the version better than the one that names a loader.
+            CurrentCard.IsVisible = ConvertCard.IsVisible = false;
+            _bedrock = new BedrockVersionCard(server);
+            _bedrock.Changed += () => Installed?.Invoke();
+            Cards.Children.Add(_bedrock);
+        }
 
         Reload();
     }
@@ -113,7 +126,7 @@ public partial class LoaderSection : UserControl, IServerSettingsSection
         base.OnAttachedToVisualTree(e);
         _log.Start();
         // Only the first time it is shown: a page nobody opens should not reach the network.
-        if (_versionsRequested || _horizon is not null) return;
+        if (_versionsRequested || _horizon is not null || _bedrock is not null) return;
         await LoadVersionsAsync();
     }
 

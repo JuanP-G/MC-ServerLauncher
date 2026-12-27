@@ -23,6 +23,9 @@ public static class AppLinks
     /// <summary>Mojang's own address for the Minecraft EULA, the one the server names in eula.txt.</summary>
     public const string MinecraftEula = "https://aka.ms/MinecraftEULA";
 
+    /// <summary>The privacy policy Mojang asks to accept along with the EULA for the Bedrock server.</summary>
+    public const string MicrosoftPrivacy = "https://aka.ms/privacy";
+
     /// <summary>The bug form in Spanish, in <c>.github/ISSUE_TEMPLATE/</c>.</summary>
     internal const string BugFormSpanish = "1-fallo.yml";
 

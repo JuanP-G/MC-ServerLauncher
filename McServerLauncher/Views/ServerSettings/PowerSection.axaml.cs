@@ -1,5 +1,7 @@
 using Avalonia.Controls;
+using McServerLauncher.Localization;
 using McServerLauncher.Models;
+using McServerLauncher.Services;
 
 namespace McServerLauncher.Views.ServerSettings;
 
@@ -14,6 +16,12 @@ public partial class PowerSection : UserControl, IServerSettingsSection
     {
         InitializeComponent();
         DataContext = draft.Config;
+        // Nothing here wakes a Bedrock server yet, its console does not say when it is empty, and it
+        // has no libraries: the switches would be there and do nothing.
+        if (!ServerTypeCatalog.IsBedrock(draft.Live.Type)) return;
+        // Who is knocking cannot be told there, and it has no mods with libraries.
+        WhitelistRow.IsVisible = LibrariesCard.IsVisible = false;
+        WakeHint.Text = Localizer.Get("Bds_WakeHint");
     }
 
     /// <inheritdoc />

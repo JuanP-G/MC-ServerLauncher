@@ -35,7 +35,11 @@ public enum ServerType
 
     // A program of its own too, written in Rust. It lives in the app's data folder, shared between
     // servers, and server.toml configures it.
-    Horizon = 7
+    Horizon = 7,
+
+    // Mojang's own server for Bedrock Edition: phones, consoles and Windows. Not Java either, but it
+    // does keep a server.properties, with keys of its own. See BedrockServer.
+    Bedrock = 8
 }
 
 /// <summary>Who sizes a server's memory: the app, or the two numbers its owner typed.</summary>
@@ -120,6 +124,21 @@ public partial class ServerConfig : ObservableObject
     /// <summary>The Horizon build this server used before the last update, to go back to; empty if none.</summary>
     [ObservableProperty]
     private string _previousModLoaderVersion = string.Empty;
+
+    /// <summary>Whether a Bedrock server follows Mojang's Preview builds, which only Preview clients can join.</summary>
+    [ObservableProperty]
+    private bool _bedrockPreview;
+
+    /// <summary>
+    /// The protocol number the installed Bedrock server speaks, which it says when it starts; 0 until then.
+    /// The app answers with it while the server sleeps.
+    /// </summary>
+    [ObservableProperty]
+    private int _bedrockProtocol;
+
+    /// <summary>What to do when there is a new Bedrock server.</summary>
+    [ObservableProperty]
+    private BedrockUpdatePolicy _bedrockUpdates;
 
     /// <summary>
     /// Modern Forge (1.17+) and every NeoForge build have no runnable jar; they are launched via an

@@ -18,6 +18,12 @@ internal interface IBackupHost
 
     int PlayersOnline { get; }
 
+    /// <summary>
+    /// Whether the console says who joins. Where it does not, "nobody has played" cannot be told, and
+    /// the world has to count as changed for as long as the server has run.
+    /// </summary>
+    bool CanTellWhoPlayed { get; }
+
     /// <summary>Writes a command to the server's console.</summary>
     void SendToConsole(string command);
 
@@ -103,6 +109,9 @@ internal sealed class BackupCoordinator : IDisposable
     /// <summary>Armed while a live backup is waiting for the server to confirm it has saved.</summary>
     private volatile TaskCompletionSource<bool>? _saveConfirmed;
 
+    /// <summary>Armed while a Bedrock server is being asked which files may be copied.</summary>
+    private volatile TaskCompletionSource<IReadOnlyList<BedrockSavedFile>>? _filesListed;
+
     /// <summary>The copy in progress and why it was made, for a stop or a closing app to cut.</summary>
     private CancellationTokenSource? _copying;
     private string? _copyingTrigger;
@@ -139,6 +148,9 @@ internal sealed class BackupCoordinator : IDisposable
     /// <summary>The server said "Saved the game": the answer a live backup waits for. Any thread.</summary>
     internal void ServerSaved() => _saveConfirmed?.TrySetResult(true);
 
+    /// <summary>A Bedrock server listed the files it holds still, which is its answer. Any thread.</summary>
+    internal void FilesReady(IReadOnlyList<BedrockSavedFile> files) => _filesListed?.TrySetResult(files);
+
     /// <summary>
     /// The server stopped. Notes the world as untouched if nobody played — unless a stop the app
     /// asked for is doing that already.
@@ -163,7 +175,7 @@ internal sealed class BackupCoordinator : IDisposable
     internal BackupDue ClockTick(DateTime nowUtc)
     {
         // Joining sets it too; this catches anybody already on when the server started counting.
-        if (_host.PlayersOnline > 0) _playedSinceBackup = true;
+        if (MayBePlaying) _playedSinceBackup = true;
         if (_stopHolding) return BackupDue.NotYet;
 
         var enabled = Config.BackupsEnabled && Config.AutoBackupEnabled;
@@ -388,11 +400,15 @@ internal sealed class BackupCoordinator : IDisposable
             // Cleared before the copy rather than after, so that somebody joining while it zips
             // still counts; anybody already on is still playing, so it is not cleared for them.
             var wasPlayed = _playedSinceBackup;
-            _playedSinceBackup = _host.PlayersOnline > 0;
+            _playedSinceBackup = MayBePlaying;
             string? zip = null;
             var unconfirmed = false;
             try
             {
+                if (ServerTypeCatalog.IsBedrock(Config.Type))
+                    return zip = await BedrockLiveBackup.RunAsync(_service, Config, trigger, _host.SendToConsole,
+                        timeout => WaitForFilesAsync(timeout, copying.Token), log, copying.Token);
+
                 zip = await LiveWorldBackup.RunAsync(_service, Config, trigger, _host.SendToConsole,
                     timeout => WaitForSaveAsync(timeout, copying.Token), log, copying.Token,
                     () => unconfirmed = true);
@@ -442,6 +458,8 @@ internal sealed class BackupCoordinator : IDisposable
     /// </remarks>
     private async Task NoteInsideAsync()
     {
+        // Nobody seen is not nobody there, on a server whose console does not say who joins.
+        if (!_host.CanTellWhoPlayed) _playedSinceBackup = true;
         if (_playedSinceBackup || !Config.BackupsEnabled || _host.IsProcessRunning) return;
 
         _playedSinceBackup = true;
@@ -477,6 +495,32 @@ internal sealed class BackupCoordinator : IDisposable
             _saveConfirmed = null;
         }
     }
+
+    /// <summary>
+    /// Waits for a Bedrock server to list its files, or gives up after <paramref name="timeout"/>.
+    /// Armed before its first await, like <see cref="WaitForSaveAsync"/>.
+    /// </summary>
+    private async Task<IReadOnlyList<BedrockSavedFile>?> WaitForFilesAsync(TimeSpan timeout, CancellationToken ct)
+    {
+        var listed = new TaskCompletionSource<IReadOnlyList<BedrockSavedFile>>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        _filesListed = listed;
+        try
+        {
+            return await listed.Task.WaitAsync(timeout, ct);
+        }
+        catch (TimeoutException)
+        {
+            return null;
+        }
+        finally
+        {
+            _filesListed = null;
+        }
+    }
+
+    /// <summary>Somebody is on, or the console cannot say that nobody is.</summary>
+    private bool MayBePlaying => _host.PlayersOnline > 0 || !_host.CanTellWhoPlayed;
 
     private void SetRestoring(bool value)
     {

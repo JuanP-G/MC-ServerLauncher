@@ -96,6 +96,7 @@ public partial class ServerDetectionService
 
         // Horizon first: its server.toml says what the folder is, whatever jars are lying in it.
         if (HorizonConfig.IsServerFolder(folder)) return WithSettings(Horizon, folder);
+        if (BedrockServer.IsServerFolder(folder)) return WithSettings(Bedrock, folder);
 
         var runtime = TryNeoForge(folder) ?? TryForge(folder) ?? TryFabric(folder)
                       ?? TryPurpur(folder) ?? TryPaper(folder) ?? TryVanilla(folder, preferredJar)
@@ -111,6 +112,16 @@ public partial class ServerDetectionService
         Type = ServerType.Horizon,
         GameVersion = HorizonSetup.SupportedGameVersion,
         JarFile = HorizonInstall.ServerExecutableName,
+    };
+
+    /// <summary>
+    /// What a Bedrock folder is. No file of it says which version, which the server writes in its console
+    /// when it starts.
+    /// </summary>
+    private static readonly ServerDetection Bedrock = new()
+    {
+        Type = ServerType.Bedrock,
+        JarFile = BedrockServer.ExecutableName,
     };
 
     /// <summary>

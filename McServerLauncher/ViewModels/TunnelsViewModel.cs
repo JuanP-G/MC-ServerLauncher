@@ -375,7 +375,10 @@ public partial class TunnelsViewModel : ObservableObject
         s.Config.Id,
         s.Name,
         _props.GetServerPort(s.Config.PropertiesPath),
-        CrossplayService.EffectiveBedrockPort(s.Config),
+        // A Bedrock server is on one number over TCP and UDP alike: a tunnel to either is its own.
+        ServerTypeCatalog.IsBedrock(s.Config.Type)
+            ? _props.GetServerPort(s.Config.PropertiesPath)
+            : CrossplayService.EffectiveBedrockPort(s.Config),
         s.Config.PlayitEnabled, s.Config.BedrockNetherNet)).ToList();
 
     /// <summary>

@@ -16,9 +16,11 @@ public class NativeServerTypeTests
         // The number is the file format (see ServerTypeTests): appended, never inserted.
         Assert.Equal(6, (int)ServerType.Pumpkin);
         Assert.Equal(7, (int)ServerType.Horizon);
+        Assert.Equal(8, (int)ServerType.Bedrock);
 
         foreach (var type in Enum.GetValues<ServerType>())
-            Assert.Equal(type is ServerType.Pumpkin or ServerType.Horizon, ServerTypeCatalog.IsNative(type));
+            Assert.Equal(type is ServerType.Pumpkin or ServerType.Horizon or ServerType.Bedrock,
+                ServerTypeCatalog.IsNative(type));
     }
 
     [Fact]

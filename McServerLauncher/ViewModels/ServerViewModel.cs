@@ -193,13 +193,19 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     public bool IsModded => ServerTypeCatalog.HasContent(Config.Type);
 
     /// <summary>
-    /// True for a server that is its own executable (Pumpkin): no Java, no memory settings, and
-    /// <c>pumpkin.toml</c> where the others have <c>server.properties</c>.
+    /// True for a server that is its own executable (Pumpkin, Horizon, Bedrock): no Java and no
+    /// memory settings.
     /// </summary>
     public bool IsNative => ServerTypeCatalog.IsNative(Config.Type);
 
     /// <summary>The opposite of <see cref="IsNative"/>, for what only a Java server shows.</summary>
     public bool IsJavaServer => !IsNative;
+
+    /// <summary>
+    /// Whether the Players tab has anything to say: it is about Java's operator, ban and white lists,
+    /// and about joins read from the console, none of which a Bedrock server has.
+    /// </summary>
+    public bool HasPlayersTab => !ServerTypeCatalog.IsBedrock(Config.Type);
 
     /// <summary>Server type shown as a badge (Vanilla/Fabric/Forge, and any future type).</summary>
     public string ServerTypeText => Config.Type.ToString();
@@ -285,7 +291,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             WorldTouched: () => BackupCoordinator!.NoteWorldTouched(),     // likewise
             CountChanged: UpdatePlayerCount));
         _idle = CreateIdleShutdown();
-        Firewall = new FirewallNoticeViewModel(config, () => State, () => Crossplay.IsCrossplayOn, () => ConfigChanged?.Invoke());
+        Firewall = new FirewallNoticeViewModel(config, () => State,
+            () => Crossplay.IsCrossplayOn || ServerTypeCatalog.IsBedrock(Config.Type), () => ConfigChanged?.Invoke());
 
         _statsTimer = NewTimer(TimeSpan.FromSeconds(2), (_, _) => OnStatsTimerTick());
         // The Playit service runs in the background; we poll its state periodically, and the
@@ -347,8 +354,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             Minutes: () => Config.IdleShutdownMinutes,
             // Not "running" for this purpose while the console cannot be trusted to show every join:
             // an empty player list would then mean nothing. See ServerProcessManager.
-            IsRunning: () => State == ServerState.Running && _process.PlayerTrackingReliable,
-            PlayerCount: () => Players.ConnectedPlayers.Count,
+            // A Bedrock server is asked, and is out of this while it does not answer.
+            IsRunning: () => State == ServerState.Running && OnlineCount is not null,
+            PlayerCount: () => OnlineCount ?? 0,
             AskServer: AskServerHowManyAsync,
             WokeAtUtc: () => _wake.WokeAtUtc,
             ShowCountdown: text => IdleCountdownText = text,
@@ -371,6 +379,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     /// </remarks>
     private Task<int?> AskServerHowManyAsync()
     {
+        if (IsBedrock) return AskBedrockCountAsync();
+
         var path = Config.PropertiesPath;
         return Task.Run(async () =>
         {
@@ -485,6 +495,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         // already stopped and fires no state change, so waiting for one would mean wake-on-demand
         // never starting until you had run and stopped a server by hand first.
         _wake.Start();
+        ActivateBedrock();
 
         // Prunes and, the first time ever, imports the server's old logs — in the background.
         Players.History.Start();
@@ -501,6 +512,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     {
         // Before the throttle below, on purpose: the whole point of stopping an empty server is to
         // stop it while nobody is watching, which is exactly when the window is in the tray.
+        AskBedrockCountIfDue();
         _idle.Check();
         Resources.ProbePerformance();
 
@@ -637,6 +649,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             Resources.ResetSampling();
             _statsTimer.Start();
             _wake.ServerReady();   // the time a woken server waits for its player runs from here
+            BedrockReady();
+            _packs?.ServerChanged(started: true);
             Resources.BeginPerformanceWatch();
             _lastRunningAtUtc = DateTime.UtcNow;
 
@@ -650,6 +664,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         {
             _statsTimer.Stop();
             _autoBackupTimer.Stop();
+            _packs?.ServerChanged(started: false);
             Resources.EndPerformanceWatch();
             MemoryBudget.Release(Config.Id);
 
@@ -660,6 +675,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             _idle.Reset();
 
             Resources.ClearFigures();
+            ForgetBedrockRun();
             Players.ConnectedPlayers.Clear();
             Players.SnapshotOnline();
             Players.History.OnServerStopped();
@@ -711,6 +727,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     /// <summary>A line of the launcher's own in this server's console.</summary>
     internal void SayInConsole(string line) => OnConsoleLine(line);
 
+    /// <summary>Puts together the two lines a Bedrock server answers a live backup with.</summary>
+    private readonly BedrockSaveReader _bedrockSave = new();
+
     /// <summary>A line from the server process, classified by where it came from.</summary>
     private void OnServerLine(string line, ConsoleSource source)
     {
@@ -719,6 +738,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         if (Resources.SwallowProbeAnswer(line)) return;
         // Nor the answer to the console's own question for its commands (see Completion).
         if (Console.SwallowHelpAnswer(line)) return;
+        // Nor a Bedrock server's to what the app has to ask it.
+        if (source == ConsoleSource.Stdout && ReadBedrockLine(line)) return;
 
         // Only standard output's own previous line: standard error arrives on another thread, and
         // a JVM warning landing between two lines of the mod list must not decide what they are.
@@ -754,6 +775,12 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         // The server's answer to "save-all flush", which a backup of a running world waits for.
         if (source == ConsoleSource.Stdout && SaveConfirmation.IsSaveFinished(line))
             BackupCoordinator.ServerSaved();
+
+        // A Bedrock server's answer to the same question: the files that may be copied, on a line of
+        // their own.
+        if (source == ConsoleSource.Stdout && ServerTypeCatalog.IsBedrock(Config.Type)
+            && _bedrockSave.Read(line) is { } files)
+            BackupCoordinator.FilesReady(files);
 
         // Once per run: BlueMap repeats itself on every start, and so would the question.
         if (!_blueMapAsked && BlueMapConsent.IsAskingForConsent(line))
@@ -951,6 +978,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             // ones holding its port, and the check would offer to kill our own process.
             _wake.Stop();
 
+            // An update cut short. It can be thousands of files, so not on this thread.
+            if (IsBedrock) await Task.Run(() => BedrockPrevious.Recover(Config.FolderPath));
             RefreshFromDisk();
 
             if (!await PassPreflightAsync(isAutoRestart))
@@ -1126,6 +1155,13 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
                 : Localizer.Format("Msg_ServerCrashedFmt", codeText));
             NotifyIf(NotificationKind.ServerCrashed, Localizer.Get("Notif_Crashed"));
 
+            // It read its own settings and will not start with them: neither will the next attempt.
+            if (ServerTypeCatalog.IsBedrock(Config.Type) && exitCode == BedrockServer.ConfigurationRefused)
+            {
+                OnConsoleLine(Localizer.Get("Msg_BedrockConfigRefused"));
+                return;
+            }
+
             if (_startFailureIsFinal)
             {
                 OnConsoleLine(Localizer.Get("Msg_NotRetryingFinal"));
@@ -1291,13 +1327,15 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     private void RefreshInfo()
     {
         var props = _properties.Read(Config.PropertiesPath);
-        MotdText = props.TryGetValue("motd", out var m) && !string.IsNullOrWhiteSpace(m)
+        var bedrock = ServerTypeCatalog.IsBedrock(Config.Type);
+        MotdText = props.TryGetValue(bedrock ? BedrockServer.NameKey : "motd", out var m)
+                   && !string.IsNullOrWhiteSpace(m)
             ? m
-            : ServerPropertiesService.DefaultMotd;
+            : bedrock ? BedrockServer.DefaultName : ServerPropertiesService.DefaultMotd;
         // A negative limit is what somebody typed, not a number of places: the card said "0/-5".
         _maxPlayers = props.TryGetValue("max-players", out var mp) && int.TryParse(mp, out var n)
             ? Math.Max(0, n)
-            : ServerPropertiesService.DefaultMaxPlayers;
+            : bedrock ? BedrockServer.DefaultMaxPlayers : ServerPropertiesService.DefaultMaxPlayers;
         UpdatePlayerCount();
         LoadIcon();
         Players.RefreshPlayers();
@@ -1306,7 +1344,13 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     // The icon players see in the server list is server-icon.png (root, 64x64).
     private void LoadIcon() => ServerIcon = ServerIconImage.Load(Config.FolderPath);
 
-    private void UpdatePlayerCount() => PlayerCountText = $"{Players.ConnectedPlayers.Count}/{_maxPlayers}";
+    /// <remarks>
+    /// A dash while a running Bedrock server has not said how many: a 0 would claim that nobody is on.
+    /// </remarks>
+    private void UpdatePlayerCount() =>
+        PlayerCountText = IsBedrock && _process.IsRunning && OnlineCount is null
+            ? $"–/{_maxPlayers}"
+            : $"{OnlineCount ?? Players.ConnectedPlayers.Count}/{_maxPlayers}";
 
     /// <summary>
     /// The mirror of <see cref="Activate"/>: stops watching, and stops the server if it is running.
@@ -1327,6 +1371,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
 
         _statsTimer.Stop();
         _idle.Dispose();
+        _bedrockUpdateTimer?.Stop();
         _playitTimer.Stop();
         _autoBackupTimer.Stop();
         Mods.Shutdown();                               // cancels anything the store was fetching
@@ -1369,7 +1414,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     ServerConfig IBackupHost.Config => Config;
     bool IBackupHost.IsProcessRunning => _process.IsRunning;
     bool IBackupHost.IsPreparing => IsPreparing;
-    int IBackupHost.PlayersOnline => Players.ConnectedPlayers.Count;
+    int IBackupHost.PlayersOnline => OnlineCount ?? Players.ConnectedPlayers.Count;
+    bool IBackupHost.CanTellWhoPlayed => _process.PlayerTrackingReliable;
     void IBackupHost.SendToConsole(string command) => _process.SendCommand(command);
     void IBackupHost.Say(string line) => OnConsoleLine(line);
 }

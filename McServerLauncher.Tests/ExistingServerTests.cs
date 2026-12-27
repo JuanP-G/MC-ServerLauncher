@@ -224,4 +224,15 @@ public class ExistingServerTests : IDisposable
     {
         try { Directory.Delete(_folder, recursive: true); } catch { /* best-effort */ }
     }
+
+    [Theory]
+    [InlineData("19140", "19150")]
+    [InlineData("29489:19140", "29489:19140")]
+    public void ABedrockServersGamePortMovesWithItsPort(string udp, string after)
+    {
+        var file = Path.Combine(_folder, "server.properties");
+        File.WriteAllText(file, $"server-port=19140\nserver-udp-ports={udp}\n");
+        Assert.True(ExistingServer.ApplyPort(_folder, 19140, 19150));
+        Assert.Equal(after, new ServerPropertiesService().Read(file)["server-udp-ports"]);
+    }
 }

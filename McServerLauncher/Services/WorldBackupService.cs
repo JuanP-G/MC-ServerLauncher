@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 
@@ -24,7 +25,7 @@ namespace McServerLauncher.Services;
 /// <see cref="BackupStateFile"/> remembers what the last one was a copy of.
 /// </para>
 /// </remarks>
-public class WorldBackupService
+public partial class WorldBackupService
 {
     private readonly ServerPropertiesService _properties = new();
 
@@ -40,11 +41,11 @@ public class WorldBackupService
 
     private static string BackupsDir(ServerConfig config) => Path.Combine(config.FolderPath, "backups");
 
-    /// <summary>The world folder name (server.properties' level-name, "world" if unset).</summary>
-    public string GetLevelName(ServerConfig config)
-    {
-        return ServerPropertiesService.GetLevelName(_properties.Read(config.PropertiesPath));
-    }
+    /// <summary>
+    /// The world folder, relative to the server's: level-name, inside <c>worlds/</c> on a Bedrock server.
+    /// </summary>
+    public string GetLevelName(ServerConfig config) =>
+        WorldLayout.WorldNameIn(config.FolderPath, _properties.Read(config.PropertiesPath));
 
     /// <summary>All backups for this server, newest first.</summary>
     /// <remarks>
@@ -86,9 +87,26 @@ public class WorldBackupService
     /// <see cref="RestoreBackupAsync"/> so its own safety-net backup can never delete the very backup
     /// being restored from.
     /// </summary>
-    public virtual async Task<string?> CreateBackupAsync(ServerConfig config, string trigger,
+    public virtual Task<string?> CreateBackupAsync(ServerConfig config, string trigger,
         IProgress<string>? log = null,
-        string? protectFromPruning = null, CancellationToken ct = default)
+        string? protectFromPruning = null, CancellationToken ct = default) =>
+        CreateAsync(config, trigger, log, protectFromPruning, held: null, ct);
+
+    /// <summary>
+    /// The same copy of a Bedrock world that is being played on, made from what the server said it
+    /// holds still. See <see cref="BedrockLiveBackup"/>.
+    /// </summary>
+    /// <param name="config">The server, running.</param>
+    /// <param name="trigger">Why this backup is being made.</param>
+    /// <param name="held">The files the server listed, and how much of each belongs to the copy.</param>
+    /// <param name="log">Where the steps are reported.</param>
+    /// <param name="ct">Cancels the copy.</param>
+    internal virtual Task<string?> CreateHeldBackupAsync(ServerConfig config, string trigger,
+        IReadOnlyList<BedrockSavedFile> held, IProgress<string>? log, CancellationToken ct) =>
+        CreateAsync(config, trigger, log, protectFromPruning: null, held, ct);
+
+    private async Task<string?> CreateAsync(ServerConfig config, string trigger, IProgress<string>? log,
+        string? protectFromPruning, IReadOnlyList<BedrockSavedFile>? held, CancellationToken ct)
     {
         var levelName = GetLevelName(config);
         if (WorldLayout.WorldFolderFor(config.FolderPath, levelName) is not { } worldDir)
@@ -128,7 +146,11 @@ public class WorldBackupService
         var fingerprint = await Task.Run(() => BackupStateFile.Fingerprint(worldDir, dimensions), ct);
         var linked = new SortedSet<string>(StringComparer.Ordinal);
         await Task.Run(
-            () => WorldZipWriter.Write(worldDir, dimensions, zipPath, linked, OpenForCopy, ct), ct);
+            () =>
+            {
+                if (held is null) WorldZipWriter.Write(worldDir, dimensions, zipPath, linked, OpenForCopy, ct);
+                else WorldZipWriter.WriteHeld(worldDir, held, zipPath, OpenForCopy, ct);
+            }, ct);
 
         var sizeMb = new FileInfo(zipPath).Length / (1024.0 * 1024.0);
         log?.Report(Localizer.Format("Msg_BackupCreatedFmt", sizeMb.ToString("0.#")));
@@ -269,10 +291,41 @@ public class WorldBackupService
         if (protectFromPruning is not null)
             candidates = candidates.Where(b => !string.Equals(b.FilePath, protectFromPruning,
                 StringComparison.OrdinalIgnoreCase)).ToList();
+        if (ServerTypeCatalog.IsBedrock(config.Type))
+        {
+            // Playing one world must not use up the copies of another, and the one that goes with the
+            // previous build is the only way back to it.
+            var world = Path.GetFileName(GetLevelName(config));
+            var paired = BedrockPrevious.Read(config.FolderPath)?.Backup;
+            candidates = candidates.Where(b => b.FileName != paired
+                && BedrockWorlds.SameFolder(WorldOf(b.FileName) ?? string.Empty, world)).ToList();
+        }
 
         DeletePast(candidates.Where(b => IsAutomatic(b.Trigger)), config.BackupRetention);
         DeletePast(candidates.Where(b => IsTheUsers(b.Trigger)), config.ManualBackupRetention);
     }
+
+    /// <summary>The world a backup is of, from its name; null when the app did not name it.</summary>
+    internal static string? WorldOf(string fileName) =>
+        BackupName().Match(fileName) is { Success: true } match ? match.Groups["world"].Value : null;
+
+    /// <summary>
+    /// Refuses to put a copy of one world of a Bedrock server where another is.
+    /// </summary>
+    /// <remarks>
+    /// A server of that kind changes world with a click, and its backups are all in one list: restored
+    /// blindly, last week's copy of one would replace the other.
+    /// </remarks>
+    private static void RequireSameWorld(ServerConfig config, string zipPath, string levelName)
+    {
+        if (!ServerTypeCatalog.IsBedrock(config.Type) || WorldOf(Path.GetFileName(zipPath)) is not { } world
+            || BedrockWorlds.SameFolder(world, Path.GetFileName(levelName)))
+            return;
+        throw new UserFacingException(Localizer.Format("Msg_BedrockBackupOfAnotherWorldFmt", world));
+    }
+
+    [GeneratedRegex(@"^(?<world>.+)-\d{8}-\d{6}(?:-\d+)?--[^-]+(?:-[^-]+)*\.zip$", RegexOptions.IgnoreCase)]
+    private static partial Regex BackupName();
 
     private static void DeletePast(IEnumerable<BackupInfo> newestFirst, int keep)
     {
@@ -293,6 +346,7 @@ public class WorldBackupService
         CancellationToken ct = default)
     {
         var levelName = GetLevelName(config);
+        RequireSameWorld(config, zipPath, levelName);
 
         // Checked before anything is touched: what follows deletes this folder recursively, and
         // with level-name set to "." that used to be the whole server, backups — and the zip about

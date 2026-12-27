@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia.Controls;
 using McServerLauncher.Converters;
 using McServerLauncher.Services;
@@ -43,19 +44,61 @@ internal sealed class PropertyBindings
         _loads.Add(() => toggle.IsChecked = _draft.Get(key) == "true");
     }
 
-    public void Number(NumericUpDown box, string key, int fallback)
+    /// <param name="box">The control.</param>
+    /// <param name="key">The line of the file.</param>
+    /// <param name="fallback">What an absent line means.</param>
+    /// <param name="wordForZero">
+    /// The word the file uses for "no limit", shown as 0; null for a line that only takes numbers.
+    /// </param>
+    public void Number(NumericUpDown box, string key, int fallback, string? wordForZero = null)
     {
-        var raw = _draft.FileValue(key);
-        _draft.Track(key, (int.TryParse(raw, out var n) ? n : fallback).ToString());
+        string Written(int number) => number == 0 && wordForZero is not null ? wordForZero : number.ToString();
+        int? Read(string? text) =>
+            wordForZero is not null && string.Equals(text?.Trim(), wordForZero, StringComparison.OrdinalIgnoreCase) ? 0
+            : int.TryParse(text, out var n) ? n
+            : null;
+
+        _draft.Track(key, Written(Read(_draft.FileValue(key)) ?? fallback));
 
         box.ValueChanged += (_, _) =>
         {
             // Empty while somebody types: nothing to write yet. WholeNumberBoxes puts the number
             // back if they leave it like that.
             if (!_loading && box.Value is { } value)
-                _draft.Set(key, WholeNumberConverter.ToWhole(value).ToString());
+                _draft.Set(key, Written(WholeNumberConverter.ToWhole(value)));
         };
-        _loads.Add(() => box.Value = int.TryParse(_draft.Get(key), out var v) ? v : fallback);
+        _loads.Add(() => box.Value = Read(_draft.Get(key)) ?? fallback);
+    }
+
+    /// <summary>A number with decimals, which the file writes with a dot whatever the language.</summary>
+    public void Decimal(NumericUpDown box, string key, decimal fallback)
+    {
+        static string Written(decimal number) => number.ToString("0.####", CultureInfo.InvariantCulture);
+        static decimal? Read(string? text) =>
+            decimal.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var n) ? n : null;
+
+        _draft.Track(key, Written(Read(_draft.FileValue(key)) ?? fallback));
+        box.ValueChanged += (_, _) =>
+        {
+            if (!_loading && box.Value is { } value) _draft.Set(key, Written(value));
+        };
+        _loads.Add(() => box.Value = Read(_draft.Get(key)) ?? fallback);
+    }
+
+    /// <summary>A line of text, without the spaces around it.</summary>
+    /// <param name="box">The control.</param>
+    /// <param name="key">The line of the file.</param>
+    public void Line(TextBox box, string key)
+    {
+        // Commented out in the file is the same as absent, and shows as an empty box.
+        _draft.Track(key, _draft.FileValue(key)?.Trim() ?? string.Empty);
+        // Not TextChanged, which comes a moment later: a save right after typing would miss it.
+        box.PropertyChanged += (_, e) =>
+        {
+            if (_loading || e.Property != TextBox.TextProperty) return;
+            _draft.Set(key, box.Text?.Trim() ?? string.Empty);
+        };
+        _loads.Add(() => box.Text = _draft.Get(key));
     }
 
     /// <summary>A drop-down whose items carry the value to write in their <c>Tag</c>.</summary>

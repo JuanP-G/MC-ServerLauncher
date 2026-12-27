@@ -101,9 +101,21 @@ public sealed class WakeOnDemandController : IDisposable
     {
         if (!_config.WakeOnDemand) { Stop(); return; }
 
-        var javaPort = _properties.GetServerPort(_config.PropertiesPath);
-        StartJava(javaPort);
-        StartBedrock(javaPort);
+        var port = _properties.GetServerPort(_config.PropertiesPath);
+        if (ServerTypeCatalog.IsBedrock(_config.Type))
+        {
+            // Its own port, over TCP and UDP. No Java listener: whoever knocked there with Java would
+            // start a server they cannot join.
+            _listener.Stop();
+            HoldForBedrock(port);
+            return;
+        }
+
+        StartJava(port);
+        // Same number as the Java port: that one is already ours, and a second bind would only
+        // fail and complain about a port the app itself is holding.
+        var geyser = CrossplayService.EffectiveBedrockPort(_config);
+        HoldForBedrock(geyser == port ? null : geyser);
     }
 
     private void StartJava(int? port)
@@ -115,17 +127,13 @@ public sealed class WakeOnDemandController : IDisposable
     }
 
     /// <summary>
-    /// Opens Geyser's port while the server sleeps, when it has Bedrock players at all: TCP for the
-    /// client that opens with HTTP, UDP for the one that speaks RakNet. Nothing is asked of the
-    /// owner: crossplay on is the whole condition.
+    /// Opens the port Bedrock players use while the server sleeps, Geyser's or a Bedrock server's own:
+    /// TCP for the client that opens with HTTP, UDP for the one that speaks RakNet. With none, lets go
+    /// of the last one.
     /// </summary>
-    private void StartBedrock(int? javaPort)
+    private void HoldForBedrock(int? port)
     {
-        var port = CrossplayService.EffectiveBedrockPort(_config);
-
-        // Same number as the Java port: that one is already ours, and a second bind would only
-        // fail and complain about a port the app itself is holding.
-        if (port is null || port == javaPort) { _bedrock.Stop(); _raknet.Stop(); return; }
+        if (port is null) { _bedrock.Stop(); _raknet.Stop(); return; }
 
         // Each on its own: TCP and UDP are different ports that happen to share a number, and one
         // being taken is no reason to give up the other. Said once, whichever failed.
@@ -167,7 +175,8 @@ public sealed class WakeOnDemandController : IDisposable
             IconPath: File.Exists(icon) ? icon : null,
             DisconnectMessage: WakeSign.KickStyle + Localizer.Get(starting ? "Wake_KickStarting"
                 : "Wake_KickWaking"),
-            RefusedMessage: WakeSign.KickStyle + Localizer.Get("Wake_KickNotWhitelisted"));
+            RefusedMessage: WakeSign.KickStyle + Localizer.Get("Wake_KickNotWhitelisted"),
+            Protocol: _config.BedrockProtocol > 0 ? _config.BedrockProtocol : NetherNetWakeListener.ProtocolNumber);
     }
 
     /// <summary>

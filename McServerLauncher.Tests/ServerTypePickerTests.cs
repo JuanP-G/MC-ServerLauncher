@@ -113,6 +113,9 @@ public class ServerTypePickerTests(AvaloniaFixture ui)
 
                 Assert.Contains(entry.DisplayName, texts);
 
+                // The Bedrock server's own card is not about reaching a Java one from Bedrock.
+                if (ServerTypeCatalog.IsBedrock(entry.Type)) continue;
+
                 var hasBedrock = texts.Any(t => t.Contains("Bedrock", StringComparison.Ordinal));
                 Assert.Equal(entry.SupportsCrossplay, hasBedrock);
 

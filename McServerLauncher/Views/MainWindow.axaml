@@ -452,8 +452,8 @@
                         <!-- One line, only when Windows Firewall would turn Bedrock players away on a
                              network this computer is on: names it, and the way out. The check is the
                              launcher's deduction from the firewall's rules, so it can be waved off. -->
-                        <Border Grid.Row="4" Grid.ColumnSpan="2" Classes="band perf"
-                                IsVisible="{Binding Firewall.ShowFirewallNotice}">
+                        <StackPanel Grid.Row="4" Grid.ColumnSpan="2">
+                        <Border Classes="band perf" IsVisible="{Binding Firewall.ShowFirewallNotice}">
                             <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                                 <ic:FluentIcon Grid.Column="0" Icon="Warning" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="1" Text="{Binding Firewall.FirewallNoticeText}" TextWrapping="NoWrap"
@@ -467,6 +467,21 @@
                                         Command="{Binding Firewall.DismissFirewallNoticeCommand}" />
                             </Grid>
                         </Border>
+
+                        <!-- A new Bedrock version: phones and consoles that have updated cannot join until
+                             the server does. -->
+                        <Border Classes="band perf" IsVisible="{Binding BedrockUpdate.ShowNotice}">
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                                <ic:FluentIcon Grid.Column="0" Icon="ArrowSync" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{Binding BedrockUpdate.NoticeText}" TextWrapping="NoWrap"
+                                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding BedrockUpdate.NoticeText}" />
+                                <Button Grid.Column="2" Margin="8,0,0,0" Content="{loc:Loc BedrockUpdate_Now}"
+                                        Command="{Binding BedrockUpdate.UpdateCommand}" />
+                                <Button Grid.Column="3" Margin="6,0,0,0" Content="{loc:Loc Firewall_NoticeDismiss}"
+                                        Command="{Binding BedrockUpdate.DismissNoticeCommand}" />
+                            </Grid>
+                        </Border>
+                        </StackPanel>
                     </Grid>
 
                     <!-- Status cards -->
@@ -805,7 +820,7 @@
                             </Grid>
                         </TabItem>
 
-                        <TabItem Header="{loc:Loc Players}">
+                        <TabItem Header="{loc:Loc Players}" IsVisible="{Binding HasPlayersTab}">
                             <views:PlayersTabView DataContext="{Binding Players}" />
                         </TabItem>
 
@@ -827,6 +842,10 @@
                                     </DataTemplate>
                                 </ContentControl.DataTemplates>
                             </ContentControl>
+                        </TabItem>
+
+                        <TabItem Header="{loc:Loc Packs}" IsVisible="{Binding HasPacksTab}">
+                            <views:BedrockPacksView DataContext="{Binding Packs}" />
                         </TabItem>
 
                         <TabItem Header="{loc:Loc Backups}">

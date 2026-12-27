@@ -138,6 +138,8 @@ public static class ServerConfigEffects
             new[]
             {
                 nameof(ServerViewModel.IsModded),
+                nameof(ServerViewModel.HasPlayersTab),
+                nameof(ServerViewModel.HasPacksTab),
                 nameof(ServerViewModel.ServerTypeText),
                 nameof(ServerViewModel.ServerTypeBrush)
             },
@@ -184,6 +186,12 @@ public static class ServerConfigEffects
             "Recorded for the installer; the badge shows the type and the Minecraft version."),
         Unshown(nameof(ServerConfig.PreviousModLoaderVersion),
             "Read by the Horizon version card when it is shown."),
+        Unshown(nameof(ServerConfig.BedrockPreview),
+            "Chosen when the server is made, and read when a build is looked for."),
+        Unshown(nameof(ServerConfig.BedrockProtocol),
+            "Told by the server when it starts, and read each time a client asks a sleeping one."),
+        Unshown(nameof(ServerConfig.BedrockUpdates),
+            "Read by the Bedrock version card when it is shown, and each time a build is looked for."),
         Unshown(nameof(ServerConfig.ModpackName),
             "A record of where the server came from; nothing on screen reads it yet."),
         Unshown(nameof(ServerConfig.ModpackVersion),

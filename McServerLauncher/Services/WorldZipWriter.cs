@@ -39,14 +39,18 @@ internal static class WorldZipWriter
     /// whole.
     /// </remarks>
     internal static void Write(string worldDir, IReadOnlyList<(string Suffix, string Folder)> dimensions,
-        string zipPath, ISet<string> linked, Func<string, Stream> openForCopy, CancellationToken ct)
+        string zipPath, ISet<string> linked, Func<string, Stream> openForCopy, CancellationToken ct) =>
+        WriteWhole(zipPath, partial => ZipWorld(worldDir, dimensions, partial, linked, openForCopy, ct), ct);
+
+    /// <summary>Makes a zip under a temporary name and gives it its own once it is whole.</summary>
+    private static void WriteWhole(string zipPath, Action<string> zip, CancellationToken ct)
     {
         var partial = zipPath + PartialSuffix;
         try
         {
             try
             {
-                ZipWorld(worldDir, dimensions, partial, linked, openForCopy, ct);
+                zip(partial);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -54,7 +58,7 @@ internal static class WorldZipWriter
                 // the scanner holds the file, so both take the retry path.
                 FileCleanup.TryDelete(partial);
                 Thread.Sleep(1000);
-                ZipWorld(worldDir, dimensions, partial, linked, openForCopy, ct);
+                zip(partial);
             }
 
             ct.ThrowIfCancellationRequested();   // cancelled during the last file: still not a backup
@@ -64,6 +68,65 @@ internal static class WorldZipWriter
         {
             FileCleanup.TryDelete(partial);
             throw;
+        }
+    }
+
+    /// <summary>The folder of a Bedrock world that holds its database.</summary>
+    private const string BedrockDatabase = "db/";
+
+    /// <summary>
+    /// Zips a Bedrock world its server is holding still: the files it listed, each cut at the length
+    /// it gave, and what the world has beside its database.
+    /// </summary>
+    /// <remarks>
+    /// The server keeps appending to its database while it holds the save, so a file is longer than
+    /// what belongs to the copy, and a database file it did not list is newer than the copy
+    /// altogether. Outside the database it lists only what it writes itself: the packs a world uses
+    /// and its picture are the owner's, change only by hand, and are taken as they are.
+    /// </remarks>
+    internal static void WriteHeld(string worldDir, IReadOnlyList<BedrockSavedFile> held, string zipPath,
+        Func<string, Stream> openForCopy, CancellationToken ct)
+    {
+        var world = Path.GetFileName(worldDir) + "/";
+        var lengths = new Dictionary<string, long>(StringComparer.Ordinal);
+        foreach (var file in held)
+        {
+            // Another world's list, or a path that leaves this one: not a copy to be made in part.
+            if (!file.Path.StartsWith(world, StringComparison.Ordinal) || file.Path.Split('/').Contains(".."))
+                throw new InvalidDataException($"The server listed a file outside its world: {file.Path}");
+            lengths[file.Path[world.Length..]] = file.Length;
+        }
+
+        WriteWhole(zipPath, partial =>
+        {
+            using var zip = ZipFile.Open(partial, ZipArchiveMode.Create);
+            foreach (var (name, length) in lengths)
+                AddFile(zip, name, new FileInfo(Path.Combine(worldDir, name)), length, openForCopy, ct);
+
+            foreach (var (name, entry) in WorldLayout.WorldEntries(worldDir))
+                if (entry is FileInfo file && !lengths.ContainsKey(name)
+                    && !name.StartsWith(BedrockDatabase, StringComparison.Ordinal))
+                    AddFile(zip, name, file, file.Length, openForCopy, ct);
+        }, ct);
+    }
+
+    /// <summary>Adds the first <paramref name="length"/> bytes of a file, which must have that many.</summary>
+    private static void AddFile(ZipArchive zip, string name, FileInfo file, long length,
+        Func<string, Stream> openForCopy, CancellationToken ct)
+    {
+        var zipped = zip.CreateEntry(name, CompressionLevel.Fastest);
+        zipped.LastWriteTime = ZipTime(file.LastWriteTime);
+        using var source = openForCopy(file.FullName);
+        using var target = zipped.Open();
+
+        var buffer = new byte[81920];
+        while (length > 0)
+        {
+            ct.ThrowIfCancellationRequested();
+            var read = source.Read(buffer, 0, (int)Math.Min(buffer.Length, length));
+            if (read == 0) throw new EndOfStreamException($"{name} is shorter than its server said.");
+            target.Write(buffer, 0, read);
+            length -= read;
         }
     }
 

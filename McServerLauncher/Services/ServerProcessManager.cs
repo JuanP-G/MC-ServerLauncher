@@ -20,23 +20,49 @@ public sealed partial class ServerProcessManager : IDisposable
 
     private DateTime _startedAtUtc;
 
-    /// <summary>Whether the process running is a native server (Pumpkin) rather than a JVM.</summary>
-    private volatile bool _native;
+    /// <summary>How the console of the process running is written.</summary>
+    private volatile ConsoleFormat _format;
 
-    /// <summary>Whether the process running is Horizon, which logs ordinary notices on standard error.</summary>
-    private volatile bool _horizon;
+    private enum ConsoleFormat
+    {
+        /// <summary>The way a Java server logs.</summary>
+        Java,
+
+        /// <summary>The same, except that ordinary notices come out on standard error.</summary>
+        Horizon,
+
+        /// <summary>A layout of its own that <c>pumpkin.toml</c> can change: see <see cref="PumpkinConsole"/>.</summary>
+        Pumpkin,
+
+        /// <summary>A layout of its own, always the same: see <see cref="BedrockConsole"/>.</summary>
+        Bedrock
+    }
+
+    private static ConsoleFormat FormatOf(ServerType type) => type switch
+    {
+        ServerType.Horizon => ConsoleFormat.Horizon,
+        ServerType.Pumpkin => ConsoleFormat.Pumpkin,
+        ServerType.Bedrock => ConsoleFormat.Bedrock,
+        _ => ConsoleFormat.Java,
+    };
 
     /// <summary>
     /// Whether the joins and leaves in this run's console can be trusted to be all of them.
     /// </summary>
     /// <remarks>
-    /// Always true for a Java server. For Pumpkin it is true only once the server has announced
+    /// Always true for a Java server, and never for a Bedrock one, whose console has not been seen
+    /// with a real player on it. For Pumpkin it is true only once the server has announced
     /// itself in its default log format: with thread names or module paths switched on in
     /// <c>pumpkin.toml</c>, a join is no longer recognisable, the player list stays empty, and an
     /// idle timer that believed it would stop a server with people on it. Whoever stops an empty
     /// server asks this first. See <see cref="PumpkinConsole"/>.
     /// </remarks>
-    public bool PlayerTrackingReliable => !_native || _nativeFormatRecognised;
+    public bool PlayerTrackingReliable => _format switch
+    {
+        ConsoleFormat.Pumpkin => _nativeFormatRecognised,
+        ConsoleFormat.Bedrock => false,
+        _ => true,
+    };
 
     private volatile bool _nativeFormatRecognised;
 
@@ -122,7 +148,7 @@ public sealed partial class ServerProcessManager : IDisposable
             }
 
             // A native server is its own program: no Java to ask for its version, and no arguments —
-            // everything it needs is in the pumpkin.toml beside it.
+            // everything it needs is in the configuration file beside it.
             var args = horizon
                 ? new List<string> { "--dir", config.FolderPath, "run" }
                 : native
@@ -145,6 +171,11 @@ public sealed partial class ServerProcessManager : IDisposable
                 StandardInputEncoding = new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false)
             };
 
+            // The Linux build of the Bedrock server ships its libraries beside it, where the system
+            // does not look unless told.
+            if (config.Type == ServerType.Bedrock && OperatingSystem.IsLinux())
+                psi.Environment["LD_LIBRARY_PATH"] = config.FolderPath;
+
             // One argument each, never one string to be cut up again: see JavaCommandLine.
             foreach (var arg in args) psi.ArgumentList.Add(arg);
 
@@ -153,9 +184,7 @@ public sealed partial class ServerProcessManager : IDisposable
             _process.ErrorDataReceived += OnStandardError;
             _process.Exited += OnProcessExited;
 
-            // "Native" here means Pumpkin's console. Horizon logs the way a Java server does.
-            _native = native && !horizon;
-            _horizon = horizon;
+            _format = FormatOf(config.Type);
             _nativeFormatRecognised = false;
 
             State = ServerState.Starting;
@@ -187,12 +216,19 @@ public sealed partial class ServerProcessManager : IDisposable
         if (e.Data is null) return;
         // Paper colours its output with ANSI sequences, which hide a player's name from every detector.
         var line = AnsiEscapes.Strip(e.Data);
-        if (_native)
+        if (_format == ConsoleFormat.Pumpkin)
         {
-            OnNativeOutput(line);
+            OnPumpkinOutput(line);
             return;
         }
-        if (IsReadyLine(line))
+
+        var ready = false;
+        if (_format == ConsoleFormat.Bedrock)
+        {
+            line = BedrockConsole.Normalize(line);
+            ready = BedrockConsole.IsReady(line);
+        }
+        if (ready || IsReadyLine(line))
             PromoteToRunning();
         OutputReceived?.Invoke(line, ConsoleSource.Stdout);
     }
@@ -233,7 +269,7 @@ public sealed partial class ServerProcessManager : IDisposable
     /// A line from Pumpkin: put into the shape the rest of the app reads, and watched for the
     /// sentence that says it finished starting. See <see cref="PumpkinConsole"/>.
     /// </summary>
-    private void OnNativeOutput(string raw)
+    private void OnPumpkinOutput(string raw)
     {
         var line = PumpkinConsole.Normalize(raw);
 
@@ -271,7 +307,7 @@ public sealed partial class ServerProcessManager : IDisposable
     {
         if (e.Data is null) return;
         var line = AnsiEscapes.Strip(e.Data);
-        var notice = _horizon && HorizonConsole.IsNotice(line);
+        var notice = _format == ConsoleFormat.Horizon && HorizonConsole.IsNotice(line);
         OutputReceived?.Invoke(line, notice ? ConsoleSource.Stdout : ConsoleSource.Stderr);
     }
 

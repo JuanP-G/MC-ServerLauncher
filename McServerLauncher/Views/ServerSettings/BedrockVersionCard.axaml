@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:McServerLauncher.Localization"
+             x:Class="McServerLauncher.Views.ServerSettings.BedrockVersionCard"
+             x:CompileBindings="False">
+
+    <!-- The version of a Bedrock server. Like the change of type it replaces on this page, it acts at once
+         and is not part of Save. -->
+    <StackPanel>
+        <Border Classes="card">
+            <StackPanel>
+                <TextBlock x:Name="HeadText" Classes="title" />
+                <TextBlock x:Name="InstalledText" Classes="desc" />
+                <StackPanel x:Name="StepsPanel" Margin="0,8,0,0" IsVisible="False">
+                    <TextBlock Classes="desc" Text="{loc:Loc BedrockUpdate_Steps}" />
+                </StackPanel>
+                <Button x:Name="UpdateButton" Classes="accent" HorizontalAlignment="Right" Margin="0,12,0,0"
+                        IsVisible="False" Click="Update_Click" />
+                <ProgressBar x:Name="Spinner" IsIndeterminate="True" Height="4" Margin="0,10,0,0" IsVisible="False" />
+                <TextBlock x:Name="StatusText" Classes="desc" Margin="0,8,0,0" IsVisible="False" />
+                <TextBlock x:Name="Error" Classes="desc error" Margin="0,8,0,0" IsVisible="False" />
+            </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+            <DockPanel Classes="setting">
+                <ComboBox x:Name="PolicyBox" Classes="ctl" Width="200" SelectionChanged="Policy_Changed" />
+                <StackPanel>
+                    <TextBlock Text="{loc:Loc BedrockUpdate_When}" Classes="title" />
+                    <TextBlock Text="{loc:Loc BedrockUpdate_WhenDesc}" Classes="desc" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Classes="card">
+            <DockPanel Classes="setting">
+                <ComboBox x:Name="ChannelBox" Classes="ctl" Width="200" SelectionChanged="Channel_Changed" />
+                <StackPanel>
+                    <TextBlock Text="{loc:Loc BedrockUpdate_Channel}" Classes="title" />
+                    <TextBlock Text="{loc:Loc BedrockUpdate_ChannelDesc}" Classes="desc" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border x:Name="PreviousCard" Classes="card" IsVisible="False">
+            <DockPanel Classes="setting">
+                <Button x:Name="BackButton" Classes="ctl" Click="Back_Click" />
+                <StackPanel>
+                    <TextBlock Text="{loc:Loc BedrockUpdate_Back}" Classes="title" />
+                    <TextBlock x:Name="PreviousText" Classes="desc" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Classes="card">
+            <DockPanel Classes="setting">
+                <Button x:Name="RepairButton" Classes="ctl" Content="{loc:Loc BedrockUpdate_RepairButton}" Click="Repair_Click" />
+                <StackPanel>
+                    <TextBlock Text="{loc:Loc BedrockUpdate_Repair}" Classes="title" />
+                    <TextBlock Text="{loc:Loc BedrockUpdate_RepairDesc}" Classes="desc" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

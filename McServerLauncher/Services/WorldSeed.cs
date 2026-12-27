@@ -62,7 +62,7 @@ public static partial class WorldSeed
     public static SeedInfo Read(string serverFolder, long? lastKnown = null)
     {
         var props = new ServerPropertiesService().Read(Path.Combine(serverFolder, "server.properties"));
-        var world = Path.Combine(serverFolder, ServerPropertiesService.GetLevelName(props));
+        var world = Path.Combine(serverFolder, WorldLayout.WorldNameIn(serverFolder, props));
 
         var fromWorld = FromWorldFolder(world);
         if (fromWorld is not null) return new SeedInfo(fromWorld, SeedSource.World);
@@ -73,14 +73,25 @@ public static partial class WorldSeed
         // not be read was generated with some seed already, and it may not be this one.
         if (!File.Exists(Path.Combine(world, "level.dat"))
             && props.TryGetValue("level-seed", out var asked)
-            && ToNumeric(Unescape(asked)) is { } pending)
+            && PendingSeed(serverFolder, asked) is { } pending)
             return new SeedInfo(pending, SeedSource.Pending);
 
         return SeedInfo.None;
     }
 
+    /// <summary>The seed a world not made yet will have, or null when only the server can say.</summary>
+    /// <remarks>
+    /// A Bedrock server is given text too, and turns it into a number in a way of its own that is not
+    /// Java's: shown as Java's, it would be the seed of another world.
+    /// </remarks>
+    private static long? PendingSeed(string serverFolder, string asked) =>
+        !BedrockServer.IsServerFolder(serverFolder) ? ToNumeric(Unescape(asked))
+        : long.TryParse(asked.Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var n) ? n
+        : null;
+
     /// <summary>The seed stored in a world folder, trying each place it has lived; null if none.</summary>
     internal static long? FromWorldFolder(string world) =>
+        BedrockLevel.ReadSeed(Path.Combine(world, "level.dat")) ??
         NbtReader.ReadLong(Path.Combine(world, "data", "minecraft", "world_gen_settings.dat"), "data", "seed")
         ?? NbtReader.ReadLong(Path.Combine(world, "level.dat"), "Data", "WorldGenSettings", "seed")
         ?? NbtReader.ReadLong(Path.Combine(world, "level.dat"), "Data", "RandomSeed");

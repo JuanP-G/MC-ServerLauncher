@@ -102,6 +102,11 @@ merged yet, ask the maintainer before rewriting it (it needs a force push).
   (`HorizonConfig`: never write `server.properties`; changes go through Horizon's own `config set`, which
   `ServerPropertiesService.Update` already does for it), and a child process does the work
   (`ChildProcess`). So ask for the type, not `IsNative`, where the two differ.
+- **Bedrock** (Mojang's Bedrock Dedicated Server) is `Native` with a `server.properties` whose keys are not
+  Java's: ask `ServerTypeCatalog.IsBedrock` and take the names from `BedrockServer`. Do not follow players by
+  its console: join, leave and chat lines are not captured yet, so ask `ServerViewModel.OnlineCount`, where
+  null means unknown and never empty. Mojang serves only the newest build, so never overwrite its files
+  without `BedrockPrevious`. Never log, show or send what is in its `keys/` folder.
 
 ## Code style
 **`.editorconfig` at the repo root is the source of truth** — formatting and naming are applied by the

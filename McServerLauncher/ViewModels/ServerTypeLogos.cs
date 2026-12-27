@@ -13,7 +13,8 @@ namespace McServerLauncher.ViewModels;
 /// <para>
 /// The projects' official logos, unedited, scaled to 144 px PNG (the SVG ones rasterised at a
 /// uniform scale, since the app has no SVG renderer). Vanilla has none of its own, so it shows
-/// Minecraft's grass block, the same one the website uses. Where each one comes from and on what
+/// Minecraft's grass block, the same one the website uses; Bedrock has none either, and shows a block
+/// drawn for this app. Where each one comes from and on what
 /// terms is in NOTICE.
 /// </para>
 /// <para>
@@ -33,6 +34,7 @@ public static class ServerTypeLogos
         [ServerType.Forge] = ("forge", false),
         [ServerType.Pumpkin] = ("pumpkin", false),
         [ServerType.Horizon] = ("horizon", false),
+        [ServerType.Bedrock] = ("bedrock", false),
     };
 
     private static readonly Dictionary<ServerType, Bitmap?> Cache = new();

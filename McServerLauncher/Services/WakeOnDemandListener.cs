@@ -18,13 +18,15 @@ namespace McServerLauncher.Services;
 /// Shown instead to somebody who may not wake it (see <see cref="WakePolicy"/>). Null falls back to
 /// <paramref name="DisconnectMessage"/>.
 /// </param>
+/// <param name="Protocol">The number a Bedrock client compares with its own. A Java one is not told it.</param>
 public record WakeStatus(
     string Description,
     string VersionName,
     int MaxPlayers,
     string? IconPath,
     string DisconnectMessage,
-    string? RefusedMessage = null);
+    string? RefusedMessage = null,
+    int Protocol = NetherNetWakeListener.ProtocolNumber);
 
 /// <summary>
 /// Answers Minecraft clients on the server's port while the real server is stopped, so a stopped

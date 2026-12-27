@@ -16,6 +16,7 @@ internal sealed class FakeBackupHost : IBackupHost
     public bool IsProcessRunning { get; set; }
     public bool IsPreparing { get; set; }
     public int PlayersOnline { get; set; }
+    public bool CanTellWhoPlayed { get; set; } = true;
     private readonly List<string> _commands = new();
     private readonly List<string> _lines = new();
 

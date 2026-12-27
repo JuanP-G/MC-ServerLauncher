@@ -34,7 +34,10 @@
          one and forgotten in the other was a silent bug: its Tag no longer matched and the choice
          fell back to Vanilla. There is now one list, and it is the table. -->
     <StackPanel>
-        <TextBlock x:Name="GroupHeader" Text="{loc:Loc Cs_TypeGroupJava}"
+        <TextBlock x:Name="BedrockHeader" Text="{loc:Loc Cs_TypeGroupBedrock}"
+                   FontWeight="SemiBold" FontSize="13" Opacity="0.7" Margin="0,0,0,6" />
+        <WrapPanel x:Name="BedrockCards" Orientation="Horizontal" Margin="0,0,0,8" />
+        <TextBlock x:Name="JavaHeader" Text="{loc:Loc Cs_TypeGroupJava}"
                    FontWeight="SemiBold" FontSize="13" Opacity="0.7" Margin="0,0,0,6" />
         <WrapPanel x:Name="CardsPanel" Orientation="Horizontal" />
     </StackPanel>

@@ -39,9 +39,12 @@
             </StackPanel>
         </Border>
 
+        <!-- A Bedrock server's fine tuning and its log. -->
+        <ContentControl x:Name="BedrockHost" IsVisible="False" />
+
         <!-- Acts at once, not on Save: what the text says. Asked a second time in place rather than
              in a window. -->
-        <Border Classes="card">
+        <Border x:Name="HistoryCard" Classes="card">
             <StackPanel>
                 <DockPanel Classes="setting">
                     <Button x:Name="ClearHistoryButton" Classes="ctl" Content="{loc:Loc Cfg_HistoryClear}"

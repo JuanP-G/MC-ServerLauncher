@@ -87,7 +87,9 @@ public sealed partial class ServerDiskViewModel : ObservableObject
     public string DiskBackupsLabel => Localizer.Format("Disk_BackupsFmt", DiskUsage?.BackupCount ?? 0);
 
     /// <summary>"Mods" or "Plugins", as the server calls its add-ons.</summary>
-    public string DiskContentLabel => Localizer.Get(ServerTypeCatalog.IsPluginBased(_config.Type) ? "Plugins" : "Mods");
+    public string DiskContentLabel => Localizer.Get(
+        ServerTypeCatalog.IsBedrock(_config.Type) ? "Packs"
+        : ServerTypeCatalog.IsPluginBased(_config.Type) ? "Plugins" : "Mods");
 
     // Shares of the total, as star widths for the stacked bar (0..1) and as whole percentages.
     public double DiskWorldShare => Share(u => u.World);

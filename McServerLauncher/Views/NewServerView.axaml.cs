@@ -109,11 +109,12 @@ public partial class NewServerView : UserControl, INewServerPanel
             ManualRamBoxes.IsVisible = ManualMemoryRadio.IsChecked == true;
         };
 
+        SetUpBedrock();
         ParentFolderBox.Text = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
 
         // Suggest a free port that doesn't clash with existing servers.
-        PortBox.Value = SuggestFreePort();
+        PortBox.Value = _suggestedPort = SuggestFreePort();
         if (_usedPorts.Count > 0)
             PortStatus.Text = Localizer.Format("Msg_PortsInUseByServers",
                 string.Join(", ", _usedPorts.OrderBy(p => p)));
@@ -237,11 +238,12 @@ public partial class NewServerView : UserControl, INewServerPanel
     /// <summary>Whether what the form is about to do needs the EULA accepted first.</summary>
     /// <remarks>
     /// Always for a new server. For one taken over, only when its folder has not accepted it already:
-    /// asking again someone whose server has run for months would be noise.
+    /// asking again someone whose server has run for months would be noise. A Bedrock folder keeps no
+    /// record of it, and whoever has one accepted it to download it.
     /// </remarks>
     private bool EulaNeeded => _onDetails && !_onIncomplete && !_onFiles &&
-        (!IsExistingMode || !ServerCreationService.EulaAccepted(ExistingFolderBox.Text?.Trim()
-            ?? string.Empty));
+        (!IsExistingMode || (!IsBedrock && !ServerCreationService.EulaAccepted(ExistingFolderBox.Text?.Trim()
+            ?? string.Empty)));
 
     /// <summary>Shows the box when it is needed, and keeps the button shut until it is ticked.</summary>
     /// <remarks>
@@ -419,6 +421,13 @@ public partial class NewServerView : UserControl, INewServerPanel
             return;
         }
 
+        // A name still in the box is somebody the owner meant to let in.
+        if (InviteOnly && !GuestsEditor.AddTyped())
+        {
+            Warn(Localizer.Get("Guests_BadName"));
+            return;
+        }
+
         if (await ReadNewServerPlanAsync() is not { } plan) return;
 
         if (_pack is not null)
@@ -461,7 +470,8 @@ public partial class NewServerView : UserControl, INewServerPanel
     /// </summary>
     private async Task<NewServerPlan?> ReadNewServerPlanAsync()
     {
-        var check = NewServerChecks.CheckNew(ReadFields(), _usedPorts, _usedBedrockPorts, _ports.IsPortInUse);
+        var check = NewServerChecks.CheckNew(ReadFields(), _usedPorts, _usedBedrockPorts, _ports.IsPortInUse,
+            _ports.IsUdpPortInUse);
         if (check.Refusal is { } refusal) { Warn(refusal); return null; }
         if (check.Question is { } question
             && !await AskAsync(question, "Title_FolderExists", "New_UseThisFolder"))
@@ -484,9 +494,11 @@ public partial class NewServerView : UserControl, INewServerPanel
         Seed: SeedBox.Text?.Trim(),
         MultiVersion: MultiVersionCheck.IsChecked == true,
         Hydraulic: HydraulicCheck.IsChecked == true,
-        Playit: PlayitCheck.IsChecked == true,
+        Playit: PlayitCheck.IsChecked == true && !IsBedrock,
         AcceptEula: EulaCheck.IsChecked == true,
-        Crossplay: CrossplayCheck.IsChecked == true);
+        Crossplay: CrossplayCheck.IsChecked == true,
+        Guests: InviteOnly ? GuestsEditor.Names : null,
+        BedrockPreview: IsBedrock && PreviewRadio.IsChecked == true);
 
     /// <summary>The memory mode picked. Automatic unless the user asked for the two numbers.</summary>
     private MemoryMode ChosenMemory => ManualMemoryRadio.IsChecked == true ? MemoryMode.Manual : MemoryMode.Automatic;
@@ -521,9 +533,15 @@ public partial class NewServerView : UserControl, INewServerPanel
         var native = ServerTypeCatalog.IsNative(type);
         VersionPanel.IsVisible = !native && _pack is null;
         NativeVersionNote.IsVisible = native;
-        NativeVersionNote.Text = Localizer.Get(type != ServerType.Horizon ? "Pumpkin_VersionNote"
-            : IsExistingMode ? "Horizon_ExistingNote" : "Horizon_VersionNote");
+        NativeVersionNote.Text = Localizer.Get(type switch
+        {
+            ServerType.Bedrock => IsExistingMode ? "Bedrock_ExistingNote" : "Bedrock_VersionNote",
+            ServerType.Horizon => IsExistingMode ? "Horizon_ExistingNote" : "Horizon_VersionNote",
+            _ => "Pumpkin_VersionNote"
+        });
         MemoryPanel.IsVisible = !native;
+
+        UpdateBedrockOptions();
 
         ExperimentalBox.IsVisible = ServerTypeCatalog.IsExperimental(type);
         ExperimentalText.Text = Localizer.Get(ServerTypeCatalog.ExperimentalNoteKey(type));

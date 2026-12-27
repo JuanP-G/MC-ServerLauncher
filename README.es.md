@@ -27,7 +27,7 @@ archivos `.bat`, ventanas de consola ni configuraciones a mano**.
 ## Qué puedes hacer
 
 <table>
-<tr><td width="33%"><img src="docs/media/icons/server.svg" width="28" height="28" alt=""><br><b>Crear un servidor en 2 minutos</b><br>Vanilla, Paper, Purpur, Fabric, NeoForge, Forge, Pumpkin u Horizon. La app pone hasta el Java.</td><td width="33%"><img src="docs/media/icons/puzzle.svg" width="28" height="28" alt=""><br><b>Mods y plugins de Modrinth</b><br>Ya filtrados por tu versión, y cada uno con lo que necesita.</td><td width="33%"><img src="docs/media/icons/globe.svg" width="28" height="28" alt=""><br><b>Jugar con amigos por Internet</b><br>Túnel de Playit.gg: una dirección, sin abrir puertos.</td></tr>
+<tr><td width="33%"><img src="docs/media/icons/server.svg" width="28" height="28" alt=""><br><b>Crear un servidor en 2 minutos</b><br>Vanilla, Paper, Purpur, Fabric, NeoForge, Forge, Pumpkin, Horizon o Bedrock. La app pone hasta el Java.</td><td width="33%"><img src="docs/media/icons/puzzle.svg" width="28" height="28" alt=""><br><b>Mods y plugins de Modrinth</b><br>Ya filtrados por tu versión, y cada uno con lo que necesita.</td><td width="33%"><img src="docs/media/icons/globe.svg" width="28" height="28" alt=""><br><b>Jugar con amigos por Internet</b><br>Túnel de Playit.gg: una dirección, sin abrir puertos.</td></tr>
 <tr><td width="33%"><img src="docs/media/icons/smartphone.svg" width="28" height="28" alt=""><br><b>Desde Bedrock también</b><br>Móvil, consola y Windows 10/11, con una casilla.</td><td width="33%"><img src="docs/media/icons/users.svg" width="28" height="28" alt=""><br><b>Jugadores con ficha</b><br>OPs, baneos, lista blanca e historial de cada jugador.</td><td width="33%"><img src="docs/media/icons/hard-drive.svg" width="28" height="28" alt=""><br><b>Copias del mundo</b><br>Al arrancar, al parar y cada hora mientras se juega.</td></tr>
 <tr><td width="33%"><img src="docs/media/icons/moon.svg" width="28" height="28" alt=""><br><b>Se duerme y se despierta</b><br>Se apaga sin nadie dentro y arranca cuando alguien entra.</td><td width="33%"><img src="docs/media/icons/terminal.svg" width="28" height="28" alt=""><br><b>Una consola que se lee</b><br>Colores por tipo de línea, filtros con contador y buscador.</td><td width="33%"><img src="docs/media/icons/refresh.svg" width="28" height="28" alt=""><br><b>Se actualiza sola</b><br>Cada descarga, comprobada con su SHA-256.</td></tr>
 </table>
@@ -196,7 +196,7 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   añadir un servidor se hace junto a la lista, y se puede dejar a medias y retomar; la configuración de un
   servidor se abre en el mismo sitio, nunca en un diálogo.
 - **Varios servidores** a la vez, cada uno con su configuración y una **etiqueta de tipo** (Vanilla / Paper /
-  Purpur / Fabric / NeoForge / Forge / Pumpkin / Horizon).
+  Purpur / Fabric / NeoForge / Forge / Pumpkin / Horizon / Bedrock).
 - **Crear un servidor** automáticamente: eliges **tipo** (cada tarjeta con el logo de su proyecto), **versión** (lista oficial de Mojang) y **puerto**,
   y aceptas el EULA de Minecraft; la app descarga el servidor correcto, prepara `run.bat` / `server.properties` e
   instala el **Java** adecuado (Temurin) si hace falta. Fabric, Forge y NeoForge usan **mods**; Paper y Purpur
@@ -244,6 +244,26 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   - Se puede añadir una carpeta que ya tenga un servidor Horizon: la app prepara su compilación más nueva y hace que
     el `server.toml` de la carpeta la use, sin tocar el mundo ni los demás ajustes. No se puede cambiar un servidor
     existente a Horizon. Solo se ha probado en Windows.
+- **Bedrock** — el **Bedrock Dedicated Server** de Mojang, para móviles, tabletas, consolas y Minecraft para Windows.
+  Los jugadores de Java no pueden entrar: para tener a los dos en un mundo, usa un servidor de Java con crossplay. La app
+  lo descarga de Mojang, en Windows comprueba que lo ha firmado Microsoft, y lo ejecuta sin Java. En qué se diferencia:
+  - **Quién puede entrar** se pregunta al crearlo. **Solo a quien yo invite** viene elegido: una lista de nombres de
+    Xbox que se cambia cuando quieras, también con el servidor encendido.
+  - **Sus propios ajustes**, en las mismas páginas: partida, mundo, protección contra trampas, red y rendimiento. Las
+    **reglas del mundo** (PvP, conservar el inventario, el clima y las demás) cambian al momento con el servidor
+    encendido y, si está apagado, se aplican al arrancar.
+  - **Varios mundos** en un servidor, uno en juego cada vez. Se traen y se guardan como `.mcworld`.
+  - Una pestaña **Packs** recibe archivos `.mcpack` y `.mcaddon`, avisa si a un pack le falta otro que necesita, y los
+    activa, desactiva y ordena para el mundo en el que se juega.
+  - **Actualizar importa más aquí**: un móvil o una consola que se ha actualizado no puede entrar en un servidor más
+    antiguo. La app avisa, o lo hace sola cuando no hay nadie. Primero descarga y comprueba la versión nueva, y después
+    avisa, detiene, copia el mundo y actualiza. Guarda la versión anterior, y volver a ella recupera el mundo de antes.
+  - Se puede elegir el canal **Preview**. Solo entran quienes tengan Minecraft Preview.
+  - Una **carpeta que ya tenga** un servidor de Bedrock se puede añadir y se deja como está. Su versión se sabe tras el
+    primer arranque.
+  - **Desde fuera de tu red** hay que abrir el puerto en el router (TCP y UDP) y escribir tu dirección pública. La app
+    todavía no crea túneles de Playit para este tipo.
+  - No tiene pestaña de jugadores, plugins, mods ni mapa, y su tipo no se puede cambiar.
 - **Memoria automática** — la app decide cuánta memoria puede usar cada servidor y le da a Java las
   opciones para que devuelva la que no necesita: un servidor vacío medido en **1 GB en vez de 3,5-4,7 GB**,
   con el mismo tick. Entre todos los servidores usan como mucho la mitad del PC, o todo menos 2 GB si es
@@ -376,6 +396,7 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   | **Vanilla**, **Forge** | **No** | Geyser no publica ninguna versión para ellos. |
   | **Pumpkin** | **Por sí mismo** | Habla Bedrock de forma nativa, así que no se instala Geyser. Su soporte de Bedrock aún está en desarrollo. |
   | **Horizon** | **No** | La app no le monta Bedrock. |
+  | **Bedrock** | **Solo Bedrock** | Es el propio servidor de Bedrock, así que los jugadores de Java no pueden entrar. |
 
 - **Bedrock sin tocar Geyser ni Windows** — la app escribe el `transport` de Geyser como `nethernet`, que es
   lo que necesitan Bedrock 26.60 y posteriores, y lo vuelve a poner si una reinstalación lo resetea (`both` se
@@ -558,7 +579,7 @@ equipo: el historial de jugadores (entradas, salidas, muertes, logros y, salvo q
 Jugadores, el chat; 90 días por defecto, nunca IPs) y los logs de consola de arriba, que guardan **todas** las
 líneas —el chat y las IPs de las líneas de conexión incluidos— digan lo que digan los ajustes del historial.
 A qué servicios pide cosas la app, y qué ven además de tu IP: Mojang, Paper, Purpur, Fabric, Forge, NeoForge, Pumpkin y Horizon
-(descargas del servidor, y Mojang el nombre de un jugador cuando lo añades a la whitelist), Modrinth y GeyserMC
+(descargas del servidor, y Mojang el nombre de un jugador cuando lo añades a la whitelist; para un servidor de Bedrock, `minecraft-services.net` y `minecraft.net`, por su última versión y su descarga), Modrinth y GeyserMC
 (mods y plugins), Adoptium (Java), GitHub (actualizaciones, y el catálogo de temas y resúmenes de la tienda, un
 archivo público que se baja como mucho una vez al día), Playit (túneles; al vincular una cuenta, el código de un solo uso y la clave que devuelve Playit pasan por el
 proxy propio del proyecto, un Worker de Cloudflare que añade la clave de socio y no guarda ninguna de las dos, ver `playit-proxy/`), **mc-heads.net** (el avatar de cada jugador, por su nombre, en el historial) y la

@@ -66,15 +66,17 @@ public class WakeBedrockControllerTests : IDisposable
         catch (SocketException) { return false; }
     }
 
-    private static string Post(int port)
+    private static string Post(int port) => Ask(port,
+        "POST /v1/join/123 HTTP/1.1\r\nContent-Type: application/sdp\r\nContent-Length: 0\r\n\r\n");
+
+    private static string Ask(int port, string request)
     {
         using var client = new TcpClient();
         client.Connect(IPAddress.Loopback, port);
         client.ReceiveTimeout = 5000;
 
         var stream = client.GetStream();
-        var bytes = Encoding.ASCII.GetBytes(
-            "POST /v1/join/123 HTTP/1.1\r\nContent-Type: application/sdp\r\nContent-Length: 0\r\n\r\n");
+        var bytes = Encoding.ASCII.GetBytes(request);
         stream.Write(bytes, 0, bytes.Length);
 
         return new StreamReader(stream).ReadToEnd();
@@ -95,6 +97,40 @@ public class WakeBedrockControllerTests : IDisposable
         Assert.StartsWith("HTTP/1.1 503", Post(bedrock));
         Assert.Equal(1, _starts);
         Assert.NotNull(controller.WokeAtUtc);   // the idle shutdown leaves a freshly woken server alone
+    }
+
+    [Fact]
+    public void ABedrockServersOwnPortIsHeldWholeAndLetGoWhole()
+    {
+        var port = TestPorts.Next();
+        using var controller = Controller(port, crossplay: false, bedrockPort: 0, out var config);
+        config.Type = ServerType.Bedrock;
+
+        controller.Start();
+        Assert.Empty(_said);
+        Assert.False(TestPorts.IsFree(port));
+        Assert.StartsWith("HTTP/1.1 503", Post(port));
+        Assert.Equal(1, _starts);
+
+        // TCP and UDP, or the server that is starting cannot take its own port: it says nothing and
+        // nobody gets in.
+        controller.Stop();
+        Assert.True(TestPorts.IsFree(port));
+    }
+
+    [Fact]
+    public void ASleepingBedrockServerAnswersWithTheProtocolItLastSpoke()
+    {
+        var port = TestPorts.Next();
+        using var controller = Controller(port, crossplay: false, bedrockPort: 0, out var config);
+        config.Type = ServerType.Bedrock;
+        controller.Start();
+
+        const string check = "GET /v1/join HTTP/1.1\r\nHost: x\r\n\r\n";
+        Assert.Contains($"\"protocol\":{NetherNetWakeListener.ProtocolNumber}", Ask(port, check));
+        config.BedrockProtocol = 3001;
+        Assert.Contains("\"protocol\":3001", Ask(port, check));
+        Assert.Equal(0, _starts);   // asking is not joining
     }
 
     [Fact]

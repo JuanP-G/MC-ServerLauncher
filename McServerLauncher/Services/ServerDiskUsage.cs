@@ -51,7 +51,10 @@ public static class ServerDiskUsageService
         long total = 0, world = 0, backups = 0, content = 0, logs = 0;
 
         var worldFolders = WorldFolders(root, config.Type).ToHashSet(FilePaths.Comparer);
-        var contentFolder = Full(Path.Combine(root, ServerTypeCatalog.ContentFolder(config.Type)));
+        string[] contentNames = ServerTypeCatalog.IsBedrock(config.Type)
+            ? BedrockPacks.Folders
+            : [ServerTypeCatalog.ContentFolder(config.Type)];
+        var contentFolders = contentNames.Select(f => Full(Path.Combine(root, f))).ToHashSet(FilePaths.Comparer);
         var backupsFolder = Full(Path.Combine(root, "backups"));
         var logFolders = LogFolders.Select(f => Full(Path.Combine(root, f))).ToHashSet(FilePaths.Comparer);
 
@@ -69,7 +72,7 @@ public static class ServerDiskUsageService
             var path = Full(dir.FullName);
             if (worldFolders.Contains(path)) world += size;
             else if (FilePaths.Comparer.Equals(path, backupsFolder)) backups += size;
-            else if (FilePaths.Comparer.Equals(path, contentFolder)) content += size;
+            else if (contentFolders.Contains(path)) content += size;
             else if (logFolders.Contains(path)) logs += size;
         }
 
@@ -96,7 +99,7 @@ public static class ServerDiskUsageService
             var props = type == ServerType.Pumpkin
                 ? PumpkinConfig.ReadAsProperties(root)
                 : new ServerPropertiesService().Read(Path.Combine(root, "server.properties"));
-            levelName = ServerPropertiesService.GetLevelName(props);
+            levelName = WorldLayout.WorldNameIn(root, props);
         }
         catch
         {

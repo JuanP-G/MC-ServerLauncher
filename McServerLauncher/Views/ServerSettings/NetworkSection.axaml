@@ -7,6 +7,7 @@
              xmlns:ic="using:FluentIcons.Avalonia"
              xmlns:controls="using:McServerLauncher.Controls"
              xmlns:local="using:McServerLauncher.Views.ServerSettings"
+             xmlns:views="using:McServerLauncher.Views"
              x:Class="McServerLauncher.Views.ServerSettings.NetworkSection"
              x:DataType="models:ServerConfig">
 
@@ -210,7 +211,7 @@
                                    Minimum="1" Maximum="65535" Increment="1" FormatString="0" />
                     <StackPanel>
                         <TextBlock Text="{loc:Loc Port}" Classes="title" />
-                        <TextBlock Classes="desc" Text="{loc:Loc Cfg_PortDesc}" />
+                        <TextBlock x:Name="PortDesc" Classes="desc" Text="{loc:Loc Cfg_PortDesc}" />
                     </StackPanel>
                 </DockPanel>
                 <TextBlock x:Name="PortWarning" Classes="desc error" IsVisible="False" />
@@ -233,7 +234,7 @@
             </StackPanel>
         </Border>
 
-        <Border Classes="card">
+        <Border x:Name="PlayitCard" Classes="card">
             <DockPanel Classes="setting">
                 <ToggleSwitch x:Name="PlayitToggle" Classes="ctl" IsChecked="{Binding PlayitEnabled, Mode=TwoWay}" />
                 <StackPanel>
@@ -247,8 +248,8 @@
             <DockPanel Classes="setting">
                 <ToggleSwitch x:Name="OnlineModeToggle" Classes="ctl" />
                 <StackPanel>
-                    <TextBlock Text="{loc:Loc Cfg_OnlineMode}" Classes="title" />
-                    <TextBlock Classes="desc" Text="{loc:Loc Cfg_OnlineModeDesc}" />
+                    <TextBlock x:Name="OnlineModeTitle" Text="{loc:Loc Cfg_OnlineMode}" Classes="title" />
+                    <TextBlock x:Name="OnlineModeDesc" Classes="desc" Text="{loc:Loc Cfg_OnlineModeDesc}" />
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -261,6 +262,57 @@
                     <TextBlock Classes="desc" Text="{loc:Loc Cfg_WhitelistDesc}" />
                 </StackPanel>
             </DockPanel>
+        </Border>
+
+        <!-- Only on a Bedrock server. The switch waits for Save like everything else here; the names
+             under it are put on the list, or taken off, the moment it is done, as the text says. -->
+        <Border x:Name="GuestsCard" Classes="card" IsVisible="False">
+            <StackPanel>
+                <DockPanel Classes="setting">
+                    <ToggleSwitch x:Name="GuestListToggle" Classes="ctl" />
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Guests_Title}" Classes="title" />
+                        <TextBlock Classes="desc" Text="{loc:Loc Guests_Desc}" />
+                    </StackPanel>
+                </DockPanel>
+                <TextBlock x:Name="GuestListWarning" Classes="desc error" IsVisible="False" />
+                <views:BedrockGuestsEditor x:Name="GuestsEditor" Margin="0,10,0,0" />
+            </StackPanel>
+        </Border>
+        <ContentControl x:Name="BedrockHost" IsVisible="False" />
+
+        <!-- From outside the house, only on a Bedrock server: opening the router. -->
+        <Border x:Name="RouterCard" Classes="card" IsVisible="False">
+            <StackPanel>
+                <TextBlock Text="{loc:Loc Bds_RouterTitle}" Classes="title" />
+                <TextBlock x:Name="RouterSteps" Classes="desc" />
+                <DockPanel Classes="setting" Margin="0,12,0,0">
+                    <TextBox x:Name="PublicAddressBox" Classes="ctl" Width="200" MaxLength="45"
+                             AutomationProperties.Name="{loc:Loc Bds_PublicAddress}" />
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Bds_PublicAddress}" Classes="title" />
+                        <TextBlock Text="{loc:Loc Bds_PublicAddressDesc}" Classes="desc" />
+                    </StackPanel>
+                </DockPanel>
+                <TextBlock x:Name="PublicAddressWarning" Classes="desc error" IsVisible="False" />
+                <DockPanel Classes="setting" Margin="0,12,0,0">
+                    <TextBox x:Name="UdpPortsBox" Classes="ctl" Width="200" MaxLength="40"
+                             AutomationProperties.Name="{loc:Loc Bds_UdpPorts}" />
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Bds_UdpPorts}" Classes="title" />
+                        <TextBlock Text="{loc:Loc Bds_UdpPortsDesc}" Classes="desc" />
+                    </StackPanel>
+                </DockPanel>
+                <TextBlock x:Name="UdpPortsWarning" Classes="desc error" IsVisible="False" />
+            </StackPanel>
+        </Border>
+
+        <!-- What tells players this is the same server as last time. Nothing to change, only to know. -->
+        <Border x:Name="IdentityCard" Classes="card" IsVisible="False">
+            <StackPanel>
+                <TextBlock Text="{loc:Loc Bds_Identity}" Classes="title" />
+                <TextBlock x:Name="IdentityText" Classes="desc" />
+            </StackPanel>
         </Border>
     </StackPanel>
 </UserControl>

@@ -2369,7 +2369,7 @@
           "simple": {"en": "Zips the world", "es": "Comprime el mundo"},
           "ref": {
             "path": "McServerLauncher/Services/WorldBackupService.cs",
-            "needle": "public virtual async Task<string?> CreateBackupAsync"
+            "needle": "public virtual Task<string?> CreateBackupAsync"
           }
         },
         {

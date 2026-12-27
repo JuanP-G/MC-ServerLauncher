@@ -83,7 +83,7 @@ The GitHub release is written from the same file, so the app and GitHub say the 
   from its URL (`docs/articles/announcements.md`, *Linking somewhere else*).
 - A release is titled `MC Server Launcher X.Y.Z — Spanish / English`, and its German, French and Portuguese
   titles go in `web/_i18n/releases.json` (then `build.py`), or those web pages list it in English.
-- A server type that is not Java (Pumpkin, Horizon) is `Native` in `ServerTypeCatalog`: ask `IsNative` instead of
+- A server type that is not Java (Pumpkin, Horizon, Bedrock) is `Native` in `ServerTypeCatalog`: ask `IsNative` instead of
   assuming a JVM or a `server.properties`, and never let the idle shutdown trust a console format it
   does not recognise ("Adding a server type" in `.github/copilot-instructions.md`).
 - Network reads go through `AppHttp` (capped size, 30 s deadline for silence), never `GetStringAsync`,

@@ -40,14 +40,17 @@ internal static class ServerSettingsPages
     public static readonly IReadOnlyList<ServerSettingsPageInfo> All =
     [
         new(ServerSettingsPage.Appearance, Icon.Image, "Sset_Appearance", "Sset_AppearanceHint", null,
-            [nameof(ServerConfig.Name)], ["motd"]),
+            [nameof(ServerConfig.Name)], ["motd", BedrockServer.NameKey]),
         new(ServerSettingsPage.Game, Icon.Games, "Sset_Game", "Sset_GameHint", "Sset_GroupGame",
             [], ["gamemode", "difficulty", "max-players", "pvp", "hardcore", "allow-flight",
-                 "enable-command-block", "spawn-protection"]),
+                 "enable-command-block", "spawn-protection",
+                 .. BedrockSettings.OwnKeys(ServerSettingsPage.Game, "gamemode", "difficulty", "max-players")]),
         new(ServerSettingsPage.World, Icon.Globe, "Sset_World", "Sset_WorldHint", null,
-            [], ["view-distance", "simulation-distance", "generate-structures"]),
+            [], ["view-distance", "simulation-distance", "generate-structures",
+                 .. BedrockSettings.OwnKeys(ServerSettingsPage.World, "view-distance")]),
         new(ServerSettingsPage.Protection, Icon.Shield, "Sset_Protection", "Sset_ProtectionHint", null,
-            [], [.. HorizonConfig.ProtectionKeys.Select(k => HorizonConfig.TomlPrefix + k)]),
+            [], [.. HorizonConfig.ProtectionKeys.Select(k => HorizonConfig.TomlPrefix + k),
+                 .. BedrockSettings.OwnKeys(ServerSettingsPage.Protection)]),
         new(ServerSettingsPage.Loader, Icon.Box, "Sset_Loader", "Sset_LoaderHint", "Sset_GroupServer",
             [], []),
         new(ServerSettingsPage.Performance, Icon.Gauge, "Sset_Performance", "Sset_PerformanceHint", null,
@@ -56,7 +59,9 @@ internal static class ServerSettingsPages
             [.. HorizonConfig.EngineKeys.Select(k => HorizonConfig.TomlPrefix + k)]),
         new(ServerSettingsPage.Network, Icon.PlugConnected, "Sset_Network", "Sset_NetworkHint", null,
             [nameof(ServerConfig.BedrockPort), nameof(ServerConfig.PlayitEnabled)],
-            ["server-port", "online-mode", "white-list"]),
+            ["server-port", "online-mode", "white-list", BedrockServer.GuestListKey,
+             BedrockServer.PublicAddressKey, BedrockServer.UdpPortsKey,
+             .. BedrockSettings.OwnKeys(ServerSettingsPage.Network)]),
         new(ServerSettingsPage.Crossplay, Icon.Phone, "Sset_Crossplay", "Sset_CrossplayHint", null,
             [nameof(ServerConfig.CrossplayEnabled), nameof(ServerConfig.BedrockNetherNet),
              nameof(ServerConfig.MultiVersionEnabled),
@@ -76,15 +81,15 @@ internal static class ServerSettingsPages
             [], []),
         new(ServerSettingsPage.Advanced, Icon.Wrench, "Sset_Advanced", "Sset_AdvancedHint", null,
             [nameof(ServerConfig.FolderPath), nameof(ServerConfig.JarFile),
-             nameof(ServerConfig.ExtraJvmArgs)], []),
+             nameof(ServerConfig.ExtraJvmArgs)], BedrockSettings.OwnKeys(ServerSettingsPage.Advanced)),
     ];
 
     /// <summary>The row of <paramref name="page"/>.</summary>
     public static ServerSettingsPageInfo For(ServerSettingsPage page) => All.First(p => p.Page == page);
 
     /// <summary>
-    /// The pages that are about Java or about <c>server.properties</c> and nothing else, which a
-    /// native server (Pumpkin) has neither of.
+    /// The pages that are about Java or about <c>server.properties</c> and nothing else, which
+    /// Pumpkin has neither of.
     /// </summary>
     private static readonly ServerSettingsPage[] JavaOnly =
     [
@@ -103,17 +108,35 @@ internal static class ServerSettingsPages
         ServerSettingsPage.Performance,
     ];
 
+    /// <summary>
+    /// The ones of <see cref="JavaOnly"/> a Bedrock server has after all, with cards of its own in them:
+    /// it keeps a <c>server.properties</c> too.
+    /// </summary>
+    private static readonly ServerSettingsPage[] BedrockToo =
+        [ServerSettingsPage.Game, ServerSettingsPage.World, ServerSettingsPage.Loader];
+
     /// <summary>Whether <paramref name="page"/> has anything to say about a server of this type.</summary>
     /// <remarks>
     /// A page left out is not built, so it can neither show a setting that does nothing nor try to
     /// save one into a file the server never reads.
     /// </remarks>
     public static bool IsOffered(ServerSettingsPage page, ServerType type) =>
-        // Horizon's own protections: no other server has them.
+        // Horizon's own protections and Bedrock's: a Java server has them as plugins, if at all.
         page == ServerSettingsPage.Protection
-            ? type == ServerType.Horizon
+            ? type == ServerType.Horizon || ServerTypeCatalog.IsBedrock(type)
             : !ServerTypeCatalog.IsNative(type) || !JavaOnly.Contains(page)
-              || (type == ServerType.Horizon && HorizonToo.Contains(page));
+              || (type == ServerType.Horizon && HorizonToo.Contains(page))
+              || (ServerTypeCatalog.IsBedrock(type) && BedrockToo.Contains(page));
+
+    /// <summary>The resource key of the line under a page's title, for a server of this type.</summary>
+    public static string HintFor(ServerSettingsPageInfo info, ServerType type) =>
+        !ServerTypeCatalog.IsBedrock(type) ? info.Hint : info.Page switch
+        {
+            ServerSettingsPage.World => "Bds_WorldHint",
+            ServerSettingsPage.Loader => "Bds_LoaderHint",
+            ServerSettingsPage.Advanced => "Bds_AdvancedHint",
+            _ => info.Hint,
+        };
 
     /// <summary>The page to open when the one asked for is not offered for this type.</summary>
     public static ServerSettingsPage Offered(ServerSettingsPage page, ServerType type) =>

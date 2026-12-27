@@ -301,7 +301,16 @@
                     <StackPanel Classes="side" Spacing="0">
                         <Border Classes="card">
                             <StackPanel>
-                                <TextBlock Classes="group" Text="{loc:Loc New_GroupResources}" />
+                                <TextBlock x:Name="ResourcesTitle" Classes="group" Text="{loc:Loc New_GroupResources}" />
+                                <StackPanel x:Name="BedrockChannelPanel" IsVisible="False" Margin="0,0,0,12">
+                                    <WrapPanel Orientation="Horizontal">
+                                        <RadioButton x:Name="StableRadio" IsChecked="True" Margin="0,0,12,0"
+                                                     Content="{loc:Loc Bedrock_Stable}" />
+                                        <RadioButton x:Name="PreviewRadio" Content="{loc:Loc Bedrock_Preview}" />
+                                    </WrapPanel>
+                                    <TextBlock x:Name="PreviewNote" IsVisible="False" Margin="2,2,0,0" FontSize="12" Opacity="0.7"
+                                               TextWrapping="Wrap" Text="{loc:Loc Bedrock_PreviewNote}" />
+                                </StackPanel>
                                 <!-- The port on a row of its own: five digits and two spinner buttons do not
                                      fit in a third of the column. -->
                                 <TextBlock Classes="field" Text="{loc:Loc Port}" />
@@ -327,6 +336,8 @@
                                         </StackPanel>
                                     </Grid>
                                 </StackPanel>
+                                <TextBlock x:Name="BedrockMemoryNote" IsVisible="False" Margin="2,8,0,0" FontSize="12"
+                                           Opacity="0.7" TextWrapping="Wrap" Text="{loc:Loc Bedrock_MemoryNote}" />
                                 <TextBlock x:Name="PortStatus" Margin="2,8,0,0" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
                                 <TextBlock Margin="2,2,0,0" FontSize="12" Opacity="0.55" TextWrapping="Wrap" Text="{loc:Loc Cs_PortNote}" />
                             </StackPanel>
@@ -335,6 +346,22 @@
                         <Border Classes="card">
                             <StackPanel>
                                 <TextBlock Classes="group" Text="{loc:Loc New_GroupPlayers}" />
+
+                                <!-- A Bedrock server: who gets in, asked before it exists. It comes with its
+                                     guest list on and empty, which lets nobody in, the owner included. -->
+                                <StackPanel x:Name="GuestsPanel" IsVisible="False">
+                                    <RadioButton x:Name="InviteOnlyRadio" IsChecked="True" Content="{loc:Loc Bedrock_InviteOnly}" />
+                                    <StackPanel x:Name="GuestListPanel" Margin="28,2,0,8" Spacing="6">
+                                        <TextBlock FontSize="12" Opacity="0.6" TextWrapping="Wrap"
+                                                   Text="{loc:Loc Bedrock_InviteOnlyHint}" />
+                                        <views:BedrockGuestsEditor x:Name="GuestsEditor" />
+                                    </StackPanel>
+                                    <RadioButton x:Name="AnyoneRadio" Content="{loc:Loc Bedrock_Anyone}" />
+                                    <TextBlock Margin="28,2,0,0" FontSize="12" Opacity="0.6" TextWrapping="Wrap"
+                                               Text="{loc:Loc Bedrock_AnyoneHint}" />
+                                </StackPanel>
+
+                                <StackPanel x:Name="JavaPlayersPanel">
                                 <CheckBox x:Name="CrossplayCheck" Content="{loc:Loc Crossplay_Check}" />
                                 <TextBlock x:Name="CrossplayHint" Margin="28,2,0,0" FontSize="12" Opacity="0.6"
                                            TextWrapping="Wrap" Text="{loc:Loc Crossplay_Hint}" />
@@ -361,16 +388,21 @@
                                 <TextBlock x:Name="HydraulicWhyNot" Margin="28,2,0,0" FontSize="12" Opacity="0.75"
                                            TextWrapping="Wrap" IsVisible="False" Foreground="{StaticResource SemanticWarn}"
                                            Text="{loc:Loc Hydraulic_Unsupported}" />
+                                </StackPanel>
                             </StackPanel>
                         </Border>
 
                         <Border Classes="card">
                             <StackPanel>
                                 <TextBlock Classes="group" Text="{loc:Loc New_GroupAfter}" />
-                                <CheckBox x:Name="PlayitCheck" Content="{loc:Loc Cs_UsePlayit}" IsChecked="True" />
-                                <CheckBox x:Name="CreateTunnelCheck" Margin="0,8,0,0" IsChecked="True"
-                                          IsEnabled="{Binding #PlayitCheck.IsChecked}"
-                                          Content="{loc:Loc Cs_AutoCreateTunnel}" />
+                                <!-- Not for a Bedrock server: it needs two tunnels of a kind the app does not
+                                     make yet, and the one these make would lead nowhere. -->
+                                <StackPanel x:Name="TunnelPanel">
+                                    <CheckBox x:Name="PlayitCheck" Content="{loc:Loc Cs_UsePlayit}" IsChecked="True" />
+                                    <CheckBox x:Name="CreateTunnelCheck" Margin="0,8,0,0" IsChecked="True"
+                                              IsEnabled="{Binding #PlayitCheck.IsChecked}"
+                                              Content="{loc:Loc Cs_AutoCreateTunnel}" />
+                                </StackPanel>
                                 <CheckBox x:Name="AutoStartCheck" Margin="0,8,0,0" IsChecked="True"
                                           Content="{loc:Loc Cs_AutoStart}" />
                             </StackPanel>
@@ -416,6 +448,10 @@
                     <Button Background="Transparent" Padding="4,2" VerticalAlignment="Center"
                             ToolTip.Tip="{loc:Loc Eula_ReadTip}" Click="EulaLink_Click">
                         <ic:FluentIcon Icon="Open" FontSize="14" />
+                    </Button>
+                    <Button x:Name="PrivacyLink" IsVisible="False" Background="Transparent" Padding="4,2"
+                            VerticalAlignment="Center" ToolTip.Tip="{loc:Loc Eula_PrivacyTip}" Click="PrivacyLink_Click">
+                        <ic:FluentIcon Icon="ShieldTask" FontSize="14" />
                     </Button>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="10">

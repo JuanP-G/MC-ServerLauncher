@@ -69,7 +69,7 @@
         </Border>
 
         <!-- ===================== IMAGE ===================== -->
-        <Border Classes="card">
+        <Border x:Name="ImageCard" Classes="card">
             <Grid ColumnDefinitions="Auto,*">
                 <Border Width="56" Height="56" CornerRadius="4" ClipToBounds="True"
                         Background="{StaticResource GroundWell}" VerticalAlignment="Top">
@@ -99,6 +99,16 @@
                 <TextBlock Classes="desc" Text="{loc:Loc Look_NameDesc}" />
                 <TextBox x:Name="NameBox" Margin="0,8,0,0" MaxLength="64" />
                 <TextBlock x:Name="Error" Classes="desc error" IsVisible="False" />
+            </StackPanel>
+        </Border>
+
+        <!-- ===================== A BEDROCK SERVER'S NAME =====================
+             What a phone or a console lists it as: one plain line, in place of the MOTD below. -->
+        <Border x:Name="BedrockNameCard" Classes="card" IsVisible="False">
+            <StackPanel>
+                <TextBlock Text="{loc:Loc Bds_Name}" Classes="title" />
+                <TextBlock Classes="desc" Text="{loc:Loc Bds_NameDesc}" />
+                <TextBox x:Name="BedrockNameBox" Margin="0,8,0,0" MaxLength="64" />
             </StackPanel>
         </Border>
 

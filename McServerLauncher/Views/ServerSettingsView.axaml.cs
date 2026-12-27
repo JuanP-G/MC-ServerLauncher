@@ -138,12 +138,15 @@ public partial class ServerSettingsView : UserControl, IServerSettingsPanel
         Control section = page switch
         {
             ServerSettingsPage.Appearance => new AppearanceSection(_draft, () => Server.IsRunning),
+            // Bedrock's pages: the same places in the index, with that game's settings in them.
+            ServerSettingsPage.Game or ServerSettingsPage.Protection
+                when ServerTypeCatalog.IsBedrock(Server.Config.Type) => new BedrockSection(_draft, page, Server),
             ServerSettingsPage.Game => new GameSection(_draft),
-            ServerSettingsPage.World => new WorldSection(_draft),
+            ServerSettingsPage.World => new WorldSection(_draft, Server),
             ServerSettingsPage.Protection => new ProtectionSection(_draft),
             ServerSettingsPage.Loader => Loader(),
             ServerSettingsPage.Performance => new PerformanceSection(_draft),
-            ServerSettingsPage.Network => new NetworkSection(_draft, Server.ConnectionTest),
+            ServerSettingsPage.Network => new NetworkSection(_draft, Server.ConnectionTest, Server),
             ServerSettingsPage.Crossplay => new CrossplaySection(_draft),
             ServerSettingsPage.Power => new PowerSection(_draft),
             ServerSettingsPage.Backups => new BackupsSection(_draft),
@@ -186,7 +189,7 @@ public partial class ServerSettingsView : UserControl, IServerSettingsPanel
         Page = page;
         var info = ServerSettingsPages.For(page);
         PageTitle.Text = Localizer.Get(info.Title);
-        PageHint.Text = Localizer.Get(info.Hint);
+        PageHint.Text = Localizer.Get(ServerSettingsPages.HintFor(info, Server.Config.Type));
         SectionHost.Content = Section(page);
         PageScroller.Offset = default;
 
@@ -271,7 +274,7 @@ public partial class ServerSettingsView : UserControl, IServerSettingsPanel
             {
                 Classes = { "page" },
                 Content = Row(info, dot, chip: false),
-                [ToolTip.TipProperty] = Localizer.Get(info.Hint),
+                [ToolTip.TipProperty] = Localizer.Get(ServerSettingsPages.HintFor(info, Server.Config.Type)),
             };
             nav.Click += (_, _) => Show(info.Page);
             PageItems.Children.Add(nav);

@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:McServerLauncher.Localization"
+             x:Class="McServerLauncher.Views.BedrockGuestsEditor">
+
+    <!-- Who a Bedrock server lets in, by their Xbox name: one box to write a name in, and the ones
+         written so far, each with its way out. -->
+    <StackPanel Spacing="6">
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBox x:Name="NameInput" PlaceholderText="{loc:Loc Guests_Placeholder}"
+                     AutomationProperties.Name="{loc:Loc Guests_Placeholder}" KeyDown="NameInput_KeyDown" />
+            <Button Grid.Column="1" x:Name="AddGuestButton" Margin="8,0,0,0" Content="{loc:Loc Guests_Add}" Click="Add_Click" />
+        </Grid>
+        <TextBlock x:Name="Problem" FontSize="12" TextWrapping="Wrap" IsVisible="False"
+                   Foreground="{StaticResource SemanticDanger}" />
+        <WrapPanel x:Name="Chips" Orientation="Horizontal" />
+        <TextBlock x:Name="Empty" FontSize="12" Opacity="0.65" TextWrapping="Wrap" Text="{loc:Loc Guests_Empty}" />
+    </StackPanel>
+</UserControl>

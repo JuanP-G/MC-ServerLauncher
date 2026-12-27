@@ -23,14 +23,22 @@ namespace McServerLauncher.Services;
 /// it binds; null is "none that I know of".
 /// </param>
 /// <param name="AcceptEula">
-/// The user ticked the EULA box. Only Horizon reads it: its own set-up is what records the acceptance.
+/// The user ticked the EULA box. Horizon and Bedrock read it: Horizon's own set-up is what records the
+/// acceptance, and Bedrock has no file to record it in, so it is asked for before anything is downloaded.
 /// </param>
+/// <param name="Guests">
+/// The Xbox names of the only people who may join a Bedrock server; null when anybody may. No other
+/// type reads it.
+/// </param>
+/// <param name="BedrockPreview">Whether a Bedrock server follows Mojang's Preview builds.</param>
 public sealed record NewServerPlan(
     string Name, string Folder, ServerType Type, MinecraftVersion Version,
     MemoryMode Memory, int MinRamGb, int MaxRamGb, int Port, string? Seed,
     bool MultiVersion, bool Hydraulic, bool Playit, bool Crossplay,
     IReadOnlyCollection<int>? OtherBedrockPorts = null,
-    bool AcceptEula = false);
+    bool AcceptEula = false,
+    IReadOnlyList<string>? Guests = null,
+    bool BedrockPreview = false);
 
 /// <summary>
 /// Makes a server on disk, or takes over a folder that already holds one: everything the new-server
@@ -88,6 +96,9 @@ public sealed class ServerProvisioningService
 
         if (plan.Type == ServerType.Horizon)
             return await CreateHorizonAsync(plan, progress, log);
+
+        if (ServerTypeCatalog.IsBedrock(plan.Type))
+            return await CreateBedrockAsync(plan, progress, log);
 
         if (ServerTypeCatalog.IsNative(plan.Type))
             return await CreateNativeAsync(plan, progress, log);
@@ -177,6 +188,14 @@ public sealed class ServerProvisioningService
     {
         if (found.Type == ServerType.Horizon)
             return await AdoptHorizonAsync(form, found, port, writeEula, log);
+
+        if (found.Type == ServerType.Bedrock)
+        {
+            // It runs what is in the folder, with its own guests and settings: only the port is written.
+            if (ExistingServer.ApplyPort(form.Folder, found.Port, port))
+                log(Localizer.Format("Cs_ExistingPortWrittenFmt", port));
+            return ExistingServer.ToConfig(form with { JavaPath = string.Empty }, found);
+        }
 
         // The Java this Minecraft needs, as when creating — when the version is one Mojang's list
         // knows. Otherwise the start does it: it checks the Java every time anyway.
@@ -287,6 +306,42 @@ public sealed class ServerProvisioningService
     }
 
     /// <summary>
+    /// Creates a Bedrock server: Mojang's current build, and then its name, port, seed and who may
+    /// join on top of the configuration that build comes with.
+    /// </summary>
+    private async Task<ServerConfig> CreateBedrockAsync(NewServerPlan plan, IProgress<string> progress,
+        Action<string> log)
+    {
+        // Mojang asks for its terms to be accepted before the download, not at the first start.
+        if (!plan.AcceptEula)
+            throw new UserFacingException(Localizer.Get("Msg_BedrockEulaRequired"));
+
+        var installed = await _installer.InstallBedrockAsync(plan.Folder, plan.BedrockPreview, progress);
+
+        var changes = new Dictionary<string, string>
+        {
+            [BedrockServer.NameKey] = BedrockServer.SafeName(plan.Name),
+            ["server-port"] = plan.Port.ToString(CultureInfo.InvariantCulture),
+            [BedrockServer.GuestListKey] = plan.Guests is null ? "false" : "true",
+        };
+        var seed = plan.Seed?.Trim();
+        if (!string.IsNullOrEmpty(seed))
+        {
+            if (ServerCreationService.WorldExists(plan.Folder)) log(Localizer.Get("Msg_SeedIgnoredWorldExists"));
+            else changes["level-seed"] = seed;
+        }
+        new ServerPropertiesService().Update(Path.Combine(plan.Folder, "server.properties"), changes);
+
+        if (plan.Guests is { } guests && !BedrockGuestList.WriteInitial(plan.Folder, guests))
+            log(Localizer.Get("Msg_BedrockGuestsKept"));
+
+        log(Localizer.Get("Msg_ServerCreated"));
+        var config = ToConfig(plan, installed, javaPath: string.Empty);
+        config.BedrockPreview = plan.BedrockPreview;
+        return config;
+    }
+
+    /// <summary>
     /// Creates a Horizon server: the shared build and its game files first, then Horizon's own
     /// set-up writes the folder.
     /// </summary>
@@ -342,7 +397,8 @@ public sealed class ServerProvisioningService
             MemoryMode = plan.Memory,
             MinRamGb = plan.MinRamGb,
             MaxRamGb = plan.MaxRamGb,
-            PlayitEnabled = plan.Playit,
+            // Not on Bedrock: the tunnels the app makes do not carry it, and the form does not ask.
+            PlayitEnabled = plan.Playit && plan.Type != ServerType.Bedrock,
             CrossplayEnabled = plan.Crossplay && CrossplayService.CanEnable(plan.Type)
         };
 }

@@ -42,6 +42,8 @@ public class ModelNotificationTests
         if (type == typeof(NotificationSettings)) return new NotificationSettings();
         if (type == typeof(MemoryMode))
             return current is MemoryMode.Manual ? MemoryMode.Automatic : MemoryMode.Manual;
+        if (type == typeof(BedrockUpdatePolicy))
+            return current is BedrockUpdatePolicy.Never ? BedrockUpdatePolicy.Notify : BedrockUpdatePolicy.Never;
 
         throw new Xunit.Sdk.XunitException(
             $"{property.DeclaringType!.Name}.{property.Name} is a {type.Name}, which this test does " +

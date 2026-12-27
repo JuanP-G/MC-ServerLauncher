@@ -68,6 +68,7 @@ public class CrossplayService
     public static string WhyNotKey(ServerType type) =>
         type == ServerType.Vanilla ? "Crossplay_UnsupportedVanilla"
         : type == ServerType.Pumpkin ? "Crossplay_NativeBedrock"
+        : ServerTypeCatalog.IsBedrock(type) ? "Crossplay_IsBedrock"
         : "Crossplay_Unsupported";
 
     /// <summary>
@@ -193,14 +194,14 @@ public class CrossplayService
     /// crossplay is switched off, so turning it back on finds the number still free.
     /// </summary>
     private static int HeldBedrockPort(ServerConfig c) =>
-        c.Type == ServerType.Pumpkin ? BoundBedrockPort(c) ?? 0
+        ServerTypeCatalog.IsBedrock(c.Type) || c.Type == ServerType.Pumpkin ? BoundBedrockPort(c) ?? 0
         : c.BedrockPort > 0 ? c.BedrockPort
         : EffectiveBedrockPort(c) ?? 0;
 
     /// <summary>
     /// The port a server really binds for Bedrock players, whoever provides them: Geyser for the Java
     /// servers (see <see cref="EffectiveBedrockPort"/>), Pumpkin itself for the native one, which
-    /// takes Bedrock by itself and has no crossplay switch to ask.
+    /// takes Bedrock by itself and has no crossplay switch to ask, and for a Bedrock server its only one.
     /// </summary>
     /// <remarks>
     /// Its own definition and not a wider <see cref="EffectiveBedrockPort"/>: that one is also the
@@ -209,9 +210,11 @@ public class CrossplayService
     /// only so the ports can be told apart; nothing else about it is crossplay.
     /// </remarks>
     public static int? BoundBedrockPort(ServerConfig config) =>
-        config.Type == ServerType.Pumpkin
-            ? PumpkinConfig.BedrockPortIn(config.FolderPath)
-            : EffectiveBedrockPort(config);
+        ServerTypeCatalog.IsBedrock(config.Type)
+            ? new ServerPropertiesService().GetServerPort(config.PropertiesPath) ?? BedrockServer.DefaultPort
+            : config.Type == ServerType.Pumpkin
+                ? PumpkinConfig.BedrockPortIn(config.FolderPath)
+                : EffectiveBedrockPort(config);
 
     /// <summary>
     /// A Bedrock port for a native server about to be set up: one no other server holds, nothing

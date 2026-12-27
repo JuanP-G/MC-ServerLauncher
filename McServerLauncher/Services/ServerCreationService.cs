@@ -118,6 +118,6 @@ public class ServerCreationService
     public static bool WorldExists(string folder)
     {
         var props = new ServerPropertiesService().Read(Path.Combine(folder, "server.properties"));
-        return File.Exists(Path.Combine(folder, ServerPropertiesService.GetLevelName(props), "level.dat"));
+        return File.Exists(Path.Combine(folder, WorldLayout.WorldNameIn(folder, props), "level.dat"));
     }
 }

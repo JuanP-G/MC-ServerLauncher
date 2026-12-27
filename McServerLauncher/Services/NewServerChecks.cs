@@ -22,7 +22,9 @@ public sealed record NewServerFields(
     bool Hydraulic,
     bool Playit,
     bool AcceptEula,
-    bool Crossplay);
+    bool Crossplay,
+    IReadOnlyList<string>? Guests = null,
+    bool BedrockPreview = false);
 
 /// <summary>What stands between a form and acting on it.</summary>
 /// <param name="Plan">What to create; null when refused, and always null for a folder being taken over.</param>
@@ -40,8 +42,9 @@ public static class NewServerChecks
     /// Checks the form for a new server, so nothing is written to disk for one that cannot work.
     /// </summary>
     public static NewServerCheck CheckNew(NewServerFields form, IReadOnlySet<int> usedPorts,
-        IReadOnlyList<int> usedBedrockPorts, Func<int, bool> isPortInUse)
+        IReadOnlyList<int> usedBedrockPorts, Func<int, bool> isPortInUse, Func<int, bool>? isUdpPortInUse = null)
     {
+        var bedrock = ServerTypeCatalog.IsBedrock(form.Type);
         var name = form.Name?.Trim() ?? string.Empty;
         if (string.IsNullOrWhiteSpace(name)) return Refuse("Msg_NameRequired");
         if (!Directory.Exists(form.ParentFolder)) return Refuse("Msg_FolderNotExistCreate");
@@ -55,10 +58,14 @@ public static class NewServerChecks
 
         if (form.Memory == MemoryMode.Manual && form.MaxRamGb < form.MinRamGb) return Refuse("Msg_RamMaxMin");
 
-        if (usedPorts.Contains(form.Port))
+        // A Bedrock server listens on its number in TCP and in UDP, so it clashes with either kind.
+        if (usedPorts.Contains(form.Port) || bedrock && usedBedrockPorts.Contains(form.Port))
             return new(Refusal: Localizer.Format("Msg_PortAssigned", form.Port));
-        if (isPortInUse(form.Port))
+        if (isPortInUse(form.Port) || bedrock && isUdpPortInUse?.Invoke(form.Port) == true)
             return new(Refusal: Localizer.Format("Msg_PortInUseOther", form.Port));
+
+        // A guest list with nobody on it is a server its own owner cannot enter.
+        if (bedrock && form.Guests is { Count: 0 }) return Refuse("Msg_BedrockNoGuests");
 
         var folder = TargetFolder(name, form.ParentFolder);
 
@@ -81,7 +88,9 @@ public static class NewServerChecks
             Playit: form.Playit,
             AcceptEula: form.AcceptEula,
             Crossplay: form.Crossplay,
-            OtherBedrockPorts: usedBedrockPorts));
+            OtherBedrockPorts: usedBedrockPorts,
+            Guests: form.Guests,
+            BedrockPreview: form.BedrockPreview));
     }
 
     /// <summary>Checks a folder about to be taken over, before anything in it is written.</summary>

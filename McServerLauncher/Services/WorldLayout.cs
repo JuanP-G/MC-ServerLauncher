@@ -20,11 +20,39 @@ internal static class WorldLayout
     /// </summary>
     internal const string DimensionsRoot = ".mcserverlauncher-dimensions";
 
+    /// <summary>
+    /// Where the world a server's properties name is, relative to the server's folder.
+    /// </summary>
+    /// <remarks>
+    /// The folder called <c>level-name</c> for a Java server, and that folder inside <c>worlds/</c> for
+    /// a Bedrock one. Every reader of the world asks here, so that none looks for a Bedrock world
+    /// beside the server's own files — or, restoring, puts one there. Still only a name, to be
+    /// resolved with <see cref="WorldFolderFor"/>: a Bedrock one that leads out of <c>worlds/</c> comes
+    /// back as the server's folder itself, which that method refuses.
+    /// </remarks>
+    internal static string WorldNameIn(string serverFolder, IReadOnlyDictionary<string, string> props)
+    {
+        if (!BedrockServer.IsServerFolder(serverFolder)) return ServerPropertiesService.GetLevelName(props);
+
+        var name = props.TryGetValue(ServerPropertiesService.LevelNameKey, out var level)
+                   && !string.IsNullOrWhiteSpace(level)
+            ? level.Trim()
+            : BedrockServer.DefaultLevelName;
+        return WorldFolderFor(Path.Combine(serverFolder, BedrockServer.WorldsFolder), name) is null
+            ? "."
+            : BedrockServer.WorldsFolder + "/" + name;
+    }
+
     /// <summary>The sibling dimension folders of <paramref name="levelName"/> on disk.</summary>
+    /// <remarks>
+    /// None for a Bedrock server, which keeps every dimension inside the world: a folder there called
+    /// like the world plus <c>_nether</c> is another world.
+    /// </remarks>
     internal static IReadOnlyList<(string Suffix, string Folder)> DimensionsBeside(string serverFolder,
         string levelName)
     {
         var found = new List<(string, string)>();
+        if (BedrockServer.IsServerFolder(serverFolder)) return found;
         foreach (var suffix in DimensionSuffixes)
         {
             if (WorldFolderFor(serverFolder, levelName + suffix) is { } folder && Directory.Exists(folder))
@@ -74,6 +102,8 @@ internal static class WorldLayout
     {
         try
         {
+            if (BedrockServer.IsServerFolder(serverFolder))
+                serverFolder = Path.Combine(serverFolder, BedrockServer.WorldsFolder);
             return Directory.Exists(serverFolder) && Directory.EnumerateDirectories(serverFolder).Any(dir =>
                 !Path.GetFileName(dir).Equals("backups", StringComparison.OrdinalIgnoreCase)
                 && File.Exists(Path.Combine(dir, "level.dat")));

@@ -97,7 +97,7 @@ public static class PlayerStatsReader
         if (string.IsNullOrWhiteSpace(uuid) || !Guid.TryParse(uuid, out var id)) return null;
 
         var props = new ServerPropertiesService().Read(Path.Combine(serverFolder, "server.properties"));
-        var world = Path.Combine(serverFolder, ServerPropertiesService.GetLevelName(props));
+        var world = Path.Combine(serverFolder, WorldLayout.WorldNameIn(serverFolder, props));
         var file = id.ToString("D") + ".json";
 
         foreach (var path in new[] { Path.Combine(world, "players", "stats", file),

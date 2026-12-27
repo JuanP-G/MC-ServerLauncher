@@ -44,10 +44,11 @@ public sealed class NetherNetWakeListener : IDisposable
     internal const int MaxBodyBytes = 64 * 1024;
 
     /// <summary>
-    /// The protocol number put in the status. Informational: the join does not depend on it, since
-    /// the answer to the offer is refused anyway.
+    /// The protocol number put in the status when the server's own is not known: Bedrock 1.26.71's. A
+    /// Bedrock server says its own while it runs (<see cref="BedrockStatus"/>). The join does not depend
+    /// on it, since the answer to the offer is refused anyway, but a client can compare it with its own.
     /// </summary>
-    internal const int ProtocolNumber = 2225;
+    internal const int ProtocolNumber = 2259;
 
     private static readonly Regex NetworkId = new("^[A-Za-z0-9_.-]{1,64}$", RegexOptions.Compiled);
     private static readonly Regex ColourCodes = new(((char)0xA7) + ".", RegexOptions.Compiled);   // the section sign: a Minecraft colour code
@@ -156,7 +157,7 @@ public sealed class NetherNetWakeListener : IDisposable
         return JsonSerializer.Serialize(new Dictionary<string, object>
         {
             ["name"] = name,
-            ["protocol"] = ProtocolNumber,
+            ["protocol"] = status.Protocol,
             ["version"] = status.VersionName,
             ["level"] = name,
             ["players"] = 0,

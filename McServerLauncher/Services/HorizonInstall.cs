@@ -23,9 +23,6 @@ namespace McServerLauncher.Services;
 /// </remarks>
 public class HorizonInstall
 {
-    private const long MaxUnpackedBytes = 2L << 30;
-    private const int MaxEntries = 20_000;
-
     private static readonly HttpClient Http = AppHttp.Create(TimeSpan.FromMinutes(20));
 
     /// <summary>One install at a time: two would write the same files and delete each other's.</summary>
@@ -112,7 +109,7 @@ public class HorizonInstall
         Directory.CreateDirectory(partial);
         try
         {
-            if (archive.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) Unzip(archive, partial, ct);
+            if (archive.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) BoundedZip.Unpack(archive, partial, BadArchive, ct);
             else Untar(archive, partial, ct);
 
             var server = Directory.EnumerateFiles(partial, ServerExecutableName, SearchOption.AllDirectories)
@@ -132,29 +129,6 @@ public class HorizonInstall
         }
     }
 
-    private static void Unzip(string archive, string destination, CancellationToken ct)
-    {
-        using var zip = ZipFile.OpenRead(archive);
-        if (zip.Entries.Count > MaxEntries) throw BadArchive();
-
-        long total = 0;
-        foreach (var entry in zip.Entries)
-        {
-            ct.ThrowIfCancellationRequested();
-            total += entry.Length;
-            if (total > MaxUnpackedBytes) throw BadArchive();
-
-            var target = Inside(destination, entry.FullName);
-            if (entry.FullName.EndsWith('/'))
-            {
-                Directory.CreateDirectory(target);
-                continue;
-            }
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            entry.ExtractToFile(target, overwrite: true);
-        }
-    }
-
     private static void Untar(string archive, string destination, CancellationToken ct)
     {
         using var file = File.OpenRead(archive);
@@ -167,9 +141,9 @@ public class HorizonInstall
         {
             ct.ThrowIfCancellationRequested();
             total += entry.Length;
-            if (++entries > MaxEntries || total > MaxUnpackedBytes) throw BadArchive();
+            if (++entries > BoundedZip.MaxEntries || total > BoundedZip.MaxUnpackedBytes) throw BadArchive();
 
-            var target = Inside(destination, entry.Name);
+            var target = BoundedZip.Inside(destination, entry.Name, BadArchive);
             switch (entry.EntryType)
             {
                 case TarEntryType.Directory:
@@ -184,14 +158,6 @@ public class HorizonInstall
                     throw BadArchive();
             }
         }
-    }
-
-    /// <summary>Where an entry lands, which must be inside <paramref name="folder"/>.</summary>
-    private static string Inside(string folder, string entryName)
-    {
-        var root = Path.GetFullPath(folder) + Path.DirectorySeparatorChar;
-        var target = Path.GetFullPath(Path.Combine(root, entryName));
-        return target.StartsWith(root, StringComparison.Ordinal) ? target : throw BadArchive();
     }
 
     private static void DeleteFolder(string path)

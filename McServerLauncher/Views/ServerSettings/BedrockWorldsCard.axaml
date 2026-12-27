@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:McServerLauncher.Localization"
+             x:Class="McServerLauncher.Views.ServerSettings.BedrockWorldsCard"
+             x:CompileBindings="False">
+
+    <!-- The worlds of a Bedrock server. Like the change of version, it acts at once and is not part of Save. -->
+    <Border Classes="card">
+        <StackPanel>
+            <TextBlock Text="{loc:Loc Worlds_Title}" Classes="title" />
+            <TextBlock Text="{loc:Loc Worlds_Hint}" Classes="desc" />
+            <StackPanel x:Name="WorldList" Spacing="6" Margin="0,10,0,0" />
+            <TextBlock x:Name="StoppedNote" Classes="desc" Text="{loc:Loc Worlds_NeedsStopped}"
+                       Margin="0,8,0,0" IsVisible="False" />
+            <WrapPanel Orientation="Horizontal" Margin="0,10,0,0">
+                <Button x:Name="ImportButton" Content="{loc:Loc Worlds_Import}" Click="Import_Click" Margin="0,0,8,0" />
+                <Button x:Name="NewButton" Content="{loc:Loc Worlds_New}" Click="New_Click" />
+            </WrapPanel>
+
+            <StackPanel x:Name="NewPanel" IsVisible="False" Margin="0,10,0,0" Spacing="8">
+                <TextBox x:Name="NameBox" PlaceholderText="{loc:Loc Worlds_Name}" MaxLength="60" />
+                <TextBox x:Name="SeedBox" PlaceholderText="{loc:Loc Worlds_Seed}" MaxLength="64" />
+                <WrapPanel Orientation="Horizontal">
+                    <Button x:Name="CreateButton" Classes="accent" Content="{loc:Loc Worlds_Create}"
+                            Click="Create_Click" Margin="0,0,8,0" />
+                    <Button Content="{loc:Loc Cancel}" Click="New_Click" />
+                </WrapPanel>
+            </StackPanel>
+
+            <TextBlock x:Name="StatusText" Classes="desc" Margin="0,8,0,0" IsVisible="False" />
+            <TextBlock x:Name="Error" Classes="desc error" Margin="0,8,0,0" IsVisible="False" />
+        </StackPanel>
+    </Border>
+</UserControl>

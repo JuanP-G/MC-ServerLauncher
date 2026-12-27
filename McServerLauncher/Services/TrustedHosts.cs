@@ -61,6 +61,12 @@ public static class TrustedHosts
     /// <summary>Horizon's own download host, which serves its signed release list and its builds.</summary>
     public static readonly string[] Horizon = ["dl.playhorizon.dev"];
 
+    /// <summary>The service that names the current Bedrock server builds, the one the download page reads.</summary>
+    public static readonly string[] BedrockLinks = ["net-secondary.web.minecraft-services.net"];
+
+    /// <summary>Where the Bedrock server builds themselves are served from.</summary>
+    public static readonly string[] BedrockDownloads = ["www.minecraft.net"];
+
     /// <summary>
     /// Where a GitHub release's file is served from. The asset link is on <c>github.com</c> (checked
     /// when the release is read) and GitHub always answers it with a redirect to its own download

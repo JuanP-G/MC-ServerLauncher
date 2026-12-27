@@ -84,14 +84,19 @@ public partial class ServerTypePicker : UserControl
     private void Build(IEnumerable<ServerTypeCatalog.Entry> entries)
     {
         CardsPanel.Children.Clear();
+        BedrockCards.Children.Clear();
         _cards.Clear();
 
         foreach (var entry in entries)
         {
             var card = MakeCard(entry);
             _cards[entry.Type] = card;
-            CardsPanel.Children.Add(card);
+            // By edition, because it is the first thing to get right: a phone cannot join a Java
+            // server, nor a computer's Java Edition a Bedrock one.
+            (ServerTypeCatalog.IsBedrock(entry.Type) ? BedrockCards : CardsPanel).Children.Add(card);
         }
+        BedrockHeader.IsVisible = BedrockCards.IsVisible = BedrockCards.Children.Count > 0;
+        JavaHeader.IsVisible = CardsPanel.Children.Count > 0;
 
         if (_cards.Count > 0 && _cards.Values.All(c => c.IsChecked != true))
             SelectedType = _cards.Keys.First();
@@ -183,6 +188,12 @@ public partial class ServerTypePicker : UserControl
                 ServerTypeCatalog.FamilyLabel(entry.Family),
                 accent,
                 ServerTypeCatalog.FamilyIcon(entry.Family)));
+
+        if (ServerTypeCatalog.IsBedrock(entry.Type))
+        {
+            badges.Children.Add(Badge(Localizer.Get("Badge_Official"), accent));
+            badges.Children.Add(Badge(Localizer.Get("Badge_Packs"), accent));
+        }
 
         // The badge this whole picker exists for: which types a phone or console can actually reach.
         // Two badges, not one, because "it works" and "it connects and then the mods decide" are

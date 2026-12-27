@@ -147,14 +147,14 @@ public partial class NewServerView
 
     /// <summary>Offers the types the form can end up with, keeping the picked one where it still is.</summary>
     /// <remarks>
-    /// A native server is made here but only Horizon's folder can be taken over, its server.toml saying
-    /// what it is; so it is offered for an existing folder only once one has been recognised.
+    /// A native server's folder says what it is (Horizon's by its server.toml, Bedrock's by its program),
+    /// so those are offered for an existing folder only once one has been recognised.
     /// </remarks>
     private void RestrictTypes(bool existing, ServerDetection? found)
     {
         var picked = TypePicker.SelectedType;
         TypePicker.Restrict(ServerTypeCatalog.All
-            .Where(e => !existing || !e.Native || e.Type == ServerType.Horizon && found?.Type == e.Type)
+            .Where(e => !existing || !e.Native || found?.Type == e.Type)
             .Select(e => e.Type));
         TypePicker.SelectedType = picked;
         UpdateTypeDependentOptions();
@@ -180,6 +180,7 @@ public partial class NewServerView
     {
         if (found.Type is null && found.Jars.Count == 0) return Localizer.Get("Cs_ExistingNotAServer");
         if (found.Type is null) return Localizer.Get("Cs_ExistingPickType");
+        if (found.Type == ServerType.Bedrock) return null;   // its first start says the version
         if (string.IsNullOrEmpty(found.GameVersion)) return Localizer.Get("Cs_ExistingPickVersion");
         if (needsJar) return Localizer.Get("Cs_ExistingPickJar");
         return null;

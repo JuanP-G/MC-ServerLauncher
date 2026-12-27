@@ -56,14 +56,15 @@ public static class ExistingServer
         if (registeredFolders.Any(f => SameFolder(f, form.Folder))) return "Cs_ExistingAlreadyAdded";
 
         var version = found.GameVersion ?? form.GameVersion;
-        if (string.IsNullOrWhiteSpace(version)) return "Cs_ExistingNeedsVersion";
+        var bedrock = found.Type == ServerType.Bedrock;   // its first start says which version it is
+        if (!bedrock && string.IsNullOrWhiteSpace(version)) return "Cs_ExistingNeedsVersion";
 
         // Something to launch: an args file for the loaders that use one, a jar for the rest. Horizon's
         // program is not in the folder: the app has its own.
         var jar = found.JarFile ?? form.JarFile;
         if (found.Type != ServerType.Horizon && string.IsNullOrEmpty(found.ForgeArgs)
             && (string.IsNullOrWhiteSpace(jar) || !File.Exists(Path.Combine(form.Folder, jar))))
-            return "Cs_ExistingNeedsJar";
+            return bedrock ? "Bedrock_ExistingNoProgram" : "Cs_ExistingNeedsJar";
 
         if (form.Memory == MemoryMode.Manual && form.MaxRamGb < form.MinRamGb) return "Msg_RamMaxMin";
         return null;
@@ -78,12 +79,15 @@ public static class ExistingServer
             Name = form.Name.Trim(),
             FolderPath = form.Folder,
             Type = type,
-            GameVersion = found.GameVersion ?? form.GameVersion ?? string.Empty,
+            // What the form has for a Bedrock folder is Java's list, which is not shown for it.
+            GameVersion = found.GameVersion
+                          ?? (type == ServerType.Bedrock ? null : form.GameVersion) ?? string.Empty,
             JavaPath = form.JavaPath,
             MemoryMode = form.Memory,
             MinRamGb = form.MinRamGb,
             MaxRamGb = form.MaxRamGb,
-            PlayitEnabled = form.Playit,
+            // Not on Bedrock: the tunnels the app makes do not carry it, and the form does not ask.
+            PlayitEnabled = form.Playit && type != ServerType.Bedrock,
             // Each only if this type can do it: the checkbox is greyed out for the rest, but the
             // config must not be able to say otherwise either.
             CrossplayEnabled = form.Crossplay && CrossplayService.CanEnable(type),
@@ -104,14 +108,21 @@ public static class ExistingServer
     /// <remarks>
     /// The one thing the dialog ever writes into an existing server, and only because otherwise the
     /// port it shows would be a lie: the server reads its port from that file, not from the app. Only
-    /// that key is touched; the rest of the file, its comments and its order stay as they were.
+    /// that key is touched — and a Bedrock server's UDP port when it was the same number, or nobody would
+    /// get in; the rest of the file, its comments and its order stay as they were.
     /// </remarks>
     /// <returns>Whether anything was written.</returns>
     public static bool ApplyPort(string folder, int? detectedPort, int chosenPort)
     {
         if (detectedPort == chosenPort) return false;
-        new ServerPropertiesService().Update(Path.Combine(folder, "server.properties"),
-            new Dictionary<string, string> { ["server-port"] = chosenPort.ToString(System.Globalization.CultureInfo.InvariantCulture) });
+        var service = new ServerPropertiesService();
+        var file = Path.Combine(folder, "server.properties");
+        var port = chosenPort.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var changes = new Dictionary<string, string> { ["server-port"] = port };
+        if (detectedPort is { } old && service.Read(file).TryGetValue(BedrockServer.UdpPortsKey, out var udp)
+            && udp.Trim() == old.ToString(System.Globalization.CultureInfo.InvariantCulture))
+            changes[BedrockServer.UdpPortsKey] = port;
+        service.Update(file, changes);
         return true;
     }
 

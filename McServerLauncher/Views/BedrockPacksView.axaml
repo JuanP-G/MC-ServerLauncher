@@ -1,0 +1,104 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:McServerLauncher.ViewModels"
+             xmlns:loc="using:McServerLauncher.Localization"
+             xmlns:ic="using:FluentIcons.Avalonia"
+             x:Class="McServerLauncher.Views.BedrockPacksView"
+             x:DataType="vm:BedrockPacksViewModel"
+             x:CompileBindings="False"
+             DragDrop.AllowDrop="True">
+
+    <!-- The packs of a Bedrock server's world. What is chosen here is written at once and read by the
+         server when it starts. -->
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="vm:BedrockPackItem">
+            <Border Classes="card" Padding="12,8" Margin="0,0,0,6">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                    <ToggleSwitch Grid.Column="0" IsChecked="{Binding Active, Mode=TwoWay}" IsEnabled="{Binding CanToggle}"
+                                  OnContent="" OffContent="" MinWidth="0" Margin="0,0,12,0"
+                                  AutomationProperties.Name="{Binding Name}" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" MaxWidth="420" />
+                            <TextBlock Text="{Binding Version}" Classes="desc" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Note}" Classes="desc" Classes.error="{Binding IsMissingSomething}"
+                                   TextWrapping="Wrap"
+                                   IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Margin="8,0,0,0" IsVisible="{Binding Active}"
+                            Command="{Binding $parent[UserControl].DataContext.MoveUpCommand}" CommandParameter="{Binding}"
+                            ToolTip.Tip="{loc:Loc Packs_Up}" AutomationProperties.Name="{loc:Loc Packs_Up}">
+                        <ic:FluentIcon Icon="ArrowUp" FontSize="14" />
+                    </Button>
+                    <Button Grid.Column="3" Margin="4,0,0,0" IsVisible="{Binding Active}"
+                            Command="{Binding $parent[UserControl].DataContext.MoveDownCommand}" CommandParameter="{Binding}"
+                            ToolTip.Tip="{loc:Loc Packs_Down}" AutomationProperties.Name="{loc:Loc Packs_Down}">
+                        <ic:FluentIcon Icon="ArrowDown" FontSize="14" />
+                    </Button>
+                    <Button Grid.Column="4" Margin="4,0,0,0" IsEnabled="{Binding CanDelete}"
+                            Command="{Binding $parent[UserControl].DataContext.DeleteCommand}" CommandParameter="{Binding}"
+                            ToolTip.Tip="{loc:Loc Packs_Delete}" AutomationProperties.Name="{loc:Loc Packs_Delete}">
+                        <ic:FluentIcon Icon="Delete" FontSize="14" />
+                    </Button>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.error">
+            <Setter Property="Foreground" Value="{StaticResource SemanticDanger}" />
+            <Setter Property="Margin" Value="0,6,0,0" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer>
+        <StackPanel Margin="0,8,12,12">
+            <Border Classes="card">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Packs_Drop}" Classes="title" />
+                        <TextBlock Text="{loc:Loc Packs_DropDesc}" Classes="desc" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button x:Name="ChooseButton" Grid.Column="1" Classes="accent" Margin="12,0,0,0" VerticalAlignment="Center"
+                            Content="{loc:Loc Packs_Choose}" IsEnabled="{Binding CanImport}" Click="Choose_Click" />
+                </Grid>
+            </Border>
+
+            <TextBlock Text="{Binding Status}" Classes="desc" Margin="4,2,0,8" TextWrapping="Wrap"
+                       IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock Text="{Binding Problem}" Classes="desc error" Margin="4,2,0,8" TextWrapping="Wrap"
+                       IsVisible="{Binding Problem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock Text="{loc:Loc Packs_NeedsRestart}" Classes="desc" Margin="4,2,0,8" TextWrapping="Wrap"
+                       IsVisible="{Binding NeedsRestart}" />
+            <TextBlock Text="{loc:Loc Packs_NoWorld}" Classes="desc" Margin="4,2,0,8" TextWrapping="Wrap"
+                       IsVisible="{Binding !HasWorld}" />
+
+            <TextBlock Text="{loc:Loc Packs_Empty}" Classes="desc" Margin="4,8" IsVisible="{Binding IsEmpty}" />
+
+            <StackPanel IsVisible="{Binding HasBehavior}" Margin="0,8,0,8">
+                <TextBlock Text="{loc:Loc Packs_Behavior}" Classes="title" />
+                <TextBlock Text="{loc:Loc Packs_BehaviorDesc}" Classes="desc" Margin="0,0,0,8" />
+                <ItemsControl ItemsSource="{Binding Behavior}" />
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding HasResource}" Margin="0,8,0,8">
+                <TextBlock Text="{loc:Loc Packs_Resource}" Classes="title" />
+                <TextBlock Text="{loc:Loc Packs_ResourceDesc}" Classes="desc" Margin="0,0,0,8" />
+                <ItemsControl ItemsSource="{Binding Resource}" />
+            </StackPanel>
+
+            <Border Classes="card" IsVisible="{Binding HasResource}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Bds_PackRequired}" Classes="title" />
+                        <TextBlock Text="{loc:Loc Bds_PackRequiredDesc}" Classes="desc" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding ForceResource, Mode=TwoWay}" OnContent="" OffContent=""
+                                  MinWidth="0" AutomationProperties.Name="{loc:Loc Bds_PackRequired}" />
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

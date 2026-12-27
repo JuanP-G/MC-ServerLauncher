@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
+using McServerLauncher.ViewModels;
 
 namespace McServerLauncher.Views.ServerSettings;
 
@@ -13,16 +14,35 @@ public partial class WorldSection : UserControl, IServerSettingsSection
 {
     private readonly ServerSettingsDraft _draft;
     private readonly PropertyBindings _bindings;
+    private readonly BedrockCards? _bedrock;
     private SeedInfo _seed = SeedInfo.None;
 
     // Parameterless constructor for the Avalonia XAML loader / designer only.
     public WorldSection() : this(new ServerSettingsDraft(new ServerConfig())) { }
 
-    public WorldSection(ServerSettingsDraft draft)
+    /// <param name="draft">What the page edits.</param>
+    /// <param name="server">The server, whose worlds a Bedrock one lists here.</param>
+    public WorldSection(ServerSettingsDraft draft, ServerViewModel? server = null)
     {
         InitializeComponent();
         _draft = draft;
         _bindings = new PropertyBindings(draft);
+        if (ServerTypeCatalog.IsBedrock(draft.Live.Type))
+        {
+            // The Java cards are not bound at all, rather than bound and hidden: see NetworkSection.
+            JavaCards.IsVisible = false;
+            BedrockHost.IsVisible = true;
+            BedrockHost.Content = _bedrock = new BedrockCards(draft, ServerSettingsPage.World);
+            if (server is not null)
+            {
+                var worlds = new BedrockWorldsCard(server);
+                worlds.WorldChanged += ShowSeed;
+                WorldsHost.Content = worlds;
+            }
+            Reload();
+            return;
+        }
+
         _bindings.Number(ViewDistanceBox, "view-distance", ServerPropertiesService.DefaultViewDistance);
         _bindings.Number(SimulationDistanceBox, "simulation-distance",
             ServerPropertiesService.DefaultSimulationDistance);
@@ -34,6 +54,7 @@ public partial class WorldSection : UserControl, IServerSettingsSection
     public void Reload()
     {
         _bindings.Load();
+        _bedrock?.Reload();
         ShowSeed();
     }
 
@@ -59,7 +80,7 @@ public partial class WorldSection : UserControl, IServerSettingsSection
             SeedSource.World => "Cfg_SeedFromWorld",
             SeedSource.Console => "Cfg_SeedFromConsole",
             SeedSource.Pending => "Cfg_SeedPending",
-            _ => "Cfg_SeedUnknownHint"
+            _ => ServerTypeCatalog.IsBedrock(config.Type) ? "Bds_SeedUnknown" : "Cfg_SeedUnknownHint"
         });
 
         CopySeedButton.IsEnabled = SeedMapButton.IsEnabled = _seed.Seed is not null;
@@ -74,6 +95,6 @@ public partial class WorldSection : UserControl, IServerSettingsSection
 
     private void SeedMap_Click(object? sender, RoutedEventArgs e)
     {
-        if (_seed.Seed is { } seed) BrowserLauncher.Open(SeedMapLink.For(seed, _draft.Live.GameVersion));
+        if (_seed.Seed is { } seed) BrowserLauncher.Open(SeedMapLink.For(seed, _draft.Live));
     }
 }

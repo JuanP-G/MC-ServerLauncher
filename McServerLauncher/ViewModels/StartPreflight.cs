@@ -79,13 +79,15 @@ public sealed class StartPreflight
     }
 
     /// <summary>
-    /// Whether the port a native server binds for Bedrock players is free to start on. Always true
-    /// for a Java server: Geyser's port is Geyser's business, and it reports its own.
+    /// Whether the port a native server binds for Bedrock players is free to start on: Pumpkin's
+    /// second one, or a Bedrock server's only one. Always true for a Java server: Geyser's port is
+    /// Geyser's business, and it reports its own.
     /// </summary>
     /// <remarks>
     /// <para>
-    /// Pumpkin binds that number twice, UDP and TCP, and gives up the whole start when either is
-    /// taken. The usual holder is not another program: it is the app itself, in the shape of another
+    /// Both bind that number twice, UDP and TCP. Pumpkin gives up the whole start when either is
+    /// taken; a Bedrock server says nothing, reports itself started, and players reach whichever of
+    /// the two servers answers. The usual holder is not another program: it is the app itself, in the shape of another
     /// server's wake-on-demand listener, which is why this asks the other servers' configuration as
     /// well as the system's tables, and why it does not go through <see cref="TryFreePortAsync"/>:
     /// there is no process to offer to close.
@@ -97,13 +99,14 @@ public sealed class StartPreflight
     /// </remarks>
     public bool BedrockPortIsFree()
     {
-        if (Config.Type != ServerType.Pumpkin) return true;
-        if (PumpkinConfig.BedrockPortIn(Config.FolderPath) is not { } port) return true;
+        var bedrock = ServerTypeCatalog.IsBedrock(Config.Type);
+        if (!bedrock && Config.Type != ServerType.Pumpkin) return true;
+        if (CrossplayService.BoundBedrockPort(Config) is not { } port) return true;
 
         var owners = _host.BedrockPortOwners?.Invoke();
         if (owners is not null && owners.TryGetValue(port, out var owner))
         {
-            _host.Say(Localizer.Format("Msg_NativeBedrockPortHeldFmt",
+            _host.Say(Localizer.Format(bedrock ? "Msg_BedrockPortHeldFmt" : "Msg_NativeBedrockPortHeldFmt",
                 port, owner, SuggestedBedrockPort(owners)));
             return false;
         }
@@ -111,7 +114,7 @@ public sealed class StartPreflight
         // Only what is bound this very moment: a stopped server's reservation was the check above.
         if (!_ports.IsUdpPortInUse(port) && !_ports.IsPortInUse(port)) return true;
 
-        _host.Say(Localizer.Format("Msg_NativeBedrockPortBusyFmt", port, SuggestedBedrockPort(owners)));
+        _host.Say(Localizer.Format(bedrock ? "Msg_BedrockPortBusyFmt" : "Msg_NativeBedrockPortBusyFmt", port, SuggestedBedrockPort(owners)));
         return false;
     }
 

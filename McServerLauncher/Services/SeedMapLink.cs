@@ -1,4 +1,5 @@
 using System.Globalization;
+using McServerLauncher.Models;
 
 namespace McServerLauncher.Services;
 
@@ -59,6 +60,16 @@ public static class SeedMapLink
         if (PlatformFor(gameVersion) is { } platform) url += "&platform=" + platform;
         return url + "&dimension=overworld";
     }
+
+    /// <summary>
+    /// The seed map for a server's world. A Bedrock world grows its structures elsewhere than a Java
+    /// one of the same seed, so it needs a map of its own edition.
+    /// </summary>
+    public static string For(long seed, ServerConfig server) =>
+        ServerTypeCatalog.IsBedrock(server.Type)
+            ? $"https://www.chunkbase.com/apps/seed-map#seed={seed.ToString(CultureInfo.InvariantCulture)}&platform=bedrock"
+              + "&dimension=overworld"
+            : For(seed, server.GameVersion);
 
     /// <summary>Chunkbase's id for a Minecraft version, or null when it should be left to the site.</summary>
     internal static string? PlatformFor(string? gameVersion)

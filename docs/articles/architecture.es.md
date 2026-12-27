@@ -572,6 +572,34 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
     salida normal y todo lo demás sigue siendo error.
   - Responde a `tick query` como vanilla, así que la tarjeta Rendimiento lo mide. `PerformanceAdvice` no le ofrece
     cambios de ajustes: sus consejos son sobre Java.
+- **Bedrock** — el Bedrock Dedicated Server de Mojang. Es `Native`, con un `server.properties` de otra clase:
+  `BedrockServer` guarda los nombres que cambian (`server-name`, `allow-list`, `worlds/<level-name>`).
+  - **`BedrockReleases`** pregunta a Mojang la compilación actual de un canal y **`BedrockInstall`** la descarga, solo desde
+    `TrustedHosts.BedrockDownloads`. No hay suma publicada: se comprueba el MD5 que envía el servidor y, en Windows, la
+    firma de Microsoft del programa. Se descomprime junto al servidor y se mueve sin los archivos que son del dueño
+    (`server.properties`, las listas, `config/`, `worlds/`).
+  - **`BedrockPrevious`** hace que una actualización se pueda deshacer: Mojang solo sirve la última compilación, así que los
+    archivos que se reemplazan se mueven a `.bedrock-previous`, con la lista de los añadidos y el nombre de la copia del
+    mundo. Mientras dura, la carpeta se llama `.bedrock-undo`; encontrarla al arrancar significa que se cortó, y se deshace.
+    `BedrockUpdateViewModel` da los pasos: descargar con el servidor encendido, avisar, detener, copiar el mundo, cambiar
+    los archivos y arrancar. La copia emparejada con la versión anterior nunca se borra sola. Los archivos se mueven con
+    **`Patiently`**, que reintenta durante cinco segundos: en Windows un antivirus retiene lo que se acaba de escribir.
+  - **`BedrockConsole`** reescribe cada línea con la forma que leen los detectores, y lee la versión: una Preview escribe
+    `1.27.0-beta22` para la compilación que la lista de Mojang llama `1.27.0.22`. Las líneas de un jugador que entra, sale o
+    habla **aún no se han capturado**, así que no se sigue a nadie por la consola: **`BedrockPlayerCount`** pregunta con
+    `list`, y sin respuesta cuenta como «no se sabe», nunca como vacío, para el apagado y las actualizaciones automáticas.
+  - **`BedrockRules`** guarda las reglas de un mundo en `.bedrock-rules.json`, para enseñarlas con el servidor apagado y
+    enviar al arrancar las que se cambiaron. **`BedrockWorlds`** lista, elige, trae y guarda mundos. **`BedrockPacks`** lee los
+    manifiestos con tolerancia, descomprime con `BoundedZip` y escribe `world_behavior_packs.json` y `world_resource_packs.json`.
+    Cuando dos cambian lo mismo gana el primero del archivo, medido en la 1.26.71.1 con dos packs de comportamiento.
+  - **`BedrockStatus`** pregunta al servidor encendido su número de protocolo (`GET /v1/join`), que se guarda en
+    `ServerConfig.BedrockProtocol` para que la app conteste con el mismo mientras duerme. Sin nadie dentro, se
+    ha visto al servidor escuchar en su puerto TCP y en el UDP 7551 (la red local) y no en su puerto UDP; cuándo abre ese no
+    se ha visto con un cliente real.
+  - El servidor se inventa una identidad en cada arranque hasta que se le pide `serveridentity save`, que la app envía una vez.
+    La clave de `keys/` es privada: nunca se registra, se enseña ni se envía.
+  - `BedrockSettings` tiene una fila por ajuste; uno nuevo es una fila y sus textos. Sus túneles serían uno TCP y otro UDP, y
+    la app aún no los crea: `PlayitEnabled` es siempre falso en este tipo.
 - **`ServerJarInstaller`** — el único sitio que sabe cómo se obtiene cada tipo. Lo llaman el panel de nuevo servidor y
   la página Tipo y versión de la configuración; antes la cadena estaba escrita en los dos, y un tipo presente en uno y ausente en el otro
   producía un servidor Vanilla sin decir nada.
@@ -1831,7 +1859,8 @@ pueden leer no lo despierta nadie hasta que se pueda.
 intente entrar*) deja al dueño abrirlo a cualquiera igualmente.
 
 **Los jugadores de Bedrock también lo despiertan**, con `NetherNetWakeListener`, cuando el servidor
-tiene crossplay. Desde Bedrock 26.60 el cliente empieza con HTTP normal por TCP a la dirección que
+tiene crossplay o es un
+servidor de Bedrock, cuyo propio puerto se ocupa entonces en TCP y UDP, sin escucha de Java. Desde Bedrock 26.60 el cliente empieza con HTTP normal por TCP a la dirección que
 le han dado, y solo después juega por WebRTC sobre UDP; Geyser contesta esa petición en el mismo
 número que su puerto de Bedrock. Mientras el servidor duerme no contesta nadie, la conexión se
 rechaza y el cliente muestra un error genérico. Por eso el controlador ocupa también ese puerto TCP

@@ -290,6 +290,7 @@ public sealed partial class DetailAreaViewModel : ObservableObject
         _host.Save();
         server.RefreshFromDisk();
         await server.Players.FollowSavedPropertiesAsync(saved.PropertyChanges);
+        server.ApplySavedToBedrock(saved.PropertyChanges);
         if (server.Name != saved.OldName) _host.RenameTunnels(server, saved.OldName);
         if (saved.BedrockPortChanged) _ = server.RefreshTunnelInfoAsync();
         if (saved.JavaPortChanged)

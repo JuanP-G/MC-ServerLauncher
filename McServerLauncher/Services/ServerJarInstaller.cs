@@ -31,11 +31,16 @@ public class ServerJarInstaller
     private readonly PurpurService _purpur;
     private readonly PumpkinService _pumpkin;
     private readonly ServerCreationService _creation;
+    private readonly BedrockReleases _bedrockReleases;
+    private readonly BedrockInstall _bedrock;
 
     public ServerJarInstaller(
         MinecraftVersionService? versions = null, ModLoaderService? mods = null, PaperService? paper = null,
-        PurpurService? purpur = null, ServerCreationService? creation = null, PumpkinService? pumpkin = null)
+        PurpurService? purpur = null, ServerCreationService? creation = null, PumpkinService? pumpkin = null,
+        BedrockReleases? bedrockReleases = null, BedrockInstall? bedrock = null)
     {
+        _bedrockReleases = bedrockReleases ?? new BedrockReleases();
+        _bedrock = bedrock ?? new BedrockInstall();
         _pumpkin = pumpkin ?? new PumpkinService();
         _versions = versions ?? new MinecraftVersionService();
         _mods = mods ?? new ModLoaderService();
@@ -73,7 +78,7 @@ public class ServerJarInstaller
     {
         ServerType.Vanilla, ServerType.Paper, ServerType.Purpur,
         ServerType.Fabric, ServerType.Forge, ServerType.NeoForge, ServerType.Pumpkin,
-        ServerType.Horizon
+        ServerType.Horizon, ServerType.Bedrock
     };
 
     /// <summary>
@@ -122,6 +127,8 @@ public class ServerJarInstaller
                 return InstallPumpkinAsync(folder, log, ct);
             case ServerType.Horizon:
                 return InstallHorizonAsync(log, ct);
+            case ServerType.Bedrock:
+                return InstallBedrockAsync(folder, preview: false, log, ct);
             case ServerType.Vanilla:
                 return InstallVanillaAsync(folder,
                     details ?? throw new ArgumentNullException(nameof(details)), log, ct);
@@ -131,6 +138,17 @@ public class ServerJarInstaller
                 throw new UserFacingException(
                     Localizer.Format("Msg_TypeNotInstallableFmt", type));
         }
+    }
+
+    /// <summary>Puts the current build of a channel of the Bedrock server into <paramref name="folder"/>.</summary>
+    /// <remarks>Apart from <see cref="InstallAsync"/> because of the channel, which no other type has.</remarks>
+    public virtual async Task<InstallResult> InstallBedrockAsync(string folder, bool preview,
+        IProgress<string>? log, CancellationToken ct = default)
+    {
+        log?.Report(Localizer.Get("Msg_BedrockResolving"));
+        var release = await _bedrockReleases.GetLatestAsync(preview, ct);
+        await _bedrock.InstallAsync(release, folder, log, ct);
+        return new InstallResult(BedrockServer.ExecutableName, string.Empty, string.Empty, release.Version);
     }
 
     private async Task<InstallResult> InstallFabricAsync(string folder, string mcVersion, string? pinned,

@@ -1799,4 +1799,325 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Unit_GbFmt" xml:space="preserve"><value>{0} GB</value></data>
   <data name="Uptime_HmsFmt" xml:space="preserve"><value>{0}h {1}m {2}s</value></data>
   <data name="Uptime_MsFmt" xml:space="preserve"><value>{0}m {1}s</value></data>
+  <data name="TypeDesc_Bedrock" xml:space="preserve"><value>Mojang's official server. No Java.</value></data>
+  <data name="Cs_TypeGroupBedrock" xml:space="preserve"><value>Bedrock Edition · phone, console and Windows</value></data>
+  <data name="Badge_Official" xml:space="preserve"><value>Official</value></data>
+  <data name="Badge_Packs" xml:space="preserve"><value>Packs</value></data>
+  <data name="Bedrock_VersionNote" xml:space="preserve"><value>Phones and consoles update themselves and can only join a server on their same version. That is why the latest one is always installed.</value></data>
+  <data name="Bedrock_Stable" xml:space="preserve"><value>Stable</value></data>
+  <data name="Bedrock_Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Bedrock_PreviewNote" xml:space="preserve"><value>Mojang's test version. Only people with Minecraft Preview installed can join.</value></data>
+  <data name="Bedrock_MemoryNote" xml:space="preserve"><value>Bedrock does not use Java's memory: it takes what it needs, with nothing to set.</value></data>
+  <data name="Bedrock_InviteOnly" xml:space="preserve"><value>Only the people I invite (recommended)</value></data>
+  <data name="Bedrock_InviteOnlyHint" xml:space="preserve"><value>Type their Xbox player name, with its spaces if it has any.</value></data>
+  <data name="Bedrock_Anyone" xml:space="preserve"><value>Anyone who has the address</value></data>
+  <data name="Bedrock_AnyoneHint" xml:space="preserve"><value>They have to be signed in with their Microsoft account.</value></data>
+  <data name="Eula_AcceptBedrock" xml:space="preserve"><value>I accept the Minecraft EULA and privacy policy</value></data>
+  <data name="Eula_PrivacyTip" xml:space="preserve"><value>Read the privacy policy (opens the browser)</value></data>
+  <data name="Guests_Title" xml:space="preserve"><value>Guest list</value></data>
+  <data name="Guests_Desc" xml:space="preserve"><value>Only the people on this list can join. Adding or removing someone applies at once, without saving.</value></data>
+  <data name="Guests_Placeholder" xml:space="preserve"><value>Xbox player name</value></data>
+  <data name="Guests_Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Guests_RemoveFmt" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="Guests_Empty" xml:space="preserve"><value>Nobody is on the list yet.</value></data>
+  <data name="Guests_BadName" xml:space="preserve"><value>That cannot be a player name. Type it as it appears on their Xbox profile.</value></data>
+  <data name="Msg_BedrockNoGuests" xml:space="preserve"><value>Add at least one person to the guest list (start with yourself), or choose to let in anyone who has the address.</value></data>
+  <data name="Msg_BedrockGuestsUnreadableFmt" xml:space="preserve"><value>The guest list ({0}) cannot be read, so it was left as it is. Open it and fix it, or delete it to start a new one.</value></data>
+  <data name="Msg_BedrockGuestsKept" xml:space="preserve"><value>The folder already had a guest list: it is kept as it was.</value></data>
+  <data name="Msg_BedrockResolving" xml:space="preserve"><value>Looking for the latest Bedrock version…</value></data>
+  <data name="Msg_BedrockDownloadingFmt" xml:space="preserve"><value>Downloading Bedrock server {0} ({1} MB)…</value></data>
+  <data name="Msg_BedrockDownloading" xml:space="preserve"><value>Downloading the Bedrock server…</value></data>
+  <data name="Msg_BedrockUnpacking" xml:space="preserve"><value>Unpacking the files…</value></data>
+  <data name="Msg_BedrockNoBuild" xml:space="preserve"><value>Mojang does not publish the Bedrock server for this system: only for Windows and Linux.</value></data>
+  <data name="Msg_BedrockNoRelease" xml:space="preserve"><value>Mojang gave no Bedrock version to download. Try again in a while.</value></data>
+  <data name="Msg_BedrockNotSigned" xml:space="preserve"><value>The downloaded program is not signed by Microsoft, so it was not installed. Try again.</value></data>
+  <data name="Msg_BedrockBadArchive" xml:space="preserve"><value>The downloaded file is incomplete or damaged. Try again.</value></data>
+  <data name="Msg_BedrockEulaRequired" xml:space="preserve"><value>To install the Bedrock server, the Minecraft EULA and privacy policy have to be accepted first.</value></data>
+  <data name="Msg_BedrockBackupNotReady" xml:space="preserve"><value>The server did not get the world's files ready in time, so no backup was made. Try again, or stop the server first.</value></data>
+  <data name="Msg_BedrockConfigRefused" xml:space="preserve"><value>[Launcher] The server did not accept its configuration and closed. The error line above says which setting it is; fix it in Configure and start it again.</value></data>
+  <data name="Msg_BedrockPortHeldFmt" xml:space="preserve"><value>[Launcher] Port {0} is already used by "{1}", which is running, so players would end up on one server or the other at random. Stop it, or change the port in Configure › Network; {2} is free.</value></data>
+  <data name="Msg_BedrockPortBusyFmt" xml:space="preserve"><value>[Launcher] Another program is already using port {0}. Close it, or change the port in Configure › Network; {1} is free.</value></data>
+  <data name="Crossplay_IsBedrock" xml:space="preserve"><value>This is already a Bedrock server: phones and consoles join it directly.</value></data>
+  <data name="Bds_Name" xml:space="preserve"><value>Name in the server list</value></data>
+  <data name="Bds_NameDesc" xml:space="preserve"><value>What players see on their phone or console. No colours or picture: Bedrock does not show them.</value></data>
+  <data name="Bds_PortDesc" xml:space="preserve"><value>Bedrock uses the same number over TCP and UDP. The app does not let two servers share it.</value></data>
+  <data name="Bds_OnlineMode" xml:space="preserve"><value>Require a Microsoft account</value></data>
+  <data name="Bds_OnlineModeDesc" xml:space="preserve"><value>Checks that everyone is who they say they are. Turning it off only works on your own network, and the guest list has to be turned off too.</value></data>
+  <data name="Bds_ListNeedsAccounts" xml:space="preserve"><value>The guest list needs a Microsoft account to be required. Turn that on or turn the list off: like this, the server does not start.</value></data>
+  <data name="Bds_FileDesc" xml:space="preserve"><value>Every setting of the server is here, including the ones these pages do not show. They are read when it starts.</value></data>
+  <data name="Bds_OpenFile" xml:space="preserve"><value>Open the file</value></data>
+  <data name="Bds_FileMissing" xml:space="preserve"><value>The file is not in the server's folder.</value></data>
+  <data name="Bds_GamemodeDesc" xml:space="preserve"><value>The one every new player starts with.</value></data>
+  <data name="Bds_ForceGamemode" xml:space="preserve"><value>Give everyone this mode when they join</value></data>
+  <data name="Bds_ForceGamemodeDesc" xml:space="preserve"><value>Also people who were already playing in another mode.</value></data>
+  <data name="Bds_MaxPlayersDesc" xml:space="preserve"><value>How many can be connected at once.</value></data>
+  <data name="Bds_Cheats" xml:space="preserve"><value>Allow cheats</value></data>
+  <data name="Bds_CheatsDesc" xml:space="preserve"><value>Operators can use commands such as /give or /tp inside the game.</value></data>
+  <data name="Bds_IdleKick" xml:space="preserve"><value>Kick players who do not move</value></data>
+  <data name="Bds_IdleKickDesc" xml:space="preserve"><value>Minutes standing still before being disconnected. 0 = never.</value></data>
+  <data name="Bds_PackRequired" xml:space="preserve"><value>Require the world's texture packs</value></data>
+  <data name="Bds_PackRequiredDesc" xml:space="preserve"><value>Anyone who does not want to download them cannot join.</value></data>
+  <data name="Bds_ViewDistDesc" xml:space="preserve"><value>How far the world can be seen, in chunks of 16 blocks. More distance uses more memory and bandwidth.</value></data>
+  <data name="Bds_TickDist" xml:space="preserve"><value>Active distance</value></data>
+  <data name="Bds_TickDistDesc" xml:space="preserve"><value>How far away crops grow and animals move. Between 4 and 12.</value></data>
+  <data name="Bds_ClientChunks" xml:space="preserve"><value>Let each device draw what is far away</value></data>
+  <data name="Bds_ClientChunksDesc" xml:space="preserve"><value>Takes work off the server: the phone or console generates the landscape in the background.</value></data>
+  <data name="Bds_GroupTickAreas" xml:space="preserve"><value>Always active areas</value></data>
+  <data name="Bds_TickAreas" xml:space="preserve"><value>How many areas can be saved</value></data>
+  <data name="Bds_TickAreasDesc" xml:space="preserve"><value>Existing ones are not deleted when the number goes down. 0 = no limit.</value></data>
+  <data name="Bds_TickAreaSize" xml:space="preserve"><value>Largest size of a new area</value></data>
+  <data name="Bds_TickAreaSizeDesc" xml:space="preserve"><value>In chunks of 16 blocks. 0 = no limit.</value></data>
+  <data name="Bds_TickAreaPack" xml:space="preserve"><value>Most that each pack can keep active</value></data>
+  <data name="Bds_TickAreaPackDesc" xml:space="preserve"><value>In chunks of 16 blocks. A high number uses more memory. 0 = no limit.</value></data>
+  <data name="Bds_GroupCheats" xml:space="preserve"><value>Against cheating</value></data>
+  <data name="Bds_Movement" xml:space="preserve"><value>Watch movement</value></data>
+  <data name="Bds_MovementDesc" xml:space="preserve"><value>Corrects anyone who flies or runs too fast.</value></data>
+  <data name="Bds_Dismount" xml:space="preserve"><value>Watch getting off mounts and boats</value></data>
+  <data name="Bds_DismountDesc" xml:space="preserve"><value>Corrects the position when getting off.</value></data>
+  <data name="Bds_Interactions" xml:space="preserve"><value>Watch dealings with animals and other players</value></data>
+  <data name="Bds_InteractionsDesc" xml:space="preserve"><value>Stricter when hitting, riding or trading.</value></data>
+  <data name="Bds_AttackKind" xml:space="preserve"><value>Impossible hits</value></data>
+  <data name="Bds_AttackKindDesc" xml:space="preserve"><value>Attacks that do not match the item in the player's hand.</value></data>
+  <data name="Bds_AttackRange" xml:space="preserve"><value>Hits from too far away</value></data>
+  <data name="Bds_AttackRangeDesc" xml:space="preserve"><value>Attacks beyond the normal reach.</value></data>
+  <data name="Bds_AttackMargin" xml:space="preserve"><value>Leeway for hits</value></data>
+  <data name="Bds_AttackMarginDesc" xml:space="preserve"><value>Extra blocks forgiven because of lag.</value></data>
+  <data name="Bds_PositionMargin" xml:space="preserve"><value>Leeway for position</value></data>
+  <data name="Bds_PositionMarginDesc" xml:space="preserve"><value>Higher corrects less; above 1, more cheats get through.</value></data>
+  <data name="Bds_Aim" xml:space="preserve"><value>Aiming precision</value></data>
+  <data name="Bds_AimDesc" xml:space="preserve"><value>How closely what a player does must match where they look. 1 = exactly.</value></data>
+  <data name="Bds_Reach" xml:space="preserve"><value>Reach when breaking blocks</value></data>
+  <data name="Bds_ReachDesc" xml:space="preserve"><value>Multiplies the normal distance.</value></data>
+  <data name="Bds_Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Bds_Observe" xml:space="preserve"><value>Only watch</value></data>
+  <data name="Bds_Enforce" xml:space="preserve"><value>Prevent it</value></data>
+  <data name="Bds_GroupTogether" xml:space="preserve"><value>Getting along</value></data>
+  <data name="Bds_Chat" xml:space="preserve"><value>Chat</value></data>
+  <data name="Bds_ChatDesc" xml:space="preserve"><value>No chat: whoever writes is told it is off. Hidden: only operators see it.</value></data>
+  <data name="Bds_ChatNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Bds_ChatDropped" xml:space="preserve"><value>No chat</value></data>
+  <data name="Bds_ChatDisabled" xml:space="preserve"><value>Hidden</value></data>
+  <data name="Bds_NoInteraction" xml:space="preserve"><value>Stop players getting in each other's way</value></data>
+  <data name="Bds_NoInteractionDesc" xml:space="preserve"><value>Everyone ignores the others when building or interacting.</value></data>
+  <data name="Bds_NoSkins" xml:space="preserve"><value>Remove custom skins</value></data>
+  <data name="Bds_NoSkinsDesc" xml:space="preserve"><value>Only the ones from the store and the game are shown.</value></data>
+  <data name="Bds_Lan" xml:space="preserve"><value>Announce it on the home network</value></data>
+  <data name="Bds_LanDesc" xml:space="preserve"><value>Phones and consoles on your network see it under "Friends" without typing the address.</value></data>
+  <data name="Bds_Permission" xml:space="preserve"><value>Permission for first-time players</value></data>
+  <data name="Bds_PermissionDesc" xml:space="preserve"><value>Visitor: can only look. Member: plays and builds. Operator: can also use commands.</value></data>
+  <data name="Bds_Visitor" xml:space="preserve"><value>Visitor</value></data>
+  <data name="Bds_Member" xml:space="preserve"><value>Member</value></data>
+  <data name="Bds_Operator" xml:space="preserve"><value>Operator</value></data>
+  <data name="Bds_Threads" xml:space="preserve"><value>Processor threads</value></data>
+  <data name="Bds_ThreadsDesc" xml:space="preserve"><value>The most it can use. 0 = all of them.</value></data>
+  <data name="Bds_SlowWarning" xml:space="preserve"><value>Warn when it is slow</value></data>
+  <data name="Bds_SlowWarningDesc" xml:space="preserve"><value>Milliseconds one step of the game may take before the console warns. 0 = never warn.</value></data>
+  <data name="Bds_SlowCooldown" xml:space="preserve"><value>Pause between warnings</value></data>
+  <data name="Bds_SlowCooldownDesc" xml:space="preserve"><value>Minutes it waits before warning again.</value></data>
+  <data name="Bds_CompressFrom" xml:space="preserve"><value>Compress from</value></data>
+  <data name="Bds_CompressFromDesc" xml:space="preserve"><value>Size in bytes of the data sent. A high number uses less processor and more bandwidth.</value></data>
+  <data name="Bds_CompressWith" xml:space="preserve"><value>Kind of compression</value></data>
+  <data name="Bds_CompressWithDesc" xml:space="preserve"><value>zlib takes less room; snappy uses less processor.</value></data>
+  <data name="Bds_Zlib" xml:space="preserve"><value>zlib</value></data>
+  <data name="Bds_Snappy" xml:space="preserve"><value>snappy</value></data>
+  <data name="Bds_BuildRatio" xml:space="preserve"><value>How much landscape the server generates</value></data>
+  <data name="Bds_BuildRatioDesc" xml:space="preserve"><value>Each device draws the rest. On automatic, the server decides.</value></data>
+  <data name="Bds_BuildAuto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="Bds_Build25" xml:space="preserve"><value>A quarter</value></data>
+  <data name="Bds_Build50" xml:space="preserve"><value>Half</value></data>
+  <data name="Bds_Build75" xml:space="preserve"><value>Three quarters</value></data>
+  <data name="Bds_Build100" xml:space="preserve"><value>All of it</value></data>
+  <data name="Bds_GroupLog" xml:space="preserve"><value>Pack errors</value></data>
+  <data name="Bds_LogConsole" xml:space="preserve"><value>Show pack errors in the console</value></data>
+  <data name="Bds_LogConsoleDesc" xml:space="preserve"><value>Useful when a pack does not work as it should.</value></data>
+  <data name="Bds_LogFile" xml:space="preserve"><value>Save them to a file too</value></data>
+  <data name="Bds_LogFileDesc" xml:space="preserve"><value>It is created in the server's folder.</value></data>
+  <data name="Bds_LogLevel" xml:space="preserve"><value>How much detail</value></data>
+  <data name="Bds_LogLevelDesc" xml:space="preserve"><value>Each option also includes what the ones before it show.</value></data>
+  <data name="Bds_LogError" xml:space="preserve"><value>Errors only</value></data>
+  <data name="Bds_LogWarning" xml:space="preserve"><value>Warnings</value></data>
+  <data name="Bds_LogInfo" xml:space="preserve"><value>Information</value></data>
+  <data name="Bds_LogVerbose" xml:space="preserve"><value>Everything</value></data>
+  <data name="Rule_Pvp" xml:space="preserve"><value>PvP</value></data>
+  <data name="Rule_PvpDesc" xml:space="preserve"><value>Players can hurt each other.</value></data>
+  <data name="Rule_KeepInventory" xml:space="preserve"><value>Keep inventory</value></data>
+  <data name="Rule_KeepInventoryDesc" xml:space="preserve"><value>Nothing is lost on death.</value></data>
+  <data name="Rule_Coordinates" xml:space="preserve"><value>Show coordinates</value></data>
+  <data name="Rule_CoordinatesDesc" xml:space="preserve"><value>Each player sees where they are.</value></data>
+  <data name="Rule_Days" xml:space="preserve"><value>Show days played</value></data>
+  <data name="Rule_DaysDesc" xml:space="preserve"><value>Shown next to the coordinates.</value></data>
+  <data name="Rule_DayCycle" xml:space="preserve"><value>Time passes</value></data>
+  <data name="Rule_DayCycleDesc" xml:space="preserve"><value>Day and night follow each other.</value></data>
+  <data name="Rule_Weather" xml:space="preserve"><value>Weather changes</value></data>
+  <data name="Rule_WeatherDesc" xml:space="preserve"><value>It rains and there are storms.</value></data>
+  <data name="Rule_Fire" xml:space="preserve"><value>Fire spreads</value></data>
+  <data name="Rule_FireDesc" xml:space="preserve"><value>It can burn wooden houses.</value></data>
+  <data name="Rule_Tnt" xml:space="preserve"><value>TNT explodes</value></data>
+  <data name="Rule_TntDesc" xml:space="preserve"><value>Otherwise it breaks nothing.</value></data>
+  <data name="Rule_MobGriefing" xml:space="preserve"><value>Mobs break blocks</value></data>
+  <data name="Rule_MobGriefingDesc" xml:space="preserve"><value>Creepers and endermen, for example.</value></data>
+  <data name="Rule_MobSpawning" xml:space="preserve"><value>Mobs and animals appear</value></data>
+  <data name="Rule_MobSpawningDesc" xml:space="preserve"><value>Naturally.</value></data>
+  <data name="Rule_Regeneration" xml:space="preserve"><value>Eating restores health</value></data>
+  <data name="Rule_RegenerationDesc" xml:space="preserve"><value>With a full hunger bar.</value></data>
+  <data name="Rule_Respawn" xml:space="preserve"><value>Respawn at once</value></data>
+  <data name="Rule_RespawnDesc" xml:space="preserve"><value>Without the death screen.</value></data>
+  <data name="Rule_Phantoms" xml:space="preserve"><value>Phantoms if you do not sleep</value></data>
+  <data name="Rule_PhantomsDesc" xml:space="preserve"><value>They come after three nights awake.</value></data>
+  <data name="Rule_FallDamage" xml:space="preserve"><value>Fall damage</value></data>
+  <data name="Rule_FallDamageDesc" xml:space="preserve"><value>When falling from high up.</value></data>
+  <data name="Rule_FireDamage" xml:space="preserve"><value>Fire damage</value></data>
+  <data name="Rule_FireDamageDesc" xml:space="preserve"><value>Lava counts too.</value></data>
+  <data name="Rule_Drowning" xml:space="preserve"><value>Drowning damage</value></data>
+  <data name="Rule_DrowningDesc" xml:space="preserve"><value>When out of air under water.</value></data>
+  <data name="Rule_Freeze" xml:space="preserve"><value>Freezing damage</value></data>
+  <data name="Rule_FreezeDesc" xml:space="preserve"><value>Inside powder snow.</value></data>
+  <data name="Rule_Sleeping" xml:space="preserve"><value>How many must sleep</value></data>
+  <data name="Rule_SleepingDesc" xml:space="preserve"><value>Percentage of players needed to skip the night.</value></data>
+  <data name="Rule_SpawnRadius" xml:space="preserve"><value>Spawn area</value></data>
+  <data name="Rule_SpawnRadiusDesc" xml:space="preserve"><value>Blocks around the start where players appear.</value></data>
+  <data name="Rule_TickSpeed" xml:space="preserve"><value>Crop speed</value></data>
+  <data name="Rule_TickSpeedDesc" xml:space="preserve"><value>Higher grows faster and works the server harder. 0 = no growth.</value></data>
+  <data name="Rule_BlockDrops" xml:space="preserve"><value>Blocks drop items</value></data>
+  <data name="Rule_BlockDropsDesc" xml:space="preserve"><value>When broken.</value></data>
+  <data name="Rule_MobLoot" xml:space="preserve"><value>Mobs drop items</value></data>
+  <data name="Rule_MobLootDesc" xml:space="preserve"><value>When killed.</value></data>
+  <data name="Rule_EntityDrops" xml:space="preserve"><value>Boats and minecarts drop items</value></data>
+  <data name="Rule_EntityDropsDesc" xml:space="preserve"><value>When broken.</value></data>
+  <data name="Rule_TntDecay" xml:space="preserve"><value>TNT destroys items</value></data>
+  <data name="Rule_TntDecayDesc" xml:space="preserve"><value>Some of the blocks it breaks are lost.</value></data>
+  <data name="Rule_BedsExplode" xml:space="preserve"><value>Beds explode in the Nether</value></data>
+  <data name="Rule_BedsExplodeDesc" xml:space="preserve"><value>And respawn anchors outside it.</value></data>
+  <data name="Rule_Projectiles" xml:space="preserve"><value>Projectiles break blocks</value></data>
+  <data name="Rule_ProjectilesDesc" xml:space="preserve"><value>An arrow on a pot, for example.</value></data>
+  <data name="Rule_Recipes" xml:space="preserve"><value>Recipes are discovered</value></data>
+  <data name="Rule_RecipesDesc" xml:space="preserve"><value>They show in the book as you find materials.</value></data>
+  <data name="Rule_LimitedCrafting" xml:space="preserve"><value>Craft only what is discovered</value></data>
+  <data name="Rule_LimitedCraftingDesc" xml:space="preserve"><value>Without the recipe in the book it cannot be made.</value></data>
+  <data name="Rule_RecipeMessages" xml:space="preserve"><value>Announce new recipes</value></data>
+  <data name="Rule_RecipeMessagesDesc" xml:space="preserve"><value>With a message on screen.</value></data>
+  <data name="Rule_DeathMessages" xml:space="preserve"><value>Announce deaths</value></data>
+  <data name="Rule_DeathMessagesDesc" xml:space="preserve"><value>Everyone reads it in the chat.</value></data>
+  <data name="Rule_Locator" xml:space="preserve"><value>Bar that points to the others</value></data>
+  <data name="Rule_LocatorDesc" xml:space="preserve"><value>It shows which way each player is.</value></data>
+  <data name="Rule_Tags" xml:space="preserve"><value>Show where an item can be used</value></data>
+  <data name="Rule_TagsDesc" xml:space="preserve"><value>Only on items with that limit, in adventure maps.</value></data>
+  <data name="Rule_Border" xml:space="preserve"><value>Effect on border blocks</value></data>
+  <data name="Rule_BorderDesc" xml:space="preserve"><value>Particles where nobody can pass.</value></data>
+  <data name="Rule_CommandBlocks" xml:space="preserve"><value>Command blocks</value></data>
+  <data name="Rule_CommandBlocksDesc" xml:space="preserve"><value>The ones in the world work.</value></data>
+  <data name="Rule_CommandBlockOutput" xml:space="preserve"><value>Command blocks report</value></data>
+  <data name="Rule_CommandBlockOutputDesc" xml:space="preserve"><value>They write what they do in the operators’ chat.</value></data>
+  <data name="Rule_Feedback" xml:space="preserve"><value>Commands answer</value></data>
+  <data name="Rule_FeedbackDesc" xml:space="preserve"><value>Whoever types a command sees whether it worked.</value></data>
+  <data name="Rule_ChainLength" xml:space="preserve"><value>Chained command blocks</value></data>
+  <data name="Rule_ChainLengthDesc" xml:space="preserve"><value>How many can run one after another at most.</value></data>
+  <data name="Rule_FunctionLimit" xml:space="preserve"><value>Commands per function</value></data>
+  <data name="Rule_FunctionLimitDesc" xml:space="preserve"><value>How many a pack can run at once.</value></data>
+  <data name="Rules_Title" xml:space="preserve"><value>World rules</value></data>
+  <data name="Rules_Hint" xml:space="preserve"><value>With the server running they change at once. If it is stopped, the app keeps them and applies them when it starts.</value></data>
+  <data name="Rules_All" xml:space="preserve"><value>Show every rule</value></data>
+  <data name="Rules_Fewer" xml:space="preserve"><value>Show only the main ones</value></data>
+  <data name="Worlds_Title" xml:space="preserve"><value>This server’s worlds</value></data>
+  <data name="Worlds_Hint" xml:space="preserve"><value>Only one is played at a time. Choosing another does not delete the one before.</value></data>
+  <data name="Worlds_InUse" xml:space="preserve"><value>in use</value></data>
+  <data name="Worlds_NotMade" xml:space="preserve"><value>made when the server starts</value></data>
+  <data name="Worlds_SeedFmt" xml:space="preserve"><value>Seed {0}</value></data>
+  <data name="Worlds_Export" xml:space="preserve"><value>Save as .mcworld</value></data>
+  <data name="Worlds_Import" xml:space="preserve"><value>Bring a world</value></data>
+  <data name="Worlds_New" xml:space="preserve"><value>New world</value></data>
+  <data name="Worlds_Name" xml:space="preserve"><value>World name</value></data>
+  <data name="Worlds_Seed" xml:space="preserve"><value>Seed (optional)</value></data>
+  <data name="Worlds_Create" xml:space="preserve"><value>Create world</value></data>
+  <data name="Worlds_NeedsStopped" xml:space="preserve"><value>Stop the server to change world or make another.</value></data>
+  <data name="Worlds_NameTaken" xml:space="preserve"><value>There is already a world with that name.</value></data>
+  <data name="Worlds_NameEmpty" xml:space="preserve"><value>Type a name for the world.</value></data>
+  <data name="Worlds_ImportedFmt" xml:space="preserve"><value>“{0}” is on the list. Choose it to play in it.</value></data>
+  <data name="Worlds_ExportedFmt" xml:space="preserve"><value>World saved to {0}</value></data>
+  <data name="Worlds_Working" xml:space="preserve"><value>Working…</value></data>
+  <data name="Worlds_ExportFailed" xml:space="preserve"><value>The world could not be copied right now. Try again in a moment.</value></data>
+  <data name="Msg_BedrockNotAWorld" xml:space="preserve"><value>That file does not hold a Bedrock world.</value></data>
+  <data name="Msg_BedrockBackupOfAnotherWorldFmt" xml:space="preserve"><value>This backup is of the world “{0}”, and another one is being played. Choose that world in Configure &gt; World and restore it again.</value></data>
+  <data name="Bds_WorldHint" xml:space="preserve"><value>Which world is played and how much of it is kept active.</value></data>
+  <data name="Bds_AdvancedHint" xml:space="preserve"><value>Folder, performance and error log.</value></data>
+  <data name="Bds_LoaderHint" xml:space="preserve"><value>Which version of Bedrock the server uses and how it stays up to date.</value></data>
+  <data name="Bds_SeedUnknown" xml:space="preserve"><value>Not known yet. Start the server once so that it makes the world.</value></data>
+  <data name="New_GroupVersionPort" xml:space="preserve"><value>Version and port</value></data>
+  <data name="Packs" xml:space="preserve"><value>Packs</value></data>
+  <data name="BedrockUpdate_Title" xml:space="preserve"><value>Bedrock version</value></data>
+  <data name="BedrockUpdate_AvailableFmt" xml:space="preserve"><value>There is a new version: {0}</value></data>
+  <data name="BedrockUpdate_OlderFmt" xml:space="preserve"><value>That channel has {0}, older than yours</value></data>
+  <data name="BedrockUpdate_UpToDate" xml:space="preserve"><value>You have the latest version</value></data>
+  <data name="BedrockUpdate_Unknown" xml:space="preserve"><value>Your version is not known. It will be once the server starts.</value></data>
+  <data name="BedrockUpdate_UnknownVersion" xml:space="preserve"><value>previous version</value></data>
+  <data name="BedrockUpdate_HaveFmt" xml:space="preserve"><value>You have {0}.</value></data>
+  <data name="BedrockUpdate_BehindFmt" xml:space="preserve"><value>You have {0}. Anyone whose phone or console has already updated may not be able to join.</value></data>
+  <data name="BedrockUpdate_Steps" xml:space="preserve"><value>It downloads the official version and checks it, tells the players, stops the server and copies the world. Worlds, packs, guests, permissions, identity and settings are kept, and it starts again if it was running.</value></data>
+  <data name="BedrockUpdate_Now" xml:space="preserve"><value>Update now</value></data>
+  <data name="BedrockUpdate_SwitchFmt" xml:space="preserve"><value>Switch to {0}</value></data>
+  <data name="BedrockUpdate_When" xml:space="preserve"><value>When to update</value></data>
+  <data name="BedrockUpdate_WhenDesc" xml:space="preserve"><value>Automatic waits until nobody is playing and always makes a backup first.</value></data>
+  <data name="BedrockUpdate_Notify" xml:space="preserve"><value>Tell me</value></data>
+  <data name="BedrockUpdate_Automatic" xml:space="preserve"><value>Automatic</value></data>
+  <data name="BedrockUpdate_Never" xml:space="preserve"><value>Never</value></data>
+  <data name="BedrockUpdate_Channel" xml:space="preserve"><value>Channel</value></data>
+  <data name="BedrockUpdate_ChannelDesc" xml:space="preserve"><value>Preview is the test version: only people with Minecraft Preview can join, and the world cannot go back.</value></data>
+  <data name="BedrockUpdate_Back" xml:space="preserve"><value>Go back to the previous version</value></data>
+  <data name="BedrockUpdate_BackFmt" xml:space="preserve"><value>{0}, kept on this PC. The world from before the update comes back too.</value></data>
+  <data name="BedrockUpdate_BackButtonFmt" xml:space="preserve"><value>Go back to {0}</value></data>
+  <data name="BedrockUpdate_BackConfirm" xml:space="preserve"><value>The server will stop and the world will go back to how it was before the update. What was built since is kept in a backup in case you want it. Continue?</value></data>
+  <data name="BedrockUpdate_BackupGone" xml:space="preserve"><value>The backup of the world from before the update is gone, and without it the previous version could not open it.</value></data>
+  <data name="BedrockUpdate_Repair" xml:space="preserve"><value>Repair the installation</value></data>
+  <data name="BedrockUpdate_RepairDesc" xml:space="preserve"><value>Puts the official files back without touching the world or the settings. Only with the latest version, the only one that can be downloaded.</value></data>
+  <data name="BedrockUpdate_RepairButton" xml:space="preserve"><value>Repair</value></data>
+  <data name="BedrockUpdate_Repaired" xml:space="preserve"><value>Installation repaired.</value></data>
+  <data name="BedrockUpdate_Checking" xml:space="preserve"><value>Looking for the latest version…</value></data>
+  <data name="BedrockUpdate_BackingUp" xml:space="preserve"><value>Backing up the world before updating…</value></data>
+  <data name="BedrockUpdate_InstallingFmt" xml:space="preserve"><value>Putting version {0} in place…</value></data>
+  <data name="BedrockUpdate_DoneFmt" xml:space="preserve"><value>The server now has version {0}.</value></data>
+  <data name="BedrockUpdate_Stopping" xml:space="preserve"><value>Stopping the server…</value></data>
+  <data name="BedrockUpdate_NotStopped" xml:space="preserve"><value>It could not begin because the server is not stopped or is busy. Try again in a moment.</value></data>
+  <data name="BedrockUpdate_TellPlayers" xml:space="preserve"><value>The server restarts in a few seconds to update.</value></data>
+  <data name="BedrockUpdate_NoticeFmt" xml:space="preserve"><value>There is a new Bedrock version ({0}). Anyone already updated may not be able to join.</value></data>
+  <data name="Packs_NotAPack" xml:space="preserve"><value>The file has no pack a Bedrock server can use.</value></data>
+  <data name="Packs_StopToReplace" xml:space="preserve"><value>Stop the server to replace or delete a pack that is already there.</value></data>
+  <data name="Packs_NoWorld" xml:space="preserve"><value>The world does not exist yet. Start the server once to create it, then turn the packs on here.</value></data>
+  <data name="Packs_UsedByFmt" xml:space="preserve"><value>“{0}” needs it. Turn that one off first.</value></data>
+  <data name="Packs_MissingNeed" xml:space="preserve"><value>Another pack it needs is missing. Add it to turn this one on.</value></data>
+  <data name="Packs_FromWorld" xml:space="preserve"><value>Comes inside the world</value></data>
+  <data name="Packs_HasNeeds" xml:space="preserve"><value>Needs another pack, which is turned on with it</value></data>
+  <data name="Packs_ConfirmDeleteFmt" xml:space="preserve"><value>Delete the pack “{0}” from this server? It is removed from the folder and cannot be undone.</value></data>
+  <data name="Packs_WorldBroughtFmt" xml:space="preserve"><value>World “{0}” added. Choose it in Settings, World.</value></data>
+  <data name="Packs_BroughtFmt" xml:space="preserve"><value>Added and turned on: {0}.</value></data>
+  <data name="Packs_BroughtNoWorldFmt" xml:space="preserve"><value>Added: {0}. It can be turned on once the world exists.</value></data>
+  <data name="Packs_BroughtMissingFmt" xml:space="preserve"><value>Added: {0}. Another pack is missing to turn everything on.</value></data>
+  <data name="Packs_Up" xml:space="preserve"><value>Move up</value></data>
+  <data name="Packs_Down" xml:space="preserve"><value>Move down</value></data>
+  <data name="Packs_Delete" xml:space="preserve"><value>Delete pack</value></data>
+  <data name="Packs_Drop" xml:space="preserve"><value>Drop a pack or a world here</value></data>
+  <data name="Packs_DropDesc" xml:space="preserve"><value>Files .mcpack, .mcaddon and .mcworld. The app opens them, checks they are complete and turns the packs on in this world.</value></data>
+  <data name="Packs_Choose" xml:space="preserve"><value>Choose a file</value></data>
+  <data name="Packs_NeedsRestart" xml:space="preserve"><value>Changes apply when the server restarts.</value></data>
+  <data name="Packs_Empty" xml:space="preserve"><value>This server has no added packs.</value></data>
+  <data name="Packs_Behavior" xml:space="preserve"><value>Behavior packs</value></data>
+  <data name="Packs_BehaviorDesc" xml:space="preserve"><value>They change how the game works. When two change the same thing, the one on top wins.</value></data>
+  <data name="Packs_Resource" xml:space="preserve"><value>Resource packs</value></data>
+  <data name="Packs_ResourceDesc" xml:space="preserve"><value>They change textures and sounds. The order matters when two change the same thing.</value></data>
+  <data name="Bedrock_ExistingNoProgram" xml:space="preserve"><value>This folder is missing the Bedrock server program for this system.</value></data>
+  <data name="Bedrock_ExistingNote" xml:space="preserve"><value>The server in the folder is used, with its guests, permissions and settings. Its version is known once it starts.</value></data>
+  <data name="Bds_WakeHint" xml:space="preserve"><value>While it is off, the app answers on its port. Whoever tries to join starts it, invited or not, and has to try again once it is up. Asleep it does not show by itself under “Friends”: join through the saved address.</value></data>
+  <data name="Bds_RouterTitle" xml:space="preserve"><value>Let people in from outside your home</value></data>
+  <data name="Bds_RouterStepsFmt" xml:space="preserve"><value>People on your network can always join. For those outside, open port {0} on your router, for both TCP and UDP, to this PC, and write your public address below. It does not work if your provider shares one address among customers. The app does not make Playit tunnels for this type of server yet.</value></data>
+  <data name="Bds_PublicAddress" xml:space="preserve"><value>Public address</value></data>
+  <data name="Bds_PublicAddressDesc" xml:space="preserve"><value>The IP your home has on the Internet, in numbers. The server tells it to players outside. Empty if you only play on your network.</value></data>
+  <data name="Bds_PublicAddressBad" xml:space="preserve"><value>Write the address in numbers, such as 203.0.113.7, without a port or a name.</value></data>
+  <data name="Bds_UdpPorts" xml:space="preserve"><value>UDP ports for the game</value></data>
+  <data name="Bds_UdpPortsDesc" xml:space="preserve"><value>Empty uses the server’s own port. If the outside one differs, write the outside one, a colon and the inside one: 29489:19132.</value></data>
+  <data name="Bds_UdpPortsBad" xml:space="preserve"><value>Write a port, such as 19132, or the outside and inside ones, such as 29489:19132.</value></data>
+  <data name="Bds_Identity" xml:space="preserve"><value>Server identity</value></data>
+  <data name="Bds_IdentitySaved" xml:space="preserve"><value>Kept in the server’s folder. It is how players know this is the same server as always. It is private: do not share the “keys” folder.</value></data>
+  <data name="Bds_IdentityPending" xml:space="preserve"><value>It is kept by itself the next time the server starts, so that players always recognise it as the same one.</value></data>
+  <data name="BedrockUpdate_NoBackup" xml:space="preserve"><value>The world could not be copied, so nothing was updated.</value></data>
+  <data name="BedrockUpdate_WorldIsNewer" xml:space="preserve"><value>The current world was made by the new version, and the previous one could not open it.</value></data>
+  <data name="BedrockUpdate_BackNoWorldFmt" xml:space="preserve"><value>{0}, kept on this computer. You can only go back until the new version makes the world.</value></data>
 </root>

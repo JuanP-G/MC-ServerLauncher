@@ -51,6 +51,16 @@ public enum CrossplayLevel
     Full
 }
 
+/// <summary>Which game a server is for: who can join it without anything in between.</summary>
+public enum GameEdition
+{
+    /// <summary>Java Edition, on a computer.</summary>
+    Java,
+
+    /// <summary>Bedrock Edition: phones, consoles and the Windows edition.</summary>
+    Bedrock
+}
+
 /// <summary>
 /// One row per server type: what it is called, what it takes, and whether Bedrock can reach it.
 /// </summary>
@@ -75,13 +85,15 @@ public static class ServerTypeCatalog
     /// <param name="Crossplay">How well Bedrock players fare, not merely whether Geyser installs.</param>
     /// <param name="DescriptionKey">resx key for the one line shown under the name in the picker.</param>
     /// <param name="Native">
-    /// The server is its own executable rather than a jar run by Java: no JVM, no memory flags, no
-    /// <c>server.properties</c>. Everything that is about Java asks this before it does anything.
+    /// The server is its own executable rather than a jar run by Java: no JVM, no memory flags.
+    /// Everything that is about Java asks this before it does anything. It says nothing about how the
+    /// server is configured: Bedrock has a <c>server.properties</c>, Pumpkin and Horizon do not.
     /// </param>
     /// <param name="Experimental">
     /// The project itself says it is not finished. Shown as a badge in the picker and as a warning
     /// before creating one, so nobody moves a world they care about onto it by accident.
     /// </param>
+    /// <param name="Edition">Which game it is a server for.</param>
     public record Entry(
         ServerType Type,
         string DisplayName,
@@ -90,7 +102,8 @@ public static class ServerTypeCatalog
         CrossplayLevel Crossplay,
         string DescriptionKey,
         bool Native = false,
-        bool Experimental = false)
+        bool Experimental = false,
+        GameEdition Edition = GameEdition.Java)
     {
         /// <summary>Whether Geyser publishes a build that runs on it — the checkbox's question.</summary>
         public bool SupportsCrossplay => Crossplay != CrossplayLevel.None;
@@ -129,6 +142,10 @@ public static class ServerTypeCatalog
             "TypeDesc_Pumpkin", Native: true, Experimental: true),
         new(ServerType.Horizon, "Horizon", ServerFamily.None, "#B83E7C", CrossplayLevel.None,
             "TypeDesc_Horizon", Native: true, Experimental: true),
+        // Crossplay None for the same reason as Pumpkin's: that level is about Geyser bringing Bedrock
+        // players to a Java server, and here there is no Java server to bring them to.
+        new(ServerType.Bedrock, "Bedrock", ServerFamily.None, "#5C5E85", CrossplayLevel.None,
+            "TypeDesc_Bedrock", Native: true, Edition: GameEdition.Bedrock),
     };
 
     /// <summary>How well Bedrock players fare on this type.</summary>
@@ -141,6 +158,9 @@ public static class ServerTypeCatalog
 
     /// <summary>Whether this type is its own executable instead of a jar that Java runs.</summary>
     public static bool IsNative(ServerType type) => For(type).Native;
+
+    /// <summary>Whether this is a server for Bedrock Edition, not a Java one that lets its players in.</summary>
+    public static bool IsBedrock(ServerType type) => For(type).Edition == GameEdition.Bedrock;
 
     /// <summary>Whether the project behind this type says it is still unfinished.</summary>
     public static bool IsExperimental(ServerType type) => For(type).Experimental;

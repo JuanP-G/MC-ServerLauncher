@@ -77,7 +77,7 @@ public sealed partial class FirewallNoticeViewModel : ObservableObject
         {
             if (_firewallFinding.Cause == FirewallCause.None) return "";
             var networks = string.Join(", ", _firewallFinding.Networks);
-            var port = CrossplayService.EffectiveBedrockPort(_config) ?? _config.BedrockPort;
+            var port = Port ?? _config.BedrockPort;
             var text = _firewallFinding.Cause == FirewallCause.Blocked
                 ? Localizer.Format("Firewall_NoticeBlockedFmt", networks, port,
                     string.Join(", ", _firewallFinding.BlockingRules))
@@ -85,6 +85,11 @@ public sealed partial class FirewallNoticeViewModel : ObservableObject
             return FirewallFixNote.Length == 0 ? text : text + " " + FirewallFixNote;
         }
     }
+
+    /// <summary>The port Bedrock players come in by: Geyser's, or a Bedrock server's own.</summary>
+    private int? Port => ServerTypeCatalog.IsBedrock(_config.Type)
+        ? CrossplayService.BoundBedrockPort(_config)
+        : CrossplayService.EffectiveBedrockPort(_config);
 
     /// <summary>Says that <paramref name="name"/> may read differently: a field of the config moved.</summary>
     internal void Announce(string name) => OnPropertyChanged(name);
@@ -97,7 +102,7 @@ public sealed partial class FirewallNoticeViewModel : ObservableObject
     /// <summary>Looks at the firewall again and updates the notice. Safe to call from anywhere on the UI thread.</summary>
     internal async Task RefreshFirewallNoticeAsync()
     {
-        var port = CrossplayService.EffectiveBedrockPort(_config);
+        var port = Port;
         if (!WindowsFirewallService.IsSupported || !_isCrossplayOn() || port is not { } p)
         {
             SetFirewallFinding(FirewallFinding.Nothing);
@@ -144,6 +149,11 @@ public sealed partial class FirewallNoticeViewModel : ObservableObject
     private List<FirewallOwner> FirewallOwners(ServerState state)
     {
         var owners = new List<FirewallOwner>();
+        if (ServerTypeCatalog.IsBedrock(_config.Type))
+        {
+            owners.Add(new FirewallOwner(_config.JarFullPath, NeedsUdp: true));
+            return owners;
+        }
         if (FirewallDiagnosis.Resolve(_config.JavaPath) is { } java) owners.Add(new FirewallOwner(java, NeedsUdp: true));
         if (state == ServerState.Stopped && _config.WakeOnDemand && Environment.ProcessPath is { } self)
             owners.Add(new FirewallOwner(self, NeedsUdp: true));   // RakNetWakeListener answers on UDP
@@ -182,7 +192,7 @@ public sealed partial class FirewallNoticeViewModel : ObservableObject
             WindowsFirewallService.OpenConsole();
             return;
         }
-        if (CrossplayService.EffectiveBedrockPort(_config) is not { } port) return;
+        if (Port is not { } port) return;
 
         FirewallBusy = true;
         FirewallFixNote = "";

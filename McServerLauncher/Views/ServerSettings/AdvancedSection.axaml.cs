@@ -15,6 +15,7 @@ namespace McServerLauncher.Views.ServerSettings;
 public partial class AdvancedSection : UserControl, IServerSettingsSection
 {
     private readonly ServerSettingsDraft _draft;
+    private readonly BedrockCards? _bedrock;
 
     /// <summary>Raised once this server's player history has been forgotten.</summary>
     /// <remarks>
@@ -39,11 +40,22 @@ public partial class AdvancedSection : UserControl, IServerSettingsSection
         NativeCard.Folder = draft.Live.FolderPath;
         JarCard.IsVisible = ExtraArgsCard.IsVisible = !native;
 
-        ShowHistorySize();
+        if (ServerTypeCatalog.IsBedrock(draft.Live.Type))
+        {
+            HistoryCard.IsVisible = false;   // its console does not say who joins, so nothing is kept
+            BedrockHost.Content = _bedrock = new BedrockCards(draft, ServerSettingsPage.Advanced);
+            BedrockHost.IsVisible = true;
+        }
+
+        Reload();
     }
 
     /// <inheritdoc />
-    public void Reload() => ShowHistorySize();
+    public void Reload()
+    {
+        _bedrock?.Reload();
+        ShowHistorySize();
+    }
 
     /// <inheritdoc />
     public void ShowError(string? message)

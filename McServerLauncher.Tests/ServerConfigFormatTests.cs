@@ -40,7 +40,7 @@ public class ServerConfigFormatTests : IDisposable
         "ManualBackupRetention", "IdleShutdownMinutes", "WakeOnDemand", "WakeOnlyForWhitelist",
         "StartWithApp", "AutoUpdateLibraries", "CrossplayEnabled", "BedrockNetherNet",
         "BedrockModContentEnabled", "MultiVersionEnabled", "BedrockPort", "FirewallNoticeDismissed",
-        "UseCustomNotifications",
+        "BedrockPreview", "BedrockProtocol", "BedrockUpdates", "UseCustomNotifications",
         "Notifications", "LastKnownSeed"
     };
 
@@ -82,6 +82,9 @@ public class ServerConfigFormatTests : IDisposable
         BedrockModContentEnabled = true,
         MultiVersionEnabled = true,
         BedrockPort = 19133,
+        BedrockPreview = true,
+        BedrockProtocol = 2259,
+        BedrockUpdates = BedrockUpdatePolicy.Automatic,
         FirewallNoticeDismissed = "NoRule:Radmin VPN",
         UseCustomNotifications = true,
         Notifications = new NotificationSettings { PlayerDeath = false, ColorError = "#FF0000" }

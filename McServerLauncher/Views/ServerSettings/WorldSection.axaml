@@ -6,6 +6,9 @@
 
     <!-- The world: its seed, which is shown and not edited, and how much of it is kept alive. -->
     <StackPanel>
+        <!-- A Bedrock server's: it can have several, and plays one. -->
+        <ContentControl x:Name="WorldsHost" />
+
         <Border Classes="card">
             <DockPanel Classes="setting">
                 <WrapPanel Classes="ctl" Orientation="Horizontal">
@@ -21,6 +24,10 @@
             </DockPanel>
         </Border>
 
+        <!-- A Bedrock server's: other distances, and nothing about structures. -->
+        <ContentControl x:Name="BedrockHost" IsVisible="False" />
+
+        <StackPanel x:Name="JavaCards">
         <Border Classes="card">
             <DockPanel Classes="setting">
                 <NumericUpDown x:Name="ViewDistanceBox" Classes="ctl" Width="140"
@@ -52,5 +59,6 @@
                 </StackPanel>
             </DockPanel>
         </Border>
+        </StackPanel>
     </StackPanel>
 </UserControl>

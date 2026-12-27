@@ -186,10 +186,37 @@ public sealed class ServerSettingsDraft
             problems.Add(new(ServerSettingsPage.Network,
                 Localizer.Format("Cfg_JavaPortTakenFmt", javaOwner), "server-port"));
 
+        if (ServerTypeCatalog.IsBedrock(Live.Type)) ValidateBedrock(problems);
+
         if (!Same(Config, _baseline, nameof(ServerConfig.FolderPath)) && !Directory.Exists(Config.FolderPath))
             problems.Add(new(ServerSettingsPage.Advanced, Localizer.Get("Msg_FolderNotExist")));
 
         return problems;
+    }
+
+    /// <summary>What a Bedrock server would refuse to start with, or start and not work.</summary>
+    private void ValidateBedrock(List<SettingsProblem> problems)
+    {
+        // The port is one more Bedrock port as well: another server's crossplay may be on it.
+        if (PropertyChanged("server-port") && int.TryParse(Get("server-port"), out var port)
+            && problems.All(p => p.Field != "server-port") && _portOwners.Bedrock(port) is { } owner)
+            problems.Add(new(ServerSettingsPage.Network, Localizer.Format("Cfg_BedrockPortTakenFmt", owner),
+                "server-port"));
+
+        if (PropertyChanged(BedrockServer.PublicAddressKey)
+            && !BedrockServer.IsPublicAddress(Get(BedrockServer.PublicAddressKey)))
+            problems.Add(new(ServerSettingsPage.Network, Localizer.Get("Bds_PublicAddressBad"),
+                BedrockServer.PublicAddressKey));
+        if (PropertyChanged(BedrockServer.UdpPortsKey) && Get(BedrockServer.UdpPortsKey).Length > 0
+            && !BedrockServer.IsUdpPorts(Get(BedrockServer.UdpPortsKey)))
+            problems.Add(new(ServerSettingsPage.Network, Localizer.Get("Bds_UdpPortsBad"),
+                BedrockServer.UdpPortsKey));
+
+        // Its guest list goes by account, and it exits at once when told not to check accounts.
+        if ((PropertyChanged(BedrockServer.GuestListKey) || PropertyChanged("online-mode"))
+            && Get(BedrockServer.GuestListKey) == "true" && Get("online-mode") == "false")
+            problems.Add(new(ServerSettingsPage.Network, Localizer.Get("Bds_ListNeedsAccounts"),
+                BedrockServer.GuestListKey));
     }
 
     /// <summary>Puts every page back the way it was saved.</summary>
@@ -201,6 +228,19 @@ public sealed class ServerSettingsDraft
         NewIcon = null;
         RemoveIcon = false;
         Changed?.Invoke();
+    }
+
+    /// <summary>
+    /// Keeps the game's own ports with the server's when they were the same one, or were left empty.
+    /// </summary>
+    /// <remarks>Left behind, the server is found on its new port and nobody gets in, with no error.</remarks>
+    private void FollowServerPort()
+    {
+        var port = Get("server-port");
+        var udp = Get(BedrockServer.UdpPortsKey);
+        var emptied = udp.Length == 0 && PropertyChanged(BedrockServer.UdpPortsKey);
+        var leftBehind = PropertyChanged("server-port") && udp.Length > 0 && udp == GetSaved("server-port");
+        if (port.Length > 0 && (emptied || leftBehind)) _props[BedrockServer.UdpPortsKey] = port;
     }
 
     /// <summary>Writes what changed: <c>server.properties</c>, the icon, and the server's config.</summary>
@@ -225,6 +265,8 @@ public sealed class ServerSettingsDraft
     /// </remarks>
     public ServerSettingsSaved Apply()
     {
+        if (ServerTypeCatalog.IsBedrock(Live.Type)) FollowServerPort();
+
         // Only what changed: rewriting an untouched value would reformat a MOTD written by hand, and
         // would create server.properties on a server that never ran.
         var changes = _props.Where(p => PropertyChanged(p.Key))
