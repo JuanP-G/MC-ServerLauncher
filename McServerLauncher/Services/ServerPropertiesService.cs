@@ -177,6 +177,22 @@ public class ServerPropertiesService
     }
 
     /// <summary>
+    /// Waits for what <see cref="UpdateAsync"/> is still writing for this server, if anything. A write that
+    /// fails is for whoever asked for it: this only waits.
+    /// </summary>
+    /// <remarks>
+    /// For a start, which used to be impossible to ask for half way through a save because the window was
+    /// not answering: the server would load the old settings with the page showing the new ones.
+    /// </remarks>
+    public async Task WaitForWritesAsync(string propertiesPath)
+    {
+        if (!HorizonWrites.TryGetValue(Path.GetFullPath(propertiesPath), out var queue) || queue.CurrentCount > 0)
+            return;
+        await queue.WaitAsync().ConfigureAwait(false);
+        queue.Release();
+    }
+
+    /// <summary>
     /// Updates the given keys in server.properties, preserving the rest of the lines,
     /// comments and order. New keys are appended at the end. Creates the file if it doesn't exist.
     /// Keys and values are sanitized (no CR/LF) so no input can inject extra lines.

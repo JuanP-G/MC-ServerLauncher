@@ -592,7 +592,7 @@ are no hard-coded machine paths.
     `config set`, all values in one call, which Horizon checks and writes all or none of. `ServerPropertiesService`
     sends a Horizon server's `Update` there, so the settings pages and the whitelist switch work unchanged. It waits for
     that program, up to 15 seconds a call: code on the UI thread uses `UpdateAsync`, which runs it in the background, one
-    write at a time per folder. `config set` knows none of the anticheat's or
+    write at a time per folder; a start waits for it (`WaitForWritesAsync`). `config set` knows none of the anticheat's or
     the chat filter's settings (the Protection page): the app changes only their lines, has Horizon read the
     file back with `config`, and puts the old file back if Horizon does not accept it. `HorizonLogs` reads the end of their two records.
   - Two processes: `horizon-server` supervises and `horizon-client` plays. **`ChildProcess`** finds the second, so

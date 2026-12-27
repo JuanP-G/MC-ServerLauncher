@@ -616,7 +616,7 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
     todos o ninguno. `ServerPropertiesService` manda ahí el `Update` de un servidor Horizon, así que las páginas de
     ajustes y el interruptor de la lista blanca funcionan sin cambios. Espera a ese programa, hasta 15 segundos por
     llamada: el código del hilo de la interfaz usa `UpdateAsync`, que lo ejecuta en segundo plano, una escritura a la
-    vez por carpeta. `config set` no conoce ningún ajuste del anticheat ni
+    vez por carpeta; un arranque la espera (`WaitForWritesAsync`). `config set` no conoce ningún ajuste del anticheat ni
     del filtro de chat (página Protección): la app cambia solo sus líneas, hace que Horizon vuelva a leer el
     archivo con `config` y, si no lo acepta, restaura el anterior.
     `HorizonLogs` lee el final de sus dos registros.

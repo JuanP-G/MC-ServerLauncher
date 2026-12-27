@@ -1,3 +1,5 @@
+using System.Net;
+using System.Net.Sockets;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using McServerLauncher.Localization;
@@ -42,6 +44,7 @@ public sealed class HorizonSlowSaveTests(AvaloniaFixture ui) : IDisposable
         public bool RanOnTheUiThread;
         public bool Overlapped;
         public string? Refusal;
+        public Action? Saves;
 
         public void Write(string folder, IDictionary<string, string> changes)
         {
@@ -49,6 +52,7 @@ public sealed class HorizonSlowSaveTests(AvaloniaFixture ui) : IDisposable
             lock (Writes) Writes.Add(changes);
             RanOnTheUiThread |= Dispatcher.UIThread.CheckAccess();
             Answer.Wait(Patience);
+            Saves?.Invoke();
             Interlocked.Decrement(ref _running);
             if (Refusal is not null) throw new UserFacingException(Refusal);
         }
@@ -306,6 +310,41 @@ public sealed class HorizonSlowSaveTests(AvaloniaFixture ui) : IDisposable
 
         Assert.Equal(2, _horizon.Count);
     }
+
+    /// <remarks>
+    /// Both ports are taken, so the start is given up either way and says which one it read.
+    /// </remarks>
+    [Fact]
+    public void AStartWaitsForTheSettingsBeingSaved() =>
+        ui.Run(() =>
+        {
+            var config = Config();
+            using var before = new TcpListener(IPAddress.Any, TestPorts.Next());
+            using var after = new TcpListener(IPAddress.Any, TestPorts.Next());
+            before.Start();
+            after.Start();
+            var (oldPort, newPort) = (PortOf(before), PortOf(after));
+            WritePort(oldPort);
+            _horizon.Saves = () => WritePort(newPort);
+            var server = new ServerViewModel(config, Service());
+
+            var save = server.WritePropertiesAsync(new Dictionary<string, string> { ["server-port"] = $"{newPort}" });
+            var start = server.StartInternalAsync(isAutoRestart: true);
+            AvaloniaFixture.Pump();
+            Assert.False(start.IsCompleted);
+
+            _horizon.Answer.Set();
+            PumpUntil(() => save.IsCompleted && start.IsCompleted);
+
+            var said = string.Join("\n", server.Console.ConsoleLines.Select(l => l.Text));
+            Assert.Contains(Localizer.Format("Msg_AutoRestartPortBusyFmt", newPort), said);
+            Assert.DoesNotContain(Localizer.Format("Msg_AutoRestartPortBusyFmt", oldPort), said);
+        });
+
+    private static int PortOf(TcpListener listener) => ((IPEndPoint)listener.LocalEndpoint).Port;
+
+    private void WritePort(int port) => File.WriteAllText(HorizonConfig.PathIn(_folder),
+        $"[server]\nport = {port}\n[engine]\nresources = \"C:/x\"\n");
 
     private sealed class Host(ServerConfig config) : IPlayerAdminHost
     {

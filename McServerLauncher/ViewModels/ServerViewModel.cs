@@ -970,6 +970,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
 
         try
         {
+            // A save still being written is what this start should run with.
+            await _properties.WaitForWritesAsync(Config.PropertiesPath);
+
             // Before rereading the port and the busy-port check below: while the server sleeps we are the
             // ones holding its port, and the check would offer to kill our own process.
             _wake.Stop();
