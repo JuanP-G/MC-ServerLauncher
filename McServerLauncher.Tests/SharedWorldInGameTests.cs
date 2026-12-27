@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using System.Text.Json;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
 using McServerLauncher.Services;
@@ -99,7 +100,9 @@ public sealed class SharedWorldInGameTests : IDisposable
 
         var answer = await LoginAsync("Alex");
 
-        Assert.Contains(Localizer.Get("Wake_KickInGame").Split('\n')[0][..20], answer);
+        // As the game reads it: in the packet, the letters outside ASCII travel escaped.
+        using var shown = JsonDocument.Parse(answer[answer.IndexOf('{')..]);
+        Assert.Contains(Localizer.Get("Wake_KickInGame"), shown.RootElement.GetProperty("text").GetString());
         Assert.Equal(0, server.Starts);
     }
 
