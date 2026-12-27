@@ -336,9 +336,9 @@ public static class HorizonConfig
     /// </summary>
     /// <remarks>
     /// <para>
-    /// Synchronous on purpose: it is called where a <c>server.properties</c> would have been written,
-    /// from code that is not asynchronous, the UI thread's included. <c>config set</c> only edits a file
-    /// and is done in well under a second; one that hangs is killed after <see cref="Timeout"/>.
+    /// Synchronous, so never call it from the UI thread: it holds the caller until Horizon ends.
+    /// <see cref="ServerPropertiesService.UpdateAsync"/> runs it on another one. <c>config set</c> only edits
+    /// a file and is done in well under a second; one that hangs is killed after <see cref="Timeout"/>.
     /// </para>
     /// <para>
     /// The reading is under the same deadline: a stream ends when the last process that has it open
