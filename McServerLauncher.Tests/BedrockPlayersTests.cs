@@ -67,6 +67,20 @@ public sealed class BedrockPlayersTests : IDisposable
         Assert.Single(store.Events("marta craft"));
     }
 
+    /// <summary>The history takes names with spaces now; a Java server's lines must still not give any.</summary>
+    [Theory]
+    [InlineData("[16:35:51 INFO]: Some Plugin joined the game")]
+    [InlineData("[16:35:51 INFO]: Some Plugin left the game")]
+    [InlineData("[16:35:51 INFO]: <Some Plugin> hello")]
+    [InlineData("[16:35:51 INFO]: Some Plugin has made the advancement [Stone Age]")]
+    [InlineData("[16:35:51 INFO]: Some Plugin was slain by Zombie")]
+    public void AJavaLineAboutSomethingWithSpacesIsNobody(string line)
+    {
+        using var store = new PlayerHistoryStore(Path.Combine(_folder, "java"));
+        if (PlayerEventParser.Parse(line, null) is { } said) store.Record(said, DateTime.UtcNow);
+        Assert.DoesNotContain(store.Players(), p => p.Name.Contains(' '));
+    }
+
     // --- the console ---
 
     [Theory]
@@ -116,7 +130,9 @@ public sealed class BedrockPlayersTests : IDisposable
         public List<string> Sent { get; } = [];
         public List<string> Said { get; } = [];
         public bool WhitelistEnabled => true;
-        public void SendToConsole(string command) => Sent.Add(command);
+        public Action<string>? OnCommand { get; set; }
+        public void SendToConsole(string command) { Sent.Add(command); OnCommand?.Invoke(command); }
+        public void LearnAccount(string name, string account) => Accounts[name] = account;
         public void Echo(string command) { }
         public void Say(string line) => Said.Add(line);
         public void RefreshWhitelist() { }
@@ -175,6 +191,19 @@ public sealed class BedrockPlayersTests : IDisposable
         await admin.OpAsync("Leo2011");   // whose account is not known, and does not have to be
         Assert.Equal(["permission reload", "permission set \"Marta Craft\" visitor", "op \"Leo2011\""], host.Sent);
         Assert.Empty(host.Said);
+    }
+
+    /// <summary>The server writes who it was, which is how it can be taken back later.</summary>
+    [Theory]
+    [InlineData("""[{"permission":"operator","xuid":"88"}]""", "88")]
+    [InlineData("""[{"permission":"operator","xuid":"88"},{"permission":"operator","xuid":"99"}]""", null)]
+    [InlineData("[]", null)]
+    public async Task TheAccountOfWhoeverIsPlayingIsLearntFromWhatTheServerWrites(string written, string? account)
+    {
+        var (admin, host) = Admin(running: true, "Leo2011");
+        host.OnCommand = _ => File.WriteAllText(Path.Combine(_folder, "permissions.json"), written);
+        await admin.OpAsync("Leo2011");
+        Assert.Equal(account, host.Accounts.GetValueOrDefault("Leo2011"));
     }
 
     [Fact]
@@ -299,7 +328,11 @@ public sealed class BedrockPlayersTests : IDisposable
         Assert.False(profile.LacksStats);
         Assert.Null(profile.Bust);
         Assert.False(profile.IsFetchingArt);
-        Assert.Null(players.List.Find("Leo2011")!.Head);
+        // What would fetch the face, since a face that is still coming is null too.
+        var fetch = (Delegate)typeof(PlayerListViewModel)
+            .GetField("_head", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+            .GetValue(players.List)!;
+        Assert.NotEqual(typeof(Imaging.PlayerHeads), fetch.Method.DeclaringType);
     });
 
     [Fact]

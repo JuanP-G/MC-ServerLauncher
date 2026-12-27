@@ -111,8 +111,21 @@ internal sealed class BedrockPlayerAdmin : IPlayerAdmin
                 BedrockPermissions.Set(Config.FolderPath, account, permission);
                 if (_host.IsProcessRunning) await CommandAsync(BedrockPermissions.ReloadCommand);
             }
-            if (isHere) await CommandAsync(BedrockPermissions.SetCommand(name, permission));
+            if (!isHere) return;
+            var before = BedrockPermissions.Read(Config.FolderPath);
+            await CommandAsync(BedrockPermissions.SetCommand(name, permission));
+            if (account is null && WhoChanged(before, permission) is { } theirs) _host.LearnAccount(name, theirs);
         });
+    }
+
+    /// <summary>The one account the server has just given this permission to; null if there is none or several.</summary>
+    /// <remarks>Without it the row would go on saying what they were, with no way to take back what was given.</remarks>
+    private string? WhoChanged(IReadOnlyDictionary<string, BedrockPermission> before, BedrockPermission permission)
+    {
+        var changed = BedrockPermissions.Read(Config.FolderPath)
+            .Where(p => p.Value == permission && (!before.TryGetValue(p.Key, out var was) || was != permission))
+            .Select(p => p.Key).ToList();
+        return changed.Count == 1 ? changed[0] : null;
     }
 
     public async Task KickAsync(string? typed)

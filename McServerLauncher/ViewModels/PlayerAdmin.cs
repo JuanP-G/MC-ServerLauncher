@@ -40,6 +40,9 @@ internal interface IPlayerAdminHost
     /// <summary>Whether this player is on the server now.</summary>
     bool IsConnected(string name) => false;
 
+    /// <summary>It has come out which account a player of a Bedrock server has.</summary>
+    void LearnAccount(string name, string account) { }
+
     /// <summary>The UUID this player was last seen with, or their account on a Bedrock server; null when it is not known.</summary>
     string? KnownUuid(string name) => null;
 

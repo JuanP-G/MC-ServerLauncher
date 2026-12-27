@@ -623,7 +623,8 @@ are no hard-coded machine paths.
     sooner and to learn an account: nothing depends on it being right.
   - **`BedrockPlayerAdmin`** is what `PlayerAdmin` is for Java, both behind `IPlayerAdmin`. **`BedrockPermissions`** writes
     `permissions.json`, which goes by account (XUID) and not by name; the server's commands reach only whoever is connected,
-    so for anybody else the account has to be known. Keeping somebody out is taking them off `allowlist.json` and then
+    so for anybody else the account has to be known: from the guest list, the history, the join line or, for somebody
+    connected, from what the server writes when they are given a permission. Keeping somebody out is taking them off `allowlist.json` and then
     kicking them, and is offered only with the list on. No Java list is written in its folder: the server would use a
     `whitelist.json` in place of its own. Names in commands are quoted and pass `XboxNames`, and nothing about them is
     looked up at Mojang (`BedrockPlayersTests`).

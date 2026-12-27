@@ -647,7 +647,8 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
     otros dueños, solo para preguntar antes y para aprender una cuenta: nada depende de que sea correcta.
   - **`BedrockPlayerAdmin`** es lo que `PlayerAdmin` para Java, los dos detrás de `IPlayerAdmin`. **`BedrockPermissions`**
     escribe `permissions.json`, que va por cuenta (XUID) y no por nombre; las órdenes del servidor solo llegan a quien está
-    conectado, así que con los demás hay que conocer la cuenta. Impedir la entrada es quitar de `allowlist.json` y después
+    conectado, así que con los demás hay que conocer la cuenta: por la lista de invitados, el historial, la línea de
+    entrada o, con alguien conectado, lo que escribe el servidor al darle un permiso. Impedir la entrada es quitar de `allowlist.json` y después
     expulsar, y solo se ofrece con la lista activada. En su carpeta no se escribe ninguna lista de Java: el servidor usaría
     un `whitelist.json` en vez de la suya. Los nombres van entre comillas en las órdenes y pasan por `XboxNames`, y no se
     consulta nada de ellos a Mojang (`BedrockPlayersTests`).

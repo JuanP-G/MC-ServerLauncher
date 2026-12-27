@@ -96,5 +96,7 @@ public sealed partial class ServerPlayersViewModel
             _host.Notify(NotificationKind.PlayerLeft, Localizer.Format("Notif_PlayerLeftFmt", name));
     }
 
+    void IPlayerAdminHost.LearnAccount(string name, string account) => LearnAccount(name, account);
+
     bool IPlayerAdminHost.IsConnected(string name) => ConnectedPlayers.Contains(name, StringComparer.OrdinalIgnoreCase);
 }
