@@ -169,6 +169,10 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 >   archivo cuenta como guardado en cuanto se escribe (`ServerSettingsDraftTests`). Lo que hace la
 >   ventana tras guardar (escribir `servers.json`, mover el listener de despertar al puerto nuevo) se
 >   espera, y un fallo sale en la barra de la página, cuyo Guardar lo reintenta.
+> - **Bloqueada mientras guarda.** Los ajustes de un servidor Horizon los escribe otro programa, fuera del
+>   hilo de la interfaz (`ServerPropertiesService.UpdateAsync`), así que la ventana sigue respondiendo.
+>   Hasta que termina, la página no admite cambios, ni otro Guardar, ni Descartar, ni salir, y su barra
+>   dice que está guardando. El resto del guardado sigue en el hilo de la interfaz, en el mismo orden.
 > - **Sigue a la config viva.** Un campo que cambia otra cosa con la página abierta (una instalación
 >   fallida que vuelve a apagar la multiversión, el puerto Bedrock que eligió crossplay) se recoge
 >   salvo que el usuario lo haya editado ahí (`ServerSettingsDraft.ChangedOutside`); la página deja
@@ -610,7 +614,9 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
     Lee tres capas (el último `server.properties`, la tabla `[properties]` y las claves que `server.toml` nombra) y
     guarda con el `config set` del propio Horizon, todos los valores en una llamada, que Horizon comprueba y escribe
     todos o ninguno. `ServerPropertiesService` manda ahí el `Update` de un servidor Horizon, así que las páginas de
-    ajustes y el interruptor de la lista blanca funcionan sin cambios. `config set` no conoce ningún ajuste del anticheat ni
+    ajustes y el interruptor de la lista blanca funcionan sin cambios. Espera a ese programa, hasta 15 segundos por
+    llamada: el código del hilo de la interfaz usa `UpdateAsync`, que lo ejecuta en segundo plano, una escritura a la
+    vez por carpeta; un arranque la espera (`WaitForWritesAsync`). `config set` no conoce ningún ajuste del anticheat ni
     del filtro de chat (página Protección): la app cambia solo sus líneas, hace que Horizon vuelva a leer el
     archivo con `config` y, si no lo acepta, restaura el anterior.
     `HorizonLogs` lee el final de sus dos registros.

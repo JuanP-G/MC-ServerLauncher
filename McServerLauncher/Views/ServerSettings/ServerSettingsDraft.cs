@@ -24,7 +24,7 @@ public sealed record SettingsProblem(ServerSettingsPage Page, string Message, st
 /// same instance the server list shows — and put a snapshot back on Cancel. That only worked
 /// because a dialog is modal: nothing else could look at the config while it was half edited. A
 /// page in the window is not modal, so the controls edit <see cref="Config"/>, a copy, and nothing
-/// reaches the server until <see cref="Apply"/>.
+/// reaches the server until <see cref="ApplyAsync"/>.
 /// </para>
 /// <para>
 /// Saving copies back only the fields that changed. The live config goes on being written while
@@ -34,7 +34,7 @@ public sealed record SettingsProblem(ServerSettingsPage Page, string Message, st
 /// </remarks>
 public sealed class ServerSettingsDraft
 {
-    private readonly ServerPropertiesService _service = new();
+    private readonly ServerPropertiesService _service;
     private readonly ServerIconService _icons = new();
     private readonly PortOwners _portOwners;
 
@@ -69,8 +69,11 @@ public sealed class ServerSettingsDraft
     /// The name of another server already on a Bedrock port, or null when none is. Lets the page
     /// refuse a port by saying whose it is, instead of letting two servers end up behind one tunnel.
     /// </param>
-    public ServerSettingsDraft(ServerConfig live, PortOwners? portOwners = null)
+    /// <param name="properties">What reads and writes the server's settings; its own when null.</param>
+    public ServerSettingsDraft(ServerConfig live, PortOwners? portOwners = null,
+        ServerPropertiesService? properties = null)
     {
+        _service = properties ?? new ServerPropertiesService();
         Live = live;
         _portOwners = portOwners ?? PortOwners.None;
 
@@ -222,8 +225,14 @@ public sealed class ServerSettingsDraft
     /// Last also means the live config's own reactions run with the files already in place: turning
     /// on "join to start it" in the same save as a new port opens the listener on the new port.
     /// </para>
+    /// <para>
+    /// Only the settings file is waited for, and only a Horizon server's
+    /// (<see cref="ServerPropertiesService.UpdateAsync"/>); the rest runs on the caller's thread, which has
+    /// to be the UI's: the live config is what the window is showing. The page keeps its controls locked
+    /// until this ends, since what the copy holds by then is what reaches the server.
+    /// </para>
     /// </remarks>
-    public ServerSettingsSaved Apply()
+    public async Task<ServerSettingsSaved> ApplyAsync()
     {
         // Only what changed: rewriting an untouched value would reformat a MOTD written by hand, and
         // would create server.properties on a server that never ran.
@@ -245,8 +254,9 @@ public sealed class ServerSettingsDraft
 
         if (changes.Count > 0)
         {
-            _service.Update(Config.PropertiesPath, changes);
-            foreach (var key in changes.Keys) _propsBaseline[key] = _props[key];
+            await _service.UpdateAsync(Config.PropertiesPath, changes);
+            // What was written, not what the page says by now.
+            foreach (var (key, value) in changes) _propsBaseline[key] = value;
             _file = _service.Read(Config.PropertiesPath);
         }
 

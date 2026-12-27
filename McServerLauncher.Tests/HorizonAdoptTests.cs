@@ -63,4 +63,26 @@ public sealed class HorizonAdoptTests : IDisposable
         Assert.False(config.CrossplayEnabled);
         Assert.False(config.MultiVersionEnabled);
     }
+
+    /// <remarks>
+    /// The folder is taken over from the new-server panel, and Horizon's own program does the writing: run
+    /// on the caller's thread, one that was slow to answer froze the window.
+    /// </remarks>
+    [Fact]
+    public async Task AHorizonSlowToWriteDoesNotHoldWhoeverAsked()
+    {
+        Toml();
+        using var answer = new ManualResetEventSlim();
+        var service = new ServerProvisioningService(
+            horizonBuild: _ => Task.FromResult(new HorizonSetup.Ready("nightly-2026-12-06-11cd443", "the-program", "C:\\r", "26.3")),
+            horizonWrite: (_, _, _) => answer.Wait(TimeSpan.FromSeconds(5)));
+
+        var adopting = service.AdoptAsync(Form(), new ServerDetectionService().Detect(_folder), 25612, version: null,
+            writeEula: false, _ => { });
+        var returnedFirst = !adopting.IsCompleted;
+        answer.Set();
+        await adopting;
+
+        Assert.True(returnedFirst);
+    }
 }

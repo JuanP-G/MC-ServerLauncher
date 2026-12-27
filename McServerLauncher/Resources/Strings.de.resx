@@ -1238,6 +1238,7 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Sset_Back" xml:space="preserve"><value>Zurück zum Server</value></data>
   <data name="Sset_Discard" xml:space="preserve"><value>Verwerfen</value></data>
   <data name="Sset_Unsaved" xml:space="preserve"><value>Du hast ungespeicherte Änderungen</value></data>
+  <data name="Sset_Saving" xml:space="preserve"><value>Änderungen werden gespeichert…</value></data>
   <data name="Sset_SaveUnfinished" xml:space="preserve"><value>Das Speichern wurde nicht abgeschlossen</value></data>
   <data name="Sset_UnsavedRestart" xml:space="preserve"><value>Der Server läuft: Was du speicherst, gilt nach dem Neustart.</value></data>
   <data name="Sset_LeaveBlocked" xml:space="preserve"><value>Speichere oder verwirf die Änderungen, bevor du gehst</value></data>
