@@ -81,6 +81,28 @@
                 <Setter Property="TranslateTransform.Y" Value="0" />
             </KeyFrame>
         </Animation>
+        <!-- A chat message coming in from the side it stays on: the players' from the left, the server's from the right.
+             From far enough to be seen: it comes up from the edge below at the same time, and the first half is out of sight. -->
+        <Animation x:Key="FromTheLeft" x:SetterTargetType="Control" Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Backward">
+            <KeyFrame Cue="0%">
+                <Setter Property="TranslateTransform.X" Value="-72" />
+                <Setter Property="Opacity" Value="0" />
+            </KeyFrame>
+            <KeyFrame Cue="100%">
+                <Setter Property="TranslateTransform.X" Value="0" />
+                <Setter Property="Opacity" Value="1" />
+            </KeyFrame>
+        </Animation>
+        <Animation x:Key="FromTheRight" x:SetterTargetType="Control" Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Backward">
+            <KeyFrame Cue="0%">
+                <Setter Property="TranslateTransform.X" Value="72" />
+                <Setter Property="Opacity" Value="0" />
+            </KeyFrame>
+            <KeyFrame Cue="100%">
+                <Setter Property="TranslateTransform.X" Value="0" />
+                <Setter Property="Opacity" Value="1" />
+            </KeyFrame>
+        </Animation>
         <Animation x:Key="ShortFadeIn" x:SetterTargetType="Control" Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Backward">
             <KeyFrame Cue="0%">
                 <Setter Property="Opacity" Value="0" />
@@ -235,8 +257,16 @@
     <!-- ===================== NEW SERVER =====================
          The cards of the first step: one click and on. Background and edge already fade like on any
          button; on top of that the arrow steps forward a little under the pointer, which is what
-         says "this takes you somewhere". -->
-    <Style Selector="Button.origin :is(Control).go">
+         says "this takes you somewhere". A player's row does the same: it opens their profile. -->
+    <Style Selector="Border.playerrow">
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.14" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.14" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.origin :is(Control).go, Border.playerrow :is(Control).go">
         <Setter Property="RenderTransform" Value="translateX(0px)" />
         <Setter Property="Opacity" Value="0.55" />
         <Setter Property="Transitions">
@@ -246,7 +276,7 @@
             </Transitions>
         </Setter>
     </Style>
-    <Style Selector="Button.origin:pointerover :is(Control).go">
+    <Style Selector="Button.origin:pointerover :is(Control).go, Border.playerrow:pointerover :is(Control).go">
         <Setter Property="RenderTransform" Value="translateX(5px)" />
         <Setter Property="Opacity" Value="1" />
     </Style>
@@ -339,6 +369,35 @@
         <Style.Animations>
             <StaticResource ResourceKey="SlideDownIn" />
         </Style.Animations>
+    </Style>
+
+    <!-- ===================== CHAT =====================
+         A message slides in from its side while the conversation goes up to make room for it
+         (Views/ServerChatView moves it). Who came and who went only fades in. -->
+    <Style Selector="Grid.arriving:not(.mine)">
+        <Style.Animations>
+            <StaticResource ResourceKey="FromTheLeft" />
+        </Style.Animations>
+    </Style>
+    <Style Selector="Grid.arriving.mine">
+        <Style.Animations>
+            <StaticResource ResourceKey="FromTheRight" />
+        </Style.Animations>
+    </Style>
+    <Style Selector="TextBlock.arriving">
+        <Style.Animations>
+            <StaticResource ResourceKey="ShortFadeIn" />
+        </Style.Animations>
+    </Style>
+    <Style Selector="StackPanel.flow">
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="CubicEaseOut" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="StackPanel.flow.still">
+        <Setter Property="Transitions" Value="{x:Null}" />
     </Style>
 
     <!-- ===================== NOVEDADES =====================

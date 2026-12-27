@@ -108,53 +108,60 @@
         <Panel Grid.Row="1">
 
             <!-- ===================== STEP 1: WHERE IT COMES FROM ===================== -->
-            <Grid x:Name="OriginStep" Classes="fadein" ColumnDefinitions="*,16,*,16,*" VerticalAlignment="Top">
-                <Button x:Name="CreateCard" Grid.Column="0" Classes="origin" Click="CreateCard_Click">
-                    <Grid RowDefinitions="Auto,*,Auto">
-                        <Border Classes="well">
-                            <ic:FluentIcon Icon="Sparkle" FontSize="22" Foreground="{StaticResource AccentSelected}"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <StackPanel Grid.Row="1" Spacing="4" Margin="0,14,0,0">
-                            <TextBlock Text="{loc:Loc New_CreateTitle}" FontSize="16" FontWeight="SemiBold" />
-                            <TextBlock Text="{loc:Loc New_CreateDesc}" Classes="desc" />
-                        </StackPanel>
-                        <ic:FluentIcon Grid.Row="2" Classes="go" Icon="ArrowRight" FontSize="20"
-                                       Foreground="{StaticResource AccentSelected}"
-                                       HorizontalAlignment="Right" Margin="0,8,0,0" />
+            <ScrollViewer x:Name="OriginStep" Classes="fadein" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="24" Margin="0,0,14,12">
+                    <Grid ColumnDefinitions="*,16,*,16,*">
+                        <Button x:Name="CreateCard" Grid.Column="0" Classes="origin" Click="CreateCard_Click">
+                            <Grid RowDefinitions="Auto,*,Auto">
+                                <Border Classes="well">
+                                    <ic:FluentIcon Icon="Sparkle" FontSize="22" Foreground="{StaticResource AccentSelected}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Grid.Row="1" Spacing="4" Margin="0,14,0,0">
+                                    <TextBlock Text="{loc:Loc New_CreateTitle}" FontSize="16" FontWeight="SemiBold" />
+                                    <TextBlock Text="{loc:Loc New_CreateDesc}" Classes="desc" />
+                                </StackPanel>
+                                <ic:FluentIcon Grid.Row="2" Classes="go" Icon="ArrowRight" FontSize="20"
+                                               Foreground="{StaticResource AccentSelected}"
+                                               HorizontalAlignment="Right" Margin="0,8,0,0" />
+                            </Grid>
+                        </Button>
+                        <Button x:Name="AddCard" Grid.Column="2" Classes="origin" Click="AddCard_Click">
+                            <Grid RowDefinitions="Auto,*,Auto">
+                                <Border Classes="well">
+                                    <ic:FluentIcon Icon="FolderOpen" FontSize="22" Foreground="{StaticResource AccentSelected}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Grid.Row="1" Spacing="4" Margin="0,14,0,0">
+                                    <TextBlock Text="{loc:Loc New_AddTitle}" FontSize="16" FontWeight="SemiBold" />
+                                    <TextBlock Text="{loc:Loc New_AddDesc}" Classes="desc" />
+                                </StackPanel>
+                                <ic:FluentIcon Grid.Row="2" Classes="go" Icon="ArrowRight" FontSize="20"
+                                               Foreground="{StaticResource AccentSelected}"
+                                               HorizontalAlignment="Right" Margin="0,8,0,0" />
+                            </Grid>
+                        </Button>
+                        <Button x:Name="PackCard" Grid.Column="4" Classes="origin" Click="PackCard_Click">
+                            <Grid RowDefinitions="Auto,*,Auto">
+                                <Border Classes="well">
+                                    <ic:FluentIcon Icon="Box" FontSize="22" Foreground="{StaticResource AccentSelected}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Grid.Row="1" Spacing="4" Margin="0,14,0,0">
+                                    <TextBlock Text="{loc:Loc New_PackTitle}" FontSize="16" FontWeight="SemiBold" />
+                                    <TextBlock Text="{loc:Loc New_PackDesc}" Classes="desc" />
+                                </StackPanel>
+                                <ic:FluentIcon Grid.Row="2" Classes="go" Icon="ArrowRight" FontSize="20"
+                                               Foreground="{StaticResource AccentSelected}"
+                                               HorizontalAlignment="Right" Margin="0,8,0,0" />
+                            </Grid>
+                        </Button>
                     </Grid>
-                </Button>
-                <Button x:Name="AddCard" Grid.Column="2" Classes="origin" Click="AddCard_Click">
-                    <Grid RowDefinitions="Auto,*,Auto">
-                        <Border Classes="well">
-                            <ic:FluentIcon Icon="FolderOpen" FontSize="22" Foreground="{StaticResource AccentSelected}"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <StackPanel Grid.Row="1" Spacing="4" Margin="0,14,0,0">
-                            <TextBlock Text="{loc:Loc New_AddTitle}" FontSize="16" FontWeight="SemiBold" />
-                            <TextBlock Text="{loc:Loc New_AddDesc}" Classes="desc" />
-                        </StackPanel>
-                        <ic:FluentIcon Grid.Row="2" Classes="go" Icon="ArrowRight" FontSize="20"
-                                       Foreground="{StaticResource AccentSelected}"
-                                       HorizontalAlignment="Right" Margin="0,8,0,0" />
-                    </Grid>
-                </Button>
-                <Button x:Name="PackCard" Grid.Column="4" Classes="origin" Click="PackCard_Click">
-                    <Grid RowDefinitions="Auto,*,Auto">
-                        <Border Classes="well">
-                            <ic:FluentIcon Icon="Box" FontSize="22" Foreground="{StaticResource AccentSelected}"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <StackPanel Grid.Row="1" Spacing="4" Margin="0,14,0,0">
-                            <TextBlock Text="{loc:Loc New_PackTitle}" FontSize="16" FontWeight="SemiBold" />
-                            <TextBlock Text="{loc:Loc New_PackDesc}" Classes="desc" />
-                        </StackPanel>
-                        <ic:FluentIcon Grid.Row="2" Classes="go" Icon="ArrowRight" FontSize="20"
-                                       Foreground="{StaticResource AccentSelected}"
-                                       HorizontalAlignment="Right" Margin="0,8,0,0" />
-                    </Grid>
-                </Button>
-            </Grid>
+                    <!-- And the worlds of the person's own Minecraft, under the cards: one click on a world is
+                         the same as one on a card. -->
+                    <views:WorldPickerView x:Name="WorldPicker" />
+                </StackPanel>
+            </ScrollViewer>
 
             <!-- ===================== STEP 1b: CHOOSING A MODPACK ===================== -->
             <views:ModpackPickerView x:Name="PackPicker" Classes="fadein" IsVisible="False" />
@@ -243,6 +250,52 @@
                                        IsVisible="False" Text="{loc:Loc Pack_WorldNote}" />
                         </StackPanel>
 
+                        <!-- Only when the server is made around one of the person's worlds: which one, and whether
+                             they will find their character in it. -->
+                        <StackPanel x:Name="WorldPanel" IsVisible="False" Margin="0,0,0,14" Spacing="8">
+                            <Border Classes="card" Margin="0" Padding="12">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <Border x:Name="WorldPicture" Width="56" Height="56" CornerRadius="6" ClipToBounds="True"
+                                            Background="{StaticResource SurfaceChip}" Margin="0,0,12,0" />
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                        <TextBlock x:Name="WorldName" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock x:Name="WorldFacts" FontSize="12" Opacity="0.75" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Content="{loc:Loc World_Change}" VerticalAlignment="Center"
+                                            Click="WorldChange_Click" />
+                                </Grid>
+                            </Border>
+                            <!-- A copy, or the very world. The reason the second cannot be is said, not only its
+                                 greyed-out button. -->
+                            <Border Classes="card" Margin="0" Padding="12">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="{loc:Loc Shared_Title}" FontWeight="SemiBold" />
+                                    <!-- Their group name is given in code-behind, one per panel. -->
+                                    <RadioButton x:Name="CopyWorldRadio" IsChecked="True" Content="{loc:Loc Shared_Copy}" />
+                                    <TextBlock Margin="28,0,0,0" FontSize="12" Opacity="0.6" TextWrapping="Wrap"
+                                               Text="{loc:Loc Shared_CopyNote}" />
+                                    <RadioButton x:Name="SameWorldRadio" Content="{loc:Loc Shared_Same}" />
+                                    <TextBlock Margin="28,0,0,0" FontSize="12" Opacity="0.6" TextWrapping="Wrap"
+                                               Text="{loc:Loc Shared_SameNote}" />
+                                    <TextBlock x:Name="SameWorldLanNote" Margin="28,0,0,0" FontSize="12" Opacity="0.6" TextWrapping="Wrap"
+                                               IsVisible="False" Text="{loc:Loc Shared_LanNote}" />
+                                    <TextBlock x:Name="SameWorldWhyNot" Margin="28,2,0,0" FontSize="12" TextWrapping="Wrap"
+                                               IsVisible="False" Foreground="{StaticResource SemanticWarn}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Classes="card" Margin="0" Padding="12">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="{loc:Loc World_OwnerTitle}" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="WorldOwnerText" FontSize="12" TextWrapping="Wrap" />
+                                    <StackPanel x:Name="WorldOwnerPanel">
+                                        <CheckBox x:Name="WorldOperatorCheck" />
+                                        <TextBlock Margin="28,0,0,0" FontSize="12" Opacity="0.6" TextWrapping="Wrap"
+                                                   Text="{loc:Loc World_OpNote}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
                         <TextBlock Classes="field" Text="{loc:Loc Cs_Name}" />
                         <TextBox x:Name="NameBox" PlaceholderText="{loc:Loc Cs_NamePlaceholder}" />
 
@@ -260,6 +313,8 @@
                         <StackPanel x:Name="TypePanel">
                         <TextBlock Classes="field" Text="{loc:Loc Cs_Software}" Margin="0,14,0,6" />
                         <views:ServerTypePicker x:Name="TypePicker" />
+                        <TextBlock x:Name="WorldModsNote" Margin="2,2,0,0" FontSize="12" TextWrapping="Wrap"
+                                   IsVisible="False" Foreground="{StaticResource SemanticWarn}" />
 
                         <!-- Said before anything is downloaded: the type's own project calls it unfinished. -->
                         <Border x:Name="ExperimentalBox" IsVisible="False" Margin="0,4,0,0" Padding="10,8"
@@ -284,6 +339,7 @@
                                           VerticalAlignment="Bottom" Margin="12,0,0,4" IsCheckedChanged="Snapshots_Changed" />
                             </Grid>
                             <TextBlock x:Name="VersionStatus" Margin="2,4,0,0" FontSize="12" Opacity="0.7" Text="{loc:Loc Cs_LoadingVersions}" />
+                            <TextBlock x:Name="WorldVersionNote" Margin="2,4,0,0" FontSize="12" TextWrapping="Wrap" IsVisible="False" />
                         </StackPanel>
                         <TextBlock x:Name="NativeVersionNote" IsVisible="False" Margin="2,12,0,0" FontSize="12"
                                    Opacity="0.7" TextWrapping="Wrap" Text="{loc:Loc Pumpkin_VersionNote}" />
@@ -340,6 +396,13 @@
                                            Opacity="0.7" TextWrapping="Wrap" Text="{loc:Loc Bedrock_MemoryNote}" />
                                 <TextBlock x:Name="PortStatus" Margin="2,8,0,0" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
                                 <TextBlock Margin="2,2,0,0" FontSize="12" Opacity="0.55" TextWrapping="Wrap" Text="{loc:Loc Cs_PortNote}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border x:Name="WorldKeptCard" Classes="card" IsVisible="False">
+                            <StackPanel>
+                                <TextBlock Classes="group" Text="{loc:Loc World_KeptTitle}" />
+                                <TextBlock x:Name="WorldKeptText" FontSize="12" Opacity="0.75" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
 

@@ -147,13 +147,8 @@ public static partial class ConsoleLineClassifier
     internal static (string Sender, string Message)? ChatOf(string text, IReadOnlySet<string>? online,
         string floodgatePrefix = PlayerNames.DefaultFloodgatePrefix)
     {
-        var message = MessageBody(text);
-        if (message is null) return null;
-
-        if (message.StartsWith(NotSecure, StringComparison.Ordinal))
-            message = message[NotSecure.Length..];
-
-        if (message.Length < 3) return null;
+        var message = ChatBody(text);
+        if (message is null || message.Length < 3) return null;
 
         if (message[0] == '<')
         {
@@ -190,6 +185,18 @@ public static partial class ConsoleLineClassifier
     }
 
     private const string NotSecure = "[Not Secure] ";
+
+    /// <summary>The message without the mark a chat line has when it is not signed.</summary>
+    private static string? ChatBody(string text)
+    {
+        var message = MessageBody(text);
+        return message is not null && message.StartsWith(NotSecure, StringComparison.Ordinal)
+            ? message[NotSecure.Length..]
+            : message;
+    }
+
+    /// <summary>Whether a chat line has its sender between <c>&lt; &gt;</c>, which only a player's does.</summary>
+    internal static bool IsPlayerChat(string text) => ChatBody(text) is ['<', ..];
 
     /// <summary>The senders the server itself uses: console, RCON, and a command block.</summary>
     private static readonly HashSet<string> ServerSenders = new(StringComparer.Ordinal) { "Server", "Rcon",

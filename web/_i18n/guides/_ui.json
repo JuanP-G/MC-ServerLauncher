@@ -1,15 +1,11 @@
 {
   "es": {
-    "guide": "GUÍA",
     "home": "Inicio",
     "guides": "Guías",
     "crumbs": "Ruta de navegación",
     "updated": "Actualizada el {date}",
     "read": "{n} min de lectura",
     "tip": "Consejo",
-    "faq_eyebrow": "PREGUNTAS FRECUENTES",
-    "faq_title": "Dudas habituales",
-    "more_eyebrow": "MÁS GUÍAS",
     "more_title": "Sigue leyendo",
     "date": "{d} de {month} de {y}",
     "months": [
@@ -26,19 +22,28 @@
       "noviembre",
       "diciembre"
     ],
-    "discord_help": "¿Algo no te ha funcionado? Pregunta en la comunidad."
+    "toc": "En esta guía",
+    "more_lead": "Otras guías para sacarle partido a tu servidor.",
+    "see_all": "Ver todas las guías",
+    "all": "Todas las guías",
+    "index": {
+      "title": "Guías para crear y hostear un servidor de Minecraft | MC-ServerLauncher",
+      "description": "Guías en español para montar tu servidor de Minecraft: descargarlo, añadir mods, jugar con amigos sin abrir puertos y que se apague solo cuando no hay nadie.",
+      "h1": "Guías para tu servidor de Minecraft",
+      "lead": "Montar el servidor, ponerle mods, invitar a tus amigos y que no gaste de más. Cada guía explica cómo se hace a mano y cómo se hace con la app.",
+      "pick": "¿Qué quieres hacer?",
+      "pick_lead": "Elige lo que necesitas ahora. Son cortas y no hace falta leerlas en orden.",
+      "help": "¿Te has quedado atascado? Pregúntanos y te ayudamos.",
+      "ask": "Preguntar en Discord"
+    }
   },
   "en": {
-    "guide": "GUIDE",
     "home": "Home",
     "guides": "Guides",
     "crumbs": "Breadcrumb",
     "updated": "Updated {date}",
     "read": "{n} min read",
     "tip": "Tip",
-    "faq_eyebrow": "FAQ",
-    "faq_title": "Common questions",
-    "more_eyebrow": "MORE GUIDES",
     "more_title": "Keep reading",
     "date": "{month} {d}, {y}",
     "months": [
@@ -55,19 +60,28 @@
       "November",
       "December"
     ],
-    "discord_help": "Did something not work? Ask in the community."
+    "toc": "In this guide",
+    "more_lead": "More guides to get the most out of your server.",
+    "see_all": "See all the guides",
+    "all": "All the guides",
+    "index": {
+      "title": "Guides to make and host a Minecraft server | MC-ServerLauncher",
+      "description": "Guides to set up your own Minecraft server: download it, add mods, play with friends without port forwarding, and have it stop by itself when nobody is on.",
+      "h1": "Guides for your Minecraft server",
+      "lead": "Set up the server, add mods, invite your friends and keep it from using more than it should. Each guide explains how to do it by hand and how to do it with the app.",
+      "pick": "What do you want to do?",
+      "pick_lead": "Pick what you need right now. They are short, and you can read them in any order.",
+      "help": "Stuck? Ask us and we will help.",
+      "ask": "Ask on Discord"
+    }
   },
   "de": {
-    "guide": "ANLEITUNG",
     "home": "Start",
     "guides": "Anleitungen",
     "crumbs": "Brotkrumennavigation",
     "updated": "Aktualisiert am {date}",
     "read": "{n} Min. Lesezeit",
     "tip": "Tipp",
-    "faq_eyebrow": "HÄUFIGE FRAGEN",
-    "faq_title": "Häufige Fragen",
-    "more_eyebrow": "WEITERE ANLEITUNGEN",
     "more_title": "Weiterlesen",
     "date": "{d}. {month} {y}",
     "months": [
@@ -84,19 +98,28 @@
       "November",
       "Dezember"
     ],
-    "discord_help": "Hat etwas nicht geklappt? Frag in der Community."
+    "toc": "In dieser Anleitung",
+    "more_lead": "Weitere Anleitungen, mit denen du mehr aus deinem Server holst.",
+    "see_all": "Alle Anleitungen ansehen",
+    "all": "Alle Anleitungen",
+    "index": {
+      "title": "Anleitungen: Minecraft-Server erstellen und hosten | MC-ServerLauncher",
+      "description": "Anleitungen für deinen Minecraft-Server: herunterladen, Mods hinzufügen, ohne Portfreigabe mit Freunden spielen und automatisch abschalten, wenn niemand da ist.",
+      "h1": "Anleitungen für deinen Minecraft-Server",
+      "lead": "Server einrichten, Mods hinzufügen, Freunde einladen und dafür sorgen, dass er nicht unnötig viel verbraucht. Jede Anleitung zeigt, wie es von Hand geht und wie mit der App.",
+      "pick": "Was möchtest du tun?",
+      "pick_lead": "Such dir aus, was du gerade brauchst. Sie sind kurz und die Reihenfolge ist egal.",
+      "help": "Kommst du nicht weiter? Frag uns, wir helfen dir.",
+      "ask": "Auf Discord fragen"
+    }
   },
   "fr": {
-    "guide": "GUIDE",
     "home": "Accueil",
     "guides": "Guides",
     "crumbs": "Fil d'Ariane",
     "updated": "Mis à jour le {date}",
     "read": "{n} min de lecture",
     "tip": "Astuce",
-    "faq_eyebrow": "QUESTIONS FRÉQUENTES",
-    "faq_title": "Questions courantes",
-    "more_eyebrow": "AUTRES GUIDES",
     "more_title": "Continuer la lecture",
     "date": "{d} {month} {y}",
     "months": [
@@ -113,19 +136,28 @@
       "novembre",
       "décembre"
     ],
-    "discord_help": "Quelque chose n'a pas marché ? Demande à la communauté."
+    "toc": "Dans ce guide",
+    "more_lead": "D’autres guides pour tirer le meilleur de ton serveur.",
+    "see_all": "Voir tous les guides",
+    "all": "Tous les guides",
+    "index": {
+      "title": "Guides pour créer et héberger un serveur Minecraft | MC-ServerLauncher",
+      "description": "Des guides pour monter ton serveur Minecraft : le télécharger, ajouter des mods, jouer entre amis sans ouvrir de ports et l’arrêter seul quand il est vide.",
+      "h1": "Guides pour ton serveur Minecraft",
+      "lead": "Monter le serveur, ajouter des mods, inviter tes amis et éviter qu’il consomme trop. Chaque guide explique comment faire à la main et comment faire avec l’appli.",
+      "pick": "Que veux-tu faire ?",
+      "pick_lead": "Choisis ce dont tu as besoin maintenant. Ils sont courts et se lisent dans l’ordre que tu veux.",
+      "help": "Tu es bloqué ? Demande-nous, on t’aide.",
+      "ask": "Demander sur Discord"
+    }
   },
   "pt": {
-    "guide": "GUIA",
     "home": "Início",
     "guides": "Guias",
     "crumbs": "Trilha de navegação",
     "updated": "Atualizado em {date}",
     "read": "{n} min de leitura",
     "tip": "Dica",
-    "faq_eyebrow": "PERGUNTAS FREQUENTES",
-    "faq_title": "Dúvidas frequentes",
-    "more_eyebrow": "MAIS GUIAS",
     "more_title": "Continue lendo",
     "date": "{d} de {month} de {y}",
     "months": [
@@ -142,6 +174,19 @@
       "novembro",
       "dezembro"
     ],
-    "discord_help": "Algo não funcionou? Pergunte na comunidade."
+    "toc": "Neste guia",
+    "more_lead": "Outros guias para aproveitar melhor o seu servidor.",
+    "see_all": "Ver todos os guias",
+    "all": "Todos os guias",
+    "index": {
+      "title": "Guias para criar e hospedar um servidor de Minecraft | MC-ServerLauncher",
+      "description": "Guias para montar o seu servidor de Minecraft: baixar, adicionar mods, jogar com amigos sem abrir portas e fazer com que desligue sozinho quando está vazio.",
+      "h1": "Guias para o seu servidor de Minecraft",
+      "lead": "Montar o servidor, colocar mods, convidar os amigos e evitar que ele gaste demais. Cada guia explica como fazer manualmente e como fazer com o aplicativo.",
+      "pick": "O que você quer fazer?",
+      "pick_lead": "Escolha o que você precisa agora. São curtos e não é preciso ler em ordem.",
+      "help": "Travou em algum ponto? Pergunte que a gente ajuda.",
+      "ask": "Perguntar no Discord"
+    }
   }
 }

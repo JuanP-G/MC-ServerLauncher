@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using McServerLauncher.Services;
 
 namespace McServerLauncher.ViewModels;
 
@@ -32,8 +33,11 @@ public partial class ServerViewModel
         Solutions = null;
     }
 
+    /// <summary>What reads and writes this server's settings, for its settings page to use the same one.</summary>
+    internal ServerPropertiesService Properties => _properties;
+
     internal IReadOnlyDictionary<string, string> ReadProperties() => _properties.Read(Config.PropertiesPath);
 
-    internal void WriteProperties(IDictionary<string, string> changes) =>
-        _properties.Update(Config.PropertiesPath, changes);
+    internal Task WritePropertiesAsync(IDictionary<string, string> changes) =>
+        _properties.UpdateAsync(Config.PropertiesPath, changes);
 }

@@ -121,6 +121,33 @@
         <Setter Property="Foreground" Value="{StaticResource AccentSelected}" />
     </Style>
 
+    <!-- The cards of a player's profile: roomier than the ones of the summary, and with no margin,
+         since the panels they are in space them. -->
+    <Style Selector="Border.card.profile">
+        <Setter Property="Padding" Value="16,14" />
+        <Setter Property="Margin" Value="0" />
+    </Style>
+    <Style Selector="TextBlock.cardTitle">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.cardHint">
+        <Setter Property="Opacity" Value="0.65" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <!-- Tabs inside a page, smaller than the ones that change the page. -->
+    <Style Selector="TabControl.profile > TabItem">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="MinHeight" Value="38" />
+    </Style>
+    <Style Selector="Button.seeall">
+        <Setter Property="Padding" Value="10,2" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Margin" Value="8,0,0,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
     <!-- The title and the description of a settings row. -->
     <Style Selector="TextBlock.title">
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -153,6 +180,55 @@
             <Setter Property="Background" Value="{StaticResource ButtonPressed}" />
             <Setter Property="BorderBrush" Value="{StaticResource ButtonLiftEdge}" />
         </Style>
+    </Style>
+
+    <!-- A chip of a filter row (Novedades, Players); "menu" is the square kind, for a view or a menu. -->
+    <Style Selector="Button.chip">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{StaticResource SurfaceEdgeStrong}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="999" />
+        <Setter Property="Padding" Value="12,4" />
+        <Setter Property="FontSize" Value="12.5" />
+    </Style>
+    <Style Selector="Button.chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource SurfaceChip}" />
+    </Style>
+    <Style Selector="Button.chip.on /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource AccentSelectedFill}" />
+        <Setter Property="BorderBrush" Value="{StaticResource AccentSelected}" />
+    </Style>
+
+    <Style Selector="Button.chip.menu">
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="10,7" />
+    </Style>
+
+    <!-- What the question about a ban takes the place of. It keeps its room, so that nothing moves. -->
+    <Style Selector=":is(Control).asking">
+        <Setter Property="Opacity" Value="0" />
+        <Setter Property="IsEnabled" Value="False" />
+    </Style>
+
+    <!-- What somebody is, in a word beside their name. -->
+    <Style Selector="Border.badge">
+        <Setter Property="Background" Value="{StaticResource SurfaceChipStrong}" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Padding" Value="6,1" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.badge.ok">
+        <Setter Property="Background" Value="{StaticResource SemanticOkPanel}" />
+    </Style>
+    <Style Selector="Border.badge.warn">
+        <Setter Property="Background" Value="{StaticResource SemanticWarnPanel}" />
+    </Style>
+    <Style Selector="Border.badge.danger">
+        <Setter Property="Background" Value="{StaticResource SemanticDangerPanel}" />
+    </Style>
+    <Style Selector="Border.badge > TextBlock">
+        <Setter Property="FontSize" Value="11" />
     </Style>
 
     <!-- A thin "working on it" line along an edge, such as the bottom of a card: Fluent's own

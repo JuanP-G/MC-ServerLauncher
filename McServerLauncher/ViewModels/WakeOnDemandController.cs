@@ -13,6 +13,8 @@ namespace McServerLauncher.ViewModels;
 /// <param name="Notify">Raises a notification of the given kind.</param>
 /// <param name="StartServer">Starts the server, unattended.</param>
 /// <param name="RunOnUi">Runs something on the UI thread; the listener calls from its own.</param>
+/// <param name="GameHasWorld">Told when the player opens or leaves, in their own game, the world this server
+/// shares with it. Null when nobody shows it.</param>
 public sealed record WakeHost(
     Func<bool> IsStarting,
     Func<string> Motd,
@@ -21,7 +23,8 @@ public sealed record WakeHost(
     Action<string> Say,
     Action<NotificationKind, string> Notify,
     Action StartServer,
-    Action<Action> RunOnUi);
+    Action<Action> RunOnUi,
+    Action<SharedWorldUse>? GameHasWorld = null);
 
 /// <summary>
 /// Answers on a stopped server's port and starts the server when somebody tries to join.
@@ -32,6 +35,12 @@ public sealed record WakeHost(
 /// and treats a Join as a request to wake it — unless the whitelist says the player may not
 /// (<see cref="WakePolicy"/>). The listener itself is <see cref="WakeOnDemandListener"/>; this is
 /// what connects it to one server.
+/// </para>
+/// <para>
+/// A server that opens the player's own world (<see cref="SharedWorld"/>) cannot start while their game has
+/// it, so then this says so instead of waking it; and once the world is open to LAN, the port leads to the
+/// game (<see cref="LanRelay"/>). That is not wake-on-demand and does not need it on, but it is the same
+/// port, and only one of them can hold it.
 /// </para>
 /// <para>
 /// <see cref="WokeAtUtc"/> is read by <see cref="IdleShutdownController"/>, which leaves a freshly
@@ -60,9 +69,20 @@ public sealed class WakeOnDemandController : IDisposable
     /// </summary>
     private readonly RakNetWakeListener _raknet = new();
 
+    private readonly SharedWorldWatch _watch;
+    private readonly LanRelay _relay = new();
+
     public WakeOnDemandController(ServerConfig config, WakeHost host, ServerPropertiesService properties,
-        WhitelistService whitelist, PlayersService players)
+        WhitelistService whitelist, PlayersService players) : this(config, host, properties, whitelist, players, lan: null) { }
+
+    /// <summary>The same, with a network and a pace of a test's own.</summary>
+    internal WakeOnDemandController(ServerConfig config, WakeHost host, ServerPropertiesService properties,
+        WhitelistService whitelist, PlayersService players, Func<LanAnnouncements>? lan, TimeSpan? poll = null)
     {
+        _watch = new SharedWorldWatch(config, (use, ct) => host.RunOnUi(() =>
+        {
+            if (!ct.IsCancellationRequested) OnWorldUseChanged(use);
+        }), lan, poll);
         _config = config;
         _host = host;
         _properties = properties;
@@ -96,26 +116,100 @@ public sealed class WakeOnDemandController : IDisposable
         WokeAtUtc = DateTime.UtcNow;
     }
 
-    /// <summary>Answers on the server's port while it is stopped, if the owner asked for it.</summary>
+    /// <summary>What the player's game is doing with the world they share.</summary>
+    public SharedWorldUse WorldUse { get; private set; }
+
+    /// <summary>
+    /// Answers on the server's port while it is stopped: if the owner asked for it, or if they are playing
+    /// its world themselves.
+    /// </summary>
     public void Start()
     {
-        if (!_config.WakeOnDemand) { Stop(); return; }
+        if (string.IsNullOrEmpty(_config.SharedWorldFolder)) _watch.Stop();
+        else _watch.Start();
+        TakePort();
+    }
 
-        var port = _properties.GetServerPort(_config.PropertiesPath);
+    private void TakePort()
+    {
+        _relay.Stop();
+        if (!WorldUse.InGame && !_config.WakeOnDemand) { StopListeners(); return; }
+
+        var javaPort = _properties.GetServerPort(_config.PropertiesPath);
         if (ServerTypeCatalog.IsBedrock(_config.Type))
         {
             // Its own port, over TCP and UDP. No Java listener: whoever knocked there with Java would
             // start a server they cannot join.
             _listener.Stop();
-            HoldForBedrock(port);
+            HoldForBedrock(javaPort);
             return;
         }
 
-        StartJava(port);
+        if (WorldUse.InGame)
+        {
+            // Geyser is a mod of the server: Bedrock players have no way into the game's own world.
+            _bedrock.Stop();
+            _raknet.Stop();
+            if (WorldUse.LanPort is { } game)
+            {
+                _listener.Stop();
+                // The player may have typed this very port in the game: then they already come in by it.
+                if (javaPort is { } port && port != game && !_relay.Start(port, game, WhyNotIn))
+                    _host.Say(Localizer.Format("Msg_LanPortBusyFmt", port));
+                return;
+            }
+            StartJava(javaPort);
+            return;
+        }
+
+        StartJava(javaPort);
         // Same number as the Java port: that one is already ours, and a second bind would only
         // fail and complain about a port the app itself is holding.
         var geyser = CrossplayService.EffectiveBedrockPort(_config);
-        HoldForBedrock(geyser == port ? null : geyser);
+        HoldForBedrock(geyser == javaPort ? null : geyser);
+    }
+
+    /// <summary>The player opened the world in their game, opened it to LAN, or left it.</summary>
+    private void OnWorldUseChanged(SharedWorldUse use)
+    {
+        var before = WorldUse;
+        WorldUse = use;
+        TakePort();
+        _host.GameHasWorld?.Invoke(use);
+
+        if (use.LanPort is not null)
+        {
+            if (before.LanPort is null) _host.Say(Localizer.Get("Msg_WorldOnLan"));
+        }
+        else if (!use.InGame) _host.Say(Localizer.Get("Msg_WorldFree"));
+        else if (!before.InGame)
+        {
+            _host.Say(Localizer.Get("Msg_WorldInGame"));
+            _host.Notify(NotificationKind.WorldInGame, Localizer.Get("Msg_WorldInGame"));
+        }
+        else _host.Say(Localizer.Get("Msg_WorldNotOnLan"));
+    }
+
+    /// <summary>What to tell somebody who may not play here, or null when they may.</summary>
+    /// <remarks>
+    /// The server's own two lists: opening the world in the game instead of the server is no reason to let
+    /// in somebody the owner keeps out. What cannot be read lets nobody in, as in <see cref="MayWake"/>.
+    /// </remarks>
+    private string? WhyNotIn(string? player)
+    {
+        var refused = WakeSign.KickStyle + Localizer.Get("Wake_KickNotAllowed");
+        try
+        {
+            var whitelistOn = ServerPropertiesService.GetBool(_properties.Read(_config.PropertiesPath), "white-list", fallback: false);
+            if (_players.ReadBanned(_config.FolderPath).Contains(player ?? string.Empty, StringComparer.OrdinalIgnoreCase)) return refused;
+            return WakePolicy.Allows(player, whitelistOn, onlyWhitelisted: true,
+                _whitelist.ReadNames(_config.FolderPath), _players.ReadOps(_config.FolderPath)) ? null : refused;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Safe.Note("Wake", "Nobody was let into the world of " + _config.Name + ": its settings could not be read", ex);
+            return refused;
+        }
     }
 
     private void StartJava(int? port)
@@ -149,6 +243,15 @@ public sealed class WakeOnDemandController : IDisposable
     /// </summary>
     public void Stop()
     {
+        _watch.Stop();
+        _relay.Stop();
+        WorldUse = SharedWorldUse.Free;
+        _host.GameHasWorld?.Invoke(WorldUse);
+        StopListeners();
+    }
+
+    private void StopListeners()
+    {
         _listener.Stop();
         _bedrock.Stop();
         _raknet.Stop();
@@ -157,6 +260,8 @@ public sealed class WakeOnDemandController : IDisposable
     /// <summary>Same as <see cref="Stop"/>; lets the owner treat the controller as disposable.</summary>
     public void Dispose()
     {
+        _watch.Dispose();
+        _relay.Dispose();
         _listener.Dispose();
         _bedrock.Dispose();
         _raknet.Dispose();
@@ -167,6 +272,14 @@ public sealed class WakeOnDemandController : IDisposable
     {
         var starting = _host.IsStarting();
         var icon = Path.Combine(_config.FolderPath, ServerIconService.FileName);
+
+        if (WorldUse.InGame)
+            return new WakeStatus(
+                Description: WakeSign.Compose(_host.Motd(), WakeSign.InGameNotice),
+                VersionName: string.IsNullOrWhiteSpace(_config.GameVersion) ? "?" : _config.GameVersion,
+                MaxPlayers: _host.MaxPlayers(),
+                IconPath: File.Exists(icon) ? icon : null,
+                DisconnectMessage: WakeSign.KickStyle + Localizer.Get("Wake_KickInGame"));
 
         return new WakeStatus(
             Description: WakeSign.Compose(_host.Motd(), WakeSign.Notice(starting)),
@@ -188,7 +301,7 @@ public sealed class WakeOnDemandController : IDisposable
     /// </remarks>
     private bool OnJoinAttempt(string? player)
     {
-        if (!MayWake(player)) return false;
+        if (WorldUse.InGame || !MayWake(player)) return false;
 
         Wake();
         return true;

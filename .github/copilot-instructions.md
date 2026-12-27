@@ -100,7 +100,8 @@ merged yet, ask the maintainer before rewriting it (it needs a force push).
 - **Horizon** is `Native` too, with its own differences: its console is vanilla's (nothing to normalise,
   only the notices on standard error that `HorizonConsole` lists), its configuration is `server.toml`
   (`HorizonConfig`: never write `server.properties`; changes go through Horizon's own `config set`, which
-  `ServerPropertiesService.Update` already does for it), and a child process does the work
+  `ServerPropertiesService.Update` already does for it; on the UI thread always `UpdateAsync`, since it waits
+  for another program), and a child process does the work
   (`ChildProcess`). So ask for the type, not `IsNative`, where the two differ.
 - **Bedrock** (Mojang's Bedrock Dedicated Server) is `Native` with a `server.properties` whose keys are not
   Java's: ask `ServerTypeCatalog.IsBedrock` and take the names from `BedrockServer`. Do not follow players by
@@ -181,6 +182,10 @@ Anything that alters behaviour alters the docs in the same commit, and **both la
 - service / flow / folder → `docs/articles/architecture.md` + `architecture.es.md`
 - convention or workflow → `docs/articles/contributing.md` + `contributing.es.md` + this file + `CLAUDE.md`
 - user-facing string → all five `.resx` (a test enforces it)
+- a change in how the app looks → the README's GIFs and screenshots that show it, recorded again in both languages
+  (`docs/media/en` + `es`, `docs/screenshots`), **and** the website's simulation (`web/assets/demo/`), in the same pull
+  request. `python tools/visual-docs/check.py` names them and the `visual-docs.yml` workflow fails without them; if
+  nothing looks different, the description says `No new GIF: <why>` and `No demo change: <why>`
 
 **No emoji in docs, issue forms or commits.** Mark a state with a bold word (**Works**, **No**); for
 something visual use the line icons in `docs/media/icons/`, as the README feature grid does.
@@ -225,6 +230,9 @@ something visual use the line icons in `docs/media/icons/`, as the README featur
 - **The translated web pages are generated and committed**: after touching `web/index.html`,
   `web/_i18n/strings.json`, `web/assets/site.js` or `site.css`, run `python web/_i18n/build.py` and commit
   the result; the `web-pages` job in `tests.yml` fails if the committed pages differ from a fresh build.
+  The landing's simulation of the app takes its texts from the resx: at every release, and when a screen it
+  shows changes, run `python web/_tools/demo_assets.py` before it. After a new `docs/screenshots/main.png`, run
+  `python web/_tools/app_screenshot.py` and `python web/_tools/og_images.py` before it too.
 - **The architecture diagrams are generated from `docs/diagrams/diagrams.json`**, in both languages. When
   a change moves or renames code a diagram cites, or changes what a flow sends or receives, edit that file,
   run `python docs/diagrams/build.py` and commit `docs/diagrams/img/`. `DiagramReferenceTests` fails when a
@@ -255,8 +263,10 @@ something visual use the line icons in `docs/media/icons/`, as the README featur
   others run in parallel and use it too.
 - **A free port comes from `TestPorts.Next()`**, never from port 0 opened and closed: the system can give the
   same number again.
-- **`promo/recorder` is not in the solution or CI** and opens the real views: after moving or renaming a view
-  or a view model's member, run `dotnet build promo/recorder -c Release`.
+- **`promo/recorder` and `tools/media-recorder` are not in the solution or CI** and open the real views: after
+  moving or renaming a view or a view model's member, run `dotnet build promo/recorder -c Release` and
+  `dotnet build tools/media-recorder -c Release`. The second records the README's GIFs, in both languages, with
+  `python tools/media-recorder/record.py <scene>` ("Record the README's GIFs" in `docs/articles/contributing.md`).
 - **A test for a fix must fail against the old code** — run it against the old file (`git show HEAD:<path>`, or a second worktree)
   and check it goes red. Not with `git stash`: the stash list is shared by every worktree.
 - Embedded resources with dotted names need `WithCulture=false` and a `LogicalName`: MSBuild reads

@@ -164,10 +164,29 @@ public sealed class WakeOnDemandListener : IDisposable
         // exercise is that the server is already coming up by the time they read the message.
         var waking = _onJoinAttempt?.Invoke(player) ?? false;
 
-        var message = waking ? status.DisconnectMessage : status.RefusedMessage ?? status.DisconnectMessage;
+        SendDisconnect(stream, waking ? status.DisconnectMessage : status.RefusedMessage ?? status.DisconnectMessage);
+    }
+
+    /// <summary>Turns away a client that is logging in, with <paramref name="message"/> on its screen.</summary>
+    internal static void SendDisconnect(Stream stream, string message)
+    {
         Send(stream, 0x00, w => MinecraftWire.WriteString(w, JsonSerializer.Serialize(
             new Dictionary<string, object> { ["text"] = message })));
         stream.Flush();
+    }
+
+    /// <summary>
+    /// What a handshake says its client wants: 1 the status, 2 to log in, 3 to log in from another server.
+    /// Null when the packet, given with its length in front, is not a handshake.
+    /// </summary>
+    internal static int? NextStateIn(byte[] packet)
+    {
+        if (ReadPacket(new MemoryStream(packet)) is not { Id: 0x00, Body: var body }) return null;
+        ReadVarInt(body);                       // protocol version
+        ReadString(body);                       // address
+        if (body.Length - body.Position < 3) return null;
+        body.Position += 2;                     // port
+        return TryReadVarInt(body);
     }
 
     /// <summary>

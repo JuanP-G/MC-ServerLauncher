@@ -48,9 +48,18 @@ If it fixes an issue: "Closes #123".
 
 - [ ] New or changed feature → `README.md` **and** `README.es.md`
 - [ ] New service, flow or folder → `docs/articles/architecture.md` **and** `architecture.es.md`
+- [ ] The app looks different → the README's GIFs and screenshots recorded again, in both languages, **and** the
+      simulation of the website (`web/assets/demo/`) updated
 - [ ] New convention or workflow → `docs/articles/contributing.md`, `contributing.es.md`,
       `.github/copilot-instructions.md` **and** `CLAUDE.md`
 - [ ] Nothing above applies — this changes no behaviour anyone documents
+
+<!--
+You touched a view (.axaml) and nothing looks different? Write the reason, outside this comment, or the
+"Pictures and simulation" check fails. One line for each, only the ones that apply:
+  No new GIF: <why>
+  No demo change: <why>
+-->
 
 <!--
 If you ticked nothing in that last block and the change does alter behaviour, it is not ready:

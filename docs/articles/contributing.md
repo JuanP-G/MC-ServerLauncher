@@ -215,9 +215,11 @@ Each of these is here because breaking it shipped a bug that no test caught at t
   (`x:CompileBindings="False"`), so a property that moved compiles and shows nothing.
   `ViewBindingPathTests` reads every `{Binding}` in the views, follows the data context the way Avalonia
   does and fails on a name its view model no longer has; add a view to its list when you add one.
-- **Moving or renaming a view, or a member of a view model, can break the video recorder.**
-  `promo/recorder` opens the real views from outside the solution, so neither the tests nor CI build it, and
-  its mods scene stayed broken without anybody knowing. Build it: `dotnet build promo/recorder -c Release`.
+- **Moving or renaming a view, or a member of a view model, can break the two recorders.**
+  `promo/recorder` (the videos) and `tools/media-recorder` (the README's GIFs) open the real views from outside
+  the solution, so neither the tests nor CI build them, and the mods scene of the first stayed broken without
+  anybody knowing. Build them: `dotnet build promo/recorder -c Release` and
+  `dotnet build tools/media-recorder -c Release`.
 - **A test for a fix has to fail against the old code.** Check it — put the old file back for a
   moment (`git show HEAD:<path>`, or a second worktree), run the test, watch it go red. Not with
   `git stash`: the stash list is shared by every worktree. A test that passes either way proves
@@ -289,7 +291,9 @@ Each of these is here because breaking it shipped a bug that no test caught at t
   `web/index.html`, `web/_i18n/strings.json`, `web/assets/site.js` or `site.css`.** The script writes
   `web/en`, `de`, `fr`, `pt`, the guides and the `?v=` hash of every fingerprinted file; a `web-pages`
   job in `tests.yml` regenerates them on a clean checkout and fails on any difference, so a source
-  edited without the generator cannot reach `main`.
+  edited without the generator cannot reach `main`. The simulation of the app on the landing takes its texts from
+  the app: at every release, and when a screen it shows changes, run `python web/_tools/demo_assets.py` first
+  ([visibility](visibility.md), *The simulation of the app*).
 - **The architecture diagrams are generated from `docs/diagrams/diagrams.json`.** It holds both languages
   and, for every step, the file and the text of the code it stands for. When a change moves or renames that
   code, or changes what a flow sends or receives, edit the file, run `python docs/diagrams/build.py` and
@@ -451,6 +455,18 @@ This repository treats the documentation as part of the change, not as follow-up
   `.github/copilot-instructions.md` and `CLAUDE.md` so AI assistants suggest the same thing a
   reviewer would ask for.
 - A new **user-facing string** → all five `.resx` files (a test enforces this one).
+- A change in **how the app looks** → the two places that show the app, in the same pull request:
+  1. The **GIFs and screenshots of the README** that show it, recorded again: `docs/media/en` and `docs/media/es`,
+     and `docs/screenshots`.
+  2. The **simulation on the website**: `web/assets/demo/demo.js` and `demo.css` by hand, then
+     `python web/_tools/demo_assets.py` and `python web/_i18n/build.py`
+     ([visibility](visibility.md), *The simulation of the app*).
+
+  `python tools/visual-docs/check.py` says which pictures show each view you changed, and the
+  `visual-docs.yml` workflow runs it on every pull request and fails when one of the two is missing. It only
+  sees that a view (`.axaml`) changed, so when nothing looks different, say why in the description, one line each:
+  `No new GIF: <why>` and `No demo change: <why>`. A new view goes in the table of that script. A change of look
+  that comes from C# and not from a view is not detected: that one is on whoever makes it.
 
 The English and Spanish pages are the same document twice. Updating one and not the other is how a
 reader ends up trusting a page that is quietly a version behind.
@@ -513,6 +529,49 @@ line icons in `docs/media/icons/` (24 px, `#2da44e`), the way the feature grid i
   interface as an optional last argument if its tests need a fake. Add the view to `ViewBindingPathTests`.
 - **Service:** add a focused class in `Services/`, keep it UI-free, and make it in the class whose job needs
   it, which is seldom the biggest one.
+
+### Record the README's GIFs
+One command records a scene in English and Spanish:
+
+```powershell
+python tools/media-recorder/record.py tour
+```
+
+It takes several scenes, or `all`, and needs the .NET 10 SDK, Python 3 and Pillow (`pip install Pillow`). It
+drives the real window with a simulated mouse and keyboard and shows nothing on screen.
+
+1. Record the scene. The result goes to `tools/media-recorder/out/en` and `out/es`, which git ignores.
+2. **Look at it**: beside each GIF there is a `.sheet.png` with its frames. A scene can finish and still show the
+   wrong thing.
+3. Run `python tools/media-recorder/record.py --publish tour`, which records nothing: it copies what you have just
+   looked at over the pictures of the README. Commit those.
+   Publish only the scenes whose screen has changed: every GIF adds its weight to the repository for good.
+
+| Scene | What it makes |
+|---|---|
+| `tour`, `create`, `world`, `internet`, `network`, `mods`, `console`, `chat`, `backups`, `update` | The GIF of that name in `docs/media/en` and `docs/media/es` |
+| `screenshots` | `main.png`, `players.png`, `player-profile.png`, `player-blocks.png`, `mods-plugins.png`, `new-server.png` and `settings.png` of `docs/screenshots`, which are in English |
+| `views` | Every section at rest, to look at them quickly. Not published |
+
+`install.gif` and the `modpack-*.png` have no scene yet: they were captured another way.
+
+The website has a still copy of `main.png`, shown until its simulation loads and in the picture of a shared link. After
+publishing a new `main.png`, run `python web/_tools/app_screenshot.py`, `python web/_tools/og_images.py` and
+`python web/_i18n/build.py`.
+
+- **It does not touch the data of whoever runs it.** Each recording has a temporary home that is deleted at the
+  end, and the recorder refuses to start if the app would use a folder outside it. The servers and the Playit
+  account are made up. So are the players: they are called as the game's own skins and take their faces from
+  `web/_tools/mc-src/faces.png`, because the real ones would be those of whoever has that name. What a profile
+  shows is made up in `Play.cs`, with the pictures of the game that the website's simulation already has.
+- **`tour`, `mods`, `create`, `world`, `internet`, `network`, `screenshots` and `views` use the Internet**: the store, the
+  list of Minecraft versions and the ping to Playit are the real ones of that moment, measured from that computer.
+- The window is loaded without its own code, which would open the real data. What that code does has to be
+  repeated in `Program.cs` when a scene needs it, like the greyed rest of a command in the console.
+- For something that moves faster than a frame every 100 ms, like a message arriving in the chat, call `rec.Follow()`
+  right after starting it.
+- A scene is a method in `Program.cs`, its name in the `switch` there and in `GIFS` in `record.py`. When it says
+  that a member is no longer in the app, that member was renamed: update the recorder.
 
 ### Release a new version
 1. Bump `<Version>` in `McServerLauncher/McServerLauncher.csproj` — that's the **single source of

@@ -72,19 +72,26 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 |---|---|
 | `Models/` | Datos puros: configuración persistida (`ServerConfig`), ajustes (`AppSettings`), enums (`ServerState`, `PlayitState`). Dos subcarpetas guardan las formas que vienen de fuera: `Modrinth/` (lo que devuelve la API) y `Store/` (lo que enseña la tienda, independientemente de su origen). |
 | `Services/` | Toda la lógica sin interfaz: procesos, archivos, red, Java, Playit, puertos, etc. Cada servicio es una clase pequeña y centrada. |
-| `Imaging/` | Lo que se lee como imagen o como color, sin nada en pantalla: `ImageCache` (las imágenes de la tienda), `GifFrames` (un GIF animado, imagen por imagen), `PictureFit` (hasta qué tamaño se dibuja la imagen de un artículo) y `ColorPalette` (las muestras del selector y cuánto se lee un color). |
+| `Imaging/` | Lo que se lee como imagen o como color, sin nada en pantalla: `ImageCache` (las imágenes de la tienda), `PlayerHeads` (la cara de un jugador desde mc-heads.net, de cuatro en cuatro y solo para nombres que pueda tener una cuenta de Java), `PlayerBust` (la cabeza y los hombros de su ficha, montados con su skin), `GameArt` (la imagen de un bloque, un objeto o una criatura, sobre `GameCatalog`), `GifFrames` (un GIF animado, imagen por imagen), `PictureFit` (hasta qué tamaño se dibuja la imagen de un artículo) y `ColorPalette` (las muestras del selector y cuánto se lee un color). |
 | `ViewModels/` | El estado y los comandos a los que se enlaza la interfaz (`MainViewModel`, `ServerViewModel` y uno por zona de su página, uno por panel: `ServerModsViewModel`, `ServerBackupsViewModel`, `ModDetailsViewModel`, y uno por sección de la ventana: `TunnelsViewModel`, `SettingsViewModel`). Estado enlazable y `RelayCommand`s, no controles de Avalonia. |
 | `Views/` | Las ventanas, los diálogos y las secciones de la ventana principal en `.axaml` (XAML de Avalonia), y su code-behind ligero. |
 | `Localization/` | El sistema de traducción (`Localizer` + la extensión de marcado `{loc:Loc}`). |
-| `Behaviors/` | Comportamientos adjuntos: `AutoScrollBehavior` (la consola sigue la última línea mientras se esté abajo del todo), `ResetScrollBehavior` (una lista vuelve arriba cuando su contenido se *sustituye*, no cuando se añade), las dos sobre `ItemsSourceWatcher` (los cambios de la colección que muestre la lista en cada momento), el color del MOTD en `MinecraftMotd` y el Markdown en `MarkdownBody`. |
-| `Controls/` | Controles propios: `Sparkline` para las mini-gráficas de CPU/RAM, `MarqueeText` para los nombres que se deslizan cuando no caben, `ButtonBar` (la barra del panel de servidor nuevo: la casilla del centro pasa a su propia fila si los textos no caben), y las marcas que viajan por los menús (`SlidingIndicator`, `TabUnderline`, `SelectionMarker`). |
+| `Behaviors/` | Comportamientos adjuntos: `AutoScrollBehavior` (la consola y el chat siguen la última línea mientras se esté abajo del todo), `ResetScrollBehavior` (una lista vuelve arriba cuando su contenido se *sustituye*, no cuando se añade), las dos sobre `ItemsSourceWatcher` (los cambios de la colección que muestre la lista en cada momento), el color del MOTD en `MinecraftMotd` y el Markdown en `MarkdownBody`. |
+| `Controls/` | Controles propios: `Sparkline` para las mini-gráficas de CPU/RAM, `PlayCalendar`, `HourBars` y `ShareBar` (los días que jugó alguien, las horas, y cuánto es una cosa respecto a la que más), `CardGridPanel` (tarjetas de un mismo tamaño, tantas por fila como quepan), `MarqueeText` para los nombres que se deslizan cuando no caben, `ButtonBar` (la barra del panel de servidor nuevo: la casilla del centro pasa a su propia fila si los textos no caben), y las marcas que viajan por los menús (`SlidingIndicator`, `TabUnderline`, `SelectionMarker`). |
 | `Converters/` | En qué convierte un enlace un valor: `BoolOpacityConverter`, `ConsoleBrushConverter` y `ConsoleHighlightConverter` (el color de una línea de consola y el resaltado de lo buscado), `NoticeBrushConverter` (el fondo del aviso de instalación), `StepStateConverters` (el color del veredicto de la prueba de conexión) y `WholeNumberConverter` (un ajuste `int` hacia un `NumericUpDown`, cuyo valor es un `decimal?` que es nulo mientras la caja está vacía). Solo los usan las vistas. |
 | `Styles/` | `Shared.axaml`: los estilos que necesita más de una vista (`Border.card`, `Border.tile`, el texto de las estadísticas, los botones secundarios…), y `Motion.axaml`: todo el movimiento de la app. Los dos se incluyen desde `App.axaml`. |
 | `Resources/` | `Strings*.resx` (traducciones), `app.ico` y los dos archivos de datos de la tienda (`store-tags.json`, `store-summaries.json`). |
 
 > **Los view models pequeños** cuelgan de esos: `PlayerHistoryViewModel` (anota lo que hacen los
-> jugadores desde la consola del servidor y muestra a todos los que han pasado por él, con su ficha;
-> lo construye `ServerPlayersViewModel` como `History`), `TunnelRowViewModel` y `TunnelSuggestionViewModel`
+> jugadores desde la consola del servidor y muestra la ficha de cada uno;
+> lo construye `ServerPlayersViewModel` como `History`), `PlayerListViewModel` (la lista única de la pestaña
+> Jugadores, como `List`: todos los del historial, de `usercache.json` o de cualquier lista del servidor, con
+> filtros, buscador, de treinta en treinta, en filas o en fichas), `PlayerRowViewModel` (un jugador y lo que se
+> le puede hacer; el mismo objeto en la lista, la lista blanca y la ficha, y se conserva entre refrescos para
+> no perder un motivo de baneo a medio escribir), `PlayerDetailsViewModel` (la ficha abierta: lee una vez los
+> archivos del mundo, fuera del hilo de la interfaz, y da a cada página lo suyo), `StatListViewModel` (una lista
+> de la ficha, que enseña unos pocos y se abre entera), `PlayerActivityViewModel` (lo que hizo, visita a
+> visita), `GameRowViewModel` (una línea con una imagen del juego), `TunnelRowViewModel` y `TunnelSuggestionViewModel`
 > (una línea de la tabla de Túneles y de su panel de «cosas que puedo arreglar»),
 > `CleanupSuggestionViewModel` (una fila del panel de limpieza), `ConnectionStepViewModel` y `ProbeRow`
 > (un tramo de la prueba de conexión y una fila de su tabla técnica), `ConsoleKindFilter` (un tipo de
@@ -162,6 +169,10 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 >   archivo cuenta como guardado en cuanto se escribe (`ServerSettingsDraftTests`). Lo que hace la
 >   ventana tras guardar (escribir `servers.json`, mover el listener de despertar al puerto nuevo) se
 >   espera, y un fallo sale en la barra de la página, cuyo Guardar lo reintenta.
+> - **Bloqueada mientras guarda.** Los ajustes de un servidor Horizon los escribe otro programa, fuera del
+>   hilo de la interfaz (`ServerPropertiesService.UpdateAsync`), así que la ventana sigue respondiendo.
+>   Hasta que termina, la página no admite cambios, ni otro Guardar, ni Descartar, ni salir, y su barra
+>   dice que está guardando. El resto del guardado sigue en el hilo de la interfaz, en el mismo orden.
 > - **Sigue a la config viva.** Un campo que cambia otra cosa con la página abierta (una instalación
 >   fallida que vuelve a apagar la multiversión, el puerto Bedrock que eligió crossplay) se recoge
 >   salvo que el usuario lo haya editado ahí (`ServerSettingsDraft.ChangedOutside`); la página deja
@@ -196,7 +207,8 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 > - **Lo que un servidor en marcha decide por sí mismo.** `IdleShutdownController` (con
 >   `IdlePolicy`, las reglas puras: cuándo corre la cuenta atrás, cuándo es suficiente, la gracia
 >   tras despertar), `WakeOnDemandController`, `StartPreflight` (las comprobaciones antes de
->   arrancar), `PlayerAdmin` (op, ban, whitelist y expulsar por la consola), `TunnelAddressTracker`
+>   arrancar), `PlayerAdmin` (op, ban, whitelist y expulsar: por la consola, o en
+>   los archivos del servidor si está parado), `TunnelAddressTracker`
 >   (buscar la dirección pública y conservarla) y `ConsoleBuffer` (las líneas, sus filtros y sus
 >   cuentas).
 > - **Cómo hablan con el view model.** Cada una recibe un pequeño *host*: un record de delegados
@@ -205,7 +217,7 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 >   se prueba sola con un host falso y, donde importa el tiempo, un reloj inyectado
 >   (`IdleShutdownControllerTests`, `StartPreflightTests`, `PlayerAdminTests`…).
 > - **Un view model por zona de la página del servidor.** `Disk` (`ServerDiskViewModel`),
-> `Firewall` (`FirewallNoticeViewModel`), `Console` (`ServerConsoleViewModel`), `Crossplay`
+> `Firewall` (`FirewallNoticeViewModel`), `Console` (`ServerConsoleViewModel`), `Chat` (`ServerChatViewModel`), `Crossplay`
 > (`CrossplayViewModel`), `Players` (`ServerPlayersViewModel`), `Tunnel` (`ServerTunnelViewModel`)
 > y `Resources` (`ServerResourcesViewModel`: memoria, CPU y velocidad) son propiedades de
 > `ServerViewModel` a las que el XAML llega por la ruta (`{Binding Tunnel.TunnelAddress}`). Cada
@@ -410,6 +422,17 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   `whitelist.json`, y añadir un nombre la enciende. Una clave verdadero/falso se lee con
   `ServerPropertiesService.ParseBool`/`GetBool`, como la lee el servidor (solo `true` es verdadero:
   `online-mode=yes` es un servidor sin conexión).
+  `PlayersService` también da y quita OP y baneos con el servidor parado. Edita el JSON que hay, así que los
+  campos que la app no conoce se conservan, y un archivo que no puede leer es un error y no se toca. La fecha
+  de un baneo es la de Minecraft (`+0000`) o la de Pumpkin (`+00:00`): Pumpkin descarta la lista entera por una
+  que no entienda. `ReadBans` da el motivo y la fecha de cada baneo; el motivo que Minecraft pone cuando nadie
+  escribe uno cuenta como ninguno. Un baneo no quita el OP, tampoco en Minecraft: `PlayerAdmin` lo quita después
+  cuando se marca en la pregunta: con el servidor encendido, con la orden siguiente a la del baneo; apagado,
+  solo si el baneo se pudo escribir. Lo último que se contestó se guarda en
+  `AppSettings.BanTakesOpAway` y vale para todos los servidores.
+- **`PlayerUuids`** — qué UUID corresponde a un nombre, que es por lo que se guían las listas: el que ya tienen
+  el servidor o el historial (la única forma con un jugador de Bedrock), luego Mojang, o el offline si
+  `online-mode` está apagado. Un UUID offline no cuenta en un servidor que comprueba las cuentas.
 - **`PlayerNames`** — cómo es un nombre de Minecraft Java (`IsValid`, y `Pattern` para sacar uno de una
   línea). Una sola regla para los cinco sitios que guardaban cada uno su expresión regular; también es lo
   que impide que un nombre lleve un salto de línea a un comando de consola o acabe en una ruta.
@@ -433,12 +456,32 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   el nombre y la descripción de sus líneas `/nombre: descripción`. `ServerConsoleViewModel.Completion` guarda la
   lista, la selección y el resto en gris; `MainWindow.Completion` lleva Tab, las flechas y Escape hasta él
   en la fase de túnel, antes de que la navegación del foco se quede con Tab.
+- **`ChatEntry`**, **`ServerChatViewModel`** — la pestaña Chat. No abre otra vía hacia el servidor: lo que se dice sale
+  de las mismas líneas de la consola, que `ChatEntry` lee con los detectores de la propia consola, y una respuesta es un
+  `say` escrito en ella. La respuesta se pinta cuando el servidor la repite (`[Server] …`), que es la prueba de que
+  se ha dicho; los tipos nativos pueden no repetirla (Pumpkin no lo hacía hasta la 0.3.0), así que con ellos se pinta
+  tras tres segundos de silencio. Lo dicho antes de abrir la app sale de `PlayerHistoryStore.RecentChat`, que junta los
+  eventos de cada jugador con los mensajes del dueño (`said/server.jsonl`, con los mismos límites; se borra con el
+  historial de todos). Las dos mitades se unen en el segundo en que se creó el view model, así que nada sale dos
+  veces. La lista se maqueta entera, sin virtualizar: las filas tienen altos distintos y una lista virtualizada calcula a ojo
+  las que aún no ha medido, y eso devolvía al final a quien estaba leyendo más arriba. Por eso guarda tan pocas
+  (`MaxPast`, `MaxRows`). Cada fila es un view model pequeño de `ChatRows.cs`. Los mensajes del dueño enseñan el icono
+  del servidor, o el logo de su tipo si no tiene (`ChatHost.Picture`), y la cara de un jugador abre su ficha de la
+  pestaña Jugadores.
 - **`ByteSize`** — una sola forma de escribir un tamaño en disco (potencias de 1024; las velocidades de
   la línea siguen en decimal, como los Mb/s que tienen al lado).
-- **`MinecraftIds`** — convierte `minecraft:deepslate_diamond_ore` en «Deepslate diamond ore». A propósito
-  sin traducir: hay más de mil bloques, más con cada versión y cada mod, y lo que se traduce es la etiqueta
-  de la lista, no el vocabulario del propio juego que va dentro. Un bloque de un mod conserva su espacio de
-  nombres, porque «Source gem» a secas no dice nada.
+- **`MinecraftIds`** — convierte `minecraft:deepslate_diamond_ore` en «Deepslate diamond ore», para cuando no
+  se tiene a mano el nombre del propio juego (sin conexión, una versión que no se puede leer). Un bloque de un
+  mod conserva su espacio de nombres, porque «Source gem» a secas no dice nada.
+- **`GameFiles`**, **`GameCatalog`** — qué aspecto tienen y cómo se llaman las cosas de Minecraft. Un servidor
+  solo las conoce por su id, y las imágenes no son de la app para repartirlas, así que salen del juego: del jar
+  que ya tenga el launcher oficial o, si no, del de Mojang, que se descarga una vez por versión comprobando su
+  hash (`TrustedHosts.MojangGame` y `MojangAssets`). Se guarda un zip con las texturas, los modelos, los logros
+  y los nombres en inglés en `cache\game\`; los demás idiomas son un archivo cada uno entre los recursos del
+  juego. `GameCatalog` sigue el modelo de un objeto hasta su imagen como hace el juego (desde la 1.21.4, pasando
+  por el archivo que dice qué modelo tiene), y lee las de un mod de
+  su jar en la carpeta `mods` del servidor, abriéndolo y cerrándolo cada vez: abierto, Windows no dejaría
+  actualizar el mod. Sin nada de esto la ficha es la misma, sin imágenes.
 - **`PlayerEventParser`**, **`PlayerHistoryStore`**, **`PlayerLogImporter`**, **`PlayerStatsReader`** — el
   historial de jugadores. Un único lector convierte una línea del log en algo que hizo un jugador, hecho con
   los detectores de la propia consola (`NameBefore`, `ChatOf`, `DeathMessageDetector`), y sirve tanto a la
@@ -471,7 +514,16 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   la interfaz, porque el lector ahora recorre todos los bloques que un jugador ha roto. `minecraft:mined` es
   exacto; `minecraft:used` es lo más parecido a «bloques colocados», porque Minecraft cuenta usar un objeto y
   no colocarlo, y se enseña tal cual con una línea que lo explica en vez de filtrarlo contra una lista de ids
-  de bloques mantenida a mano que se quedaría vieja cada versión.
+  de bloques mantenida a mano que se quedaría vieja cada versión. El daño se cuenta en décimas de punto de vida,
+  así que los corazones son el número entre veinte.
+- **`PlayerDataFiles`**, **`PlayerStateReader`**, **`PlayerAdvancements`**, **`PlayerRanking`**,
+  **`PlayerVisits`** — el resto de una ficha. El primero sabe dónde guarda un mundo cada clase de archivo, antes
+  y desde la 26.1. El estado (nivel, vida, hambre, modo y sitio) es el de la última vez que se guardó el mundo,
+  con unos minutos de retraso para quien está jugando, y por eso se enseña con su fecha. El puesto se saca de
+  las estadísticas de todos, hasta 500 jugadores; con más no se dice ninguno. `PlayerVisits` vuelve a juntar los
+  eventos sueltos del historial en visitas y no se inventa nada: una visita que nadie vio acabar termina en lo
+  último que se sabe de ella, y los días anteriores al evento más antiguo se pintan como desconocidos, no como
+  vacíos.
 - **`ServerCreationService`** — escribe los archivos iniciales de un servidor nuevo: `eula.txt` (solo cuando
   el usuario marca *Acepto el EULA de Minecraft* junto al botón Crear, que no se activa hasta entonces; antes la
   app lo aceptaba en su nombre),
@@ -562,7 +614,9 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
     Lee tres capas (el último `server.properties`, la tabla `[properties]` y las claves que `server.toml` nombra) y
     guarda con el `config set` del propio Horizon, todos los valores en una llamada, que Horizon comprueba y escribe
     todos o ninguno. `ServerPropertiesService` manda ahí el `Update` de un servidor Horizon, así que las páginas de
-    ajustes y el interruptor de la lista blanca funcionan sin cambios. `config set` no conoce ningún ajuste del anticheat ni
+    ajustes y el interruptor de la lista blanca funcionan sin cambios. Espera a ese programa, hasta 15 segundos por
+    llamada: el código del hilo de la interfaz usa `UpdateAsync`, que lo ejecuta en segundo plano, una escritura a la
+    vez por carpeta; un arranque la espera (`WaitForWritesAsync`). `config set` no conoce ningún ajuste del anticheat ni
     del filtro de chat (página Protección): la app cambia solo sus líneas, hace que Horizon vuelva a leer el
     archivo con `config` y, si no lo acepta, restaura el anterior.
     `HorizonLogs` lee el final de sus dos registros.
@@ -621,6 +675,11 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   un `PackTarget` para filtrar por loader y versión del juego; lo que se instala es lo que declara el archivo, no
   donde lo clasifica Modrinth. `CreateFromPackAsync` prepara primero el pack, así que un mod que no se puede bajar
   para antes de instalar un loader, y luego instala el loader fijado y mueve los archivos.
+- **`SinglePlayerWorldReader`** / **`WorldPickerView`** / **`ServerProvisioningService.CreateFromWorldAsync`** — el camino *desde uno de
+  tus mundos* del panel de nuevo servidor; ver *Un servidor a partir de un mundo de un jugador* más abajo.
+  `SinglePlayerWorldReader` encuentra los mundos y dice qué es cada uno (`SinglePlayerWorld`), `WorldFiles` da los archivos de
+  uno igual si es una carpeta que si es un zip, y `NbtDocument` lee y escribe los pocos valores NBT que hacen falta y deja
+  los bytes de todo lo demás como estaban.
 - **`MissingFilesAssistant`** / **`PendingFiles`** — los archivos que un pack no puede traer (los lista su
   `config/missing_mods_checker.json`, solo mods: un servidor nunca carga sus resource packs). La app abre una página de
   CurseForge cada vez (https en `curseforge.com`, nada más); la persona descarga en su navegador; el asistente solo
@@ -1210,11 +1269,11 @@ está en pantalla.
 
 - **Servidores** es la lista y el detalle del servidor elegido. **«+ Nuevo»** abre `NewServerView` en
   el detalle en lugar de un diálogo: un clic en una tarjeta elige de dónde sale el servidor (hecho
-  aquí, o una carpeta que ya tiene uno) y pasa a un único formulario en dos columnas. Lanza
+  aquí, una carpeta que ya tiene uno, un modpack o un mundo de un jugador) y pasa a un único formulario en dos columnas. Lanza
   `Completed(NewServerResult)` o `Cancelled`, y `MainViewModel.FinishNewServerAsync` (con `NewServerSetup`) hace los mismos
   pasos tras cualquiera de los dos orígenes. Lo que comprueba antes de escribir nada, y en qué orden, es
   `NewServerChecks`; el panel lee sus controles, enseña lo que le devuelve y está repartido por tareas
-  (`NewServerView.Pack.cs`, `NewServerView.Existing.cs`). Un rechazo o una pregunta no son una ventana:
+  (`NewServerView.Pack.cs`, `NewServerView.Existing.cs`, `NewServerView.World.cs`). Un rechazo o una pregunta no son una ventana:
   salen en una franja encima de los botones (`NoticeStrip`, que pinta un `NoticeViewModel` al que el
   panel espera), con el formulario cerrado mientras una pregunta aguarda respuesta. Elegir un servidor con el panel abierto enseña ese
   servidor y guarda el panel como borrador (`HasNewServerDraft`); una descarga ya empezada sigue y el
@@ -1298,7 +1357,10 @@ subclases dicen dónde —`TabUnderline` bajo el título de la pestaña elegida,
 o detrás del hijo de un panel con la clase `on` (el menú lateral, las páginas de Ajustes)—.
 `Behaviors/BeaconBehavior` da a «+ Nuevo» su recordatorio periódico alternando dos clases que
 arrancan una animación de estilo corta, y el halo de la marca que late en Novedades
-(`Border.newspulse`) también está ahí.
+(`Border.newspulse`) también está ahí. En el chat, un mensaje que llega mientras alguien mira entra deslizándose
+desde su lado, los de los jugadores desde la izquierda y los del dueño desde la derecha (`Grid.arriving`), y el resto
+de la conversación sube para hacerle sitio (`StackPanel.flow`): `ServerChatView` la baja lo mismo que se ha
+desplazado la lista y una transición la devuelve. Lo que ya estaba al abrir la pestaña no se mueve.
 
 > **Los fotogramas no pueden depender del idioma.** Avalonia lee `Cue` y `KeySpline` con la cultura del
 > sistema: en un Windows en español `Cue="96.4%"` y `KeySpline="0.45,0,0.25,1"` no se entienden y la
@@ -1312,6 +1374,42 @@ arrancan una animación de estilo corta, y el halo de la marca que late en Noved
 **Diagrama de secuencia: crear un servidor.** Qué envía y recibe cada capa, paso a paso. [Versión interactiva](https://juanp-g.github.io/MC-ServerLauncher/docs/diagrams/index.es.html#flow-create-server), con la línea de código de cada paso.
 
 [![Crear un servidor](../diagrams/img/create-server.es.svg)](../diagrams/img/create-server.es.svg)
+
+### Un servidor a partir de un mundo de un jugador
+El panel de nuevo servidor enseña los mundos de la carpeta `saves` del jugador, y acepta cualquier otra carpeta o un
+`.zip`. Por defecto el servidor recibe **una copia** y en el original no se escribe nunca: `WorldFiles` solo sabe abrir
+archivos para leerlos, y los comparte con quien más los tenga abiertos.
+
+`WorldImporter` copia en dos pasos, como se instala un modpack: `StageAsync` copia a una carpeta propia dentro de la del
+servidor, y `Commit` la pone en su sitio de una vez. Se rechazan un mundo abierto en el juego, uno que cambió mientras se
+copiaba, un archivo cuya suma de comprobación no cuadra y un zip inseguro o que dice ocupar un tamaño increíble, y el
+servidor nunca llega a tener medio mundo. Lo que un servidor no hace por sí mismo se hace en la copia:
+
+- **El inventario y la posición del dueño** (`WorldOwnerFile`). Hasta la 1.21.11 el juego guarda a su dueño dentro de
+  `level.dat`, donde un servidor no mira, así que el jugador se pasa a `playerdata/<id>.dat`. Los bytes se mueven, no se
+  reescriben.
+- **Las reglas** (`WorldSettings`). El modo de juego, la dificultad y el modo extremo se escriben en `server.properties`,
+  que manda sobre el mundo: sin ellas, un mundo en Creativo y Pacífico salió en Supervivencia y con monstruos.
+- **El Nether y el End** se quedan donde los tiene el juego (`DIM-1`, `DIM1`, o `dimensions/` desde la 26.1). Paper y
+  Purpur los sacan de ahí ellos solos en el primer arranque.
+- **La versión** (`WorldVersionOrder`). Una más antigua que la del mundo se rechaza, porque lo daña y el juego no siempre
+  lo dice. Las fechas de salida por sí solas dan un orden equivocado, así que la última palabra la tiene el jar ya descargado.
+
+**El mismo mundo en vez de una copia** (`SharedWorld`, `CreateAroundWorldAsync`) es una opción del formulario, apagada de
+serie. `level-name` recibe la ruta entera de la carpeta y `ServerConfig.SharedWorldFolder` recuerda que lo hizo la app;
+los dos tienen que coincidir o el servidor se trata como uno con mundo propio. La app hace una copia de seguridad al crear
+el servidor. Antes de cada arranque (`StartPreflight.SharedWorldIsReadyAsync`, y `SharedWorld.HandOver` justo antes de
+lanzarlo) pregunta si el juego tiene el mundo abierto y si su versión sigue siendo la del servidor. Paper, Purpur y los
+tipos nativos quedan fuera, porque mueven las dimensiones a donde el juego ya no las encuentra; y también macOS, donde .NET
+no puede preguntar por el bloqueo que Minecraft mantiene sobre `session.lock`.
+
+**Cuando el jugador abre ese mundo en el juego**, con el servidor parado, `SharedWorldWatch` lo nota por ese bloqueo, cada
+dos segundos, y `LanAnnouncements` escucha el mensaje de *Abrir en LAN* del juego, en `224.0.2.60:4445` y solo si sale de
+este ordenador. `WakeOnDemandController` se lo dice entonces a quien vea el servidor en su lista, y nunca lo arranca encima
+del mundo abierto. Cuando ya está abierto en LAN, `LanRelay` ocupa el puerto del servidor y pasa cada jugador al juego: la
+dirección y el túnel que ya tienen los amigos siguen sirviendo. El juego no conoce la lista blanca ni los baneos del
+servidor, así que los consulta el relé con el nombre del inicio de sesión, y luego el propio juego comprueba la cuenta. Los
+jugadores de Bedrock no pueden entrar así. Lo fijan `SharedWorldTests` y `SharedWorldInGameTests`.
 
 ### Java automático
 Al **crear**, `NewServerView` pide a `MinecraftVersionService` el Java necesario y llama a
@@ -1580,7 +1678,9 @@ Qué carpeta es esa lo dice `level-name`, un valor de un archivo que la app no e
 servidor y fuera de `backups/`** (`worlds/survival` vale). Con `level-name=.` restaurar borraba el
 servidor entero, incluido el zip que iba a leer; `..` o una ruta absoluta llegaban fuera de él. Con un
 valor así, restaurar se niega antes de tocar nada, y la copia lo dice en la consola y se salta en vez de
-impedir que el servidor arranque (`BackupLevelNameTests`).
+impedir que el servidor arranque (`BackupLevelNameTests`). La única excepción es el mundo que un
+servidor comparte con el juego del jugador, y solo si la ruta es exactamente la que apuntó la app
+(`SharedWorld.FolderOf`).
 
 El cambio en sí es todo o nada (`WorldRestorer.ReplaceWorld`): el zip se desempaqueta junto al
 mundo como `<mundo>.restoring`, y solo una copia completa ocupa su lugar, renombrando. Antes se borraba
@@ -1901,6 +2001,9 @@ cliente ante un rechazo, porque ninguno de los dos protocolos define un mensaje.
 Un jugador de Java al que otro servidor manda aquí con `/transfer` (desde la 1.20.5) llega con el
 estado siguiente 3 en vez de 2 e inicia sesión igual; el listener trata los dos como un intento de
 entrar.
+
+Un servidor que comparte el mundo del propio jugador hace algo más mientras está parado; ver *Un servidor a partir de un
+mundo de un jugador*.
 
 Dormirse y despertarse sin que nadie entre **no deja copias**: la parada ve que nadie ha jugado y el
 arranque encuentra el mundo igual que en la última copia (ver *Copias del mundo*).

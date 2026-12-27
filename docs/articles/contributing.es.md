@@ -227,10 +227,11 @@ Cada una está aquí porque saltársela publicó un fallo que ninguna prueba pil
   (`x:CompileBindings="False"`), así que una propiedad que se movió compila y no muestra nada.
   `ViewBindingPathTests` lee todos los `{Binding}` de las vistas, sigue el contexto de datos como lo hace
   Avalonia y falla ante un nombre que su view model ya no tiene; añade ahí una vista cuando crees una.
-- **Mover o renombrar una vista, o un miembro de un view model, puede romper el grabador de vídeos.**
-  `promo/recorder` abre las vistas reales desde fuera de la solución, así que ni las pruebas ni el CI lo
-  compilan, y su escena de los mods estuvo rota sin que nadie lo supiera. Compílalo:
-  `dotnet build promo/recorder -c Release`.
+- **Mover o renombrar una vista, o un miembro de un view model, puede romper los dos grabadores.**
+  `promo/recorder` (los vídeos) y `tools/media-recorder` (los GIF del README) abren las vistas reales desde
+  fuera de la solución, así que ni las pruebas ni el CI los compilan, y la escena de los mods del primero estuvo
+  rota sin que nadie lo supiera. Compílalos: `dotnet build promo/recorder -c Release` y
+  `dotnet build tools/media-recorder -c Release`.
 - **La prueba de un arreglo tiene que fallar con el código de antes.** Compruébalo: repón un
   momento el archivo anterior (`git show HEAD:<ruta>`, o un segundo worktree), ejecuta la prueba y
   mírala ponerse roja. Sin `git stash`: la lista de stashes la comparten todos los worktrees. Una
@@ -316,7 +317,9 @@ Cada una está aquí porque saltársela publicó un fallo que ninguna prueba pil
   `web/index.html`, `web/_i18n/strings.json`, `web/assets/site.js` o `site.css`.** El script escribe
   `web/en`, `de`, `fr`, `pt`, las guías y el `?v=` de cada archivo con huella; un trabajo `web-pages` de
   `tests.yml` las regenera en un checkout limpio y falla ante cualquier diferencia, así que una fuente
-  editada sin pasar el generador no puede llegar a `main`.
+  editada sin pasar el generador no puede llegar a `main`. La simulación de la app que hay en la landing toma sus
+  textos de la app: en cada versión, y cuando cambie una pantalla que enseña, ejecuta antes
+  `python web/_tools/demo_assets.py` ([visibilidad](visibility.es.md), *La simulación de la app*).
 - **Un doble que comparten las pruebas entrega copias.** `FakeBackupHost.Lines` era la lista viva, y una
   prueba que la recorría mientras una copia aún informaba de su progreso fallaba de vez en cuando con
   «Collection was modified». Una propiedad que una prueba lee mientras el código probado aún escribe
@@ -477,6 +480,18 @@ En este repositorio la documentación es parte del cambio, no trabajo para despu
   `.github/copilot-instructions.md` y `CLAUDE.md` para que los asistentes de IA sugieran lo mismo que
   pediría una revisión.
 - Un **texto nuevo visible para el usuario** → los cinco `.resx` (esto lo comprueba una prueba).
+- Un cambio en **cómo se ve la app** → los dos sitios que la enseñan, en el mismo pull request:
+  1. Los **GIF y las capturas del README** donde sale, grabados de nuevo: `docs/media/en` y `docs/media/es`,
+     y `docs/screenshots`.
+  2. La **simulación de la web**: `web/assets/demo/demo.js` y `demo.css` a mano, y después
+     `python web/_tools/demo_assets.py` y `python web/_i18n/build.py`
+     ([visibilidad](visibility.es.md), *La simulación de la app*).
+
+  `python tools/visual-docs/check.py` dice qué imágenes enseñan cada vista que has cambiado, y el flujo
+  `visual-docs.yml` lo ejecuta en cada pull request y falla si falta uno de los dos. Solo ve que ha cambiado
+  una vista (`.axaml`), así que, si nada se ve distinto, di por qué en la descripción, una línea para cada uno:
+  `No new GIF: <motivo>` y `No demo change: <motivo>`. Una vista nueva se añade a la tabla de ese script. Un
+  cambio de aspecto que viene del C# y no de una vista no se detecta: ese le toca a quien lo hace.
 
 Las páginas en inglés y en español son el mismo documento dos veces. Actualizar una y no la otra es
 justo como alguien acaba fiándose de una página que va una versión por detrás sin saberlo.
@@ -544,6 +559,49 @@ la rejilla de funciones de `README.md`.
   como último argumento opcional si sus pruebas necesitan una falsa. Añade la vista a `ViewBindingPathTests`.
 - **Servicio:** añade una clase centrada en `Services/`, sin interfaz, y créala en la clase cuyo trabajo la
   necesita, que rara vez es la más grande.
+
+### Grabar los GIF del README
+Un solo comando graba una escena en inglés y en español:
+
+```powershell
+python tools/media-recorder/record.py tour
+```
+
+Acepta varias escenas, o `all`, y necesita el SDK de .NET 10, Python 3 y Pillow (`pip install Pillow`). Maneja
+la ventana real con un ratón y un teclado simulados y no muestra nada en la pantalla.
+
+1. Graba la escena. El resultado queda en `tools/media-recorder/out/en` y `out/es`, que git ignora.
+2. **Míralo**: junto a cada GIF hay un `.sheet.png` con sus fotogramas. Una escena puede terminar bien y enseñar
+   lo que no es.
+3. Ejecuta `python tools/media-recorder/record.py --publish tour`, que no graba nada: copia lo que acabas de mirar
+   encima de las imágenes del README. Haz commit de ellas.
+   Publica solo las escenas cuya pantalla ha cambiado: cada GIF suma su peso al repositorio para siempre.
+
+| Escena | Qué produce |
+|---|---|
+| `tour`, `create`, `world`, `internet`, `network`, `mods`, `console`, `chat`, `backups`, `update` | El GIF con ese nombre en `docs/media/en` y `docs/media/es` |
+| `screenshots` | `main.png`, `players.png`, `player-profile.png`, `player-blocks.png`, `mods-plugins.png`, `new-server.png` y `settings.png` de `docs/screenshots`, que están en inglés |
+| `views` | Todas las secciones en reposo, para mirarlas deprisa. No se publica |
+
+`install.gif` y los `modpack-*.png` aún no tienen escena: se capturaron de otra manera.
+
+La web tiene una copia fija de `main.png`, que se ve hasta que carga su simulación y en la imagen de un enlace
+compartido. Después de publicar un `main.png` nuevo, ejecuta `python web/_tools/app_screenshot.py`,
+`python web/_tools/og_images.py` y `python web/_i18n/build.py`.
+
+- **No toca los datos de quien lo ejecuta.** Cada grabación tiene una carpeta de usuario temporal que se borra al
+  acabar, y el grabador se niega a empezar si la app fuera a usar una carpeta de fuera. Los servidores y la
+  cuenta de Playit son inventados. También los jugadores: se llaman como las pieles del propio juego y sus caras salen
+  de `web/_tools/mc-src/faces.png`, porque las reales serían las de quien tenga ese nombre. Lo que enseña una
+  ficha se inventa en `Play.cs`, con las imágenes del juego que ya tiene la simulación de la web.
+- **`tour`, `mods`, `create`, `world`, `internet`, `network`, `screenshots` y `views` usan Internet**: la tienda, la lista
+  de versiones de Minecraft y el ping a Playit son los reales de ese momento, medidos desde ese ordenador.
+- La ventana se carga sin su propio código, que abriría los datos reales. Lo que hace ese código hay que
+  repetirlo en `Program.cs` cuando una escena lo necesita, como el resto en gris de una orden en la consola.
+- Para algo que se mueve más rápido que un fotograma cada 100 ms, como un mensaje que llega al chat, llama a
+  `rec.Follow()` justo después de empezarlo.
+- Una escena es un método en `Program.cs`, su nombre en el `switch` de ese archivo y en `GIFS` en `record.py`.
+  Cuando dice que un miembro ya no está en la app, es que se renombró: actualiza el grabador.
 
 ### Sacar una versión nueva
 1. Sube `<Version>` en `McServerLauncher/McServerLauncher.csproj` — es la **fuente única de verdad**.

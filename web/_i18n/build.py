@@ -14,14 +14,15 @@ versión. Con una URL por idioma más las etiquetas hreflang, cada versión se i
 por separado y Google sirve la que corresponde a cada usuario.
 
 El script falla si alguna cadena del diccionario ya no existe en el HTML (señal de
-que se cambió el español y se olvidó actualizar la traducción) o si alguna cadena del
-diccionario sobrevive sin traducir en la salida. Solo mira las cadenas del diccionario: un
-texto en español que se añada al HTML y no esté en él no se detecta, hay que traducirlo a mano
-(el CI regenera las páginas y falla si lo generado no coincide con lo publicado).
+que se cambió el español y se olvidó actualizar la traducción), si alguna cadena del
+diccionario sobrevive sin traducir en la salida o si un texto que se ve (o que lee un lector de
+pantalla) es igual que en español y no está en SAME_TEXT: así, uno nuevo que se añada al HTML no puede
+publicarse sin traducir. El CI regenera las páginas y falla si lo generado no coincide con lo publicado.
 """
 
 import hashlib
 from html import escape
+from html.parser import HTMLParser
 import json
 import pathlib
 import re
@@ -100,6 +101,46 @@ def rewrite_language_links(html, active):
     return re.sub(r'<a href="([^"]*)"([^>]*?) hreflang="([\w-]+)"', fix, html)
 
 
+# Los textos que son iguales en español y en otro idioma porque son nombres propios o cifras.
+SAME_TEXT = {
+    "*": {"MC Server Launcher", "MC-ServerLauncher", "Minecraft", "Windows", "Linux", "macOS",
+          "Windows · Linux · macOS", "AppImage · x86_64", "Discord", "GitHub", "YouTube",
+          "Vanilla", "Paper", "Purpur", "Fabric", "Forge", "NeoForge", "Pumpkin", "Horizon",
+          "Alex", "Kai", "Steve", "survival-friends.gl.joinmc.link", "0 GB", "1 GB", "2,1 GB", "4,2 GB",
+          "Español", "English", "Deutsch", "Français", "Português (BR)", "ES", "EN", "DE", "FR", "PT"},
+    "pt": {"Idioma", "Principal", "Temporada 3", "Domingo, 12:15", "MC Server Launcher para Windows",
+           "MC Server Launcher para Linux", "MC Server Launcher para macOS"},
+}
+
+
+class VisibleTexts(HTMLParser):
+    """Todo lo que una página enseña o lee en voz alta: los textos y los atributos que llevan texto."""
+    ATTRIBUTES = ("alt", "aria-label", "title", "placeholder", "data-n", "data-d", "data-version")
+
+    def __init__(self, html):
+        super().__init__()
+        self.found, self.silent = set(), False
+        self.feed(html)
+
+    def handle_starttag(self, tag, attrs):
+        self.silent = tag in ("script", "style")
+        self.found.update(v.strip() for k, v in attrs if v and k in self.ATTRIBUTES)
+
+    def handle_endtag(self, tag):
+        self.silent = False
+
+    def handle_data(self, data):
+        if not self.silent:
+            self.found.add(data.strip())
+
+
+def untranslated(spanish, html, code):
+    """Los textos de la página que siguen igual que en la española sin tener por qué."""
+    same = VisibleTexts(spanish).found & VisibleTexts(html).found
+    allowed = SAME_TEXT["*"] | SAME_TEXT.get(code, set())
+    return sorted(t for t in same - allowed if re.search(r"[^\W\d_]{2}", t))
+
+
 def add_release_titles(html, code):
     """Pone en el script de la página los títulos traducidos de las versiones (releases.json).
 
@@ -139,8 +180,11 @@ def localize(html, code, meta, mapping):
     out = out.replace('content="es_ES"', 'content="%s"' % meta["locale"])
     out = out.replace('href="%s/"' % BASE_URL, 'href="%s/%s/"' % (BASE_URL, code), 1)   # canonical
     out = out.replace('content="%s/"' % BASE_URL, 'content="%s/%s/"' % (BASE_URL, code))  # og:url
-    out = out.replace('"url": "%s/"' % BASE_URL, '"url": "%s/%s/"' % (BASE_URL, code))    # JSON-LD
-    out = add_release_titles(out, code)
+    # JSON-LD: la aplicación apunta a la portada de este idioma. La organización y el sitio son uno solo
+    # para todos los idiomas (los identifica su @id), así que su dirección no cambia.
+    out = re.sub(r'("@type": "SoftwareApplication",(?:(?!</script>).)*?"url": ")%s/"' % re.escape(BASE_URL),
+                 lambda m: '%s%s/%s/"' % (m.group(1), BASE_URL, code), out, count=1, flags=re.S)
+    out = stamp_demo(add_release_titles(out, code), code)
     return rewrite_language_links(out, code)
 
 
@@ -156,13 +200,14 @@ def localize(html, code, meta, mapping):
 #                el contador sin avisar. La página tampoco lleva código en línea (todo está en
 #                assets/site.js), así que no hace falta ningún hash y un script inyectado en la
 #                página no se ejecuta aunque llegue a escribirse en ella.
-#   connect-src  la API de GitHub (el listado de versiones) y el contador.
+#   connect-src  el propio sitio (las herramientas que analizan la página leen robots.txt desde ella), la
+#                API de GitHub (el listado de versiones) y el contador.
 #   style-src    'unsafe-inline': la página lleva estilos en línea y atributos style; los estilos no
 #                ejecutan código, y quitarlos sería reescribir el diseño.
 #   base-uri, form-action, object-src, default-src 'none': nada de lo que la página no usa.
 CSP = ("default-src 'none'; "
        "script-src 'self'; "
-       "connect-src https://api.github.com https://mc-serverlauncher.goatcounter.com; "
+       "connect-src 'self' https://api.github.com https://mc-serverlauncher.goatcounter.com; "
        "img-src 'self' data: https://mc-serverlauncher.goatcounter.com; "
        "style-src 'self' 'unsafe-inline'; "
        "font-src 'self'; "
@@ -190,6 +235,26 @@ INLINE_SCRIPT = re.compile(r'<script(?![^>]*\bsrc=)(?![^>]*type="application/ld\
 # o una caché intermedia que guardó la versión anterior pide la nueva en cuanto cambia.
 VERSIONED_ASSETS = ("site.css", "site.js", "guide.css", "404.css", "404.js", "count.js")
 VERSIONED_URL = re.compile(r'assets/(%s)(?:\?v=[0-9a-f]+)?"' % "|".join(re.escape(a) for a in VERSIONED_ASSETS))
+
+
+# La simulación de la portada (assets/demo/) la carga site.js, así que sus direcciones no son enlaces de la
+# página sino dos atributos de su <script>: la hoja de estilos y, en orden, los textos del idioma, los
+# iconos y el programa.
+DEMO_CSS = re.compile(r'data-demo-css="[^"]*"')
+DEMO_JS = re.compile(r'data-demo-js="[^"]*"')
+
+
+def stamp_demo(html, code):
+    """Escribe en la portada de un idioma qué archivos de la simulación tiene que cargar, con su versión."""
+    def stamped(name):
+        data = (ROOT / "assets" / "demo" / name).read_bytes().replace(b"\r\n", b"\n")
+        return "%s?v=%s" % (name, hashlib.sha256(data).hexdigest()[:10])
+    scripts = " ".join(stamped(n) for n in ("data.%s.js" % code, "icons.js", "demo.js"))
+    html, css = DEMO_CSS.subn('data-demo-css="%s"' % stamped("demo.css"), html)
+    html, js = DEMO_JS.subn('data-demo-js="%s"' % scripts, html)
+    if css != 1 or js != 1:
+        sys.exit("ERROR: la portada no dice dónde está la simulación (data-demo-css, data-demo-js)")
+    return html
 
 
 def asset_versions():
@@ -267,7 +332,7 @@ def main():
     problems = []
 
     # Versión española: misma página, con hreflang y el selector marcado.
-    spanish = rewrite_language_links(source, "es")
+    spanish = stamp_demo(rewrite_language_links(source, "es"), "es")
     SOURCE.write_text(spanish, encoding="utf-8")
     print("es -> index.html")
 
@@ -294,6 +359,11 @@ def main():
         if leftovers:
             problems.append("[%s] %d cadenas siguen en español en la salida:\n    - %s"
                             % (code, len(leftovers), "\n    - ".join(l[:70] for l in leftovers)))
+
+        same = untranslated(source, out, code)
+        if same:
+            problems.append("[%s] %d textos están igual que en español (tradúcelos en strings.json o, si es un "
+                            "nombre propio, añádelos a SAME_TEXT):\n    - %s" % (code, len(same), "\n    - ".join(same)))
 
         # Los datos estructurados se inyectan dentro de bloques JSON, así que una comilla
         # recta en una traducción los rompe en silencio y Google descarta el resultado

@@ -7,6 +7,8 @@
     "fr": "meilleur-gestionnaire-serveur-minecraft-windows",
     "pt": "melhor-gerenciador-servidor-minecraft-windows"
   },
+  "order": 5,
+  "need": {"es": "Elegir con qué programa", "en": "Choose which program to use", "de": "Das passende Programm wählen", "fr": "Choisir le bon programme", "pt": "Escolher o programa"},
   "published": "2026-10-22",
   "modified": "2026-12-02",
   "minutes": 6,
@@ -178,9 +180,9 @@
   "fr": {
     "title": "Meilleur gestionnaire de serveur Minecraft pour Windows | MC-ServerLauncher",
     "description": "Que regarder pour choisir un gestionnaire de serveur Minecraft sous Windows, et comment MC Server Launcher se compare à Crafty Controller, Pterodactyl, AMP et MCSManager.",
-    "h1": "Meilleur gestionnaire de serveur Minecraft pour Windows : que regarder et comment ils se comparent",
+    "h1": "Meilleur gestionnaire de serveur Minecraft pour Windows : que regarder et comment ils se comparent",
     "crumb": "Comparatif des gestionnaires",
-    "lead": "Il n'existe pas un gestionnaire de serveur Minecraft qui soit le meilleur pour tout le monde : cela dépend de l'endroit où le serveur va tourner et de combien tu veux bricoler. Ce guide te donne les questions qui comptent et compare cinq options avec les données de leurs sites officiels. Précision : il est écrit par l'auteur de MC-ServerLauncher, donc chaque donnée a un lien pour que tu puisses la vérifier.",
+    "lead": "Il n'existe pas un gestionnaire de serveur Minecraft qui soit le meilleur pour tout le monde : cela dépend de l'endroit où le serveur va tourner et de combien tu veux bricoler. Ce guide te donne les questions qui comptent et compare cinq options avec les données de leurs sites officiels. Précision : il est écrit par l'auteur de MC-ServerLauncher, donc chaque donnée a un lien pour que tu puisses la vérifier.",
     "cta": "Télécharger MC-ServerLauncher gratuitement",
     "card_title": "Meilleur gestionnaire de serveur Minecraft pour Windows",
     "card_desc": "Que regarder pour choisir et comment il se compare à Crafty Controller, Pterodactyl, AMP et MCSManager.",
@@ -188,23 +190,23 @@
       { "h2": "Que regarder avant de choisir" },
       { "ul": [
         "<strong>Où le serveur va tourner.</strong> Sur ton PC Windows pour jouer avec des amis, ou sur une machine Linux ou un VPS toujours allumé. Cette décision change presque tout le reste.",
-        "<strong>Ce que tu sais de l'administration.</strong> Certains panels demandent Linux, Docker, un domaine ou une base de données ; d'autres outils s'installent comme une application normale.",
+        "<strong>Ce que tu sais de l'administration.</strong> Certains panels demandent Linux, Docker, un domaine ou une base de données ; d'autres outils s'installent comme une application normale.",
         "<strong>Si c'est uniquement Minecraft.</strong> Certains panels sont pensés pour de nombreux jeux, d'autres se concentrent sur Minecraft.",
-        "<strong>Combien de personnes l'administrent.</strong> Un panel web accepte plusieurs comptes avec des permissions ; une application de bureau est utilisée par celui qui est devant l'ordinateur.",
-        "<strong>Ce que ça coûte.</strong> La plupart sont gratuits et open source ; l'un est payant."
+        "<strong>Combien de personnes l'administrent.</strong> Un panel web accepte plusieurs comptes avec des permissions ; une application de bureau est utilisée par celui qui est devant l'ordinateur.",
+        "<strong>Ce que ça coûte.</strong> La plupart sont gratuits et open source ; l'un est payant."
       ] },
       { "h2": "Le comparatif en un coup d'œil" },
-      { "p": "Données tirées du site ou de la documentation officielle de chaque projet le 22 octobre 2026. Ces outils évoluent : vérifie ce qui compte pour toi avant de décider." },
+      { "p": "Données tirées du site ou de la documentation officielle de chaque projet le 22 octobre 2026. Ces outils évoluent : vérifie ce qui compte pour toi avant de décider." },
       { "table": {
         "head": ["Option", "Ce que c'est", "Où l'installer", "Coût et licence"],
         "rows": [
           ["MC-ServerLauncher", "Application de bureau centrée sur les serveurs Minecraft Java", "Windows, Linux (AppImage) et macOS 15 ou plus récent", "Gratuit et open source"],
-          ["Crafty Controller", "Panel web auto-hébergé pour serveurs Minecraft (Java et Bedrock)", "Windows, Linux, macOS et Docker ; sous Windows, une version portable à décompresser et lancer", "Gratuit, licence GPL v3"],
-          ["Pterodactyl", "Panel web pour de nombreux jeux : le panel plus Wings, qui exécute chaque serveur dans un conteneur Docker", "Machine Linux avec Docker ; le panel demande en plus un domaine et une base de données", "Gratuit, licence MIT"],
-          ["AMP (CubeCoders)", "Panel web commercial pour de nombreux jeux", "Windows et Linux", "Payant, licence selon le nombre d'instances ; les prix en vigueur sont sur leur site"],
-          ["MCSManager", "Panel web avec démon, multi-utilisateur et pensé pour plusieurs machines", "Windows et Linux (étapes manuelles sous macOS) ; demande Node.js", "Gratuit, licence Apache 2.0"]
+          ["Crafty Controller", "Panel web auto-hébergé pour serveurs Minecraft (Java et Bedrock)", "Windows, Linux, macOS et Docker ; sous Windows, une version portable à décompresser et lancer", "Gratuit, licence GPL v3"],
+          ["Pterodactyl", "Panel web pour de nombreux jeux : le panel plus Wings, qui exécute chaque serveur dans un conteneur Docker", "Machine Linux avec Docker ; le panel demande en plus un domaine et une base de données", "Gratuit, licence MIT"],
+          ["AMP (CubeCoders)", "Panel web commercial pour de nombreux jeux", "Windows et Linux", "Payant, licence selon le nombre d'instances ; les prix en vigueur sont sur leur site"],
+          ["MCSManager", "Panel web avec démon, multi-utilisateur et pensé pour plusieurs machines", "Windows et Linux (étapes manuelles sous macOS) ; demande Node.js", "Gratuit, licence Apache 2.0"]
         ] } },
-      { "p": "Sources officielles : <a href='https://craftycontrol.com/' rel='noopener'>Crafty Controller</a>, <a href='https://pterodactyl.io/' rel='noopener'>Pterodactyl</a>, <a href='https://cubecoders.com/AMP' rel='noopener'>AMP</a> et <a href='https://github.com/MCSManager/MCSManager' rel='noopener'>MCSManager</a>." },
+      { "p": "Sources officielles : <a href='https://craftycontrol.com/' rel='noopener'>Crafty Controller</a>, <a href='https://pterodactyl.io/' rel='noopener'>Pterodactyl</a>, <a href='https://cubecoders.com/AMP' rel='noopener'>AMP</a> et <a href='https://github.com/MCSManager/MCSManager' rel='noopener'>MCSManager</a>." },
       { "h2": "Quand chacun convient" },
       { "ul": [
         "<strong>MC-ServerLauncher</strong>, si le serveur tourne sur ton propre PC, que tu l'utilises avec tes amis et que tu veux le créer, y mettre des mods, faire des sauvegardes et le partager par un tunnel sans modifier de fichiers ni rien installer de compliqué.",
@@ -214,18 +216,18 @@
         "<strong>MCSManager</strong>, si tu veux un panel web qui fonctionne sous Windows ou Linux et peut administrer plusieurs machines depuis un même endroit."
       ] },
       { "h2": "Ce que MC-ServerLauncher n'est pas" },
-      { "p": "C'est une application de bureau : on l'utilise depuis l'ordinateur sur lequel tourne le serveur, et le serveur n'est disponible que tant que cet ordinateur est allumé (pour ne pas gaspiller de ressources, lis <a href='{guide:dormir}'>serveur Minecraft qui s'éteint tout seul quand il est vide</a>). Ce n'est pas un panel web avec comptes et permissions pour plusieurs personnes, et il ne gère pas d'autres jeux que Minecraft. Si tu en as besoin, un des panels du tableau te convient mieux." },
-      { "tip": "Essayer une application de bureau prend quelques minutes ; monter un panel sur un serveur Linux prend en général bien plus. Dans le doute, commence par le plus simple et change quand il le faudra." },
+      { "p": "C'est une application de bureau : on l'utilise depuis l'ordinateur sur lequel tourne le serveur, et le serveur n'est disponible que tant que cet ordinateur est allumé (pour ne pas gaspiller de ressources, lis <a href='{guide:dormir}'>serveur Minecraft qui s'éteint tout seul quand il est vide</a>). Ce n'est pas un panel web avec comptes et permissions pour plusieurs personnes, et il ne gère pas d'autres jeux que Minecraft. Si tu en as besoin, un des panels du tableau te convient mieux." },
+      { "tip": "Essayer une application de bureau prend quelques minutes ; monter un panel sur un serveur Linux prend en général bien plus. Dans le doute, commence par le plus simple et change quand il le faudra." },
       { "h2": "Comment démarrer avec MC-ServerLauncher" },
-      { "p": "Si tu choisis l'application, ces trois guides t'emmènent de zéro à jouer : <a href='{guide:descargar}'>télécharger le serveur Minecraft (jar officiel) et une façon plus simple</a>, <a href='{guide:mods}'>comment ajouter des mods à un serveur Minecraft</a> et <a href='{guide:gratis}'>héberger un serveur Minecraft gratuit sans ouvrir de ports</a>." }
+      { "p": "Si tu choisis l'application, ces trois guides t'emmènent de zéro à jouer : <a href='{guide:descargar}'>télécharger le serveur Minecraft (jar officiel) et une façon plus simple</a>, <a href='{guide:mods}'>comment ajouter des mods à un serveur Minecraft</a> et <a href='{guide:gratis}'>héberger un serveur Minecraft gratuit sans ouvrir de ports</a>." }
     ],
     "faq": [
-      { "q": "Quel est le meilleur gestionnaire de serveur Minecraft pour Windows ?", "a": "Cela dépend de l'endroit où tourne le serveur. Pour un serveur à la maison sur ton PC Windows, une application de bureau comme MC-ServerLauncher est le plus direct. Pour un serveur toujours allumé sur une machine Linux et administré par plusieurs personnes, un panel web comme Pterodactyl, Crafty Controller ou MCSManager convient mieux. AMP est l'option commerciale." },
-      { "q": "Qu'est-ce qu'un launcher de serveur Minecraft ?", "a": "Un programme qui télécharge le serveur, le configure, le démarre et le garde en marche pour toi, afin que tu n'aies ni commandes à taper ni fichiers à modifier. MC Server Launcher en est un, et les panels web du comparatif remplissent un rôle semblable." },
-      { "q": "Crafty Controller fonctionne-t-il sous Windows ?", "a": "Oui. Selon son site, il existe une version portable pour Windows à décompresser et lancer, ainsi que des versions pour Linux, macOS et Docker. Il est gratuit et open source (GPL v3)." },
-      { "q": "Ai-je besoin de Pterodactyl pour un serveur entre amis ?", "a": "En général non. Pterodactyl est pensé pour des machines Linux avec de nombreux serveurs et utilisateurs, et demande un domaine et une base de données ; c'est souvent plus que nécessaire pour jouer avec quelques amis." },
-      { "q": "AMP est-il gratuit ?", "a": "Non : c'est un produit commercial avec une licence payante. Les éditions et les prix changent, consulte donc ceux en vigueur sur le site de CubeCoders." },
-      { "q": "MC-ServerLauncher remplace-t-il un panel web ?", "a": "Ce n'est pas la même chose. C'est une application de bureau pour un serveur sur ton PC, pas un panel avec comptes et permissions. Si tu dois administrer le serveur à plusieurs depuis le navigateur, utilise un panel." }
+      { "q": "Quel est le meilleur gestionnaire de serveur Minecraft pour Windows ?", "a": "Cela dépend de l'endroit où tourne le serveur. Pour un serveur à la maison sur ton PC Windows, une application de bureau comme MC-ServerLauncher est le plus direct. Pour un serveur toujours allumé sur une machine Linux et administré par plusieurs personnes, un panel web comme Pterodactyl, Crafty Controller ou MCSManager convient mieux. AMP est l'option commerciale." },
+      { "q": "Qu'est-ce qu'un launcher de serveur Minecraft ?", "a": "Un programme qui télécharge le serveur, le configure, le démarre et le garde en marche pour toi, afin que tu n'aies ni commandes à taper ni fichiers à modifier. MC Server Launcher en est un, et les panels web du comparatif remplissent un rôle semblable." },
+      { "q": "Crafty Controller fonctionne-t-il sous Windows ?", "a": "Oui. Selon son site, il existe une version portable pour Windows à décompresser et lancer, ainsi que des versions pour Linux, macOS et Docker. Il est gratuit et open source (GPL v3)." },
+      { "q": "Ai-je besoin de Pterodactyl pour un serveur entre amis ?", "a": "En général non. Pterodactyl est pensé pour des machines Linux avec de nombreux serveurs et utilisateurs, et demande un domaine et une base de données ; c'est souvent plus que nécessaire pour jouer avec quelques amis." },
+      { "q": "AMP est-il gratuit ?", "a": "Non : c'est un produit commercial avec une licence payante. Les éditions et les prix changent, consulte donc ceux en vigueur sur le site de CubeCoders." },
+      { "q": "MC-ServerLauncher remplace-t-il un panel web ?", "a": "Ce n'est pas la même chose. C'est une application de bureau pour un serveur sur ton PC, pas un panel avec comptes et permissions. Si tu dois administrer le serveur à plusieurs depuis le navigateur, utilise un panel." }
     ]
   },
 

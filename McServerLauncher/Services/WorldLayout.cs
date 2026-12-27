@@ -1,3 +1,5 @@
+using McServerLauncher.Models;
+
 namespace McServerLauncher.Services;
 
 /// <summary>
@@ -27,7 +29,7 @@ internal static class WorldLayout
     /// The folder called <c>level-name</c> for a Java server, and that folder inside <c>worlds/</c> for
     /// a Bedrock one. Every reader of the world asks here, so that none looks for a Bedrock world
     /// beside the server's own files — or, restoring, puts one there. Still only a name, to be
-    /// resolved with <see cref="WorldFolderFor"/>: a Bedrock one that leads out of <c>worlds/</c> comes
+    /// resolved with <see cref="WorldFolderFor(string, string)"/>: a Bedrock one that leads out of <c>worlds/</c> comes
     /// back as the server's folder itself, which that method refuses.
     /// </remarks>
     internal static string WorldNameIn(string serverFolder, IReadOnlyDictionary<string, string> props)
@@ -60,6 +62,13 @@ internal static class WorldLayout
         }
         return found;
     }
+
+    /// <summary>
+    /// The world folder of a server: the player's own when it shares it with their game, which is the only
+    /// one outside the server's folder that is accepted, or else what the check below says.
+    /// </summary>
+    internal static string? WorldFolderFor(ServerConfig config, string levelName) =>
+        SharedWorld.FolderOf(config, levelName) ?? WorldFolderFor(config.FolderPath, levelName);
 
     /// <summary>
     /// The folder <paramref name="levelName"/> points at, or null when it is not a world folder

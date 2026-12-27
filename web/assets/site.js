@@ -14,6 +14,25 @@
     : function(fn){ setTimeout(fn, 300); };
   // Next to the script itself, whichever page loads it.
   var MC = new URL('mc/', script.src).href;
+  root.classList.add('js');
+
+  function all(q, from){ return [].slice.call((from || document).querySelectorAll(q)); }
+  function clamp(v){ return Math.max(0, Math.min(1, v)); }
+  function make(tag, cls, into){
+    var e = document.createElement(tag); e.className = cls;
+    if (into) into.appendChild(e);
+    return e;
+  }
+  // A block of the landscape and of the ground: 2 or 3 px per pixel of the texture.
+  function blockSize(){ return innerWidth < 700 || innerHeight < 700 ? 32 : 48; }
+
+  // The time of day goes to the sky and the ground, not to the root: there, every change made the
+  // browser go over the styles of the whole page.
+  var skies = all('.scene, .land, .ground'), day = 0;
+  function setSky(d, dusk){
+    day = d;
+    skies.forEach(function(e){ e.style.setProperty('--day', d.toFixed(3)); e.style.setProperty('--dusk', dusk.toFixed(3)); });
+  }
 
   // --- stars of the night sky ---
   function stars(){
@@ -45,6 +64,8 @@
           node.textContent.split(/(\s+)/).forEach(function(tok){
             if (!tok) return;
             if (!tok.trim()) { out.appendChild(document.createTextNode(tok)); return; }
+            // What is stuck to the highlighted word is part of it ("Minecraft-Server" in German).
+            if (out.lastChild && out.lastChild.nodeType === 1) { out.lastChild.appendChild(document.createTextNode(tok)); return; }
             var s = document.createElement('span');
             s.style.setProperty('--i', i++);
             s.textContent = tok;
@@ -70,10 +91,6 @@
       entries.forEach(function(e){
         if (!e.isIntersecting) return;
         var el = e.target;
-        if (el.classList.contains('grid') || el.parentElement.classList.contains('grid') || el.parentElement.classList.contains('os')) {
-          var sibs = [].slice.call(el.parentElement.children);
-          el.style.animationDelay = (sibs.indexOf(el) * 0.09) + 's';
-        }
         el.classList.add('in');
         io.unobserve(el);
       });
@@ -111,7 +128,6 @@
         canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       }
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-      var day = parseFloat(root.style.getPropertyValue('--day')) || 0;
       // Fog of the colour of the sky's horizon at each moment; at night, grey clouds.
       var fog = lerp([16, 30, 56], [36, 90, 138], day);
       var white = lerp([62, 70, 94], [255, 255, 255], day);
@@ -146,7 +162,7 @@
     var image = new Image();
     image.onload = function(){
       var t = document.createElement('canvas'); t.width = t.height = 256;
-      var tg = t.getContext('2d'); tg.drawImage(image, 0, 0);
+      var tg = t.getContext('2d', { willReadFrequently: true }); tg.drawImage(image, 0, 0);
       map = tg.getImageData(0, 0, 256, 256).data;
       draw(performance.now());
       // They move very slowly: 15 frames a second are enough. With "reduce motion"
@@ -187,9 +203,8 @@
       // The day/night cycle is a change of colour tied to the position, not a movement:
       // it applies with "reduced motion" too, so that nobody misses the effect.
       var d = dayAt(p);
-      root.style.setProperty('--day', d.toFixed(3));
       // The orange of dawn and dusk lights up half way between night and day.
-      root.style.setProperty('--dusk', (1 - Math.abs(2 * d - 1)).toFixed(3));
+      setSky(d, 1 - Math.abs(2 * d - 1));
       // Sun and moon: one full turn along the page, in step with the cycle.
       // At 180° the moon is at the top (night, the very top); at 0° the sun is
       // (noon, the middle of the page); at the end it is back at 180° and night falls again.
@@ -357,7 +372,7 @@
   // Draws the landscape for the window's size into "land".
   function drawLand(land, W){
     var small = W < 700 || innerHeight < 700;
-    var B = small ? 32 : 48;                 // a block: 2 or 3 px per pixel of the texture
+    var B = blockSize();
     // On small screens the landscape is drawn at 1x: the canvas is already enlarged with
     // image-rendering:pixelated, so the blocks come out just as sharp, but there are up to 4 times
     // fewer pixels to fill on a phone, which was most of the start-up work.
@@ -394,6 +409,7 @@
       if (!W) return;
       lastW = W;
       drawLand(land, W);
+      copyLand(land);
     }
     Promise.all(TEX.map(loadTexture)).then(function(){ idle(draw); });
     // On a phone the address bar changes the height while scrolling: redraw only if the
@@ -404,10 +420,91 @@
     });
   }
 
+  // --- the ground under a landscape ---
+  // It goes on with the landscape's dirt on the same grid, turns into stone and the stone goes out block
+  // by block until only the dark of the section is left. The canvas has one pixel per pixel of the
+  // texture and the browser enlarges it. What is far below is painted on getting close to it, so it
+  // does not hold up the start of the page.
+  var GROUND_ROWS = 9, ORES = 6;
+  var jobs = new Map(), nearby = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (!e.isIntersecting) return;
+      var job = jobs.get(e.target);
+      jobs.delete(e.target); nearby.unobserve(e.target);
+      if (job) job();
+    });
+  }, { rootMargin: '40% 0px' });
+  function whenNear(el, job){ nearby.unobserve(el); jobs.set(el, job); idle(function(){ nearby.observe(el); }); }
+
+  function paintIsle(canvas, B, cols){
+    var g = canvas.getContext('2d'), isl = canvas.parentElement, r = rng(canvas.closest('.deep') ? 77 : 4242);
+    // "cells" is what mining looks at: the block, how visible it is and the ore, if any.
+    var cells = canvas.cells = [], line = 2, find = 2;
+    for (var k = 0; k < GROUND_ROWS; k++) cells.push([]);
+    all('.glint', isl).forEach(function(e){ e.remove(); });
+    for (var x = 0; x < cols; x++) {
+      line = Math.max(1, Math.min(3, line + (r() < .3 ? 1 : r() < .4 ? -1 : 0)));
+      var sink = r() * 1.6;
+      for (var y = 0; y < GROUND_ROWS; y++) {
+        var out = clamp((y - 1.2 + sink + r() * 1.5) / 6.6);
+        var cell = cells[y][x] = { a: Math.pow(1 - out, 1.35), t: y < line ? 'dirt' : r() < .04 ? 'gravel' : 'stone' };
+        g.globalAlpha = cell.a; g.drawImage(img[cell.t], x * 16, y * 16);
+      }
+      if (x < find) continue;
+      // An ore every few columns, deep enough to be in the stone, with a glint that gives it away.
+      find = x + 2 + Math.floor(r() * 4);
+      y = 3 + Math.floor(r() * 3); cell = cells[y][x];
+      cell.ore = 1 + Math.floor(r() * ORES); cell.a = Math.max(.62, cell.a); cell.t = 'stone';
+      g.globalAlpha = 1; g.clearRect(x * 16, y * 16, 16, 16);
+      g.globalAlpha = cell.a; g.drawImage(img.ores, (cell.ore - 1) * 16, 0, 16, 16, x * 16, y * 16, 16, 16);
+      var s = cell.glint = make('i', 'glint', isl);
+      s.style.left = (x + .55) * B + 'px'; s.style.top = (y + .15) * B + 'px';
+      s.style.animationDelay = (-r() * 3.4).toFixed(1) + 's';
+    }
+  }
+
+  function grounds(){
+    var list = all('.ground'), lastW = 0, timer;
+    if (!list.length) return;
+    function draw(){
+      lastW = innerWidth;
+      list.forEach(function(canvas){
+        var isl = canvas.parentElement, W = isl.clientWidth;
+        if (!W) return;
+        var B = blockSize(), cols = Math.ceil(W / B);
+        isl.style.setProperty('--gb', B + 'px');
+        canvas.width = cols * 16; canvas.height = GROUND_ROWS * 16;
+        canvas.style.width = cols * B + 'px'; canvas.style.height = GROUND_ROWS * B + 'px';
+        whenNear(canvas, function(){ paintIsle(canvas, B, cols); });
+      });
+    }
+    Promise.all(['dirt', 'stone', 'gravel', 'ores'].map(loadTexture)).then(draw);
+    addEventListener('resize', function(){
+      if (innerWidth === lastW) return;
+      clearTimeout(timer); timer = setTimeout(draw, 120);
+    });
+  }
+
+  // The other landscapes of the page are copies of the first one.
+  function copyLand(land){
+    all('.land2').forEach(function(to){
+      to.style.height = land.style.height;
+      whenNear(to, function(){
+        to.textContent = '';
+        [].forEach.call(land.children, function(e){
+          var copy = e.cloneNode(true);
+          if (e.tagName === 'CANVAS') copy.getContext('2d').drawImage(e, 0, 0);
+          to.appendChild(copy);
+        });
+      });
+    });
+  }
+
   // --- menu for narrow screens: the same links as the bar ---
   function narrowMenu(){
     var menu = document.getElementById('menu'), menuBtn = document.getElementById('menuBtn');
-    [].forEach.call(document.querySelectorAll('#sections a'), function(a){ menu.appendChild(a.cloneNode(true)); });
+    // The links are copied, not repeated in the HTML: a search engine or an assistant reads them once.
+    all('[data-from]', menu).forEach(function(e){ e.innerHTML = document.getElementById(e.dataset.from).innerHTML; });
     function setMenu(open){ menu.hidden = !open; menuBtn.setAttribute('aria-expanded', open); }
     menuBtn.addEventListener('click', function(e){ e.stopPropagation(); setMenu(menu.hidden); });
     menu.addEventListener('click', function(e){ if (e.target.closest('a')) setMenu(false); });
@@ -433,6 +530,164 @@
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setLangs(false); });
   }
 
+  // --- the simulation of the app ---
+  // It weighs more than the rest of the page, so it never delays the headline. On a computer it comes once
+  // the page has loaded; on a phone, where the window starts as a picture, when somebody asks for it.
+  function simulation(){
+    var win = document.getElementById('demo'), state = 0, waiting = null;
+    if (!win) return;
+    var DEMO = new URL('demo/', script.src).href;
+    function load(){
+      if (state) return;
+      state = 1;
+      var css = document.createElement('link');
+      css.rel = 'stylesheet'; css.href = DEMO + cfg.demoCss;
+      css.onload = css.onerror = function(){
+        cfg.demoJs.split(' ').forEach(function(file, i, files){
+          var s = document.createElement('script');
+          s.src = DEMO + file; s.async = false;      // in this order: the texts, the icons and the program
+          if (i === files.length - 1) s.onload = function(){
+            state = 2;
+            if (waiting) { var w = waiting; waiting = null; w.click(); }
+          };
+          s.onerror = function(){ state = 0; };
+          document.body.appendChild(s);
+        });
+      };
+      // Before the page's own sheet: the page decides how the window sits in it.
+      document.head.insertBefore(css, document.head.querySelector('link[rel=stylesheet]'));
+    }
+    // Whoever presses before it is here gets what they asked for as soon as it arrives.
+    document.addEventListener('click', function(e){
+      var a = state < 2 && e.target.closest('[data-demo], [data-w]');
+      if (!a) return;
+      e.preventDefault(); waiting = a; load();
+    });
+    function later(){ if (win.offsetWidth >= 640) idle(load); }
+    if (document.readyState === 'complete') later(); else addEventListener('load', later);
+  }
+
+  // --- crafting table and chest: what is chosen shows its name and what it is ---
+  function inventories(){
+    function choose(box, show){
+      if (box) box.addEventListener('click', function(e){
+        var b = e.target.closest('button.slot');
+        if (!b) return;
+        all('.sel', box).forEach(function(x){ x.classList.remove('sel'); });
+        b.classList.add('sel');
+        box.querySelector('.cap b').textContent = b.dataset.n;
+        box.querySelector('.cap span').textContent = b.dataset.d;
+        if (show) show(b);
+      });
+    }
+    var craft = document.querySelector('.craft');
+    choose(craft, function(b){ craft.querySelector('.big img').src = b.querySelector('img').src; });
+    choose(document.querySelector('.chest'));
+  }
+
+  // --- downloads: the visitor's system first ---
+  function systemTabs(){
+    var bar = document.querySelector('.dt');
+    if (!bar) return;
+    var tabs = all('button', bar), ua = navigator.userAgent;
+    function pick(os, focus){
+      tabs.forEach(function(b){
+        var on = b.dataset.os === os;
+        b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
+        document.getElementById('dp-' + b.dataset.os).classList.toggle('on', on);
+        if (on && focus) b.focus();
+      });
+      mark();
+    }
+    // The mark is a copy of the tabs with the colours inverted, cut to the size of the chosen one.
+    var thumb = make('div', 'thumb', bar);
+    thumb.setAttribute('aria-hidden', 'true');
+    tabs.forEach(function(b){ make('span', '', thumb).innerHTML = b.innerHTML; });
+    function mark(){
+      var W = bar.clientWidth;
+      tabs.forEach(function(b, i){
+        thumb.children[i].style.width = b.offsetWidth + 'px';
+        if (b.getAttribute('aria-selected') === 'true')
+          thumb.style.clipPath = 'inset(0 ' + (W - b.offsetLeft - b.offsetWidth) + 'px 0 ' + b.offsetLeft + 'px)';
+      });
+    }
+    bar.addEventListener('click', function(e){
+      var b = e.target.closest('button');
+      if (!b) return;
+      pick(b.dataset.os);
+      all('.dp').forEach(function(p){ p.classList.toggle('sw', p.classList.contains('on')); });
+    });
+    bar.addEventListener('keydown', function(e){
+      var step = { ArrowRight: 1, ArrowLeft: -1 }[e.key], at = tabs.indexOf(document.activeElement);
+      if (!step || at < 0) return;
+      e.preventDefault(); pick(tabs[(at + step + tabs.length) % tabs.length].dataset.os, true);
+    });
+    pick(/Mac|iPhone|iPad/.test(ua) ? 'mac' : /Linux|X11/.test(ua) && !/Android/.test(ua) ? 'linux' : 'win');
+    // It also calls once at the start, when the page is already laid out.
+    new ResizeObserver(mark).observe(bar);
+  }
+
+  // --- menus of the bar ---
+  // With a mouse, being over it is enough and a click pins it: it stays until you go to another, click
+  // outside or press Escape. With a finger or the keyboard, it opens and closes. One at a time.
+  function menus(){
+    var drops = all('.nd'), closing;
+    function show(d, open){
+      drops.forEach(function(x){
+        var on = x === d && open;
+        x.lastElementChild.hidden = !on;
+        if (!on) x.pinned = false;
+        x.firstElementChild.setAttribute('aria-expanded', on);
+      });
+    }
+    drops.forEach(function(d){
+      var button = d.firstElementChild, panel = d.lastElementChild;
+      button.addEventListener('click', function(e){
+        var byMouse = d.byMouse; d.byMouse = false;
+        if (byMouse && e.detail) { d.pinned = !d.pinned; show(d, true); } else show(d, panel.hidden);
+      });
+      panel.addEventListener('click', function(e){ if (e.target.closest('a')) show(d, false); });
+      d.addEventListener('focusout', function(e){
+        if (!panel.hidden && e.relatedTarget && !d.contains(e.relatedTarget)) show(d, false);
+      });
+      d.addEventListener('pointerenter', function(e){
+        if (e.pointerType !== 'mouse') return;
+        clearTimeout(closing); d.byMouse = true;
+        if (panel.hidden) show(d, true);
+      });
+      d.addEventListener('pointermove', function(e){ if (e.pointerType === 'mouse') d.byMouse = true; });
+      // Half a second to come back: the way from the button to the last option is not a straight line.
+      d.addEventListener('pointerleave', function(e){
+        if (e.pointerType !== 'mouse' || d.pinned) return;
+        clearTimeout(closing); closing = setTimeout(function(){ show(d, false); }, 500);
+      });
+    });
+    document.addEventListener('click', function(e){ if (!e.target.closest('.nd')) show(null, false); });
+    document.addEventListener('keydown', function(e){
+      var open = e.key === 'Escape' && drops.filter(function(d){ return !d.lastElementChild.hidden; })[0];
+      if (open) { show(open, false); open.firstElementChild.focus(); }
+    });
+  }
+
+  // Where you are: the entry of the section that crosses the middle of the screen is underlined.
+  function whereYouAre(){
+    var places = { caracteristicas: 'car', 'como-funciona': 'car', descargas: 'descargas', guias: 'guias', faqs: 'faqs' }, now = {};
+    var names = Object.keys(places).filter(function(id){ return document.getElementById(id); });
+    var seen = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ now[e.target.id] = e.isIntersecting; });
+      var at = names.filter(function(id){ return now[id]; }).pop();
+      all('.nm .nl').forEach(function(a){ a.classList.toggle('here', !!at && a.dataset.for === places[at]); });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    names.forEach(function(id){ seen.observe(document.getElementById(id)); });
+    // The contents of a guide: the part being read is marked, which is the last one whose title has gone by.
+    var toc = all('.toc a'), titles = toc.map(function(a){ return document.getElementById(a.hash.slice(1)); });
+    var parts = new IntersectionObserver(function(){
+      var at = titles.filter(function(t){ return t.getBoundingClientRect().top < innerHeight * .3; }).length - 1;
+      toc.forEach(function(a, i){ a.classList.toggle('here', i === at); });
+    }, { rootMargin: '0px 0px -70% 0px' });
+    titles.forEach(function(t){ parts.observe(t); });
+  }
+
   // --- the bar tightens only if it does not fit (see .tight and .compact in the CSS) ---
   function fittingBar(){
     var navEl = document.querySelector('.nav'), navWrap = navEl.querySelector('.wrap');
@@ -446,12 +701,17 @@
     if (document.fonts) document.fonts.ready.then(fitNav);
   }
 
-  // --- the fixed download button of the phone steps aside on reaching the downloads ---
+  // --- the fixed download button of the phone: only between the first screen, which has its own, and the downloads ---
   function phoneDock(){
-    var dock = document.getElementById('dock');
-    new IntersectionObserver(function(entries){
-      dock.classList.toggle('away', entries[0].isIntersecting);
-    }, { rootMargin: '0px 0px -30% 0px' }).observe(document.getElementById('descargas'));
+    var dock = document.getElementById('dock'), covered = {};
+    function awayFrom(name, el, margin){
+      new IntersectionObserver(function(entries){
+        covered[name] = entries[entries.length - 1].isIntersecting;
+        dock.classList.toggle('away', covered.first !== false || covered.downloads !== false);
+      }, { rootMargin: margin }).observe(el);
+    }
+    awayFrom('first', document.querySelector('main section'), '-50% 0px 0px 0px');
+    awayFrom('downloads', document.getElementById('descargas'), '0px 0px -30% 0px');
   }
 
   // --- real versions and downloads, from the GitHub API ---
@@ -514,7 +774,11 @@
       });
   }
 
-  // Only the per operating system cards download the file: the general
+  function shortDate(iso){
+    return new Date(iso).toLocaleDateString(cfg.locale, { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  // Only the per operating system buttons download the file: the general
   // buttons (nav, hero and closing) lead to that section so that the user chooses
   // theirs, instead of being handed the Windows one without asking.
   function linkDownloads(latest){
@@ -524,7 +788,9 @@
       if (asset && btn && asset.browser_download_url.indexOf(DOWNLOAD_PREFIX) === 0) {
         btn.href = asset.browser_download_url;
         btn.setAttribute('download', '');
-        btn.title = asset.name + ' · ' + (asset.size / 1048576).toFixed(0) + ' MB';
+        var size = (asset.size / 1048576).toFixed(0) + ' MB', facts = document.querySelector('[data-meta="' + os + '"]');
+        btn.title = asset.name + ' · ' + size;
+        if (facts) facts.textContent = [cfg.version + ' ' + latest.tag_name.replace(/^v/, ''), shortDate(latest.published_at), size].join(' · ');
       }
     });
   }
@@ -542,8 +808,7 @@
     name.textContent = releaseTitle(rel);
     var date = document.createElement('span');
     date.className = 'rel-date';
-    date.textContent = new Date(rel.published_at).toLocaleDateString(cfg.locale,
-      { day: 'numeric', month: 'short', year: 'numeric' });
+    date.textContent = shortDate(rel.published_at);
     li.appendChild(tag); li.appendChild(name); li.appendChild(date);
     if (rel === latest) {
       var b = document.createElement('span');
@@ -582,28 +847,234 @@
       .catch(releasesUnavailable);
   }
 
-  // --- the screenshot tilts following the mouse ---
-  function tiltingScreenshot(){
-    var shot = document.getElementById('shot');
-    if (shot && !reduced && matchMedia('(pointer:fine)').matches) {
-      addEventListener('mousemove', function(e){
-        var k = (e.clientX / innerWidth - 0.5);
-        var j = (e.clientY / innerHeight - 0.5);
-        shot.style.setProperty('--ry', (-5 + k * 8).toFixed(2) + 'deg');
-        shot.style.setProperty('--rx', (3 - j * 5).toFixed(2) + 'deg');
-      }, { passive: true });
+  // ---- movement -------------------------------------------------------------------------------------
+  // Everything below hangs from html.mo, which only exists with JavaScript and without "reduce motion".
+
+  // What follows the scroll. Positions are measured when something changes size, never while scrolling:
+  // reading them after changing the sky made the browser lay out the page twice per frame.
+  function followScroll(){
+    var levels = document.getElementById('lv'), steps = levels ? all('li', levels) : [];
+    var panel = document.querySelector('.dlx'), win = document.querySelector('.h2win'), text = document.querySelector('.h2text');
+    var hero = document.querySelector('.hero2'), wide = matchMedia('(min-width: 1000px) and (min-aspect-ratio: 6/5)');
+    var asked = false, levelsTop = 0, panelTop = 1e9, heroH = 1, progress = -1, gone = -1;
+    function top(e){ return e.getBoundingClientRect().top + scrollY; }
+    function ask(){ if (!asked) { asked = true; requestAnimationFrame(update); } }
+    function measure(){
+      if (levels) levelsTop = top(levels);
+      if (panel) panelTop = top(panel);
+      if (hero) heroH = hero.offsetHeight;
+      gone = -1; ask();
     }
+    function update(){
+      asked = false;
+      var vh = innerHeight, y = scrollY;
+      if (levels) {
+        // From the bar appearing low on the screen to it being near the top.
+        var p = clamp((vh * .82 - levelsTop + y) / (vh * .46));
+        if (p !== progress) {
+          progress = p; levels.style.setProperty('--p', p.toFixed(4));
+          steps.forEach(function(s, i){ s.classList.toggle('on', p > (i + .4) / 3); });
+        }
+      }
+      // Closed, the panel is cut away whole and an observer would never see it.
+      if (panel && panelTop - y < vh * .8) panel.classList.add('go');
+      // The front page steps back when you leave it. A transform would trap the full-screen window: none while it is open.
+      if (!win) return;
+      var out = wide.matches && !win.querySelector('.full') ? clamp(y / heroH) : 0;
+      if (out === gone) return;
+      gone = out;
+      text.style.translate = out ? '0 ' + (out * 90).toFixed(1) + 'px' : '';
+      text.style.opacity = out ? Math.max(0, 1 - out * 1.15).toFixed(3) : '';
+      win.style.translate = out ? '0 ' + (out * 26).toFixed(1) + 'px' : '';
+      win.style.scale = out ? (1 - out * .07).toFixed(4) : '';
+    }
+    addEventListener('scroll', ask, { passive: true });
+    addEventListener('resize', measure);
+    new ResizeObserver(measure).observe(document.body);
+    measure();
+    if (!win) return;
+    // A link to the simulation measures where the window is: it has to find it in its place, not stepped back.
+    document.addEventListener('click', function(e){
+      if (e.target.closest('[data-demo], a[href="#demo"]')) { win.style.translate = win.style.scale = ''; gone = -1; }
+    }, true);
+    new MutationObserver(function(){ gone = -1; update(); })
+      .observe(win.querySelector('.win'), { attributes: true, attributeFilter: ['class'] });
   }
 
-  stars();
+  // The crafting table shows every type once by itself, and stops for good as soon as someone touches it.
+  function craftTour(craft){
+    var slots = all('button.slot', craft), cap = craft.querySelector('.cap'), left = slots.length, timer;
+    var at = slots.findIndex(function(x){ return x.classList.contains('sel'); });
+    function stop(){
+      clearInterval(timer); cap.setAttribute('aria-live', 'polite');
+      craft.removeEventListener('pointerenter', stop); craft.removeEventListener('focusin', stop);
+    }
+    cap.setAttribute('aria-live', 'off');
+    craft.addEventListener('pointerenter', stop); craft.addEventListener('focusin', stop);
+    timer = setInterval(function(){ at = (at + 1) % slots.length; slots[at].click(); if (!--left) stop(); }, 1500);
+  }
+
+  // What happens once, on arriving at it.
+  function arrivals(){
+    all('.chap h3').forEach(function(h){
+      var s = document.createElement('span');
+      s.textContent = h.textContent; h.textContent = ''; h.appendChild(s); h.classList.add('sweep');
+    });
+    function order(e){ return [].indexOf.call(e.parentElement.children, e); }
+    all('.ct li, .gl a, .ql details').forEach(function(e){
+      e.classList.add('it');
+      if (e.parentElement.closest('.gl, .ql')) e.style.setProperty('--k', Math.min(4, order(e)));
+    });
+    all('.cg>*, .cg9>*, .pg5 u, .mul li, .night li').forEach(function(e){ e.style.setProperty('--k', order(e)); });
+    var craft = document.querySelector('.craft');
+    function run(){ craft.classList.remove('run'); void craft.offsetWidth; craft.classList.add('run'); }
+    if (craft) craft.addEventListener('click', function(e){ if (e.target.closest('button')) run(); });
+    function arrive(e){
+      e.classList.add('go');
+      if (e === craft) setTimeout(function(){ run(); craftTour(craft); }, 850);
+      if (!e.classList.contains('mul')) return;
+      // The friends come in one by one, and the count of the server with them.
+      var count = e.querySelector('.se>span'), max = count.textContent.split('/')[1];
+      [0, 1, 2, 3].forEach(function(n){ setTimeout(function(){ count.textContent = n + '/' + max; }, n && 250 + n * 550); });
+    }
+    var seen = new IntersectionObserver(function(entries){
+      entries.forEach(function(x){ if (x.isIntersecting) { seen.unobserve(x.target); arrive(x.target); } });
+    }, { threshold: .2, rootMargin: '0px 0px -7% 0px' });
+    all('.sweep, .it, .craft, .chest, .mul').forEach(function(e){ seen.observe(e); });
+  }
+
+  // Questions open and close with their height, not at once.
+  function questions(){
+    all('.ql details').forEach(function(d){
+      var summary = d.querySelector('summary'), run;
+      summary.addEventListener('click', function(e){
+        e.preventDefault();
+        var from = d.offsetHeight, open = !d.open || d.classList.contains('shut');
+        if (run) run.cancel();
+        d.classList.toggle('shut', !open);
+        if (open) d.open = true;
+        var css = getComputedStyle(d), line = parseFloat(css.borderTopWidth) + parseFloat(css.borderBottomWidth);
+        var to = (open ? d.scrollHeight : summary.offsetHeight) + line;
+        run = d.animate({ height: [from + 'px', to + 'px'] }, { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        run.onfinish = function(){ run = null; if (!open) { d.open = false; d.classList.remove('shut'); } };
+      });
+    });
+  }
+
+  // Mining: the block under the pointer is outlined; a click cracks it and it breaks into its own pixels.
+  var XP = [1, 1, 3, 2, 5, 7];
+  function mining(isl){
+    var canvas = isl.querySelector('.ground'), pick = make('i', 'pick', isl), busy = false;
+    pick.hidden = true;
+    function at(e){
+      if (!canvas.cells || e.target.closest('a,button,summary,h2,p')) return null;
+      var r = canvas.getBoundingClientRect(), B = parseFloat(isl.style.getPropertyValue('--gb'));
+      var x = Math.floor((e.clientX - r.left) / B), y = Math.floor((e.clientY - r.top) / B);
+      var cell = canvas.cells[y] && canvas.cells[y][x];
+      return cell && cell.a > .07 && !cell.gone ? { x: x, y: y, B: B, cell: cell } : null;
+    }
+    function show(p){
+      if (busy) return;
+      pick.hidden = !p; isl.classList.toggle('dig', !!p);
+      if (p) { pick.style.left = p.x * p.B + 'px'; pick.style.top = p.y * p.B - 1 + 'px'; }
+    }
+    function bit(p){
+      var b = make('i', 'bit', isl), X = Math.random(), Y = Math.random(), dx = (X - .5) * 110;
+      b.style.left = (p.x + X * .85) * p.B + 'px'; b.style.top = (p.y + Y * .85) * p.B + 'px';
+      b.style.background = 'url(' + MC + (p.cell.ore ? 'stone' : p.cell.t) + '.webp) '
+        + -Math.floor(X * 14) * 3 + 'px ' + -Math.floor(Y * 14) * 3 + 'px/48px 48px';
+      b.animate([{ transform: 'none' }, { transform: 'translate(' + dx * .6 + 'px,-22px)', offset: .3, easing: 'ease-in' },
+        { transform: 'translate(' + dx + 'px,90px)', opacity: 0 }], { duration: 520 + Math.random() * 260, easing: 'ease-out' })
+        .onfinish = function(){ b.remove(); };
+    }
+    function loot(p){
+      var o = make('i', 'loot', isl);
+      o.style.left = (p.x + .5) * p.B - 16 + 'px'; o.style.top = (p.y + .5) * p.B - 16 + 'px';
+      o.style.backgroundPosition = -(p.cell.ore - 1) * 32 + 'px -32px';
+      make('b', '', o).textContent = '+' + XP[p.cell.ore - 1] + ' XP';
+      o.animate([{ transform: 'scale(.4)' }, { transform: 'translateY(-26px) scale(1.15)', offset: .22 },
+        { transform: 'translateY(-14px)', offset: .4 }, { transform: 'translateY(-18px)', opacity: 1, offset: .75 },
+        { transform: 'translateY(-70px)', opacity: 0 }], { duration: 1700, easing: 'ease-out' })
+        .onfinish = function(){ o.remove(); };
+    }
+    function broken(p){
+      pick.style.backgroundPosition = ''; busy = false; pick.hidden = true; isl.classList.remove('dig');
+      p.cell.gone = true;
+      canvas.getContext('2d').clearRect(p.x * 16, p.y * 16, 16, 16);
+      if (p.cell.glint) p.cell.glint.remove();
+      for (var i = 0; i < 12; i++) bit(p);
+      if (p.cell.ore) loot(p);
+    }
+    isl.addEventListener('pointermove', function(e){ if (e.pointerType === 'mouse') show(at(e)); });
+    isl.addEventListener('pointerleave', function(){ show(null); });
+    isl.addEventListener('click', function(e){
+      var p = at(e);
+      if (!p || busy) return;
+      show(p); busy = true;
+      // The ten cracks of the game, faster on dirt and stone than on an ore.
+      var n = 0, last = p.cell.ore ? 9 : 5, timer = setInterval(function(){
+        pick.style.backgroundPosition = -Math.min(9, Math.round(n / last * 9)) * p.B + 'px ' + -2 * p.B + 'px';
+        if (n++ < last) return;
+        clearInterval(timer); broken(p);
+      }, 45);
+    });
+  }
+
+  // In the dark, the mouse carries a torch. Only its two layers move, nothing is painted again.
+  function torch(isl){
+    var canvas = isl.querySelector('.ground'), light = make('div', 'torch'), wall = make('i', '', light);
+    var R = 280, x = 0, y = 0, tx = 0, ty = 0, on = false;
+    light.setAttribute('aria-hidden', 'true');
+    isl.insertBefore(light, isl.firstChild);
+    // The stone stays still in the page while the light passes over it.
+    function still(v){ return -(((v - R) % 48 + 48) % 48) + 'px'; }
+    function step(){
+      x += (tx - x) * .18; y += (ty - y) * .18;
+      light.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+      wall.style.transform = 'translate(' + still(x) + ',' + still(y) + ')';
+      if (Math.abs(tx - x) + Math.abs(ty - y) > .4) requestAnimationFrame(step); else on = false;
+    }
+    isl.addEventListener('pointermove', function(e){
+      var r = isl.getBoundingClientRect();
+      tx = e.clientX - r.left; ty = e.clientY - r.top;
+      light.style.opacity = clamp((ty - canvas.offsetHeight * .75) / 260) * .9;
+      if (!on) { on = true; requestAnimationFrame(step); }
+    });
+    isl.addEventListener('pointerleave', function(){ light.style.opacity = 0; });
+  }
+
+  function movement(){
+    if (reduced) { all('.lv, .night').forEach(function(e){ e.classList.add('go'); }); return; }
+    root.classList.add('mo');
+    followScroll();
+    arrivals();
+    questions();
+    var isles = all('.isl');
+    isles.forEach(mining);
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) isles.forEach(torch);
+    var night = document.querySelector('.night');
+    if (night) new IntersectionObserver(function(entries, io){
+      if (entries[0].isIntersecting) { night.classList.add('go'); io.disconnect(); }
+    }, { threshold: .35 }).observe(night);
+  }
+
+  // What the first screen needs, at once. The rest goes one by one in the same order, giving the browser
+  // room between them: all together they froze a slow phone for a moment.
   splitHeadlines();
   revealOnScroll();
-  scrollEffects(clouds());
-  landscape();
+  menus();
   narrowMenu();
   languagePicker();
   fittingBar();
-  phoneDock();
-  releases();
-  tiltingScreenshot();
+  [function(){ scrollEffects(clouds()); }, landscape, grounds, simulation, whereYouAre, inventories, systemTabs,
+   phoneDock, releases, movement, stars].reduce(function(before, step){
+    return before.then(function(){
+      return new Promise(function(next){
+        setTimeout(function(){
+          // A failure in one of them must not take the others with it.
+          try { step(); } finally { next(); }
+        });
+      });
+    });
+  }, Promise.resolve());
 })();

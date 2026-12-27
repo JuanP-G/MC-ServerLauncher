@@ -46,12 +46,19 @@ public partial class ServerSettingsView : UserControl, IServerSettingsPanel
     private readonly Dictionary<ServerSettingsPage,
         (Button Nav, ToggleButton Chip, Control Dot, Control ChipDot)> _items = new();
     private bool _nudged;
+    private bool _closeHeld;
+    private bool _saving;
+    private bool _detached;
 
     /// <summary>
     /// True once a close of the window has put these unsaved settings on screen, until they are
     /// saved or thrown away. A second close then goes ahead; new unsaved settings are held again.
     /// </summary>
-    public bool CloseHeld { get; private set; }
+    /// <remarks>
+    /// Not while they are being saved: closing then would leave the files written and the server's own
+    /// config without its half.
+    /// </remarks>
+    public bool CloseHeld => _closeHeld && !_saving;
     private bool _wasRunning;
     private string? _problem;
 
@@ -90,7 +97,7 @@ public partial class ServerSettingsView : UserControl, IServerSettingsPanel
         InitializeComponent();
         Server = server;
         DataContext = server;
-        _draft = new ServerSettingsDraft(server.Config, portOwners);
+        _draft = new ServerSettingsDraft(server.Config, portOwners, server.Properties);
 
         BuildIndex();
         _draft.Changed += () =>
@@ -111,6 +118,7 @@ public partial class ServerSettingsView : UserControl, IServerSettingsPanel
     /// <summary>Stops following the server: the page is closed.</summary>
     public void Detach()
     {
+        _detached = true;
         _draft.Detach();
         Server.PropertyChanged -= OnServerChanged;
     }
@@ -211,7 +219,7 @@ public partial class ServerSettingsView : UserControl, IServerSettingsPanel
             ShowBarProblem(Localizer.Get("Loader_StillInstalling"));
             return false;
         }
-        if (!IsDirty) return true;
+        if (!IsDirty && !_saving) return true;
         Nudge();
         return false;
     }
@@ -229,7 +237,7 @@ public partial class ServerSettingsView : UserControl, IServerSettingsPanel
     /// <summary>Holds a close of the window once for these unsaved settings, and says so.</summary>
     public void HoldClose()
     {
-        CloseHeld = true;
+        _closeHeld = true;
         Nudge();
     }
 
@@ -331,7 +339,7 @@ public partial class ServerSettingsView : UserControl, IServerSettingsPanel
     private void Refresh()
     {
         var dirty = _draft.IsDirty;
-        if (!dirty) _nudged = CloseHeld = false;
+        if (!dirty) _nudged = _closeHeld = false;
 
         foreach (var (page, item) in _items)
             item.Dot.IsVisible = item.ChipDot.IsVisible = _draft.IsPageDirty(page);
@@ -340,7 +348,8 @@ public partial class ServerSettingsView : UserControl, IServerSettingsPanel
         // could not be written) leaves nothing unsaved, and Save is how it is tried again.
         SaveBar.IsVisible = dirty || _problem is not null;
         SaveBar.Classes.Set("nudged", _nudged);
-        SaveBarText.Text = Localizer.Get(_nudged ? "Sset_LeaveBlocked"
+        SaveBarText.Text = Localizer.Get(_saving ? "Sset_Saving"
+            : _nudged ? "Sset_LeaveBlocked"
             : dirty ? "Sset_Unsaved"
             : "Sset_SaveUnfinished");   // saved, but what follows the save did not finish
 
@@ -359,13 +368,29 @@ public partial class ServerSettingsView : UserControl, IServerSettingsPanel
     /// <summary>Says on the bar that something after the save itself went wrong.</summary>
     public void ReportProblem(string text) => ShowBarProblem(text);
 
-    private void Save_Click(object? sender, RoutedEventArgs e) => Save();
+    /// <summary>Locks the page while it is being saved, and says so on the bar.</summary>
+    private void SetSaving(bool saving)
+    {
+        _saving = saving;
+        SectionHost.IsEnabled = SaveButton.IsEnabled = DiscardButton.IsEnabled = !saving;
+        Refresh();
+    }
+
+    private async void Save_Click(object? sender, RoutedEventArgs e) => await SaveAsync();
 
     /// <summary>
-    /// Checks every page and writes what changed. Returns false when nothing could be saved.
+    /// Checks every page and writes what changed. Returns false when nothing could be saved, or when a
+    /// save is already running.
     /// </summary>
-    internal bool Save()
+    /// <remarks>
+    /// It ends before returning except on a Horizon server, whose settings another program writes. The
+    /// page stays locked until then: a second save, a Discard or a change half way would be lost or would
+    /// reach the server unchecked.
+    /// </remarks>
+    internal async Task<bool> SaveAsync()
     {
+        if (_saving) return false;
+
         foreach (var section in _sections.Values.OfType<IServerSettingsSection>()) section.ShowError(null);
         ShowBarProblem(null);
 
@@ -385,16 +410,30 @@ public partial class ServerSettingsView : UserControl, IServerSettingsPanel
             return false;
         }
 
-        ServerSettingsSaved saved;
+        ServerSettingsSaved? saved = null;
+        string? failure = null;
+        SetSaving(true);
         try
         {
-            saved = _draft.Apply();
+            saved = await _draft.ApplyAsync();
         }
         catch (Exception ex)
         {
-            ShowBarProblem(Localizer.Format("Msg_ConfigSaveError", ErrorMessages.Describe(ex)));
+            failure = Localizer.Format("Msg_ConfigSaveError", ErrorMessages.Describe(ex));
+        }
+        finally
+        {
+            SetSaving(false);
+        }
+
+        if (saved is null)
+        {
+            ShowBarProblem(failure);
             return false;
         }
+
+        // The server was removed meanwhile: what follows a save would be done to one that is gone.
+        if (_detached) return true;
 
         ReloadSections();
         Saved?.Invoke(saved);
@@ -406,6 +445,7 @@ public partial class ServerSettingsView : UserControl, IServerSettingsPanel
     /// <summary>Puts every page back the way it was saved.</summary>
     internal void Discard()
     {
+        if (_saving) return;
         _draft.Revert();
         foreach (var section in _sections.Values.OfType<IServerSettingsSection>()) section.ShowError(null);
         ShowBarProblem(null);

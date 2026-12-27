@@ -79,6 +79,19 @@ public sealed class StartPreflight
     }
 
     /// <summary>
+    /// Whether the world can be opened, when it is the player's own: not while their game has it, and not
+    /// by a server of another version.
+    /// </summary>
+    public async Task<bool> SharedWorldIsReadyAsync()
+    {
+        if (string.IsNullOrEmpty(Config.SharedWorldFolder)) return true;
+        // Off the UI thread: reading a world goes through all of its files.
+        if (await Task.Run(() => SharedWorld.ProblemOf(Config)) is not { } problem) return true;
+        _host.Say(problem);
+        return false;
+    }
+
+    /// <summary>
     /// Whether the port a native server binds for Bedrock players is free to start on: Pumpkin's
     /// second one, or a Bedrock server's only one. Always true for a Java server: Geyser's port is
     /// Geyser's business, and it reports its own.

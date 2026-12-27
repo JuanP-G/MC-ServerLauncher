@@ -192,6 +192,8 @@ public static class ServerConfigEffects
             "Told by the server when it starts, and read each time a client asks a sleeping one."),
         Unshown(nameof(ServerConfig.BedrockUpdates),
             "Read by the Bedrock version card when it is shown, and each time a build is looked for."),
+        Unshown(nameof(ServerConfig.SharedWorldFolder),
+            "Set when the server is made and never changed after; read when it starts."),
         Unshown(nameof(ServerConfig.ModpackName),
             "A record of where the server came from; nothing on screen reads it yet."),
         Unshown(nameof(ServerConfig.ModpackVersion),

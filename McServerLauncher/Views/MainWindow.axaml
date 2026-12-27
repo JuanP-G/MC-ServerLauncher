@@ -44,6 +44,25 @@
             <Setter Property="Background" Value="{StaticResource AccentSelectedFill}" />
         </Style>
 
+        <!-- In a narrow window the names of a server's tabs are smaller: at their full size they take a
+             second row, out of the little height there is for what they show. -->
+        <ContainerQuery Name="servertabs" Query="max-width:620">
+            <Style Selector="TabControl#ServerTabs > TabItem">
+                <Setter Property="FontSize" Value="17" />
+                <Setter Property="Padding" Value="8,0" />
+                <Setter Property="MinHeight" Value="38" />
+            </Style>
+        </ContainerQuery>
+
+        <!-- How many messages are waiting, on the corner of the Chat tab. -->
+        <Style Selector="Border.tabcount">
+            <Setter Property="Background" Value="{StaticResource AccentSelected}" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="MinWidth" Value="16" />
+            <Setter Property="Padding" Value="4,0" />
+        </Style>
+
         <!-- Compact rows for the console list -->
         <Style Selector="ListBox.console ListBoxItem">
             <Setter Property="Padding" Value="2,0" />
@@ -612,9 +631,10 @@
                       </StackPanel>
                     </Border>
 
-                    <!-- Tabs: Console / Players / Mods. One underline for the whole strip, sliding
+                    <!-- Tabs: Console / Chat / Players / Mods. One underline for the whole strip, sliding
                          to the picked tab (Controls/TabUnderline), drawn over it in the same cell. -->
-                    <Panel Grid.Row="3" IsVisible="{Binding ShowingTabs}">
+                    <Panel Grid.Row="3" IsVisible="{Binding ShowingTabs}"
+                           Container.Name="servertabs" Container.Sizing="Width">
                     <controls:TabUnderline Tabs="{Binding #ServerTabs}" ZIndex="1" />
                     <TabControl x:Name="ServerTabs" Background="Transparent" Margin="4,0">
                         <TabItem Header="{loc:Loc Console}">
@@ -820,7 +840,25 @@
                             </Grid>
                         </TabItem>
 
-                        <TabItem Header="{loc:Loc Players}" IsVisible="{Binding HasPlayersTab}">
+                        <TabItem>
+                            <!-- The count hangs over the corner and takes no room of its own, so that
+                                 the tabs after it stay where they are when it comes and goes. -->
+                            <TabItem.Header>
+                                <Panel ClipToBounds="False">
+                                    <TextBlock Text="{loc:Loc Chat_Tab}" />
+                                    <Border Classes="tabcount fadein" Margin="0,-6,-12,0" HorizontalAlignment="Right"
+                                            VerticalAlignment="Top" IsVisible="{Binding Chat.HasUnread}"
+                                            ToolTip.Tip="{loc:Loc Chat_UnreadTip}">
+                                        <TextBlock Text="{Binding Chat.UnreadText}" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource GroundWell}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                </Panel>
+                            </TabItem.Header>
+                            <views:ServerChatView DataContext="{Binding Chat}" />
+                        </TabItem>
+
+                        <TabItem x:Name="PlayersTab" Header="{loc:Loc Players}" IsVisible="{Binding HasPlayersTab}">
                             <views:PlayersTabView DataContext="{Binding Players}" />
                         </TabItem>
 

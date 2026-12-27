@@ -7,6 +7,8 @@
     "fr": "heberger-serveur-minecraft-gratuit-sans-ouvrir-ports",
     "pt": "alojar-servidor-minecraft-gratis-sem-abrir-portas"
   },
+  "order": 3,
+  "need": {"es": "Que entren tus amigos", "en": "Let your friends join", "de": "Freunde mitspielen lassen", "fr": "Faire entrer tes amis", "pt": "Fazer os amigos entrarem"},
   "published": "2026-10-17",
   "modified": "2026-12-03",
   "minutes": 6,
@@ -141,39 +143,39 @@
     "description": "Héberge un serveur Minecraft gratuit sur ton PC et laisse tes amis entrer sans ouvrir de ports sur la box : tunnel Playit.gg intégré, sans abonnement. Avec MC Server Launcher.",
     "h1": "Comment héberger un serveur Minecraft gratuit sans ouvrir de ports",
     "crumb": "Gratuit, sans ouvrir de ports",
-    "lead": "Pour que tes amis entrent sur ton serveur, il faudrait normalement ouvrir des ports sur ta box, ce qui n'est pas toujours possible ni souhaité. Avec un tunnel, c'est inutile : ton serveur sort sur Internet par une adresse publique et tu ne touches pas à la configuration du réseau.",
+    "lead": "Pour que tes amis entrent sur ton serveur, il faudrait normalement ouvrir des ports sur ta box, ce qui n'est pas toujours possible ni souhaité. Avec un tunnel, c'est inutile : ton serveur sort sur Internet par une adresse publique et tu ne touches pas à la configuration du réseau.",
     "cta": "Télécharger MC-ServerLauncher gratuitement",
     "card_title": "Héberger un serveur Minecraft gratuit sans ouvrir de ports",
     "card_desc": "Un tunnel Playit.gg intégré te donne une adresse publique à partager, sans frais ni réglages de box.",
     "blocks": [
       { "h2": "Pourquoi on doit normalement ouvrir des ports" },
-      { "p": "Ta box partage une seule adresse publique entre tous les appareils de la maison et bloque ce qui arrive de l'extérieur. Pour qu'un ami entre, il faudrait rediriger le port 25565 vers l'ordinateur du serveur, ce qui échoue si ton fournisseur partage l'IP entre plusieurs clients (CGNAT) ou si tu n'as pas accès à la box. Un <strong>tunnel</strong> évite tout cela : ton PC ouvre une connexion vers le service de tunnel, et c'est ce service qui reçoit tes amis et leur passe la connexion." },
-      { "p": "L'héberger toi-même est gratuit : le serveur tourne sur ton ordinateur, tu ne paies aucun abonnement mensuel et il n'y a pas de limites de formule sur les joueurs ou les mods. En contrepartie, il n'est disponible que tant que ton PC est allumé et le serveur démarré." },
+      { "p": "Ta box partage une seule adresse publique entre tous les appareils de la maison et bloque ce qui arrive de l'extérieur. Pour qu'un ami entre, il faudrait rediriger le port 25565 vers l'ordinateur du serveur, ce qui échoue si ton fournisseur partage l'IP entre plusieurs clients (CGNAT) ou si tu n'as pas accès à la box. Un <strong>tunnel</strong> évite tout cela : ton PC ouvre une connexion vers le service de tunnel, et c'est ce service qui reçoit tes amis et leur passe la connexion." },
+      { "p": "L'héberger toi-même est gratuit : le serveur tourne sur ton ordinateur, tu ne paies aucun abonnement mensuel et il n'y a pas de limites de formule sur les joueurs ou les mods. En contrepartie, il n'est disponible que tant que ton PC est allumé et le serveur démarré." },
       { "h2": "Pas à pas avec MC-ServerLauncher" },
       { "steps": [
-        { "name": "Crée ton serveur", "text": "Installe l'appli (Windows, Linux ou macOS), clique sur « Nouveau » puis « En créer un nouveau », choisis le type et la version, coche « J'accepte l'EULA de Minecraft » et crée le serveur. Si tu le veux avec des mods, suis d'abord le <a href='{guide:mods}'>guide du serveur avec mods</a>." },
-        { "name": "Connecte ton compte Playit", "text": "Crée un compte gratuit sur playit.gg. Dans l'appli, ouvre « Tunnels » et colle le code de configuration à usage unique que te donne Playit. L'appli crée le tunnel et lance l'agent Playit pour toi : tu n'installes rien d'autre." },
-        { "name": "Active le tunnel pour ton serveur", "text": "Dans les réglages du serveur, sous « Réseau et accès », active « Tunnel vers Internet (Playit.gg) »." },
-        { "name": "Démarre le serveur et copie l'adresse", "text": "Clique sur « Démarrer ». En quelques secondes, l'adresse publique apparaît toute seule ; clique sur « Copier » et envoie-la à tes amis." },
-        { "name": "Tes amis se connectent", "text": "Dans Minecraft Java, ils vont dans « Multijoueur », « Ajouter un serveur » et collent l'adresse. Ils doivent utiliser la même version de Minecraft que le serveur." }
+        { "name": "Crée ton serveur", "text": "Installe l'appli (Windows, Linux ou macOS), clique sur « Nouveau » puis « En créer un nouveau », choisis le type et la version, coche « J'accepte l'EULA de Minecraft » et crée le serveur. Si tu le veux avec des mods, suis d'abord le <a href='{guide:mods}'>guide du serveur avec mods</a>." },
+        { "name": "Connecte ton compte Playit", "text": "Crée un compte gratuit sur playit.gg. Dans l'appli, ouvre « Tunnels » et colle le code de configuration à usage unique que te donne Playit. L'appli crée le tunnel et lance l'agent Playit pour toi : tu n'installes rien d'autre." },
+        { "name": "Active le tunnel pour ton serveur", "text": "Dans les réglages du serveur, sous « Réseau et accès », active « Tunnel vers Internet (Playit.gg) »." },
+        { "name": "Démarre le serveur et copie l'adresse", "text": "Clique sur « Démarrer ». En quelques secondes, l'adresse publique apparaît toute seule ; clique sur « Copier » et envoie-la à tes amis." },
+        { "name": "Tes amis se connectent", "text": "Dans Minecraft Java, ils vont dans « Multijoueur », « Ajouter un serveur » et collent l'adresse. Ils doivent utiliser la même version de Minecraft que le serveur." }
       ] },
-      { "tip": "Si ça rame, clique sur « Tester la connexion » sur la carte Playit : elle mesure séparément ton serveur, ton Internet et le tunnel, et t'indique en une phrase d'où vient le retard." },
+      { "tip": "Si ça rame, clique sur « Tester la connexion » sur la carte Playit : elle mesure séparément ton serveur, ton Internet et le tunnel, et t'indique en une phrase d'où vient le retard." },
       { "h2": "Ce qui limite cette méthode" },
       { "ul": [
         "Le serveur n'est disponible que tant que ton PC est allumé et l'appli ouverte. Pour qu'il ne consomme rien quand personne ne joue, lis <a href='{guide:dormir}'>serveur Minecraft qui s'éteint tout seul quand il est vide</a>.",
-        "Ta vitesse d'envoi détermine combien de joueurs tu supportes bien : chacun envoie et reçoit des données en permanence.",
-        "La formule gratuite de Playit a ses propres conditions ; consulte son site pour connaître celles en vigueur.",
+        "Ta vitesse d'envoi détermine combien de joueurs tu supportes bien : chacun envoie et reçoit des données en permanence.",
+        "La formule gratuite de Playit a ses propres conditions ; consulte son site pour connaître celles en vigueur.",
         "Si tu partages l'adresse, active la liste blanche pour que seules les personnes que tu choisis puissent entrer."
       ] },
-      { "p": "Tu n'as pas encore le serveur ? Commence par <a href='{guide:descargar}'>télécharger le serveur Minecraft (jar officiel)</a>. Si les panels web te intriguent, lis le <a href='{guide:comparativa}'>comparatif des gestionnaires de serveur Minecraft</a>." }
+      { "p": "Tu n'as pas encore le serveur ? Commence par <a href='{guide:descargar}'>télécharger le serveur Minecraft (jar officiel)</a>. Si les panels web te intriguent, lis le <a href='{guide:comparativa}'>comparatif des gestionnaires de serveur Minecraft</a>." }
     ],
     "faq": [
-      { "q": "Comment créer un serveur Minecraft gratuit pour jouer avec mes amis ?", "a": "Télécharge le serveur officiel de Mojang (ou laisse l'appli le faire pour toi : vois <a href='{guide:descargar}'>comment télécharger le serveur Minecraft</a>), lance-le sur ton ordinateur et partage-le avec un tunnel comme celui de Playit. MC-ServerLauncher fait tout ça en quelques clics et ne coûte rien." },
-      { "q": "Héberger un serveur Minecraft est-il vraiment gratuit ?", "a": "Oui, si tu l'héberges sur ton propre ordinateur. MC-ServerLauncher est gratuit et open source, le serveur officiel de Minecraft se télécharge gratuitement et Playit propose une formule gratuite. Tu ne dépenses que l'électricité du PC allumé." },
-      { "q": "Dois-je ouvrir des ports sur ma box ?", "a": "Non. Le tunnel Playit reçoit tes amis et leur passe la connexion, donc tu ne touches pas à la box. Ça marche aussi si ton fournisseur utilise le CGNAT, où ouvrir des ports directement est impossible." },
-      { "q": "Mon IP personnelle est-elle visible ?", "a": "Tes amis se connectent à l'adresse du tunnel, pas à l'IP de ta maison, et c'est l'adresse du tunnel que tu partages." },
-      { "q": "Les joueurs Bedrock peuvent-ils entrer ?", "a": "Oui, avec un serveur Paper ou Purpur et Geyser. L'appli le prépare depuis « Crossplay » dans les réglages du serveur et crée le second tunnel dont Bedrock a besoin." },
-      { "q": "Et si je préfère un hébergement payant ?", "a": "Un hébergeur est toujours allumé et ne dépend ni de ton PC ni de ta connexion, mais il coûte un abonnement et limite souvent la RAM et les mods. L'héberger chez toi est gratuit et le monde reste sur ton disque ; les deux se valent, selon combien tu joues." }
+      { "q": "Comment créer un serveur Minecraft gratuit pour jouer avec mes amis ?", "a": "Télécharge le serveur officiel de Mojang (ou laisse l'appli le faire pour toi : vois <a href='{guide:descargar}'>comment télécharger le serveur Minecraft</a>), lance-le sur ton ordinateur et partage-le avec un tunnel comme celui de Playit. MC-ServerLauncher fait tout ça en quelques clics et ne coûte rien." },
+      { "q": "Héberger un serveur Minecraft est-il vraiment gratuit ?", "a": "Oui, si tu l'héberges sur ton propre ordinateur. MC-ServerLauncher est gratuit et open source, le serveur officiel de Minecraft se télécharge gratuitement et Playit propose une formule gratuite. Tu ne dépenses que l'électricité du PC allumé." },
+      { "q": "Dois-je ouvrir des ports sur ma box ?", "a": "Non. Le tunnel Playit reçoit tes amis et leur passe la connexion, donc tu ne touches pas à la box. Ça marche aussi si ton fournisseur utilise le CGNAT, où ouvrir des ports directement est impossible." },
+      { "q": "Mon IP personnelle est-elle visible ?", "a": "Tes amis se connectent à l'adresse du tunnel, pas à l'IP de ta maison, et c'est l'adresse du tunnel que tu partages." },
+      { "q": "Les joueurs Bedrock peuvent-ils entrer ?", "a": "Oui, avec un serveur Paper ou Purpur et Geyser. L'appli le prépare depuis « Crossplay » dans les réglages du serveur et crée le second tunnel dont Bedrock a besoin." },
+      { "q": "Et si je préfère un hébergement payant ?", "a": "Un hébergeur est toujours allumé et ne dépend ni de ton PC ni de ta connexion, mais il coûte un abonnement et limite souvent la RAM et les mods. L'héberger chez toi est gratuit et le monde reste sur ton disque ; les deux se valent, selon combien tu joues." }
     ]
   },
 

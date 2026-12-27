@@ -73,6 +73,13 @@ The GitHub release is written from the same file, so the app and GitHub say the 
   `architecture.md` + `architecture.es.md`, and so on). The checklist is in the pull request template.
 - The translated web pages are generated: after touching `web/index.html`, `web/_i18n/strings.json`,
   `web/assets/site.js` or `site.css`, run `python web/_i18n/build.py` and commit what it writes (CI checks).
+  At every release, and when a screen the landing's simulation shows changes, run
+  `python web/_tools/demo_assets.py` first: its texts come from the app.
+- **A change in how the app looks is not finished until both places that show it are**: record again the README's
+  GIFs and screenshots that show it (`docs/media/en` **and** `es`, `docs/screenshots`) and update the website's
+  simulation (`web/assets/demo/demo.js`, `demo.css`; then `demo_assets.py` and `build.py`). Do both in the same
+  pull request, without waiting to be asked. `python tools/visual-docs/check.py` says which ones; CI runs it.
+  After a new `main.png`, also `python web/_tools/app_screenshot.py` and `og_images.py`, before `build.py`.
 - The architecture diagrams are generated from `docs/diagrams/diagrams.json`: after changing code a flow
   cites or what it sends, edit it, run `python docs/diagrams/build.py` and commit `docs/diagrams/img/`.
 - `web/news.json` **expires** (60 days, written by `tools\signing\sign-news.ps1`): renew it, raising `seq`,
@@ -99,7 +106,9 @@ The GitHub release is written from the same file, so the app and GitHub say the 
   another job for `ServerViewModel`, `MainViewModel` or `ServerModsViewModel` ("Layering" in contributing).
 - New UI goes inside the main window, never in a new `Window` ("Add a new screen, page or service").
 - A test that needs a free port asks `TestPorts.Next()`, never port 0 of its own.
-- After moving or renaming a view or a view model's member, build the video recorder, which CI does not:
-  `dotnet build promo/recorder -c Release`.
+- After moving or renaming a view or a view model's member, build the two recorders, which CI does not:
+  `dotnet build promo/recorder -c Release` and `dotnet build tools/media-recorder -c Release`.
+- The README's GIFs are recorded with `python tools/media-recorder/record.py <scene>`, in both languages and
+  without windows: look at the result, then `--publish <scene>` copies it ("Record the README's GIFs" in contributing).
 - A new convention or workflow goes into `docs/articles/contributing.md`, `contributing.es.md`,
   `.github/copilot-instructions.md` **and this file**.

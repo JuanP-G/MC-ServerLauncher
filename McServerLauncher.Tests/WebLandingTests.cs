@@ -36,6 +36,52 @@ public class WebLandingTests
         Assert.Contains("data-dl=\"mac-intel\"", html);
     }
 
+    /// <summary>
+    /// A guide that nobody links to is a page that search engines do not value and visitors do not find: the
+    /// page that gathers them must have every one, in its own language, and be in the sitemap.
+    /// </summary>
+    [Theory]
+    [InlineData("es", "guias")]
+    [InlineData("en", "en/guides")]
+    [InlineData("de", "de/guides")]
+    [InlineData("fr", "fr/guides")]
+    [InlineData("pt", "pt/guides")]
+    public void ThePageOfGuidesListsEveryGuide(string code, string folder)
+    {
+        var index = Web([.. folder.Split('/'), "index.html"]);
+        var sources = Directory.GetFiles(Path.Combine(LocalizationTests.RepoRoot(), "web", "_i18n", "guides"), "*.json")
+            .Where(f => !Path.GetFileName(f).StartsWith('_')).ToList();
+
+        Assert.NotEmpty(sources);
+        foreach (var source in sources)
+        {
+            using var guide = JsonDocument.Parse(File.ReadAllText(source));
+            var slug = guide.RootElement.GetProperty("slug").GetProperty(code).GetString();
+            Assert.Contains($"href=\"{slug}/\"", index);
+        }
+        Assert.Contains($"<loc>https://mc-server-launcher.vercel.app/{folder}/</loc>", Web("sitemap.xml"));
+    }
+
+    /// <summary>The simulation of the app speaks the language of the page: each one has its texts, and all of them.</summary>
+    [Theory]
+    [InlineData("en")]
+    [InlineData("de")]
+    [InlineData("fr")]
+    [InlineData("pt")]
+    public void TheSimulationHasEveryTextInEveryLanguage(string code)
+    {
+        static List<string> Keys(string code, string group)
+        {
+            var js = Web("assets", "demo", $"data.{code}.js").Trim();
+            using var data = JsonDocument.Parse(js["window.MCSL_DEMO = ".Length..].TrimEnd(';'));
+            return [.. data.RootElement.GetProperty(group).EnumerateObject().Select(p => p.Name).Order()];
+        }
+
+        Assert.Equal(Keys("es", "own"), Keys(code, "own"));
+        Assert.Equal(Keys("es", "app"), Keys(code, "app"));
+        Assert.Contains($"data.{code}.js?v=", Web(code, "index.html"));
+    }
+
     [Fact]
     public void TheIntelBuildIsNotWhatTheAppleSiliconButtonPicks()
     {

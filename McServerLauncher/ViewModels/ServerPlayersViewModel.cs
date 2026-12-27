@@ -39,9 +39,6 @@ public sealed partial class ServerPlayersViewModel : ObservableObject, IPlayerAd
     private readonly WhitelistService _whitelist;
     private readonly PlayersService _players;
 
-    /// <summary>What an owner can do to the players: op, ban, kick, whitelist.</summary>
-    private readonly PlayerAdmin _admin;
-
     internal ServerPlayersViewModel(ServerConfig config, ServerPropertiesService properties,
         WhitelistService whitelist, PlayersService players, PlayersHost host)
     {
@@ -50,8 +47,9 @@ public sealed partial class ServerPlayersViewModel : ObservableObject, IPlayerAd
         _properties = properties;
         _whitelist = whitelist;
         _players = players;
-        _admin = new PlayerAdmin(this, properties, whitelist, players);
+        Admin = new PlayerAdmin(this, properties, whitelist, players);
         History = new PlayerHistoryViewModel(this);
+        List = new PlayerListViewModel(this);
     }
 
     public ServerConfig Config { get; }
@@ -79,10 +77,24 @@ public sealed partial class ServerPlayersViewModel : ObservableObject, IPlayerAd
     internal void ForgetFloodgatePrefix() => _floodgatePrefix = null;
 
     /// <summary>Forgets what was saved while the server ran: the next start reads the file as it is.</summary>
-    internal void ServerStopped() => _admin.ServerStopped();
+    internal void ServerStopped() => Admin.ServerStopped();
 
-    /// <summary>Everyone who has been on this server, and each one's profile.</summary>
+    /// <summary>What an owner can do to the players: op, ban, kick, whitelist.</summary>
+    internal PlayerAdmin Admin { get; }
+
+    /// <summary>What the players have done on this server, and each one's profile.</summary>
     public PlayerHistoryViewModel History { get; }
+
+    /// <summary>Everybody this server knows, as the tab shows them.</summary>
+    public PlayerListViewModel List { get; }
+
+    /// <summary>What went wrong with the last thing asked for here, if it did.</summary>
+    /// <remarks>It also goes to the console, but whoever pressed the button is looking at this tab.</remarks>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasProblem))]
+    private string? _problem;
+
+    public bool HasProblem => Problem is not null;
 
     /// <summary>Players connected right now (live, read from the console).</summary>
     public BulkObservableCollection<string> ConnectedPlayers { get; } = new();
@@ -92,6 +104,9 @@ public sealed partial class ServerPlayersViewModel : ObservableObject, IPlayerAd
 
     /// <summary>Banned players (banned-players.json).</summary>
     public BulkObservableCollection<string> BannedPlayers { get; } = new();
+
+    /// <summary>The same players, with why and since when.</summary>
+    internal IReadOnlyList<PlayerBan> Bans { get; private set; } = [];
 
     /// <summary>Players who have ever joined (usercache.json).</summary>
     public BulkObservableCollection<string> KnownPlayers { get; } = new();
@@ -130,7 +145,6 @@ public sealed partial class ServerPlayersViewModel : ObservableObject, IPlayerAd
             if (!ConnectedPlayers.Contains(joined)) ConnectedPlayers.Add(joined);
             _host.WorldTouched();   // even if they leave before the clock next looks
             SnapshotOnline();
-            History.RequestRefresh();
             _host.CountChanged();
             _host.Notify(NotificationKind.PlayerJoined,
                 Localizer.Format("Notif_PlayerJoinedFmt", joined));
@@ -142,7 +156,6 @@ public sealed partial class ServerPlayersViewModel : ObservableObject, IPlayerAd
         {
             ConnectedPlayers.Remove(left);
             SnapshotOnline();
-            History.RequestRefresh();
             _host.CountChanged();
             _host.Notify(NotificationKind.PlayerLeft, Localizer.Format("Notif_PlayerLeftFmt", left));
             return;
@@ -153,15 +166,18 @@ public sealed partial class ServerPlayersViewModel : ObservableObject, IPlayerAd
             _host.Notify(NotificationKind.PlayerDeath, death);
     }
 
+    [RelayCommand] private void DismissProblem() => Problem = null;
+
     /// <summary>Reads ops.json, banned-players.json, usercache.json and the whitelist.</summary>
     [RelayCommand]
     internal void RefreshPlayers()
     {
         ReplaceAll(OpPlayers, _players.ReadOps(Config.FolderPath));
-        ReplaceAll(BannedPlayers, _players.ReadBanned(Config.FolderPath));
+        Bans = _players.ReadBans(Config.FolderPath);
+        ReplaceAll(BannedPlayers, Bans.Select(b => b.Name));
         ReplaceAll(KnownPlayers, _players.ReadKnown(Config.FolderPath));
         RefreshWhitelist();
-        History.RequestRefresh();
+        List.RequestRefresh();
     }
 
     /// <summary>
@@ -170,57 +186,50 @@ public sealed partial class ServerPlayersViewModel : ObservableObject, IPlayerAd
     private static void ReplaceAll(BulkObservableCollection<string> target, IEnumerable<string> items) =>
         target.ReplaceAll(items);
 
-    [RelayCommand]
-    private Task OpPlayer(string? name) => _admin.OpAsync(name);
-
-    [RelayCommand]
-    private Task DeopPlayer(string? name) => _admin.DeopAsync(name);
-
-    [RelayCommand]
-    private Task KickPlayer(string? name) => _admin.KickAsync(name);
-
-    [RelayCommand]
-    private Task BanPlayer(string? name) => _admin.BanAsync(name);
-
-    [RelayCommand]
-    private Task PardonPlayer(string? name) => _admin.PardonAsync(name);
-
     private void RefreshWhitelist(IReadOnlyDictionary<string, string>? props = null)
     {
         props ??= _properties.Read(Config.PropertiesPath);
         WhitelistEnabled = ServerPropertiesService.GetBool(props, "white-list", fallback: false);
 
-        WhitelistPlayers.Clear();
-        foreach (var name in _whitelist.ReadNames(Config.FolderPath))
-            WhitelistPlayers.Add(name);
+        ReplaceAll(WhitelistPlayers, _whitelist.ReadNames(Config.FolderPath));
+        List.RequestRefresh();
     }
 
     [RelayCommand]
     private async Task AddToWhitelist()
     {
-        if (await _admin.AddToWhitelistAsync(NewWhitelistName))
+        if (await Admin.AddToWhitelistAsync(NewWhitelistName))
             NewWhitelistName = string.Empty;
     }
 
     /// <summary>The switch on the whitelist card: turns it off without emptying it, or back on.</summary>
     [RelayCommand]
-    private Task ToggleWhitelist() => _admin.SetWhitelistAsync(!WhitelistEnabled);
+    private Task ToggleWhitelist() => Admin.SetWhitelistAsync(!WhitelistEnabled);
 
     /// <summary>
     /// The settings page wrote <paramref name="changes"/> into server.properties; see
     /// <see cref="PlayerAdmin.FollowSavedPropertiesAsync"/>.
     /// </summary>
     internal Task FollowSavedPropertiesAsync(IReadOnlyDictionary<string, string> changes) =>
-        _admin.FollowSavedPropertiesAsync(changes);
+        Admin.FollowSavedPropertiesAsync(changes);
 
     [RelayCommand]
-    private Task RemoveFromWhitelist(string? name) => _admin.RemoveFromWhitelistAsync(name);
+    private Task RemoveFromWhitelist(string? name) => Admin.RemoveFromWhitelistAsync(name);
 
     bool IPlayerAdminHost.IsProcessRunning => _host.IsProcessRunning();
     bool IPlayerAdminHost.WhitelistEnabled => WhitelistEnabled;
     void IPlayerAdminHost.SendToConsole(string command) => _host.SendToConsole(command);
+    void IPlayerAdminHost.Starting() => Problem = null;
     void IPlayerAdminHost.Echo(string command) => _host.Echo(command);
-    void IPlayerAdminHost.Say(string line) => _host.Say(line);
+
+    void IPlayerAdminHost.Say(string line)
+    {
+        _host.Say(line);
+        // The console names the part of the app a line is from ("[Players] ..."); this tab is it.
+        Problem = line.StartsWith('[') ? line[(line.IndexOf(']') + 1)..].Trim() : line;
+    }
+
+    string? IPlayerAdminHost.KnownUuid(string name) => History.UuidOf(name);
     void IPlayerAdminHost.RefreshWhitelist() => RefreshWhitelist();
     void IPlayerAdminHost.RefreshPlayers() => RefreshPlayers();
     void IPlayerAdminHost.ShowWhitelistEnabled(bool on) => WhitelistEnabled = on;

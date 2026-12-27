@@ -87,29 +87,6 @@
             <Setter Property="IsHitTestVisible" Value="False" />
         </Style>
 
-        <!-- A chip of the filter row. -->
-        <Style Selector="Button.chip">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="{StaticResource SurfaceEdgeStrong}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="999" />
-            <Setter Property="Padding" Value="12,4" />
-            <Setter Property="FontSize" Value="12.5" />
-        </Style>
-        <Style Selector="Button.chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource SurfaceChip}" />
-        </Style>
-        <Style Selector="Button.chip.on /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource AccentSelectedFill}" />
-            <Setter Property="BorderBrush" Value="{StaticResource AccentSelected}" />
-        </Style>
-
-        <Style Selector="Button.chip.menu">
-            <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding" Value="10,7" />
-        </Style>
-
         <!-- The two tabs of an article. -->
         <Style Selector="Button.tab">
             <Setter Property="Background" Value="Transparent" />

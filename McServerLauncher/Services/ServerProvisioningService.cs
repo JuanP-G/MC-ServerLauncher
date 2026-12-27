@@ -65,6 +65,8 @@ public sealed class ServerProvisioningService
     private readonly ServerCreationService _creation;
     private readonly JavaService _java;
     private readonly MrpackInstaller _packs;
+    private readonly WorldImporter _worlds;
+    private readonly WorldBackupService _backups;
     private readonly Func<IProgress<string>, Task<HorizonSetup.Ready>> _horizonBuild;
     private readonly Action<string, IDictionary<string, string>, string> _horizonWrite;
 
@@ -72,9 +74,11 @@ public sealed class ServerProvisioningService
         ServerJarInstaller? installer = null, ServerCreationService? creation = null,
         JavaService? java = null, Func<IProgress<string>, Task<HorizonSetup.Ready>>? horizonBuild = null,
         Action<string, IDictionary<string, string>, string>? horizonWrite = null,
-        MrpackInstaller? packs = null)
+        MrpackInstaller? packs = null, WorldImporter? worlds = null, WorldBackupService? backups = null)
     {
+        _backups = backups ?? new WorldBackupService();
         _packs = packs ?? new MrpackInstaller();
+        _worlds = worlds ?? new WorldImporter();
         _horizonBuild = horizonBuild ?? (progress => new HorizonSetup().EnsureReadyAsync(progress));
         _horizonWrite = horizonWrite ?? HorizonConfig.Write;
         _versions = versions ?? new MinecraftVersionService();
@@ -174,6 +178,121 @@ public sealed class ServerProvisioningService
     }
 
     /// <summary>
+    /// Creates a server around a copy of a single-player world. The original is only read.
+    /// </summary>
+    /// <remarks>
+    /// The world goes in last, once there is a server to open it: whatever fails before leaves no world
+    /// behind, and the exception keeps the caller from starting a server that would make a new, empty one.
+    /// </remarks>
+    /// <param name="plan">The form, already checked. Its seed is ignored: the world has its own.</param>
+    /// <param name="source">The world's folder, or a <c>.zip</c> with it.</param>
+    /// <param name="ownerIsOperator">Whether the player the world belongs to may use every command.</param>
+    /// <param name="log">Told what is happening, line by line.</param>
+    /// <param name="ct">Cancels the copy and the downloads.</param>
+    /// <exception cref="UserFacingException">
+    /// The world cannot be copied, the folder has one already, or the version is older than the world's.
+    /// </exception>
+    public async Task<ServerConfig> CreateFromWorldAsync(NewServerPlan plan, string source, bool ownerIsOperator,
+        Action<string> log, CancellationToken ct = default)
+    {
+        if (ServerTypeCatalog.IsNative(plan.Type))
+            throw new ArgumentException($"{plan.Type} cannot open a world made by the game", nameof(plan));
+        // Before anything is written: a world already there is somebody's, and is never replaced.
+        var target = WorldImporter.TargetIn(plan.Folder);
+
+        var progress = new Progress<string>(log);
+        Directory.CreateDirectory(plan.Folder);
+
+        // The copy first: a world that is open or does not fit should stop things before a download.
+        using var staged = await _worlds.StageAsync(source, plan.Folder, progress, ct);
+
+        log(Localizer.Format("Msg_Resolving", plan.Version.Id));
+        var details = await _versions.GetVersionDetailsAsync(plan.Version, ct);
+
+        log(Localizer.Format("Msg_CheckingJava", plan.Version.Id, details.JavaMajor));
+        var javaPath = await EnsureJavaOrSystemAsync(details.JavaMajor, progress, log,
+            ex => Localizer.Format("Msg_JavaPrepareFail", details.JavaMajor, ErrorMessages.Describe(ex)));
+
+        var installed = await _installer.InstallAsync(
+            plan.Type, plan.Folder, plan.Version.Id, details, javaPath, plan.MinRamGb, plan.MaxRamGb, progress, ct: ct);
+        RequireNotOlder(staged.World, plan, installed.JarFile);
+
+        WriteInitialFiles(plan with { Seed = null }, installed.JarFile, javaPath, log);
+        var properties = WorldSettings.ToProperties(staged.World, plan.Version.Id);
+        properties[ServerPropertiesService.LevelNameKey] = Path.GetFileName(target);
+        new ServerPropertiesService().Update(Path.Combine(plan.Folder, "server.properties"), properties);
+        if (ownerIsOperator) WorldOwnerOperator.Add(plan.Folder, staged.World);
+
+        await Task.Run(() => staged.Commit(target), CancellationToken.None);
+        log(Localizer.Get("Msg_WorldCopied"));
+        if (staged.World.OwnerData == OwnerData.Missing) log(Localizer.Get("Msg_WorldOwnerMissing"));
+        log(Localizer.Get("Msg_ServerCreated"));
+        return ToConfig(plan, installed, javaPath);
+    }
+
+    /// <summary>
+    /// Creates a server that opens the player's own world where it is, instead of a copy of it.
+    /// </summary>
+    /// <remarks>
+    /// The world is not written here, only read into a first backup, which is made whatever the server's
+    /// backup settings are: from the first start on, a mistake is made on the player's own world.
+    /// </remarks>
+    /// <param name="plan">The form, already checked. Its seed is ignored: the world has its own.</param>
+    /// <param name="worldFolder">The world's folder.</param>
+    /// <param name="ownerIsOperator">Whether the player the world belongs to may use every command.</param>
+    /// <param name="log">Told what is happening, line by line.</param>
+    /// <param name="ct">Cancels the downloads and the backup.</param>
+    /// <exception cref="UserFacingException">The world cannot be shared, or not with a server like this.</exception>
+    public async Task<ServerConfig> CreateAroundWorldAsync(NewServerPlan plan, string worldFolder, bool ownerIsOperator,
+        Action<string> log, CancellationToken ct = default)
+    {
+        // Read again and not taken from the form: it may have been played, or opened, since it was picked.
+        var world = await Task.Run(() => SinglePlayerWorldReader.Read(worldFolder), ct);
+        if ((world.ProblemText ?? SharedWorld.WhyNot(world, plan.Type, plan.Version.Id)) is { } refused)
+            throw new UserFacingException(refused);
+        WorldImporter.TargetIn(plan.Folder);   // a world already there would be left behind without a word
+
+        var progress = new Progress<string>(log);
+        Directory.CreateDirectory(plan.Folder);
+
+        log(Localizer.Format("Msg_Resolving", plan.Version.Id));
+        var details = await _versions.GetVersionDetailsAsync(plan.Version, ct);
+
+        log(Localizer.Format("Msg_CheckingJava", plan.Version.Id, details.JavaMajor));
+        var javaPath = await EnsureJavaOrSystemAsync(details.JavaMajor, progress, log,
+            ex => Localizer.Format("Msg_JavaPrepareFail", details.JavaMajor, ErrorMessages.Describe(ex)));
+
+        var installed = await _installer.InstallAsync(
+            plan.Type, plan.Folder, plan.Version.Id, details, javaPath, plan.MinRamGb, plan.MaxRamGb, progress, ct: ct);
+        RequireNotOlder(world, plan, installed.JarFile);
+
+        WriteInitialFiles(plan with { Seed = null }, installed.JarFile, javaPath, log);
+        var properties = WorldSettings.ToProperties(world, plan.Version.Id);
+        properties[ServerPropertiesService.LevelNameKey] = SharedWorld.LevelNameFor(worldFolder);
+        new ServerPropertiesService().Update(Path.Combine(plan.Folder, "server.properties"), properties);
+        if (ownerIsOperator) WorldOwnerOperator.Add(plan.Folder, world);
+
+        var config = ToConfig(plan, installed, javaPath);
+        config.SharedWorldFolder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(worldFolder));
+        if (await _backups.CreateBackupAsync(config, "manual", progress, ct: ct) is null)
+            throw new UserFacingException(Localizer.Format("Shared_GoneFmt", worldFolder));
+
+        log(Localizer.Get("Msg_ServerCreated"));
+        return config;
+    }
+
+    /// <summary>
+    /// The last check that the server is not older than the world, with the number the jar itself carries.
+    /// </summary>
+    private static void RequireNotOlder(SinglePlayerWorld world, NewServerPlan plan, string jarFile)
+    {
+        if (world.DataVersion is not { } format || string.IsNullOrEmpty(jarFile)) return;
+        if (WorldVersionOrder.WorldFormatOf(Path.Combine(plan.Folder, jarFile)) is { } supported && supported < format)
+            throw new UserFacingException(Localizer.Format("Msg_WorldOlderVersionFmt",
+                world.VersionName ?? "?", plan.Version.Id));
+    }
+
+    /// <summary>
     /// Takes over a folder that already holds a server: nothing downloaded, nothing installed, nothing
     /// written but the port if it was changed and the EULA if the user accepted it here.
     /// </summary>
@@ -232,7 +351,8 @@ public sealed class ServerProvisioningService
         };
         if (found.Port != port) changes["server-port"] = port.ToString(CultureInfo.InvariantCulture);
         // One call, so a value Horizon refuses leaves the folder as it was.
-        _horizonWrite(form.Folder, changes, build.ServerProgram);
+        // Away from the caller's thread, the window's: it runs Horizon and waits for it.
+        await Task.Run(() => _horizonWrite(form.Folder, changes, build.ServerProgram));
         log(Localizer.Format("Cs_ExistingHorizonBuildFmt", build.Tag));
 
         if (writeEula)
