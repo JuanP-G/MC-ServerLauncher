@@ -291,7 +291,10 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
     primer arranque.
   - **Desde fuera de tu red** hay que abrir el puerto en el router (TCP y UDP) y escribir tu dirección pública. La app
     todavía no crea túneles de Playit para este tipo.
-  - No tiene pestaña de jugadores, plugins, mods ni mapa, y su tipo no se puede cambiar.
+  - **Jugadores** tiene lo que tiene Bedrock: la lista de invitados y lo que puede hacer cada uno (visitante, miembro u
+    operador). No hay baneos, así que **Impedir la entrada** quita a la persona de la lista y la expulsa. El permiso de
+    quien no está conectado se puede cambiar cuando ya ha entrado alguna vez.
+  - No tiene pestaña de chat, plugins, mods ni mapa, y su tipo no se puede cambiar.
 - **Memoria automática** — la app decide cuánta memoria puede usar cada servidor y le da a Java las
   opciones para que devuelva la que no necesita: un servidor vacío medido en **1 GB en vez de 3,5-4,7 GB**,
   con el mismo tick. Entre todos los servidores usan como mucho la mitad del PC, o todo menos 2 GB si es

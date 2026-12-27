@@ -44,6 +44,10 @@
         <Style Selector="views|PlayerBanQuestion:not(.card) Grid#Who.op TextBlock#Question">
             <Setter Property="TextWrapping" Value="NoWrap" />
         </Style>
+        <!-- Where there is nobody to give a reason to, the explanation has its room. -->
+        <Style Selector="Grid#Who.noreason">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+        </Style>
         <Style Selector="TextBlock#TakesOpShort">
             <Setter Property="IsVisible" Value="False" />
         </Style>
@@ -98,14 +102,14 @@
             <ColumnDefinition Width="2*" MinWidth="140" MaxWidth="420" />
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
-        <Grid x:Name="Who" Classes.op="{Binding IsOp}" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" VerticalAlignment="Center">
+        <Grid x:Name="Who" Classes.op="{Binding IsOp}" Classes.noreason="{Binding !AsksReason}" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" VerticalAlignment="Center">
             <views:PlayerHeadView Grid.RowSpan="2" Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center" />
             <TextBlock x:Name="Question" Grid.Column="1" Text="{Binding BanQuestion}" FontWeight="SemiBold"
                        TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding BanQuestion}" />
-            <TextBlock x:Name="Hint" Grid.Row="1" Grid.Column="1" Classes="statLabel" Text="{loc:Loc Players_BanReasonHint}"
-                       ToolTip.Tip="{loc:Loc Players_BanReasonHint}" />
+            <TextBlock x:Name="Hint" Grid.Row="1" Grid.Column="1" Classes="statLabel" Text="{Binding BanHint}"
+                       ToolTip.Tip="{Binding BanHint}" />
             <CheckBox x:Name="TakesOpAway" Grid.Row="1" Grid.Column="1" IsChecked="{Binding TakesOpAway}"
-                      ToolTip.Tip="{loc:Loc Players_BanTakesOpTip}">
+                      ToolTip.Tip="{Binding TakesOpTip}">
                 <Panel>
                     <TextBlock x:Name="TakesOpLong" Text="{loc:Loc Players_BanTakesOp}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                     <TextBlock x:Name="TakesOpShort" Text="{loc:Loc RemoveOp}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
@@ -113,14 +117,14 @@
             </CheckBox>
         </Grid>
         <TextBox x:Name="Reason" Text="{Binding BanReason}" MaxLength="200" PlaceholderText="{loc:Loc Players_BanReason}"
-                 VerticalAlignment="Center" ToolTip.Tip="{loc:Loc Players_BanReasonHint}">
+                 VerticalAlignment="Center" ToolTip.Tip="{Binding BanHint}" IsVisible="{Binding AsksReason}">
             <TextBox.KeyBindings>
                 <KeyBinding Gesture="Enter" Command="{Binding ConfirmBanCommand}" />
                 <KeyBinding Gesture="Escape" Command="{Binding CancelBanCommand}" />
             </TextBox.KeyBindings>
         </TextBox>
         <StackPanel x:Name="Reply" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-            <Button Content="{loc:Loc Ban}" Padding="10,3" Background="{StaticResource DangerButton}" Foreground="White"
+            <Button x:Name="Confirm" Content="{Binding BanText}" Padding="10,3" Background="{StaticResource DangerButton}" Foreground="White"
                     Command="{Binding ConfirmBanCommand}" />
             <Button Padding="10,3" Command="{Binding CancelBanCommand}" AutomationProperties.Name="{loc:Loc Cancel}">
                 <Panel>

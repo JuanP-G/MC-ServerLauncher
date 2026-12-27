@@ -85,7 +85,8 @@
                                 <Button Classes="chip" Classes.on="{Binding List.IsAll}" Content="{Binding List.AllText}" Command="{Binding List.ShowAllCommand}" />
                                 <Button Classes="chip" Classes.on="{Binding List.IsOnline}" Content="{Binding List.OnlineText}" Command="{Binding List.ShowOnlineCommand}" />
                                 <Button Classes="chip" Classes.on="{Binding List.IsOps}" Content="{Binding List.OpsText}" Command="{Binding List.ShowOpsCommand}" />
-                                <Button Classes="chip" Classes.on="{Binding List.IsBanned}" Content="{Binding List.BannedText}" Command="{Binding List.ShowBannedCommand}" />
+                                <Button Classes="chip" Classes.on="{Binding List.IsBanned}" Content="{Binding List.BannedText}" Command="{Binding List.ShowBannedCommand}" IsVisible="{Binding HasBans}" />
+                                <Button Classes="chip" Classes.on="{Binding List.IsVisitors}" Content="{Binding List.VisitorsText}" Command="{Binding List.ShowVisitorsCommand}" IsVisible="{Binding IsBedrock}" />
                             </WrapPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
                                 <Button Classes="chip menu" Classes.on="{Binding List.IsList}" Command="{Binding List.ShowAsListCommand}"
@@ -98,7 +99,7 @@
                                 </Button>
                             </StackPanel>
                         </Grid>
-                        <TextBlock Classes="statLabel" TextWrapping="Wrap" Text="{loc:Loc Players_ListHint}" />
+                        <TextBlock Classes="statLabel" TextWrapping="Wrap" Text="{Binding ListHint}" />
                         <TextBlock Classes="statLabel" TextWrapping="Wrap" Text="{loc:Loc History_Importing}"
                                    IsVisible="{Binding History.IsImporting}" />
                         <TextBlock Classes="statLabel" TextWrapping="Wrap" Text="{loc:Loc History_DisabledHint}"
@@ -119,6 +120,7 @@
                                                 <DockPanel HorizontalAlignment="Left" HorizontalSpacing="8">
                                                     <Border Classes="badge danger" DockPanel.Dock="Right" IsVisible="{Binding IsBanned}"><TextBlock Text="{loc:Loc PlayerDetails_Banned}" /></Border>
                                                     <Border Classes="badge" DockPanel.Dock="Right" IsVisible="{Binding IsOp}"><TextBlock Text="OP" /></Border>
+                                                    <Border Classes="badge" DockPanel.Dock="Right" IsVisible="{Binding IsVisitor}"><TextBlock Text="{loc:Loc Bds_Visitor}" /></Border>
                                                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                                 </DockPanel>
                                                 <TextBlock Classes="statLabel" Text="{Binding RowText}" TextTrimming="CharacterEllipsis" />
@@ -164,6 +166,7 @@
                                                     <DockPanel HorizontalSpacing="6" HorizontalAlignment="Center">
                                                         <Border Classes="badge danger" DockPanel.Dock="Right" IsVisible="{Binding IsBanned}"><TextBlock Text="{loc:Loc PlayerDetails_Banned}" /></Border>
                                                         <Border Classes="badge" DockPanel.Dock="Right" IsVisible="{Binding IsOp}"><TextBlock Text="OP" /></Border>
+                                                        <Border Classes="badge" DockPanel.Dock="Right" IsVisible="{Binding IsVisitor}"><TextBlock Text="{loc:Loc Bds_Visitor}" /></Border>
                                                         <TextBlock Classes="statLabel" Text="{Binding CardText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                                     </DockPanel>
                                                 </StackPanel>
@@ -193,7 +196,7 @@
                     <StackPanel>
                         <Grid ColumnDefinitions="*,Auto">
                             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock FontWeight="SemiBold" Text="{loc:Loc Players_Whitelist}" />
+                                <TextBlock FontWeight="SemiBold" Text="{Binding AllowedTitle}" />
                                 <TextBlock FontWeight="SemiBold" Text="{Binding WhitelistPlayers.Count, StringFormat=' ({0})'}" />
                             </StackPanel>
                             <!-- Off keeps the names: the switch, not emptying the list, is how it opens up. -->
@@ -203,18 +206,18 @@
                                 <TextBlock Classes="statLabel" VerticalAlignment="Center" Text="{loc:Loc Whitelist_Off}"
                                            IsVisible="{Binding !WhitelistEnabled}" />
                                 <ToggleSwitch OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center"
-                                              ToolTip.Tip="{loc:Loc Whitelist_ToggleTip}"
+                                              ToolTip.Tip="{Binding AllowedTip}"
                                               IsChecked="{Binding WhitelistEnabled, Mode=OneWay}"
                                               Command="{Binding ToggleWhitelistCommand}" />
                             </StackPanel>
                         </Grid>
-                        <TextBlock Classes="statLabel" Text="{loc:Loc Whitelist_HintOn}" TextWrapping="Wrap"
+                        <TextBlock Classes="statLabel" Text="{Binding AllowedOnHint}" TextWrapping="Wrap"
                                    IsVisible="{Binding WhitelistEnabled}" />
-                        <TextBlock Classes="statLabel" Text="{loc:Loc Whitelist_HintOff}" TextWrapping="Wrap"
+                        <TextBlock Classes="statLabel" Text="{Binding AllowedOffHint}" TextWrapping="Wrap"
                                    IsVisible="{Binding !WhitelistEnabled}" />
                         <Grid Margin="0,8,0,8" ColumnDefinitions="*,Auto">
                             <TextBox Grid.Column="0" Margin="0,0,8,0" Text="{Binding NewWhitelistName}"
-                                     PlaceholderText="{loc:Loc Player_Placeholder}">
+                                     PlaceholderText="{Binding AllowedPlaceholder}">
                                 <TextBox.KeyBindings>
                                     <KeyBinding Gesture="Enter" Command="{Binding AddToWhitelistCommand}" />
                                 </TextBox.KeyBindings>

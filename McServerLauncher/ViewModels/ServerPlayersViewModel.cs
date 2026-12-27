@@ -47,7 +47,10 @@ public sealed partial class ServerPlayersViewModel : ObservableObject, IPlayerAd
         _properties = properties;
         _whitelist = whitelist;
         _players = players;
-        Admin = new PlayerAdmin(this, properties, whitelist, players);
+        IsBedrock = ServerTypeCatalog.IsBedrock(config.Type);
+        Admin = IsBedrock
+            ? new BedrockPlayerAdmin(this, properties)
+            : new PlayerAdmin(this, properties, whitelist, players);
         History = new PlayerHistoryViewModel(this);
         List = new PlayerListViewModel(this);
     }
@@ -80,7 +83,7 @@ public sealed partial class ServerPlayersViewModel : ObservableObject, IPlayerAd
     internal void ServerStopped() => Admin.ServerStopped();
 
     /// <summary>What an owner can do to the players: op, ban, kick, whitelist.</summary>
-    internal PlayerAdmin Admin { get; }
+    internal IPlayerAdmin Admin { get; }
 
     /// <summary>What the players have done on this server, and each one's profile.</summary>
     public PlayerHistoryViewModel History { get; }
@@ -168,10 +171,18 @@ public sealed partial class ServerPlayersViewModel : ObservableObject, IPlayerAd
 
     [RelayCommand] private void DismissProblem() => Problem = null;
 
-    /// <summary>Reads ops.json, banned-players.json, usercache.json and the whitelist.</summary>
+    /// <summary>
+    /// Reads ops.json, banned-players.json, usercache.json and the whitelist, or what a Bedrock server has
+    /// in their place.
+    /// </summary>
     [RelayCommand]
     internal void RefreshPlayers()
     {
+        if (IsBedrock)
+        {
+            RefreshBedrock();
+            return;
+        }
         ReplaceAll(OpPlayers, _players.ReadOps(Config.FolderPath));
         Bans = _players.ReadBans(Config.FolderPath);
         ReplaceAll(BannedPlayers, Bans.Select(b => b.Name));
@@ -186,9 +197,9 @@ public sealed partial class ServerPlayersViewModel : ObservableObject, IPlayerAd
     private static void ReplaceAll(BulkObservableCollection<string> target, IEnumerable<string> items) =>
         target.ReplaceAll(items);
 
-    private void RefreshWhitelist(IReadOnlyDictionary<string, string>? props = null)
+    private void RefreshWhitelist()
     {
-        props ??= _properties.Read(Config.PropertiesPath);
+        var props = _properties.Read(Config.PropertiesPath);
         WhitelistEnabled = ServerPropertiesService.GetBool(props, "white-list", fallback: false);
 
         ReplaceAll(WhitelistPlayers, _whitelist.ReadNames(Config.FolderPath));
@@ -208,7 +219,7 @@ public sealed partial class ServerPlayersViewModel : ObservableObject, IPlayerAd
 
     /// <summary>
     /// The settings page wrote <paramref name="changes"/> into server.properties; see
-    /// <see cref="PlayerAdmin.FollowSavedPropertiesAsync"/>.
+    /// <see cref="IPlayerAdmin.FollowSavedPropertiesAsync"/>.
     /// </summary>
     internal Task FollowSavedPropertiesAsync(IReadOnlyDictionary<string, string> changes) =>
         Admin.FollowSavedPropertiesAsync(changes);
@@ -229,7 +240,7 @@ public sealed partial class ServerPlayersViewModel : ObservableObject, IPlayerAd
         Problem = line.StartsWith('[') ? line[(line.IndexOf(']') + 1)..].Trim() : line;
     }
 
-    string? IPlayerAdminHost.KnownUuid(string name) => History.UuidOf(name);
+    string? IPlayerAdminHost.KnownUuid(string name) => IsBedrock ? AccountOf(name) : History.UuidOf(name);
     void IPlayerAdminHost.RefreshWhitelist() => RefreshWhitelist();
     void IPlayerAdminHost.RefreshPlayers() => RefreshPlayers();
     void IPlayerAdminHost.ShowWhitelistEnabled(bool on) => WhitelistEnabled = on;

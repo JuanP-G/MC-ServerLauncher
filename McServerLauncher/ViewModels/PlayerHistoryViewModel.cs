@@ -114,6 +114,35 @@ public sealed partial class PlayerHistoryViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// Records who has come and gone on a server that is asked instead of listened to. Off the UI thread,
+    /// where it is noticed.
+    /// </summary>
+    internal void RecordVisits(IReadOnlyList<string> joined, IReadOnlyList<string> left)
+    {
+        if (!PlayerHistoryPreferences.Current.Enabled) return;
+        var now = DateTime.UtcNow;
+        var store = Store;
+        _ = Task.Run(() =>
+        {
+            foreach (var name in left) store.Record(new PlayerEvent(PlayerEventKind.Leave, name, null), now);
+            foreach (var name in joined) store.Record(new PlayerEvent(PlayerEventKind.Join, name, null), now);
+            Dispatcher.UIThread.Post(() =>
+            {
+                _players.List.RequestRefresh();
+                if (Details is { } d && joined.Concat(left).Contains(d.Name, StringComparer.OrdinalIgnoreCase)) d.Reload();
+            });
+        });
+    }
+
+    /// <summary>Remembers the account of a player of a Bedrock server, to know them when they are away.</summary>
+    internal void RecordAccount(string name, string account)
+    {
+        if (!PlayerHistoryPreferences.Current.Enabled) return;
+        var store = Store;
+        _ = Task.Run(() => store.RecordUuid(name, account));
+    }
+
     /// <summary>The server stopped: whoever was still on it has left, whatever the log said.</summary>
     public void OnServerStopped()
     {
@@ -147,12 +176,15 @@ public sealed partial class PlayerHistoryViewModel : ObservableObject
             row, Store, _players.Config.FolderPath, _players.Config.GameVersion,
             isOnline: () => _players.ConnectedPlayers.Contains(name, StringComparer.OrdinalIgnoreCase),
             isWhitelisted: _players.WhitelistPlayers.Contains(name, StringComparer.OrdinalIgnoreCase),
-            uuidFromCache: new PlayersService().UuidOf(_players.Config.FolderPath, name),
+            uuidFromCache: _players.IsBedrock
+                ? _players.AccountOf(name)
+                : new PlayersService().UuidOf(_players.Config.FolderPath, name),
             onCleared: _ => _players.List.RequestRefresh(),
             close: () =>
             {
                 _players.List.CloseBan();
                 Details = null;
-            });
+            },
+            isBedrock: _players.IsBedrock);
     }
 }

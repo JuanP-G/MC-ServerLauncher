@@ -27,7 +27,7 @@ public partial class PlayerBanQuestion : UserControl
         if (Classes.Contains("tall")) Classes.Set("card", e.NewSize.Width < StackedBelow);
     }
 
-    /// <summary>The keyboard goes to the reason as the question opens.</summary>
+    /// <summary>The keyboard goes to the reason as the question opens, or to its answer where no reason is asked.</summary>
     /// <remarks>
     /// Queued, because the box is not laid out yet. The list and the profile over it can both be asking
     /// about the same player, and only the one on screen may take it.
@@ -35,6 +35,6 @@ public partial class PlayerBanQuestion : UserControl
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        Dispatcher.UIThread.Post(() => { if (IsEffectivelyVisible) Reason.Focus(); });
+        Dispatcher.UIThread.Post(() => { if (IsEffectivelyVisible) (Reason.IsVisible ? (Control)Reason : Confirm).Focus(); });
     }
 }

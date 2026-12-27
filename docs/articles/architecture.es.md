@@ -208,7 +208,7 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 >   `IdlePolicy`, las reglas puras: cuándo corre la cuenta atrás, cuándo es suficiente, la gracia
 >   tras despertar), `WakeOnDemandController`, `StartPreflight` (las comprobaciones antes de
 >   arrancar), `PlayerAdmin` (op, ban, whitelist y expulsar: por la consola, o en
->   los archivos del servidor si está parado), `TunnelAddressTracker`
+>   los archivos del servidor si está parado; `BedrockPlayerAdmin` en un servidor de Bedrock), `TunnelAddressTracker`
 >   (buscar la dirección pública y conservarla) y `ConsoleBuffer` (las líneas, sus filtros y sus
 >   cuentas).
 > - **Cómo hablan con el view model.** Cada una recibe un pequeño *host*: un record de delegados
@@ -642,6 +642,15 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
     `1.27.0-beta22` para la compilación que la lista de Mojang llama `1.27.0.22`. Las líneas de un jugador que entra, sale o
     habla **aún no se han capturado**, así que no se sigue a nadie por la consola: **`BedrockPlayerCount`** pregunta con
     `list`, y sin respuesta cuenta como «no se sabe», nunca como vacío, para el apagado y las actualizaciones automáticas.
+    Sus nombres solo se aceptan si son tantos como ha contado; `ServerPlayersViewModel.TakeRoster` los compara con quién
+    estaba para saber quién ha entrado y salido. `BedrockConsole.ParsePlayer` lee la línea de entrada tal como la citan
+    otros dueños, solo para preguntar antes y para aprender una cuenta: nada depende de que sea correcta.
+  - **`BedrockPlayerAdmin`** es lo que `PlayerAdmin` para Java, los dos detrás de `IPlayerAdmin`. **`BedrockPermissions`**
+    escribe `permissions.json`, que va por cuenta (XUID) y no por nombre; las órdenes del servidor solo llegan a quien está
+    conectado, así que con los demás hay que conocer la cuenta. Impedir la entrada es quitar de `allowlist.json` y después
+    expulsar, y solo se ofrece con la lista activada. En su carpeta no se escribe ninguna lista de Java: el servidor usaría
+    un `whitelist.json` en vez de la suya. Los nombres van entre comillas en las órdenes y pasan por `XboxNames`, y no se
+    consulta nada de ellos a Mojang (`BedrockPlayersTests`).
   - **`BedrockRules`** guarda las reglas de un mundo en `.bedrock-rules.json`, para enseñarlas con el servidor apagado y
     enviar al arrancar las que se cambiaron. **`BedrockWorlds`** lista, elige, trae y guarda mundos. **`BedrockPacks`** lee los
     manifiestos con tolerancia, descomprime con `BoundedZip` y escribe `world_behavior_packs.json` y `world_resource_packs.json`.

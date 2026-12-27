@@ -7,6 +7,7 @@ namespace McServerLauncher.Services;
 public sealed class PlayerRecord
 {
     public string Name { get; set; } = "";
+    /// <summary>Who they are to the server: a UUID, or the number of their Xbox account on a Bedrock one.</summary>
     public string? Uuid { get; set; }
     public DateTime? FirstSeen { get; set; }
     public DateTime? LastJoin { get; set; }

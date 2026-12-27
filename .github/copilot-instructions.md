@@ -106,7 +106,8 @@ merged yet, ask the maintainer before rewriting it (it needs a force push).
 - **Bedrock** (Mojang's Bedrock Dedicated Server) is `Native` with a `server.properties` whose keys are not
   Java's: ask `ServerTypeCatalog.IsBedrock` and take the names from `BedrockServer`. Do not follow players by
   its console: join, leave and chat lines are not captured yet, so ask `ServerViewModel.OnlineCount`, where
-  null means unknown and never empty. Mojang serves only the newest build, so never overwrite its files
+  null means unknown and never empty. Its players are managed by `BedrockPlayerAdmin`: never write Java's lists in its
+  folder, quote every name in a command, and look nobody up at Mojang by an Xbox name. Mojang serves only the newest build, so never overwrite its files
   without `BedrockPrevious`. Never log, show or send what is in its `keys/` folder.
 
 ## Code style

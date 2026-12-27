@@ -72,10 +72,19 @@ public sealed partial class ServerViewModel
         if (_process.IsRunning)
         {
             SendAndEcho(invited ? BedrockGuestList.AddCommand(name) : BedrockGuestList.RemoveCommand(name));
+            _ = RefreshPlayersSoonAsync();
             return;
         }
         if (invited) BedrockGuestList.Add(Config.FolderPath, name);
         else BedrockGuestList.Remove(Config.FolderPath, name);
+        Players.RefreshPlayers();
+    }
+
+    /// <summary>Shows the guest list again once the server has had time to write it.</summary>
+    private async Task RefreshPlayersSoonAsync()
+    {
+        await Task.Delay(500);
+        Players.RefreshPlayers();
     }
 
     /// <summary>
@@ -239,9 +248,18 @@ public sealed partial class ServerViewModel
 
     private Task<int?> AskBedrockCountAsync()
     {
+        if (_bedrockCount.Pending is { } asked) return asked;
         var answer = _bedrockCount.Asked(DateTime.UtcNow);
         _process.SendCommand(BedrockPlayerCount.Command);
         return answer;
+    }
+
+    /// <summary>Somebody seems to have come or gone: asks who is on without waiting for the clock.</summary>
+    /// <remarks>Not at once: the line is written when they connect, and they are not on the list until they are in.</remarks>
+    private async Task AskWhoIsOnSoonAsync()
+    {
+        await Task.Delay(TimeSpan.FromSeconds(2));
+        if (State == ServerState.Running) await AskBedrockCountAsync();
     }
 
     private void ForgetBedrockRun()
@@ -258,6 +276,16 @@ public sealed partial class ServerViewModel
     {
         if (!IsBedrock) return false;
         if (_bedrockCount.Swallow(line)) return true;
+
+        if (BedrockConsole.ParsePlayer(line) is { } player)
+        {
+            UiThread.Run(() =>
+            {
+                if (player.Account is { } account) Players.LearnAccount(player.Name, account);
+                _ = AskWhoIsOnSoonAsync();
+            });
+            return false;
+        }
 
         if (BedrockConsole.ParseVersion(line) is { } running)
         {

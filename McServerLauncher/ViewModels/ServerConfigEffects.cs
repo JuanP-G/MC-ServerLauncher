@@ -138,7 +138,7 @@ public static class ServerConfigEffects
             new[]
             {
                 nameof(ServerViewModel.IsModded),
-                nameof(ServerViewModel.HasPlayersTab),
+                nameof(ServerViewModel.HasChatTab),
                 nameof(ServerViewModel.HasPacksTab),
                 nameof(ServerViewModel.ServerTypeText),
                 nameof(ServerViewModel.ServerTypeBrush)

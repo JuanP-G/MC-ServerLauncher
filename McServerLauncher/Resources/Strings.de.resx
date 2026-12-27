@@ -2299,4 +2299,22 @@ Bitte darum, Esc zu drücken und in „Weltoptionen“ „Lokales Netzwerk“ ei
   <data name="Chat_Online" xml:space="preserve"><value>Gerade online</value></data>
   <data name="Chat_Nobody" xml:space="preserve"><value>Gerade ist niemand online.</value></data>
   <data name="Chat_PersonTip" xml:space="preserve"><value>Profil ansehen</value></data>
+  <data name="Players_BedrockHint" xml:space="preserve"><value>Alle, die der Server kennt. Klicke auf jemanden, um das Profil zu sehen: Besuche und Berechtigung (Besucher, Mitglied oder Operator).</value></data>
+  <data name="Players_Visitors" xml:space="preserve"><value>Besucher</value></data>
+  <data name="Players_NotYet" xml:space="preserve"><value>War noch nicht da</value></data>
+  <data name="Players_Block" xml:space="preserve"><value>Aussperren</value></data>
+  <data name="Players_Invite" xml:space="preserve"><value>Einladen</value></data>
+  <data name="Players_BlockQuestionFmt" xml:space="preserve"><value>{0} den Zutritt verwehren?</value></data>
+  <data name="Players_BlockHint" xml:space="preserve"><value>Fliegt vom Server und von der Gästeliste. Bedrock kennt keine Banns: Das bewirkt dasselbe.</value></data>
+  <data name="Players_BlockTakesOpTip" xml:space="preserve"><value>Aussperren nimmt die OP-Rechte nicht weg: Nach einer neuen Einladung sind sie wieder da. Deine Wahl wird gemerkt.</value></data>
+  <data name="Guests_HintOn" xml:space="preserve"><value>Nur wer hier steht, kommt rein. Gilt sofort.</value></data>
+  <data name="Guests_HintOff" xml:space="preserve"><value>Aus: Jeder mit der Adresse kommt rein. Die Liste bleibt erhalten, bis du sie wieder einschaltest. Um jemanden auszusperren, muss sie an sein.</value></data>
+  <data name="Guests_ToggleTip" xml:space="preserve"><value>Schaltet die Gästeliste ein oder aus. Ausschalten löscht niemanden.</value></data>
+  <data name="Guests_Badge" xml:space="preserve"><value>Gast</value></data>
+  <data name="Permission_Title" xml:space="preserve"><value>Berechtigung</value></data>
+  <data name="Permission_Desc" xml:space="preserve"><value>Besucher: nur ansehen. Mitglied: spielen und bauen. Operator: zusätzlich Befehle.</value></data>
+  <data name="Permission_NeedsAccount" xml:space="preserve"><value>Die Berechtigung lässt sich ändern, sobald die Person einmal da war: Vorher ist das Konto nicht bekannt.</value></data>
+  <data name="PlayerDetails_BedrockActivity" xml:space="preserve"><value>Wann die Person kam und ging, Besuch für Besuch.</value></data>
+  <data name="Msg_BedrockAccountUnknownFmt" xml:space="preserve"><value>Das Konto von {0} ist noch nicht bekannt. Die Berechtigung lässt sich ändern, sobald die Person einmal da war.</value></data>
+  <data name="Msg_BedrockPermissionsUnreadableFmt" xml:space="preserve"><value>Die Berechtigungsliste ({0}) ist nicht lesbar und wurde nicht verändert. Öffne und korrigiere sie oder lösche sie, um neu anzufangen.</value></data>
 </root>

@@ -10,7 +10,7 @@ using McServerLauncher.Services;
 namespace McServerLauncher.ViewModels;
 
 /// <summary>Which players the list shows.</summary>
-public enum PlayerFilter { All, Online, Ops, Banned }
+public enum PlayerFilter { All, Online, Ops, Banned, Visitors }
 
 /// <summary>
 /// The Players tab's list: everybody the server knows, once each, with what they are and what can be
@@ -45,14 +45,16 @@ public sealed partial class PlayerListViewModel : ObservableObject
     internal PlayerListViewModel(ServerPlayersViewModel players, Func<string, Task<Bitmap?>>? head = null)
     {
         _players = players;
-        _head = head ?? PlayerHeads.GetAsync;
+        // An Xbox name can also be the name of somebody on Java, and theirs is the face that would come.
+        _head = head ?? (players.IsBedrock ? _ => Task.FromResult<Bitmap?>(null) : PlayerHeads.GetAsync);
         _rowHost = new PlayerRowHost(
             ToggleOp: row => row.IsOp ? players.Admin.DeopAsync(row.Name) : players.Admin.OpAsync(row.Name),
             Kick: row => players.Admin.KickAsync(row.Name),
             Ban: Ban,
             Unban: row => players.Admin.PardonAsync(row.Name),
             AskBan: AskBan,
-            CloseBan: CloseBan);
+            CloseBan: CloseBan,
+            SetPermission: (row, permission) => players.SetPermissionAsync(row.Name, permission));
         // Whoever comes, goes or is dropped because the server stopped. Both live as long as the server.
         players.ConnectedPlayers.CollectionChanged += (_, _) => RequestRefresh();
     }
@@ -76,7 +78,7 @@ public sealed partial class PlayerListViewModel : ObservableObject
     [ObservableProperty] private string _search = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsAll), nameof(IsOnline), nameof(IsOps), nameof(IsBanned))]
+    [NotifyPropertyChangedFor(nameof(IsAll), nameof(IsOnline), nameof(IsOps), nameof(IsBanned), nameof(IsVisitors))]
     private PlayerFilter _filter;
 
     [ObservableProperty]
@@ -87,6 +89,7 @@ public sealed partial class PlayerListViewModel : ObservableObject
     [ObservableProperty] private string _onlineText = "";
     [ObservableProperty] private string _opsText = "";
     [ObservableProperty] private string _bannedText = "";
+    [ObservableProperty] private string _visitorsText = "";
     [ObservableProperty] private bool _hasMore;
     [ObservableProperty] private bool _isEmpty;
 
@@ -97,6 +100,7 @@ public sealed partial class PlayerListViewModel : ObservableObject
     public bool IsOnline => Filter == PlayerFilter.Online;
     public bool IsOps => Filter == PlayerFilter.Ops;
     public bool IsBanned => Filter == PlayerFilter.Banned;
+    public bool IsVisitors => Filter == PlayerFilter.Visitors;
     public bool IsList => !IsGrid;
 
     /// <summary>The players, for the view that draws them as rows; nothing while it is the other's turn.</summary>
@@ -127,6 +131,7 @@ public sealed partial class PlayerListViewModel : ObservableObject
     [RelayCommand] private void ShowOnline() => Filter = PlayerFilter.Online;
     [RelayCommand] private void ShowOps() => Filter = PlayerFilter.Ops;
     [RelayCommand] private void ShowBanned() => Filter = PlayerFilter.Banned;
+    [RelayCommand] private void ShowVisitors() => Filter = PlayerFilter.Visitors;
 
     [RelayCommand]
     private void ShowMore()
@@ -213,13 +218,16 @@ public sealed partial class PlayerListViewModel : ObservableObject
         foreach (var (name, lastSeen) in seen)
         {
             if (!_byName.TryGetValue(name, out var row)) _byName[name] = row = new PlayerRowViewModel(name, _rowHost);
-            row.Update(online.Contains(name), ops.Contains(name), banned.GetValueOrDefault(name), lastSeen, now);
+            row.Update(online.Contains(name), ops.Contains(name), banned.GetValueOrDefault(name), lastSeen, now,
+                _players.StandingOf(name));
         }
 
         // The numbers are of everybody, whatever is being searched for.
         AllText = Count("Players_FilterAll", _byName.Count);
         OnlineText = Count("Players_FilterOnline", online.Count);
-        OpsText = Count("Players_Ops", ops.Count);
+        // Counted from the rows: on a Bedrock server there is no list of names to count.
+        OpsText = Count("Players_Ops", _byName.Values.Count(r => r.IsOp));
+        VisitorsText = Count("Players_Visitors", _byName.Values.Count(r => r.IsVisitor));
         BannedText = Count("Players_Banned", banned.Count);
 
         var whitelisted = _players.WhitelistPlayers.Distinct(StringComparer.OrdinalIgnoreCase)
@@ -262,6 +270,7 @@ public sealed partial class PlayerListViewModel : ObservableObject
                 PlayerFilter.Online => r.IsOnline,
                 PlayerFilter.Ops => r.IsOp,
                 PlayerFilter.Banned => r.IsBanned,
+                PlayerFilter.Visitors => r.IsVisitor,
                 _ => true
             })
             .Where(r => search.Length == 0 || r.Name.Contains(search, StringComparison.OrdinalIgnoreCase))

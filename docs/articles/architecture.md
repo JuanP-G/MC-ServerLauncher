@@ -202,7 +202,8 @@ The project (`McServerLauncher/`) is organized by responsibility:
 > - **What a running server decides for itself.** `IdleShutdownController` (with `IdlePolicy`, the
 >   pure rules: when the countdown runs, when it is long enough, the wake grace),
 >   `WakeOnDemandController`, `StartPreflight` (the checks before a start), `PlayerAdmin` (op, ban,
->   whitelist and kick: through the console, or in the server's files while it is stopped), `TunnelAddressTracker` (looking the public address up
+>   whitelist and kick: through the console, or in the server's files while it is stopped; `BedrockPlayerAdmin` on a
+>   Bedrock server), `TunnelAddressTracker` (looking the public address up
 >   and keeping it) and `ConsoleBuffer` (the lines, their filters and their counts).
 > - **How they talk to the view model.** Each takes a small *host*: a record of delegates
 >   (`IdleHost`, `WakeHost`, `PreflightHost`, `TunnelHost`) or, for `PlayerAdmin`,
@@ -616,7 +617,16 @@ are no hard-coded machine paths.
   - **`BedrockConsole`** rewrites each line into the shape the detectors read, and reads the version: a Preview prints
     `1.27.0-beta22` for the build Mojang's list calls `1.27.0.22`. The lines of a player joining, leaving or
     talking **have not been captured yet**, so nobody is followed by the console: **`BedrockPlayerCount`** asks `list`, and
-    an unanswered question counts as "unknown", never as empty, for the idle shutdown and the automatic updates.
+    an unanswered question counts as "unknown", never as empty, for the idle shutdown and the automatic updates. Its names
+    are taken only when there are as many as it counted; `ServerPlayersViewModel.TakeRoster` compares them with who was on
+    to know who joined and left. `BedrockConsole.ParsePlayer` reads the join line as server owners quote it, only to ask
+    sooner and to learn an account: nothing depends on it being right.
+  - **`BedrockPlayerAdmin`** is what `PlayerAdmin` is for Java, both behind `IPlayerAdmin`. **`BedrockPermissions`** writes
+    `permissions.json`, which goes by account (XUID) and not by name; the server's commands reach only whoever is connected,
+    so for anybody else the account has to be known. Keeping somebody out is taking them off `allowlist.json` and then
+    kicking them, and is offered only with the list on. No Java list is written in its folder: the server would use a
+    `whitelist.json` in place of its own. Names in commands are quoted and pass `XboxNames`, and nothing about them is
+    looked up at Mojang (`BedrockPlayersTests`).
   - **`BedrockRules`** keeps a world's game rules in `.bedrock-rules.json`, to show them stopped and send on the next start
     the ones changed meanwhile. **`BedrockWorlds`** lists, chooses, brings and saves worlds. **`BedrockPacks`** reads
     manifests leniently, unpacks through `BoundedZip` and writes `world_behavior_packs.json` / `world_resource_packs.json`.

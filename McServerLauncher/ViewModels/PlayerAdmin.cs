@@ -37,7 +37,10 @@ internal interface IPlayerAdminHost
     /// <summary>Something is about to be done, so what went wrong with the last thing no longer matters.</summary>
     void Starting() { }
 
-    /// <summary>The UUID this player was last seen with, when the app has it; null otherwise.</summary>
+    /// <summary>Whether this player is on the server now.</summary>
+    bool IsConnected(string name) => false;
+
+    /// <summary>The UUID this player was last seen with, or their account on a Bedrock server; null when it is not known.</summary>
     string? KnownUuid(string name) => null;
 
     /// <summary>Shows the whitelist switch as on or off without reading the file.</summary>
@@ -63,7 +66,7 @@ internal interface IPlayerAdminHost
 /// through. This class only knows how to change the truth underneath.
 /// </para>
 /// </remarks>
-internal sealed class PlayerAdmin
+internal sealed class PlayerAdmin : IPlayerAdmin
 {
     private readonly IPlayerAdminHost _host;
     private readonly ServerPropertiesService _properties;

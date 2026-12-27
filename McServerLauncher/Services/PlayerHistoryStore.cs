@@ -535,15 +535,16 @@ public sealed class PlayerHistoryStore : IDisposable
     }
 
     /// <summary>
-    /// The file and index key: the name in lower case. Names are ASCII letters, digits and _, and a
-    /// Bedrock one starts with its server's Floodgate prefix; the one prefix character that cannot
-    /// be in a file name is written out (<see cref="PlayerNames.FileKey"/>).
+    /// The file and index key: the name in lower case. Names are ASCII letters, digits and _, behind
+    /// Floodgate's prefix for a Bedrock player of a Java server; on a Bedrock server they are Xbox names.
+    /// What cannot be in a file name is written out (<see cref="PlayerNames.FileKey"/>).
     /// </summary>
     private static string Key(string player) => PlayerNames.FileKey(player);
 
     // Also what keeps a name from ever becoming a path: nothing but [A-Za-z0-9_], behind at most a
-    // short Floodgate prefix with no separator in it, reaches Key(). ".." and "../x" do not pass.
+    // short Floodgate prefix with no separator in it, or an Xbox name, which has no dot nor separator
+    // either, reaches Key(). ".." and "../x" do not pass.
     // Which prefix a given server uses was already checked by whoever read the line; the store
     // keeps names from every server and only has to hold the shape.
-    private static bool IsName(string? player) => PlayerNames.IsStorable(player);
+    private static bool IsName(string? player) => PlayerNames.IsStorable(player) || XboxNames.IsValid(player);
 }

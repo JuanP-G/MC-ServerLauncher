@@ -65,6 +65,24 @@ internal static class BedrockGuestList
         }
     }
 
+    /// <summary>The account of each guest who has joined, by name; the server is who fills them in.</summary>
+    internal static IReadOnlyDictionary<string, string> ReadAccounts(string folder)
+    {
+        var accounts = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            foreach (var entry in Entries(folder))
+                if (NameOf(entry) is { } name && entry!["xuid"] is JsonValue value && value.TryGetValue(out string? xuid)
+                    && BedrockPermissions.IsAccount(xuid))
+                    accounts[name] = xuid;
+        }
+        catch (Exception ex) when (IsUnreadable(ex))
+        {
+            Safe.Note("Bedrock", "the guests' accounts could not be read", ex);
+        }
+        return accounts;
+    }
+
     /// <summary>
     /// Writes the list of a new server; nothing when the folder already has one with people in it.
     /// </summary>

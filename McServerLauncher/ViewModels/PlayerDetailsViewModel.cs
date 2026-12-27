@@ -63,9 +63,10 @@ public sealed partial class PlayerDetailsViewModel : ObservableObject
     /// <param name="uuidFromCache">The UUID the server remembers, for when the history has none.</param>
     /// <param name="onCleared">Their history has been forgotten.</param>
     /// <param name="close">Goes back to the list.</param>
+    /// <param name="isBedrock">Whether it is a Bedrock server, whose world says nothing of its players that can be read.</param>
     public PlayerDetailsViewModel(PlayerRowViewModel row, PlayerHistoryStore store, string serverFolder,
         string gameVersion, Func<bool> isOnline, bool isWhitelisted, string? uuidFromCache,
-        Action<string> onCleared, Action close)
+        Action<string> onCleared, Action close, bool isBedrock = false)
     {
         Row = row;
         _store = store;
@@ -76,8 +77,11 @@ public sealed partial class PlayerDetailsViewModel : ObservableObject
         _uuidFromCache = uuidFromCache;
         _onCleared = onCleared;
         _close = close;
+        HasWorldFiles = !isBedrock;
 
         Reload();
+        // Java's statistics, names, pictures and skins: none of them is about somebody on Bedrock.
+        if (!HasWorldFiles) return;
         ShowWorld();
         _ = LoadWorldAsync();
         _ = LoadArtAsync();
@@ -87,6 +91,15 @@ public sealed partial class PlayerDetailsViewModel : ObservableObject
     public PlayerRowViewModel Row { get; }
     public string Name => Row.Name;
     public bool IsWhitelisted { get; }
+
+    /// <summary>What the badge of whoever is on the list of who may join says.</summary>
+    public string AllowedText => Localizer.Get(HasWorldFiles ? "Players_Whitelist" : "Guests_Badge");
+
+    /// <summary>Whether the world keeps files about its players that the app can read.</summary>
+    public bool HasWorldFiles { get; }
+
+    /// <summary>Whether there should be statistics and there are not, which is worth explaining.</summary>
+    public bool LacksStats => HasWorldFiles && !HasStats;
 
     // --- Who they are ---
 
@@ -104,7 +117,10 @@ public sealed partial class PlayerDetailsViewModel : ObservableObject
     // --- What they have done ---
 
     /// <summary>Whether the world has statistics of them. Without, three of the tabs say why they are empty.</summary>
-    [ObservableProperty] private bool _hasStats;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LacksStats))]
+    private bool _hasStats;
+
     [ObservableProperty] private bool _isFetchingArt;
 
     /// <summary>The five figures at the top, each with their place on the server.</summary>
@@ -163,7 +179,7 @@ public sealed partial class PlayerDetailsViewModel : ObservableObject
         StoryText = Story(rec, now);
 
         ShowWhen(now);
-        Activity.Show(_visits, rec is null ? "" : Localizer.Format("PlayerDetails_ActivityHintFmt",
+        Activity.Show(_visits, rec is null ? "" : !HasWorldFiles ? Localizer.Get("PlayerDetails_BedrockActivity") : Localizer.Format("PlayerDetails_ActivityHintFmt",
             rec.Messages.ToString("N0", CultureInfo.CurrentUICulture)));
     }
 
@@ -203,7 +219,7 @@ public sealed partial class PlayerDetailsViewModel : ObservableObject
     /// is running will see the newer files anyway.</remarks>
     public async Task LoadWorldAsync()
     {
-        if (Interlocked.Exchange(ref _worldLoading, 1) == 1) return;
+        if (!HasWorldFiles || Interlocked.Exchange(ref _worldLoading, 1) == 1) return;
 
         var folder = _serverFolder;
         var uuid = Uuid;

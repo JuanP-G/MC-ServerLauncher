@@ -92,11 +92,14 @@ public static class PlayerNames
     }
 
     /// <summary>
-    /// A storable name as a file name: lower case, with the one prefix character Windows refuses in
-    /// a file name written out.
+    /// A storable name, or an Xbox one (<see cref="XboxNames"/>), as a file name: lower case, with
+    /// whatever is not a letter, a digit, an underscore or a prefix character Windows takes written out.
     /// </summary>
     /// <remarks>
-    /// <c>%</c> is not a prefix character, so the escape cannot collide with another name.
+    /// <c>%</c> is in neither kind of name, so the escape cannot collide with another one.
     /// </remarks>
-    public static string FileKey(string name) => name.ToLowerInvariant().Replace("*", "%2a");
+    public static string FileKey(string name) => string.Concat(name.ToLowerInvariant().Select(c =>
+        char.IsLetterOrDigit(c) || c == '_' || c != '*' && PrefixCharacters.Contains(c)
+            ? c.ToString()
+            : string.Concat(System.Text.Encoding.UTF8.GetBytes([c]).Select(b => $"%{b:x2}"))));
 }

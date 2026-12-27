@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace McServerLauncher.Services;
 
 /// <summary>
-/// Asks a running Bedrock server how many players it has, and keeps the answer out of the console.
+/// Asks a running Bedrock server who is on it, and keeps the answer out of the console.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -16,7 +16,8 @@ namespace McServerLauncher.Services;
 /// <para>
 /// <strong>Not knowing is not zero.</strong> Whoever asks here is about to stop the server because
 /// nobody is on it, so a question with no answer, or with one that is not understood, leaves the count
-/// unknown until the next one is.
+/// unknown until the next one is. The same goes for the names: they are only given out when there are as
+/// many as the server counted, and otherwise whoever was on is still taken to be.
 /// </para>
 /// </remarks>
 internal sealed partial class BedrockPlayerCount
@@ -36,6 +37,16 @@ internal sealed partial class BedrockPlayerCount
     private bool _namesAreNext;
     private TaskCompletionSource<int?>? _waiting;
     private int? _online;
+
+    /// <summary>Everybody on, each time the server says. On the thread its output arrives on.</summary>
+    internal event Action<IReadOnlyList<string>>? Named;
+
+    /// <summary>The question waiting for its answer, or null when none is.</summary>
+    /// <remarks>Asking again would bring two answers, and the second would be left in the console.</remarks>
+    internal Task<int?>? Pending
+    {
+        get { lock (_gate) return _askedAt is null ? null : _waiting?.Task; }
+    }
 
     /// <summary>How many were on the last time it said, or null when it is not known.</summary>
     internal int? Online
@@ -92,13 +103,26 @@ internal sealed partial class BedrockPlayerCount
     /// <returns>Whether the line was the answer, and so is not for the console.</returns>
     internal bool Swallow(string line)
     {
+        var isMine = Swallow(line, out var names);
+        if (names is not null) Named?.Invoke(names);
+        return isMine;
+    }
+
+    private bool Swallow(string line, out IReadOnlyList<string>? names)
+    {
+        names = null;
         lock (_gate)
         {
             // The names come on a line of their own, with no prefix; it is there, empty, with nobody on.
             if (_namesAreNext)
             {
                 _namesAreNext = false;
-                if (ConsoleLineClassifier.MessageBody(line) is null) return true;
+                if (ConsoleLineClassifier.MessageBody(line) is null)
+                {
+                    var said = line.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+                    if (said.Length > 0 && said.Length == _online) names = said;
+                    return true;
+                }
             }
 
             if (_askedAt is null || ConsoleLineClassifier.MessageBody(line) is not { } body) return false;
@@ -107,6 +131,7 @@ internal sealed partial class BedrockPlayerCount
 
             _namesAreNext = true;
             Finish(online);
+            if (online == 0) names = [];
             return true;
         }
     }

@@ -2299,4 +2299,22 @@ Ask them to press Esc and turn on “LAN” in “World Options”, or to press 
   <data name="Chat_Online" xml:space="preserve"><value>Online now</value></data>
   <data name="Chat_Nobody" xml:space="preserve"><value>Nobody is on right now.</value></data>
   <data name="Chat_PersonTip" xml:space="preserve"><value>See their profile</value></data>
+  <data name="Players_BedrockHint" xml:space="preserve"><value>Everyone the server knows. Press anyone to see their profile: visits and permission (visitor, member or operator).</value></data>
+  <data name="Players_Visitors" xml:space="preserve"><value>Visitors</value></data>
+  <data name="Players_NotYet" xml:space="preserve"><value>Has not joined yet</value></data>
+  <data name="Players_Block" xml:space="preserve"><value>Keep out</value></data>
+  <data name="Players_Invite" xml:space="preserve"><value>Invite</value></data>
+  <data name="Players_BlockQuestionFmt" xml:space="preserve"><value>Keep {0} from coming back?</value></data>
+  <data name="Players_BlockHint" xml:space="preserve"><value>They are kicked and taken off the guest list. Bedrock has no bans: this does the same.</value></data>
+  <data name="Players_BlockTakesOpTip" xml:space="preserve"><value>Keeping them out does not take OP away: invite them again and they have it back as it was. What you choose here is remembered.</value></data>
+  <data name="Guests_HintOn" xml:space="preserve"><value>Only the people here can join. It applies at once.</value></data>
+  <data name="Guests_HintOff" xml:space="preserve"><value>Off: anyone who has the address can join. The list is kept for when you turn it back on. To keep somebody out it has to be on.</value></data>
+  <data name="Guests_ToggleTip" xml:space="preserve"><value>Turns the guest list on or off. Turning it off removes nobody.</value></data>
+  <data name="Guests_Badge" xml:space="preserve"><value>Guest</value></data>
+  <data name="Permission_Title" xml:space="preserve"><value>Permission</value></data>
+  <data name="Permission_Desc" xml:space="preserve"><value>Visitor: only looks. Member: plays and builds. Operator: also uses commands.</value></data>
+  <data name="Permission_NeedsAccount" xml:space="preserve"><value>You can change their permission once they have joined: until then their account is not known.</value></data>
+  <data name="PlayerDetails_BedrockActivity" xml:space="preserve"><value>When they came and went, visit by visit.</value></data>
+  <data name="Msg_BedrockAccountUnknownFmt" xml:space="preserve"><value>The account of {0} is not known yet. You can change their permission once they have joined.</value></data>
+  <data name="Msg_BedrockPermissionsUnreadableFmt" xml:space="preserve"><value>The list of permissions ({0}) cannot be read, so it was left as it is. Open it and fix it, or delete it to start a new one.</value></data>
 </root>

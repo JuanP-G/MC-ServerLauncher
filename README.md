@@ -286,7 +286,10 @@ stays where it is, also when you come from an earlier version (installers up to 
     first start.
   - **From outside your network** you open the port on your router (TCP and UDP) and write your public address. The app
     does not make Playit tunnels for this type yet.
-  - It has no Players tab, plugins, mods or map preview, and its type cannot be changed.
+  - **Players** has what Bedrock has: the guest list and what each person may do (visitor, member or operator). There are
+    no bans, so **Keep out** takes them off the list and off the server. The permission of somebody who is not connected
+    can be changed once they have joined for the first time.
+  - It has no Chat tab, plugins, mods or map preview, and its type cannot be changed.
 - **Automatic memory** — the app decides how much memory each server may use and gives Java the flags
   that make it hand back what it does not need: an empty server measured at about **1 GB instead of
   3.5-4.7 GB**, with the same tick time. All the servers together use at most half the PC, or all but

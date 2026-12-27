@@ -205,10 +205,10 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     public bool IsJavaServer => !IsNative;
 
     /// <summary>
-    /// Whether the Players tab has anything to say: it is about Java's operator, ban and white lists,
-    /// and about joins read from the console, none of which a Bedrock server has.
+    /// Whether there is a chat to show. A Bedrock server repeats nothing of what is said to its console,
+    /// as far as has been seen, and half a conversation is worse than none.
     /// </summary>
-    public bool HasPlayersTab => !ServerTypeCatalog.IsBedrock(Config.Type);
+    public bool HasChatTab => !IsBedrock;
 
     /// <summary>Server type shown as a badge (Vanilla/Fabric/Forge, and any future type).</summary>
     public string ServerTypeText => Config.Type.ToString();
@@ -348,6 +348,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     {
         Console.Flushed += OnConsoleFlushed;
 
+        _bedrockCount.Named += names => UiThread.Run(() => Players.TakeRoster(names));
         _process.OutputReceived += OnServerLine;
         _process.StateChanged += OnServerStateChanged;
         _process.UnexpectedExit += OnUnexpectedExit;
@@ -782,7 +783,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
 
         // Here, on the output's own thread, so writing the history to disk never holds up the UI.
         // Before the chat guard below: chat is something the history records on purpose.
-        if (source == ConsoleSource.Stdout)
+        // Not for a Bedrock server, which is asked who is on (Players.TakeRoster).
+        if (source == ConsoleSource.Stdout && !IsBedrock)
         {
             Players.History.OnServerLine(line, Players.OnlineNames);
             Chat.Keep(line, kind);
@@ -873,7 +875,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     {
         foreach (var line in batch)
         {
-            Chat.Take(line);
+            if (HasChatTab) Chat.Take(line);
 
             // Only what the server says about itself. Chat is typed by players, and the app's own
             // lines and the echoed commands are not events at all: "x: Bob left the game" in chat
@@ -882,7 +884,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             if (line.Kind is ConsoleLineKind.Chat or ConsoleLineKind.Launcher or ConsoleLineKind.Command)
                 continue;
 
-            Players.TrackPlayers(line.Text);
+            if (!IsBedrock) Players.TrackPlayers(line.Text);
             WarnAboutModdedKick(line.Text);
             WarnAboutRejectedPath(line.Text);
         }

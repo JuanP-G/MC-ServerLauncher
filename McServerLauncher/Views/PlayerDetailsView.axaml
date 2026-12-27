@@ -43,7 +43,8 @@
                                 <TextBlock Text="{Binding Name}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" />
                                 <Border Classes="badge" Classes.ok="{Binding IsOnline}"><TextBlock Text="{Binding SeenText}" ToolTip.Tip="{Binding SeenExactText}" /></Border>
                                 <Border Classes="badge warn" IsVisible="{Binding Row.IsOp}"><TextBlock Text="OP" /></Border>
-                                <Border Classes="badge" IsVisible="{Binding IsWhitelisted}"><TextBlock Text="{loc:Loc Players_Whitelist}" /></Border>
+                                <Border Classes="badge" IsVisible="{Binding IsWhitelisted}"><TextBlock Text="{Binding AllowedText}" /></Border>
+                                <Border Classes="badge" IsVisible="{Binding Row.IsVisitor}"><TextBlock Text="{loc:Loc Bds_Visitor}" /></Border>
                                 <Border Classes="badge danger" IsVisible="{Binding Row.IsBanned}"><TextBlock Text="{loc:Loc PlayerDetails_Banned}" /></Border>
                             </WrapPanel>
                             <views:PlayerActionsView Grid.Column="1" DataContext="{Binding Row}" VerticalAlignment="Top" Margin="8,0,0,0" />
@@ -52,6 +53,18 @@
                         <SelectableTextBlock Text="{Binding Row.BanStory}" FontSize="12.5" TextWrapping="Wrap" Foreground="{StaticResource DangerIcon}"
                                              IsVisible="{Binding Row.BanStory, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         <TextBlock Classes="cardHint" Text="{Binding StoryText}" />
+                        <!-- What they may do, on a Bedrock server. -->
+                        <WrapPanel ItemSpacing="10" LineSpacing="4" IsVisible="{Binding Row.CanSetPermission}">
+                            <TextBlock Text="{loc:Loc Permission_Title}" VerticalAlignment="Center" />
+                            <ComboBox SelectedIndex="{Binding Row.PermissionIndex, Mode=TwoWay}" MinWidth="130"
+                                      AutomationProperties.Name="{loc:Loc Permission_Title}">
+                                <ComboBoxItem Content="{loc:Loc Bds_Visitor}" />
+                                <ComboBoxItem Content="{loc:Loc Bds_Member}" />
+                                <ComboBoxItem Content="{loc:Loc Bds_Operator}" />
+                            </ComboBox>
+                            <TextBlock Classes="cardHint" Text="{loc:Loc Permission_Desc}" VerticalAlignment="Center" />
+                        </WrapPanel>
+                        <TextBlock Classes="cardHint" Text="{loc:Loc Permission_NeedsAccount}" IsVisible="{Binding Row.NeedsAccount}" />
                         <ItemsControl ItemsSource="{Binding State}" ToolTip.Tip="{Binding StateSavedText}" IsVisible="{Binding State.Count}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate><WrapPanel ItemSpacing="20" LineSpacing="6" /></ItemsPanelTemplate>
@@ -86,7 +99,7 @@
                 <TabControl x:Name="Pages" Classes="profile" Background="Transparent" Padding="0">
                     <TabItem Header="{loc:Loc PlayerDetails_Summary}">
                         <StackPanel Margin="0,10,0,0" Spacing="10">
-                            <Border Classes="card profile" IsVisible="{Binding !HasStats}">
+                            <Border Classes="card profile" IsVisible="{Binding LacksStats}">
                                 <TextBlock Classes="cardHint" Text="{loc:Loc PlayerDetails_NoStats}" />
                             </Border>
                             <ItemsControl ItemsSource="{Binding Figures}" IsVisible="{Binding HasStats}">
@@ -139,7 +152,7 @@
                             </controls:CardGridPanel>
 
                             <controls:CardGridPanel MinCardWidth="360" MaxColumns="2" Spacing="10">
-                                <views:StatListView DataContext="{Binding Advancements}" />
+                                <views:StatListView DataContext="{Binding Advancements}" IsVisible="{Binding #Profile.DataContext.HasWorldFiles}" />
                                 <Border Classes="card profile" IsVisible="{Binding HasStats}">
                                     <Grid RowDefinitions="Auto,Auto,*" DataContext="{Binding Curiosities}">
                                         <Grid ColumnDefinitions="*,Auto">
@@ -170,9 +183,9 @@
                         </StackPanel>
                     </TabItem>
 
-                    <TabItem Header="{loc:Loc PlayerDetails_Blocks}">
+                    <TabItem Header="{loc:Loc PlayerDetails_Blocks}" IsVisible="{Binding HasWorldFiles}">
                         <Panel Margin="0,10,0,0">
-                            <Border Classes="card profile" IsVisible="{Binding !HasStats}">
+                            <Border Classes="card profile" IsVisible="{Binding LacksStats}">
                                 <TextBlock Classes="cardHint" Text="{loc:Loc PlayerDetails_NoStats}" />
                             </Border>
                             <StackPanel Spacing="10" IsVisible="{Binding HasStats}">
@@ -212,9 +225,9 @@
                         </Panel>
                     </TabItem>
 
-                    <TabItem Header="{loc:Loc PlayerDetails_Combat}">
+                    <TabItem Header="{loc:Loc PlayerDetails_Combat}" IsVisible="{Binding HasWorldFiles}">
                         <Panel Margin="0,10,0,0">
-                            <Border Classes="card profile" IsVisible="{Binding !HasStats}">
+                            <Border Classes="card profile" IsVisible="{Binding LacksStats}">
                                 <TextBlock Classes="cardHint" Text="{loc:Loc PlayerDetails_NoStats}" />
                             </Border>
                             <StackPanel Spacing="10" IsVisible="{Binding HasStats}">
@@ -247,9 +260,9 @@
                         </Panel>
                     </TabItem>
 
-                    <TabItem Header="{loc:Loc PlayerDetails_Travel}">
+                    <TabItem Header="{loc:Loc PlayerDetails_Travel}" IsVisible="{Binding HasWorldFiles}">
                         <StackPanel Margin="0,10,0,0" Spacing="10">
-                            <Border Classes="card profile" IsVisible="{Binding !HasStats}">
+                            <Border Classes="card profile" IsVisible="{Binding LacksStats}">
                                 <TextBlock Classes="cardHint" Text="{loc:Loc PlayerDetails_NoStats}" />
                             </Border>
                             <controls:CardGridPanel MinCardWidth="360" MaxColumns="2" Spacing="10">
@@ -283,7 +296,7 @@
                                 <StackPanel DataContext="{Binding Activity}">
                                     <TextBlock Classes="cardTitle" Text="{loc:Loc PlayerDetails_Activity}" />
                                     <TextBlock Classes="cardHint" Text="{Binding Hint}" Margin="0,2,0,10" />
-                                    <WrapPanel ItemSpacing="4" LineSpacing="4">
+                                    <WrapPanel ItemSpacing="4" LineSpacing="4" IsVisible="{Binding #Profile.DataContext.HasWorldFiles}">
                                     <Button Classes="chip" Classes.on="{Binding IsFilterAll}" Content="{loc:Loc PlayerDetails_FilterAll}" Command="{Binding ShowAllCommand}" />
                                     <Button Classes="chip" Classes.on="{Binding IsFilterConnections}" Content="{loc:Loc PlayerDetails_FilterConnections}" Command="{Binding ShowConnectionsCommand}" />
                                     <Button Classes="chip" Classes.on="{Binding IsFilterChat}" Content="{loc:Loc PlayerDetails_FilterChat}" Command="{Binding ShowChatCommand}" />

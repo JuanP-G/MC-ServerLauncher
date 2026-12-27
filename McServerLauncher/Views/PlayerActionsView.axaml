@@ -12,8 +12,8 @@
         <Button Content="{Binding OpText}" Padding="10,3" Command="{Binding ToggleOpCommand}" IsVisible="{Binding CanToggleOp}" />
         <Button Content="{loc:Loc Kick}" Padding="10,3" Command="{Binding KickCommand}" IsVisible="{Binding CanKick}" />
         <!-- Red letters, not a red button: in a list of thirty, thirty red buttons say nothing. -->
-        <Button Content="{loc:Loc Ban}" Padding="10,3" Foreground="{StaticResource DangerIcon}"
-                Command="{Binding AskBanCommand}" IsVisible="{Binding CanChange}" />
-        <Button Content="{loc:Loc Unban}" Padding="10,3" Command="{Binding UnbanCommand}" IsVisible="{Binding CanUnban}" />
+        <Button Content="{Binding BanText}" Padding="10,3" Foreground="{StaticResource DangerIcon}"
+                Command="{Binding AskBanCommand}" IsVisible="{Binding CanBan}" />
+        <Button Content="{Binding UnbanText}" Padding="10,3" Command="{Binding UnbanCommand}" IsVisible="{Binding CanUnban}" />
     </WrapPanel>
 </UserControl>

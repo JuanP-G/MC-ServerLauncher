@@ -2299,4 +2299,22 @@ Peça que aperte Esc e ative «LAN» em «Opções do mundo», ou que aperte «A
   <data name="Chat_Online" xml:space="preserve"><value>Ligados agora</value></data>
   <data name="Chat_Nobody" xml:space="preserve"><value>Não há ninguém agora.</value></data>
   <data name="Chat_PersonTip" xml:space="preserve"><value>Ver o perfil</value></data>
+  <data name="Players_BedrockHint" xml:space="preserve"><value>Todos os que o servidor conhece. Clica em alguém para ver a ficha: ligações e permissão (visitante, membro ou operador).</value></data>
+  <data name="Players_Visitors" xml:space="preserve"><value>Visitantes</value></data>
+  <data name="Players_NotYet" xml:space="preserve"><value>Ainda não entrou</value></data>
+  <data name="Players_Block" xml:space="preserve"><value>Impedir a entrada</value></data>
+  <data name="Players_Invite" xml:space="preserve"><value>Convidar</value></data>
+  <data name="Players_BlockQuestionFmt" xml:space="preserve"><value>Impedir que {0} volte a entrar?</value></data>
+  <data name="Players_BlockHint" xml:space="preserve"><value>É expulso e retirado da lista de convidados. O Bedrock não tem banimentos: isto faz o mesmo.</value></data>
+  <data name="Players_BlockTakesOpTip" xml:space="preserve"><value>Impedir a entrada não tira o OP: se o convidares de novo, recupera-o tal como estava. A tua escolha fica guardada.</value></data>
+  <data name="Guests_HintOn" xml:space="preserve"><value>Só entra quem está aqui. Aplica-se de imediato.</value></data>
+  <data name="Guests_HintOff" xml:space="preserve"><value>Desativada: entra qualquer pessoa que tenha o endereço. A lista fica guardada para quando a voltares a ativar. Para impedir a entrada a alguém, tem de estar ativada.</value></data>
+  <data name="Guests_ToggleTip" xml:space="preserve"><value>Ativa ou desativa a lista de convidados. Desativá-la não apaga ninguém.</value></data>
+  <data name="Guests_Badge" xml:space="preserve"><value>Convidado</value></data>
+  <data name="Permission_Title" xml:space="preserve"><value>Permissão</value></data>
+  <data name="Permission_Desc" xml:space="preserve"><value>Visitante: só vê. Membro: joga e constrói. Operador: também usa comandos.</value></data>
+  <data name="Permission_NeedsAccount" xml:space="preserve"><value>Podes mudar a permissão depois de ter entrado uma vez: até lá não se sabe qual é a conta.</value></data>
+  <data name="PlayerDetails_BedrockActivity" xml:space="preserve"><value>Quando entrou e saiu, visita a visita.</value></data>
+  <data name="Msg_BedrockAccountUnknownFmt" xml:space="preserve"><value>Ainda não se sabe qual é a conta de {0}. Podes mudar a permissão depois de ter entrado uma vez.</value></data>
+  <data name="Msg_BedrockPermissionsUnreadableFmt" xml:space="preserve"><value>A lista de permissões ({0}) não pode ser lida, por isso não foi alterada. Abre-a e corrige-a, ou apaga-a para começar uma nova.</value></data>
 </root>

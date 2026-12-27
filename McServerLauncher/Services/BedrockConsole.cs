@@ -27,9 +27,11 @@ internal sealed record BedrockSavedFile(string Path, long Length);
 /// line is rewritten once, where it arrives: <c>[16:35:46 INFO]: Server started.</c>
 /// </para>
 /// <para>
-/// <strong>Who joins and leaves is not read from it.</strong> Those lines have not been seen with a
+/// <strong>Who joins and leaves is not taken from it.</strong> Those lines have not been seen with a
 /// real client, and a guess would have the idle timer stop a server with people on it: see
-/// <see cref="ServerProcessManager.PlayerTrackingReliable"/>.
+/// <see cref="ServerProcessManager.PlayerTrackingReliable"/>. The server is asked instead
+/// (<see cref="BedrockPlayerCount"/>), and what others say those lines are like is only a reason to ask
+/// sooner (<see cref="ParsePlayer"/>).
 /// </para>
 /// </remarks>
 internal static partial class BedrockConsole
@@ -69,6 +71,27 @@ internal static partial class BedrockConsole
 
     [GeneratedRegex(@"^Version: (?<version>\d+(?:\.\d+){2,3})(?:-beta(?<beta>\d+))?$")]
     private static partial Regex Version();
+
+    /// <summary>
+    /// Who a normalised line says has come or gone, with their account when it has one; null when it is
+    /// about nobody.
+    /// </summary>
+    /// <remarks>
+    /// <c>Player connected: Marta Craft, xuid: 2535…</c>, as server owners quote it: not captured by us.
+    /// Nothing may depend on it being right.
+    /// </remarks>
+    internal static (string Name, string? Account)? ParsePlayer(string line)
+    {
+        if (ConsoleLineClassifier.MessageBody(line) is not { } body || PlayerLine().Match(body) is not { Success: true } said)
+            return null;
+        var name = said.Groups["name"].Value.Trim();
+        if (!XboxNames.IsValid(name)) return null;
+        var account = said.Groups["xuid"].Value;
+        return (name, BedrockPermissions.IsAccount(account) ? account : null);
+    }
+
+    [GeneratedRegex(@"^Player (?:connected|disconnected|Spawned): (?<name>[^,:]+?),? xuid: (?<xuid>\d*)(?:, .*)?$")]
+    private static partial Regex PlayerLine();
 
     /// <summary>Whether a normalised line announces the list of files to copy, which is the next line.</summary>
     internal static bool IsSaveReady(string line) =>
