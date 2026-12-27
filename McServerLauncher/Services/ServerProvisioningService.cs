@@ -213,7 +213,8 @@ public sealed class ServerProvisioningService
         };
         if (found.Port != port) changes["server-port"] = port.ToString(CultureInfo.InvariantCulture);
         // One call, so a value Horizon refuses leaves the folder as it was.
-        _horizonWrite(form.Folder, changes, build.ServerProgram);
+        // Away from the caller's thread, the window's: it runs Horizon and waits for it.
+        await Task.Run(() => _horizonWrite(form.Folder, changes, build.ServerProgram));
         log(Localizer.Format("Cs_ExistingHorizonBuildFmt", build.Tag));
 
         if (writeEula)

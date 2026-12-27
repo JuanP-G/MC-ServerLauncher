@@ -22,7 +22,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
 
     private readonly ServerProcessManager _process = new();
     private readonly PlayitAgentRunner _agent = PlayitAgentRunner.Shared;
-    private readonly ServerPropertiesService _properties = new();
+    private readonly ServerPropertiesService _properties;
     private readonly PortService _ports = new();
     private readonly JavaService _java = new();
     private readonly PlayitApiService _playitApi = new();
@@ -252,8 +252,11 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     /// doing its job before its caller had the chance to decide whether it wanted it to.
     /// </para>
     /// </remarks>
-    public ServerViewModel(ServerConfig config)
+    public ServerViewModel(ServerConfig config) : this(config, new ServerPropertiesService()) { }
+
+    internal ServerViewModel(ServerConfig config, ServerPropertiesService properties)
     {
+        _properties = properties;
         Config = config;
         // First: from here on anything may have something to say in it.
         Console = new ServerConsoleViewModel(new ConsoleHost(

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.IO;
 
 namespace McServerLauncher.Services;
@@ -19,6 +20,14 @@ public class ServerPropertiesService
 
     /// <summary>The <c>simulation-distance</c> when <c>server.properties</c> sets none: Minecraft's own.</summary>
     public const int DefaultSimulationDistance = 10;
+
+    private readonly Action<string, IDictionary<string, string>> _horizonWrite;
+
+    public ServerPropertiesService() : this(HorizonConfig.Write) { }
+
+    /// <param name="horizonWrite">Saves into a Horizon folder; a test gives one that takes its time.</param>
+    internal ServerPropertiesService(Action<string, IDictionary<string, string>> horizonWrite) =>
+        _horizonWrite = horizonWrite;
 
     /// <summary>
     /// Reads server.properties and returns a key→value dictionary.
@@ -123,6 +132,50 @@ public class ServerPropertiesService
     /// </summary>
     public static string SanitizeValue(string value) => value.Replace("\r", "").Replace("\n", "");
 
+    /// <summary>One write at a time per Horizon folder, in the order they were asked for.</summary>
+    private static readonly ConcurrentDictionary<string, SemaphoreSlim> HorizonWrites = new(FilePaths.Comparer);
+
+    /// <summary>
+    /// <see cref="Update"/> for whoever cannot wait: a Horizon server's changes are saved away from the
+    /// caller's thread, any other server's at once.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Horizon's <c>config set</c> is another program, given 15 seconds, and a save can take two of them.
+    /// Run on the UI thread, a slow one froze the whole window. A <c>server.properties</c> is a small file
+    /// the app writes itself, so it still is written before this returns.
+    /// </para>
+    /// <para>
+    /// The UI thread also kept two saves from overlapping, which the queue does now: a save that Horizon
+    /// refuses puts the file back as it found it, and would take another's changes with it.
+    /// </para>
+    /// </remarks>
+    /// <exception cref="UserFacingException">The same as in <see cref="Update"/>, once awaited.</exception>
+    public async Task UpdateAsync(string propertiesPath, IDictionary<string, string> changes)
+    {
+        var key = Path.GetFullPath(propertiesPath);
+
+        // The queue is asked first: a server.toml that is being written can read as empty, and the changes
+        // would then go to a server.properties that Horizon overwrites.
+        var isBeingWritten = HorizonWrites.TryGetValue(key, out var queue) && queue.CurrentCount == 0;
+        if (!isBeingWritten && !HorizonConfig.StandsInFor(propertiesPath))
+        {
+            Update(propertiesPath, changes);
+            return;
+        }
+
+        queue = HorizonWrites.GetOrAdd(key, _ => new SemaphoreSlim(1, 1));
+        await queue.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            await Task.Run(() => _horizonWrite(Path.GetDirectoryName(propertiesPath)!, changes)).ConfigureAwait(false);
+        }
+        finally
+        {
+            queue.Release();
+        }
+    }
+
     /// <summary>
     /// Updates the given keys in server.properties, preserving the rest of the lines,
     /// comments and order. New keys are appended at the end. Creates the file if it doesn't exist.
@@ -131,6 +184,7 @@ public class ServerPropertiesService
     /// <remarks>
     /// A Horizon server's changes go to its <c>server.toml</c> instead, through Horizon's own
     /// <c>config set</c> (<see cref="HorizonConfig.Write(string, IDictionary{string, string})"/>): that is the file it starts from.
+    /// That runs another program and waits for it: on the UI thread, use <see cref="UpdateAsync"/>.
     /// </remarks>
     /// <exception cref="UserFacingException">
     /// The folder is a Pumpkin server's. Writing a <c>server.properties</c> there would create a
@@ -143,7 +197,7 @@ public class ServerPropertiesService
             throw new UserFacingException(Localization.Localizer.Get("Msg_PumpkinEditToml"));
         if (HorizonConfig.StandsInFor(propertiesPath))
         {
-            HorizonConfig.Write(Path.GetDirectoryName(propertiesPath)!, changes);
+            _horizonWrite(Path.GetDirectoryName(propertiesPath)!, changes);
             return;
         }
 

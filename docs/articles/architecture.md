@@ -165,6 +165,10 @@ The project (`McServerLauncher/`) is organized by responsibility:
 >   soon as it is written (`ServerSettingsDraftTests`). What the window does after a save (writing
 >   `servers.json`, moving the wake listener to a new port) is awaited, and a failure is said on the
 >   page's bar, whose Save tries again.
+> - **Locked while it saves.** A Horizon server's settings are written by another program, away from the
+>   UI thread (`ServerPropertiesService.UpdateAsync`), so the window keeps answering. Until it ends the
+>   page takes no edit, no second Save, no Discard and no leaving, and its bar says it is saving. The rest
+>   of the save goes on in the UI thread, in the same order.
 > - **It follows the live config.** A field something else changes while the page is open (a failed
 >   install switching multi-version back off, the Bedrock port crossplay picked) is taken in unless
 >   the user edited it there (`ServerSettingsDraft.ChangedOutside`); the page stops listening when it
@@ -586,7 +590,9 @@ are no hard-coded machine paths.
     `server.properties` from it on every start, so the app never writes that file. It reads three layers (the last
     `server.properties`, the `[properties]` table, the keys `server.toml` names) and saves with Horizon's own
     `config set`, all values in one call, which Horizon checks and writes all or none of. `ServerPropertiesService`
-    sends a Horizon server's `Update` there, so the settings pages and the whitelist switch work unchanged. `config set` knows none of the anticheat's or
+    sends a Horizon server's `Update` there, so the settings pages and the whitelist switch work unchanged. It waits for
+    that program, up to 15 seconds a call: code on the UI thread uses `UpdateAsync`, which runs it in the background, one
+    write at a time per folder. `config set` knows none of the anticheat's or
     the chat filter's settings (the Protection page): the app changes only their lines, has Horizon read the
     file back with `config`, and puts the old file back if Horizon does not accept it. `HorizonLogs` reads the end of their two records.
   - Two processes: `horizon-server` supervises and `horizon-client` plays. **`ChildProcess`** finds the second, so

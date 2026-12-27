@@ -222,11 +222,11 @@ internal sealed class PlayerAdmin
                 // Horizon starts from server.toml, not from the server.properties the command writes:
                 // the switch is kept there as well, or the next start would put it back.
                 if (HorizonConfig.StandsInFor(Config.PropertiesPath)) owed["white-list"] = on ? "true" : "false";
-                if (owed.Count > 0) _properties.Update(Config.PropertiesPath, owed);
+                if (owed.Count > 0) await _properties.UpdateAsync(Config.PropertiesPath, owed);
             }
             else
             {
-                _properties.Update(Config.PropertiesPath,
+                await _properties.UpdateAsync(Config.PropertiesPath,
                     new Dictionary<string, string> { ["white-list"] = on ? "true" : "false" });
             }
             _host.RefreshWhitelist();
