@@ -1230,6 +1230,17 @@ of `MainWindow` and switched by `IsVisible` (`MainViewModel.Section`), so a sect
   same pipe takes orders to stop it or replace its key. The answer has no name and no protocol for a
   tunnel (`PlayitTunnel.KnowsProtocol`), so `TunnelInventory` takes the protocol from the server that uses
   the port, and with no key to change them with, those rows are read-only and never called a duplicate.
+  The app's own key does not fill the gap: `/tunnels/list` counts the ports of the whole account but lists
+  only the tunnels of the agent that asks, even when asked for another's by id. So the row says the agent is
+  the one installed on this PC, and a dash with a tooltip stands for the name, and for the protocol when the
+  port does not settle it.
+  Only if the user presses **Show names** does `PlayitInstalledKey` read that key: the app explains it, the
+  system asks for administrator permission, and a program of the system (`cmd`'s `type`, or `pkexec cat`)
+  reads the file and hands it over a pipe or its output, never through another file. The app checks with
+  Playit that the key is the running agent's and keeps it encrypted (`AppSettings.PlayitInstalledSecretKey`).
+  It is forgotten with **Forget key**, when Playit refuses it, or when that Playit was linked to another agent.
+  It goes after the service's own file and before an old one in the user's folder (`PlayitKeys.InstalledFrom`).
+  Playit's service has those names and does not pass them on; if it does some day, this should go.
   `PlayitTunnelCache.WithInstalledAsync` adds them to what the keys read, for the server cards and
   before a tunnel is created. While it is switched off the tunnels it had last are kept, so its servers
   say that their agent is off. When that Playit is there and cannot say (stopped, no connection, over the

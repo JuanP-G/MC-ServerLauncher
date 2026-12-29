@@ -1056,6 +1056,11 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Tun_Err_Key" xml:space="preserve"><value>O Playit não aceita a chave com que a conta foi lida. Se foi esta app a guardá-la, carrega em Desligar e volta a ligar.</value></data>
   <data name="Tun_Err_NoPermission" xml:space="preserve"><value>O Playit não permite esta alteração com a chave deste computador.</value></data>
   <data name="Tun_ReadOnlyTip" xml:space="preserve"><value>Este túnel muda-se em playit.gg: a chave do Playit instalado só deixa ler</value></data>
+  <data name="Tun_ProtectedTip" xml:space="preserve"><value>Este túnel muda-se em playit.gg: o Playit protege a chave do seu agente e a aplicação não a pode usar</value></data>
+  <data name="Tun_NoNameTip" xml:space="preserve"><value>O Playit não diz à aplicação o nome deste túnel: vê-o em playit.gg</value></data>
+  <data name="Tun_NoTypeTip" xml:space="preserve"><value>O Playit não diz à aplicação se este túnel é TCP ou UDP: vê-o em playit.gg</value></data>
+  <data name="Tun_ShowNamesTip" xml:space="preserve"><value>Com «Ver nomes», em cima, a aplicação pode descobri-lo</value></data>
+  <data name="Tun_AgentInstalled" xml:space="preserve"><value>Playit deste PC</value></data>
   <data name="Tun_Fix_OnWeb" xml:space="preserve"><value>Fazer em playit.gg</value></data>
   <data name="Tun_Err_ReadOnly" xml:space="preserve"><value>O Playit não deixa alterar túneis com a chave do Playit instalado neste computador, só lê-los. Faz isso em playit.gg.</value></data>
   <data name="Tun_AutoRenameReadOnlyFmt" xml:space="preserve"><value>[Playit] O túnel «{0}» mantém esse nome: com o Playit instalado só se pode renomear para «{1}» em playit.gg.</value></data>
@@ -1513,6 +1518,7 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Pa_Inst_NoService" xml:space="preserve"><value>Detetado, mas nenhum serviço do Playit está em execução.</value></data>
   <data name="Pa_Inst_Refused" xml:space="preserve"><value>O Playit não aceita a sua chave.</value></data>
   <data name="Pa_Inst_ReadOnly" xml:space="preserve"><value>A sua chave só deixa ler túneis: mudar-lhes o nome ou apagá-los faz-se em playit.gg.</value></data>
+  <data name="Pa_Inst_Protected" xml:space="preserve"><value>O Playit protege a sua chave, por isso a aplicação só pode ver os túneis dele: mudá-los faz-se em playit.gg.</value></data>
   <data name="Pa_Inst_NoKey" xml:space="preserve"><value>A aplicação não consegue ler a chave dele, por isso não vê os túneis dele enquanto não estiver a funcionar.</value></data>
   <data name="Pa_Inst_RunningNoKey" xml:space="preserve"><value>O Playit está a funcionar, mas a aplicação não consegue ler a chave dele: não pode verificar nem alterar os túneis aqui. Se acabaste de o instalar, termina de o configurar no Playit.</value></data>
   <data name="Pa_Inst_NotSetUp" xml:space="preserve"><value>O Playit está a funcionar, mas por configurar: abre-o e associa-o à tua conta.</value></data>
@@ -1527,6 +1533,19 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Pa_Act_StartService" xml:space="preserve"><value>Iniciar</value></data>
   <data name="Pa_Act_StopService" xml:space="preserve"><value>Parar</value></data>
   <data name="Pa_Tip_Disconnect" xml:space="preserve"><value>Esquece a ligação guardada pela app. O Playit instalado fica como está.</value></data>
+  <data name="Pa_Act_ShowNames" xml:space="preserve"><value>Ver nomes</value></data>
+  <data name="Pa_Tip_ShowNames" xml:space="preserve"><value>Lê a chave do Playit instalado com permissão de administrador, para ver o nome e o tipo dos túneis dele</value></data>
+  <data name="Pa_Act_ForgetKey" xml:space="preserve"><value>Esquecer chave</value></data>
+  <data name="Pa_Tip_ForgetKey" xml:space="preserve"><value>Apaga a cópia da chave que a aplicação guarda. O Playit instalado fica como está.</value></data>
+  <data name="Pa_Unlock_Title" xml:space="preserve"><value>Ver os nomes dos túneis</value></data>
+  <data name="Pa_Unlock_Confirm" xml:space="preserve"><value>O Playit guarda a chave do seu agente só para administradores e não oferece outra forma de saber o nome e o tipo dos seus túneis. A aplicação pode lê-la uma vez, se quiseres: o sistema vai pedir-te permissão para um comando que só lê esse ficheiro.
+
+A aplicação guardará neste PC uma cópia cifrada da chave e só a usará para falar com o Playit. Lê-la não muda nada no Playit, e podes apagar a cópia quando quiseres com «Esquecer chave».
+
+Continuar?</value></data>
+  <data name="Pa_Unlock_NoKey" xml:space="preserve"><value>não foi encontrada nenhuma chave, ou não foi possível lê-la</value></data>
+  <data name="Pa_Unlock_OtherAgent" xml:space="preserve"><value>a chave não é a do agente que está a funcionar; reinicia o Playit e tenta outra vez</value></data>
+  <data name="Pa_Unlock_FailFmt" xml:space="preserve"><value>Não foi possível ver os nomes: {0}</value></data>
   <data name="TypeDesc_Pumpkin" xml:space="preserve"><value>Escrito em Rust, sem Java. Leve e rápido.</value></data>
   <data name="Badge_Experimental" xml:space="preserve"><value>Experimental</value></data>
   <data name="Experimental_Note" xml:space="preserve"><value>O Pumpkin está em pleno desenvolvimento: faltam partes do jogo (criaturas, redstone, geração do mundo), não carrega plugins do Paper nem mods, e uma versão nova pode estragar o que funcionava. Use-o para experimentar, e não com um mundo que não queira perder sem ter cópia.</value></data>

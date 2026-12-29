@@ -27,6 +27,23 @@ public static class PlayitKeys
         get { lock (SecretLock) { return AgentKey; } }
     }
 
+    // The copy the user let the app keep of the installed Playit's key (see PlayitInstalledKey).
+    private static string? InstalledKey;
+
+    /// <summary>Sets (or clears) the copy of the installed Playit's key, for when its file cannot be read.</summary>
+    public static void SetInstalledKey(string? key)
+    {
+        lock (SecretLock)
+        {
+            InstalledKey = string.IsNullOrWhiteSpace(key) ? null : key;
+            SecretReadAtUtc = DateTime.MinValue;
+        }
+        PlayitTunnelCache.Invalidate();
+    }
+
+    /// <summary>The key file of the installed Playit's service.</summary>
+    internal static string ServiceFile => TomlPaths[0];
+
     private static readonly string[] TomlPaths =
     {
         // The service's own comes first (see CanReadServiceKey).
@@ -74,7 +91,19 @@ public static class PlayitKeys
     /// </summary>
     internal static bool CanReadServiceKey() => !string.IsNullOrWhiteSpace(KeyIn(TomlPaths[..1]));
 
-    private static string? ReadSecretKeyUncached() => KeyIn(TomlPaths);
+    private static string? ReadSecretKeyUncached()
+    {
+        string? copy;
+        lock (SecretLock) { copy = InstalledKey; }
+        return InstalledFrom(TomlPaths[0], copy, TomlPaths[1..]);
+    }
+
+    /// <summary>
+    /// The installed agent's key: from its service's file, else the copy the app keeps, else a file in the
+    /// user's folder, which may be an older agent's.
+    /// </summary>
+    internal static string? InstalledFrom(string serviceFile, string? copy, IEnumerable<string> userFiles) =>
+        KeyIn([serviceFile]) is { Length: > 0 } own ? own : copy ?? KeyIn(userFiles);
 
     /// <summary>The first key found in these files, skipping those that are not there or cannot be read.</summary>
     internal static string? KeyIn(IEnumerable<string> files)
@@ -84,15 +113,22 @@ public static class PlayitKeys
             try
             {
                 if (!File.Exists(path)) continue;
-                foreach (var line in File.ReadAllLines(path))
-                {
-                    var t = line.Trim();
-                    if (!t.StartsWith("secret_key", StringComparison.OrdinalIgnoreCase)) continue;
-                    var idx = t.IndexOf('=');
-                    if (idx > 0) return t[(idx + 1)..].Trim().Trim('"');
-                }
+                if (KeyOf(File.ReadAllLines(path)) is { } key) return key;
             }
             catch { /* try the next path */ }
+        }
+        return null;
+    }
+
+    /// <summary>The key in the lines of a <c>playit.toml</c>, or null.</summary>
+    internal static string? KeyOf(IEnumerable<string> lines)
+    {
+        foreach (var line in lines)
+        {
+            var t = line.Trim();
+            if (!t.StartsWith("secret_key", StringComparison.OrdinalIgnoreCase)) continue;
+            var idx = t.IndexOf('=');
+            if (idx > 0) return t[(idx + 1)..].Trim().Trim('"');
         }
         return null;
     }

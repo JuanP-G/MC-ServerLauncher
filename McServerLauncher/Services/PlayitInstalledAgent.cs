@@ -47,6 +47,9 @@ public enum InstalledAnswer
 public sealed record InstalledReading(InstalledAnswer Answer, IReadOnlyList<PlayitTunnel> Tunnels,
     bool Pending = false, string AccountStatus = "")
 {
+    /// <summary>The agent it says it is, or "" when it did not say.</summary>
+    public string AgentId { get; init; } = "";
+
     /// <summary>Nothing to ask.</summary>
     public static readonly InstalledReading NotNeeded = new(InstalledAnswer.NotNeeded, []);
 
@@ -192,7 +195,8 @@ public static class PlayitInstalledAgent
     {
         { Phase: AgentPhase.Running, Report: { } report } => new InstalledReading(InstalledAnswer.Running,
             report.Tunnels.Select(t => TunnelOf(t, report.AgentId)).OfType<PlayitTunnel>().ToList(),
-            report.Pending.Count > 0, report.AccountStatus.Replace('_', '-')),
+            report.Pending.Count > 0, report.AccountStatus.Replace('_', '-'))
+        { AgentId = report.AgentId },
         { Phase: AgentPhase.WaitingForSecret or AgentPhase.InvalidSecret } =>
             new InstalledReading(InstalledAnswer.NotSetUp, []),
         { Phase: AgentPhase.Starting or AgentPhase.Error } => InstalledReading.Unknown(InstalledAnswer.Connecting),

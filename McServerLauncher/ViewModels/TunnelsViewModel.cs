@@ -180,6 +180,12 @@ public partial class TunnelsViewModel : ObservableObject
     // It answered, or it is off and these are the ones it had.
     private bool ToldTunnels => _installed.Answer == InstalledAnswer.Running || _installed.Tunnels.Count > 0;
 
+    // The user let the app read the installed Playit's key, and it keeps a copy.
+    private bool HasKeyCopy => !string.IsNullOrWhiteSpace(_appSettings.PlayitInstalledSecretKey);
+
+    /// <summary>Whether the card has the button that finds out the names, for the rows to mention it.</summary>
+    internal bool OffersNames => Card().Lanes.Any(l => l.Actions.Contains(LaneAction.ShowNames));
+
     private bool UsesAgent => !string.IsNullOrWhiteSpace(_appSettings.PlayitAgentSecretKey);
 
     // Whether Playit has answered at least once since the app opened. Until it has, a key on disk is
@@ -210,7 +216,10 @@ public partial class TunnelsViewModel : ObservableObject
             ServiceState: PlayitManager.Shared.State,
             RunningByHand: PlayitManager.Shared.RunningByHand,
             InstalledRefused: refused && !asked,
-            InstalledReadOnly: asked || (installed is not null && IsReadOnly(installed)),
+            InstalledReadOnly: installed is not null && IsReadOnly(installed),
+            InstalledProtected: asked && !HasKeyCopy,
+            CanShowNames: asked && PlayitInstalledKey.CanAsk,
+            HasKeyCopy: HasKeyCopy,
             Installed: _installed.Answer,
             Found: PlayitManager.Shared.IsInstalled,
             HasSavedKey: Has(PlayitConnection.SourceKind.SavedKey),
@@ -342,6 +351,47 @@ public partial class TunnelsViewModel : ObservableObject
             if (_installed.Answer is not (InstalledAnswer.Silent or InstalledAnswer.Connecting)) return;
             await Task.Delay(ServiceRetryDelay);
         }
+    }
+
+    /// <summary>Reads the installed Playit's key, with the user's leave and the system's.</summary>
+    [RelayCommand]
+    private async Task ShowNames()
+    {
+        // Said before the system asks: its prompt names a command, not what it is for.
+        if (!await Shell.Dialogs.ConfirmAsync(Localizer.Get("Pa_Unlock_Confirm"), Localizer.Get("Pa_Unlock_Title")))
+            return;
+
+        try
+        {
+            ErrorText = null;
+            var kept = await PlayitInstalledKey.UnlockAsync(_appSettings, _settingsService, _installed.AgentId,
+                PlayitInstalledKey.ReadAsAdministratorAsync, async key => (await _api.GetRunDataAsync(key)).AgentId);
+            PlayitKeys.SetInstalledKey(_appSettings.PlayitInstalledSecretKey);
+            _tell(kept ? [] : [Localizer.Get("Msg_PlayitKeyNotProtected")]);
+        }
+        catch (OperationCanceledException) { return; }   // they said no: nothing to report
+        catch (Exception ex)
+        {
+            ErrorText = Localizer.Format("Pa_Unlock_FailFmt", Describe(ex));
+            return;   // reading again would take the message away
+        }
+        RaiseAccount();
+        await RefreshAsync();
+    }
+
+    [RelayCommand]
+    private async Task ForgetKey()
+    {
+        ForgetKeyCopy();
+        RaiseAccount();
+        await RefreshAsync();
+    }
+
+    private void ForgetKeyCopy()
+    {
+        PlayitInstalledKey.Forget(_appSettings, _settingsService);
+        PlayitKeys.SetInstalledKey(null);
+        Ports = null;   // read with it; the next reading says them again if another key can
     }
 
     private const int ServiceRetries = 6;
@@ -670,6 +720,13 @@ public partial class TunnelsViewModel : ObservableObject
         try
         {
             var reading = await ReadAsync();
+            if (PlayitInstalledKey.IsStale(_appSettings,
+                    reading.Refused.Contains(PlayitConnection.SourceKind.InstalledAgent), _installed.AgentId))
+            {
+                // Playit was linked again: the button to read the new key comes back.
+                ForgetKeyCopy();
+                reading = await ReadAsync();
+            }
 
             _refused.Clear();
             foreach (var kind in reading.Refused) _refused.Add(kind);

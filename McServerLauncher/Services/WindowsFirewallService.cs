@@ -291,8 +291,6 @@ public sealed class WindowsFirewallService
     [SupportedOSPlatform("windows")]
     private sealed class WindowsBackend : IFirewallBackend
     {
-        private const int ErrorCancelled = 1223;   // the user answered "no" to the elevation prompt
-
         public IReadOnlyList<FirewallRule> ReadRules()
         {
             var policy = NewPolicy();
@@ -429,28 +427,6 @@ public sealed class WindowsFirewallService
             }
         }
 
-        public int RunElevated(string arguments)
-        {
-            var system = Environment.SystemDirectory;
-            try
-            {
-                using var process = Process.Start(new ProcessStartInfo
-                {
-                    FileName = Path.Combine(system, "cmd.exe"),
-                    Arguments = arguments,
-                    WorkingDirectory = system,
-                    UseShellExecute = true,      // required by Verb, and what makes Windows show the prompt
-                    Verb = "runas",
-                    WindowStyle = ProcessWindowStyle.Hidden
-                }) ?? throw new InvalidOperationException("The command did not start.");
-
-                process.WaitForExit();
-                return process.ExitCode;
-            }
-            catch (Win32Exception e) when (e.NativeErrorCode == ErrorCancelled)
-            {
-                throw new OperationCanceledException("The administrator prompt was declined.", e);
-            }
-        }
+        public int RunElevated(string arguments) => WindowsElevation.RunCmd(arguments);
     }
 }

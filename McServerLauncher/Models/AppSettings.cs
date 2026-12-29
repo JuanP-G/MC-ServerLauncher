@@ -20,6 +20,15 @@ public class AppSettings
     /// <summary>The agent id that pairs with <see cref="PlayitAgentSecretKey"/> (tunnel origin).</summary>
     public string? PlayitAgentId { get; set; }
 
+    /// <summary>
+    /// The key of the Playit the user installed, when they let the app read it to see the names of its
+    /// tunnels (<see cref="Services.PlayitInstalledKey"/>). Stored encrypted, like the others.
+    /// </summary>
+    public string? PlayitInstalledSecretKey { get; set; }
+
+    /// <summary>The agent that <see cref="PlayitInstalledSecretKey"/> is of, to know when it no longer is.</summary>
+    public string? PlayitInstalledAgentId { get; set; }
+
     /// <summary>UI language (es, en, pt, fr, de). Empty = system language.</summary>
     public string? Language { get; set; }
 

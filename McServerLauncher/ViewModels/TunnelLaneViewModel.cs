@@ -24,6 +24,8 @@ public sealed class TunnelLaneViewModel
         RetryCommand = screen.RetryAgentCommand;
         DisconnectCommand = screen.DisconnectCommand;
         ServiceCommand = screen.ToggleServiceCommand;
+        ShowNamesCommand = screen.ShowNamesCommand;
+        ForgetKeyCommand = screen.ForgetKeyCommand;
     }
 
     public string Name => _lane.Name;
@@ -40,6 +42,8 @@ public sealed class TunnelLaneViewModel
     public ICommand RetryCommand { get; }
     public ICommand DisconnectCommand { get; }
     public ICommand ServiceCommand { get; }
+    public ICommand ShowNamesCommand { get; }
+    public ICommand ForgetKeyCommand { get; }
 
     private bool Offers(LaneAction action) => _lane.Actions.Contains(action);
 
@@ -50,6 +54,8 @@ public sealed class TunnelLaneViewModel
     public bool ShowChangeCode => Offers(LaneAction.ChangeCode);
     public bool ShowRetry => Offers(LaneAction.Retry);
     public bool ShowDisconnect => Offers(LaneAction.Disconnect);
+    public bool ShowShowNames => Offers(LaneAction.ShowNames);
+    public bool ShowForgetKey => Offers(LaneAction.ForgetKey);
     public bool ShowService => Offers(LaneAction.StartService) || Offers(LaneAction.StopService);
     public string ServiceText => Localizer.Get(Offers(LaneAction.StopService) ? "Pa_Act_StopService" : "Pa_Act_StartService");
 }

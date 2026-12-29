@@ -39,8 +39,11 @@ public partial class TunnelRowViewModel : ObservableObject
     /// </summary>
     public bool CanEdit { get; }
 
-    public string RenameTip => Localizer.Get(CanEdit ? "Tun_RenameTip" : "Tun_ReadOnlyTip");
-    public string DeleteTip => Localizer.Get(CanEdit ? "Title_DeleteTunnel" : "Tun_ReadOnlyTip");
+    // A key that may only read is not the same as one the app cannot get at.
+    private string LockedKey => _row.Tunnel.FromService ? "Tun_ProtectedTip" : "Tun_ReadOnlyTip";
+
+    public string RenameTip => Localizer.Get(CanEdit ? "Tun_RenameTip" : LockedKey);
+    public string DeleteTip => Localizer.Get(CanEdit ? "Title_DeleteTunnel" : LockedKey);
 
     public bool IsSwitchedOff => _row.Tunnel.Disabled;
     public bool IsSwitchedOn => !_row.Tunnel.Disabled;
@@ -48,7 +51,7 @@ public partial class TunnelRowViewModel : ObservableObject
     /// <summary>Not for a tunnel Playit itself refuses to serve: switching it would change nothing.</summary>
     public bool CanToggle => !_row.Tunnel.IsRefused;
 
-    public string ToggleTip => Localizer.Get(!CanEdit ? "Tun_ReadOnlyTip"
+    public string ToggleTip => Localizer.Get(!CanEdit ? LockedKey
         : IsSwitchedOff ? "Tun_EnableTip" : "Title_DisableTunnel");
 
     public string Id => _row.Tunnel.Id;
@@ -56,8 +59,22 @@ public partial class TunnelRowViewModel : ObservableObject
     public string ProtoText => !_row.Tunnel.KnowsProtocol ? "—" : _row.Tunnel.IsUdp ? "UDP" : "TCP";
     public int LocalPort => _row.Tunnel.LocalPort;
 
-    /// <summary>The agent that carries this tunnel, as it is called on playit.gg.</summary>
-    public string AgentText => string.IsNullOrWhiteSpace(_row.Tunnel.AgentName) ? "—" : _row.Tunnel.AgentName;
+    /// <summary>Why there is no name, for a tunnel whose agent does not tell it; else null.</summary>
+    public string? NameTip => _row.Tunnel.FromService && string.IsNullOrWhiteSpace(_row.Tunnel.Name)
+        ? NotTold("Tun_NoNameTip") : null;
+
+    /// <summary>The same for the protocol, when the servers here do not settle it either.</summary>
+    public string? ProtoTip => _row.Tunnel.KnowsProtocol ? null : NotTold("Tun_NoTypeTip");
+
+    private string NotTold(string key) =>
+        Localizer.Get(key) + (_owner.OffersNames ? "\n" + Localizer.Get("Tun_ShowNamesTip") : "");
+
+    /// <summary>
+    /// The agent that carries this tunnel, as it is called on playit.gg. The installed one does not say
+    /// its name, but it is known to be the one on this PC.
+    /// </summary>
+    public string AgentText => !string.IsNullOrWhiteSpace(_row.Tunnel.AgentName) ? _row.Tunnel.AgentName
+        : _row.Tunnel.FromService ? Localizer.Get("Tun_AgentInstalled") : "—";
 
     /// <summary>
     /// Where players connect. Bedrock has no SRV record, so its port is part of what they type.

@@ -123,6 +123,12 @@
                                                     Margin="12,0,0,0" VerticalAlignment="Center">
                                             <Button Content="{loc:Loc Pk_Agent_Retry}" Command="{Binding RetryCommand}"
                                                     IsVisible="{Binding ShowRetry}" />
+                                            <Button Content="{loc:Loc Pa_Act_ShowNames}" Command="{Binding ShowNamesCommand}"
+                                                    ToolTip.Tip="{loc:Loc Pa_Tip_ShowNames}"
+                                                    IsVisible="{Binding ShowShowNames}" />
+                                            <Button Content="{loc:Loc Pa_Act_ForgetKey}" Command="{Binding ForgetKeyCommand}"
+                                                    ToolTip.Tip="{loc:Loc Pa_Tip_ForgetKey}"
+                                                    IsVisible="{Binding ShowForgetKey}" />
                                             <Button Content="{Binding ServiceText}" Command="{Binding ServiceCommand}"
                                                     IsVisible="{Binding ShowService}" />
                                             <Button Content="{Binding ConnectText}" Command="{Binding ConnectCommand}"
@@ -224,7 +230,8 @@
 
                                             <!-- Name: edited in the row itself, and the app suggests the server's -->
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
-                                                <controls:MarqueeText Text="{Binding Name}" IsVisible="{Binding IsNotEditing}" />
+                                                <controls:MarqueeText Text="{Binding Name}" IsVisible="{Binding IsNotEditing}"
+                                                                      ToolTip.Tip="{Binding NameTip}" />
                                                 <Grid ColumnDefinitions="*,Auto,Auto" IsVisible="{Binding IsEditing}">
                                                     <TextBox Text="{Binding EditName}" MaxLength="64" MinHeight="0" Padding="6,3">
                                                         <TextBox.KeyBindings>
@@ -249,7 +256,8 @@
 
                                             <TextBlock Grid.Column="2" Text="{Binding Address}" VerticalAlignment="Center"
                                                        TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
-                                            <TextBlock Grid.Column="3" Text="{Binding ProtoText}" VerticalAlignment="Center" Opacity="0.8" />
+                                            <TextBlock Grid.Column="3" Text="{Binding ProtoText}" VerticalAlignment="Center" Opacity="0.8"
+                                                       ToolTip.Tip="{Binding ProtoTip}" />
                                             <TextBlock Grid.Column="4" Text="{Binding LocalPort}" VerticalAlignment="Center" Opacity="0.8" />
                                             <controls:MarqueeText Grid.Column="5" Text="{Binding ServerText}" VerticalAlignment="Center" />
                                             <controls:MarqueeText Grid.Column="6" Text="{Binding AgentText}" VerticalAlignment="Center" />
