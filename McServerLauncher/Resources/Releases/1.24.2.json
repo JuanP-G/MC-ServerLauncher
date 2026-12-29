@@ -1,0 +1,517 @@
+{
+  "schema": 1,
+  "version": "1.24.2",
+  "date": "2026-12-29",
+  "headline": {
+    "es": "Tus mundos como servidores, chat con tus jugadores y Playit detectado de nuevo",
+    "en": "Your worlds as servers, chat with your players and Playit detected again",
+    "pt": "Seus mundos como servidores, chat com seus jogadores e Playit detectado de novo",
+    "fr": "Vos mondes en serveurs, un chat avec vos joueurs et Playit de nouveau détecté",
+    "de": "Deine Welten als Server, Chat mit deinen Spielern und Playit wieder erkannt"
+  },
+  "notes": [
+    {
+      "id": "playit-installed",
+      "kind": "fix",
+      "areas": [
+        "playit",
+        "tunnels"
+      ],
+      "title": {
+        "es": "El Playit que ya tenías instalado vuelve a detectarse",
+        "en": "The Playit you already had installed is detected again",
+        "pt": "O Playit que você já tinha instalado volta a ser detectado",
+        "fr": "Le Playit que vous aviez déjà installé est de nouveau détecté",
+        "de": "Dein bereits installiertes Playit wird wieder erkannt"
+      },
+      "summary": {
+        "es": "Con las versiones recientes de Playit la app decía que no estaba instalado y proponía crear túneles que ya existían. Ahora enseña los suyos, en Túneles y en cada servidor, y si no puede verlos te dice por qué.",
+        "en": "With recent versions of Playit the app said it was not installed and suggested creating tunnels that already existed. It now shows its tunnels, in Tunnels and on each server, and says why when it cannot see them.",
+        "pt": "Com as versões recentes do Playit, o app dizia que ele não estava instalado e sugeria criar túneis que já existiam. Agora mostra os túneis dele, em Túneis e em cada servidor, e diz o motivo quando não consegue vê-los.",
+        "fr": "Avec les versions récentes de Playit, l'application disait qu'il n'était pas installé et proposait de créer des tunnels qui existaient déjà. Elle affiche maintenant les siens, dans Tunnels et sur chaque serveur, et dit pourquoi quand elle ne peut pas les voir.",
+        "de": "Bei neueren Playit-Versionen sagte die App, es sei nicht installiert, und schlug vor, bereits vorhandene Tunnel anzulegen. Jetzt zeigt sie dessen Tunnel unter Tunnel und bei jedem Server und sagt, warum, wenn sie sie nicht sehen kann."
+      },
+      "sections": [
+        {
+          "heading": {
+            "es": "Qué cambia",
+            "en": "What changes",
+            "pt": "O que muda",
+            "fr": "Ce qui change",
+            "de": "Was sich ändert"
+          },
+          "body": {
+            "es": "Desde la versión 1.1.0, Playit guarda su clave donde solo la lee un administrador, y la app lo tomaba por «no está instalado». Ahora le pregunta directamente a Playit, sin pedir permisos de administrador. Si está apagado, sin conexión, sin configurar o por encima del límite de agentes de tu cuenta, la tarjeta lo dice. Estos túneles se ven en la app, pero se renombran y se borran en playit.gg, y para los de Bedrock hay que mirar allí la dirección.",
+            "en": "Since version 1.1.0 Playit keeps its key where only an administrator can read it, and the app took that for \"not installed\". It now asks Playit itself, without administrator rights. If it is off, has no connection, is not set up or is over your account's agent limit, the card says so. These tunnels show in the app, but they are renamed and deleted on playit.gg, and for Bedrock ones the address has to be looked up there.",
+            "pt": "Desde a versão 1.1.0, o Playit guarda sua chave onde só um administrador pode ler, e o app entendia isso como \"não está instalado\". Agora pergunta ao próprio Playit, sem pedir permissão de administrador. Se ele estiver desligado, sem conexão, sem configurar ou acima do limite de agentes da sua conta, o cartão avisa. Esses túneis aparecem no app, mas são renomeados e apagados em playit.gg, e o endereço dos de Bedrock precisa ser consultado lá.",
+            "fr": "Depuis la version 1.1.0, Playit garde sa clé là où seul un administrateur peut la lire, et l'application en déduisait qu'il n'était pas installé. Elle interroge maintenant Playit lui-même, sans droits d'administrateur. S'il est arrêté, sans connexion, non configuré ou au-delà de la limite d'agents de votre compte, la carte le dit. Ces tunnels s'affichent dans l'application, mais se renomment et se suppriment sur playit.gg, et pour ceux de Bedrock l'adresse se consulte là-bas.",
+            "de": "Seit Version 1.1.0 speichert Playit seinen Schlüssel so, dass nur ein Administrator ihn lesen kann, und die App hielt das für „nicht installiert“. Jetzt fragt sie Playit selbst, ohne Administratorrechte. Ist es aus, ohne Verbindung, nicht eingerichtet oder über dem Agentenlimit deines Kontos, sagt es die Karte. Diese Tunnel sind in der App zu sehen, werden aber auf playit.gg umbenannt und gelöscht, und bei Bedrock-Tunneln musst du die Adresse dort nachsehen."
+          }
+        }
+      ],
+      "callout": {
+        "kind": "note",
+        "text": {
+          "es": "En Linux, tu usuario tiene que estar en el grupo «playit». Playit 2 añade a quien lo instala; con una versión anterior, la tarjeta de Túneles te da el comando y después hay que cerrar sesión y volver a entrar.",
+          "en": "On Linux your user has to be in the \"playit\" group. Playit 2 adds whoever installs it; with an older version the card in Tunnels gives you the command, and then you have to log out and back in.",
+          "pt": "No Linux, seu usuário precisa estar no grupo \"playit\". O Playit 2 adiciona quem o instala; com uma versão anterior, o cartão em Túneis mostra o comando, e depois é preciso sair da sessão e entrar de novo.",
+          "fr": "Sous Linux, votre utilisateur doit faire partie du groupe « playit ». Playit 2 y ajoute la personne qui l'installe ; avec une version antérieure, la carte de Tunnels donne la commande, puis il faut fermer la session et la rouvrir.",
+          "de": "Unter Linux muss dein Benutzer in der Gruppe „playit“ sein. Playit 2 fügt hinzu, wer es installiert; bei einer älteren Version nennt dir die Karte unter Tunnel den Befehl, danach musst du dich ab- und wieder anmelden."
+        }
+      },
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/PlayitInstalledAgent.cs",
+          "status": "new",
+          "pr": 334,
+          "what": {
+            "es": "Le pide al Playit instalado sus túneles.",
+            "en": "Asks the installed Playit for its tunnels."
+          },
+          "how": {
+            "es": "Habla con su servicio por la tubería con nombre en Windows y por el socket en Linux, y solo envía una petición de lectura.",
+            "en": "Talks to its service over the named pipe on Windows and the socket on Linux, and only ever sends a read request."
+          },
+          "why": {
+            "es": "La clave ya no se puede leer sin ser administrador, y pedir esos permisos solo para leer se descartó.",
+            "en": "The key can no longer be read without being an administrator, and asking for those rights just to read was rejected."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/PlayitTunnelCache.cs",
+          "status": "modified",
+          "pr": 334,
+          "what": {
+            "es": "Junta esos túneles con los de tu cuenta.",
+            "en": "Joins those tunnels with your account's."
+          },
+          "how": {
+            "es": "Quita los repetidos y marca la lista como incompleta cuando Playit no puede contestar.",
+            "en": "Drops the repeated ones and marks the list as incomplete when Playit cannot answer."
+          },
+          "why": {
+            "es": "Un túnel que no se podía comprobar se daba por inexistente y se proponía crear otro.",
+            "en": "A tunnel that could not be checked was taken as missing, and creating another was suggested."
+          }
+        }
+      ]
+    },
+    {
+      "id": "worlds-to-servers",
+      "kind": "feature",
+      "areas": [
+        "servers"
+      ],
+      "title": {
+        "es": "Convierte uno de tus mundos en servidor",
+        "en": "Turn one of your worlds into a server",
+        "pt": "Transforme um dos seus mundos em servidor",
+        "fr": "Transformez l'un de vos mondes en serveur",
+        "de": "Mach eine deiner Welten zum Server"
+      },
+      "summary": {
+        "es": "Nuevo servidor enseña ahora los mundos de tu Minecraft: eliges uno y el servidor se crea con él, con tu inventario y en el sitio donde lo dejaste. Por defecto se usa una copia y tu mundo no se toca.",
+        "en": "New server now lists the worlds of your Minecraft: pick one and the server is made from it, with your inventory and where you left off. By default it uses a copy and your world is not touched.",
+        "pt": "Novo servidor agora mostra os mundos do seu Minecraft: escolha um e o servidor é criado com ele, com seu inventário e no lugar onde você parou. Por padrão usa uma cópia e seu mundo não é alterado.",
+        "fr": "Nouveau serveur affiche maintenant les mondes de votre Minecraft : choisissez-en un et le serveur est créé avec lui, avec votre inventaire et là où vous vous étiez arrêté. Par défaut il utilise une copie et votre monde n'est pas modifié.",
+        "de": "Neuer Server zeigt jetzt die Welten deines Minecraft: Wähle eine aus, und der Server entsteht daraus, mit deinem Inventar und dort, wo du aufgehört hast. Standardmäßig wird eine Kopie verwendet, deine Welt bleibt unberührt."
+      },
+      "sections": [
+        {
+          "heading": {
+            "es": "Qué cambia",
+            "en": "What changes",
+            "pt": "O que muda",
+            "fr": "Ce qui change",
+            "de": "Was sich ändert"
+          },
+          "body": {
+            "es": "También puedes abrir otra carpeta o un .zip. La app rellena el tipo y la versión, y no deja usar una versión más antigua que la del mundo. Si prefieres jugar siempre en la misma partida, elige «El mismo mundo»: el servidor abre tu propia carpeta, nunca a la vez que el juego, y antes guarda una copia de seguridad. Si abres ese mundo en Minecraft con la app en marcha y lo abres a LAN, tus amigos entran por la dirección del servidor.",
+            "en": "You can also open another folder or a .zip. The app fills in the type and the version, and refuses a version older than the world's. If you would rather always play in the same save, choose \"The same world\": the server opens your own folder, never at the same time as the game, and it is backed up first. If you open that world in Minecraft with the app running and open it to LAN, your friends join through the server's address.",
+            "pt": "Você também pode abrir outra pasta ou um .zip. O app preenche o tipo e a versão, e não aceita uma versão mais antiga que a do mundo. Se preferir jogar sempre no mesmo mundo, escolha \"O mesmo mundo\": o servidor abre sua própria pasta, nunca ao mesmo tempo que o jogo, e antes faz um backup. Se você abrir esse mundo no Minecraft com o app em execução e abri-lo para a LAN, seus amigos entram pelo endereço do servidor.",
+            "fr": "Vous pouvez aussi ouvrir un autre dossier ou un .zip. L'application remplit le type et la version, et refuse une version plus ancienne que celle du monde. Pour toujours jouer dans la même partie, choisissez « Le même monde » : le serveur ouvre votre propre dossier, jamais en même temps que le jeu, et une sauvegarde est faite avant. Si vous ouvrez ce monde dans Minecraft avec l'application en marche et l'ouvrez au réseau local, vos amis entrent par l'adresse du serveur.",
+            "de": "Du kannst auch einen anderen Ordner oder eine .zip öffnen. Die App trägt Typ und Version ein und lehnt eine ältere Version als die der Welt ab. Willst du immer im selben Spielstand spielen, wähle „Dieselbe Welt“: Der Server öffnet deinen eigenen Ordner, nie gleichzeitig mit dem Spiel, und sichert ihn vorher. Öffnest du diese Welt in Minecraft bei laufender App für das LAN, kommen deine Freunde über die Adresse des Servers hinein."
+          }
+        }
+      ],
+      "media": [
+        {
+          "type": "gif",
+          "file": "world.gif",
+          "caption": {
+            "es": "Un mundo de un jugador se convierte en servidor",
+            "en": "A single-player world becomes a server",
+            "pt": "Um mundo de um jogador vira servidor",
+            "fr": "Un monde solo devient un serveur",
+            "de": "Eine Einzelspielerwelt wird zum Server"
+          }
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/WorldImporter.cs",
+          "status": "new",
+          "pr": 332,
+          "what": {
+            "es": "Copia un mundo de un jugador a la carpeta de un servidor.",
+            "en": "Copies a single-player world into a server's folder."
+          },
+          "how": {
+            "es": "Lee el mundo, lo coloca como lo espera cada tipo de servidor y nunca escribe en el original.",
+            "en": "Reads the world, lays it out as each server type expects it and never writes to the original."
+          },
+          "why": {
+            "es": "Había que buscar la carpeta y copiarla a mano, y era fácil perder el inventario.",
+            "en": "The folder had to be found and copied by hand, and it was easy to lose the inventory."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/LanRelay.cs",
+          "status": "new",
+          "pr": 332,
+          "what": {
+            "es": "Lleva a tus amigos a la partida que tienes abierta a LAN.",
+            "en": "Takes your friends to the game you have open to LAN."
+          },
+          "how": {
+            "es": "Escucha en el puerto del servidor y aplica su lista blanca y sus baneos; la cuenta la comprueba el juego.",
+            "en": "Listens on the server's port and applies its whitelist and bans; the game itself checks the account."
+          },
+          "why": {
+            "es": "El juego y el servidor no pueden abrir el mismo mundo a la vez sin dañarlo.",
+            "en": "The game and the server cannot open the same world at once without damaging it."
+          }
+        }
+      ]
+    },
+    {
+      "id": "chat-tab",
+      "kind": "feature",
+      "areas": [
+        "servers",
+        "interface"
+      ],
+      "title": {
+        "es": "Habla con tus jugadores desde la pestaña Chat",
+        "en": "Talk with your players from the Chat tab",
+        "pt": "Converse com seus jogadores na aba Chat",
+        "fr": "Parlez avec vos joueurs depuis l'onglet Chat",
+        "de": "Sprich im Tab Chat mit deinen Spielern"
+      },
+      "summary": {
+        "es": "Cada servidor tiene una pestaña con solo la conversación: quién habla, quién entra y quién se va. Lo que escribes ahí lo leen en el juego todos los que están dentro.",
+        "en": "Each server has a tab with only the conversation: who is talking, who comes in and who leaves. What you type there is read in the game by everybody who is on.",
+        "pt": "Cada servidor tem uma aba só com a conversa: quem fala, quem entra e quem sai. O que você escreve ali é lido no jogo por todos que estão conectados.",
+        "fr": "Chaque serveur a un onglet avec seulement la conversation : qui parle, qui arrive et qui part. Ce que vous y écrivez est lu dans le jeu par toutes les personnes connectées.",
+        "de": "Jeder Server hat einen Tab nur mit der Unterhaltung: wer spricht, wer kommt und wer geht. Was du dort schreibst, lesen im Spiel alle, die gerade da sind."
+      },
+      "sections": [
+        {
+          "heading": {
+            "es": "Qué cambia",
+            "en": "What changes",
+            "pt": "O que muda",
+            "fr": "Ce qui change",
+            "de": "Was sich ändert"
+          },
+          "body": {
+            "es": "Los mensajes salen con la cara de cada jugador, y al pulsarla se abre su ficha. Un número en la pestaña dice cuántos te quedan por leer. Si un plugin cambia cómo se escribe el chat en la consola, puede que la app no reconozca sus mensajes; siguen estando en la consola.",
+            "en": "Messages come with each player's face, and pressing it opens their profile. A number on the tab says how many you have not read. If a plugin changes how the chat is written in the console, the app may not recognise its messages; they are still in the console.",
+            "pt": "As mensagens aparecem com o rosto de cada jogador, e ao clicar nele a ficha se abre. Um número na aba diz quantas faltam ler. Se um plugin muda como o chat é escrito no console, o app pode não reconhecer as mensagens; elas continuam no console.",
+            "fr": "Les messages s'affichent avec le visage de chaque joueur, et un clic dessus ouvre sa fiche. Un nombre sur l'onglet indique combien il en reste à lire. Si un plugin change la façon dont le chat s'écrit dans la console, l'application peut ne pas reconnaître ses messages ; ils restent dans la console.",
+            "de": "Nachrichten erscheinen mit dem Gesicht des Spielers, ein Klick darauf öffnet sein Profil. Eine Zahl am Tab zeigt, wie viele noch ungelesen sind. Ändert ein Plugin, wie der Chat in der Konsole steht, erkennt die App seine Nachrichten womöglich nicht; in der Konsole sind sie weiterhin."
+          }
+        }
+      ],
+      "media": [
+        {
+          "type": "gif",
+          "file": "chat.gif",
+          "caption": {
+            "es": "Leer y contestar a los jugadores",
+            "en": "Reading and answering the players",
+            "pt": "Ler e responder aos jogadores",
+            "fr": "Lire et répondre aux joueurs",
+            "de": "Nachrichten lesen und beantworten"
+          }
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/ViewModels/ServerChatViewModel.cs",
+          "status": "new",
+          "pr": 328,
+          "what": {
+            "es": "La pestaña Chat de un servidor.",
+            "en": "A server's Chat tab."
+          },
+          "how": {
+            "es": "Lee la consola y contesta por ella; tu mensaje se dibuja cuando el servidor lo repite.",
+            "en": "Reads the console and answers through it; your message is drawn when the server repeats it."
+          },
+          "why": {
+            "es": "Lo que decían los jugadores se perdía entre el resto de la consola.",
+            "en": "What the players said was lost among the rest of the console."
+          }
+        }
+      ]
+    },
+    {
+      "id": "players-list",
+      "kind": "improvement",
+      "areas": [
+        "servers",
+        "interface"
+      ],
+      "title": {
+        "es": "Jugadores: una sola lista, con caras y ficha completa",
+        "en": "Players: one list, with faces and a full profile",
+        "pt": "Jogadores: uma só lista, com rostos e ficha completa",
+        "fr": "Joueurs : une seule liste, avec visages et fiche complète",
+        "de": "Spieler: eine Liste mit Gesichtern und vollständigem Profil"
+      },
+      "summary": {
+        "es": "El mismo jugador ya no sale repetido en varias listas. Hay una sola, con filtros, y OP y banear funcionan también con el servidor apagado.",
+        "en": "The same player no longer shows up in several lists. There is one, with filters, and OP and bans also work with the server off.",
+        "pt": "O mesmo jogador não aparece mais em várias listas. Há uma só, com filtros, e OP e banir também funcionam com o servidor desligado.",
+        "fr": "Un même joueur n'apparaît plus dans plusieurs listes. Il n'y en a qu'une, avec des filtres, et OP et bannir marchent aussi serveur éteint.",
+        "de": "Derselbe Spieler steht nicht mehr in mehreren Listen. Es gibt nur noch eine mit Filtern, und OP und Bannen gehen auch bei ausgeschaltetem Server."
+      },
+      "sections": [
+        {
+          "heading": {
+            "es": "Qué cambia",
+            "en": "What changes",
+            "pt": "O que muda",
+            "fr": "Ce qui change",
+            "de": "Was sich ändert"
+          },
+          "body": {
+            "es": "La lista se ve en filas o en tarjetas. La ficha de cada jugador tiene cinco páginas: resumen, bloques y objetos, combate, viajes y logros, y actividad. El motivo de un baneo se ve en la lista y en la ficha, y los corazones de daño, que antes salían mal, ya son los del juego.",
+            "en": "The list can be rows or cards. Each player's profile has five pages: summary, blocks and items, combat, travel and advancements, and activity. The reason of a ban shows in the list and in the profile, and the hearts of damage, which were wrong before, are now the game's.",
+            "pt": "A lista pode ser em linhas ou em cartões. A ficha de cada jogador tem cinco páginas: resumo, blocos e itens, combate, viagens e conquistas, e atividade. O motivo de um banimento aparece na lista e na ficha, e os corações de dano, que antes saíam errados, agora são os do jogo.",
+            "fr": "La liste s'affiche en lignes ou en cartes. La fiche de chaque joueur a cinq pages : résumé, blocs et objets, combat, voyages et progrès, et activité. Le motif d'un bannissement se voit dans la liste et dans la fiche, et les cœurs de dégâts, faux auparavant, sont maintenant ceux du jeu.",
+            "de": "Die Liste gibt es als Zeilen oder Karten. Das Profil jedes Spielers hat fünf Seiten: Übersicht, Blöcke und Gegenstände, Kampf, Reisen und Fortschritte sowie Aktivität. Der Grund eines Banns steht in Liste und Profil, und die vorher falschen Schadensherzen entsprechen jetzt dem Spiel."
+          }
+        }
+      ],
+      "media": [
+        {
+          "type": "compare",
+          "file": "players-before.png",
+          "after": "players-after.png",
+          "caption": {
+            "es": "Jugadores en la 1.24.1 y en la 1.24.2",
+            "en": "Players in 1.24.1 and in 1.24.2",
+            "pt": "Jogadores na 1.24.1 e na 1.24.2",
+            "fr": "Joueurs dans la 1.24.1 et dans la 1.24.2",
+            "de": "Spieler in 1.24.1 und in 1.24.2"
+          }
+        },
+        {
+          "type": "image",
+          "file": "player-profile.png",
+          "caption": {
+            "es": "La ficha de un jugador",
+            "en": "A player's profile",
+            "pt": "A ficha de um jogador",
+            "fr": "La fiche d'un joueur",
+            "de": "Das Profil eines Spielers"
+          }
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/ViewModels/PlayerListViewModel.cs",
+          "status": "new",
+          "pr": 326,
+          "what": {
+            "es": "La lista única de jugadores, con sus filtros.",
+            "en": "The single list of players, with its filters."
+          },
+          "how": {
+            "es": "Junta conectados, operadores, baneados y todos los que han entrado alguna vez.",
+            "en": "Joins the ones online, the operators, the banned and everybody who has ever joined."
+          },
+          "why": {
+            "es": "El mismo jugador salía en hasta cuatro listas, cada una con parte de los botones.",
+            "en": "The same player was in up to four lists, each with some of the buttons."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/GameFiles.cs",
+          "status": "new",
+          "pr": 326,
+          "what": {
+            "es": "Los nombres y dibujos de bloques, objetos y criaturas del propio juego.",
+            "en": "The game's own names and pictures of blocks, items and mobs."
+          },
+          "how": {
+            "es": "Se descargan una vez de Mojang, de la versión del servidor, y se comprueban.",
+            "en": "They are downloaded once from Mojang, for the server's version, and checked."
+          },
+          "why": {
+            "es": "Incluirlos en la app los dejaría anticuados con cada versión y no son nuestros para repartir.",
+            "en": "Shipping them with the app would leave them out of date with each version, and they are not ours to give out."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-more-freezes",
+      "kind": "fix",
+      "areas": [
+        "servers",
+        "java"
+      ],
+      "title": {
+        "es": "La ventana ya no se queda bloqueada al guardar un Horizon",
+        "en": "Saving a Horizon server no longer freezes the window",
+        "pt": "Salvar um servidor Horizon não trava mais a janela",
+        "fr": "Enregistrer un serveur Horizon ne bloque plus la fenêtre",
+        "de": "Das Speichern eines Horizon-Servers friert das Fenster nicht mehr ein"
+      },
+      "summary": {
+        "es": "Guardar los ajustes de un servidor Horizon podía dejar la ventana sin responder hasta unos 30 segundos. Ahora se guarda por detrás, y ningún programa que se quede colgado retiene a la app sin límite.",
+        "en": "Saving the settings of a Horizon server could leave the window not responding for up to about 30 seconds. It is now saved in the background, and no program that hangs holds the app without a limit.",
+        "pt": "Salvar os ajustes de um servidor Horizon podia deixar a janela sem responder por até uns 30 segundos. Agora é salvo em segundo plano, e nenhum programa travado segura o app sem limite.",
+        "fr": "Enregistrer les réglages d'un serveur Horizon pouvait figer la fenêtre jusqu'à 30 secondes environ. L'enregistrement se fait maintenant en arrière-plan, et aucun programme bloqué ne retient l'application sans limite.",
+        "de": "Beim Speichern der Einstellungen eines Horizon-Servers konnte das Fenster bis zu etwa 30 Sekunden nicht reagieren. Jetzt wird im Hintergrund gespeichert, und kein hängendes Programm hält die App unbegrenzt auf."
+      },
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/ServerPropertiesService.cs",
+          "status": "modified",
+          "pr": 331,
+          "what": {
+            "es": "Guarda los ajustes de un Horizon sin parar la ventana.",
+            "en": "Saves a Horizon's settings without stopping the window."
+          },
+          "how": {
+            "es": "Escribe por detrás y por turnos, y un arranque espera a que termine.",
+            "en": "Writes in the background, one at a time, and a start waits for it to finish."
+          },
+          "why": {
+            "es": "Horizon escribe su propia configuración y puede tardar hasta 15 segundos por llamada.",
+            "en": "Horizon writes its own configuration and can take up to 15 seconds a call."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/ProcessRunner.cs",
+          "status": "modified",
+          "pr": 330,
+          "what": {
+            "es": "El límite de tiempo de un comando corto incluye leer lo que escribe.",
+            "en": "A short command's deadline covers reading what it prints."
+          },
+          "how": {
+            "es": "Lee cada salida en su propio hilo y, si se agota el tiempo, deja de esperar.",
+            "en": "Reads each output on a thread of its own and stops waiting when time runs out."
+          },
+          "why": {
+            "es": "Un Java que dejaba otro proceso abierto detrás podía retener a la app mientras ese viviera.",
+            "en": "A Java that left another process behind could hold the app for as long as that one lived."
+          }
+        }
+      ],
+      "prs": [
+        329
+      ]
+    },
+    {
+      "id": "news-pictures",
+      "kind": "improvement",
+      "areas": [
+        "interface"
+      ],
+      "title": {
+        "es": "Las imágenes de Novedades, a su tamaño",
+        "en": "Pictures in What's new, at their own size",
+        "pt": "As imagens de Novidades, no tamanho certo",
+        "fr": "Les images des Nouveautés, à leur taille",
+        "de": "Bilder in den Neuigkeiten in ihrer eigenen Größe"
+      },
+      "summary": {
+        "es": "En una ventana grande las imágenes salían estiradas y llenaban la pantalla. Ahora se ven a su tamaño y puedes ampliarlas dentro de la app.",
+        "en": "In a large window the pictures were stretched and filled the screen. They now show at their own size, and you can enlarge them inside the app.",
+        "pt": "Numa janela grande as imagens apareciam esticadas e enchiam a tela. Agora aparecem no próprio tamanho e você pode ampliá-las dentro do app.",
+        "fr": "Dans une grande fenêtre, les images étaient étirées et remplissaient l'écran. Elles s'affichent maintenant à leur taille et s'agrandissent dans l'application.",
+        "de": "In einem großen Fenster wurden die Bilder gestreckt und füllten den Bildschirm. Jetzt erscheinen sie in ihrer eigenen Größe und lassen sich in der App vergrößern."
+      },
+      "prs": [
+        321
+      ]
+    },
+    {
+      "id": "small-fixes",
+      "kind": "fix",
+      "areas": [
+        "servers",
+        "playit",
+        "bedrock"
+      ],
+      "title": {
+        "es": "Más arreglos",
+        "en": "More fixes",
+        "pt": "Mais correções",
+        "fr": "Autres corrections",
+        "de": "Weitere Korrekturen"
+      },
+      "summary": {
+        "es": "Un servidor recién creado ya no puede arrancar dos veces, y guardar los ajustes de Geyser ya no falla porque la app esté leyendo ese archivo. Si el agente de Playit se cierra al arrancar, se dice con su código de error en vez de «no contesta».",
+        "en": "A server just created can no longer be started twice, and saving Geyser's settings no longer fails because the app is reading that file. If the Playit agent closes as it starts, it is said with its exit code instead of \"it did not answer\".",
+        "pt": "Um servidor recém-criado não pode mais iniciar duas vezes, e salvar os ajustes do Geyser não falha mais porque o app está lendo esse arquivo. Se o agente do Playit fecha ao iniciar, isso é dito com o código de erro em vez de \"não respondeu\".",
+        "fr": "Un serveur tout juste créé ne peut plus démarrer deux fois, et enregistrer les réglages de Geyser n'échoue plus parce que l'application lit ce fichier. Si l'agent Playit se ferme au démarrage, c'est dit avec son code d'erreur au lieu de « n'a pas répondu ».",
+        "de": "Ein gerade erstellter Server kann nicht mehr doppelt starten, und das Speichern der Geyser-Einstellungen scheitert nicht mehr daran, dass die App die Datei liest. Schließt sich der Playit-Agent beim Start, wird das mit seinem Fehlercode gesagt statt mit „antwortet nicht“."
+      },
+      "sections": [
+        {
+          "heading": {
+            "es": "También",
+            "en": "Also",
+            "pt": "Também",
+            "fr": "Aussi",
+            "de": "Außerdem"
+          },
+          "body": {
+            "es": "Las preguntas al crear un servidor y los avisos de la conexión de Playit salen dentro de la ventana, no en ventanas aparte. En una ventana estrecha, la casilla del EULA ya no queda tapada por «Cancelar».",
+            "en": "The questions while creating a server and the notices about the Playit connection show inside the window, not in separate ones. In a narrow window the EULA box is no longer covered by \"Cancel\".",
+            "pt": "As perguntas ao criar um servidor e os avisos da conexão do Playit aparecem dentro da janela, não em janelas separadas. Numa janela estreita, a caixa do EULA não fica mais coberta por \"Cancelar\".",
+            "fr": "Les questions pendant la création d'un serveur et les avis de connexion Playit s'affichent dans la fenêtre, et non à part. Dans une fenêtre étroite, la case de l'EULA n'est plus cachée par « Annuler ».",
+            "de": "Fragen beim Erstellen eines Servers und Hinweise zur Playit-Verbindung erscheinen im Fenster statt in eigenen Fenstern. In einem schmalen Fenster verdeckt „Abbrechen“ das EULA-Kästchen nicht mehr."
+          }
+        }
+      ],
+      "prs": [
+        314,
+        315,
+        316
+      ]
+    },
+    {
+      "id": "signed-installer-check",
+      "kind": "security",
+      "areas": [
+        "updates",
+        "security"
+      ],
+      "title": {
+        "es": "Las actualizaciones se comprueban mejor",
+        "en": "Updates are checked more strictly",
+        "pt": "As atualizações são verificadas com mais rigor",
+        "fr": "Les mises à jour sont mieux vérifiées",
+        "de": "Updates werden strenger geprüft"
+      },
+      "summary": {
+        "es": "En Windows, justo antes de instalarse, el instalador se compara con la huella que cubre la firma, no con un archivo sin firmar. En macOS, si la imagen descargada no se puede abrir, la app vuelve a abrirse igualmente.",
+        "en": "On Windows, right before it runs, the installer is compared with the hash the signature covers and not with an unsigned file. On macOS, if the downloaded image cannot be opened, the app reopens all the same.",
+        "pt": "No Windows, logo antes de instalar, o instalador é comparado com o hash coberto pela assinatura, e não com um arquivo sem assinatura. No macOS, se a imagem baixada não puder ser aberta, o app volta a abrir mesmo assim.",
+        "fr": "Sous Windows, juste avant l'installation, l'installeur est comparé à l'empreinte couverte par la signature, et non à un fichier non signé. Sous macOS, si l'image téléchargée ne s'ouvre pas, l'application se rouvre quand même.",
+        "de": "Unter Windows wird das Installationsprogramm direkt vor dem Start mit dem von der Signatur abgedeckten Hash verglichen, nicht mit einer unsignierten Datei. Lässt sich unter macOS das geladene Image nicht öffnen, startet die App trotzdem wieder."
+      },
+      "prs": [
+        313
+      ]
+    }
+  ]
+}
