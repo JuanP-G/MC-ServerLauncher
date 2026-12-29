@@ -383,6 +383,8 @@ GUIDE_CSS = """
 .tbl th,.tbl td{padding:10px 12px; text-align:left; vertical-align:top; color:#C9D3DE; border-bottom:1px solid var(--line)}
 .tbl thead th{color:#fff; font-weight:700; border-bottom:2px solid var(--line)}
 .tbl tbody th{color:#fff; font-weight:700; white-space:nowrap}
+.tbl tbody th:has(code){width:36%; white-space:normal}
+.tbl code{white-space:normal; overflow-wrap:anywhere}
 .tbl tbody tr:last-child>*{border-bottom:0}
 
 /* ---------- ALL THE GUIDES ---------- */
@@ -414,7 +416,7 @@ GUIDE_CSS = """
   .tbl tr{margin-bottom:14px; padding:10px 0; background:var(--panel); box-shadow:var(--bevel)}
   .tbl th,.tbl td{border:0; padding:5px 14px; white-space:normal}
   .tbl td::before{content:attr(data-label); display:block; color:#9FB4CC; font-size:12px; letter-spacing:.04em; text-transform:uppercase}
-  .tbl tbody th{font-size:17px; padding-top:8px}
+  .tbl tbody th,.tbl tbody th:has(code){width:auto; font-size:17px; padding-top:8px}
   .gl.all a{grid-template-columns:48px minmax(0,1fr); gap:14px; align-items:start}
   .gl.all a>img{width:48px; height:48px; padding:7px}
   .gl.all a>img.iso{padding:5px}
