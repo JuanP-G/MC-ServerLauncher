@@ -170,11 +170,13 @@ friends. **Tunnels** shows every tunnel on your account and fixes the ones that 
 
 **Invite**, next to the address, prepares the message: the address, the version, the server type and whether mods are
 needed. If you play with Bedrock too, say what your friend plays on and the message carries only their part. Then pick
-**WhatsApp, Discord, Telegram, email** or just copying; the app leaves it written and **you send it**. If the server
-has mods, the zip with them and its installer is already copied: press Ctrl+V in the chat to attach it.
+**WhatsApp, Discord, Telegram, email** or just copying, and **you send it**: the app never sends anything. If the server
+has mods, it also prepares the zip with them and its installer, which you paste in the chat with Ctrl+V. In Discord you
+paste both, first the message and then the zip; the app tells you the steps.
 
-And when somebody cannot get in, the app says **who and why** (not on the whitelist, banned, the server is full,
-another version or missing mods), with the button that fixes it when there is one.
+And when somebody cannot get in, the app says **who and why** (not on the whitelist, banned, the server is full
+or missing mods), with the button that fixes it when there is one. When it is the Minecraft version, the server does not
+say so: that is why the message tells them which one they need.
 
 <img src="docs/media/en/invite.gif" width="900" alt="A player without the mods cannot join, the notice says so, and Invite sends them the message and the zip">
 

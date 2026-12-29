@@ -2204,7 +2204,8 @@ mensaje, nunca en ese enlace, y una prueba lo comprueba.
 
 **Quién no pudo entrar.** `JoinRejection.Read` lee la consola y dice quién y por qué. Las frases son las que se
 capturaron de servidores reales, no las que uno esperaría. Una línea que no se reconoce se enseña con lo que dijo el
-servidor, sin inventar el motivo. `JoinNoticeViewModel` se queda con el último rechazo, ofrece un arreglo solo cuando lo
+servidor, sin inventar el motivo. Un cliente con otra versión de Minecraft no deja ninguna línea, así que de él no se
+puede avisar: por eso la invitación lleva la versión. `JoinNoticeViewModel` se queda con el último rechazo, ofrece un arreglo solo cuando lo
 hay (añadir a la lista blanca, quitar el baneo, subir el límite, mandar los mods) y se quita solo cuando esa persona
 entra o el servidor se para. Un «Disconnected» a secas no es un rechazo: solo se enseña en un servidor cuyos jugadores
 pueden necesitar mods, y como posibilidad. Un nombre de Bedrock no ofrece ni lista blanca ni mods.

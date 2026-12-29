@@ -370,7 +370,7 @@ void SceneViews()
     foreach (var (width, height) in new[] { (1600, 900), (1150, 720), (900, 560) })
     {
         w.Width = width; w.Height = height;
-        Reset(creative);
+        Reset(creative); Shot($"server-{width}");
         TurnedAway(creative, "lost connection: You are not white-listed on this server!");
         rec.Settle(300); Shot($"notice-{width}");
         creative.Invite.OpenCommand.Execute(null);

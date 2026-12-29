@@ -173,11 +173,13 @@ tus amigos. **Túneles** enseña todos los túneles de tu cuenta y arregla los q
 
 **Invitar**, al lado de la dirección, prepara el mensaje: la dirección, la versión, el tipo de servidor y si hacen
 falta mods. Si juegas también con Bedrock, dile con qué juega tu amigo y el mensaje lleva solo lo suyo. Luego eliges
-**WhatsApp, Discord, Telegram, el correo** o solo copiar; la app lo deja escrito y **tú lo envías**. Si el servidor
-tiene mods, el zip con ellos y su instalador queda copiado: pulsa Ctrl+V en el chat para adjuntarlo.
+**WhatsApp, Discord, Telegram, el correo** o solo copiar, y **tú lo envías**: la app nunca manda nada. Si el servidor
+tiene mods, prepara también el zip con ellos y su instalador, que se pega en el chat con Ctrl+V. En Discord se pegan
+los dos, primero el mensaje y luego el zip; la app dice los pasos.
 
 Y si alguien no consigue entrar, la app dice **quién y por qué** (no está en la lista blanca, está baneado, el
-servidor está lleno, otra versión o le faltan los mods), con el botón que lo arregla cuando lo hay.
+servidor está lleno o le faltan los mods), con el botón que lo arregla cuando lo hay. Si lo que falla es la versión de
+Minecraft, el servidor no lo cuenta: por eso el mensaje dice cuál hace falta.
 
 <img src="docs/media/es/invite.gif" width="900" alt="Un jugador sin los mods no puede entrar, el aviso lo dice, y desde Invitar se le mandan el mensaje y el zip">
 

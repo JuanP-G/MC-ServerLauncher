@@ -2097,7 +2097,8 @@ the message, never in that link, and a test checks it.
 
 **Who could not get in.** `JoinRejection.Read` reads the console and says who and why. Its sentences are the ones
 captured from real servers, not the ones one would expect. A line it does not recognise is shown with what the server
-said, without making up the reason. `JoinNoticeViewModel` keeps the last rejection, offers a fix only when there is one
+said, without making up the reason. A client with another Minecraft version leaves no line at all, so nothing can be shown
+for it: the invitation carries the version instead. `JoinNoticeViewModel` keeps the last rejection, offers a fix only when there is one
 (add to the whitelist, lift the ban, raise the limit, send the mods) and goes away by itself when that person joins or
 the server stops. A bare "Disconnected" is not a rejection: it is shown only on a server whose players may need mods, and
 as a possibility. A Bedrock name is offered neither the whitelist nor the mods.
