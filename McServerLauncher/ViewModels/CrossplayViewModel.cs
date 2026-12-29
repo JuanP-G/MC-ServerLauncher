@@ -412,7 +412,8 @@ public sealed partial class CrossplayViewModel : ObservableObject
             if (TunnelAddressSync.Bedrock(tunnels, Config.BedrockPort) is not { } found)
             {
                 // Could not ask: what is on screen stays, but it no longer stays silently.
-                UiThread.Run(() => BedrockState = BedrockAddressState.Failed);
+                var unanswered = TunnelAddressSync.BedrockUnanswered(tunnels, PlayitKeys.Known().Count);
+                UiThread.Run(() => BedrockState = unanswered);
                 return;
             }
 

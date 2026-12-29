@@ -549,19 +549,27 @@ drives the real window with a simulated mouse and keyboard and shows nothing on 
 
 | Scene | What it makes |
 |---|---|
-| `tour`, `create`, `internet`, `network`, `mods`, `console`, `backups`, `update`, `invite` | The GIF of that name in `docs/media/en` and `docs/media/es` |
-| `screenshots` | `main.png`, `players.png`, `new-server.png` and `settings.png` of `docs/screenshots`, which are in English |
+| `tour`, `create`, `world`, `internet`, `network`, `mods`, `console`, `chat`, `backups`, `update`, `invite` | The GIF of that name in `docs/media/en` and `docs/media/es` |
+| `screenshots` | `main.png`, `players.png`, `player-profile.png`, `player-blocks.png`, `mods-plugins.png`, `new-server.png` and `settings.png` of `docs/screenshots`, which are in English |
 | `views` | Every section at rest, to look at them quickly. Not published |
 
-`install.gif`, the `modpack-*.png` and `mods-plugins.png` have no scene yet: they were captured another way.
+`install.gif` and the `modpack-*.png` have no scene yet: they were captured another way.
+
+The website has a still copy of `main.png`, shown until its simulation loads and in the picture of a shared link. After
+publishing a new `main.png`, run `python web/_tools/app_screenshot.py`, `python web/_tools/og_images.py` and
+`python web/_i18n/build.py`.
 
 - **It does not touch the data of whoever runs it.** Each recording has a temporary home that is deleted at the
   end, and the recorder refuses to start if the app would use a folder outside it. The servers and the Playit
-  account are made up.
-- **`tour`, `mods`, `create`, `internet`, `network`, `screenshots` and `views` use the Internet**: the store, the
+  account are made up. So are the players: they are called as the game's own skins and take their faces from
+  `web/_tools/mc-src/faces.png`, because the real ones would be those of whoever has that name. What a profile
+  shows is made up in `Play.cs`, with the pictures of the game that the website's simulation already has.
+- **`tour`, `mods`, `create`, `world`, `internet`, `network`, `screenshots` and `views` use the Internet**: the store, the
   list of Minecraft versions and the ping to Playit are the real ones of that moment, measured from that computer.
 - The window is loaded without its own code, which would open the real data. What that code does has to be
   repeated in `Program.cs` when a scene needs it, like the greyed rest of a command in the console.
+- For something that moves faster than a frame every 100 ms, like a message arriving in the chat, call `rec.Follow()`
+  right after starting it.
 - A scene is a method in `Program.cs`, its name in the `switch` there and in `GIFS` in `record.py`. When it says
   that a member is no longer in the app, that member was renamed: update the recorder.
 

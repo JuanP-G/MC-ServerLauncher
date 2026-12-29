@@ -25,8 +25,17 @@ class Signatures(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             collect_stats.collect_repo(pathlib.Path(folder), "2026-01-01", "token")
             saved = collect_stats.read_rows(pathlib.Path(folder) / "downloads.csv")
+            checksums = collect_stats.read_rows(pathlib.Path(folder) / "checksums.csv")
 
         self.assertEqual(["App-Setup.exe"], [r["asset"] for r in saved])
+        self.assertEqual(["App.AppImage.sha256", "SHA256SUMS.txt"], [r["asset"] for r in checksums])
+
+    def test_a_checksum_counts_for_the_system_that_updates_with_it(self):
+        names = ["SHA256SUMS.txt", "App.AppImage.sha256", "App-Intel.dmg.sha256", "App-AppleSilicon.dmg.sha256"]
+        rows = [{"date": "2026-01-01", "asset": n, "downloads": "5"} for n in names]
+
+        self.assertEqual({"Windows": 5, "Linux": 5, "macOS": 10},
+                         dict(stats_report.totals_on(rows, "2026-01-01")))
 
     def test_the_signatures_already_saved_are_left_out_of_the_totals(self):
         # Or the history would show a drop on the day they stopped being saved.

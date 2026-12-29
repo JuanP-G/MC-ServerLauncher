@@ -114,6 +114,13 @@ public class ViewBindingTests(AvaloniaFixture ui) : IDisposable
     }
 
     [Fact]
+    public void TheChatBindsEverythingItReads()
+    {
+        var misses = Misses(() => (new ServerChatView(), Server().Chat));
+        NoMisses(misses);
+    }
+
+    [Fact]
     public void ThePlayersPanelBindsEverythingItReads()
     {
         var misses = Misses(() => (new PlayersTabView(), Server().Players));

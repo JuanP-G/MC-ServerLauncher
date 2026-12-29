@@ -251,6 +251,36 @@ public class PlayitAccountStatusTests
         Assert.DoesNotContain(Localizer.Get("Pa_Inst_ReadOnly"), lane.Text);
     }
 
+    [Fact]
+    public void AStoppedServiceWhoseKeyCannotBeReadIsStillInstalled()
+    {
+        // Agent 1.1.0 onwards keeps the key for administrators: it used to be reported as not installed.
+        var lane = Installed(Build(new Input(ServiceInstalled: true, ServiceState: PlayitState.Stopped)));
+
+        Assert.False(lane.Absent);
+        Assert.Equal(Localizer.Get("Pa_Inst_Off") + " " + Localizer.Get("Pa_Inst_NoKey"), lane.Text);
+        Assert.Equal([LaneAction.StartService], lane.Actions);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ARunningOneWhoseKeyCannotBeReadClaimsNothingAboutItsTunnels(bool byHand)
+    {
+        // A service just installed runs while it waits to be set up: no agent and no tunnel yet.
+        var card = Build(new Input(ServiceInstalled: true, ServiceState: PlayitState.Running,
+            RunningByHand: byHand));
+        var lane = Installed(card);
+
+        Assert.False(lane.Absent);
+        Assert.Equal(Localizer.Get("Pa_Inst_RunningNoKey"), lane.Text);
+        Assert.Equal(AccountLevel.Idle, lane.Level);
+        // One opened by hand has no service to switch.
+        Assert.Equal(byHand ? [] : [LaneAction.StopService], lane.Actions);
+        // The headline is about the account in the app, which is not connected.
+        Assert.Equal(Localizer.Get("Pa_Head_None"), card.Headline);
+    }
+
     // --- both ways, and an old key ---
 
     [Fact]

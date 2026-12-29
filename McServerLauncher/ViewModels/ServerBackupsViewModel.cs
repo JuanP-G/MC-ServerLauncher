@@ -258,7 +258,9 @@ public partial class ServerBackupsViewModel : ObservableObject
         if (item is null) return;
 
         var confirmed = await Shell.Dialogs.ConfirmAsync(
-            Localizer.Format("Backup_ConfirmRestoreFmt", item.FileName),
+            Localizer.Format("Backup_ConfirmRestoreFmt", item.FileName)
+                + (SharedWorld.FolderOf(_server.Config) is null ? string.Empty
+                    : Environment.NewLine + Environment.NewLine + Localizer.Get("Shared_RestoreNote")),
             Localizer.Get("Backup_RestoreTitle"));
         if (!confirmed) return;
 

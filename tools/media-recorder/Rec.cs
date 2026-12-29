@@ -50,14 +50,45 @@ internal sealed class Rec
         Pump();
         BeforeSnap?.Invoke();
         Pump();
+        using var picture = Picture();
+        Keep(picture, ms, click);
+    }
+
+    private RenderTargetBitmap Picture()
+    {
+        var rtb = new RenderTargetBitmap(new PixelSize((int)_w.Width, (int)_w.Height), new Vector(96, 96));
+        rtb.Render(_w);
+        return rtb;
+    }
+
+    private void Keep(RenderTargetBitmap picture, int ms, int click)
+    {
         var file = $"f{_i:0000}.png";
-        using (var rtb = new RenderTargetBitmap(new PixelSize((int)_w.Width, (int)_w.Height), new Vector(96, 96)))
-        {
-            rtb.Render(_w);
-            rtb.Save(Path.Combine(_dir, file), new PngBitmapEncoderOptions());
-        }
+        picture.Save(Path.Combine(_dir, file), new PngBitmapEncoderOptions());
         _manifest.Add($"{file}\t{Cur.X:0}\t{Cur.Y:0}\t{ms}\t{click}");
         _i++;
+    }
+
+    /// <summary>
+    /// Follows something short that has just begun to move. The frames are written afterwards: writing one takes
+    /// longer than the whole movement.
+    /// </summary>
+    public void Follow(int ms = 220)
+    {
+        var frames = new List<(RenderTargetBitmap Picture, long At)>();
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        do
+        {
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            Pump();
+            frames.Add((Picture(), sw.ElapsedMilliseconds));
+            while (sw.ElapsedMilliseconds < frames[^1].At + 28) Thread.Sleep(1);
+        } while (sw.ElapsedMilliseconds < ms);
+        for (var k = 0; k < frames.Count; k++)
+        {
+            Keep(frames[k].Picture, (int)((k + 1 < frames.Count ? frames[k + 1].At : sw.ElapsedMilliseconds) - frames[k].At), 0);
+            frames[k].Picture.Dispose();
+        }
     }
 
     /// <summary>Lets time pass on screen: animations run, a frame every ~100 ms.</summary>

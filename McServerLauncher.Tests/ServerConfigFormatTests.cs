@@ -34,7 +34,7 @@ public class ServerConfigFormatTests : IDisposable
     private static readonly string[] ExpectedKeys =
     {
         "Id", "Name", "FolderPath", "JarFile", "Type", "GameVersion", "ModLoaderVersion",
-        "PreviousModLoaderVersion", "ModpackName", "ModpackVersion", "ForgeArgs",
+        "PreviousModLoaderVersion", "SharedWorldFolder", "ModpackName", "ModpackVersion", "ForgeArgs",
         "JavaPath", "MemoryMode", "MinRamGb", "MaxRamGb", "ExtraJvmArgs", "PlayitEnabled", "TunnelAddress",
         "BackupsEnabled", "BackupRetention", "AutoBackupEnabled", "BackupIntervalMinutes",
         "ManualBackupRetention", "IdleShutdownMinutes", "WakeOnDemand", "WakeOnlyForWhitelist",
@@ -47,7 +47,7 @@ public class ServerConfigFormatTests : IDisposable
     private static readonly string[] ExpectedNotificationKeys =
     {
         "Enabled", "PlayerJoined", "PlayerLeft", "PlayerDeath", "ServerCrashed", "AutoRestartGaveUp",
-        "IdleShutdown", "WokeOnDemand", "ColorInfo", "ColorSuccess", "ColorWarning", "ColorError"
+        "IdleShutdown", "WokeOnDemand", "WorldInGame", "ColorInfo", "ColorSuccess", "ColorWarning", "ColorError"
     };
 
     /// <summary>A server with nothing left at its default, so no field can hide behind one.</summary>

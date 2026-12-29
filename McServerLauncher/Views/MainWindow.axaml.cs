@@ -29,7 +29,13 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        _viewModel = new MainViewModel { Panels = new ServerPanels() };
+        _viewModel = new MainViewModel();
+        _viewModel.Panels = new ServerPanels
+        {
+            SavesFolder = SinglePlayerWorldReader.DefaultSavesFolder(),
+            WorldsAsCards = () => _viewModel.Settings.WorldsAsCards,
+            KeepWorldsAsCards = cards => _viewModel.Settings.WorldsAsCards = cards,
+        };
         DataContext = _viewModel;
         // Opened and not Loaded, which Avalonia also raises for a window that has never been shown: with
         // the app starting hidden, the warning below failed for want of a visible owner and was lost.
@@ -63,6 +69,9 @@ public partial class MainWindow : Window
             if (e.PropertyName == nameof(MainViewModel.SelectedServer))
                 ServerTabs.SelectedIndex = 0;
         };
+
+        // A name pressed in the chat: its profile is on the Players tab, which the chat knows nothing about.
+        AddHandler(ServerChatView.PlayerOpenedEvent, (_, _) => ServerTabs.SelectedItem = PlayersTab);
 
         InitCommandCompletion();
 

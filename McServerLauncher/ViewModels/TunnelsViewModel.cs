@@ -169,6 +169,17 @@ public partial class TunnelsViewModel : ObservableObject
     public bool IsConnected => Sources().Count > 0;
     public bool IsNotConnected => !IsConnected;
 
+    // What the installed Playit last said for itself, when its key cannot be read.
+    private InstalledReading _installed = InstalledReading.NotNeeded;
+
+    /// <summary>
+    /// Whether there are tunnels to show: read with a key, or told by the installed Playit's service.
+    /// </summary>
+    public bool CanReadTunnels => IsConnected || ToldTunnels;
+
+    // It answered, or it is off and these are the ones it had.
+    private bool ToldTunnels => _installed.Answer == InstalledAnswer.Running || _installed.Tunnels.Count > 0;
+
     private bool UsesAgent => !string.IsNullOrWhiteSpace(_appSettings.PlayitAgentSecretKey);
 
     // Whether Playit has answered at least once since the app opened. Until it has, a key on disk is
@@ -185,18 +196,23 @@ public partial class TunnelsViewModel : ObservableObject
         var sources = Sources();
         bool Has(PlayitConnection.SourceKind kind) => sources.Any(s => s.Kind == kind);
         var installed = sources.FirstOrDefault(s => s.Kind == PlayitConnection.SourceKind.InstalledAgent);
+        var refused = _refused.Contains(PlayitConnection.SourceKind.InstalledAgent);
+        // Asked for want of its key: one found in the user's folder may be an older agent's.
+        var asked = _installed.Answer != InstalledAnswer.NotNeeded;
 
         return PlayitAccountStatus.Build(new PlayitAccountStatus.Input(
             HasAppCode: Has(PlayitConnection.SourceKind.AppAgent),
             Agent: PlayitAgentRunner.Shared.State,
             AgentError: PlayitAgentRunner.Shared.LastError,
             AppRefused: _refused.Contains(PlayitConnection.SourceKind.AppAgent),
-            HasInstalledKey: installed is not null,
-            ServiceInstalled: PlayitManager.Shared.IsInstalled,
+            HasInstalledKey: ToldTunnels || (installed is not null && !(asked && refused)),
+            ServiceInstalled: PlayitManager.Shared.HasService || PlayitManager.Shared.RunningByHand,
             ServiceState: PlayitManager.Shared.State,
             RunningByHand: PlayitManager.Shared.RunningByHand,
-            InstalledRefused: _refused.Contains(PlayitConnection.SourceKind.InstalledAgent),
-            InstalledReadOnly: installed is not null && IsReadOnly(installed),
+            InstalledRefused: refused && !asked,
+            InstalledReadOnly: asked || (installed is not null && IsReadOnly(installed)),
+            Installed: _installed.Answer,
+            Found: PlayitManager.Shared.IsInstalled,
             HasSavedKey: Has(PlayitConnection.SourceKind.SavedKey),
             SavedRefused: _refused.Contains(PlayitConnection.SourceKind.SavedKey),
             Checking: sources.Count > 0 && !_hasReading)
@@ -255,6 +271,7 @@ public partial class TunnelsViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(IsConnected));
         OnPropertyChanged(nameof(IsNotConnected));
+        OnPropertyChanged(nameof(CanReadTunnels));
         OnPropertyChanged(nameof(AccountHeadline));
         OnPropertyChanged(nameof(AccountBrush));
         OnPropertyChanged(nameof(AccountNotice));
@@ -289,6 +306,8 @@ public partial class TunnelsViewModel : ObservableObject
         Ports = null;
         RaiseSummary();
         RaiseAccount();
+        // The installed Playit's tunnels do not depend on the account that was just let go.
+        if (ToldTunnels) _ = RefreshAsync();
     }
 
     [RelayCommand]
@@ -310,9 +329,23 @@ public partial class TunnelsViewModel : ObservableObject
         {
             ErrorText = Localizer.Format("Msg_PlayitServiceChangeFail",
                 ErrorMessages.Describe(ex));
+            RaiseAccount();
+            return;   // reading again would take the message away
         }
         RaiseAccount();
+
+        // A service just started takes some seconds to know its tunnels. One whose key can be read is
+        // not asked.
+        for (var attempt = 0; attempt < ServiceRetries; attempt++)
+        {
+            await RefreshAsync();
+            if (_installed.Answer is not (InstalledAnswer.Silent or InstalledAnswer.Connecting)) return;
+            await Task.Delay(ServiceRetryDelay);
+        }
     }
+
+    private const int ServiceRetries = 6;
+    private static readonly TimeSpan ServiceRetryDelay = TimeSpan.FromSeconds(3);
 
     [RelayCommand]
     private void OpenWeb() => BrowserLauncher.Open(AppLinks.PlayitTunnels);
@@ -335,7 +368,7 @@ public partial class TunnelsViewModel : ObservableObject
     public bool HasSuggestions => Suggestions.Count > 0;
 
     /// <summary>The table's empty state, shown only once the account has actually answered.</summary>
-    public bool ShowEmpty => IsConnected && LastRead is not null && !IsLoading && Rows.Count == 0
+    public bool ShowEmpty => CanReadTunnels && LastRead is not null && !IsLoading && Rows.Count == 0
         && !HasError;
 
     public string LastReadText => IsLoading
@@ -388,7 +421,7 @@ public partial class TunnelsViewModel : ObservableObject
         // Trouble first: the rows that need a decision should not be the ones scrolled out of sight.
         foreach (var row in report.Rows.OrderBy(r => r.Health == TunnelHealth.Ok)
             .ThenBy(r => r.Tunnel.Name, StringComparer.OrdinalIgnoreCase))
-            Rows.Add(new TunnelRowViewModel(this, row, CanChange(row.Tunnel.Id)));
+            Rows.Add(new TunnelRowViewModel(this, row, !row.Tunnel.FromService && CanChange(row.Tunnel.Id)));
         Suggestions.Clear();
         foreach (var s in report.Suggestions)
             Suggestions.Add(new TunnelSuggestionViewModel(this, s, CanFixHere(s, report)));
@@ -421,6 +454,7 @@ public partial class TunnelsViewModel : ObservableObject
     private async Task<Reading> ReadAsync()
     {
         var sources = Sources().ToList();
+        var asking = PlayitInstalledAgent.ReadAsync();
         AccountPorts? latest = null;
         var statuses = new string[sources.Count];
         var answers = await Task.WhenAll(sources.Select(async (source, index) =>
@@ -435,14 +469,29 @@ public partial class TunnelsViewModel : ObservableObject
             catch (Exception ex) { return (null, ex); }
         }));
         var reading = Merge(sources.Zip(answers, (s, a) => (s, a.Item1, a.Item2)).ToList());
+        _installed = await asking;
+        reading = reading with
+        {
+            Tunnels = PlayitTunnelCache.With(reading.Tunnels, _installed),
+            Error = ErrorWith(reading.Error, _installed, everyKeyRefused: reading.Refused.Count == sources.Count),
+        };
         // Not part of the reading: it says nothing about the tunnels. A reading that got nowhere keeps
         // what the last one said.
         if (reading.Error is null)
-            _statuses = sources.Select((s, n) => (NameKeyOf(s.Kind), statuses[n] ?? "")).ToList();
+            _statuses = [.. sources.Select((s, n) => (NameKeyOf(s.Kind), statuses[n] ?? "")),
+                ("Pa_Inst_Name", _installed.AccountStatus)];
         Ports = latest ?? Ports;
         _ = ReadPremiumPriceAsync();
         return reading;
     }
+
+    /// <summary>
+    /// What is left of a failure once the installed Playit has told its tunnels: they are enough for the
+    /// table when Playit refuses every key, and not when one could not be asked, which may hold more.
+    /// </summary>
+    internal static Exception? ErrorWith(Exception? error, InstalledReading installed, bool everyKeyRefused) =>
+        everyKeyRefused && (installed.Answer == InstalledAnswer.Running || installed.Tunnels.Count > 0)
+            ? null : error;
 
     /// <summary>Puts together what each source answered, in the order of the sources.</summary>
     /// <remarks>
@@ -567,7 +616,8 @@ public partial class TunnelsViewModel : ObservableObject
     private bool CanFixHere(TunnelSuggestion s, TunnelReport report) => s.Kind switch
     {
         TunnelSuggestionKind.DeleteOrphan or TunnelSuggestionKind.DeleteDuplicate
-            or TunnelSuggestionKind.DeleteLegacyBedrock => CanChange(s.TunnelId),
+            or TunnelSuggestionKind.DeleteLegacyBedrock => CanChange(s.TunnelId)
+                && !report.Rows.Any(r => r.Tunnel.FromService && r.Tunnel.Id == s.TunnelId),
         TunnelSuggestionKind.CreateJava or TunnelSuggestionKind.CreateBedrock => WritableKey() is not null,
         _ => true,   // a shared port is fixed on this machine, not in the account
     };
@@ -588,7 +638,7 @@ public partial class TunnelsViewModel : ObservableObject
     public async Task PrefetchAsync()
     {
         await Task.Delay(PrefetchDelay);
-        if (IsConnected && LastRead is null) await RefreshAsync();
+        if (LastRead is null) await RefreshAsync();
     }
 
     [RelayCommand]
@@ -596,7 +646,22 @@ public partial class TunnelsViewModel : ObservableObject
     {
         PlayitManager.Shared.RefreshState();   // whether the installed service is on, before the card says
         RaiseAccount();
-        if (!IsConnected) return;
+        if (!IsConnected)
+        {
+            // Installed and stopped raises no change event, so the card is drawn again once it is known.
+            await PlayitManager.Shared.RefreshStateAsync(force: true);
+            _installed = await PlayitInstalledAgent.ReadAsync();
+            RaiseAccount();
+            if (!CanReadTunnels)
+            {
+                // Its tunnels were on screen and it has been stopped since.
+                Rows.Clear();
+                Suggestions.Clear();
+                _drawn = "";
+                RaiseSummary();
+                return;
+            }
+        }
         if (_busy) { _refreshAgain = true; return; }
 
         _busy = true;
@@ -632,13 +697,13 @@ public partial class TunnelsViewModel : ObservableObject
             var tunnels = _renames.Apply(reading.Tunnels, DateTime.UtcNow);
             var servers = Snapshot();
             // Nothing new: keep the rows as they are, and leave the server cards alone.
-            var drawing = string.Join("|", tunnels) + string.Join("|", servers);
+            var drawing = string.Join("|", tunnels) + string.Join("|", servers) + _installed.IsPartial;
             if (drawing == _drawn && Rows.Count > 0)
             {
                 LastRead = DateTime.Now;
                 return;
             }
-            ShowReport(TunnelInventory.Build(tunnels, servers));
+            ShowReport(TunnelInventory.Build(tunnels, servers, _installed.IsPartial));
             _drawn = drawing;
 
             // The one thing synced without asking: each server's remembered address follows what the

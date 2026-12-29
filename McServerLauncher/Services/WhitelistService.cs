@@ -1,7 +1,4 @@
 using System.IO;
-using System.Net.Http;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using McServerLauncher.Localization;
@@ -15,8 +12,9 @@ namespace McServerLauncher.Services;
 /// </summary>
 public class WhitelistService
 {
-    private static readonly HttpClient Http = AppHttp.Create(TimeSpan.FromSeconds(15));
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+
+    private readonly PlayerUuids _uuids = new();
 
     /// <summary>One line of whitelist.json, whose keys are the lower-case ones Minecraft reads.</summary>
     private sealed class Entry
@@ -77,10 +75,7 @@ public class WhitelistService
         var entries = ReadEntries(folder);
         if (IsIn(entries, name, onlineMode)) return;
 
-        var uuid = onlineMode
-            ? await ResolveOnlineUuidAsync(name, ct)
-            : OfflineUuid(name);
-
+        var uuid = await _uuids.ResolveAsync(name, onlineMode, ct);
         if (uuid is null)
             throw new UserFacingException(
                 Localizer.Format("Msg_PlayerNotFoundMojang", name));
@@ -93,7 +88,7 @@ public class WhitelistService
 
     private static bool IsIn(List<Entry> entries, string name, bool onlineMode) => onlineMode
         ? entries.Any(e => e.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
-        : entries.Any(e => e.Uuid.Equals(OfflineUuid(name), StringComparison.OrdinalIgnoreCase));
+        : entries.Any(e => e.Uuid.Equals(PlayerUuids.Offline(name), StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Removes a player (by name) from whitelist.json.</summary>
     public void Remove(string folder, string name)
@@ -103,41 +98,5 @@ public class WhitelistService
         entries.RemoveAll(e => e.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         if (entries.Count != before)
             WriteEntries(folder, entries);
-    }
-
-    /// <summary>Resolves the (dashed) UUID of a name via the Mojang API. Null if it doesn't exist.</summary>
-    private async Task<string?> ResolveOnlineUuidAsync(string name, CancellationToken ct)
-    {
-        var resp = await Http.GetAsync($"https://api.mojang.com/users/profiles/minecraft/{Uri.EscapeDataString(name)}", HttpCompletionOption.ResponseHeadersRead, ct);
-        if (!resp.IsSuccessStatusCode)
-            return null;
-
-        var json = await AppHttp.ReadCappedStringAsync(resp.Content, AppHttp.MaxApiBytes, ct);
-        if (string.IsNullOrWhiteSpace(json))
-            return null;
-
-        using var doc = JsonDocument.Parse(json);
-        if (!doc.RootElement.TryGetProperty("id", out var idEl))
-            return null;
-
-        var id = idEl.GetString();
-        return string.IsNullOrEmpty(id) ? null : Dash(id);
-    }
-
-    /// <summary>Offline UUID (same as Java: UUID v3 of "OfflinePlayer:&lt;name&gt;").</summary>
-    public static string OfflineUuid(string name)
-    {
-        var hash = MD5.HashData(Encoding.UTF8.GetBytes("OfflinePlayer:" + name));
-        hash[6] = (byte)((hash[6] & 0x0f) | 0x30); // version 3
-        hash[8] = (byte)((hash[8] & 0x3f) | 0x80); // variant
-        return Dash(Convert.ToHexString(hash).ToLowerInvariant());
-    }
-
-    /// <summary>Converts a 32-hex UUID into the dashed 8-4-4-4-12 format.</summary>
-    private static string Dash(string hex32)
-    {
-        hex32 = hex32.Replace("-", "").ToLowerInvariant();
-        if (hex32.Length != 32) return hex32;
-        return $"{hex32[..8]}-{hex32[8..12]}-{hex32[12..16]}-{hex32[16..20]}-{hex32[20..]}";
     }
 }

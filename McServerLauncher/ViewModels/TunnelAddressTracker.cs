@@ -67,7 +67,8 @@ public sealed class TunnelAddressTracker
             var tunnels = await _api.TryGetTunnelsAsync(fresh);
             if (TunnelAddressSync.Java(tunnels, port.Value) is not { } found)
             {
-                _host.RunOnUi(() => _host.SetState(TunnelAddressState.Failed));
+                var unanswered = TunnelAddressSync.JavaUnanswered(tunnels, PlayitKeys.Known().Count);
+                _host.RunOnUi(() => _host.SetState(unanswered));
                 return;
             }
 

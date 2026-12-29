@@ -6,7 +6,7 @@ namespace McServerLauncher.Services;
 
 /// <summary>
 /// The events of one server's players on disk: <c>events/&lt;name&gt;.jsonl</c>, one file a player and
-/// one short JSON object a line.
+/// one short JSON object a line. What the server itself says is kept the same way, in a folder of its own.
 /// </summary>
 /// <remarks>
 /// Takes no lock: <see cref="PlayerHistoryStore"/> calls it under its own, which is what keeps an
@@ -21,7 +21,7 @@ internal sealed class PlayerEventLog
     // Set while writes are failing, so a full disk is logged once rather than at every chat line.
     private bool _failing;
 
-    public PlayerEventLog(string directory) => _folder = Path.Combine(directory, "events");
+    public PlayerEventLog(string directory, string folder = "events") => _folder = Path.Combine(directory, folder);
 
     private string PathOf(string key) => Path.Combine(_folder, key + ".jsonl");
 

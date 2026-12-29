@@ -186,10 +186,10 @@ public sealed partial class PerformanceSolutionsViewModel : ObservableObject, ID
             return blocked;
         }
 
-        return new SolutionRow(title, detail, Localizer.Get("Sol_Apply"), () =>
+        return new SolutionRow(title, detail, Localizer.Get("Sol_Apply"), async () =>
         {
-            _host.WriteProperties(new Dictionary<string, string> { [key] = advice.To.ToString()! });
-            return Task.FromResult<string?>(Localizer.Get("Sol_AppliedRestart"));
+            await _host.WritePropertiesAsync(new Dictionary<string, string> { [key] = advice.To.ToString()! });
+            return Localizer.Get("Sol_AppliedRestart");
         });
     }
 

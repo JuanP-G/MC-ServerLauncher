@@ -15,7 +15,10 @@ public enum NotificationKind
     IdleShutdown,
 
     /// <summary>A stopped server started itself because somebody tried to join.</summary>
-    WokeOnDemand
+    WokeOnDemand,
+
+    /// <summary>The player opened in their game the world a stopped server shares with it.</summary>
+    WorldInGame
 }
 
 /// <summary>How serious a notification is, which is what decides its colour.</summary>
@@ -79,6 +82,9 @@ public partial class NotificationSettings : ObservableObject
     [ObservableProperty]
     private bool _wokeOnDemand = true;
 
+    [ObservableProperty]
+    private bool _worldInGame = true;
+
     // --- Colours, one per level ---
     // Stored as hex strings rather than a colour type on purpose: this class is serialized straight
     // to settings.json, and a string is what survives that unchanged and stays readable to somebody
@@ -133,6 +139,7 @@ public partial class NotificationSettings : ObservableObject
         NotificationKind.AutoRestartGaveUp => AutoRestartGaveUp,
         NotificationKind.IdleShutdown => IdleShutdown,
         NotificationKind.WokeOnDemand => WokeOnDemand,
+        NotificationKind.WorldInGame => WorldInGame,
         _ => true
     };
 
@@ -151,6 +158,7 @@ public partial class NotificationSettings : ObservableObject
         AutoRestartGaveUp = AutoRestartGaveUp,
         IdleShutdown = IdleShutdown,
         WokeOnDemand = WokeOnDemand,
+        WorldInGame = WorldInGame,
         // Strings, so sharing them would do no harm — but leaving them out would: the settings
         // dialog edits a clone and copies it back on OK, so a field missing here is a field the
         // user can change and watch revert. That is the failure this comment was written for.

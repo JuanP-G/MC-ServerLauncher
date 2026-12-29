@@ -71,11 +71,11 @@ public class PlayerAdminTests : IDisposable
     }
 
     [Fact]
-    public async Task OpNeedsTheServerRunningAndSaysSo()
+    public async Task KickNeedsTheServerRunningAndSaysSo()
     {
         var host = new FakeHost(_dir) { IsProcessRunning = false };
 
-        await Admin(host).OpAsync("Steve");
+        await Admin(host).KickAsync("Steve");
 
         Assert.Empty(host.Sent);
         Assert.Single(host.Said);
@@ -122,7 +122,7 @@ public class PlayerAdminTests : IDisposable
         Assert.True(await Admin(host).AddToWhitelistAsync("Ana"));
 
         Assert.Equal(["whitelist reload"], host.Sent);
-        Assert.Contains(WhitelistService.OfflineUuid("Ana"), File.ReadAllText(Path.Combine(_dir, "whitelist.json")));
+        Assert.Contains(PlayerUuids.Offline("Ana"), File.ReadAllText(Path.Combine(_dir, "whitelist.json")));
         Assert.Single(new WhitelistService().ReadNames(_dir));
 
         await Admin(host).RemoveFromWhitelistAsync("Ana");

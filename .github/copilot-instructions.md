@@ -100,7 +100,8 @@ merged yet, ask the maintainer before rewriting it (it needs a force push).
 - **Horizon** is `Native` too, with its own differences: its console is vanilla's (nothing to normalise,
   only the notices on standard error that `HorizonConsole` lists), its configuration is `server.toml`
   (`HorizonConfig`: never write `server.properties`; changes go through Horizon's own `config set`, which
-  `ServerPropertiesService.Update` already does for it), and a child process does the work
+  `ServerPropertiesService.Update` already does for it; on the UI thread always `UpdateAsync`, since it waits
+  for another program), and a child process does the work
   (`ChildProcess`). So ask for the type, not `IsNative`, where the two differ.
 
 ## Code style
@@ -225,7 +226,8 @@ something visual use the line icons in `docs/media/icons/`, as the README featur
   `web/_i18n/strings.json`, `web/assets/site.js` or `site.css`, run `python web/_i18n/build.py` and commit
   the result; the `web-pages` job in `tests.yml` fails if the committed pages differ from a fresh build.
   The landing's simulation of the app takes its texts from the resx: at every release, and when a screen it
-  shows changes, run `python web/_tools/demo_assets.py` before it.
+  shows changes, run `python web/_tools/demo_assets.py` before it. After a new `docs/screenshots/main.png`, run
+  `python web/_tools/app_screenshot.py` and `python web/_tools/og_images.py` before it too.
 - **The architecture diagrams are generated from `docs/diagrams/diagrams.json`**, in both languages. When
   a change moves or renames code a diagram cites, or changes what a flow sends or receives, edit that file,
   run `python docs/diagrams/build.py` and commit `docs/diagrams/img/`. `DiagramReferenceTests` fails when a

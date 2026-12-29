@@ -1,0 +1,87 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:McServerLauncher.Localization"
+             xmlns:ic="using:FluentIcons.Avalonia"
+             x:Class="McServerLauncher.Views.WorldPickerView">
+
+    <!-- The worlds this computer's Minecraft has saved, as rows or as cards with their picture. Built by
+         the code, since there are as many as the folder has. -->
+    <UserControl.Styles>
+        <Style Selector="Button.world">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="{StaticResource SurfaceCard}" />
+            <Setter Property="BorderBrush" Value="{StaticResource SurfaceEdge}" />
+            <Setter Property="ClipToBounds" Value="True" />
+        </Style>
+        <Style Selector="Button.world:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource SurfaceChip}" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentSelected}" />
+        </Style>
+        <!-- One that cannot be used stays readable: what it says is why. -->
+        <Style Selector="Button.world:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource SurfaceCard}" />
+            <Setter Property="BorderBrush" Value="{StaticResource SurfaceEdge}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        </Style>
+        <Style Selector="Border.choose">
+            <Setter Property="Padding" Value="16,6" />
+            <Setter Property="Margin" Value="12,0,0,0" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="{DynamicResource AccentButtonBackground}" />
+        </Style>
+        <Style Selector="Border.choose > TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource AccentButtonForeground}" />
+        </Style>
+        <Style Selector="ToggleButton.look">
+            <Setter Property="Padding" Value="9,7" />
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel Spacing="4">
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{loc:Loc World_PickTitle}" FontSize="16" FontWeight="SemiBold"
+                       TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <WrapPanel Grid.Column="1" ItemSpacing="8" LineSpacing="8" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                    <ToggleButton x:Name="ListButton" Classes="look" ToolTip.Tip="{loc:Loc World_AsList}"
+                                  AutomationProperties.Name="{loc:Loc World_AsList}" Click="ListButton_Click">
+                        <ic:FluentIcon Icon="TextBulletList" FontSize="16" />
+                    </ToggleButton>
+                    <ToggleButton x:Name="CardsButton" Classes="look" ToolTip.Tip="{loc:Loc World_AsCards}"
+                                  AutomationProperties.Name="{loc:Loc World_AsCards}" Click="CardsButton_Click">
+                        <ic:FluentIcon Icon="Grid" FontSize="16" />
+                    </ToggleButton>
+                </StackPanel>
+                <Button x:Name="RefreshButton" ToolTip.Tip="{loc:Loc World_Refresh}"
+                        AutomationProperties.Name="{loc:Loc World_Refresh}" Padding="9,7" Click="Refresh_Click">
+                    <ic:FluentIcon Icon="ArrowClockwise" FontSize="16" />
+                </Button>
+                <Button x:Name="FolderButton" Click="Folder_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ic:FluentIcon Icon="FolderOpen" FontSize="16" />
+                        <TextBlock Text="{loc:Loc World_OtherFolder}" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="ZipButton" Click="Zip_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ic:FluentIcon Icon="FolderZip" FontSize="16" />
+                        <TextBlock Text="{loc:Loc World_OtherZip}" />
+                    </StackPanel>
+                </Button>
+            </WrapPanel>
+        </Grid>
+        <TextBlock x:Name="Description" Text="{loc:Loc World_PickDesc}" FontSize="12" Opacity="0.75" TextWrapping="Wrap" />
+        <ProgressBar x:Name="Busy" IsVisible="False" Height="4" Margin="0,6,0,0" />
+        <TextBlock x:Name="StatusText" FontSize="12" Opacity="0.75" TextWrapping="Wrap" IsVisible="False" Margin="0,6,0,0" />
+        <TextBlock x:Name="ErrorText" FontSize="12" TextWrapping="Wrap" IsVisible="False" Margin="0,6,0,0"
+                   Foreground="{StaticResource SemanticWarn}" />
+        <StackPanel x:Name="Rows" Spacing="8" Margin="0,8,0,0" />
+        <WrapPanel x:Name="Cards" ItemSpacing="12" LineSpacing="12" Margin="0,8,0,0" IsVisible="False" />
+    </StackPanel>
+</UserControl>

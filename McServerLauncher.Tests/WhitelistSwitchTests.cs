@@ -113,7 +113,7 @@ public class WhitelistSwitchTests(AvaloniaFixture ui) : IDisposable
         await Run(server, "AddToWhitelist");
 
         Assert.Equal(new[] { "Alex" }, new WhitelistService().ReadNames(_folder));
-        Assert.Contains(WhitelistService.OfflineUuid("Alex"),
+        Assert.Contains(PlayerUuids.Offline("Alex"),
             File.ReadAllText(Path.Combine(_folder, "whitelist.json")));
     }
 

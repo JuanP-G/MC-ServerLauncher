@@ -5,12 +5,12 @@ using System.Text;
 namespace McServerLauncher.Services;
 
 /// <summary>
-/// Reads one number out of a gzipped NBT file, the format Minecraft saves its world data in.
+/// Reads a few values out of a gzipped NBT file, the format Minecraft saves its world data in.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Only reading, and only a long at a known path. Everything else in the file is skipped without
-/// being kept. That is all the app needs from it, and not reason enough to take on a library.
+/// Only reading, and only a long at a known path or some plain values of the root. Everything else in
+/// the file is skipped without being kept. That is all the app needs from it, and not reason enough to take on a library.
 /// </para>
 /// <para>
 /// <strong>It never throws.</strong> A world file is somebody's save: it can be truncated by a
@@ -60,6 +60,73 @@ public static class NbtReader
             return null;
         }
     }
+
+    /// <summary>
+    /// The values of the root compound called one of <paramref name="names"/>: a number, a text or a
+    /// list of numbers, the last as <c>double[]</c>. Empty when the file cannot be read.
+    /// </summary>
+    public static IReadOnlyDictionary<string, object> ReadRoot(string file, params string[] names)
+    {
+        var found = new Dictionary<string, object>(StringComparer.Ordinal);
+        try
+        {
+            using var stream = new FileStream(file, FileMode.Open, FileAccess.Read,
+                FileShare.ReadWrite | FileShare.Delete);
+            using var gz = new GZipStream(stream, CompressionMode.Decompress);
+            using var reader = new BinaryReader(new BufferedStream(gz), Encoding.UTF8);
+
+            if (reader.ReadByte() != TagCompound) return found;
+            SkipString(reader);
+
+            while (found.Count < names.Length)
+            {
+                var type = reader.ReadByte();
+                if (type == TagEnd) break;
+                var name = ReadString(reader);
+                if (Array.IndexOf(names, name) < 0) Skip(reader, type, 1);
+                else if (Value(reader, type) is { } value) found[name] = value;
+            }
+            return found;
+        }
+        catch
+        {
+            // Half a file says half the truth: better none of it.
+            return new Dictionary<string, object>();
+        }
+    }
+
+    private static object? Value(BinaryReader reader, byte type)
+    {
+        if (type == TagString) return ReadString(reader);
+        if (Number(reader, type) is { } number) return number;
+        if (type != TagList)
+        {
+            Skip(reader, type, 1);
+            return null;
+        }
+
+        var element = reader.ReadByte();
+        var count = Length(reader);
+        var numbers = new List<double>();
+        for (var i = 0; i < count; i++)
+        {
+            if (numbers.Count < 16 && Number(reader, element) is { } n) numbers.Add(n);
+            else Skip(reader, element, 2);
+        }
+        return numbers.ToArray();
+    }
+
+    /// <summary>The number of this type, or null with nothing read when it is not one.</summary>
+    private static double? Number(BinaryReader reader, byte type) => type switch
+    {
+        TagByte => (sbyte)reader.ReadByte(),
+        TagShort => (short)((reader.ReadByte() << 8) | reader.ReadByte()),
+        TagInt => ReadBigEndianInt(reader),
+        TagLong => ReadBigEndianLong(reader),
+        TagFloat => BitConverter.Int32BitsToSingle(ReadBigEndianInt(reader)),
+        TagDouble => BitConverter.Int64BitsToDouble(ReadBigEndianLong(reader)),
+        _ => null
+    };
 
     private const byte TagEnd = 0, TagByte = 1, TagShort = 2, TagInt = 3, TagLong = 4, TagFloat = 5,
         TagDouble = 6, TagByteArray = 7, TagString = 8, TagList = 9, TagCompound = 10,

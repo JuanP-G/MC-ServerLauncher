@@ -382,6 +382,10 @@ internal sealed class BackupCoordinator : IDisposable
         try
         {
             var log = new Progress<string>(_host.Say);
+            // Only half of a world the player has open in their game is on disk, and a copy of it would be
+            // one more backup that does not work.
+            if (!_host.IsProcessRunning && SharedWorld.IsOpenElsewhere(Config))
+                throw new UserFacingException(Localizer.Get("Shared_InUse"));
             if (!_host.IsProcessRunning)
                 return await _service.CreateBackupAsync(Config, trigger, log, ct: copying.Token);
 

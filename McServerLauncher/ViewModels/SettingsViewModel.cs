@@ -90,6 +90,20 @@ public partial class SettingsViewModel : ObservableObject
     /// </summary>
     internal Action<AppSettings>? SaveOverride { get; set; }
 
+    /// <summary>
+    /// How the new-server panel shows the person's worlds. Changed there and not in Settings, but kept here
+    /// so that there is one writer of the file.
+    /// </summary>
+    internal bool WorldsAsCards
+    {
+        get => _settings.WorldsAsCards;
+        set
+        {
+            _settings.WorldsAsCards = value;
+            Persist();
+        }
+    }
+
     // ---------------------------------------------------------------- pages
 
     [ObservableProperty]

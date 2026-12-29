@@ -16,6 +16,20 @@ public record PlayitTunnel(
     /// <summary>What Playit announced it will do to this tunnel, or null.</summary>
     public ExpireNotice? Expiry { get; init; }
 
+    /// <summary>
+    /// Told by the installed Playit's service, not read with a key: there is nothing to change it with.
+    /// </summary>
+    public bool FromService { get; init; }
+
+    /// <summary>
+    /// False for a tunnel the service told about: it gives the local port and not the protocol, so
+    /// whether it is a server's Java tunnel or its Bedrock one depends on which of the two uses that port.
+    /// </summary>
+    public bool KnowsProtocol => Proto != UnknownProtocol;
+
+    /// <summary>The <c>Proto</c> of a tunnel nobody gave one for.</summary>
+    public const string UnknownProtocol = "";
+
     /// <summary>A tunnel for Bedrock 26.60 and later. Its token is never kept on this record.</summary>
     public bool IsNetherNet => Type is NetherNetType or "nethernet-with-signaling";
 
@@ -42,6 +56,12 @@ public record PlayitTunnel(
     /// <summary>The reason given to a tunnel Playit has not allocated and has said nothing about.</summary>
     public const string PendingReason = "pending";
 }
+
+/// <summary>
+/// The tunnels that could be read when there may be more: the installed Playit holds some and did not
+/// answer. What is in it can be believed; what is missing cannot be taken for "there is none".
+/// </summary>
+public sealed class PartialTunnelList(IEnumerable<PlayitTunnel> tunnels) : List<PlayitTunnel>(tunnels);
 
 /// <summary>Which of the two agents on this machine a tunnel belongs to.</summary>
 public enum TunnelOwner

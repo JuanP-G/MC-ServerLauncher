@@ -79,6 +79,7 @@ The GitHub release is written from the same file, so the app and GitHub say the 
   GIFs and screenshots that show it (`docs/media/en` **and** `es`, `docs/screenshots`) and update the website's
   simulation (`web/assets/demo/demo.js`, `demo.css`; then `demo_assets.py` and `build.py`). Do both in the same
   pull request, without waiting to be asked. `python tools/visual-docs/check.py` says which ones; CI runs it.
+  After a new `main.png`, also `python web/_tools/app_screenshot.py` and `og_images.py`, before `build.py`.
 - The architecture diagrams are generated from `docs/diagrams/diagrams.json`: after changing code a flow
   cites or what it sends, edit it, run `python docs/diagrams/build.py` and commit `docs/diagrams/img/`.
 - `web/news.json` **expires** (60 days, written by `tools\signing\sign-news.ps1`): renew it, raising `seq`,

@@ -4,8 +4,13 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Headless;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using CommunityToolkit.Mvvm.Input;
 using McServerLauncher.Behaviors;
 using McServerLauncher.Controls;
+using McServerLauncher.Models;
+using McServerLauncher.Services;
+using McServerLauncher.ViewModels;
+using McServerLauncher.Views;
 using Xunit;
 
 namespace McServerLauncher.Tests;
@@ -46,6 +51,50 @@ public class MotionRestartTests(AvaloniaFixture ui)
         }
 
         return done;
+    }
+
+    /// <summary>A message comes in from its side, and what was there goes up instead of jumping.</summary>
+    [Fact]
+    public void AChatMessageSlidesInAndTheRestMakeRoom()
+    {
+        Window window = null!;
+        ListBox list = null!;
+        ServerChatViewModel chat = null!;
+        var folder = Path.Combine(Path.GetTempPath(), "mcl-chatmotion-" + Guid.NewGuid().ToString("N"));
+        using var store = new PlayerHistoryStore(folder, () => new PlayerHistorySettings(), () => DateTime.UtcNow);
+        ui.Run(() =>
+        {
+            chat = new ServerChatViewModel(new(), new ChatHost(() => ServerState.Running, _ => { }, () => false,
+                () => new HashSet<string>(), () => ".", () => store, _ => { }, () => null, new RelayCommand(() => { })));
+            var view = new ServerChatView { DataContext = chat };
+            AvaloniaFixture.WithoutIcons(view);
+            window = new Window { Content = view, Width = 900, Height = 300 };
+            window.Show();
+            list = view.FindControl<ListBox>("ChatList")!;
+        });
+        Assert.True(Until(() => chat.Reading.IsCompleted && list.ItemsPanelRoot is not null));
+        for (var i = 0; i < 20; i++) Say("<Alice> hola");
+        Assert.True(Until(() => Up() == 0 && Side() == 0));
+
+        foreach (var (line, side) in new[] { ("<Alice> uno", -1), ("[Server] dos", 1), ("<Alice> tres", -1) })
+        {
+            double farthest = 0, highest = 0;
+            Say(line);
+            Assert.True(Until(() =>
+            {
+                if (Math.Abs(Side()) > Math.Abs(farthest)) farthest = Side();
+                highest = Math.Max(highest, Up());
+                return farthest != 0 && highest > 0;
+            }), $"{line}: side {farthest}, up {highest}");
+            Assert.Equal(side, Math.Sign(farthest));
+            Assert.True(Until(() => Up() == 0 && Side() == 0));
+        }
+        ui.Run(window.Close);
+
+        void Say(string body) => Change(() => chat.Take(new ConsoleLine("[12:00:00] [Server thread/INFO]: " + body, ConsoleLineKind.Chat)));
+        double Up() => list.ItemsPanelRoot?.RenderTransform?.Value.M32 ?? 0;
+        double Side() => list.ContainerFromIndex(list.ItemCount - 1)?.GetVisualDescendants().OfType<Grid>()
+            .FirstOrDefault(g => g.Classes.Contains("arriving"))?.RenderTransform?.Value.M31 ?? 0;
     }
 
     [Fact]

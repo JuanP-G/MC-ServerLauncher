@@ -32,6 +32,18 @@ public sealed record PlayerStats(long PlayTicks, long Deaths, long MobKills, lon
     /// </remarks>
     public IReadOnlyList<StatEntry> Used { get; init; } = Array.Empty<StatEntry>();
 
+    /// <summary>Tools and armour worn out, by item, most first.</summary>
+    public IReadOnlyList<StatEntry> Broken { get; init; } = Array.Empty<StatEntry>();
+
+    /// <summary>Items picked up, by item, most first.</summary>
+    public IReadOnlyList<StatEntry> PickedUp { get; init; } = Array.Empty<StatEntry>();
+
+    /// <summary>Items thrown away, by item, most first.</summary>
+    public IReadOnlyList<StatEntry> Dropped { get; init; } = Array.Empty<StatEntry>();
+
+    /// <summary>Everything the game counts that is not about one item or mob, by its id.</summary>
+    public IReadOnlyList<StatEntry> Custom { get; init; } = Array.Empty<StatEntry>();
+
     /// <summary>Items crafted, by item, most first.</summary>
     public IReadOnlyList<StatEntry> Crafted { get; init; } = Array.Empty<StatEntry>();
 
@@ -84,27 +96,19 @@ public sealed record PlayerStats(long PlayTicks, long Deaths, long MobKills, lon
 public static class PlayerStatsReader
 {
     /// <summary>
-    /// How many entries of each category are kept.
+    /// How many entries of each category are kept: far more than any game has, so it only stops a file
+    /// that is not what it says it is.
     /// </summary>
     /// <remarks>
-    /// A long-running player touches hundreds of block types, and nobody reads past the first few.
-    /// Cutting here rather than in the view means the rest is never turned into objects at all.
+    /// The totals are added up from these lists, and the profile shows them whole. It used to be 200,
+    /// which a player with a few mods goes past: the rest was missing from both.
     /// </remarks>
-    private const int MaxEntries = 200;
+    private const int MaxEntries = 20_000;
 
     public static PlayerStats? Read(string serverFolder, string? uuid)
     {
-        if (string.IsNullOrWhiteSpace(uuid) || !Guid.TryParse(uuid, out var id)) return null;
-
-        var props = new ServerPropertiesService().Read(Path.Combine(serverFolder, "server.properties"));
-        var world = Path.Combine(serverFolder, ServerPropertiesService.GetLevelName(props));
-        var file = id.ToString("D") + ".json";
-
-        foreach (var path in new[] { Path.Combine(world, "players", "stats", file),
-            Path.Combine(world, "stats", file) })
-        {
-            if (File.Exists(path) && Parse(ReadShared(path)) is { } stats) return stats;
-        }
+        foreach (var path in PlayerDataFiles.Of(serverFolder, uuid, PlayerDataKind.Stats))
+            if (Parse(PlayerDataFiles.ReadText(path)) is { } stats) return stats;
         return null;
     }
 
@@ -122,7 +126,10 @@ public static class PlayerStatsReader
                     Used = Category(stats, "minecraft:used"),
                     Crafted = Category(stats, "minecraft:crafted"),
                     Killed = Category(stats, "minecraft:killed"),
-                    KilledBy = Category(stats, "minecraft:killed_by")
+                    KilledBy = Category(stats, "minecraft:killed_by"),
+                    Broken = Category(stats, "minecraft:broken"),
+                    PickedUp = Category(stats, "minecraft:picked_up"),
+                    Dropped = Category(stats, "minecraft:dropped")
                 };
 
             long Get(string key) =>
@@ -146,6 +153,10 @@ public static class PlayerStatsReader
                 Crafted = Category(stats, "minecraft:crafted"),
                 Killed = Category(stats, "minecraft:killed"),
                 KilledBy = Category(stats, "minecraft:killed_by"),
+                Broken = Category(stats, "minecraft:broken"),
+                PickedUp = Category(stats, "minecraft:picked_up"),
+                Dropped = Category(stats, "minecraft:dropped"),
+                Custom = Category(stats, "minecraft:custom"),
                 Jumps = Get("minecraft:jump"),
                 DamageDealt = Get("minecraft:damage_dealt"),
                 DamageTaken = Get("minecraft:damage_taken"),
@@ -177,19 +188,5 @@ public static class PlayerStatsReader
             .ThenBy(e => e.Id, StringComparer.Ordinal)
             .Take(MaxEntries)
             .ToList();
-    }
-
-    private static string? ReadShared(string path)
-    {
-        try
-        {
-            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            using var reader = new StreamReader(fs);
-            return reader.ReadToEnd();
-        }
-        catch
-        {
-            return null;
-        }
     }
 }

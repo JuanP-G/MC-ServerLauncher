@@ -44,7 +44,13 @@ python tools/stats_report.py ../stats-data
 
 Muestra descargas por sistema y versión, cuánto han crecido en 7 y 30 días (aparece `n/d` hasta que
 haya fotos de esa antigüedad), visitas al repositorio y de dónde vienen. Los CSV (`downloads.csv`,
-`repo.csv`, `views.csv`, `clones.csv`, `referrers.csv`, `paths.csv`) se abren tal cual en una hoja de cálculo.
+`checksums.csv`, `repo.csv`, `views.csv`, `clones.csv`, `referrers.csv`, `paths.csv`) se abren tal cual en una
+hoja de cálculo.
+
+`checksums.csv` separa las actualizaciones de las descargas nuevas: cuando la app se actualiza baja también la
+suma de su paquete (`SHA256SUMS.txt` en Windows, `<paquete>.sha256` en Linux y macOS), y casi nadie más lo hace.
+Es una estimación, porque los robots bajan un par de veces cada archivo de una versión; en macOS son la mayor
+parte de la cuenta. Mira cuánto crece, no el total.
 
 ## Dónde estar para que te encuentren
 

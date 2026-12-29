@@ -6,11 +6,41 @@
              xmlns:conv="using:McServerLauncher.Converters"
              xmlns:views="using:McServerLauncher.Views"
              xmlns:loc="using:McServerLauncher.Localization"
+             xmlns:controls="using:McServerLauncher.Controls"
              xmlns:ic="using:FluentIcons.Avalonia"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="McServerLauncher.Views.PlayersTabView"
              x:DataType="vm:ServerViewModel"
              x:CompileBindings="False">
+
+    <UserControl.Styles>
+        <!-- A player: the whole of it opens the profile, and lights up to say so. -->
+        <Style Selector="Border.playerrow">
+            <Setter Property="Background" Value="{StaticResource SurfaceEdgeSoft}" />
+            <Setter Property="BorderBrush" Value="{StaticResource SurfaceEdge}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style Selector="Border.playerrow:pointerover">
+            <Setter Property="Background" Value="{StaticResource SurfaceEdgeStrong}" />
+            <Setter Property="BorderBrush" Value="{StaticResource ButtonPressed}" />
+        </Style>
+        <!-- What opens the profile: over the whole row, and with nothing of its own to see but the
+             ring of the keyboard. The row is what lights up. -->
+        <Style Selector="Button.rowcover">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="Transparent" />
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.rowcover:pressed">
+            <Setter Property="RenderTransform" Value="none" />
+        </Style>
+    </UserControl.Styles>
 
     <Panel>
         <!-- A player's profile replaces the lists while it is open, the way a mod's
@@ -22,8 +52,9 @@
                 </DataTemplate>
             </ContentControl.DataTemplates>
         </ContentControl>
-        <ScrollViewer Margin="0,8,0,0" VerticalScrollBarVisibility="Auto" IsVisible="{Binding !History.HasDetails}">
-            <StackPanel>
+        <ScrollViewer Margin="0,6,0,0" VerticalScrollBarVisibility="Auto" IsVisible="{Binding !History.HasDetails}">
+            <!-- The 2 px at the top are for the first button, which rises under the pointer. -->
+            <StackPanel Margin="0,2,0,0">
                 <Grid Margin="4,0,4,8">
                     <TextBlock Text="{loc:Loc Players_Manage}" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" />
                     <Button HorizontalAlignment="Right" Padding="8,2" Command="{Binding RefreshPlayersCommand}">
@@ -34,92 +65,126 @@
                     </Button>
                 </Grid>
 
-                <!-- Connected -->
-                <Border Classes="card stat">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock FontWeight="SemiBold" Text="{loc:Loc Players_Connected}" />
-                            <TextBlock FontWeight="SemiBold" Text="{Binding ConnectedPlayers.Count, StringFormat=' ({0})'}" />
-                        </StackPanel>
-                        <TextBlock Classes="statLabel" Text="{loc:Loc Players_ConnectedHint}" />
-                        <ItemsControl ItemsSource="{Binding ConnectedPlayers}" Margin="0,6,0,0">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid Margin="0,3" ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{Binding}" VerticalAlignment="Center" />
-                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                                            <Button Content="OP" Padding="8,2"
-                                                    Command="{Binding DataContext.OpPlayerCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                    CommandParameter="{Binding}" />
-                                            <Button Content="{loc:Loc Kick}" Padding="8,2"
-                                                    Command="{Binding DataContext.KickPlayerCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                    CommandParameter="{Binding}" />
-                                            <Button Content="{loc:Loc Ban}" Padding="8,2" Background="{StaticResource DangerButton}" Foreground="White"
-                                                    Command="{Binding DataContext.BanPlayerCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                    CommandParameter="{Binding}" />
-                                        </StackPanel>
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
+                <!-- Said here as well as in the console, which is another tab. -->
+                <Border Classes="card stat" Background="{StaticResource SemanticDangerPanel}" IsVisible="{Binding HasProblem}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="rowaction" VerticalAlignment="Center" Command="{Binding DismissProblemCommand}"
+                                AutomationProperties.Name="{loc:Loc Tip_DismissNotice}">
+                            <ic:FluentIcon Icon="Dismiss" />
+                        </Button>
+                    </Grid>
                 </Border>
 
-                <!-- Everyone who has been on the server: last seen, and a click for the profile -->
+                <!-- Everybody the server knows, once each. What used to be a card per list (connected,
+                     operators, banned) is a filter over this one. -->
                 <Border Classes="card stat">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock FontWeight="SemiBold" Text="{loc:Loc History_Players}" />
-                            <TextBlock FontWeight="SemiBold" Text="{Binding History.Rows.Count, StringFormat=' ({0})'}" />
-                        </StackPanel>
-                        <TextBlock Classes="statLabel" TextWrapping="Wrap" Text="{loc:Loc History_PlayersHint}" />
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <WrapPanel ItemSpacing="6" LineSpacing="6" VerticalAlignment="Center">
+                                <Button Classes="chip" Classes.on="{Binding List.IsAll}" Content="{Binding List.AllText}" Command="{Binding List.ShowAllCommand}" />
+                                <Button Classes="chip" Classes.on="{Binding List.IsOnline}" Content="{Binding List.OnlineText}" Command="{Binding List.ShowOnlineCommand}" />
+                                <Button Classes="chip" Classes.on="{Binding List.IsOps}" Content="{Binding List.OpsText}" Command="{Binding List.ShowOpsCommand}" />
+                                <Button Classes="chip" Classes.on="{Binding List.IsBanned}" Content="{Binding List.BannedText}" Command="{Binding List.ShowBannedCommand}" />
+                            </WrapPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
+                                <Button Classes="chip menu" Classes.on="{Binding List.IsList}" Command="{Binding List.ShowAsListCommand}"
+                                        ToolTip.Tip="{loc:Loc Players_AsList}" AutomationProperties.Name="{loc:Loc Players_AsList}">
+                                    <ic:FluentIcon Icon="AppsList" />
+                                </Button>
+                                <Button Classes="chip menu" Classes.on="{Binding List.IsGrid}" Command="{Binding List.ShowAsGridCommand}"
+                                        ToolTip.Tip="{loc:Loc Players_AsGrid}" AutomationProperties.Name="{loc:Loc Players_AsGrid}">
+                                    <ic:FluentIcon Icon="Grid" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Classes="statLabel" TextWrapping="Wrap" Text="{loc:Loc Players_ListHint}" />
                         <TextBlock Classes="statLabel" TextWrapping="Wrap" Text="{loc:Loc History_Importing}"
                                    IsVisible="{Binding History.IsImporting}" />
                         <TextBlock Classes="statLabel" TextWrapping="Wrap" Text="{loc:Loc History_DisabledHint}"
                                    Foreground="{StaticResource SemanticWarn}" IsVisible="{Binding History.IsDisabled}" />
-                        <TextBox Margin="0,8,0,4" Text="{Binding History.Search}" PlaceholderText="{loc:Loc History_Search}" />
-                        <ItemsControl ItemsSource="{Binding History.Rows}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                                            Background="Transparent" Padding="6,5" Margin="0,1"
-                                            ToolTip.Tip="{Binding LastSeenTip}"
-                                            Command="{Binding DataContext.History.OpenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                            CommandParameter="{Binding}">
-                                        <Grid ColumnDefinitions="16,*,Auto,Auto">
-                                            <Ellipse Grid.Column="0" Width="8" Height="8" HorizontalAlignment="Left"
-                                                     Fill="{StaticResource SemanticOk}" IsVisible="{Binding IsOnline}" />
-                                            <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="2" Text="{Binding LastSeenText}" Opacity="0.7"
-                                                       VerticalAlignment="Center" Margin="12,0,8,0" />
-                                            <ic:FluentIcon Grid.Column="3" Icon="ChevronRight" Opacity="0.5" />
-                                        </Grid>
-                                    </Button>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </Border>
+                        <TextBox Text="{Binding List.Search}" PlaceholderText="{loc:Loc History_Search}" />
 
-                <!-- Operators -->
-                <Border Classes="card stat">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock FontWeight="SemiBold" Text="{loc:Loc Players_Ops}" />
-                            <TextBlock FontWeight="SemiBold" Text="{Binding OpPlayers.Count, StringFormat=' ({0})'}" />
-                        </StackPanel>
-                        <ItemsControl ItemsSource="{Binding OpPlayers}" Margin="0,6,0,0">
+                        <!-- The buttons lie over the one that opens the profile instead of inside it: a
+                             button inside a button would also press the outer one, and so would a space
+                             typed in the reason for a ban. -->
+                        <ItemsControl ItemsSource="{Binding List.RowsAsList}" IsVisible="{Binding List.IsList}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Margin="0,3" ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{Binding}" VerticalAlignment="Center" />
-                                        <Button Grid.Column="1" Content="{loc:Loc RemoveOp}" Padding="8,2"
-                                                Command="{Binding DataContext.DeopPlayerCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                CommandParameter="{Binding}" />
-                                    </Grid>
+                                    <Border Classes="playerrow" Margin="0,2">
+                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                                            <views:PlayerHeadView Width="36" Height="36" Margin="10,8,14,8" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1" Classes.asking="{Binding IsAskingBan}">
+                                                <!-- Docked, so that a long name is what gives way and not the buttons beside it. -->
+                                                <DockPanel HorizontalAlignment="Left" HorizontalSpacing="8">
+                                                    <Border Classes="badge danger" DockPanel.Dock="Right" IsVisible="{Binding IsBanned}"><TextBlock Text="{loc:Loc PlayerDetails_Banned}" /></Border>
+                                                    <Border Classes="badge" DockPanel.Dock="Right" IsVisible="{Binding IsOp}"><TextBlock Text="OP" /></Border>
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                </DockPanel>
+                                                <TextBlock Classes="statLabel" Text="{Binding RowText}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <ic:FluentIcon Grid.Column="3" Classes="go" Icon="ChevronRight" Margin="10,0,12,0" VerticalAlignment="Center" IsVisible="{Binding !IsAskingBan}" />
+                                            <Button Classes="rowaction rowcover" Grid.ColumnSpan="4" ToolTip.Tip="{Binding RowTip}"
+                                                    AutomationProperties.Name="{Binding OpenLabel}"
+                                                    Command="{Binding DataContext.History.OpenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}" />
+                                            <views:PlayerActionsView Grid.Column="2" Margin="8,8,0,8" VerticalAlignment="Center" Classes.asking="{Binding IsAskingBan}" />
+                                            <ContentControl Grid.Column="1" Grid.ColumnSpan="3" Content="{Binding Asking}" IsVisible="{Binding IsAskingBan}"
+                                                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                                                <ContentControl.DataTemplates>
+                                                    <DataTemplate DataType="vm:PlayerRowViewModel"><views:PlayerBanQuestion Padding="0,2,12,2" /></DataTemplate>
+                                                </ContentControl.DataTemplates>
+                                            </ContentControl>
+                                        </Grid>
+                                    </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+
+                        <ItemsControl ItemsSource="{Binding List.RowsAsCards}" IsVisible="{Binding List.IsGrid}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <controls:CardGridPanel MinCardWidth="210" Spacing="8" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <!-- Tall enough for the question about a ban, whether it is asked or not. -->
+                                    <Border Classes="playerrow" MinHeight="192">
+                                        <Panel>
+                                            <Button Classes="rowaction rowcover"  ToolTip.Tip="{Binding RowTip}"
+                                                    AutomationProperties.Name="{Binding OpenLabel}"
+                                                    Command="{Binding DataContext.History.OpenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}" />
+                                            <StackPanel Margin="10,16,10,10" Spacing="8" Classes.asking="{Binding IsAskingBan}">
+                                                <views:PlayerHeadView Width="72" Height="72" HorizontalAlignment="Center" IsHitTestVisible="False" />
+                                                <StackPanel Spacing="3" IsHitTestVisible="False">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                    <!-- Docked, for a long reason to be what gives way. -->
+                                                    <DockPanel HorizontalSpacing="6" HorizontalAlignment="Center">
+                                                        <Border Classes="badge danger" DockPanel.Dock="Right" IsVisible="{Binding IsBanned}"><TextBlock Text="{loc:Loc PlayerDetails_Banned}" /></Border>
+                                                        <Border Classes="badge" DockPanel.Dock="Right" IsVisible="{Binding IsOp}"><TextBlock Text="OP" /></Border>
+                                                        <TextBlock Classes="statLabel" Text="{Binding CardText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                    </DockPanel>
+                                                </StackPanel>
+                                                <views:PlayerActionsView HorizontalAlignment="Center" />
+                                            </StackPanel>
+                                            <ContentControl Content="{Binding Asking}" IsVisible="{Binding IsAskingBan}"
+                                                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                                                <ContentControl.DataTemplates>
+                                                    <DataTemplate DataType="vm:PlayerRowViewModel"><views:PlayerBanQuestion Classes="card" Padding="10" /></DataTemplate>
+                                                </ContentControl.DataTemplates>
+                                            </ContentControl>
+                                        </Panel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="{Binding List.EmptyText}" Opacity="0.7" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,14"
+                                   IsVisible="{Binding List.IsEmpty}" />
+                        <Button HorizontalAlignment="Center" Padding="10,3" Content="{loc:Loc PlayerDetails_ShowMore}"
+                                Command="{Binding List.ShowMoreCommand}" IsVisible="{Binding List.HasMore}" />
                     </StackPanel>
                 </Border>
 
@@ -161,38 +226,27 @@
                                 </StackPanel>
                             </Button>
                         </Grid>
-                        <ItemsControl ItemsSource="{Binding WhitelistPlayers}"
+                        <ItemsControl ItemsSource="{Binding List.Whitelisted}"
                                       Opacity="{Binding WhitelistEnabled, Converter={x:Static conv:BoolOpacityConverter.Instance}}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Margin="0,3" ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{Binding}" VerticalAlignment="Center" />
-                                        <Button Grid.Column="1" Content="{loc:Loc Remove}" Padding="8,2"
-                                                Command="{Binding DataContext.RemoveFromWhitelistCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                CommandParameter="{Binding}" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </Border>
-
-                <!-- Banned -->
-                <Border Classes="card stat">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock FontWeight="SemiBold" Text="{loc:Loc Players_Banned}" />
-                            <TextBlock FontWeight="SemiBold" Text="{Binding BannedPlayers.Count, StringFormat=' ({0})'}" />
-                        </StackPanel>
-                        <ItemsControl ItemsSource="{Binding BannedPlayers}" Margin="0,6,0,0">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid Margin="0,3" ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Text="{Binding}" VerticalAlignment="Center" />
-                                        <Button Grid.Column="1" Content="{loc:Loc Unban}" Padding="8,2"
-                                                Command="{Binding DataContext.PardonPlayerCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                CommandParameter="{Binding}" />
-                                    </Grid>
+                                    <Border Background="{StaticResource SurfaceChip}" CornerRadius="6" Padding="6,4,2,4">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <views:PlayerHeadView Width="24" Height="24" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                            <Button Classes="rowaction" VerticalAlignment="Center"
+                                                    ToolTip.Tip="{loc:Loc Remove}" AutomationProperties.Name="{loc:Loc Remove}"
+                                                    Command="{Binding DataContext.RemoveFromWhitelistCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding Name}">
+                                                <ic:FluentIcon Icon="Dismiss" FontSize="14" />
+                                            </Button>
+                                        </StackPanel>
+                                    </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

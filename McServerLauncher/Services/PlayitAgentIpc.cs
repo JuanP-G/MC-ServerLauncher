@@ -125,8 +125,11 @@ public static class PlayitAgentIpc
     /// A line it cannot parse makes the agent drop the connection, and in stdio mode that stops it.
     /// The request type is always one of this app's constants, never anything that came from outside.
     /// </remarks>
-    public static string Request(long requestId, string type) =>
-        $$$"""{"ipc_version":{{{Version}}},"request_id":{{{requestId}}},"request":{"type":"{{{type}}}"}}""";
+    /// <param name="requestId">Comes back in the answer.</param>
+    /// <param name="type">What is asked.</param>
+    /// <param name="version">The version the agent greeted with; the app's own agent speaks <see cref="Version"/>.</param>
+    public static string Request(long requestId, string type, int version = Version) =>
+        $$$"""{"ipc_version":{{{version}}},"request_id":{{{requestId}}},"request":{"type":"{{{type}}}"}}""";
 
     /// <summary>The state the agent was in when the app subscribed, or null when the answer has none.</summary>
     public static Snapshot? SnapshotOf(Response response)
