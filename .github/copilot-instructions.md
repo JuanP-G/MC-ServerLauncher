@@ -104,6 +104,15 @@ merged yet, ask the maintainer before rewriting it (it needs a force push).
   for another program), and a child process does the work
   (`ChildProcess`). So ask for the type, not `IsNative`, where the two differ.
 
+## Playit agents: the new one and the old ones
+- **Every stable agent Playit publishes is adapted to, and older ones keep working**: people have any version
+  installed. The only reason to drop one is a serious security hole in it, and then the app says so and asks
+  to update Playit.
+- That covers the agent the app downloads (`PlayitAgentRunner`, pinned) and the one the user installed
+  (`PlayitInstalledAgent`, any version), which is answered in the protocol version it greets with.
+- Tests keep the captured lines of every version supported: add the new one's, never replace the old ones.
+  Steps: "Adapt the app to a new Playit agent" in `docs/articles/contributing.md`.
+
 ## Code style
 **`.editorconfig` at the repo root is the source of truth** — formatting and naming are applied by the
 IDE and by `dotnet format McServerLauncher.sln`. Suggest code that already matches it. The rules worth

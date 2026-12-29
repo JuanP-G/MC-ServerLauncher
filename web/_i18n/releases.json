@@ -1,9 +1,9 @@
 {
   "_comment": "Títulos de las versiones para el listado de la portada en alemán, francés y portugués de Brasil. En GitHub cada release se titula «MC Server Launcher X — título en español / título en inglés»: la portada española enseña la primera mitad, la inglesa la segunda, y estas tres salen de aquí. Al publicar una versión se añade su entrada y se ejecuta build.py; mientras falte, esos idiomas enseñan el título inglés.",
   "v1.24.2": {
-    "de": "Freunde einladen, deine Welten als Server und Spieler-Chat",
-    "fr": "Invite tes amis, tes mondes en serveurs et chat des joueurs",
-    "pt": "Convide seus amigos, seus mundos como servidores e chat com jogadores"
+    "de": "Spieler-Chat, alle Spieler in einer Liste und Freunde einladen",
+    "fr": "Chat des joueurs, une seule liste et invite tes amis",
+    "pt": "Chat com jogadores, uma única lista e convide seus amigos"
   },
   "v1.24.1": {
     "de": "Modpacks und ein zuverlässigeres Playit",

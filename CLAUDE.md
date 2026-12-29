@@ -93,6 +93,9 @@ The GitHub release is written from the same file, so the app and GitHub say the 
 - A server type that is not Java (Pumpkin, Horizon) is `Native` in `ServerTypeCatalog`: ask `IsNative` instead of
   assuming a JVM or a `server.properties`, and never let the idle shutdown trust a console format it
   does not recognise ("Adding a server type" in `.github/copilot-instructions.md`).
+- **Each new Playit agent is adapted to, and the older ones keep working**: try the new one and one of each older
+  protocol, and keep their captured lines in the tests. A version is dropped only for a serious security hole, and
+  then the app says so ("Adapt the app to a new Playit agent" in contributing).
 - Network reads go through `AppHttp` (capped size, 30 s deadline for silence), never `GetStringAsync`,
   `ReadAsStringAsync` or `ReadFromJsonAsync`; a test enforces it.
 - A download link from an API response is fetched only from a host in `TrustedHosts`

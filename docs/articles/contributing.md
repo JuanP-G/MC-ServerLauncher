@@ -515,6 +515,32 @@ line icons in `docs/media/icons/` (24 px, `#2da44e`), the way the feature grid i
 > Resist adding a `switch` on `ServerType` anywhere else. Six of them is what the catalogue replaced,
 > and a type present in five of the six looked right and behaved as something else.
 
+### Adapt the app to a new Playit agent
+**Every stable agent Playit publishes is adapted to, and the ones before it keep working.** People update
+Playit when they want to, or never: whichever version somebody has installed, the app has to connect to it and
+show its tunnels.
+
+1. The `playit-agent-watch` workflow opens an issue for each new version, with the steps to follow. Do not
+   leave it for later: Playit's own installer hands that version out from the first day.
+2. There are two agents, and both have to work: **the one the app downloads** (`PlayitAgentRunner`, pinned
+   to one version and its hashes) and **the one the user installed** (`PlayitInstalledAgent`,
+   `PlayitManager`, `PlayitKeys`), which can be any version.
+3. Look for what changed in where the key is kept and who can read it, the names of the service, the pipe and
+   the socket, and `IPC_VERSION`. The app answers an installed agent **in the version it greets with**, never
+   only in the newest one.
+4. Add the new version's lines, captured from the real agent, to `PlayitInstalledAgentTests` and
+   `PlayitAgentIpcTests`, and **leave the older versions' lines there**: they are what fails when an old agent
+   stops being understood.
+5. Try it with the new agent and with an older one of each protocol the app speaks (today 1.x, protocol 2,
+   and 2.x, protocol 3): its state, its tunnels and their addresses. Write in the pull request which
+   versions were tried and on which system.
+6. Something an agent does not offer is said on its card; it is never shown as "Playit is not installed" or
+   "no tunnel".
+
+The only reason to stop supporting a version is **a serious security hole in it**. Then the app says so and
+asks to update Playit, instead of just failing, and the release notes tell it. If the hole can be exploited
+in our app today, it goes through `SECURITY.md` first.
+
 ### Add a new screen, page or service
 - **UI goes inside the window, never in a new `Window`.** A part of a server's settings is a page
   under `Views/ServerSettings` implementing `IServerSettingsSection`, editing the
