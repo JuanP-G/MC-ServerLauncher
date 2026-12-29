@@ -91,16 +91,20 @@ def collect_repo(out, today, token):
                   [{"date": today, "stars": info["stargazers_count"], "forks": info["forks_count"],
                     "watchers": info["subscribers_count"], "open_issues": info["open_issues_count"]}])
 
-    rows = []
+    rows, checksums = [], []
     for release in get("/releases?per_page=100", token):
         if release.get("draft"):
             continue
         for asset in release["assets"]:
-            if asset["name"].endswith((".sha256", ".txt", ".sig", ".sig2")):
-                continue   # sumas y firmas: no son descargas de la app
-            rows.append({"date": today, "tag": release["tag_name"], "asset": asset["name"],
-                         "downloads": asset["download_count"]})
+            if asset["name"].endswith((".sig", ".sig2")):
+                continue   # firmas: no son descargas de la app
+            row = {"date": today, "tag": release["tag_name"], "asset": asset["name"],
+                   "downloads": asset["download_count"]}
+            # Las sumas tampoco lo son, pero la app baja la suya cada vez que se actualiza y casi
+            # nadie más lo hace: van a su propio archivo y dicen cuántas descargas son actualizaciones.
+            (checksums if asset["name"].endswith((".sha256", ".txt")) else rows).append(row)
     replace_today(out / "downloads.csv", ["date", "tag", "asset", "downloads"], today, rows)
+    replace_today(out / "checksums.csv", ["date", "tag", "asset", "downloads"], today, checksums)
     print("repo: %d estrellas · descargas: %d archivos" % (info["stargazers_count"], len(rows)))
 
 

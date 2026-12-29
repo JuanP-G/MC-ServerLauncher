@@ -43,8 +43,13 @@ python tools/stats_report.py ../stats-data
 ```
 
 It shows downloads per system and version, growth over 7 and 30 days (`n/d` until snapshots that old
-exist), repository views and where they come from. The CSV files (`downloads.csv`, `repo.csv`,
+exist), repository views and where they come from. The CSV files (`downloads.csv`, `checksums.csv`, `repo.csv`,
 `views.csv`, `clones.csv`, `referrers.csv`, `paths.csv`) open directly in a spreadsheet.
+
+`checksums.csv` tells updates from new downloads: when the app updates itself it also fetches the checksum of
+its package (`SHA256SUMS.txt` on Windows, `<package>.sha256` on Linux and macOS), and hardly anybody else does.
+It is an estimate, because bots fetch every file of a release a couple of times; on macOS they are most of
+the count. Look at how it grows rather than at the total.
 
 ## Where to be listed
 
