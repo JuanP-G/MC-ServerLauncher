@@ -545,6 +545,32 @@ la rejilla de funciones de `README.md`.
 > es lo que sustituyó el catálogo, y un tipo presente en cinco de los seis parecía correcto y se
 > comportaba como otra cosa.
 
+### Adaptar la app a un agente nuevo de Playit
+**La app se adapta a cada agente estable que publica Playit, y los anteriores siguen funcionando.** Cada uno
+actualiza Playit cuando quiere, o nunca: tenga la versión que tenga instalada, la app tiene que conectarse a
+ella y enseñar sus túneles.
+
+1. El workflow `playit-agent-watch` abre un issue por cada versión nueva, con los pasos a seguir. No lo dejes
+   para más adelante: el instalador de Playit reparte esa versión desde el primer día.
+2. Hay dos agentes y los dos tienen que funcionar: **el que descarga la app** (`PlayitAgentRunner`, fijado a
+   una versión y a sus hashes) y **el que instaló el usuario** (`PlayitInstalledAgent`, `PlayitManager`,
+   `PlayitKeys`), que puede ser de cualquier versión.
+3. Busca qué ha cambiado en dónde se guarda la clave y quién puede leerla, en los nombres del servicio, la
+   tubería y el socket, y en `IPC_VERSION`. A un agente instalado la app le contesta **en la versión con la que
+   saluda**, nunca solo en la más nueva.
+4. Añade las líneas de la versión nueva, capturadas del agente real, a `PlayitInstalledAgentTests` y
+   `PlayitAgentIpcTests`, y **deja las de las versiones anteriores**: son las que fallan cuando un agente
+   antiguo deja de entenderse.
+5. Pruébalo con el agente nuevo y con uno anterior de cada protocolo que habla la app (hoy, 1.x con el
+   protocolo 2 y 2.x con el 3): su estado, sus túneles y sus direcciones. Escribe en el pull request qué
+   versiones se probaron y en qué sistema.
+6. Lo que un agente no ofrece se dice en su tarjeta; nunca se enseña como «Playit no está instalado» ni «sin
+   túnel».
+
+El único motivo para dejar de admitir una versión es **un agujero de seguridad grave en ella**. Entonces la
+app lo dice y pide actualizar Playit, en vez de fallar sin más, y las notas de la versión lo cuentan. Si el
+agujero se puede explotar hoy en nuestra app, va primero por `SECURITY.md`.
+
 ### Añadir una pantalla, una página o un servicio nuevo
 - **La interfaz va dentro de la ventana, nunca en una `Window` nueva.** Una parte de la configuración
   de un servidor es una página en `Views/ServerSettings` que implementa `IServerSettingsSection` y

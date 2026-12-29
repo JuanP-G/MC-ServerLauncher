@@ -100,9 +100,12 @@ $notes
 - [ ] Check that each asset above is still the daemon (\`playitd\`), not the CLI.
 - [ ] Check that \`playitd --help\` still lists \`--secret-path\` and \`--ipc\` (with \`stdio\`), and that \`IPC_VERSION\` in \`packages/playit-ipc\` is still the one \`PlayitAgentIpc.Version\` speaks.
 - [ ] Bump \`VersionMajor/Minor/Patch\` and \`AssetSha256\` in \`PlayitAgentRunner\` (and \`AssetFor\` if a name changed), and the version in \`playit-proxy/README.md\`.
+- [ ] Check what changed for the Playit the **user** installs: where its key is and who can read it, the names of its service, pipe and socket (\`PlayitInstalledAgent\`, \`PlayitManager\`, \`PlayitKeys\`).
+- [ ] Add this version's captured lines to \`PlayitInstalledAgentTests\` and \`PlayitAgentIpcTests\`, and keep the older versions' lines.
+- [ ] Try it installed, and an older installed agent of each protocol the app speaks: older versions keep working unless one has a serious security hole.
 - [ ] Try a real tunnel on Windows before merging.
 
-_Opened by the \`playit-agent-watch\` workflow. Steps: "Upgrading the agent" in \`playit-proxy/README.md\`._
+_Opened by the \`playit-agent-watch\` workflow. Steps: "Adapt the app to a new Playit agent" in \`docs/articles/contributing.md\` and "Upgrading the agent" in \`playit-proxy/README.md\`._
 EOF
 )"
 
