@@ -3,33 +3,33 @@
   "version": "1.24.2",
   "date": "2026-12-29",
   "headline": {
-    "es": "Invita a tus amigos, convierte tus mundos en servidores y chatea con tus jugadores",
-    "en": "Invite your friends, turn your worlds into servers and chat with your players",
-    "pt": "Convide seus amigos, transforme seus mundos em servidores e converse com seus jogadores",
-    "fr": "Invitez vos amis, transformez vos mondes en serveurs et discutez avec vos joueurs",
-    "de": "Lade Freunde ein, mach deine Welten zu Servern und chatte mit deinen Spielern"
+    "es": "Chatea con tus jugadores, gestiónalos en una sola lista e invita a tus amigos",
+    "en": "Chat with your players, manage them in a single list and invite your friends",
+    "pt": "Converse com seus jogadores, gerencie todos em uma única lista e convide seus amigos",
+    "fr": "Discutez avec vos joueurs, gérez-les dans une seule liste et invitez vos amis",
+    "de": "Chatte mit deinen Spielern, verwalte sie in einer einzigen Liste und lade Freunde ein"
   },
   "notes": [
     {
-      "id": "playit-installed",
-      "kind": "fix",
+      "id": "chat-tab",
+      "kind": "feature",
       "areas": [
-        "playit",
-        "tunnels"
+        "servers",
+        "interface"
       ],
       "title": {
-        "es": "El Playit que ya tenías instalado vuelve a detectarse",
-        "en": "The Playit you already had installed is detected again",
-        "pt": "O Playit que você já tinha instalado volta a ser detectado",
-        "fr": "Le Playit que vous aviez déjà installé est de nouveau détecté",
-        "de": "Dein bereits installiertes Playit wird wieder erkannt"
+        "es": "Habla con tus jugadores desde la pestaña Chat",
+        "en": "Talk with your players from the Chat tab",
+        "pt": "Converse com seus jogadores na aba Chat",
+        "fr": "Parlez avec vos joueurs depuis l'onglet Chat",
+        "de": "Sprich im Tab Chat mit deinen Spielern"
       },
       "summary": {
-        "es": "Con las versiones recientes de Playit la app decía que no estaba instalado y proponía crear túneles que ya existían. Ahora enseña los suyos, en Túneles y en cada servidor, y si no puede verlos te dice por qué.",
-        "en": "With recent versions of Playit the app said it was not installed and suggested creating tunnels that already existed. It now shows its tunnels, in Tunnels and on each server, and says why when it cannot see them.",
-        "pt": "Com as versões recentes do Playit, o app dizia que ele não estava instalado e sugeria criar túneis que já existiam. Agora mostra os túneis dele, em Túneis e em cada servidor, e diz o motivo quando não consegue vê-los.",
-        "fr": "Avec les versions récentes de Playit, l'application disait qu'il n'était pas installé et proposait de créer des tunnels qui existaient déjà. Elle affiche maintenant les siens, dans Tunnels et sur chaque serveur, et dit pourquoi quand elle ne peut pas les voir.",
-        "de": "Bei neueren Playit-Versionen sagte die App, es sei nicht installiert, und schlug vor, bereits vorhandene Tunnel anzulegen. Jetzt zeigt sie dessen Tunnel unter Tunnel und bei jedem Server und sagt, warum, wenn sie sie nicht sehen kann."
+        "es": "Cada servidor tiene una pestaña con solo la conversación: quién habla, quién entra y quién se va. Lo que escribes ahí lo leen en el juego todos los que están dentro.",
+        "en": "Each server has a tab with only the conversation: who is talking, who comes in and who leaves. What you type there is read in the game by everybody who is on.",
+        "pt": "Cada servidor tem uma aba só com a conversa: quem fala, quem entra e quem sai. O que você escreve ali é lido no jogo por todos que estão conectados.",
+        "fr": "Chaque serveur a un onglet avec seulement la conversation : qui parle, qui arrive et qui part. Ce que vous y écrivez est lu dans le jeu par toutes les personnes connectées.",
+        "de": "Jeder Server hat einen Tab nur mit der Unterhaltung: wer spricht, wer kommt und wer geht. Was du dort schreibst, lesen im Spiel alle, die gerade da sind."
       },
       "sections": [
         {
@@ -41,57 +41,144 @@
             "de": "Was sich ändert"
           },
           "body": {
-            "es": "Desde la versión 1.1.0, Playit guarda su clave donde solo la lee un administrador, y la app lo tomaba por «no está instalado». Ahora le pregunta directamente a Playit, sin pedir permisos de administrador. Si está apagado, sin conexión, sin configurar o por encima del límite de agentes de tu cuenta, la tarjeta lo dice. Estos túneles se ven en la app, pero se renombran y se borran en playit.gg, y para los de Bedrock hay que mirar allí la dirección.",
-            "en": "Since version 1.1.0 Playit keeps its key where only an administrator can read it, and the app took that for \"not installed\". It now asks Playit itself, without administrator rights. If it is off, has no connection, is not set up or is over your account's agent limit, the card says so. These tunnels show in the app, but they are renamed and deleted on playit.gg, and for Bedrock ones the address has to be looked up there.",
-            "pt": "Desde a versão 1.1.0, o Playit guarda sua chave onde só um administrador pode ler, e o app entendia isso como \"não está instalado\". Agora pergunta ao próprio Playit, sem pedir permissão de administrador. Se ele estiver desligado, sem conexão, sem configurar ou acima do limite de agentes da sua conta, o cartão avisa. Esses túneis aparecem no app, mas são renomeados e apagados em playit.gg, e o endereço dos de Bedrock precisa ser consultado lá.",
-            "fr": "Depuis la version 1.1.0, Playit garde sa clé là où seul un administrateur peut la lire, et l'application en déduisait qu'il n'était pas installé. Elle interroge maintenant Playit lui-même, sans droits d'administrateur. S'il est arrêté, sans connexion, non configuré ou au-delà de la limite d'agents de votre compte, la carte le dit. Ces tunnels s'affichent dans l'application, mais se renomment et se suppriment sur playit.gg, et pour ceux de Bedrock l'adresse se consulte là-bas.",
-            "de": "Seit Version 1.1.0 speichert Playit seinen Schlüssel so, dass nur ein Administrator ihn lesen kann, und die App hielt das für „nicht installiert“. Jetzt fragt sie Playit selbst, ohne Administratorrechte. Ist es aus, ohne Verbindung, nicht eingerichtet oder über dem Agentenlimit deines Kontos, sagt es die Karte. Diese Tunnel sind in der App zu sehen, werden aber auf playit.gg umbenannt und gelöscht, und bei Bedrock-Tunneln musst du die Adresse dort nachsehen."
+            "es": "Los mensajes salen con la cara de cada jugador, y al pulsarla se abre su ficha. Un número en la pestaña dice cuántos te quedan por leer. Si un plugin cambia cómo se escribe el chat en la consola, puede que la app no reconozca sus mensajes; siguen estando en la consola.",
+            "en": "Messages come with each player's face, and pressing it opens their profile. A number on the tab says how many you have not read. If a plugin changes how the chat is written in the console, the app may not recognise its messages; they are still in the console.",
+            "pt": "As mensagens aparecem com o rosto de cada jogador, e ao clicar nele a ficha se abre. Um número na aba diz quantas faltam ler. Se um plugin muda como o chat é escrito no console, o app pode não reconhecer as mensagens; elas continuam no console.",
+            "fr": "Les messages s'affichent avec le visage de chaque joueur, et un clic dessus ouvre sa fiche. Un nombre sur l'onglet indique combien il en reste à lire. Si un plugin change la façon dont le chat s'écrit dans la console, l'application peut ne pas reconnaître ses messages ; ils restent dans la console.",
+            "de": "Nachrichten erscheinen mit dem Gesicht des Spielers, ein Klick darauf öffnet sein Profil. Eine Zahl am Tab zeigt, wie viele noch ungelesen sind. Ändert ein Plugin, wie der Chat in der Konsole steht, erkennt die App seine Nachrichten womöglich nicht; in der Konsole sind sie weiterhin."
           }
         }
       ],
-      "callout": {
-        "kind": "note",
-        "text": {
-          "es": "En Linux, tu usuario tiene que estar en el grupo «playit». Playit 2 añade a quien lo instala; con una versión anterior, la tarjeta de Túneles te da el comando y después hay que cerrar sesión y volver a entrar.",
-          "en": "On Linux your user has to be in the \"playit\" group. Playit 2 adds whoever installs it; with an older version the card in Tunnels gives you the command, and then you have to log out and back in.",
-          "pt": "No Linux, seu usuário precisa estar no grupo \"playit\". O Playit 2 adiciona quem o instala; com uma versão anterior, o cartão em Túneis mostra o comando, e depois é preciso sair da sessão e entrar de novo.",
-          "fr": "Sous Linux, votre utilisateur doit faire partie du groupe « playit ». Playit 2 y ajoute la personne qui l'installe ; avec une version antérieure, la carte de Tunnels donne la commande, puis il faut fermer la session et la rouvrir.",
-          "de": "Unter Linux muss dein Benutzer in der Gruppe „playit“ sein. Playit 2 fügt hinzu, wer es installiert; bei einer älteren Version nennt dir die Karte unter Tunnel den Befehl, danach musst du dich ab- und wieder anmelden."
+      "media": [
+        {
+          "type": "gif",
+          "file": "chat.gif",
+          "caption": {
+            "es": "Leer y contestar a los jugadores",
+            "en": "Reading and answering the players",
+            "pt": "Ler e responder aos jogadores",
+            "fr": "Lire et répondre aux joueurs",
+            "de": "Nachrichten lesen und beantworten"
+          }
         }
-      },
+      ],
       "changes": [
         {
-          "file": "McServerLauncher/Services/PlayitInstalledAgent.cs",
+          "file": "McServerLauncher/ViewModels/ServerChatViewModel.cs",
           "status": "new",
-          "pr": 334,
+          "pr": 328,
           "what": {
-            "es": "Le pide al Playit instalado sus túneles.",
-            "en": "Asks the installed Playit for its tunnels."
+            "es": "La pestaña Chat de un servidor.",
+            "en": "A server's Chat tab."
           },
           "how": {
-            "es": "Habla con su servicio por la tubería con nombre en Windows y por el socket en Linux, y solo envía una petición de lectura.",
-            "en": "Talks to its service over the named pipe on Windows and the socket on Linux, and only ever sends a read request."
+            "es": "Lee la consola y contesta por ella; tu mensaje se dibuja cuando el servidor lo repite.",
+            "en": "Reads the console and answers through it; your message is drawn when the server repeats it."
           },
           "why": {
-            "es": "La clave ya no se puede leer sin ser administrador, y pedir esos permisos solo para leer se descartó.",
-            "en": "The key can no longer be read without being an administrator, and asking for those rights just to read was rejected."
+            "es": "Lo que decían los jugadores se perdía entre el resto de la consola.",
+            "en": "What the players said was lost among the rest of the console."
+          }
+        }
+      ]
+    },
+    {
+      "id": "players-list",
+      "kind": "improvement",
+      "areas": [
+        "servers",
+        "interface"
+      ],
+      "title": {
+        "es": "Jugadores: una sola lista, con caras y ficha completa",
+        "en": "Players: one list, with faces and a full profile",
+        "pt": "Jogadores: uma só lista, com rostos e ficha completa",
+        "fr": "Joueurs : une seule liste, avec visages et fiche complète",
+        "de": "Spieler: eine Liste mit Gesichtern und vollständigem Profil"
+      },
+      "summary": {
+        "es": "El mismo jugador ya no sale repetido en varias listas. Hay una sola, con filtros, y OP y banear funcionan también con el servidor apagado.",
+        "en": "The same player no longer shows up in several lists. There is one, with filters, and OP and bans also work with the server off.",
+        "pt": "O mesmo jogador não aparece mais em várias listas. Há uma só, com filtros, e OP e banir também funcionam com o servidor desligado.",
+        "fr": "Un même joueur n'apparaît plus dans plusieurs listes. Il n'y en a qu'une, avec des filtres, et OP et bannir marchent aussi serveur éteint.",
+        "de": "Derselbe Spieler steht nicht mehr in mehreren Listen. Es gibt nur noch eine mit Filtern, und OP und Bannen gehen auch bei ausgeschaltetem Server."
+      },
+      "sections": [
+        {
+          "heading": {
+            "es": "Qué cambia",
+            "en": "What changes",
+            "pt": "O que muda",
+            "fr": "Ce qui change",
+            "de": "Was sich ändert"
+          },
+          "body": {
+            "es": "La lista se ve en filas o en tarjetas. La ficha de cada jugador tiene cinco páginas: resumen, bloques y objetos, combate, viajes y logros, y actividad. El motivo de un baneo se ve en la lista y en la ficha, y los corazones de daño, que antes salían mal, ya son los del juego.",
+            "en": "The list can be rows or cards. Each player's profile has five pages: summary, blocks and items, combat, travel and advancements, and activity. The reason of a ban shows in the list and in the profile, and the hearts of damage, which were wrong before, are now the game's.",
+            "pt": "A lista pode ser em linhas ou em cartões. A ficha de cada jogador tem cinco páginas: resumo, blocos e itens, combate, viagens e conquistas, e atividade. O motivo de um banimento aparece na lista e na ficha, e os corações de dano, que antes saíam errados, agora são os do jogo.",
+            "fr": "La liste s'affiche en lignes ou en cartes. La fiche de chaque joueur a cinq pages : résumé, blocs et objets, combat, voyages et progrès, et activité. Le motif d'un bannissement se voit dans la liste et dans la fiche, et les cœurs de dégâts, faux auparavant, sont maintenant ceux du jeu.",
+            "de": "Die Liste gibt es als Zeilen oder Karten. Das Profil jedes Spielers hat fünf Seiten: Übersicht, Blöcke und Gegenstände, Kampf, Reisen und Fortschritte sowie Aktivität. Der Grund eines Banns steht in Liste und Profil, und die vorher falschen Schadensherzen entsprechen jetzt dem Spiel."
+          }
+        }
+      ],
+      "media": [
+        {
+          "type": "compare",
+          "file": "players-before.png",
+          "after": "players-after.png",
+          "caption": {
+            "es": "Jugadores en la 1.24.1 y en la 1.24.2",
+            "en": "Players in 1.24.1 and in 1.24.2",
+            "pt": "Jogadores na 1.24.1 e na 1.24.2",
+            "fr": "Joueurs dans la 1.24.1 et dans la 1.24.2",
+            "de": "Spieler in 1.24.1 und in 1.24.2"
           }
         },
         {
-          "file": "McServerLauncher/Services/PlayitTunnelCache.cs",
-          "status": "modified",
-          "pr": 334,
+          "type": "image",
+          "file": "player-profile.png",
+          "caption": {
+            "es": "La ficha de un jugador",
+            "en": "A player's profile",
+            "pt": "A ficha de um jogador",
+            "fr": "La fiche d'un joueur",
+            "de": "Das Profil eines Spielers"
+          }
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/ViewModels/PlayerListViewModel.cs",
+          "status": "new",
+          "pr": 326,
           "what": {
-            "es": "Junta esos túneles con los de tu cuenta.",
-            "en": "Joins those tunnels with your account's."
+            "es": "La lista única de jugadores, con sus filtros.",
+            "en": "The single list of players, with its filters."
           },
           "how": {
-            "es": "Quita los repetidos y marca la lista como incompleta cuando Playit no puede contestar.",
-            "en": "Drops the repeated ones and marks the list as incomplete when Playit cannot answer."
+            "es": "Junta conectados, operadores, baneados y todos los que han entrado alguna vez.",
+            "en": "Joins the ones online, the operators, the banned and everybody who has ever joined."
           },
           "why": {
-            "es": "Un túnel que no se podía comprobar se daba por inexistente y se proponía crear otro.",
-            "en": "A tunnel that could not be checked was taken as missing, and creating another was suggested."
+            "es": "El mismo jugador salía en hasta cuatro listas, cada una con parte de los botones.",
+            "en": "The same player was in up to four lists, each with some of the buttons."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/GameFiles.cs",
+          "status": "new",
+          "pr": 326,
+          "what": {
+            "es": "Los nombres y dibujos de bloques, objetos y criaturas del propio juego.",
+            "en": "The game's own names and pictures of blocks, items and mobs."
+          },
+          "how": {
+            "es": "Se descargan una vez de Mojang, de la versión del servidor, y se comprueban.",
+            "en": "They are downloaded once from Mojang, for the server's version, and checked."
+          },
+          "why": {
+            "es": "Incluirlos en la app los dejaría anticuados con cada versión y no son nuestros para repartir.",
+            "en": "Shipping them with the app would leave them out of date with each version, and they are not ours to give out."
           }
         }
       ]
@@ -308,179 +395,6 @@
       ]
     },
     {
-      "id": "chat-tab",
-      "kind": "feature",
-      "areas": [
-        "servers",
-        "interface"
-      ],
-      "title": {
-        "es": "Habla con tus jugadores desde la pestaña Chat",
-        "en": "Talk with your players from the Chat tab",
-        "pt": "Converse com seus jogadores na aba Chat",
-        "fr": "Parlez avec vos joueurs depuis l'onglet Chat",
-        "de": "Sprich im Tab Chat mit deinen Spielern"
-      },
-      "summary": {
-        "es": "Cada servidor tiene una pestaña con solo la conversación: quién habla, quién entra y quién se va. Lo que escribes ahí lo leen en el juego todos los que están dentro.",
-        "en": "Each server has a tab with only the conversation: who is talking, who comes in and who leaves. What you type there is read in the game by everybody who is on.",
-        "pt": "Cada servidor tem uma aba só com a conversa: quem fala, quem entra e quem sai. O que você escreve ali é lido no jogo por todos que estão conectados.",
-        "fr": "Chaque serveur a un onglet avec seulement la conversation : qui parle, qui arrive et qui part. Ce que vous y écrivez est lu dans le jeu par toutes les personnes connectées.",
-        "de": "Jeder Server hat einen Tab nur mit der Unterhaltung: wer spricht, wer kommt und wer geht. Was du dort schreibst, lesen im Spiel alle, die gerade da sind."
-      },
-      "sections": [
-        {
-          "heading": {
-            "es": "Qué cambia",
-            "en": "What changes",
-            "pt": "O que muda",
-            "fr": "Ce qui change",
-            "de": "Was sich ändert"
-          },
-          "body": {
-            "es": "Los mensajes salen con la cara de cada jugador, y al pulsarla se abre su ficha. Un número en la pestaña dice cuántos te quedan por leer. Si un plugin cambia cómo se escribe el chat en la consola, puede que la app no reconozca sus mensajes; siguen estando en la consola.",
-            "en": "Messages come with each player's face, and pressing it opens their profile. A number on the tab says how many you have not read. If a plugin changes how the chat is written in the console, the app may not recognise its messages; they are still in the console.",
-            "pt": "As mensagens aparecem com o rosto de cada jogador, e ao clicar nele a ficha se abre. Um número na aba diz quantas faltam ler. Se um plugin muda como o chat é escrito no console, o app pode não reconhecer as mensagens; elas continuam no console.",
-            "fr": "Les messages s'affichent avec le visage de chaque joueur, et un clic dessus ouvre sa fiche. Un nombre sur l'onglet indique combien il en reste à lire. Si un plugin change la façon dont le chat s'écrit dans la console, l'application peut ne pas reconnaître ses messages ; ils restent dans la console.",
-            "de": "Nachrichten erscheinen mit dem Gesicht des Spielers, ein Klick darauf öffnet sein Profil. Eine Zahl am Tab zeigt, wie viele noch ungelesen sind. Ändert ein Plugin, wie der Chat in der Konsole steht, erkennt die App seine Nachrichten womöglich nicht; in der Konsole sind sie weiterhin."
-          }
-        }
-      ],
-      "media": [
-        {
-          "type": "gif",
-          "file": "chat.gif",
-          "caption": {
-            "es": "Leer y contestar a los jugadores",
-            "en": "Reading and answering the players",
-            "pt": "Ler e responder aos jogadores",
-            "fr": "Lire et répondre aux joueurs",
-            "de": "Nachrichten lesen und beantworten"
-          }
-        }
-      ],
-      "changes": [
-        {
-          "file": "McServerLauncher/ViewModels/ServerChatViewModel.cs",
-          "status": "new",
-          "pr": 328,
-          "what": {
-            "es": "La pestaña Chat de un servidor.",
-            "en": "A server's Chat tab."
-          },
-          "how": {
-            "es": "Lee la consola y contesta por ella; tu mensaje se dibuja cuando el servidor lo repite.",
-            "en": "Reads the console and answers through it; your message is drawn when the server repeats it."
-          },
-          "why": {
-            "es": "Lo que decían los jugadores se perdía entre el resto de la consola.",
-            "en": "What the players said was lost among the rest of the console."
-          }
-        }
-      ]
-    },
-    {
-      "id": "players-list",
-      "kind": "improvement",
-      "areas": [
-        "servers",
-        "interface"
-      ],
-      "title": {
-        "es": "Jugadores: una sola lista, con caras y ficha completa",
-        "en": "Players: one list, with faces and a full profile",
-        "pt": "Jogadores: uma só lista, com rostos e ficha completa",
-        "fr": "Joueurs : une seule liste, avec visages et fiche complète",
-        "de": "Spieler: eine Liste mit Gesichtern und vollständigem Profil"
-      },
-      "summary": {
-        "es": "El mismo jugador ya no sale repetido en varias listas. Hay una sola, con filtros, y OP y banear funcionan también con el servidor apagado.",
-        "en": "The same player no longer shows up in several lists. There is one, with filters, and OP and bans also work with the server off.",
-        "pt": "O mesmo jogador não aparece mais em várias listas. Há uma só, com filtros, e OP e banir também funcionam com o servidor desligado.",
-        "fr": "Un même joueur n'apparaît plus dans plusieurs listes. Il n'y en a qu'une, avec des filtres, et OP et bannir marchent aussi serveur éteint.",
-        "de": "Derselbe Spieler steht nicht mehr in mehreren Listen. Es gibt nur noch eine mit Filtern, und OP und Bannen gehen auch bei ausgeschaltetem Server."
-      },
-      "sections": [
-        {
-          "heading": {
-            "es": "Qué cambia",
-            "en": "What changes",
-            "pt": "O que muda",
-            "fr": "Ce qui change",
-            "de": "Was sich ändert"
-          },
-          "body": {
-            "es": "La lista se ve en filas o en tarjetas. La ficha de cada jugador tiene cinco páginas: resumen, bloques y objetos, combate, viajes y logros, y actividad. El motivo de un baneo se ve en la lista y en la ficha, y los corazones de daño, que antes salían mal, ya son los del juego.",
-            "en": "The list can be rows or cards. Each player's profile has five pages: summary, blocks and items, combat, travel and advancements, and activity. The reason of a ban shows in the list and in the profile, and the hearts of damage, which were wrong before, are now the game's.",
-            "pt": "A lista pode ser em linhas ou em cartões. A ficha de cada jogador tem cinco páginas: resumo, blocos e itens, combate, viagens e conquistas, e atividade. O motivo de um banimento aparece na lista e na ficha, e os corações de dano, que antes saíam errados, agora são os do jogo.",
-            "fr": "La liste s'affiche en lignes ou en cartes. La fiche de chaque joueur a cinq pages : résumé, blocs et objets, combat, voyages et progrès, et activité. Le motif d'un bannissement se voit dans la liste et dans la fiche, et les cœurs de dégâts, faux auparavant, sont maintenant ceux du jeu.",
-            "de": "Die Liste gibt es als Zeilen oder Karten. Das Profil jedes Spielers hat fünf Seiten: Übersicht, Blöcke und Gegenstände, Kampf, Reisen und Fortschritte sowie Aktivität. Der Grund eines Banns steht in Liste und Profil, und die vorher falschen Schadensherzen entsprechen jetzt dem Spiel."
-          }
-        }
-      ],
-      "media": [
-        {
-          "type": "compare",
-          "file": "players-before.png",
-          "after": "players-after.png",
-          "caption": {
-            "es": "Jugadores en la 1.24.1 y en la 1.24.2",
-            "en": "Players in 1.24.1 and in 1.24.2",
-            "pt": "Jogadores na 1.24.1 e na 1.24.2",
-            "fr": "Joueurs dans la 1.24.1 et dans la 1.24.2",
-            "de": "Spieler in 1.24.1 und in 1.24.2"
-          }
-        },
-        {
-          "type": "image",
-          "file": "player-profile.png",
-          "caption": {
-            "es": "La ficha de un jugador",
-            "en": "A player's profile",
-            "pt": "A ficha de um jogador",
-            "fr": "La fiche d'un joueur",
-            "de": "Das Profil eines Spielers"
-          }
-        }
-      ],
-      "changes": [
-        {
-          "file": "McServerLauncher/ViewModels/PlayerListViewModel.cs",
-          "status": "new",
-          "pr": 326,
-          "what": {
-            "es": "La lista única de jugadores, con sus filtros.",
-            "en": "The single list of players, with its filters."
-          },
-          "how": {
-            "es": "Junta conectados, operadores, baneados y todos los que han entrado alguna vez.",
-            "en": "Joins the ones online, the operators, the banned and everybody who has ever joined."
-          },
-          "why": {
-            "es": "El mismo jugador salía en hasta cuatro listas, cada una con parte de los botones.",
-            "en": "The same player was in up to four lists, each with some of the buttons."
-          }
-        },
-        {
-          "file": "McServerLauncher/Services/GameFiles.cs",
-          "status": "new",
-          "pr": 326,
-          "what": {
-            "es": "Los nombres y dibujos de bloques, objetos y criaturas del propio juego.",
-            "en": "The game's own names and pictures of blocks, items and mobs."
-          },
-          "how": {
-            "es": "Se descargan una vez de Mojang, de la versión del servidor, y se comprueban.",
-            "en": "They are downloaded once from Mojang, for the server's version, and checked."
-          },
-          "why": {
-            "es": "Incluirlos en la app los dejaría anticuados con cada versión y no son nuestros para repartir.",
-            "en": "Shipping them with the app would leave them out of date with each version, and they are not ours to give out."
-          }
-        }
-      ]
-    },
-    {
       "id": "no-more-freezes",
       "kind": "fix",
       "areas": [
@@ -635,6 +549,92 @@
       },
       "prs": [
         313
+      ]
+    },
+    {
+      "id": "playit-installed",
+      "kind": "fix",
+      "areas": [
+        "playit",
+        "tunnels"
+      ],
+      "title": {
+        "es": "El Playit que ya tenías instalado vuelve a detectarse",
+        "en": "The Playit you already had installed is detected again",
+        "pt": "O Playit que você já tinha instalado volta a ser detectado",
+        "fr": "Le Playit que vous aviez déjà installé est de nouveau détecté",
+        "de": "Dein bereits installiertes Playit wird wieder erkannt"
+      },
+      "summary": {
+        "es": "Con las versiones recientes de Playit la app decía que no estaba instalado y proponía crear túneles que ya existían. Ahora enseña los suyos, en Túneles y en cada servidor, y si no puede verlos te dice por qué.",
+        "en": "With recent versions of Playit the app said it was not installed and suggested creating tunnels that already existed. It now shows its tunnels, in Tunnels and on each server, and says why when it cannot see them.",
+        "pt": "Com as versões recentes do Playit, o app dizia que ele não estava instalado e sugeria criar túneis que já existiam. Agora mostra os túneis dele, em Túneis e em cada servidor, e diz o motivo quando não consegue vê-los.",
+        "fr": "Avec les versions récentes de Playit, l'application disait qu'il n'était pas installé et proposait de créer des tunnels qui existaient déjà. Elle affiche maintenant les siens, dans Tunnels et sur chaque serveur, et dit pourquoi quand elle ne peut pas les voir.",
+        "de": "Bei neueren Playit-Versionen sagte die App, es sei nicht installiert, und schlug vor, bereits vorhandene Tunnel anzulegen. Jetzt zeigt sie dessen Tunnel unter Tunnel und bei jedem Server und sagt, warum, wenn sie sie nicht sehen kann."
+      },
+      "sections": [
+        {
+          "heading": {
+            "es": "Qué cambia",
+            "en": "What changes",
+            "pt": "O que muda",
+            "fr": "Ce qui change",
+            "de": "Was sich ändert"
+          },
+          "body": {
+            "es": "Desde la versión 1.1.0, Playit guarda su clave donde solo la lee un administrador, y la app lo tomaba por «no está instalado». Ahora le pregunta directamente a Playit, sin pedir permisos de administrador. Si está apagado, sin conexión, sin configurar o por encima del límite de agentes de tu cuenta, la tarjeta lo dice. Estos túneles se ven en la app, pero se renombran y se borran en playit.gg, y para los de Bedrock hay que mirar allí la dirección.",
+            "en": "Since version 1.1.0 Playit keeps its key where only an administrator can read it, and the app took that for \"not installed\". It now asks Playit itself, without administrator rights. If it is off, has no connection, is not set up or is over your account's agent limit, the card says so. These tunnels show in the app, but they are renamed and deleted on playit.gg, and for Bedrock ones the address has to be looked up there.",
+            "pt": "Desde a versão 1.1.0, o Playit guarda sua chave onde só um administrador pode ler, e o app entendia isso como \"não está instalado\". Agora pergunta ao próprio Playit, sem pedir permissão de administrador. Se ele estiver desligado, sem conexão, sem configurar ou acima do limite de agentes da sua conta, o cartão avisa. Esses túneis aparecem no app, mas são renomeados e apagados em playit.gg, e o endereço dos de Bedrock precisa ser consultado lá.",
+            "fr": "Depuis la version 1.1.0, Playit garde sa clé là où seul un administrateur peut la lire, et l'application en déduisait qu'il n'était pas installé. Elle interroge maintenant Playit lui-même, sans droits d'administrateur. S'il est arrêté, sans connexion, non configuré ou au-delà de la limite d'agents de votre compte, la carte le dit. Ces tunnels s'affichent dans l'application, mais se renomment et se suppriment sur playit.gg, et pour ceux de Bedrock l'adresse se consulte là-bas.",
+            "de": "Seit Version 1.1.0 speichert Playit seinen Schlüssel so, dass nur ein Administrator ihn lesen kann, und die App hielt das für „nicht installiert“. Jetzt fragt sie Playit selbst, ohne Administratorrechte. Ist es aus, ohne Verbindung, nicht eingerichtet oder über dem Agentenlimit deines Kontos, sagt es die Karte. Diese Tunnel sind in der App zu sehen, werden aber auf playit.gg umbenannt und gelöscht, und bei Bedrock-Tunneln musst du die Adresse dort nachsehen."
+          }
+        }
+      ],
+      "callout": {
+        "kind": "note",
+        "text": {
+          "es": "En Linux, tu usuario tiene que estar en el grupo «playit». Playit 2 añade a quien lo instala; con una versión anterior, la tarjeta de Túneles te da el comando y después hay que cerrar sesión y volver a entrar.",
+          "en": "On Linux your user has to be in the \"playit\" group. Playit 2 adds whoever installs it; with an older version the card in Tunnels gives you the command, and then you have to log out and back in.",
+          "pt": "No Linux, seu usuário precisa estar no grupo \"playit\". O Playit 2 adiciona quem o instala; com uma versão anterior, o cartão em Túneis mostra o comando, e depois é preciso sair da sessão e entrar de novo.",
+          "fr": "Sous Linux, votre utilisateur doit faire partie du groupe « playit ». Playit 2 y ajoute la personne qui l'installe ; avec une version antérieure, la carte de Tunnels donne la commande, puis il faut fermer la session et la rouvrir.",
+          "de": "Unter Linux muss dein Benutzer in der Gruppe „playit“ sein. Playit 2 fügt hinzu, wer es installiert; bei einer älteren Version nennt dir die Karte unter Tunnel den Befehl, danach musst du dich ab- und wieder anmelden."
+        }
+      },
+      "changes": [
+        {
+          "file": "McServerLauncher/Services/PlayitInstalledAgent.cs",
+          "status": "new",
+          "pr": 334,
+          "what": {
+            "es": "Le pide al Playit instalado sus túneles.",
+            "en": "Asks the installed Playit for its tunnels."
+          },
+          "how": {
+            "es": "Habla con su servicio por la tubería con nombre en Windows y por el socket en Linux, y solo envía una petición de lectura.",
+            "en": "Talks to its service over the named pipe on Windows and the socket on Linux, and only ever sends a read request."
+          },
+          "why": {
+            "es": "La clave ya no se puede leer sin ser administrador, y pedir esos permisos solo para leer se descartó.",
+            "en": "The key can no longer be read without being an administrator, and asking for those rights just to read was rejected."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/PlayitTunnelCache.cs",
+          "status": "modified",
+          "pr": 334,
+          "what": {
+            "es": "Junta esos túneles con los de tu cuenta.",
+            "en": "Joins those tunnels with your account's."
+          },
+          "how": {
+            "es": "Quita los repetidos y marca la lista como incompleta cuando Playit no puede contestar.",
+            "en": "Drops the repeated ones and marks the list as incomplete when Playit cannot answer."
+          },
+          "why": {
+            "es": "Un túnel que no se podía comprobar se daba por inexistente y se proponía crear otro.",
+            "en": "A tunnel that could not be checked was taken as missing, and creating another was suggested."
+          }
+        }
       ]
     }
   ]
