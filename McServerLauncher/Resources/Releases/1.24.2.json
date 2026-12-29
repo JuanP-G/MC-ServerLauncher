@@ -3,11 +3,11 @@
   "version": "1.24.2",
   "date": "2026-12-29",
   "headline": {
-    "es": "Tus mundos como servidores, chat con tus jugadores y Playit detectado de nuevo",
-    "en": "Your worlds as servers, chat with your players and Playit detected again",
-    "pt": "Seus mundos como servidores, chat com seus jogadores e Playit detectado de novo",
-    "fr": "Vos mondes en serveurs, un chat avec vos joueurs et Playit de nouveau détecté",
-    "de": "Deine Welten als Server, Chat mit deinen Spielern und Playit wieder erkannt"
+    "es": "Invita a tus amigos, convierte tus mundos en servidores y chatea con tus jugadores",
+    "en": "Invite your friends, turn your worlds into servers and chat with your players",
+    "pt": "Convide seus amigos, transforme seus mundos em servidores e converse com seus jogadores",
+    "fr": "Invitez vos amis, transformez vos mondes en serveurs et discutez avec vos joueurs",
+    "de": "Lade Freunde ein, mach deine Welten zu Servern und chatte mit deinen Spielern"
   },
   "notes": [
     {
@@ -92,6 +92,129 @@
           "why": {
             "es": "Un túnel que no se podía comprobar se daba por inexistente y se proponía crear otro.",
             "en": "A tunnel that could not be checked was taken as missing, and creating another was suggested."
+          }
+        }
+      ]
+    },
+    {
+      "id": "invite-a-friend",
+      "kind": "feature",
+      "areas": [
+        "servers",
+        "tunnels",
+        "mods"
+      ],
+      "title": {
+        "es": "Invita a un amigo y entérate de por qué no puede entrar",
+        "en": "Invite a friend, and find out why they cannot get in",
+        "pt": "Convide um amigo e saiba por que ele não consegue entrar",
+        "fr": "Invitez un ami et sachez pourquoi il n'arrive pas à entrer",
+        "de": "Lade einen Freund ein und erfahre, warum er nicht hineinkommt"
+      },
+      "summary": {
+        "es": "El botón Invitar, junto a la dirección del servidor, te prepara el mensaje para tu amigo y el zip con los mods si hacen falta. Y si alguien no consigue entrar, la app te dice quién y por qué.",
+        "en": "The Invite button, next to the server's address, prepares the message for your friend and the zip with the mods when they are needed. And when somebody cannot get in, the app tells you who and why.",
+        "pt": "O botão Convidar, ao lado do endereço do servidor, prepara a mensagem para o seu amigo e o zip com os mods, se forem necessários. E se alguém não consegue entrar, o app diz quem e por quê.",
+        "fr": "Le bouton Inviter, à côté de l'adresse du serveur, prépare le message pour votre ami et le zip des mods s'il en faut. Et si quelqu'un n'arrive pas à entrer, l'application vous dit qui et pourquoi.",
+        "de": "Der Knopf Einladen neben der Serveradresse bereitet die Nachricht für deinen Freund vor und, falls nötig, die ZIP-Datei mit den Mods. Und wenn jemand nicht hineinkommt, sagt dir die App, wer und warum."
+      },
+      "sections": [
+        {
+          "heading": {
+            "es": "Cómo se invita",
+            "en": "How inviting works",
+            "pt": "Como convidar",
+            "fr": "Comment inviter",
+            "de": "So lädst du ein"
+          },
+          "body": {
+            "es": "Dices si tu amigo juega en Java o en Bedrock, y el mensaje lleva la dirección, la versión y una página de ayuda para entrar. Luego eliges WhatsApp, Discord, Telegram, el correo o solo copiar. La app nunca envía nada: lo envías tú, y el zip de mods se pega en el chat con Ctrl+V.",
+            "en": "Say whether your friend plays on Java or on Bedrock, and the message carries the address, the version and a help page for joining. Then pick WhatsApp, Discord, Telegram, email or just copying. The app never sends anything: you do, and the zip with the mods is pasted in the chat with Ctrl+V.",
+            "pt": "Você diz se o seu amigo joga no Java ou no Bedrock, e a mensagem leva o endereço, a versão e uma página de ajuda para entrar. Depois escolhe WhatsApp, Discord, Telegram, e-mail ou só copiar. O app nunca envia nada: quem envia é você, e o zip dos mods é colado no chat com Ctrl+V.",
+            "fr": "Vous indiquez si votre ami joue sur Java ou sur Bedrock, et le message contient l'adresse, la version et une page d'aide pour entrer. Choisissez ensuite WhatsApp, Discord, Telegram, l'e-mail ou une simple copie. L'application n'envoie jamais rien : c'est vous qui envoyez, et le zip des mods se colle dans la discussion avec Ctrl+V.",
+            "de": "Du gibst an, ob dein Freund Java oder Bedrock spielt, und die Nachricht enthält die Adresse, die Version und eine Hilfeseite zum Beitreten. Dann wählst du WhatsApp, Discord, Telegram, E-Mail oder nur Kopieren. Die App verschickt nie etwas: Das machst du, und die ZIP-Datei mit den Mods fügst du im Chat mit Strg+V ein."
+          }
+        },
+        {
+          "heading": {
+            "es": "Si alguien no puede entrar",
+            "en": "When somebody cannot get in",
+            "pt": "Se alguém não consegue entrar",
+            "fr": "Si quelqu'un n'arrive pas à entrer",
+            "de": "Wenn jemand nicht hineinkommt"
+          },
+          "body": {
+            "es": "Un aviso te dice si no está en la lista blanca, si tiene un baneo, si el servidor está lleno o si le faltan los mods, con un botón para arreglarlo cuando se puede. Si lo que falla es la versión de Minecraft no sale ningún aviso, porque el servidor no lo cuenta; por eso el mensaje dice cuál hace falta.",
+            "en": "A notice tells you whether they are not on the whitelist, are banned, found the server full or are missing the mods, with a button to fix it when that is possible. When the Minecraft version is the problem there is no notice, because the server does not say so; that is why the message tells them which one they need.",
+            "pt": "Um aviso diz se a pessoa não está na lista branca, se foi banida, se o servidor está cheio ou se faltam os mods, com um botão para resolver quando é possível. Se o problema é a versão do Minecraft, não aparece aviso, porque o servidor não informa; por isso a mensagem diz qual é necessária.",
+            "fr": "Un avis vous dit si la personne n'est pas sur la liste blanche, si elle est bannie, si le serveur est plein ou s'il lui manque les mods, avec un bouton pour y remédier quand c'est possible. Si c'est la version de Minecraft qui ne convient pas, aucun avis n'apparaît, car le serveur ne le dit pas ; c'est pourquoi le message indique laquelle il faut.",
+            "de": "Ein Hinweis sagt dir, ob die Person nicht auf der Whitelist steht, gebannt ist, der Server voll ist oder ihr die Mods fehlen, mit einem Knopf zum Beheben, wenn das geht. Liegt es an der Minecraft-Version, erscheint kein Hinweis, weil der Server es nicht meldet; deshalb steht in der Nachricht, welche nötig ist."
+          }
+        }
+      ],
+      "media": [
+        {
+          "type": "gif",
+          "file": "invite.gif",
+          "caption": {
+            "es": "A Leo le faltan los mods: el aviso abre la invitación con ellos",
+            "en": "Leo is missing the mods: the notice opens the invitation with them",
+            "pt": "Faltam os mods para o Leo: o aviso abre o convite com eles",
+            "fr": "Il manque les mods à Leo : l'avis ouvre l'invitation avec eux",
+            "de": "Leo fehlen die Mods: Der Hinweis öffnet die Einladung damit"
+          }
+        }
+      ],
+      "changes": [
+        {
+          "file": "McServerLauncher/ViewModels/InviteViewModel.cs",
+          "status": "new",
+          "pr": 336,
+          "what": {
+            "es": "La pantalla de invitar: el mensaje, el zip de mods y por dónde mandarlos.",
+            "en": "The invitation: the message, the zip with the mods and where to send them."
+          },
+          "how": {
+            "es": "Escribe el texto según con qué juegue el amigo y prepara el zip con lo mismo que usa la pestaña Mods. Abre la app elegida con el texto puesto y deja el zip en el portapapeles.",
+            "en": "Writes the text for what the friend plays on and makes the zip with what the Mods tab uses. Opens the chosen app with the text in it and leaves the zip on the clipboard."
+          },
+          "why": {
+            "es": "Ninguna de esas apps acepta un archivo desde fuera, y la dirección, la versión y los mods había que explicárselos a cada amigo a mano.",
+            "en": "None of those apps takes a file from outside, and the address, the version and the mods had to be explained to each friend by hand."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/JoinRejection.cs",
+          "status": "new",
+          "pr": 336,
+          "what": {
+            "es": "Lee en la consola quién no pudo entrar y por qué.",
+            "en": "Reads from the console who could not get in, and why."
+          },
+          "how": {
+            "es": "Reconoce las frases que escriben servidores reales de Vanilla y Fabric; si no conoce una, enseña lo que dijo el servidor sin inventarse el motivo.",
+            "en": "Knows the sentences real Vanilla and Fabric servers write; when it does not know one, it shows what the server said without making up the reason."
+          },
+          "why": {
+            "es": "El motivo estaba en la consola, en inglés y entre otras líneas, y el amigo solo decía que no le dejaba entrar.",
+            "en": "The reason was in the console, among other lines, and all the friend could say was that it did not let them in."
+          }
+        },
+        {
+          "file": "McServerLauncher/Services/WhitelistService.cs",
+          "status": "modified",
+          "pr": 336,
+          "what": {
+            "es": "Añade a la lista blanca a la persona correcta en los servidores que no verifican cuentas.",
+            "en": "Adds the right person to the whitelist on servers that do not check accounts."
+          },
+          "how": {
+            "es": "Escribe el identificador que ese servidor le da a ese nombre y le pide que vuelva a leer la lista.",
+            "en": "Writes the identifier such a server gives that name and asks it to read the list again."
+          },
+          "why": {
+            "es": "El servidor apuntaba la cuenta oficial con ese nombre, y el amigo seguía sin poder entrar.",
+            "en": "The server wrote down the official account with that name, and the friend still could not get in."
           }
         }
       ]
@@ -474,18 +597,19 @@
             "de": "Außerdem"
           },
           "body": {
-            "es": "Las preguntas al crear un servidor y los avisos de la conexión de Playit salen dentro de la ventana, no en ventanas aparte. En una ventana estrecha, la casilla del EULA ya no queda tapada por «Cancelar».",
-            "en": "The questions while creating a server and the notices about the Playit connection show inside the window, not in separate ones. In a narrow window the EULA box is no longer covered by \"Cancel\".",
-            "pt": "As perguntas ao criar um servidor e os avisos da conexão do Playit aparecem dentro da janela, não em janelas separadas. Numa janela estreita, a caixa do EULA não fica mais coberta por \"Cancelar\".",
-            "fr": "Les questions pendant la création d'un serveur et les avis de connexion Playit s'affichent dans la fenêtre, et non à part. Dans une fenêtre étroite, la case de l'EULA n'est plus cachée par « Annuler ».",
-            "de": "Fragen beim Erstellen eines Servers und Hinweise zur Playit-Verbindung erscheinen im Fenster statt in eigenen Fenstern. In einem schmalen Fenster verdeckt „Abbrechen“ das EULA-Kästchen nicht mehr."
+            "es": "Las preguntas al crear un servidor y los avisos de la conexión de Playit salen dentro de la ventana, no en ventanas aparte. En una ventana estrecha, la casilla del EULA ya no queda tapada por «Cancelar». En los servidores que no verifican cuentas, añadir a la lista blanca a alguien que nunca había entrado ya le deja pasar.",
+            "en": "The questions while creating a server and the notices about the Playit connection show inside the window, not in separate ones. In a narrow window the EULA box is no longer covered by \"Cancel\". On servers that do not check accounts, adding somebody who had never joined to the whitelist now lets them in.",
+            "pt": "As perguntas ao criar um servidor e os avisos da conexão do Playit aparecem dentro da janela, não em janelas separadas. Numa janela estreita, a caixa do EULA não fica mais coberta por \"Cancelar\". Em servidores que não verificam contas, adicionar à lista branca alguém que nunca tinha entrado agora permite a entrada.",
+            "fr": "Les questions pendant la création d'un serveur et les avis de connexion Playit s'affichent dans la fenêtre, et non à part. Dans une fenêtre étroite, la case de l'EULA n'est plus cachée par « Annuler ». Sur les serveurs qui ne vérifient pas les comptes, ajouter à la liste blanche quelqu'un qui n'était jamais venu le laisse désormais entrer.",
+            "de": "Fragen beim Erstellen eines Servers und Hinweise zur Playit-Verbindung erscheinen im Fenster statt in eigenen Fenstern. In einem schmalen Fenster verdeckt „Abbrechen“ das EULA-Kästchen nicht mehr. Auf Servern ohne Kontoprüfung kommt jetzt auch hinein, wer noch nie da war und auf die Whitelist gesetzt wird."
           }
         }
       ],
       "prs": [
         314,
         315,
-        316
+        316,
+        336
       ]
     },
     {
