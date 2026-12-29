@@ -379,7 +379,10 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   nombra el agente que lo lleva y dice por qué no tiene dirección. Muestra cuántos puertos usa tu cuenta, no
   crea un túnel que no quepa, enlaza a Playit Premium (con el precio que da Playit) cuando no queda ninguno y
   se actualiza sola mientras está abierta. Si ya tienes Playit instalado en el PC, la tarjeta de la cuenta dice
-  si corre como servicio, está apagado o lo abriste tú a mano (se muestra como activo y no se toca).
+  si corre como servicio, está apagado o lo abriste tú a mano (se muestra como activo y no se toca). Las
+  versiones recientes de Playit no dejan leer su clave: la app pide entonces los túneles al propio servicio de Playit y los
+  muestra, y los cambios se hacen en playit.gg. En Linux tu usuario tiene que estar en el grupo `playit`; si no lo está, la
+  tarjeta te da el comando.
 - **Red de Playit** — una línea en **Túneles** dice si la red de Playit va bien y por dónde sales;
   **Ver red de Playit** abre las 22 regiones con tu ping a cada una, el centro de datos que responde y cuáles
   van redirigidas (las atiende otro centro de datos) o no responden. Tu región va marcada y **Copiar prueba

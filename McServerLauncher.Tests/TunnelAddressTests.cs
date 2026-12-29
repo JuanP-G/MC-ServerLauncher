@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using McServerLauncher.Localization;
 using McServerLauncher.Models;
+using McServerLauncher.Services;
 using McServerLauncher.ViewModels;
 
 namespace McServerLauncher.Tests;
@@ -35,14 +36,14 @@ public class TunnelAddressTests(AvaloniaFixture ui)
             var text = Localizer.Get(key);
 
             // Localizer.Get returns the key itself when it is missing, and the key is built at run
-            // time, so LocalizationTests — which only reads string literals — cannot see these four.
+            // time, so LocalizationTests — which only reads string literals — cannot see these.
             Assert.NotEqual(key, text);
             Assert.False(string.IsNullOrWhiteSpace(text));
         }
     }
 
     [Fact]
-    public void TheFourStatesAreDistinct()
+    public void TheStatesAreDistinct()
     {
         var keys = Enum.GetValues<TunnelAddressState>()
             .Select(TunnelAddressStates.KeyFor)
@@ -51,6 +52,16 @@ public class TunnelAddressTests(AvaloniaFixture ui)
         // Two states sharing a line means one of the three situations that used to be an empty box
         // is still unexplained.
         Assert.Equal(keys.Count, keys.Distinct().Count());
+    }
+
+    [Theory]
+    [InlineData(0, TunnelAddressState.NoKey, BedrockAddressState.NoKey)]
+    [InlineData(1, TunnelAddressState.Failed, BedrockAddressState.Failed)]
+    public void WithNoKeyToAskWithItDoesNotPromiseToRetry(int keys, TunnelAddressState java,
+        BedrockAddressState bedrock)
+    {
+        Assert.Equal(java, TunnelAddressSync.JavaUnanswered(null, keys));
+        Assert.Equal(bedrock, TunnelAddressSync.BedrockUnanswered(null, keys));
     }
 
     [Fact]

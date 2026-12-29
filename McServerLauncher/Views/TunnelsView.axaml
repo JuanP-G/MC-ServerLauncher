@@ -52,7 +52,7 @@
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <TextBlock Text="{Binding LastReadText}" Classes="desc" VerticalAlignment="Center" />
-                    <Button Command="{Binding RefreshCommand}" IsVisible="{Binding IsConnected}"
+                    <Button Command="{Binding RefreshCommand}" IsVisible="{Binding CanReadTunnels}"
                             ToolTip.Tip="{loc:Loc Tun_Refresh}">
                         <ic:FluentIcon Icon="ArrowSync" />
                     </Button>
@@ -201,7 +201,7 @@
             </Border>
 
             <!-- Every tunnel on the account -->
-            <Border Classes="card" Margin="0" Padding="8" IsVisible="{Binding IsConnected}">
+            <Border Classes="card" Margin="0" Padding="8" IsVisible="{Binding CanReadTunnels}">
                 <StackPanel>
                     <Grid ColumnDefinitions="22,1.3*,1.7*,48,64,1.1*,1.1*,104" Margin="8,2,8,6">
                         <TextBlock Grid.Column="1" Text="{loc:Loc Tun_ColName}" Classes="statLabel" />

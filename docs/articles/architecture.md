@@ -1215,7 +1215,25 @@ of `MainWindow` and switched by `IsVisible` (`MainViewModel.Section`), so a sect
   is actually carrying traffic, and shows each way in on its own line (the app's agent, the installed
   Playit, an old saved key) with its state and its buttons. A Playit opened by hand, with no service (`playitd.exe` or a
   `playit-windows-…exe`), is found through its process, told apart from the app's own agent by its path
-  (`PlayitManager.IsHandStartedAgent`), and shown as active with no stop button. `PlayitAccountStatus` makes those
+  (`PlayitManager.IsHandStartedAgent`), and shown as active with no stop button.
+  An installed Playit whose key cannot be read is still an installed one: since agent 1.1.0 its Windows
+  service keeps `%ProgramData%\playit_gg` for SYSTEM and Administrators (and on Linux the key belongs to
+  the `playit` user), so the card goes by the service and keeps its buttons; only with no service and
+  no key does it say there is no Playit. Playit's window (`playit-gui.exe`) is not an agent.
+  The tunnels of that Playit come from the service itself (`PlayitInstalledAgent`): on Windows it
+  answers any signed-in user on the named pipe `playitd-system`, on Linux the users of the `playit` group on
+  `/run/playit/playitd.sock` (its installer adds whoever installs it from 2.x on), in the language
+  `PlayitAgentIpc` reads. It is asked whenever the service's own key cannot be read, even with another in
+  the user's folder: 0.17 left one there, which stops being the service's once Playit is linked again.
+  Only `subscribe` is sent, in the version the service greets with (2 in agents 1.x, 3 in 2.x), because the
+  same pipe takes orders to stop it or replace its key. The answer has no name and no protocol for a
+  tunnel (`PlayitTunnel.KnowsProtocol`), so `TunnelInventory` takes the protocol from the server that uses
+  the port, and with no key to change them with, those rows are read-only and never called a duplicate.
+  `PlayitTunnelCache.WithInstalledAsync` adds them to what the keys read, for the server cards and
+  before a tunnel is created. While it is switched off the tunnels it had last are kept, so its servers
+  say that their agent is off. When that Playit is there and cannot say (stopped, no connection, over the
+  account's agent limit, no permission, opened by hand), the card says which and the list is a `PartialTunnelList`: what it holds is believed, and a tunnel missing from
+  it is not reported as missing, so nobody is told to make a second one. `PlayitAccountStatus` makes those
   decisions as a pure function; `TunnelLaneViewModel` only dresses them for the view. Until Playit has
   answered once, the headline says it is checking.
   Above the table, one line says how **Playit's network** is doing; its button swaps the screen for the
@@ -1353,8 +1371,11 @@ retries; creating a tunnel starts the same burst on the Java side, which used to
 this machine has (the app's agent and the one the user installed; `FetchFromEveryKeyAsync`): a tunnel on
 either is the server's, creating one looks at both first so it does not make a second on the same port, and
 an agent that cannot be reached turns the whole answer into "could not ask" instead of "no tunnel". The address box is read-only — it shows what playit assigned, not a preference —
-and the line under it is `TunnelAddressState` (`Waiting` / `NoTunnel` / `Ready` / `Failed`), the
+and the line under it is `TunnelAddressState` (`Waiting` / `NoTunnel` / `Ready` / `Failed` / `NoKey` / `InstalledSilent`), the
 sibling of `BedrockAddressState`: three different situations used to render as one empty box.
+With no key at all to ask with, the line is `NoKey` instead of `Failed`: it does not promise a retry that
+cannot work. `InstalledSilent` is the partial list above: the installed Playit may have the tunnel, and the
+address on record is kept.
 When the account answers and the tunnel is not in it, the address is cleared rather than kept
 (`TunnelAddressSync`): a crossplay server whose Bedrock port had moved went on showing the address
 of the tunnel it had left, which by then led to another server. Only a request that failed keeps the

@@ -29,8 +29,11 @@ public static class PlayitKeys
 
     private static readonly string[] TomlPaths =
     {
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "playit_gg",
-            "playit.toml"),
+        // The service's own comes first (see CanReadServiceKey).
+        OperatingSystem.IsLinux()
+            ? "/etc/playit/playit.toml"
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "playit_gg",
+                "playit.toml"),
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "playit_gg",
             "playit.toml"),
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "playit_gg",
@@ -65,9 +68,18 @@ public static class PlayitKeys
         return value;
     }
 
-    private static string? ReadSecretKeyUncached()
+    /// <summary>
+    /// Whether this user can read the key of the installed Playit's service, and not just one left in
+    /// their own folder, which may be an older agent's.
+    /// </summary>
+    internal static bool CanReadServiceKey() => !string.IsNullOrWhiteSpace(KeyIn(TomlPaths[..1]));
+
+    private static string? ReadSecretKeyUncached() => KeyIn(TomlPaths);
+
+    /// <summary>The first key found in these files, skipping those that are not there or cannot be read.</summary>
+    internal static string? KeyIn(IEnumerable<string> files)
     {
-        foreach (var path in TomlPaths)
+        foreach (var path in files)
         {
             try
             {

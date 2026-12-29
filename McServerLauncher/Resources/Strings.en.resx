@@ -876,10 +876,15 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Tunnel_StateNoTunnel" xml:space="preserve"><value>No tunnel for this server: make one with the “Create tunnel” button.</value></data>
   <data name="Tunnel_StateReady" xml:space="preserve"><value>Ready: anybody can join using this address.</value></data>
   <data name="Tunnel_StateFailed" xml:space="preserve"><value>The tunnel could not be looked up; it retries on its own.</value></data>
+  <data name="Tunnel_StateNoKey" xml:space="preserve"><value>The app has no Playit key to look the tunnel up with. If you already made one in Playit, it works while Playit is running; to make them from here, connect your account in Tunnels.</value></data>
+  <data name="Tunnel_StateInstalledSilent" xml:space="preserve"><value>The app cannot check this server's tunnel: the Playit installed on this PC is off, not answering or still setting a tunnel up. Tunnels says what is wrong with it; if you no longer use it, make one with the “Create tunnel” button.</value></data>
   <data name="Crossplay_StateWaiting" xml:space="preserve"><value>Waiting for Playit to publish the address…</value></data>
   <data name="Crossplay_StateLocalOnly" xml:space="preserve"><value>No tunnel: from your network only, using this computer's local IP.</value></data>
   <data name="Crossplay_StateReady" xml:space="preserve"><value>Ready: anybody can join using the address above.</value></data>
   <data name="Crossplay_StateFailed" xml:space="preserve"><value>The tunnel could not be looked up; it retries on its own.</value></data>
+  <data name="Crossplay_StateNoKey" xml:space="preserve"><value>The app has no Playit key to look the tunnel up with. If you already made one in Playit, it works while Playit is running; to make them from here, connect your account in Tunnels.</value></data>
+  <data name="Crossplay_StateInstalledSilent" xml:space="preserve"><value>The app cannot check the Bedrock tunnel: the Playit installed on this PC is off, not answering or still setting a tunnel up. Tunnels says what is wrong with it.</value></data>
+  <data name="Crossplay_StateInPlayit" xml:space="preserve"><value>The Playit installed on this PC has a tunnel for this port. It does not say here which kind it is: look its address up on playit.gg.</value></data>
   <data name="Crossplay_BedrockHint" xml:space="preserve"><value>On Bedrock, the server and the port go in separate boxes.</value></data>
   <data name="Msg_CrossplayUnsupportedFmt" xml:space="preserve"><value>Crossplay isn't available on {0} servers.</value></data>
   <data name="Msg_CrossplayResolvingFmt" xml:space="preserve"><value>Looking up the {0} build for this server…</value></data>
@@ -1508,6 +1513,11 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Pa_Inst_NoService" xml:space="preserve"><value>Found, but no Playit service is running.</value></data>
   <data name="Pa_Inst_Refused" xml:space="preserve"><value>Playit does not accept its key.</value></data>
   <data name="Pa_Inst_ReadOnly" xml:space="preserve"><value>Its key only allows reading tunnels: renaming or deleting them is done on playit.gg.</value></data>
+  <data name="Pa_Inst_NoKey" xml:space="preserve"><value>The app cannot read its key, so it cannot see its tunnels while it is not running.</value></data>
+  <data name="Pa_Inst_RunningNoKey" xml:space="preserve"><value>Playit is running, but the app cannot read its key: it cannot check its tunnels or change them here. If you have just installed it, finish setting it up in Playit.</value></data>
+  <data name="Pa_Inst_NotSetUp" xml:space="preserve"><value>Playit is running but not set up: open it and link it to your account.</value></data>
+  <data name="Pa_Inst_OverLimit" xml:space="preserve"><value>Your Playit account has more agents than it allows and this one was left out. Remove one on playit.gg.</value></data>
+  <data name="Pa_Inst_NoAccess" xml:space="preserve"><value>Playit is running, but your user is not allowed to see its tunnels. Run “sudo usermod -aG playit $USER” in a terminal; if nothing changes, log out and back in.</value></data>
   <data name="Pa_Saved_Name" xml:space="preserve"><value>Saved key</value></data>
   <data name="Pa_Saved_How" xml:space="preserve"><value>older version</value></data>
   <data name="Pa_Saved_State" xml:space="preserve"><value>Key saved by an older version.</value></data>

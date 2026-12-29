@@ -876,10 +876,15 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Tunnel_StateNoTunnel" xml:space="preserve"><value>Sem túnel para este servidor: cria um com o botão «Criar túnel».</value></data>
   <data name="Tunnel_StateReady" xml:space="preserve"><value>Pronto: qualquer pessoa pode entrar com este endereço.</value></data>
   <data name="Tunnel_StateFailed" xml:space="preserve"><value>Não foi possível consultar o túnel; tenta-se de novo sozinho.</value></data>
+  <data name="Tunnel_StateNoKey" xml:space="preserve"><value>A aplicação não tem uma chave do Playit para consultar o túnel. Se já criaste um no Playit, funciona enquanto o Playit estiver a funcionar; para os criares aqui, liga a tua conta em Túneis.</value></data>
+  <data name="Tunnel_StateInstalledSilent" xml:space="preserve"><value>A aplicação não consegue verificar o túnel deste servidor: o Playit instalado neste PC está desligado, não responde ou ainda está a preparar um túnel. Em Túneis vês o que se passa; se já não o usas, cria um com o botão «Criar túnel».</value></data>
   <data name="Crossplay_StateWaiting" xml:space="preserve"><value>À espera de que o Playit publique o endereço…</value></data>
   <data name="Crossplay_StateLocalOnly" xml:space="preserve"><value>Sem túnel: só a partir da tua rede, com o IP local deste computador.</value></data>
   <data name="Crossplay_StateReady" xml:space="preserve"><value>Pronto: qualquer pessoa pode entrar com o endereço acima.</value></data>
   <data name="Crossplay_StateFailed" xml:space="preserve"><value>Não foi possível consultar o túnel; tenta-se de novo sozinho.</value></data>
+  <data name="Crossplay_StateNoKey" xml:space="preserve"><value>A aplicação não tem uma chave do Playit para consultar o túnel. Se já criaste um no Playit, funciona enquanto o Playit estiver a funcionar; para os criares aqui, liga a tua conta em Túneis.</value></data>
+  <data name="Crossplay_StateInstalledSilent" xml:space="preserve"><value>A aplicação não consegue verificar o túnel de Bedrock: o Playit instalado neste PC está desligado, não responde ou ainda está a preparar um túnel. Em Túneis vês o que se passa.</value></data>
+  <data name="Crossplay_StateInPlayit" xml:space="preserve"><value>O Playit instalado neste PC tem um túnel para esta porta. Não diz aqui de que tipo é: vê o endereço dele em playit.gg.</value></data>
   <data name="Crossplay_BedrockHint" xml:space="preserve"><value>No Bedrock, o servidor e a porta vão em campos separados.</value></data>
   <data name="Msg_CrossplayUnsupportedFmt" xml:space="preserve"><value>O crossplay não está disponível em servidores do tipo {0}.</value></data>
   <data name="Msg_CrossplayResolvingFmt" xml:space="preserve"><value>A procurar a versão de {0} para este servidor…</value></data>
@@ -1508,6 +1513,11 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="Pa_Inst_NoService" xml:space="preserve"><value>Detetado, mas nenhum serviço do Playit está em execução.</value></data>
   <data name="Pa_Inst_Refused" xml:space="preserve"><value>O Playit não aceita a sua chave.</value></data>
   <data name="Pa_Inst_ReadOnly" xml:space="preserve"><value>A sua chave só deixa ler túneis: mudar-lhes o nome ou apagá-los faz-se em playit.gg.</value></data>
+  <data name="Pa_Inst_NoKey" xml:space="preserve"><value>A aplicação não consegue ler a chave dele, por isso não vê os túneis dele enquanto não estiver a funcionar.</value></data>
+  <data name="Pa_Inst_RunningNoKey" xml:space="preserve"><value>O Playit está a funcionar, mas a aplicação não consegue ler a chave dele: não pode verificar nem alterar os túneis aqui. Se acabaste de o instalar, termina de o configurar no Playit.</value></data>
+  <data name="Pa_Inst_NotSetUp" xml:space="preserve"><value>O Playit está a funcionar, mas por configurar: abre-o e associa-o à tua conta.</value></data>
+  <data name="Pa_Inst_OverLimit" xml:space="preserve"><value>A tua conta do Playit tem mais agentes do que permite e este ficou de fora. Remove algum em playit.gg.</value></data>
+  <data name="Pa_Inst_NoAccess" xml:space="preserve"><value>O Playit está a funcionar, mas o teu utilizador não tem permissão para ver os túneis dele. Executa num terminal «sudo usermod -aG playit $USER»; se continuar igual, termina a sessão e volta a entrar.</value></data>
   <data name="Pa_Saved_Name" xml:space="preserve"><value>Chave guardada</value></data>
   <data name="Pa_Saved_How" xml:space="preserve"><value>versão anterior</value></data>
   <data name="Pa_Saved_State" xml:space="preserve"><value>Chave guardada por uma versão anterior.</value></data>

@@ -195,7 +195,8 @@ public class PlayitApiService
     public async Task<IReadOnlyCollection<int>?> GetUdpTunnelPortsAsync(CancellationToken ct = default)
     {
         var tunnels = await SharedTunnelsAsync(ct);
-        return tunnels?.Where(t => t.IsUdp).Select(t => t.LocalPort).ToHashSet();
+        if (tunnels is PartialTunnelList) return null;
+        return tunnels?.Where(t => t.IsUdp || !t.KnowsProtocol).Select(t => t.LocalPort).ToHashSet();
     }
 
     /// <summary>
@@ -208,12 +209,15 @@ public class PlayitApiService
     /// </remarks>
     /// <remarks>
     /// An old RakNet tunnel never matches, and a NetherNet one wins over any other UDP tunnel: Playit
-    /// lets both sit on the same local port.
+    /// lets both sit on the same local port. One of unknown protocol is taken for the one asked about,
+    /// after any that is known to be it.
     /// </remarks>
     internal static PlayitTunnel? Match(IEnumerable<PlayitTunnel> tunnels, int localPort, bool udp,
         bool legacy = false) =>
-        tunnels.Where(t => t.LocalPort == localPort && t.IsUdp == udp && t.IsLegacyBedrock == legacy)
-            .OrderByDescending(t => t.IsNetherNet)
+        tunnels.Where(t => t.LocalPort == localPort && (t.IsUdp == udp || !t.KnowsProtocol)
+                && t.IsLegacyBedrock == legacy)
+            .OrderByDescending(t => t.KnowsProtocol)
+            .ThenByDescending(t => t.IsNetherNet)
             .FirstOrDefault();
 
     private Task<List<PlayitTunnel>?> SharedTunnelsAsync(CancellationToken ct, bool fresh = false) =>
@@ -222,7 +226,7 @@ public class PlayitApiService
     private Task<List<PlayitTunnel>> StartTunnelFetch() => Task.Run(() =>
     {
         var app = PlayitKeys.App;
-        return PlayitTunnelCache.FetchFromEveryKeyAsync(PlayitKeys.Known(), async key =>
+        return PlayitTunnelCache.WithInstalledAsync(PlayitInstalledAgent.ReadAsync, PlayitKeys.Known(), async key =>
         {
             // Each key answers for one agent only, so the key says whose tunnels these are.
             var owner = key == app ? TunnelOwner.App : TunnelOwner.Installed;
@@ -231,14 +235,17 @@ public class PlayitApiService
         });
     });
 
-    /// <summary>What the keys other than <paramref name="key"/> report; empty if there are none or they fail.</summary>
+    /// <summary>
+    /// What the agents other than the one of <paramref name="key"/> report; empty if there are none or
+    /// they fail.
+    /// </summary>
     private async Task<List<PlayitTunnel>> TunnelsOnOtherAgentsAsync(string key)
     {
         var others = PlayitKeys.Known().Where(k => k != key).ToList();
-        if (others.Count == 0) return new List<PlayitTunnel>();
         try
         {
-            return await PlayitTunnelCache.FetchFromEveryKeyAsync(others, async k => (await GetAgentTunnelsAsync(k)).Tunnels);
+            return await PlayitTunnelCache.WithInstalledAsync(PlayitInstalledAgent.ReadAsync, others,
+                async k => (await GetAgentTunnelsAsync(k)).Tunnels);
         }
         catch
         {

@@ -876,10 +876,15 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Tunnel_StateNoTunnel" xml:space="preserve"><value>Aucun tunnel pour ce serveur : crées-en un avec le bouton « Créer un tunnel ».</value></data>
   <data name="Tunnel_StateReady" xml:space="preserve"><value>Prêt : n'importe qui peut rejoindre avec cette adresse.</value></data>
   <data name="Tunnel_StateFailed" xml:space="preserve"><value>Impossible de consulter le tunnel ; nouvel essai automatique.</value></data>
+  <data name="Tunnel_StateNoKey" xml:space="preserve"><value>L'application n'a pas de clé Playit pour consulter le tunnel. Si tu en as déjà créé un dans Playit, il fonctionne tant que Playit est lancé ; pour en créer d'ici, connecte ton compte dans Tunnels.</value></data>
+  <data name="Tunnel_StateInstalledSilent" xml:space="preserve"><value>L'application ne peut pas vérifier le tunnel de ce serveur : le Playit installé sur ce PC est arrêté, ne répond pas ou prépare encore un tunnel. Tunnels indique ce qui se passe ; si tu ne l'utilises plus, crées-en un avec le bouton « Créer un tunnel ».</value></data>
   <data name="Crossplay_StateWaiting" xml:space="preserve"><value>En attente de la publication de l'adresse par Playit…</value></data>
   <data name="Crossplay_StateLocalOnly" xml:space="preserve"><value>Sans tunnel : depuis ton réseau seulement, avec l'IP locale de cet ordinateur.</value></data>
   <data name="Crossplay_StateReady" xml:space="preserve"><value>Prêt : n'importe qui peut se connecter avec l'adresse ci-dessus.</value></data>
   <data name="Crossplay_StateFailed" xml:space="preserve"><value>Impossible de consulter le tunnel ; nouvel essai automatique.</value></data>
+  <data name="Crossplay_StateNoKey" xml:space="preserve"><value>L'application n'a pas de clé Playit pour consulter le tunnel. Si tu en as déjà créé un dans Playit, il fonctionne tant que Playit est lancé ; pour en créer d'ici, connecte ton compte dans Tunnels.</value></data>
+  <data name="Crossplay_StateInstalledSilent" xml:space="preserve"><value>L'application ne peut pas vérifier le tunnel Bedrock : le Playit installé sur ce PC est arrêté, ne répond pas ou prépare encore un tunnel. Tunnels indique ce qui se passe.</value></data>
+  <data name="Crossplay_StateInPlayit" xml:space="preserve"><value>Le Playit installé sur ce PC a un tunnel pour ce port. Il n'indique pas ici de quel type il est : regarde son adresse sur playit.gg.</value></data>
   <data name="Crossplay_BedrockHint" xml:space="preserve"><value>Sur Bedrock, le serveur et le port vont dans des champs séparés.</value></data>
   <data name="Msg_CrossplayUnsupportedFmt" xml:space="preserve"><value>Le crossplay n’est pas disponible sur les serveurs {0}.</value></data>
   <data name="Msg_CrossplayResolvingFmt" xml:space="preserve"><value>Recherche de la version de {0} pour ce serveur…</value></data>
@@ -1508,6 +1513,11 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Pa_Inst_NoService" xml:space="preserve"><value>Détecté, mais aucun service Playit n'est en cours d'exécution.</value></data>
   <data name="Pa_Inst_Refused" xml:space="preserve"><value>Playit n'accepte pas sa clé.</value></data>
   <data name="Pa_Inst_ReadOnly" xml:space="preserve"><value>Sa clé ne permet que de lire les tunnels : les renommer ou les supprimer se fait sur playit.gg.</value></data>
+  <data name="Pa_Inst_NoKey" xml:space="preserve"><value>L'application ne peut pas lire sa clé : elle ne voit donc pas ses tunnels tant qu'il ne fonctionne pas.</value></data>
+  <data name="Pa_Inst_RunningNoKey" xml:space="preserve"><value>Playit fonctionne, mais l'application ne peut pas lire sa clé : elle ne peut ni vérifier ses tunnels ni les modifier ici. Si tu viens de l'installer, termine sa configuration dans Playit.</value></data>
+  <data name="Pa_Inst_NotSetUp" xml:space="preserve"><value>Playit fonctionne mais n'est pas configuré : ouvre-le et associe-le à ton compte.</value></data>
+  <data name="Pa_Inst_OverLimit" xml:space="preserve"><value>Ton compte Playit a plus d'agents qu'il n'en permet et celui-ci a été écarté. Supprimes-en un sur playit.gg.</value></data>
+  <data name="Pa_Inst_NoAccess" xml:space="preserve"><value>Playit fonctionne, mais ton utilisateur n'a pas le droit de voir ses tunnels. Lance « sudo usermod -aG playit $USER » dans un terminal ; si rien ne change, ferme ta session et rouvre-la.</value></data>
   <data name="Pa_Saved_Name" xml:space="preserve"><value>Clé enregistrée</value></data>
   <data name="Pa_Saved_How" xml:space="preserve"><value>version précédente</value></data>
   <data name="Pa_Saved_State" xml:space="preserve"><value>Clé enregistrée par une version précédente.</value></data>
