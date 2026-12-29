@@ -71,6 +71,48 @@ internal static class PlayitTunnelCache
         return merged;
     }
 
+    /// <summary>
+    /// The same, with what the installed Playit says for itself when its key cannot be read.
+    /// </summary>
+    /// <remarks>
+    /// A <see cref="PartialTunnelList"/> when that Playit is there and did not say: the tunnels of the
+    /// other keys are still good, but one that is not among them may be its. It is not a failure of the
+    /// whole list, or somebody who keeps an old Playit switched off would lose the app's own tunnels.
+    /// </remarks>
+    internal static async Task<List<PlayitTunnel>> WithInstalledAsync(Func<Task<InstalledReading>> installed,
+        IReadOnlyList<string> keys, Func<string, Task<List<PlayitTunnel>>> fetch)
+    {
+        var asking = installed();
+        List<PlayitTunnel> tunnels = [];
+        InstalledReading reading;
+        try
+        {
+            tunnels = await FetchFromEveryKeyAsync(keys, fetch);
+            reading = await asking;
+        }
+        // No key, or none Playit accepts: nothing those could add, so what the service says is all there is.
+        catch (Exception ex) when (keys.Count == 0 || ex is PlayitApiException { IsAuthError: true })
+        {
+            reading = await asking;
+            if (reading.Answer == InstalledAnswer.NotNeeded) throw;
+        }
+
+        var merged = With(tunnels, reading);
+        return reading.IsPartial ? new PartialTunnelList(merged) : merged;
+    }
+
+    /// <summary>The tunnels read with a key and those of the installed Playit, each once.</summary>
+    internal static List<PlayitTunnel> With(IReadOnlyList<PlayitTunnel> tunnels, InstalledReading installed) =>
+        [.. tunnels, .. installed.Tunnels.Where(t => !tunnels.Any(k => IsSame(k, t)))];
+
+    // Agents 1.x give no id. Their address may carry the port, which the API keeps apart.
+    private static bool IsSame(PlayitTunnel read, PlayitTunnel told) => told.Id.Length > 0
+        ? read.Id == told.Id
+        : PlayitApiService.Match([told], read.LocalPort, read.IsUdp) is not null && HostOf(read.Address) is { Length: > 0 } host
+            && string.Equals(host, HostOf(told.Address), StringComparison.OrdinalIgnoreCase);
+
+    private static string? HostOf(string? address) => address?.Split(':')[0];
+
     /// <summary>The list every caller inside the window shares, or null when it could not be had.</summary>
     /// <param name="start">Asks the API; only run when the cached list is too old.</param>
     /// <param name="ct">Cancels this caller's wait; the shared fetch outlives it.</param>

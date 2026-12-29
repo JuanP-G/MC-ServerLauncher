@@ -28,6 +28,7 @@ public class PlayitHandStartedAgentTests
     [Theory]
     [InlineData("playitd-service")]
     [InlineData("playitd-tray")]
+    [InlineData("playit-gui")]
     [InlineData("playitd-windows-setup")]
     [InlineData("notepad")]
     [InlineData("chrome")]

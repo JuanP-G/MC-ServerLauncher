@@ -12,7 +12,7 @@ namespace McServerLauncher.Services;
 /// is a different thing, <see cref="PlayitAgentRunner"/>.
 /// - On Windows the agent is a Windows service ("playitd"), managed via <see cref="ServiceController"/>.
 /// - On Linux it is typically a systemd unit, managed via <c>systemctl</c> (start/stop may need privileges).
-/// - On Windows one somebody opened by hand is recognised too (<see cref="RunningByHand"/>).
+/// - One somebody opened by hand is recognised too (<see cref="RunningByHand"/>).
 /// </summary>
 public sealed class PlayitManager : IDisposable
 {
@@ -64,6 +64,11 @@ public sealed class PlayitManager : IDisposable
 
     /// <summary>True if the Playit agent is installed on the system.</summary>
     public bool IsInstalled { get; private set; }
+
+    /// <summary>
+    /// True if it is installed as a service, which can be switched on and off and asked for its tunnels.
+    /// </summary>
+    public bool HasService { get; private set; }
 
     public bool IsRunning => State == PlayitState.Running;
 
@@ -135,6 +140,7 @@ public sealed class PlayitManager : IDisposable
         else
         {
             IsInstalled = false;
+            HasService = false;
             RunningByHand = false;
             State = PlayitState.Stopped;
         }
@@ -163,6 +169,7 @@ public sealed class PlayitManager : IDisposable
         // agent forwarding traffic and no service at all, and used to be told it was not there.
         var byHand = state == PlayitState.Stopped && HandStartedAgentRunning();
         RunningByHand = byHand;
+        HasService = installed;
         IsInstalled = installed || byHand;
         State = byHand ? PlayitState.Running : state;
     }
@@ -193,8 +200,9 @@ public sealed class PlayitManager : IDisposable
         if (!name.StartsWith("playit", StringComparison.OrdinalIgnoreCase)) return false;
 
         // Helpers of the installed service, which are not agents: the service host, the tray icon,
-        // the installer.
+        // the installer and Playit's window, which only talks to the service.
         return !(name.Contains("service", StringComparison.OrdinalIgnoreCase)
+                 || name.Contains("gui", StringComparison.OrdinalIgnoreCase)
                  || name.Contains("tray", StringComparison.OrdinalIgnoreCase)
                  || name.Contains("setup", StringComparison.OrdinalIgnoreCase));
     }
@@ -224,23 +232,25 @@ public sealed class PlayitManager : IDisposable
             _linuxBinaryOnPath = _linuxUnit is null && Run("which", "playit").ExitCode == 0;
         }
 
+        HasService = _linuxUnit is not null;
         if (_linuxUnit is not null)
         {
             IsInstalled = true;
-            RunningByHand = false;
             var active = Run("systemctl", $"is-active {_linuxUnit}").Output.Trim();
-            State = active switch
+            var state = active switch
             {
                 "active" => PlayitState.Running,
                 "activating" => PlayitState.Starting,
                 _ => PlayitState.Stopped
             };
+            RunningByHand = state == PlayitState.Stopped && HandStartedAgentRunning();
+            State = RunningByHand ? PlayitState.Running : state;
             return;
         }
 
         // No systemd unit: the only thing worth re-checking each tick is whether the process is
         // alive, and that reads the process table without starting anything.
-        var running = Process.GetProcessesByName("playit").Length > 0;
+        var running = HandStartedAgentRunning();
         IsInstalled = running || _linuxBinaryOnPath;
         RunningByHand = running;
         State = running ? PlayitState.Running : PlayitState.Stopped;
@@ -263,6 +273,7 @@ public sealed class PlayitManager : IDisposable
         else if (OperatingSystem.IsLinux() && _linuxUnit is not null)
             await Task.Run(() => Systemctl("start", _linuxUnit));
         await RefreshStateAsync(force: true);
+        PlayitTunnelCache.Invalidate();   // what it said, or did not, was before this
     }
 
     /// <summary>
@@ -275,6 +286,7 @@ public sealed class PlayitManager : IDisposable
         else if (OperatingSystem.IsLinux() && _linuxUnit is not null)
             await Task.Run(() => Systemctl("stop", _linuxUnit));
         await RefreshStateAsync(force: true);
+        PlayitTunnelCache.Invalidate();
     }
 
     [SupportedOSPlatform("windows")]

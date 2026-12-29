@@ -28,7 +28,15 @@ public enum TunnelAddressState
     Ready,
 
     /// <summary>The tunnel could not be looked up. Whatever was shown before is kept.</summary>
-    Failed
+    Failed,
+
+    /// <summary>The app has no key to ask with, so asking again will not help.</summary>
+    NoKey,
+
+    /// <summary>
+    /// None found, but the installed Playit did not answer and may hold it: not a reason to make another.
+    /// </summary>
+    InstalledSilent
 }
 
 /// <summary>The line of explanation each state shows.</summary>
@@ -38,13 +46,15 @@ public static class TunnelAddressStates
     /// <remarks>
     /// A method rather than the switch written inline in the view model, because a key built at run
     /// time is invisible to the test that checks every key the code asks for exists: it only reads
-    /// string literals. Here a test can walk the enum and prove all four resolve.
+    /// string literals. Here a test can walk the enum and prove each one resolves.
     /// </remarks>
     public static string KeyFor(TunnelAddressState state) => state switch
     {
         TunnelAddressState.Ready => "Tunnel_StateReady",
         TunnelAddressState.NoTunnel => "Tunnel_StateNoTunnel",
         TunnelAddressState.Failed => "Tunnel_StateFailed",
+        TunnelAddressState.NoKey => "Tunnel_StateNoKey",
+        TunnelAddressState.InstalledSilent => "Tunnel_StateInstalledSilent",
         _ => "Tunnel_StateWaiting"
     };
 }

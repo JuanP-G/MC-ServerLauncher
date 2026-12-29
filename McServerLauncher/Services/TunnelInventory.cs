@@ -112,8 +112,13 @@ public static class TunnelInventory
     public static string NameFor(string serverName, bool udp) => udp ? serverName + BedrockSuffix
         : serverName;
 
-    public static TunnelReport Build(IReadOnlyList<PlayitTunnel> tunnels, IReadOnlyList<ServerPorts> servers)
+    /// <param name="tunnels">Every tunnel that could be read.</param>
+    /// <param name="servers">Every server on this machine.</param>
+    /// <param name="partial">There may be tunnels that could not be read: none is reported as missing.</param>
+    public static TunnelReport Build(IReadOnlyList<PlayitTunnel> tunnels, IReadOnlyList<ServerPorts> servers,
+        bool partial = false)
     {
+        tunnels = tunnels.Select(t => WithProtocol(t, servers)).ToList();
         var rows = new List<TunnelRow>();
         var suggestions = new List<TunnelSuggestion>();
 
@@ -162,7 +167,7 @@ public static class TunnelInventory
                 Udp: row.Tunnel.IsUdp, Port: row.Tunnel.LocalPort));
         }
 
-        foreach (var server in servers.Where(s => s.PlayitEnabled))
+        foreach (var server in servers.Where(s => s.PlayitEnabled && !partial))
         {
             if (server.JavaPort is { } java && !tunnels.Any(t => !t.IsUdp && t.LocalPort == java))
                 suggestions.Add(new(TunnelSuggestionKind.CreateJava, null, server.Id, server.Name,
@@ -215,11 +220,25 @@ public static class TunnelInventory
         return renames;
     }
 
+    /// <summary>
+    /// Gives a tunnel of unknown protocol the one of the port it points at, when the servers here use
+    /// that port for one thing only.
+    /// </summary>
+    private static PlayitTunnel WithProtocol(PlayitTunnel tunnel, IReadOnlyList<ServerPorts> servers)
+    {
+        if (tunnel.KnowsProtocol) return tunnel;
+        var java = servers.Any(s => s.JavaPort == tunnel.LocalPort);
+        var bedrock = servers.Any(s => s.BedrockPort == tunnel.LocalPort);
+        return java == bedrock ? tunnel : tunnel with { Proto = bedrock ? "udp" : "tcp" };
+    }
+
     private static List<ServerPorts> OwnersOf(PlayitTunnel tunnel, IReadOnlyList<ServerPorts> servers) =>
         servers.Where(s => (tunnel.IsUdp ? s.BedrockPort : s.JavaPort) == tunnel.LocalPort).ToList();
 
-    private static bool SameTunnel(PlayitTunnel a, PlayitTunnel b) =>
-        a.LocalPort == b.LocalPort && a.IsUdp == b.IsUdp && a.IsLegacyBedrock == b.IsLegacyBedrock;
+    // One the service told about is never a copy: its protocol is a deduction, and the advice that
+    // follows from "copy" is to delete a tunnel.
+    private static bool SameTunnel(PlayitTunnel a, PlayitTunnel b) => ReferenceEquals(a, b) ||
+        !a.FromService && !b.FromService && a.LocalPort == b.LocalPort && a.IsUdp == b.IsUdp && a.IsLegacyBedrock == b.IsLegacyBedrock;
 
     private static PlayitTunnel KeeperAmong(List<PlayitTunnel> copies, List<ServerPorts> owners)
     {

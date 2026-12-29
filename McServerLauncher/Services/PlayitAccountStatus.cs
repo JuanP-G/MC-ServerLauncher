@@ -55,7 +55,9 @@ public static class PlayitAccountStatus
     /// <param name="Agent">State of the app's agent.</param>
     /// <param name="AgentError">Why the agent failed, if it did.</param>
     /// <param name="AppRefused">Playit rejected the app's key.</param>
-    /// <param name="HasInstalledKey">The installed Playit's key was found on this PC.</param>
+    /// <param name="HasInstalledKey">
+    /// The installed Playit's key could be read, or its service answered without it.
+    /// </param>
     /// <param name="ServiceInstalled">Playit's system service (or binary) is installed.</param>
     /// <param name="ServiceState">State of that service.</param>
     /// <param name="InstalledRefused">Playit rejected the installed agent's key.</param>
@@ -64,6 +66,8 @@ public static class PlayitAccountStatus
     /// <param name="SavedRefused">Playit rejected that key.</param>
     /// <param name="Checking">There is a way in, and Playit has not answered yet.</param>
     /// <param name="RunningByHand">The agent that is up was started by the user, not by a service.</param>
+    /// <param name="Installed">What the installed Playit said when it was asked for want of its key.</param>
+    /// <param name="Found">There is a Playit here, though it may have no service.</param>
     public sealed record Input(
         bool HasAppCode = false, AgentRunState Agent = AgentRunState.Stopped, string? AgentError = null,
         bool AppRefused = false,
@@ -71,7 +75,8 @@ public static class PlayitAccountStatus
         PlayitState ServiceState = PlayitState.Stopped, bool InstalledRefused = false,
         bool InstalledReadOnly = false,
         bool HasSavedKey = false, bool SavedRefused = false,
-        bool Checking = false, bool RunningByHand = false)
+        bool Checking = false, bool RunningByHand = false,
+        InstalledAnswer Installed = InstalledAnswer.NotNeeded, bool Found = false)
     {
         /// <summary>
         /// The account status each way in was answered with; <c>NameKey</c> is the resource key of
@@ -127,11 +132,12 @@ public static class PlayitAccountStatus
         // Something carries traffic: the app's agent, or the installed service. Reading the account
         // with a key says nothing about that.
         if ((appWorks && i.Agent == AgentRunState.Running)
-            || (installedWorks && i.ServiceState == PlayitState.Running))
+            || (installedWorks && i.ServiceState == PlayitState.Running && ProblemOf(i) is null))
             return (Localizer.Get("Pa_Head_Active"), AccountLevel.Ok);
 
         if ((appWorks && i.Agent is AgentRunState.Downloading or AgentRunState.Starting)
-            || (installedWorks && i.ServiceState == PlayitState.Starting))
+            || (installedWorks && (i.ServiceState == PlayitState.Starting
+                || (i.ServiceState == PlayitState.Running && i.Installed == InstalledAnswer.Connecting))))
             return (Localizer.Get("Pa_Head_Starting"), AccountLevel.Warn);
 
         return (Localizer.Get("Pa_Head_Inactive"), AccountLevel.Warn);
@@ -173,11 +179,18 @@ public static class PlayitAccountStatus
         var name = Localizer.Get("Pa_Inst_Name");
         var how = Localizer.Get("Pa_Inst_How");
 
-        if (!i.HasInstalledKey)
+        // No key is not the same as no Playit: since agent 1.1.0 its service keeps the key for
+        // administrators, so what is known about the service is what decides.
+        if (!i.HasInstalledKey && !i.ServiceInstalled && !i.Found)
             return new AccountLane(name, how, AccountLevel.Idle, Absent: true, Localizer.Get("Pa_Inst_None"), []);
 
         var (level, text) =
-            i.InstalledRefused ? (AccountLevel.Bad, Localizer.Get("Pa_Inst_Refused"))
+            ProblemOf(i) is { } problem ? problem
+            // With no key and no answer nothing says it has an agent or a tunnel: a service just
+            // installed runs while it waits to be set up.
+            : !i.HasInstalledKey && i.ServiceState == PlayitState.Running
+                ? (AccountLevel.Idle, Localizer.Get("Pa_Inst_RunningNoKey"))
+            : i.InstalledRefused ? (AccountLevel.Bad, Localizer.Get("Pa_Inst_Refused"))
             : i.ServiceState == PlayitState.Running && i.RunningByHand
                 ? (AccountLevel.Ok, Localizer.Get("Pa_Inst_Manual"))
             : i.ServiceState == PlayitState.Running ? (AccountLevel.Ok, Localizer.Get("Pa_Inst_On"))
@@ -185,7 +198,9 @@ public static class PlayitAccountStatus
             : i.ServiceInstalled ? (AccountLevel.Warn, Localizer.Get("Pa_Inst_Off"))
             : (AccountLevel.Warn, Localizer.Get("Pa_Inst_NoService"));
 
-        if (i.InstalledReadOnly && !i.InstalledRefused)
+        if (!i.HasInstalledKey && i.ServiceInstalled && i.ServiceState != PlayitState.Running)
+            text += " " + Localizer.Get("Pa_Inst_NoKey");
+        else if (i.InstalledReadOnly && !i.InstalledRefused && i.HasInstalledKey && ProblemOf(i) is null)
             text += " " + Localizer.Get("Pa_Inst_ReadOnly");
 
         // Switching the service on and off is only offered where there is one to switch.
@@ -195,6 +210,18 @@ public static class PlayitAccountStatus
             : [LaneAction.StartService];
         return new AccountLane(name, how, level, Absent: false, text, actions);
     }
+
+    /// <summary>What keeps the installed Playit from working although its service runs, as it told it.</summary>
+    private static (AccountLevel, string)? ProblemOf(Input i) =>
+        i.ServiceState != PlayitState.Running ? null : i.Installed switch
+        {
+            InstalledAnswer.NotSetUp => (AccountLevel.Idle, Localizer.Get("Pa_Inst_NotSetUp")),
+            InstalledAnswer.Connecting => (AccountLevel.Warn, Localizer.Get("Pk_Agent_Retrying")),
+            InstalledAnswer.OverLimit => (AccountLevel.Bad, Localizer.Get("Pa_Inst_OverLimit")),
+            // A key in the user's folder can still read its tunnels.
+            InstalledAnswer.NoAccess when !i.HasInstalledKey => (AccountLevel.Warn, Localizer.Get("Pa_Inst_NoAccess")),
+            _ => null,
+        };
 
     private static AccountLane SavedLane(Input i) =>
         new(Localizer.Get("Pa_Saved_Name"), Localizer.Get("Pa_Saved_How"),

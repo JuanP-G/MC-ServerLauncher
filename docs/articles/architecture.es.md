@@ -1274,7 +1274,26 @@ está en pantalla.
   línea (el agente de la app, el Playit instalado, una clave guardada antigua) con su estado y sus
   botones. Un Playit abierto a mano, sin servicio (`playitd.exe` o un `playit-windows-…exe`), se detecta por
   su proceso, distinguiéndolo del agente de la app por la ruta (`PlayitManager.IsHandStartedAgent`), y
-  figura como activo sin botones de parar. `PlayitAccountStatus` toma esas decisiones como función pura; `TunnelLaneViewModel` solo las
+  figura como activo sin botones de parar.
+  Un Playit instalado cuya clave no se puede leer sigue estando instalado: desde el agente 1.1.0 su
+  servicio de Windows deja `%ProgramData%\playit_gg` solo para SYSTEM y Administradores (y en Linux la
+  clave es del usuario `playit`), así que la tarjeta se guía por el servicio y conserva sus botones; solo
+  sin servicio y sin clave dice que no hay Playit. La ventana de Playit (`playit-gui.exe`) no es un agente.
+  Los túneles de ese Playit los da el propio servicio (`PlayitInstalledAgent`): en Windows responde a
+  cualquier usuario con sesión iniciada en la tubería `playitd-system`; en Linux, a los del grupo `playit` en
+  `/run/playit/playitd.sock` (su instalador añade a quien lo instala desde la 2.x), en el idioma que lee
+  `PlayitAgentIpc`. Se le pregunta siempre que no se pueda leer la clave del propio servicio, aunque haya otra
+  en la carpeta del usuario: la 0.17 dejaba ahí una, que deja de ser la del servicio al volver a vincular Playit.
+  Solo se envía `subscribe`, en la versión con la que saluda el servicio (2 en los agentes 1.x, 3 en los
+  2.x), porque la misma tubería acepta órdenes de pararlo o cambiarle la clave. La respuesta no trae el
+  nombre ni el protocolo de cada túnel (`PlayitTunnel.KnowsProtocol`), así que `TunnelInventory` toma el
+  protocolo del servidor que usa el puerto, y como no hay clave con la que cambiarlos, esas filas son de
+  solo lectura y nunca se dan por duplicadas. `PlayitTunnelCache.WithInstalledAsync` los suma a lo que
+  leen las claves, para las tarjetas de los servidores y antes de crear un túnel. Mientras está apagado se
+  conservan los últimos túneles que dio, así que sus servidores dicen que su agente está parado. Si ese
+  Playit está y no puede decirlo (parado, sin conexión, por encima del límite de agentes de la cuenta, sin
+  permiso, abierto a mano), la tarjeta dice cuál es el motivo y la lista es una `PartialTunnelList`: lo que
+  contiene se cree, y un túnel que falte en ella no se da por inexistente, para no invitar a crear otro. `PlayitAccountStatus` toma esas decisiones como función pura; `TunnelLaneViewModel` solo las
   viste para la vista. Hasta que Playit responde la primera vez, el titular dice que está comprobando.
   Encima de la tabla, una línea dice cómo va la **red de Playit**; su botón cambia la pantalla por la
   página de la red (`IsNetworkPage`, una página de la misma vista con su vuelta atrás, no una ventana).
@@ -1417,8 +1436,11 @@ un túnel en cualquiera de los dos es el del servidor, crear uno mira primero lo
 en el mismo puerto, y un agente al que no se llega convierte toda la respuesta en «no se pudo preguntar» en
 vez de «no hay túnel». La caja de la dirección es de solo lectura — enseña lo que Playit ha
 asignado, no una preferencia — y la línea de debajo es `TunnelAddressState` (`Waiting` / `NoTunnel` /
-`Ready` / `Failed`), la hermana de `BedrockAddressState`: tres situaciones distintas se dibujaban
-como una sola caja vacía. Cuando la cuenta responde y el túnel no está, la dirección se vacía en vez
+`Ready` / `Failed` / `NoKey` / `InstalledSilent`), la hermana de `BedrockAddressState`: tres situaciones distintas se dibujaban
+como una sola caja vacía.
+Sin ninguna clave con la que preguntar, la línea es `NoKey` en vez de `Failed`: no promete un reintento
+que no puede funcionar. `InstalledSilent` es la lista incompleta de arriba: puede que el túnel lo tenga el
+Playit instalado, y la dirección guardada se conserva. Cuando la cuenta responde y el túnel no está, la dirección se vacía en vez
 de conservarse (`TunnelAddressSync`): un servidor con crossplay cuyo puerto Bedrock se había movido
 seguía enseñando la dirección del túnel que había dejado, que para entonces llevaba a otro servidor.
 Solo una petición que falla conserva la última dirección. Una clave leída del `playit.toml` de un

@@ -53,7 +53,7 @@ public partial class TunnelRowViewModel : ObservableObject
 
     public string Id => _row.Tunnel.Id;
     public string Name => string.IsNullOrWhiteSpace(_row.Tunnel.Name) ? "—" : _row.Tunnel.Name;
-    public string ProtoText => _row.Tunnel.IsUdp ? "UDP" : "TCP";
+    public string ProtoText => !_row.Tunnel.KnowsProtocol ? "—" : _row.Tunnel.IsUdp ? "UDP" : "TCP";
     public int LocalPort => _row.Tunnel.LocalPort;
 
     /// <summary>The agent that carries this tunnel, as it is called on playit.gg.</summary>
