@@ -404,7 +404,8 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   se actualiza sola mientras está abierta. Si ya tienes Playit instalado en el PC, la tarjeta de la cuenta dice
   si corre como servicio, está apagado o lo abriste tú a mano (se muestra como activo y no se toca). Las
   versiones recientes de Playit no dejan leer su clave: la app pide entonces los túneles al propio servicio de Playit y los
-  muestra, y los cambios se hacen en playit.gg. En Linux tu usuario tiene que estar en el grupo `playit`; si no lo está, la
+  muestra, y los cambios se hacen en playit.gg. Ese servicio no dice sus nombres:
+  **Ver nombres** los lee con permiso de administrador, solo si tú quieres. En Linux tu usuario tiene que estar en el grupo `playit`; si no lo está, la
   tarjeta te da el comando.
 - **Red de Playit** — una línea en **Túneles** dice si la red de Playit va bien y por dónde sales;
   **Ver red de Playit** abre las 22 regiones con tu ping a cada una, el centro de datos que responde y cuáles

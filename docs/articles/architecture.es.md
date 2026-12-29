@@ -1289,7 +1289,18 @@ está en pantalla.
   2.x), porque la misma tubería acepta órdenes de pararlo o cambiarle la clave. La respuesta no trae el
   nombre ni el protocolo de cada túnel (`PlayitTunnel.KnowsProtocol`), así que `TunnelInventory` toma el
   protocolo del servidor que usa el puerto, y como no hay clave con la que cambiarlos, esas filas son de
-  solo lectura y nunca se dan por duplicadas. `PlayitTunnelCache.WithInstalledAsync` los suma a lo que
+  solo lectura y nunca se dan por duplicadas. La clave de la app no cubre ese hueco: `/tunnels/list` cuenta los
+  puertos de toda la cuenta, pero solo lista los túneles del agente que pregunta, aunque se pidan los de otro por
+  su id. Por eso la fila dice que el agente es el instalado en este PC, y un guion con una explicación al pasar el
+  ratón ocupa el lugar del nombre, y el del protocolo cuando el puerto no lo aclara.
+  Solo si el usuario pulsa **Ver nombres** lee `PlayitInstalledKey` esa clave: la app lo explica, el sistema pide
+  permiso de administrador, y un programa del sistema (`type` de `cmd`, o `pkexec cat`) lee el archivo y lo
+  entrega por una tubería o por su salida, nunca con otro archivo. La app comprueba con Playit que la clave es la
+  del agente en marcha y la guarda cifrada (`AppSettings.PlayitInstalledSecretKey`). Se olvida con **Olvidar
+  clave**, cuando Playit la rechaza o cuando ese Playit se ha enlazado a otro agente. Va después del archivo del
+  servicio y antes de uno viejo en la carpeta del usuario (`PlayitKeys.InstalledFrom`). El servicio de Playit tiene
+  esos nombres y no los pasa; si algún día lo hace, esto debería desaparecer.
+  `PlayitTunnelCache.WithInstalledAsync` los suma a lo que
   leen las claves, para las tarjetas de los servidores y antes de crear un túnel. Mientras está apagado se
   conservan los últimos túneles que dio, así que sus servidores dicen que su agente está parado. Si ese
   Playit está y no puede decirlo (parado, sin conexión, por encima del límite de agentes de la cuenta, sin

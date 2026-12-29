@@ -54,11 +54,14 @@ public class AppSettingsService
             settings.PlayitApiKey = DecryptTracking(settings.PlayitApiKey, ref needsMigration);
             settings.PlayitAgentSecretKey = DecryptTracking(settings.PlayitAgentSecretKey,
                 ref needsMigration);
+            settings.PlayitInstalledSecretKey = DecryptTracking(settings.PlayitInstalledSecretKey,
+                ref needsMigration);
 
             if (needsMigration)
             {
                 if (SecretProtector.TryProtect(settings.PlayitApiKey, out _) &&
-                    SecretProtector.TryProtect(settings.PlayitAgentSecretKey, out _))
+                    SecretProtector.TryProtect(settings.PlayitAgentSecretKey, out _) &&
+                    SecretProtector.TryProtect(settings.PlayitInstalledSecretKey, out _))
                     Save(settings);
                 else
                     ConsoleLogService.Shared.Log("Launcher",
@@ -117,19 +120,22 @@ public class AppSettingsService
         // in-memory session keeps working and the app will simply ask for it again next time.
         var legacyOk = SecretProtector.TryProtect(settings.PlayitApiKey, out var protectedKey);
         var agentOk = SecretProtector.TryProtect(settings.PlayitAgentSecretKey, out var protectedAgent);
-        LastSaveCouldNotProtectKey = !legacyOk || !agentOk;
+        var installedOk = SecretProtector.TryProtect(settings.PlayitInstalledSecretKey, out var protectedInstalled);
+        LastSaveCouldNotProtectKey = !legacyOk || !agentOk || !installedOk;
         if (!legacyOk) protectedKey = string.Empty;
         if (!agentOk) protectedAgent = string.Empty;
+        if (!installedOk) protectedInstalled = string.Empty;
         if (LastSaveCouldNotProtectKey)
             ConsoleLogService.Shared.Log("Launcher",
                 "Could not encrypt a Playit secret (DPAPI/key-file failure); it was NOT saved to disk and will be asked for again.");
 
-        // Copy everything, then replace only the two secrets. This used to name each property it
+        // Copy everything, then replace only the secrets. This used to name each property it
         // wanted to keep, so the tray preferences — added later — were never written at all: they
         // worked for the session and reverted on restart.
         var toWrite = settings.ShallowCopy();
         toWrite.PlayitApiKey = protectedKey;
         toWrite.PlayitAgentSecretKey = protectedAgent;
+        toWrite.PlayitInstalledSecretKey = protectedInstalled;
         AtomicJsonFile.Write(_filePath, toWrite, JsonOptions);
         return true;
     }

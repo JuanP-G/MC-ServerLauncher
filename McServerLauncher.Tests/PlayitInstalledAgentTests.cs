@@ -367,6 +367,150 @@ public class PlayitInstalledAgentTests(AvaloniaFixture ui)
         });
     }
 
+    // --- several kinds at once, with the app's own agent beside it ---
+
+    private static string Told(string id, string address, string destination, string? off = null) =>
+        $$"""{"id":"{{id}}","display_address":"{{address}}","destination":"{{destination}}","is_disabled":{{(off is null ? "false" : "true")}},"disabled_reason":{{(off is null ? "null" : $"\"{off}\"")}}}""";
+
+    private static readonly string[] Mixed =
+    [
+        Told("java", "java.tun.ply.gg", "127.0.0.1:20005"),
+        Told("bedrock", "bedrock.at.ply.gg:41000", "127.0.0.1:19140"),
+        Told("nobody", "voice.at.ply.gg:41001", "127.0.0.1:24454"),
+        Told("either", "either.at.ply.gg:41002", "127.0.0.1:25570"),
+        Told("off", "off.tun.ply.gg", "127.0.0.1:20006", "requires-premium"),
+        Told("web", "site.example.com", "127.0.0.1 (http: 80, https: 443)"),
+    ];
+
+    private static readonly ServerPorts[] Servers =
+    [
+        Server("Survival", 20005, 19140), Server("Lobby", 20006), Server("Pumpkin", 25566, 19150),
+        Server("Left", 25570), Server("Right", 25571, 25570),
+    ];
+
+    // The app's agent, read with its key: one of each edition, named.
+    private static readonly PlayitTunnel[] OfTheApp =
+    [
+        new("app-java", "Pumpkin", 25566, "pumpkin.tun.ply.gg", null, "tcp", 33119,
+            Owner: TunnelOwner.App, AgentName: "MC Server Launcher", Type: "minecraft-java"),
+        new("app-bedrock", "Pumpkin (Bedrock)", 19150, "pumpkin.at.ply.gg", null, "udp", 35465,
+            Owner: TunnelOwner.App, AgentName: "MC Server Launcher", Type: PlayitTunnel.NetherNetType),
+        new("app-right", "Right", 25571, "right.tun.ply.gg", null, "tcp", 33120,
+            Owner: TunnelOwner.App, AgentName: "MC Server Launcher", Type: "minecraft-java"),
+    ];
+
+    private sealed record Shown(string Name, string? Address, string Type, string Server, string Agent, bool CanEdit);
+
+    /// <summary>What the table shows, by local port.</summary>
+    private Dictionary<int, Shown> Table(IReadOnlyList<PlayitTunnel> tunnels, bool partial,
+        Action<TunnelsViewModel>? check = null)
+    {
+        var shown = new Dictionary<int, Shown>();
+        ui.Run(() =>
+        {
+            var folder = Directory.CreateTempSubdirectory("mcl-installed-");
+            try
+            {
+                var screen = new TunnelsViewModel([], new AppSettings(), new AppSettingsService(folder.FullName),
+                    _ => Task.CompletedTask, _ => { });
+                screen.ShowReport(TunnelInventory.Build(tunnels, Servers, partial));
+                foreach (var r in screen.Rows)
+                    shown.Add(r.LocalPort, new Shown(r.Name, r.Address, r.ProtoText, r.ServerText, r.AgentText, r.CanEdit));
+                check?.Invoke(screen);
+            }
+            finally { folder.Delete(recursive: true); }
+        });
+        return shown;
+    }
+
+    [Fact]
+    public async Task SeveralKindsAtOnceEachShowWhatIsTheirsOnOffAndOnAgain()
+    {
+        var here = Localizer.Get("Tun_AgentInstalled");
+        var expected = new Dictionary<int, Shown>
+        {
+            [20005] = new("—", "java.tun.ply.gg", "TCP", "Survival", here, false),
+            [19140] = new("—", "bedrock.at.ply.gg:41000", "UDP", "Survival", here, false),
+            [24454] = new("—", "voice.at.ply.gg:41001", "—", Localizer.Get("Tun_NoServer"), here, false),
+            // Java for one server and Bedrock for another: not guessed.
+            [25570] = new("—", "either.at.ply.gg:41002", "—", "Left", here, false),
+            [20006] = new("—", "off.tun.ply.gg", "TCP", "Lobby", here, false),
+            [25566] = new("Pumpkin", "pumpkin.tun.ply.gg", "TCP", "Pumpkin", "MC Server Launcher", true),
+            [19150] = new("Pumpkin (Bedrock)", "pumpkin.at.ply.gg:35465", "UDP", "Pumpkin", "MC Server Launcher", true),
+            [25571] = new("Right", "right.tun.ply.gg", "TCP", "Right", "MC Server Launcher", true),
+        };
+        IReadOnlyList<PlayitTunnel> seen = [];
+
+        async Task Check(InstalledReading reading, bool partial)
+        {
+            var now = PlayitInstalledAgent.Remember(reading, ref seen);
+            var tunnels = await Together(now, OfTheApp);
+            Assert.Equal(partial, tunnels is PartialTunnelList);
+            Assert.Equal(expected.OrderBy(r => r.Key), Table(tunnels, now.IsPartial, screen =>
+                Assert.DoesNotContain(screen.Rows, r => r.SuggestedName is not null && r.ShowSuggestion && !r.CanEdit))
+                .OrderBy(r => r.Key));
+        }
+
+        async Task<InstalledReading> On() => (await Ask(Hello(3), Answer(3, Running(string.Join(",", Mixed))))).Reading;
+
+        await Check(await On(), partial: false);
+        await Check(InstalledReading.Unknown(InstalledAnswer.Stopped), partial: true);
+        await Check(await On(), partial: false);
+    }
+
+    [Fact]
+    public async Task OpenedWithItOffTheAppsOwnAreShownAndNothingIsOfferedForTheRest()
+    {
+        IReadOnlyList<PlayitTunnel> seen = [];
+        var off = PlayitInstalledAgent.Remember(InstalledReading.Unknown(InstalledAnswer.Stopped), ref seen);
+
+        var table = Table(await Together(off, OfTheApp), off.IsPartial, screen => Assert.Empty(screen.Suggestions));
+
+        Assert.Equal([19150, 25566, 25571], table.Keys.Order());
+        Assert.All(table.Values, r => Assert.True(r.CanEdit));
+    }
+
+    [Fact]
+    public async Task ATunnelDeletedWhileItWasOffGoesOnceItIsOnAgain()
+    {
+        IReadOnlyList<PlayitTunnel> seen = [];
+        PlayitInstalledAgent.Remember((await Ask(Hello(3), Answer(3, Running(string.Join(",", Mixed))))).Reading, ref seen);
+        PlayitInstalledAgent.Remember(InstalledReading.Unknown(InstalledAnswer.Stopped), ref seen);
+
+        var on = PlayitInstalledAgent.Remember((await Ask(Hello(3), Answer(3, Running(Mixed[0])))).Reading, ref seen);
+
+        Assert.Equal(20005, Assert.Single(on.Tunnels).LocalPort);
+        Assert.Equal(20005, Assert.Single(seen).LocalPort);
+    }
+
+    [Fact]
+    public void WhatIsMissingSaysWhy()
+    {
+        Table([FromService(25570, "a"), FromService(20005, "b"), OfTheApp[0]], false, screen =>
+        {
+            TunnelRowViewModel Row(int port) => screen.Rows.Single(r => r.LocalPort == port);
+
+            Assert.Equal((Localizer.Get("Tun_NoNameTip"), Localizer.Get("Tun_NoTypeTip")), (Row(25570).NameTip, Row(25570).ProtoTip));
+            Assert.Equal((Localizer.Get("Tun_NoNameTip"), null), (Row(20005).NameTip, Row(20005).ProtoTip));
+            Assert.Equal(((string?)null, (string?)null), (Row(25566).NameTip, Row(25566).ProtoTip));
+            // Not "its key can only read": the app has no key of its.
+            Assert.All([Row(20005).RenameTip, Row(20005).ToggleTip, Row(20005).DeleteTip],
+                tip => Assert.Equal(Localizer.Get("Tun_ProtectedTip"), tip));
+        });
+    }
+
+    [Theory]
+    [InlineData(PlayitState.Running, "Pa_Inst_On")]
+    [InlineData(PlayitState.Stopped, "Pa_Inst_Off")]
+    public void TheCardDoesNotCallAKeyItCannotReadReadOnly(PlayitState state, string key)
+    {
+        var card = PlayitAccountStatus.Build(new PlayitAccountStatus.Input(HasInstalledKey: true, Found: true,
+            ServiceInstalled: true, ServiceState: state, InstalledProtected: true,
+            Installed: state == PlayitState.Running ? InstalledAnswer.Running : InstalledAnswer.Stopped));
+
+        Assert.Equal(Localizer.Get(key) + " " + Localizer.Get("Pa_Inst_Protected"), card.Lanes[1].Text);
+    }
+
     [Theory]
     [InlineData(InstalledAnswer.NotSetUp, "Pa_Inst_NotSetUp", AccountLevel.Idle)]
     [InlineData(InstalledAnswer.Connecting, "Pk_Agent_Retrying", AccountLevel.Warn)]

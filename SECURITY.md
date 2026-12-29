@@ -71,6 +71,13 @@ owns it (see [Architecture](https://juanp-g.github.io/MC-ServerLauncher/docs/art
   only opens tunnels on that user's own account: deleting the agent in the Playit dashboard cuts it
   off. A domain of the project's own would not remove this (the partner key has to live on some
   server), so it is not planned. Details in `playit-proxy/README.md`.
+- **The key of a Playit the user installed** is kept by Playit for administrators only. The app reads it only
+  when the user presses **Show names** and accepts the system's prompt, and then keeps a copy encrypted for that
+  user, like its own key. That does lower the bar: a program running as the user, which could not read Playit's
+  file, could decrypt the copy. With it one can do what Playit lets that agent's key do: list its tunnels, run an
+  agent in its place and, if the key can write, create or delete its tunnels. **Forget key** deletes the copy, the
+  settings' backup included; deleting the agent in the Playit dashboard cuts the key
+  off. Without the button nothing is read.
 
 A report that one of these is not a cryptographic guarantee is already known. A report that one of
 them is *not being enforced at all* is a real finding.
@@ -159,6 +166,12 @@ servicio que lo aplica (ver
   túneles en la cuenta de ese usuario: borrar el agente en el panel de Playit la corta. Un dominio
   propio del proyecto no lo quitaría (la clave de socio tiene que vivir en algún servidor), así que no
   está previsto. Los detalles, en `playit-proxy/README.md`.
+- **La clave de un Playit que instaló el usuario** la guarda Playit solo para administradores. La app la lee
+  únicamente si el usuario pulsa **Ver nombres** y acepta el permiso del sistema, y entonces guarda una copia
+  cifrada para ese usuario, como su propia clave. Eso sí baja el listón: un programa que se ejecute como el
+  usuario, que no podía leer el archivo de Playit, podría descifrar la copia. Con ella se puede hacer lo que Playit permita a la clave de ese agente: listar sus
+  túneles, poner en marcha un agente en su lugar y, si la clave puede escribir, crear o borrar sus túneles.
+  **Olvidar clave** borra la copia, también la de la copia de seguridad de los ajustes; borrar el agente en el panel de Playit anula la clave. Sin pulsar el botón no se lee nada.
 
 Un informe que diga que esto no es una garantía criptográfica ya se sabe. Un informe que diga que
 alguno de ellos **no se está comprobando** sí es un hallazgo.

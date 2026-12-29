@@ -1056,6 +1056,11 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Tun_Err_Key" xml:space="preserve"><value>Playit n'accepte pas la clé avec laquelle le compte a été lu. Si cette appli l'a enregistrée, appuyez sur Déconnecter puis reconnectez-vous.</value></data>
   <data name="Tun_Err_NoPermission" xml:space="preserve"><value>Playit n'autorise pas ce changement avec la clé de cet ordinateur.</value></data>
   <data name="Tun_ReadOnlyTip" xml:space="preserve"><value>Ce tunnel se modifie sur playit.gg : la clé du Playit installé ne permet que la lecture</value></data>
+  <data name="Tun_ProtectedTip" xml:space="preserve"><value>Ce tunnel se modifie sur playit.gg : Playit protège la clé de son agent et l'application ne peut pas l'utiliser</value></data>
+  <data name="Tun_NoNameTip" xml:space="preserve"><value>Playit ne donne pas à l'application le nom de ce tunnel : consultez playit.gg</value></data>
+  <data name="Tun_NoTypeTip" xml:space="preserve"><value>Playit ne dit pas à l'application si ce tunnel est TCP ou UDP : consultez playit.gg</value></data>
+  <data name="Tun_ShowNamesTip" xml:space="preserve"><value>« Voir les noms », en haut, permet à l'application de le savoir</value></data>
+  <data name="Tun_AgentInstalled" xml:space="preserve"><value>Playit de ce PC</value></data>
   <data name="Tun_Fix_OnWeb" xml:space="preserve"><value>Le faire sur playit.gg</value></data>
   <data name="Tun_Err_ReadOnly" xml:space="preserve"><value>Playit ne permet pas de modifier les tunnels avec la clé du Playit installé sur cet ordinateur, seulement de les lire. Faites-le sur playit.gg.</value></data>
   <data name="Tun_AutoRenameReadOnlyFmt" xml:space="preserve"><value>[Playit] Le tunnel « {0} » garde ce nom : avec le Playit installé, il ne peut être renommé en « {1} » que sur playit.gg.</value></data>
@@ -1513,6 +1518,7 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Pa_Inst_NoService" xml:space="preserve"><value>Détecté, mais aucun service Playit n'est en cours d'exécution.</value></data>
   <data name="Pa_Inst_Refused" xml:space="preserve"><value>Playit n'accepte pas sa clé.</value></data>
   <data name="Pa_Inst_ReadOnly" xml:space="preserve"><value>Sa clé ne permet que de lire les tunnels : les renommer ou les supprimer se fait sur playit.gg.</value></data>
+  <data name="Pa_Inst_Protected" xml:space="preserve"><value>Playit protège sa clé : l'application peut seulement voir ses tunnels, et les modifier se fait sur playit.gg.</value></data>
   <data name="Pa_Inst_NoKey" xml:space="preserve"><value>L'application ne peut pas lire sa clé : elle ne voit donc pas ses tunnels tant qu'il ne fonctionne pas.</value></data>
   <data name="Pa_Inst_RunningNoKey" xml:space="preserve"><value>Playit fonctionne, mais l'application ne peut pas lire sa clé : elle ne peut ni vérifier ses tunnels ni les modifier ici. Si tu viens de l'installer, termine sa configuration dans Playit.</value></data>
   <data name="Pa_Inst_NotSetUp" xml:space="preserve"><value>Playit fonctionne mais n'est pas configuré : ouvre-le et associe-le à ton compte.</value></data>
@@ -1527,6 +1533,19 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Pa_Act_StartService" xml:space="preserve"><value>Démarrer</value></data>
   <data name="Pa_Act_StopService" xml:space="preserve"><value>Arrêter</value></data>
   <data name="Pa_Tip_Disconnect" xml:space="preserve"><value>Oublie la connexion enregistrée par l'app. Le Playit installé n'est pas touché.</value></data>
+  <data name="Pa_Act_ShowNames" xml:space="preserve"><value>Voir les noms</value></data>
+  <data name="Pa_Tip_ShowNames" xml:space="preserve"><value>Lit la clé du Playit installé avec l'autorisation d'un administrateur, pour voir le nom et le type de ses tunnels</value></data>
+  <data name="Pa_Act_ForgetKey" xml:space="preserve"><value>Oublier la clé</value></data>
+  <data name="Pa_Tip_ForgetKey" xml:space="preserve"><value>Supprime la copie de la clé que garde l'application. Le Playit installé n'est pas touché.</value></data>
+  <data name="Pa_Unlock_Title" xml:space="preserve"><value>Voir les noms des tunnels</value></data>
+  <data name="Pa_Unlock_Confirm" xml:space="preserve"><value>Playit réserve la clé de son agent aux administrateurs et n'offre pas d'autre moyen de connaître le nom et le type de ses tunnels. L'application peut la lire une fois, si vous le voulez : le système va vous demander l'autorisation pour une commande qui ne fait que lire ce fichier.
+
+L'application gardera sur ce PC une copie chiffrée de la clé et ne s'en servira que pour communiquer avec Playit. La lire ne change rien dans Playit, et vous pouvez supprimer la copie à tout moment avec « Oublier la clé ».
+
+Continuer ?</value></data>
+  <data name="Pa_Unlock_NoKey" xml:space="preserve"><value>aucune clé n'a été trouvée, ou elle n'a pas pu être lue</value></data>
+  <data name="Pa_Unlock_OtherAgent" xml:space="preserve"><value>la clé n'est pas celle de l'agent en marche ; redémarrez Playit et réessayez</value></data>
+  <data name="Pa_Unlock_FailFmt" xml:space="preserve"><value>Impossible de voir les noms : {0}</value></data>
   <data name="TypeDesc_Pumpkin" xml:space="preserve"><value>Écrit en Rust, sans Java. Léger et rapide.</value></data>
   <data name="Badge_Experimental" xml:space="preserve"><value>Expérimental</value></data>
   <data name="Experimental_Note" xml:space="preserve"><value>Pumpkin est en plein développement : il manque des parties du jeu (créatures, redstone, génération du monde), il ne charge ni plugins Paper ni mods, et une nouvelle version peut casser ce qui fonctionnait. Utilisez-le pour essayer, et pas avec un monde que vous ne voulez pas perdre sans sauvegarde.</value></data>

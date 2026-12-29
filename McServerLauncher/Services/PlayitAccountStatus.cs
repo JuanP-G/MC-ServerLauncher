@@ -7,7 +7,7 @@ namespace McServerLauncher.Services;
 public enum AccountLevel { Idle, Ok, Warn, Bad }
 
 /// <summary>What a button on a way in does.</summary>
-public enum LaneAction { Connect, ChangeCode, Retry, Disconnect, StartService, StopService }
+public enum LaneAction { Connect, ChangeCode, Retry, Disconnect, StartService, StopService, ShowNames, ForgetKey }
 
 /// <summary>
 /// One way into the Playit account, as the card shows it: what it is, what state it is in, and what
@@ -62,6 +62,9 @@ public static class PlayitAccountStatus
     /// <param name="ServiceState">State of that service.</param>
     /// <param name="InstalledRefused">Playit rejected the installed agent's key.</param>
     /// <param name="InstalledReadOnly">That key can read tunnels but not change them.</param>
+    /// <param name="InstalledProtected">Its key cannot be read: its tunnels are the ones its service told.</param>
+    /// <param name="CanShowNames">Its key can be read with administrator permission, if the user agrees.</param>
+    /// <param name="HasKeyCopy">They agreed: the app keeps a copy of that key.</param>
     /// <param name="HasSavedKey">A key saved by an older version is in use.</param>
     /// <param name="SavedRefused">Playit rejected that key.</param>
     /// <param name="Checking">There is a way in, and Playit has not answered yet.</param>
@@ -73,7 +76,8 @@ public static class PlayitAccountStatus
         bool AppRefused = false,
         bool HasInstalledKey = false, bool ServiceInstalled = false,
         PlayitState ServiceState = PlayitState.Stopped, bool InstalledRefused = false,
-        bool InstalledReadOnly = false,
+        bool InstalledReadOnly = false, bool InstalledProtected = false,
+        bool CanShowNames = false, bool HasKeyCopy = false,
         bool HasSavedKey = false, bool SavedRefused = false,
         bool Checking = false, bool RunningByHand = false,
         InstalledAnswer Installed = InstalledAnswer.NotNeeded, bool Found = false)
@@ -200,14 +204,19 @@ public static class PlayitAccountStatus
 
         if (!i.HasInstalledKey && i.ServiceInstalled && i.ServiceState != PlayitState.Running)
             text += " " + Localizer.Get("Pa_Inst_NoKey");
-        else if (i.InstalledReadOnly && !i.InstalledRefused && i.HasInstalledKey && ProblemOf(i) is null)
-            text += " " + Localizer.Get("Pa_Inst_ReadOnly");
+        else if ((i.InstalledProtected || i.InstalledReadOnly) && !i.InstalledRefused && i.HasInstalledKey
+                 && ProblemOf(i) is null)
+            text += " " + Localizer.Get(i.InstalledProtected ? "Pa_Inst_Protected" : "Pa_Inst_ReadOnly");
 
         // Switching the service on and off is only offered where there is one to switch.
         // One the user started by hand is theirs to stop: there is no service to ask.
         List<LaneAction> actions = !i.ServiceInstalled || i.RunningByHand ? []
             : i.ServiceState == PlayitState.Running ? [LaneAction.StopService]
             : [LaneAction.StartService];
+        if (i.HasKeyCopy) actions.Insert(0, LaneAction.ForgetKey);
+        // One that is not linked to an account has no tunnels, and no key.
+        else if (i.CanShowNames && i.ServiceInstalled && !i.RunningByHand && i.Installed != InstalledAnswer.NotSetUp)
+            actions.Insert(0, LaneAction.ShowNames);
         return new AccountLane(name, how, level, Absent: false, text, actions);
     }
 
