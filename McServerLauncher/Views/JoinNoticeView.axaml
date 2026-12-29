@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:McServerLauncher.ViewModels"
+             xmlns:loc="using:McServerLauncher.Localization"
+             xmlns:ic="using:FluentIcons.Avalonia"
+             x:Class="McServerLauncher.Views.JoinNoticeView"
+             x:DataType="vm:JoinNoticeViewModel"
+             x:CompileBindings="False">
+
+    <!-- Who was turned away and why, with the button that lets them in. It turns green in its place when
+         the button worked, instead of leaving and another one coming. -->
+    <Border Classes="band perf joinnotice risein" Classes.good="{Binding IsDone}" Padding="8,4"
+            IsVisible="{Binding IsShown}">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <Panel Grid.Column="0" Margin="0,0,8,0" VerticalAlignment="Center">
+                <ic:FluentIcon Classes="fadein" Icon="PersonProhibited" FontSize="16" IsVisible="{Binding !IsDone}" />
+                <ic:FluentIcon Classes="fadein" Icon="CheckmarkCircle" FontSize="16" IsVisible="{Binding IsDone}" />
+            </Panel>
+            <!-- Whole, on as many lines as it takes: the reason is what the notice is for. -->
+            <TextBlock Grid.Column="1" TextWrapping="Wrap" Classes="turning" Classes.turn-a="{Binding Turn}"
+                       Classes.turn-b="{Binding !Turn}">
+                <Run Text="{Binding Player, Mode=OneWay}" FontWeight="Bold" /><Run Text=" " /><Run Text="{Binding Text, Mode=OneWay}" />
+            </TextBlock>
+            <Button Grid.Column="2" Margin="8,0,0,0" Content="{Binding FixLabel}" Command="{Binding FixCommand}"
+                    IsVisible="{Binding HasFix}" />
+            <Button Grid.Column="3" Margin="6,0,0,0" Command="{Binding DismissCommand}" ToolTip.Tip="{loc:Loc Tip_Hide}">
+                <ic:FluentIcon Icon="Dismiss" FontSize="12" />
+            </Button>
+        </Grid>
+    </Border>
+</UserControl>

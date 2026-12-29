@@ -23,4 +23,8 @@ public interface IAppWindow
     /// <summary>Puts a text on the clipboard.</summary>
     /// <returns>False when it could not: another program holds the clipboard, or there is no window.</returns>
     Task<bool> CopyAsync(string text);
+
+    /// <summary>Puts a file on the clipboard, for another program to paste it as an attachment.</summary>
+    /// <returns>False when it could not, or the file is not there.</returns>
+    Task<bool> CopyFileAsync(string path);
 }

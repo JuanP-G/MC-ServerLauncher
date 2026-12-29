@@ -579,7 +579,7 @@ la ventana real con un ratón y un teclado simulados y no muestra nada en la pan
 
 | Escena | Qué produce |
 |---|---|
-| `tour`, `create`, `world`, `internet`, `network`, `mods`, `console`, `chat`, `backups`, `update` | El GIF con ese nombre en `docs/media/en` y `docs/media/es` |
+| `tour`, `create`, `world`, `internet`, `network`, `mods`, `console`, `chat`, `backups`, `update`, `invite` | El GIF con ese nombre en `docs/media/en` y `docs/media/es` |
 | `screenshots` | `main.png`, `players.png`, `player-profile.png`, `player-blocks.png`, `mods-plugins.png`, `new-server.png` y `settings.png` de `docs/screenshots`, que están en inglés |
 | `views` | Todas las secciones en reposo, para mirarlas deprisa. No se publica |
 

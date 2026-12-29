@@ -289,7 +289,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             Say: OnConsoleLine,
             Notify: NotifyIf,
             WorldTouched: () => BackupCoordinator!.NoteWorldTouched(),     // likewise
-            CountChanged: UpdatePlayerCount));
+            CountChanged: UpdatePlayerCount,
+            Joined: name => JoinNotice!.Joined(name)));
+        CreateInvite();
         Chat = new ServerChatViewModel(Players.ConnectedPlayers, new ChatHost(
             State: () => State,
             Submit: Submit,
@@ -697,6 +699,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             Players.RefreshPlayers(); // the files (ops/banned/whitelist) may have changed
             _wake.Start();
             _ = Firewall.RefreshFirewallNoticeAsync();   // the sleeping listener is the launcher's, not Java's
+            JoinNotice.ServerStopped();
             Players.ServerStopped();   // the next start reads the file as it is
 
             // However it stopped — a crash, "stop" typed in the console. A stop the app asked for
@@ -856,6 +859,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
                 continue;
 
             Players.TrackPlayers(line.Text);
+            JoinNotice.Read(line.Text);
             WarnAboutModdedKick(line.Text);
             WarnAboutRejectedPath(line.Text);
         }
@@ -1411,6 +1415,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         Chat.Dispose();
         _connectionTest?.Dispose();
         Solutions?.Dispose();
+        Invite.Dispose();
         _idle.Dispose();
         GC.SuppressFinalize(this);
     }

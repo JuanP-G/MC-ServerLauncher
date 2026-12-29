@@ -8,8 +8,10 @@ namespace McServerLauncher.ViewModels;
 /// <param name="Included">File names of the jars written, in the order they were written.</param>
 /// <param name="Excluded">File names left out as server-only.</param>
 /// <param name="AskedTheStore">False when the pack was built on the jars alone.</param>
+/// <param name="Need">Whether a player has to install it to get in.</param>
 public sealed record ModpackResult(
-    IReadOnlyList<string> Included, IReadOnlyList<string> Excluded, bool AskedTheStore);
+    IReadOnlyList<string> Included, IReadOnlyList<string> Excluded, bool AskedTheStore,
+    PlayerModsNeed Need = PlayerModsNeed.Maybe);
 
 /// <summary>
 /// Builds the zip a server's owner hands to their players: the mods the players' game needs, the
@@ -123,7 +125,8 @@ public sealed class ModpackExporter
 
         return Task.Run(() =>
         {
-            var plan = Decide(jars, storeSides, everything);
+            var candidates = Candidates(jars, storeSides);
+            var plan = ExportSelection.Decide(candidates, everything);
             var keep = plan.Included.ToHashSet(StringComparer.OrdinalIgnoreCase);
             var texts = BuildTexts(plan, loader);
 
@@ -144,7 +147,8 @@ public sealed class ModpackExporter
             // "Not degraded" rather than "a request went out": packing everything needs no store
             // answer, so it is not the reduced result the offline note is there to explain.
             var packed = plan.Included.Concat(packJars.Select(j => Path.GetFileName(j))).ToList();
-            return new ModpackResult(packed, plan.Excluded, everything || storeSides.Count > 0);
+            return new ModpackResult(packed, plan.Excluded, everything || storeSides.Count > 0,
+                Need(candidates, packJars.Count));
         }, ct);
     }
 
@@ -160,14 +164,12 @@ public sealed class ModpackExporter
             : new List<string>();
     }
 
-    /// <summary>Which jars the players need: what each declares, corrected by what the store says.</summary>
-    private ExportSelection.Plan Decide(
+    /// <summary>Each jar with what decides whether the players need it: what it declares and what the store says.</summary>
+    private List<ExportSelection.Candidate> Candidates(
         IReadOnlyList<string> jars,
         IReadOnlyDictionary<string,
-            (ExportSelection.StoreSide Client, ExportSelection.StoreSide Server)> sides,
-        bool everything)
-    {
-        var candidates = jars
+            (ExportSelection.StoreSide Client, ExportSelection.StoreSide Server)> sides) =>
+        jars
             .Select(path =>
             {
                 var manifest = ContentManifest.Read(path, _config.Type);
@@ -177,7 +179,15 @@ public sealed class ModpackExporter
             })
             .ToList();
 
-        return ExportSelection.Decide(candidates, everything);
+    /// <summary>
+    /// Whether a player has to install the pack. Mods kept for the players alone are worth sending, but
+    /// nobody is turned away for lacking them.
+    /// </summary>
+    private PlayerModsNeed Need(IReadOnlyList<ExportSelection.Candidate> candidates, int forPlayersOnly)
+    {
+        if (IsPluginBased) return PlayerModsNeed.None;
+        var need = ExportSelection.NeedOf(candidates);
+        return need == PlayerModsNeed.None && forPlayersOnly > 0 ? PlayerModsNeed.Maybe : need;
     }
 
     /// <summary>The instructions and install scripts that travel in the pack.</summary>

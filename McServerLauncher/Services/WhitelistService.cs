@@ -34,7 +34,9 @@ public class WhitelistService
         List<Entry> entries;
         try { entries = ReadEntries(folder); }
         catch (UserFacingException) { return new List<string>(); } // only shown: nothing is written from it
-        return entries.Select(e => e.Name).Where(n => !string.IsNullOrWhiteSpace(n)).ToList();
+        // Once each: an offline server can have the same name under two UUIDs (see AddAsync).
+        return entries.Select(e => e.Name).Where(n => !string.IsNullOrWhiteSpace(n))
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
     /// <summary>The entries of the list; none when there is no file or it is empty.</summary>
@@ -62,11 +64,16 @@ public class WhitelistService
         => PlayerFiles.Write(PathOf(folder), JsonSerializer.Serialize(entries, JsonOptions));
 
     /// <summary>Adds a player to whitelist.json (resolving their UUID). Does not duplicate.</summary>
+    /// <remarks>
+    /// Without official accounts the name is not enough to say they are in: the server goes by the UUID
+    /// it makes out of the name, and "whitelist add Ana" typed in its console can have written the one
+    /// Mojang has for somebody else called ANA. That entry is left alone, because behind a proxy it
+    /// may be the right one, and Ana's own goes in beside it.
+    /// </remarks>
     public async Task AddAsync(string folder, string name, bool onlineMode, CancellationToken ct = default)
     {
         var entries = ReadEntries(folder);
-        if (entries.Any(e => e.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
-            return;
+        if (IsIn(entries, name, onlineMode)) return;
 
         var uuid = await _uuids.ResolveAsync(name, onlineMode, ct);
         if (uuid is null)
@@ -74,11 +81,14 @@ public class WhitelistService
                 Localizer.Format("Msg_PlayerNotFoundMojang", name));
 
         entries = ReadEntries(folder); // the file may have changed while Mojang was answering
-        if (entries.Any(e => e.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
-            return;
+        if (IsIn(entries, name, onlineMode)) return;
         entries.Add(new Entry { Uuid = uuid, Name = name });
         WriteEntries(folder, entries);
     }
+
+    private static bool IsIn(List<Entry> entries, string name, bool onlineMode) => onlineMode
+        ? entries.Any(e => e.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+        : entries.Any(e => e.Uuid.Equals(PlayerUuids.Offline(name), StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Removes a player (by name) from whitelist.json.</summary>
     public void Remove(string folder, string name)

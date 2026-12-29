@@ -1972,6 +1972,67 @@ Ask them to press Esc and turn on “LAN” in “World Options”, or to press 
   <data name="Unit_GbFmt" xml:space="preserve"><value>{0} GB</value></data>
   <data name="Uptime_HmsFmt" xml:space="preserve"><value>{0}h {1}m {2}s</value></data>
   <data name="Uptime_MsFmt" xml:space="preserve"><value>{0}m {1}s</value></data>
+  <data name="Invite_Button" xml:space="preserve"><value>Invite</value></data>
+  <data name="Tip_Invite" xml:space="preserve"><value>Send a friend the address, the version and the mods in one message</value></data>
+  <data name="Tip_InviteNoAddress" xml:space="preserve"><value>There is no address to send yet: this server has no tunnel</value></data>
+  <data name="Invite_Title" xml:space="preserve"><value>Invite a friend</value></data>
+  <data name="Invite_Who" xml:space="preserve"><value>What do they play on?</value></data>
+  <data name="Invite_ForJava" xml:space="preserve"><value>Minecraft on PC (Java)</value></data>
+  <data name="Invite_ForBedrock" xml:space="preserve"><value>Phone or Minecraft for Windows (Bedrock)</value></data>
+  <data name="Invite_ForAnyone" xml:space="preserve"><value>I don't know</value></data>
+  <data name="Invite_MsgHello" xml:space="preserve"><value>Join my Minecraft server!</value></data>
+  <data name="Invite_MsgJava" xml:space="preserve"><value>Minecraft on PC (Java)</value></data>
+  <data name="Invite_MsgBedrock" xml:space="preserve"><value>Minecraft for phones or Windows (Bedrock)</value></data>
+  <data name="Invite_MsgIfJava" xml:space="preserve"><value>If you play on PC (Java):</value></data>
+  <data name="Invite_MsgIfBedrock" xml:space="preserve"><value>If you play on a phone or on Minecraft for Windows (Bedrock):</value></data>
+  <data name="Invite_MsgAddressFmt" xml:space="preserve"><value>Address: {0}</value></data>
+  <data name="Invite_MsgPortFmt" xml:space="preserve"><value>Port: {0}</value></data>
+  <data name="Invite_MsgVersionFmt" xml:space="preserve"><value>Version: {0} ({1})</value></data>
+  <data name="Invite_MsgModsNone" xml:space="preserve"><value>You don't need to install any mods.</value></data>
+  <data name="Invite_MsgModsNeeded" xml:space="preserve"><value>You need the mods in the zip I'm sending you: open it and run the installer.</value></data>
+  <data name="Invite_MsgModsMaybe" xml:space="preserve"><value>I'm sending you a zip with the server's mods: open it and run the installer before joining.</value></data>
+  <data name="Invite_MsgGuide" xml:space="preserve"><value>How to join, and what to do if you get an error:</value></data>
+  <data name="Invite_PackPreparing" xml:space="preserve"><value>Preparing the zip with the mods and their installer…</value></data>
+  <data name="Invite_PackReadyFmt" xml:space="preserve"><value>Mods: {0}, with their installer. {1} in all.</value></data>
+  <data name="Invite_PackFailed" xml:space="preserve"><value>The zip with the mods could not be prepared. You can try again.</value></data>
+  <data name="Invite_CopyZip" xml:space="preserve"><value>Copy the zip</value></data>
+  <data name="Invite_SaveZip" xml:space="preserve"><value>Save</value></data>
+  <data name="Invite_Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Invite_BedrockMods" xml:space="preserve"><value>This server has mods. Bedrock players may not be able to join, because mods can't be installed there.</value></data>
+  <data name="Invite_Through" xml:space="preserve"><value>How will you send it?</value></data>
+  <data name="Invite_Mail" xml:space="preserve"><value>Email</value></data>
+  <data name="Invite_JustCopy" xml:space="preserve"><value>Just copy</value></data>
+  <data name="Invite_StepOpenedFmt" xml:space="preserve"><value>{0} opens with the message written: choose your friend or group and send it. If it does not ask who to, press {0} here again.</value></data>
+  <data name="Invite_StepMail" xml:space="preserve"><value>Your email opens with the message written: add your friend's address.</value></data>
+  <data name="Invite_StepDiscord" xml:space="preserve"><value>Discord opens and the message is already copied: go to the chat and paste it with Ctrl+V.</value></data>
+  <data name="Invite_StepPasteZip" xml:space="preserve"><value>The zip with the mods is already copied: press Ctrl+V in that same chat to attach it.</value></data>
+  <data name="Invite_StepZipLater" xml:space="preserve"><value>Then come back here, press "Copy the zip" and paste it too.</value></data>
+  <data name="Invite_StepZipByHand" xml:space="preserve"><value>The zip could not be copied: press "Save" and attach it from that folder.</value></data>
+  <data name="Invite_StepTooBigFmt" xml:space="preserve"><value>The zip takes {0} and {1} accepts {2} at most. Send it on WhatsApp or Telegram, or press "Save" and upload it to your cloud.</value></data>
+  <data name="Invite_StepWaitingZip" xml:space="preserve"><value>Finishing the zip…</value></data>
+  <data name="Invite_StepCopied" xml:space="preserve"><value>Message copied. Paste it anywhere with Ctrl+V.</value></data>
+  <data name="Invite_StepZipCopied" xml:space="preserve"><value>Zip copied. Paste it in the chat with Ctrl+V.</value></data>
+  <data name="Invite_StepCopyFailed" xml:space="preserve"><value>It could not be copied: another program is using the clipboard. Try again.</value></data>
+  <data name="Invite_StepNotOpened" xml:space="preserve"><value>It could not be opened, but the message is copied: paste it anywhere with Ctrl+V.</value></data>
+  <data name="Invite_StepSavedFmt" xml:space="preserve"><value>Zip saved to {0}</value></data>
+  <data name="Join_NotWhitelisted" xml:space="preserve"><value>could not join: they are not on the whitelist.</value></data>
+  <data name="Join_Banned" xml:space="preserve"><value>could not join: they are banned from this server.</value></data>
+  <data name="Join_AddressBanned" xml:space="preserve"><value>could not join: their internet connection (their IP) is banned.</value></data>
+  <data name="Join_Full" xml:space="preserve"><value>could not join: the server is full.</value></data>
+  <data name="Join_Unverified" xml:space="preserve"><value>could not join: Minecraft does not recognise their session. They should close the game, sign in again and retry.</value></data>
+  <data name="Join_AuthDown" xml:space="preserve"><value>could not join: Minecraft's account servers are not answering. It is not your fault; try again later.</value></data>
+  <data name="Join_Mods" xml:space="preserve"><value>could not join: they don't have this server's mods installed.</value></data>
+  <data name="Join_ModsBedrock" xml:space="preserve"><value>could not join from Bedrock: this server has mods that only work on Minecraft for PC (Java).</value></data>
+  <data name="Join_MaybeMods" xml:space="preserve"><value>dropped out while joining. Maybe they lack the mods, or have other versions of them.</value></data>
+  <data name="Join_OtherFmt" xml:space="preserve"><value>could not join. The server told them: "{0}"</value></data>
+  <data name="Join_Added" xml:space="preserve"><value>is on the whitelist now. Tell them to try again.</value></data>
+  <data name="Join_Pardoned" xml:space="preserve"><value>is no longer banned. Tell them to try again.</value></data>
+  <data name="Join_NotAdded" xml:space="preserve"><value>is still not on the whitelist: adding them did not work. The console says why.</value></data>
+  <data name="Join_StillBanned" xml:space="preserve"><value>is still banned: the server did not lift it. Stop the server and lift it from Players.</value></data>
+  <data name="Join_FixAdd" xml:space="preserve"><value>Add to the whitelist</value></data>
+  <data name="Join_FixPardon" xml:space="preserve"><value>Lift the ban</value></data>
+  <data name="Join_FixLimit" xml:space="preserve"><value>Change the limit</value></data>
+  <data name="Join_FixMods" xml:space="preserve"><value>Send them the mods</value></data>
   <data name="Chat_Tab" xml:space="preserve"><value>Chat</value></data>
   <data name="Chat_UnreadTip" xml:space="preserve"><value>Unread messages</value></data>
   <data name="Chat_Me" xml:space="preserve"><value>You, as the server</value></data>

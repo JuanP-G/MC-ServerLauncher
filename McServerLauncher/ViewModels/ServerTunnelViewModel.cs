@@ -98,7 +98,14 @@ public sealed partial class ServerTunnelViewModel : ObservableObject
     private PlayitState _playitState = PlayitState.Stopped;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLongStatus))]
     private string _playitStatusText = Localizer.Get("Playit_Checking");
+
+    /// <summary>
+    /// Whether what Playit says is a sentence and not a word: "Active (background service)" is wide
+    /// enough to leave the address beside it without room, so the buttons give up theirs.
+    /// </summary>
+    public bool HasLongStatus => PlayitStatusText.Length > 16;
 
     [ObservableProperty]
     private string? _tunnelAddress;

@@ -1,0 +1,228 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:McServerLauncher.ViewModels"
+             xmlns:svc="using:McServerLauncher.Services"
+             xmlns:loc="using:McServerLauncher.Localization"
+             xmlns:controls="using:McServerLauncher.Controls"
+             xmlns:ic="using:FluentIcons.Avalonia"
+             x:Class="McServerLauncher.Views.InviteView"
+             x:DataType="vm:InviteViewModel"
+             x:CompileBindings="False">
+
+    <UserControl.Styles>
+        <Style Selector="Button.who">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Padding" Value="12,6" />
+        </Style>
+        <Style Selector="Button.channel">
+            <Setter Property="Padding" Value="14,9" />
+            <Setter Property="Margin" Value="0,0,8,8" />
+        </Style>
+        <Style Selector="Viewbox.logo">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+        </Style>
+        <!-- The message beside what goes with it, or above it when there is no room for both. -->
+        <Style Selector="StackPanel#Extras">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Margin" Value="12,0,0,0" />
+        </Style>
+        <ContainerQuery Name="invite" Query="max-width:680">
+            <Style Selector="Border#MessageCard">
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+            </Style>
+            <Style Selector="StackPanel#Extras">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Margin" Value="0,10,0,0" />
+            </Style>
+        </ContainerQuery>
+        <!-- In a low window the message is what must not be squeezed out: the two questions and the names
+             of the apps give way, and each logo says its name in its tip. -->
+        <ContainerQuery Name="invite" Query="max-height:470">
+            <Style Selector="TextBlock.roomy">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="Button.who">
+                <Setter Property="Padding" Value="8,4" />
+                <Setter Property="FontSize" Value="13" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <!-- Takes the place of everything under the server's header: the title and the question on top, the
+         message in the middle, and where to send it always in sight at the bottom. -->
+    <Border Container.Name="invite" Container.Sizing="WidthAndHeight">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="4,0,4,0">
+
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="0,0,0,12">
+            <Button Grid.Column="0" Command="{Binding CloseCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <ic:FluentIcon Icon="ArrowLeft" />
+                    <TextBlock Text="{loc:Loc Sol_Back}" />
+                </StackPanel>
+            </Button>
+            <TextBlock Grid.Column="1" Classes="section" Margin="14,0,0,0" VerticalAlignment="Center"
+                       Text="{loc:Loc Invite_Title}" />
+        </Grid>
+
+        <!-- Only when there are two addresses. One mark slides between the answers. -->
+        <StackPanel Grid.Row="1" Margin="0,0,0,12" Spacing="6" IsVisible="{Binding HasBoth}">
+            <TextBlock Classes="title roomy" Text="{loc:Loc Invite_Who}" />
+            <Border HorizontalAlignment="Left" CornerRadius="6" Padding="3" Background="{StaticResource SurfaceCard}"
+                    BorderBrush="{StaticResource SurfaceEdge}" BorderThickness="1">
+                <Panel>
+                    <controls:SelectionMarker Host="{Binding #Audiences}" Shape="Accent" />
+                    <WrapPanel x:Name="Audiences">
+                        <Button Classes="who" Classes.on="{Binding IsForJava}" Content="{loc:Loc Invite_ForJava}"
+                                Command="{Binding ChooseAudienceCommand}"
+                                CommandParameter="{x:Static svc:InviteAudience.Java}" />
+                        <Button Classes="who" Classes.on="{Binding IsForBedrock}" Content="{loc:Loc Invite_ForBedrock}"
+                                Command="{Binding ChooseAudienceCommand}"
+                                CommandParameter="{x:Static svc:InviteAudience.Bedrock}" />
+                        <Button Classes="who" Classes.on="{Binding IsForAnyone}" Content="{loc:Loc Invite_ForAnyone}"
+                                Command="{Binding ChooseAudienceCommand}"
+                                CommandParameter="{x:Static svc:InviteAudience.Anyone}" />
+                    </WrapPanel>
+                </Panel>
+            </Border>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" Margin="0,0,8,0">
+
+                <!-- Word for word what the friend reads, so it is plain text here too. -->
+                <Border x:Name="MessageCard" Classes="card" Margin="0" VerticalAlignment="Top">
+                    <SelectableTextBlock Classes="turning" Classes.turn-a="{Binding MessageTurn}"
+                                         Classes.turn-b="{Binding !MessageTurn}"
+                                         Text="{Binding Message}" TextWrapping="Wrap" LineHeight="20" />
+                </Border>
+
+                <StackPanel x:Name="Extras" Spacing="10">
+                    <Border Classes="card risein" Margin="0" IsVisible="{Binding ShowPack}">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Panel Grid.Column="0" Width="30" Height="30" Margin="0,0,12,0" VerticalAlignment="Center">
+                                    <Panel Classes="spinner" Width="22" Height="22" IsVisible="{Binding IsPackPreparing}">
+                                        <Arc StartAngle="0" SweepAngle="270" StrokeThickness="2.5" StrokeLineCap="Round"
+                                             Stroke="{StaticResource AccentSelected}" />
+                                    </Panel>
+                                    <ic:FluentIcon Classes="fadein" Icon="FolderZip" FontSize="26"
+                                                   Foreground="{StaticResource SemanticWarn}" IsVisible="{Binding IsPackReady}" />
+                                    <ic:FluentIcon Classes="fadein" Icon="Warning" FontSize="24"
+                                                   Foreground="{StaticResource DangerIcon}" IsVisible="{Binding IsPackFailed}" />
+                                </Panel>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Classes="title" Text="{Binding PackName}" TextTrimming="CharacterEllipsis"
+                                               ToolTip.Tip="{Binding PackName}" />
+                                    <TextBlock Classes="desc" Text="{Binding PackDetail}" />
+                                </StackPanel>
+                            </Grid>
+                            <WrapPanel IsVisible="{Binding !IsPackFailed}">
+                                <Button Margin="0,0,8,0" Command="{Binding CopyPackCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <ic:FluentIcon Icon="Copy" />
+                                        <TextBlock Text="{loc:Loc Invite_CopyZip}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Command="{Binding SavePackCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <ic:FluentIcon Icon="Save" />
+                                        <TextBlock Text="{loc:Loc Invite_SaveZip}" />
+                                    </StackPanel>
+                                </Button>
+                            </WrapPanel>
+                            <Button Content="{loc:Loc Invite_Retry}" Command="{Binding RetryPackCommand}"
+                                    IsVisible="{Binding IsPackFailed}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card risein" Margin="0" Background="{StaticResource SemanticWarnFill}"
+                            BorderBrush="{StaticResource SemanticWarnEdge}" IsVisible="{Binding WarnsAboutBedrock}">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <ic:FluentIcon Grid.Column="0" Icon="Warning" FontSize="18" Margin="0,1,10,0"
+                                           VerticalAlignment="Top" Foreground="{StaticResource SemanticWarn}" />
+                            <TextBlock Grid.Column="1" Text="{loc:Loc Invite_BedrockMods}" TextWrapping="Wrap" FontSize="13" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="3" Margin="0,12,0,0">
+            <TextBlock Classes="title roomy" Text="{loc:Loc Invite_Through}" Margin="0,0,0,8" />
+            <WrapPanel>
+                    <Button Classes="channel" Command="{Binding SendCommand}"
+                            CommandParameter="{x:Static svc:InviteChannel.WhatsApp}" ToolTip.Tip="WhatsApp"
+                            AutomationProperties.Name="WhatsApp">
+                        <StackPanel Orientation="Horizontal" Spacing="9">
+                            <Viewbox Classes="logo">
+                                <Path Width="24" Height="24" Fill="{StaticResource BrandWhatsApp}"
+                                      Data="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
+                            </Viewbox>
+                            <TextBlock Classes="roomy" Text="WhatsApp" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="channel" Command="{Binding SendCommand}"
+                            CommandParameter="{x:Static svc:InviteChannel.Discord}" ToolTip.Tip="Discord"
+                            AutomationProperties.Name="Discord">
+                        <StackPanel Orientation="Horizontal" Spacing="9">
+                            <Viewbox Classes="logo">
+                                <Path Width="24" Height="24" Fill="{StaticResource BrandDiscord}"
+                                      Data="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" />
+                            </Viewbox>
+                            <TextBlock Classes="roomy" Text="Discord" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="channel" Command="{Binding SendCommand}"
+                            CommandParameter="{x:Static svc:InviteChannel.Telegram}" ToolTip.Tip="Telegram"
+                            AutomationProperties.Name="Telegram">
+                        <StackPanel Orientation="Horizontal" Spacing="9">
+                            <Viewbox Classes="logo">
+                                <Path Width="24" Height="24" Fill="{StaticResource BrandTelegram}"
+                                      Data="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+                            </Viewbox>
+                            <TextBlock Classes="roomy" Text="Telegram" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="channel" Command="{Binding SendCommand}"
+                            CommandParameter="{x:Static svc:InviteChannel.Mail}" ToolTip.Tip="{loc:Loc Invite_Mail}"
+                            AutomationProperties.Name="{loc:Loc Invite_Mail}">
+                        <StackPanel Orientation="Horizontal" Spacing="9">
+                            <ic:FluentIcon Classes="logo" Icon="Mail" FontSize="20" />
+                            <TextBlock Classes="roomy" Text="{loc:Loc Invite_Mail}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="channel" Command="{Binding CopyMessageCommand}" ToolTip.Tip="{loc:Loc Invite_JustCopy}"
+                            AutomationProperties.Name="{loc:Loc Invite_JustCopy}">
+                        <StackPanel Orientation="Horizontal" Spacing="9">
+                            <ic:FluentIcon Classes="logo" Icon="Copy" FontSize="20" />
+                            <TextBlock Classes="roomy" Text="{loc:Loc Invite_JustCopy}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+            </WrapPanel>
+
+            <!-- What to do now that the app is open. Said here, step by step, because none of them takes a
+                 file from outside and the zip has to be pasted by hand. -->
+            <Border Classes="card" Margin="0,2,0,8" Padding="12,9" IsVisible="{Binding HasSteps}"
+                    Background="{StaticResource SemanticInfoCard}" BorderBrush="{StaticResource SemanticInfoCardEdge}">
+                <StackPanel Classes="turning" Classes.turn-a="{Binding StepsTurn}" Classes.turn-b="{Binding !StepsTurn}"
+                            Spacing="6">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <TextBlock Grid.Column="0" Text="1" FontWeight="Bold" Margin="0,0,10,0"
+                                   Foreground="{StaticResource AccentSelected}" IsVisible="{Binding HasSecondStep}" />
+                        <TextBlock Grid.Column="1" Text="{Binding FirstStep}" TextWrapping="Wrap" />
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasSecondStep}">
+                        <TextBlock Grid.Column="0" Text="2" FontWeight="Bold" Margin="0,0,10,0"
+                                   Foreground="{StaticResource AccentSelected}" />
+                        <TextBlock Grid.Column="1" Text="{Binding SecondStep}" TextWrapping="Wrap" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Grid>
+    </Border>
+</UserControl>

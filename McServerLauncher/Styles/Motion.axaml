@@ -111,6 +111,17 @@
                 <Setter Property="Opacity" Value="1" />
             </KeyFrame>
         </Animation>
+        <!-- Something that comes into its place: a fade, and a few pixels up to settle. -->
+        <Animation x:Key="RiseIn" x:SetterTargetType="Control" Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Backward">
+            <KeyFrame Cue="0%">
+                <Setter Property="Opacity" Value="0" />
+                <Setter Property="TranslateTransform.Y" Value="10" />
+            </KeyFrame>
+            <KeyFrame Cue="100%">
+                <Setter Property="Opacity" Value="1" />
+                <Setter Property="TranslateTransform.Y" Value="0" />
+            </KeyFrame>
+        </Animation>
     </Styles.Resources>
 
     <!-- ===================== BUTTONS =====================
@@ -359,6 +370,49 @@
             <StaticResource ResourceKey="ShortFadeIn" />
         </Style.Animations>
     </Style>
+    <!-- The same, settling from a little below: a page that takes the place of another, or a card that
+         joins the ones on it. -->
+    <Style Selector=":is(Control).risein[IsVisible=True]">
+        <Style.Animations>
+            <StaticResource ResourceKey="RiseIn" />
+        </Style.Animations>
+    </Style>
+    <!-- What changes without leaving: the text of the invitation, the steps after sending it, the
+         reason in a notice. Two classes by turns, as with "pagein" above. -->
+    <Style Selector=":is(Control).turning.turn-a">
+        <Style.Animations>
+            <StaticResource ResourceKey="ShortFadeIn" />
+        </Style.Animations>
+    </Style>
+    <Style Selector=":is(Control).turning.turn-b">
+        <Style.Animations>
+            <StaticResource ResourceKey="ShortFadeIn" />
+        </Style.Animations>
+    </Style>
+
+    <!-- ===================== INVITING =====================
+         The logo of the app under the pointer grows a little. And the notice of a player turned away
+         goes from amber to green in its place once they are let in. -->
+    <Style Selector="Button.channel :is(Control).logo">
+        <Setter Property="RenderTransform" Value="scale(1)" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" Easing="CubicEaseOut" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.channel:pointerover :is(Control).logo">
+        <Setter Property="RenderTransform" Value="scale(1.12)" />
+    </Style>
+    <Style Selector="Border.joinnotice">
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.18" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.18" />
+            </Transitions>
+        </Setter>
+    </Style>
+
     <!-- ===================== NOTICE STRIPS ===================== -->
     <Style Selector="controls|NoticeStrip.bottom[IsVisible=True] Border.notice-body">
         <Style.Animations>

@@ -37,6 +37,29 @@ public class ExportSelectionTests
     private static ExportSelection.Plan Decide(params ExportSelection.Candidate[] jars) =>
         ExportSelection.Decide(jars);
 
+    // --- Whether a player has to install anything ---
+
+    [Fact]
+    public void AServerThatOnlyHasItsOwnModsAsksNothingOfAnybody()
+    {
+        // The pack is still not empty (see the floor below), which is why this is a question of its own.
+        ExportSelection.Candidate[] jars = [Jar("geyser.jar", Side.Server, client: Store.Unsupported)];
+
+        Assert.NotEmpty(Decide(jars).Included);
+        Assert.Equal(PlayerModsNeed.None, ExportSelection.NeedOf(jars));
+    }
+
+    [Theory]
+    [InlineData(Store.Required, Store.Required, PlayerModsNeed.Needed)]
+    [InlineData(Store.Optional, Store.Required, PlayerModsNeed.Maybe)]
+    [InlineData(Store.Unknown, Store.Unknown, PlayerModsNeed.Maybe)]
+    public void AModIsNeededOnlyWhenTheStoreSaysSoOfBothSides(Store client, Store server, PlayerModsNeed need) =>
+        Assert.Equal(need, ExportSelection.NeedOf([Jar("waystones.jar", Side.Both, client, server)]));
+
+    [Fact]
+    public void AModForThePlayersGameAloneKeepsNobodyOut() =>
+        Assert.Equal(PlayerModsNeed.None, ExportSelection.NeedOf([Jar("sodium.jar", Side.Client)]));
+
     // --- The rows of the table ---
 
     [Fact]

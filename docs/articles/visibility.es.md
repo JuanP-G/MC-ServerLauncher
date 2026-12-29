@@ -114,8 +114,8 @@ GitHub sobre actividad no auténtica y rompe la confianza que se busca al no lle
 ## Guías para búsquedas concretas
 
 La landing compite por «servidor de Minecraft», una búsqueda muy disputada. Las guías apuntan a
-búsquedas largas y específicas, donde una página dedicada puede ganar. Hay cinco, cada una en los cinco
-idiomas (25 páginas), y una página por idioma que las reúne (`/guias/`, `/en/guides/`, `/de/guides/`,
+búsquedas largas y específicas, donde una página dedicada puede ganar. Hay seis, cada una en los cinco
+idiomas (30 páginas), y una página por idioma que las reúne (`/guias/`, `/en/guides/`, `/de/guides/`,
 `/fr/guides/`, `/pt/guides/`):
 
 | Guía (`id`) | Búsqueda a la que responde | Español |
@@ -125,6 +125,11 @@ idiomas (25 páginas), y una página por idioma que las reúne (`/guias/`, `/en/
 | `dormir` | servidor que se apaga solo cuando está vacío | `/guias/servidor-minecraft-se-apaga-solo-cuando-esta-vacio/` |
 | `descargar` | descargar el servidor de Minecraft (jar oficial) | `/guias/descargar-servidor-minecraft-jar-oficial/` |
 | `comparativa` | mejor gestor de servidores de Minecraft para Windows | `/guias/mejor-gestor-servidores-minecraft-windows/` |
+| `entrar` | cómo entrar en el servidor de un amigo, y qué significa cada error | `/guias/entrar-servidor-minecraft-errores/` |
+
+`entrar` es además la página a la que enlaza el mensaje de **Invitar** de la app (`AppLinks.JoinGuide`): si cambia un
+slug, cámbialo también ahí (`InvitationTests` lo comprueba) y deja una redirección, porque el enlace ya está en chats
+de la gente. Nunca recibe la dirección del servidor.
 
 Las demás lenguas viven en `/en/guides/`, `/de/guides/`, `/fr/guides/` y `/pt/guides/`, cada una con su
 propio título, descripción, `canonical`, `hreflang` (las cinco versiones más `x-default`) y datos
@@ -132,7 +137,7 @@ estructurados (`Article`, `HowTo`, `FAQPage` y `BreadcrumbList`; `comparativa` n
 enriquecido de `HowTo` y `FAQPage` en la mayoría de sitios, pero los datos siguen ayudando a entender la
 página. La página que las reúne es una `CollectionPage` con las guías como `ItemList`. La app, el sitio y el editor
 son los mismos tres `@id` en todas (`#app`, `#website`, `#organization`), así que un buscador o un asistente lee las
-35 páginas como un solo proyecto.
+40 páginas como un solo proyecto.
 
 **Dónde está el texto.** Cada guía es un único archivo, `web/_i18n/guides/<id>.json`, con los cinco
 idiomas dentro; el español marca la estructura (bloques, pasos y preguntas). Las páginas no se editan a

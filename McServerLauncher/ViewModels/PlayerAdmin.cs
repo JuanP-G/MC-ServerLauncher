@@ -129,7 +129,12 @@ internal sealed class PlayerAdmin
 
         try
         {
-            if (_host.IsProcessRunning)
+            if (GoesByOfflineUuid())
+            {
+                await _whitelist.AddAsync(Config.FolderPath, name, onlineMode: false);
+                await CommandAndWaitAsync("whitelist reload");
+            }
+            else if (_host.IsProcessRunning)
             {
                 _host.Echo($"whitelist add {name}");
                 _host.SendToConsole($"whitelist add {name}");
@@ -162,7 +167,12 @@ internal sealed class PlayerAdmin
 
         try
         {
-            if (_host.IsProcessRunning)
+            if (GoesByOfflineUuid())
+            {
+                _whitelist.Remove(Config.FolderPath, name);
+                await CommandAndWaitAsync("whitelist reload");
+            }
+            else if (_host.IsProcessRunning)
             {
                 _host.Echo($"whitelist remove {name}");
                 _host.SendToConsole($"whitelist remove {name}");
@@ -178,6 +188,28 @@ internal sealed class PlayerAdmin
         {
             _host.Say(Localizer.Format("Msg_WhitelistError", ErrorMessages.Describe(ex)));
         }
+    }
+
+    /// <summary>
+    /// Whether this is a running Java server that does not check accounts, where the whitelist
+    /// commands get the wrong person.
+    /// </summary>
+    /// <remarks>
+    /// Such a server lets a player in by a UUID made out of their name, but its own command asks Mojang
+    /// about a name it has never seen: "whitelist add Ana" answered "Added ANA to the whitelist", with
+    /// the UUID of a stranger's account, and Ana was still turned away (Vanilla and Fabric 26.2). So
+    /// the file is written here and the server told to read it again. The native servers keep the
+    /// command: theirs is another program and this has not been seen in it.
+    /// </remarks>
+    private bool GoesByOfflineUuid() =>
+        _host.IsProcessRunning && !ServerTypeCatalog.IsNative(Config.Type)
+        && !ServerPropertiesService.GetBool(_properties.Read(Config.PropertiesPath), "online-mode", fallback: true);
+
+    private async Task CommandAndWaitAsync(string command)
+    {
+        _host.Echo(command);
+        _host.SendToConsole(command);
+        await Task.Delay(500);
     }
 
     /// <summary>
@@ -272,8 +304,13 @@ internal sealed class PlayerAdmin
     }
 
     /// <summary>Lifts a ban.</summary>
-    public Task PardonAsync(string? typed) => ChangeAsync(typed, name => $"pardon {name}",
-        name => _players.Unban(Config.FolderPath, name));
+    /// <returns>
+    /// Whether the player is off the list now. A server that does not check accounts answers "the player
+    /// isn't banned" about somebody it does turn away, so the file is what tells.
+    /// </returns>
+    public async Task<bool> PardonAsync(string? typed) =>
+        await ChangeAsync(typed, name => $"pardon {name}", name => _players.Unban(Config.FolderPath, name))
+        && !_players.ReadBanned(Config.FolderPath).Contains(typed!.Trim(), StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Kicks a player. Needs the server running: there is nobody to kick otherwise.</summary>
     public async Task KickAsync(string? typed)

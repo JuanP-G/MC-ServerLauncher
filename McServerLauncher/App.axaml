@@ -46,6 +46,9 @@
         <!-- Discord's own colour, behind its mark on a notice that names it: a brand's, not ours to tint. -->
         <SolidColorBrush x:Key="BrandDiscord" Color="#5865F2" />
         <SolidColorBrush x:Key="BrandDiscordHover" Color="#4752C4" />
+        <!-- The other two apps an invitation is sent with, each in its own colour. -->
+        <SolidColorBrush x:Key="BrandWhatsApp" Color="#25D366" />
+        <SolidColorBrush x:Key="BrandTelegram" Color="#26A5E4" />
         <!-- The ring round the icon of the update banner: the info blue, half faded. -->
         <SolidColorBrush x:Key="SemanticInfoRing" Color="#887BA6CE" />
         <!-- The same ring for the other kinds of notice in Novedades and in the strip: amber for an

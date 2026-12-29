@@ -199,6 +199,9 @@ public sealed partial class DetailAreaViewModel : ObservableObject
         if (ReferenceEquals(ServerSettingsPanel?.Server, server)) _ = server.ConnectionTest.RunAsync();
     }
 
+    /// <summary>Opens a server's game page, where the number of players it takes is.</summary>
+    internal void OpenPlayerLimit(ServerViewModel server) => OpenSettings(server, ServerSettingsPage.Game);
+
     /// <summary>Opens a server's network settings; the tunnels screen uses it to change a port.</summary>
     internal Task ConfigureServerAsync(ServerViewModel server)
     {

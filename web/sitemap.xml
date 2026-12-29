@@ -93,7 +93,7 @@
 
   <url>
     <loc>https://mc-server-launcher.vercel.app/guias/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://mc-server-launcher.vercel.app/guias/"/>
@@ -106,7 +106,7 @@
 
   <url>
     <loc>https://mc-server-launcher.vercel.app/en/guides/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://mc-server-launcher.vercel.app/guias/"/>
@@ -119,7 +119,7 @@
 
   <url>
     <loc>https://mc-server-launcher.vercel.app/de/guides/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://mc-server-launcher.vercel.app/guias/"/>
@@ -132,7 +132,7 @@
 
   <url>
     <loc>https://mc-server-launcher.vercel.app/fr/guides/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://mc-server-launcher.vercel.app/guias/"/>
@@ -145,7 +145,7 @@
 
   <url>
     <loc>https://mc-server-launcher.vercel.app/pt/guides/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="es" href="https://mc-server-launcher.vercel.app/guias/"/>
@@ -479,6 +479,71 @@
     <xhtml:link rel="alternate" hreflang="fr" href="https://mc-server-launcher.vercel.app/fr/guides/meilleur-gestionnaire-serveur-minecraft-windows/"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://mc-server-launcher.vercel.app/pt/guides/melhor-gerenciador-servidor-minecraft-windows/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://mc-server-launcher.vercel.app/guias/mejor-gestor-servidores-minecraft-windows/"/>
+  </url>
+
+  <url>
+    <loc>https://mc-server-launcher.vercel.app/guias/entrar-servidor-minecraft-errores/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://mc-server-launcher.vercel.app/guias/entrar-servidor-minecraft-errores/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mc-server-launcher.vercel.app/en/guides/join-minecraft-server-errors/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mc-server-launcher.vercel.app/de/guides/minecraft-server-beitreten-fehler/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://mc-server-launcher.vercel.app/fr/guides/rejoindre-serveur-minecraft-erreurs/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://mc-server-launcher.vercel.app/pt/guides/entrar-servidor-minecraft-erros/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mc-server-launcher.vercel.app/guias/entrar-servidor-minecraft-errores/"/>
+  </url>
+
+  <url>
+    <loc>https://mc-server-launcher.vercel.app/en/guides/join-minecraft-server-errors/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://mc-server-launcher.vercel.app/guias/entrar-servidor-minecraft-errores/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mc-server-launcher.vercel.app/en/guides/join-minecraft-server-errors/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mc-server-launcher.vercel.app/de/guides/minecraft-server-beitreten-fehler/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://mc-server-launcher.vercel.app/fr/guides/rejoindre-serveur-minecraft-erreurs/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://mc-server-launcher.vercel.app/pt/guides/entrar-servidor-minecraft-erros/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mc-server-launcher.vercel.app/guias/entrar-servidor-minecraft-errores/"/>
+  </url>
+
+  <url>
+    <loc>https://mc-server-launcher.vercel.app/de/guides/minecraft-server-beitreten-fehler/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://mc-server-launcher.vercel.app/guias/entrar-servidor-minecraft-errores/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mc-server-launcher.vercel.app/en/guides/join-minecraft-server-errors/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mc-server-launcher.vercel.app/de/guides/minecraft-server-beitreten-fehler/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://mc-server-launcher.vercel.app/fr/guides/rejoindre-serveur-minecraft-erreurs/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://mc-server-launcher.vercel.app/pt/guides/entrar-servidor-minecraft-erros/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mc-server-launcher.vercel.app/guias/entrar-servidor-minecraft-errores/"/>
+  </url>
+
+  <url>
+    <loc>https://mc-server-launcher.vercel.app/fr/guides/rejoindre-serveur-minecraft-erreurs/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://mc-server-launcher.vercel.app/guias/entrar-servidor-minecraft-errores/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mc-server-launcher.vercel.app/en/guides/join-minecraft-server-errors/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mc-server-launcher.vercel.app/de/guides/minecraft-server-beitreten-fehler/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://mc-server-launcher.vercel.app/fr/guides/rejoindre-serveur-minecraft-erreurs/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://mc-server-launcher.vercel.app/pt/guides/entrar-servidor-minecraft-erros/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mc-server-launcher.vercel.app/guias/entrar-servidor-minecraft-errores/"/>
+  </url>
+
+  <url>
+    <loc>https://mc-server-launcher.vercel.app/pt/guides/entrar-servidor-minecraft-erros/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://mc-server-launcher.vercel.app/guias/entrar-servidor-minecraft-errores/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mc-server-launcher.vercel.app/en/guides/join-minecraft-server-errors/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mc-server-launcher.vercel.app/de/guides/minecraft-server-beitreten-fehler/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://mc-server-launcher.vercel.app/fr/guides/rejoindre-serveur-minecraft-erreurs/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://mc-server-launcher.vercel.app/pt/guides/entrar-servidor-minecraft-erros/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mc-server-launcher.vercel.app/guias/entrar-servidor-minecraft-errores/"/>
   </url>
 
   <!-- guides:end -->

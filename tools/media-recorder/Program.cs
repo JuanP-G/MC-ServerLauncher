@@ -292,6 +292,7 @@ switch (scene)
     case "network": SceneNetwork(); break;
     case "screenshots": SceneScreenshots(); break;
     case "views": SceneViews(); break;
+    case "invite": SceneInvite(); break;
     default: Console.Error.WriteLine($"No such scene: {scene}"); Environment.Exit(2); break;
 }
 // Not a return: timers and sockets of the app would keep the process alive.
@@ -361,12 +362,87 @@ void SceneViews()
     main.ShowTunnelsCommand.Execute(null); rec.Settle(800); Shot("tunnels");
     main.ShowNewsCommand.Execute(null); rec.Settle(500); Shot("news");
     main.ShowSettingsCommand.Execute(null); rec.Settle(500); Shot("settings");
+    main.ShowServersCommand.Execute(null);
+
+    // The invitation and the notice of who could not get in, also at the size the window starts with and
+    // at the smallest it allows.
+    PrepareInvite();
+    foreach (var (width, height) in new[] { (1600, 900), (1150, 720), (900, 560) })
+    {
+        w.Width = width; w.Height = height;
+        Reset(creative); Shot($"server-{width}");
+        // With the Playit the user installed, whose state is a sentence that takes the address's room.
+        var status = creative.Tunnel.PlayitStatusText;
+        creative.Tunnel.PlayitStatusText = L.Get("Playit_ActiveBg"); rec.Settle(300); Shot($"server-long-{width}");
+        creative.Tunnel.PlayitStatusText = status;
+        TurnedAway(creative, "lost connection: You are not white-listed on this server!");
+        rec.Settle(300); Shot($"notice-{width}");
+        creative.Invite.OpenCommand.Execute(null);
+        Wait(() => creative.Invite.IsPackReady, 20000);
+        Shot($"invite-{width}");
+        creative.Invite.SendCommand.Execute(InviteChannel.WhatsApp); rec.Settle(500); Shot($"invite-sent-{width}");
+        creative.Invite.CloseCommand.Execute(null);
+        creative.JoinNotice.DismissCommand.Execute(null);
+    }
+    w.Width = W; w.Height = H; rec.Settle(200);
+
     main.ShowServersCommand.Execute(null); main.Detail.ShowNewServerCommand.Execute(null); rec.Settle(1500); Shot("new");
     var panel = (NewServerView)main.Detail.NewServerPanel!;
     var worlds = panel.FindControl<WorldPickerView>("WorldPicker")!;
     Hidden.Set(worlds, "AsCards", true); rec.Settle(400); Shot("new-cards");
     panel.FindControl<TextBox>("ParentFolderBox")!.Text = es ? @"D:\Servidores de Minecraft" : @"D:\Minecraft servers";
     Hidden.Call(panel, "OnWorldChosen", worlds.FindControl<Panel>("Cards")!.Children[1].Tag!); rec.Settle(2500); Shot("new-world");
+}
+
+// A server with mods and both ways in, for the invitation. The mods are made up: small jars that only say
+// what they are.
+void PrepareInvite()
+{
+    var folder = Path.Combine(creative.Config.FolderPath, "mods");
+    Directory.CreateDirectory(folder);
+    foreach (var name in new[] { "farmers-delight", "waystones", "comforts", "lithium", "sophisticated-backpacks", "just-hammers" })
+    {
+        using var jar = System.IO.Compression.ZipFile.Open(Path.Combine(folder, name + "-26.2.jar"), System.IO.Compression.ZipArchiveMode.Create);
+        using (var json = new StreamWriter(jar.CreateEntry("fabric.mod.json").Open()))
+            json.Write($"{{\"schemaVersion\":1,\"id\":\"{name}\",\"version\":\"1.0\",\"environment\":\"*\"}}");
+        using var assets = jar.CreateEntry("assets", System.IO.Compression.CompressionLevel.NoCompression).Open();
+        var filler = new byte[1_300_000 + name.Length * 90_000];
+        new Random(name.Length).NextBytes(filler);
+        assets.Write(filler);
+    }
+    creative.Crossplay.BedrockHost = "builds-castle-bedrock.at.ply.gg";
+    creative.Crossplay.BedrockPortText = "41234";
+    Shell.Window = new StageWindow();
+    var sender = new InviteSender();
+    Hidden.Set(sender, "HasApp", (Func<string, bool>)(_ => true));
+    Hidden.Set(sender, "Launch", (Func<string, bool>)(_ => true));   // nothing is opened on this computer
+    Hidden.Set(creative.Invite, "Sender", sender);
+}
+
+// A line as the server writes it, for the player who tries to get in.
+void TurnedAway(ServerViewModel vm, string said) =>
+    Hidden.Call(vm.JoinNotice, "Read", $"[19:06:12] [Server thread/INFO]: Leo (69b675e2-b8fb-345d-9058-de8b3cb93282) {said}");
+
+// A friend without the mods is turned away: the notice says so and its button opens the invitation.
+void SceneInvite()
+{
+    PrepareInvite();
+    Reset(creative);
+    rec.Begin(Path.Combine(outRoot, "invite"), new Point(760, 470));
+    rec.Hold(900);
+    TurnedAway(creative, "lost connection: This server requires Fabric Loader and Fabric API installed on your client!");
+    rec.Hold(1900);
+    rec.ClickOn(rec.Find<Button>(b => b.Command == creative.JoinNotice.FixCommand));
+    Wait(() => creative.Invite.IsPackReady, 20000);
+    rec.Hold(1300);
+    foreach (var audience in new[] { InviteAudience.Bedrock, InviteAudience.Java })
+    {
+        rec.ClickOn(rec.Find<Button>(b => Equals(b.CommandParameter, audience)));
+        rec.Hold(1300);
+    }
+    rec.ClickOn(rec.Find<Button>(b => Equals(b.CommandParameter, InviteChannel.WhatsApp)));
+    rec.Hold(3000);
+    rec.End();
 }
 
 void SceneTour()

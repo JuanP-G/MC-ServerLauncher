@@ -10,8 +10,8 @@ What it records goes to tools/media-recorder/out/<en|es>, each GIF with a .sheet
 It drives the real window without showing anything on screen, with made-up servers and a temporary home that is
 deleted at the end: the servers, settings and Playit account of whoever runs it are not read or written.
 
-Needs the .NET SDK of the app and Pillow (pip install Pillow). All scenes but console, chat, backups and update
-use the Internet for real: the store, the list of Minecraft versions and the ping to Playit are those of the moment.
+Needs the .NET SDK of the app and Pillow (pip install Pillow). All scenes but console, chat, backups, update
+and invite use the Internet for real: the store, the list of Minecraft versions and the ping to Playit are those of the moment.
 """
 import argparse
 import os
@@ -30,7 +30,7 @@ ROOT = HERE.parents[1]
 OUT = HERE / "out"
 RECORDER = HERE / "bin" / "Release" / "net10.0" / "MediaRecorder.dll"
 
-GIFS = ["tour", "create", "world", "internet", "network", "mods", "console", "chat", "backups", "update"]
+GIFS = ["tour", "create", "world", "internet", "network", "mods", "console", "chat", "backups", "update", "invite"]
 STILLS = ["screenshots", "views"]
 SCENES = GIFS + STILLS
 LANGUAGES = ["en", "es"]

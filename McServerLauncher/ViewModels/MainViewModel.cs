@@ -571,6 +571,7 @@ public partial class MainViewModel : ObservableObject
     {
         var vm = new ServerViewModel(config);
         vm.ConfigChanged += Save;
+        vm.OpenPlayerLimit = () => Detail.OpenPlayerLimit(vm);
         vm.Crossplay.BedrockPortsInUse = () => BedrockPortsOf(vm);
         vm.BedrockPortOwners = () =>
             CrossplayService.BedrockPortOwners(Servers.Select(s => s.Config), vm.Config);

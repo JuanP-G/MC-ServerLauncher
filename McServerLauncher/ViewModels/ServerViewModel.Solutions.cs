@@ -17,11 +17,12 @@ public partial class ServerViewModel
     private PerformanceSolutionsViewModel? _solutions;
 
     public bool ShowingSolutions => Solutions is not null;
-    public bool ShowingTabs => Solutions is null;
+    public bool ShowingTabs => Solutions is null && !Invite.IsOpen;
 
     [RelayCommand]
     private void ShowPerformanceSolutions()
     {
+        Invite.CloseCommand.Execute(null);
         Solutions?.Dispose();
         Solutions = new PerformanceSolutionsViewModel(this, Resources.Evaluate());
     }

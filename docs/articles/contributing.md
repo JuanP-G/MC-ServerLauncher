@@ -549,7 +549,7 @@ drives the real window with a simulated mouse and keyboard and shows nothing on 
 
 | Scene | What it makes |
 |---|---|
-| `tour`, `create`, `world`, `internet`, `network`, `mods`, `console`, `chat`, `backups`, `update` | The GIF of that name in `docs/media/en` and `docs/media/es` |
+| `tour`, `create`, `world`, `internet`, `network`, `mods`, `console`, `chat`, `backups`, `update`, `invite` | The GIF of that name in `docs/media/en` and `docs/media/es` |
 | `screenshots` | `main.png`, `players.png`, `player-profile.png`, `player-blocks.png`, `mods-plugins.png`, `new-server.png` and `settings.png` of `docs/screenshots`, which are in English |
 | `views` | Every section at rest, to look at them quickly. Not published |
 
