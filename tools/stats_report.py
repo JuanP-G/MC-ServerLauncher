@@ -27,7 +27,10 @@ def rows(folder, name):
 
 
 def system_of(asset):
-    lower = asset.lower()
+    # La suma de un paquete cuenta para el sistema del paquete; la de Windows va en una lista aparte.
+    lower = asset.lower().removesuffix(".sha256")
+    if lower == "sha256sums.txt":
+        return "Windows"
     if lower.endswith(".exe"):
         return "Windows"
     if lower.endswith(".appimage"):
@@ -79,6 +82,17 @@ def main():
     print("\n== Por versión (las 8 más descargadas) ==")
     for tag, count in sorted(by_tag.items(), key=lambda kv: -kv[1])[:8]:
         print("  %-10s %d" % (tag, count))
+
+    checksums = rows(folder, "checksums.csv")
+    if checksums:
+        day = max(r["date"] for r in checksums)
+        week_ago = str(datetime.date.fromisoformat(day) - datetime.timedelta(days=7))
+        updates, before = totals_on(checksums, day), totals_on(checksums, week_ago)
+        print("\n== Actualizaciones (sumas descargadas, foto del %s; incluye robots) ==" % day)
+        for system in sorted(updates, key=updates.get, reverse=True):
+            print("  %-8s %5d total   %s en 7 días"
+                  % (system, updates[system],
+                     "n/d" if before is None else "+%d" % (updates[system] - before.get(system, 0))))
 
     repo = rows(folder, "repo.csv")
     if repo:
