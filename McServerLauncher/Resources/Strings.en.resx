@@ -2002,7 +2002,7 @@ Ask them to press Esc and turn on “LAN” in “World Options”, or to press 
   <data name="Invite_Through" xml:space="preserve"><value>How will you send it?</value></data>
   <data name="Invite_Mail" xml:space="preserve"><value>Email</value></data>
   <data name="Invite_JustCopy" xml:space="preserve"><value>Just copy</value></data>
-  <data name="Invite_StepOpenedFmt" xml:space="preserve"><value>{0} opens with the message written: choose your friend or group and send it.</value></data>
+  <data name="Invite_StepOpenedFmt" xml:space="preserve"><value>{0} opens with the message written: choose your friend or group and send it. If it does not ask who to, press {0} here again.</value></data>
   <data name="Invite_StepMail" xml:space="preserve"><value>Your email opens with the message written: add your friend's address.</value></data>
   <data name="Invite_StepDiscord" xml:space="preserve"><value>Discord opens and the message is already copied: go to the chat and paste it with Ctrl+V.</value></data>
   <data name="Invite_StepPasteZip" xml:space="preserve"><value>The zip with the mods is already copied: press Ctrl+V in that same chat to attach it.</value></data>

@@ -2002,7 +2002,7 @@ Demandez-lui d’appuyer sur Échap et d’activer « Réseau local » dans « O
   <data name="Invite_Through" xml:space="preserve"><value>Par où l'envoies-tu ?</value></data>
   <data name="Invite_Mail" xml:space="preserve"><value>E-mail</value></data>
   <data name="Invite_JustCopy" xml:space="preserve"><value>Copier seulement</value></data>
-  <data name="Invite_StepOpenedFmt" xml:space="preserve"><value>{0} s'ouvre avec le message déjà écrit : choisis ton ami ou ton groupe et envoie-le.</value></data>
+  <data name="Invite_StepOpenedFmt" xml:space="preserve"><value>{0} s'ouvre avec le message déjà écrit : choisis ton ami ou ton groupe et envoie-le. S'il ne demande pas à qui, appuie de nouveau sur {0} ici.</value></data>
   <data name="Invite_StepMail" xml:space="preserve"><value>Ta messagerie s'ouvre avec le message déjà écrit : ajoute l'adresse de ton ami.</value></data>
   <data name="Invite_StepDiscord" xml:space="preserve"><value>Discord s'ouvre et le message est déjà copié : va dans la discussion et colle-le avec Ctrl+V.</value></data>
   <data name="Invite_StepPasteZip" xml:space="preserve"><value>Le zip des mods est déjà copié : appuie sur Ctrl+V dans la même discussion pour le joindre.</value></data>

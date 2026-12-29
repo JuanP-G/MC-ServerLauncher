@@ -2002,7 +2002,7 @@ Peça que aperte Esc e ative «LAN» em «Opções do mundo», ou que aperte «A
   <data name="Invite_Through" xml:space="preserve"><value>Por onde você vai mandar?</value></data>
   <data name="Invite_Mail" xml:space="preserve"><value>E-mail</value></data>
   <data name="Invite_JustCopy" xml:space="preserve"><value>Só copiar</value></data>
-  <data name="Invite_StepOpenedFmt" xml:space="preserve"><value>O {0} abre com a mensagem escrita: escolha seu amigo ou grupo e envie.</value></data>
+  <data name="Invite_StepOpenedFmt" xml:space="preserve"><value>O {0} abre com a mensagem escrita: escolha seu amigo ou grupo e envie. Se ele não perguntar para quem, aperte {0} aqui de novo.</value></data>
   <data name="Invite_StepMail" xml:space="preserve"><value>Seu e-mail abre com a mensagem escrita: coloque o endereço do seu amigo.</value></data>
   <data name="Invite_StepDiscord" xml:space="preserve"><value>O Discord abre e a mensagem já está copiada: entre no chat e cole com Ctrl+V.</value></data>
   <data name="Invite_StepPasteZip" xml:space="preserve"><value>O zip de mods já está copiado: aperte Ctrl+V nesse mesmo chat para anexar.</value></data>

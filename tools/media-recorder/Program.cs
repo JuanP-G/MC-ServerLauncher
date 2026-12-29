@@ -371,6 +371,10 @@ void SceneViews()
     {
         w.Width = width; w.Height = height;
         Reset(creative); Shot($"server-{width}");
+        // With the Playit the user installed, whose state is a sentence that takes the address's room.
+        var status = creative.Tunnel.PlayitStatusText;
+        creative.Tunnel.PlayitStatusText = L.Get("Playit_ActiveBg"); rec.Settle(300); Shot($"server-long-{width}");
+        creative.Tunnel.PlayitStatusText = status;
         TurnedAway(creative, "lost connection: You are not white-listed on this server!");
         rec.Settle(300); Shot($"notice-{width}");
         creative.Invite.OpenCommand.Execute(null);

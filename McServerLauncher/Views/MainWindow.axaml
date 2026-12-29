@@ -555,8 +555,14 @@
                                     <Setter Property="IsVisible" Value="True" />
                                 </Style>
                             </ContainerQuery>
+                            <!-- Sooner when what Playit says takes the room itself. -->
+                            <ContainerQuery Name="addresses" Query="max-width:760">
+                                <Style Selector="Grid.longstatus TextBlock.wide">
+                                    <Setter Property="IsVisible" Value="False" />
+                                </Style>
+                            </ContainerQuery>
                         </StackPanel.Styles>
-                        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" Classes.longstatus="{Binding Tunnel.HasLongStatus}">
                             <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                 <TextBlock Text="Playit.gg" FontWeight="SemiBold" />
                                 <TextBlock Text="{Binding Tunnel.PlayitStatusText}" FontSize="12" Opacity="0.7" />

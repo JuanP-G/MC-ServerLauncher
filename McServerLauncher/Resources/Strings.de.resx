@@ -2002,7 +2002,7 @@ Bitte darum, Esc zu drücken und in „Weltoptionen“ „Lokales Netzwerk“ ei
   <data name="Invite_Through" xml:space="preserve"><value>Womit schickst du es?</value></data>
   <data name="Invite_Mail" xml:space="preserve"><value>E-Mail</value></data>
   <data name="Invite_JustCopy" xml:space="preserve"><value>Nur kopieren</value></data>
-  <data name="Invite_StepOpenedFmt" xml:space="preserve"><value>{0} öffnet sich mit der fertigen Nachricht: Wähle deinen Freund oder deine Gruppe und schick sie ab.</value></data>
+  <data name="Invite_StepOpenedFmt" xml:space="preserve"><value>{0} öffnet sich mit der fertigen Nachricht: Wähle deinen Freund oder deine Gruppe und schick sie ab. Fragt es nicht, an wen, dann drück hier noch einmal auf {0}.</value></data>
   <data name="Invite_StepMail" xml:space="preserve"><value>Dein E-Mail-Programm öffnet sich mit der fertigen Nachricht: Trag die Adresse deines Freundes ein.</value></data>
   <data name="Invite_StepDiscord" xml:space="preserve"><value>Discord öffnet sich, die Nachricht ist schon kopiert: Geh in den Chat und füge sie mit Strg+V ein.</value></data>
   <data name="Invite_StepPasteZip" xml:space="preserve"><value>Die Zip-Datei mit den Mods ist schon kopiert: Drück Strg+V im selben Chat, um sie anzuhängen.</value></data>
