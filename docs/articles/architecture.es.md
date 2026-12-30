@@ -350,6 +350,12 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   un servidor no deja la lista sin guardar, y responde falso si queda algún proceso en marcha, lo que impide
   instalar una actualización. Tras una actualización que no se pudo aplicar, `ResumeServers` vuelve a activar
   todos los servidores; siguen detenidos.
+  Cuando es Windows quien pide cerrar la app (`winget upgrade` o el instalador abierto a mano, que la cierran
+  con el Restart Manager), `App.ExitWhenWindowsAsks` toma la misma salida haga lo que haga la X: ni bandeja
+  ni retener por ajustes sin guardar. `WindowsCloseGuard` rechaza antes el `WM_CLOSE` que llega después,
+  porque también alcanza la ventana oculta con la que Avalonia despierta su hilo, y sin ella nada de lo que
+  se esperaba continúa. A los servidores se les pide parar antes que nada: Windows mata la app al cabo
+  de medio minuto, y un servidor que ya tiene su `stop` guarda y termina solo.
 - **`JavaService`** — detecta los Java instalados y, si ninguno es compatible, descarga el JRE
   Temurin (Adoptium) adecuado para la arquitectura. Elige el Java instalado más cercano al requerido (el
   exacto, o el menor que sea más nuevo), no el primero que encuentra, y un `java` a secas se busca en el

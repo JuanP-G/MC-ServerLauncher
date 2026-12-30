@@ -25,6 +25,7 @@ public partial class MainWindow : Window
     private readonly MainViewModel _viewModel;
     private bool _shuttingDown;
     private bool _exitRequested;
+    private bool _cannotWait;
 
     public MainWindow()
     {
@@ -122,6 +123,16 @@ public partial class MainWindow : Window
         Close();
     }
 
+    /// <summary>
+    /// Quits because Windows is closing the app: like <see cref="RequestExit"/>, without stopping to
+    /// show settings that have not been saved. It would not wait for an answer.
+    /// </summary>
+    internal void ExitNow()
+    {
+        _cannotWait = true;
+        RequestExit();
+    }
+
     protected override async void OnClosing(WindowClosingEventArgs e)
     {
         // Never let the toolkit close the window: every way out ends in Environment.Exit below.
@@ -136,7 +147,8 @@ public partial class MainWindow : Window
         // away (see DetailAreaViewModel.HoldCloseForUnsavedSettings); not while the window is in the
         // tray, where there is nobody looking to be told.
         switch (CloseDecision.Next(_shuttingDown, _exitRequested,
-                    WindowBehavior.CloseToTray && App.TrayAvailable, IsVisible, _viewModel.Detail.CloseAlreadyHeld,
+                    WindowBehavior.CloseToTray && App.TrayAvailable, IsVisible,
+                    _cannotWait || _viewModel.Detail.CloseAlreadyHeld,
                     _viewModel.Detail.HoldCloseForUnsavedSettings))
         {
             case CloseStep.HideToTray:

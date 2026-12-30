@@ -334,6 +334,12 @@ are no hard-coded machine paths.
   server does not leave the list unsaved, and it answers false if a process is still running, which stops an
   update from being installed. After an update that could not be applied, `ResumeServers` activates every
   server again; they stay stopped.
+  When Windows itself asks the app to close (`winget upgrade` or the setup run by hand, which close it
+  through the Restart Manager), `App.ExitWhenWindowsAsks` takes the same way out whatever the X is set to
+  do: no tray, no unsaved settings held. `WindowsCloseGuard` first refuses the `WM_CLOSE` that follows,
+  because it also reaches the hidden window Avalonia wakes its thread with, and without that window
+  nothing awaited continues. The servers are told to stop before anything else: Windows kills the app after
+  about half a minute, and a server that already has its `stop` still saves and exits on its own.
 - **`JavaService`** — detects installed Java versions and, if none is compatible, downloads the
   right Temurin (Adoptium) JRE for the architecture. It picks the installed Java closest to what is
   required (the exact one, else the smallest newer), not the first found, and a bare `java` is looked

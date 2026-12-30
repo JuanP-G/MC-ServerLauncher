@@ -93,6 +93,7 @@ public partial class App : Application
     {
         var window = new MainWindow();
         SetupTrayIcon(desktop);
+        ExitWhenWindowsAsks(desktop, window);
         if (StartsHidden(desktop.Args))
         {
             // The lifetime shows its MainWindow when it starts; one handed over afterwards is
@@ -136,6 +137,28 @@ public partial class App : Application
         // who already had a shortcut. Off the UI thread: it touches the disk and may shell out
         // to gtk-update-icon-cache, and nothing on screen is waiting for it.
         Task.Run(DesktopShortcutService.RefreshInstalledIcon);
+    }
+
+    /// <summary>
+    /// Windows asking the app to close (an installer that needs its files, the session ending) stops the
+    /// servers and exits, whatever the X is set to do.
+    /// </summary>
+    /// <remarks>
+    /// Asked here and not in the window's own closing: a window that has never been shown (the launch at
+    /// sign-in that stays in the tray) is not asked, and the app ended with its servers running. Only on
+    /// Windows: on macOS this same event is the user's Quit, which the window answers.
+    /// </remarks>
+    internal static void ExitWhenWindowsAsks(IClassicDesktopStyleApplicationLifetime desktop, MainWindow window)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+
+        desktop.ShutdownRequested += (_, e) =>
+        {
+            // The shutdown ends the process itself, once the servers have saved.
+            e.Cancel = true;
+            WindowsCloseGuard.Hold();
+            window.ExitNow();
+        };
     }
 
     /// <summary>Whether this launch is the system's at sign-in, with the setting to stay out of sight.</summary>
