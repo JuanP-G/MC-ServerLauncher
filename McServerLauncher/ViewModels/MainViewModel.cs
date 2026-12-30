@@ -235,6 +235,7 @@ public partial class MainViewModel : ObservableObject
             ApplyWindowBehavior);
         Discord = new DiscordPresenceController(_appSettings, _settings, () => Servers,
             found => Settings.SetDiscordFound(found));
+        StopDiscord = Discord.StopAsync;
         Updates = new AppUpdateViewModel(new AppUpdateHost(
             ReceiveBetas: () => _appSettings.ReceiveBetas,
             Offer: (version, isBeta) => News!.SetOffer(version, isBeta),
@@ -712,6 +713,9 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Stops one server; replaced by the tests.</summary>
     internal Func<ServerViewModel, Task> ShutDownServer { get; set; } = server => server.ShutdownAsync();
 
+    /// <summary>Takes the Discord presence off; replaced by the tests.</summary>
+    internal Func<Task> StopDiscord { get; set; }
+
     /// <summary>Switches one server on; replaced by the tests.</summary>
     internal Action<ServerViewModel> ActivateServer { get; set; } = server => server.Activate();
 
@@ -719,21 +723,31 @@ public partial class MainViewModel : ObservableObject
     /// <returns>False if a server's process is still running afterwards.</returns>
     /// <remarks>
     /// Never throws: each step is tried and what fails is logged, so one server that cannot be
-    /// shut down does not leave the list, the console log and the player history unsaved.
+    /// shut down does not leave the list, the console log and the player history unsaved. The servers
+    /// go first: Windows gives an app it is closing about half a minute, and one that has been told to
+    /// stop saves its world and exits even if the app does not live to see it.
     /// </remarks>
     public async Task<bool> ShutdownAllAsync()
     {
-        await TryShutdownStep("Discord presence", Discord.StopAsync);
+        var servers = Task.WhenAll(Servers.ToList().Select(server =>
+            TryShutdownStep($"server '{server.Name}'", () => ShutDownServer(server))));
         // Stop the embedded Playit agent along with the servers.
         await TryShutdownStep("Playit agent", () => Done(PlayitAgentRunner.Shared.Stop));
-        await Task.WhenAll(Servers.ToList().Select(server =>
-            TryShutdownStep($"server '{server.Name}'", () => ShutDownServer(server))));
-        await TryShutdownStep("server list", () => Done(Save));
-        // The console log buffers and flushes on a timer; push the tail out before the
-        // Environment.Exit that follows every shutdown path.
-        await TryShutdownStep("console log", () => Done(ConsoleLogService.Shared.Flush));
-        await TryShutdownStep("player history", () => Done(PlayerHistoryStore.FlushAll));
+        // Before waiting for anything, in case the app is not left to finish; and again at the end.
+        await SaveEverything();
+        await TryShutdownStep("Discord presence", StopDiscord);
+        await servers;
+        await SaveEverything();
         return !Servers.Any(server => server.IsProcessAlive);
+
+        async Task SaveEverything()
+        {
+            await TryShutdownStep("server list", () => Done(Save));
+            // The console log buffers and flushes on a timer; push the tail out before the
+            // Environment.Exit that follows every shutdown path.
+            await TryShutdownStep("console log", () => Done(ConsoleLogService.Shared.Flush));
+            await TryShutdownStep("player history", () => Done(PlayerHistoryStore.FlushAll));
+        }
 
         static Task Done(Action action)
         {

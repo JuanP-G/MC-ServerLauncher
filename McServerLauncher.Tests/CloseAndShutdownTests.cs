@@ -82,6 +82,71 @@ public class CloseAndShutdownTests : IDisposable
     }
 
     [Fact]
+    public async Task ADiscordThatDoesNotAnswerDoesNotKeepTheServersFromStopping()
+    {
+        // Discord was waited for first. When Windows was closing the app to replace it, that wait was
+        // as far as it got: the servers were never told to stop, and outlived it.
+        File.WriteAllText(Path.Combine(_dataDir, "servers.json"),
+            System.Text.Json.JsonSerializer.Serialize(new[] { Config("one"), Config("two") }));
+
+        await Dispatcher.UIThread.InvokeAsync(async () =>
+        {
+            var main = new MainViewModel(_dataDir);
+            var discord = new TaskCompletionSource();
+            var stopped = new List<string>();
+            main.StopDiscord = () => discord.Task;
+            main.ShutDownServer = server =>
+            {
+                stopped.Add(server.Config.Id);
+                return Task.CompletedTask;
+            };
+
+            var shutdown = main.ShutdownAllAsync();
+
+            Assert.Equal(new[] { "one", "two" }, stopped);
+            Assert.False(shutdown.IsCompleted);
+
+            discord.SetResult();
+            Assert.True(await shutdown);
+        });
+    }
+
+    [Fact]
+    public async Task WhatIsUnsavedIsWrittenBeforeWaitingForTheServers()
+    {
+        // A world that takes longer to save than Windows waits: the app is killed before the end.
+        var path = Path.Combine(_dataDir, "servers.json");
+        File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(new[] { Config("slow") }));
+
+        await Dispatcher.UIThread.InvokeAsync(async () =>
+        {
+            var main = new MainViewModel(_dataDir);
+            var saving = new TaskCompletionSource();
+            main.StopDiscord = () => Task.CompletedTask;
+            main.ShutDownServer = _ => saving.Task;
+            main.Servers[0].Config.Name = "renamed";
+
+            var shutdown = main.ShutdownAllAsync();
+
+            Assert.False(shutdown.IsCompleted);
+            Assert.Contains("renamed", File.ReadAllText(path));
+
+            saving.SetResult();
+            await shutdown;
+        });
+    }
+
+    [Fact]
+    public void WindowsClosingTheAppNeitherHidesItNorAsksAboutUnsavedSettings()
+    {
+        // What MainWindow.ExitNow asks for, and the WM_CLOSE that Windows sends right after.
+        Assert.Equal(CloseStep.ShutDown,
+            Next(exitRequested: true, closeToTray: true, unsaved: true, alreadyHeld: true));
+        Assert.Equal(CloseStep.Wait,
+            Next(shuttingDown: true, exitRequested: true, closeToTray: true, alreadyHeld: true));
+    }
+
+    [Fact]
     public async Task AServerThatWasShutDownStillFollowsItsConfig()
     {
         // A failed update brings the same view models back; they had stopped listening for good.
