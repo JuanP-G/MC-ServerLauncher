@@ -1043,6 +1043,9 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="About_Releases" xml:space="preserve"><value>Versions</value></data>
   <data name="About_Web" xml:space="preserve"><value>Site web</value></data>
   <data name="About_Discord" xml:space="preserve"><value>Discord</value></data>
+  <data name="Star_Button" xml:space="preserve"><value>Mettre une étoile</value></data>
+  <data name="Star_Title" xml:space="preserve"><value>Si l’app te plaît, mets-lui une étoile sur GitHub</value></data>
+  <data name="Star_Desc" xml:space="preserve"><value>C’est gratuit, il te faut juste un compte GitHub, et cela aide d’autres personnes à découvrir le projet.</value></data>
   <data name="About_BuiltOn" xml:space="preserve"><value>Construit sur</value></data>
   <data name="About_Legal" xml:space="preserve"><value>Minecraft est une marque de Mojang Studios. Ce projet n'est affilié ni à Mojang ni à Microsoft.</value></data>
   <data name="About_License" xml:space="preserve"><value>Licence</value></data>

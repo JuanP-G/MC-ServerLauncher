@@ -1043,6 +1043,9 @@ Os ficheiros estão na pasta "{4}" deste pacote.</value></data>
   <data name="About_Releases" xml:space="preserve"><value>Versões</value></data>
   <data name="About_Web" xml:space="preserve"><value>Site</value></data>
   <data name="About_Discord" xml:space="preserve"><value>Discord</value></data>
+  <data name="Star_Button" xml:space="preserve"><value>Dar uma estrela</value></data>
+  <data name="Star_Title" xml:space="preserve"><value>Se você gosta do app, dê uma estrela no GitHub</value></data>
+  <data name="Star_Desc" xml:space="preserve"><value>É grátis, você só precisa de uma conta no GitHub, e ajuda outras pessoas a encontrar o projeto.</value></data>
   <data name="About_BuiltOn" xml:space="preserve"><value>Construído sobre</value></data>
   <data name="About_Legal" xml:space="preserve"><value>Minecraft é uma marca da Mojang Studios. Este projeto não é afiliado à Mojang nem à Microsoft.</value></data>
   <data name="About_License" xml:space="preserve"><value>Licença</value></data>

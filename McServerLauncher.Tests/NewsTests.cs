@@ -222,6 +222,18 @@ public class NewsViewModelTests : IDisposable
     private static NewsContext Here => new("windows", new Version(1, 22, 0), false, "en");
 
     [Fact]
+    public void GivingAStarOpensTheRepository()
+    {
+        var (vm, _, _) = Make();
+        var opened = new List<string?>();
+        vm.OpenLink = opened.Add;
+
+        vm.GiveStarCommand.Execute(null);
+
+        Assert.Equal([AppLinks.Repository], opened);
+    }
+
+    [Fact]
     public void TheSameNoticesAgainLeaveTheListAsItIs()
     {
         var (vm, _, _) = Make();

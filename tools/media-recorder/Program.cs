@@ -362,6 +362,10 @@ void SceneViews()
     main.ShowTunnelsCommand.Execute(null); rec.Settle(800); Shot("tunnels");
     main.ShowNewsCommand.Execute(null); rec.Settle(500); Shot("news");
     main.ShowSettingsCommand.Execute(null); rec.Settle(500); Shot("settings");
+    main.ShowAboutCommand.Execute(null); rec.Settle(500); Shot("about");
+    w.Width = 900; w.Height = 560; rec.Settle(500); Shot("about-900");
+    main.ShowNewsCommand.Execute(null); rec.Settle(500); Shot("news-900");
+    w.Width = W; w.Height = H; rec.Settle(200);
     main.ShowServersCommand.Execute(null);
 
     // The invitation and the notice of who could not get in, also at the size the window starts with and
