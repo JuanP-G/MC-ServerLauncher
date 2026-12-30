@@ -62,6 +62,38 @@ public class WebLandingTests
         Assert.Contains($"<loc>https://mc-server-launcher.vercel.app/{folder}/</loc>", Web("sitemap.xml"));
     }
 
+    /// <summary>
+    /// The links between pages are relative, so the same page opened without its final slash sent people, and
+    /// search engines, to guides that do not exist. Vercel redirects to the address with the slash.
+    /// </summary>
+    [Fact]
+    public void EveryPageHasOneAddress()
+    {
+        using var vercel = JsonDocument.Parse(Web("vercel.json"));
+
+        Assert.True(vercel.RootElement.GetProperty("trailingSlash").GetBoolean());
+        // It would redirect google820eba4849d3650c.html, which proves to Google who owns the site.
+        Assert.False(vercel.RootElement.TryGetProperty("cleanUrls", out _));
+    }
+
+    /// <summary>What search engines are told is the current version: it stayed one release behind when typed by hand.</summary>
+    [Theory]
+    [MemberData(nameof(Landings))]
+    public void SearchEnginesAreToldTheLatestVersion(string page)
+    {
+        using var releases = JsonDocument.Parse(Web("_i18n", "releases.json"));
+        var latest = releases.RootElement.EnumerateObject()
+            .Where(r => r.Name.StartsWith('v')).Max(r => Version.Parse(r.Name[1..]));
+
+        Assert.Contains($"\"softwareVersion\": \"{latest}\"", Web(page.Split('/')));
+    }
+
+    /// <summary>Whoever speaks none of the five languages is offered the English page, not the Spanish one.</summary>
+    [Theory]
+    [MemberData(nameof(Landings))]
+    public void OtherLanguagesAreOfferedTheEnglishPage(string page) =>
+        Assert.Contains("hreflang=\"x-default\" href=\"https://mc-server-launcher.vercel.app/en/\"", Web(page.Split('/')));
+
     /// <summary>The simulation of the app speaks the language of the page: each one has its texts, and all of them.</summary>
     [Theory]
     [InlineData("en")]

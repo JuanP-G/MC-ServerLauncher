@@ -15,6 +15,8 @@ This site has two parts:
 
 | | |
 |---|---|
+| Website and downloads | [English](https://mc-server-launcher.vercel.app/en/) · [Español](https://mc-server-launcher.vercel.app/) |
+| Guides for players | [English](https://mc-server-launcher.vercel.app/en/guides/) · [Español](https://mc-server-launcher.vercel.app/guias/) |
 | Architecture | [English](articles/architecture.md) · [Español](articles/architecture.es.md) |
 | Contributing | [English](articles/contributing.md) · [Español](articles/contributing.es.md) |
 | Code audits | [English](articles/auditing.md) · [Español](articles/auditing.es.md) |

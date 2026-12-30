@@ -497,7 +497,7 @@ def localized_downloads(downloads, gid):
 def alternates(path_of):
     """Las versiones de una página en cada idioma (`path_of`: idioma -> ruta), ella incluida."""
     lines = ['<link rel="alternate" hreflang="%s" href="%s/%s">' % (HREFLANG.get(c, c), BASE_URL, path_of(c)) for c in LANGS]
-    lines.append('<link rel="alternate" hreflang="x-default" href="%s/%s">' % (BASE_URL, path_of("es")))
+    lines.append('<link rel="alternate" hreflang="x-default" href="%s/%s">' % (BASE_URL, path_of("en")))
     return "\n".join(lines)
 
 
@@ -750,7 +750,7 @@ def sitemap_block(guides):
         alts = "\n".join(
             '    <xhtml:link rel="alternate" hreflang="%s" href="%s/%s"/>' % (HREFLANG.get(c, c), BASE_URL, path_of(c))
             for c in LANGS)
-        alts += '\n    <xhtml:link rel="alternate" hreflang="x-default" href="%s/%s"/>' % (BASE_URL, path_of("es"))
+        alts += '\n    <xhtml:link rel="alternate" hreflang="x-default" href="%s/%s"/>' % (BASE_URL, path_of("en"))
         for c in LANGS:
             entries.append("""  <url>
     <loc>%s/%s</loc>

@@ -102,6 +102,41 @@ temporada (como el de Navidad), para que los buscadores vean siempre la misma im
 garantiza ganar el nombre junto; lo que más pesa son los enlaces y menciones desde otros sitios, y un
 dominio propio con la marca.
 
+El 2026-12-30 Google seguía poniendo **Vercel** como nombre del sitio en sus resultados, en vez de la marca. Ese
+nombre lo elige él; lo que recomienda cuando no usa el preferido es dar el dominio como alternativa, así que
+`mc-server-launcher.vercel.app` está en el `alternateName` del bloque `WebSite`. Puede tardar semanas en notarse, y
+un subdominio de `vercel.app` quizá no se lo quite nunca: un dominio propio sí.
+
+## Cómo ve la web cada buscador
+
+Medido el 2026-12-30, tres meses:
+
+| | Google | Bing |
+| --- | --- | --- |
+| Páginas indexadas | 8 de las 30 que conocía (el informe va unos días por detrás) | 30 |
+| Clics / impresiones | 62 / 1.640 | 65 / 3.000 |
+| Enlaces desde otras webs | 4 (GitHub y AlternativeTo) | ninguno en su lista |
+| Citas de su asistente | sin medir | 1.100 |
+
+Google no da ningún error, solo «Descubierta» y «Rastreada: actualmente sin indexar»: conoce las páginas y todavía
+no cree que merezcan la pena. Eso lo cambian los enlaces desde otras webs, no más páginas. **No añadas guías
+mientras la mayoría de las que hay esté fuera del índice.** Brave también tiene la web, y DuckDuckGo usa los
+resultados de Bing. La documentación de GitHub Pages no daba ningún resultado en Google.
+
+**Una sola dirección por página.** Todas acaban en `/`, y `"trailingSlash": true` en `web/vercel.json` lleva la
+dirección sin barra a la buena. Hasta el 2026-12-30 respondían las dos y, como los enlaces entre páginas son
+relativos, las guías enlazadas desde `/en` o `/guias/<slug>` llevaban a direcciones que no existen; Bing había
+recogido varias. No actives `cleanUrls`: redirigiría el archivo con el que Google comprueba de quién es la web.
+
+**`x-default` es el inglés.** Es la página que se ofrece a quien no habla ninguno de los cinco idiomas, y la web
+aparece en 98 países.
+
+**Títulos de hasta 60 caracteres y descripciones de hasta 155**, que es más o menos lo que cabe en un resultado;
+`build.py` solo rechaza lo que se pasa de largo. El título de una guía no lleva la marca para dejarle todo el sitio
+a lo que la gente busca: la marca va en la descripción. No cuentes con que el buscador ponga el nombre aparte (Google
+sigue diciendo «Vercel», mira *El nombre de la marca en los buscadores*). Las portadas sí la llevan, porque la gente
+busca la marca.
+
 ## Estrellas en GitHub
 
 Se piden con un enlace, sin más: bajo las descargas y al final de la portada (eventos
@@ -202,9 +237,11 @@ y posición media 16,8. Las consultas con clics son de marca (`mc server launche
 cola larga ya aparecen sin clics aún (`minecraft server mods download`, `minecraft server descargar`,
 `how to add mods to minecraft server`). En consecuencia:
 
-- `mods`: el título, el H1 y la descripción llevan «añadir mods a un servidor de Minecraft» / «how to add
-  mods to a Minecraft server», hay una sección «Dónde descargar mods para un servidor de Minecraft» y una
-  pregunta «¿Cómo añado mods…?» en las preguntas frecuentes. La URL no cambia para no perder lo ya indexado.
+- `mods`: el H1 lleva «añadir mods a un servidor de Minecraft» / «how to add mods to a Minecraft server», hay una
+  sección «Dónde descargar mods para un servidor de Minecraft» y una pregunta «¿Cómo añado mods…?» en las preguntas
+  frecuentes. La URL no cambia para no perder lo ya indexado. Desde el 2026-12-30 el título dice «cómo crear un
+  servidor de Minecraft con mods»: en Bing la guía en español salía hacia la posición 7 con un CTR del 0,74 %, en
+  búsquedas que preguntan cómo crear el servidor.
 - `descargar`: nueva, para «minecraft server descargar» y «download minecraft server jar».
 - `comparativa`: nueva, para «mejor gestor / launcher de servidores de Minecraft para Windows». Cada dato de
   la tabla sale de la web oficial de cada proyecto, consultada el 22 de octubre de 2026 (Crafty Controller,
@@ -227,8 +264,10 @@ la ruta del slug en español como enlace, y ejecuta `python web/_i18n/build.py`.
 sola. `ping-indexnow.py` la recoge sola. Los bloques disponibles son `h2`, `p`, `ul`,
 `tip`, `steps` y `table` (cuatro columnas máximo; en el móvil se apila). Con `"howto": false` la guía no
 genera `HowTo`; si no, este usa su último bloque `steps`. Cambia `modified` cuando la edites de
-verdad: es lo que ve el sitemap. Las cinco entradas de la portada quedan fuera del bloque generado:
-cuando cambie su contenido, pon a mano su `<lastmod>` en `web/sitemap.xml`.
+verdad: es lo que ve el sitemap. La fecha de las cinco portadas va sola: `build.py` guarda un
+resumen del texto de cada una en `web/_i18n/landing.json` y, cuando el texto cambia, pone la fecha de hoy ahí y en
+`web/sitemap.xml`. También saca `softwareVersion`, el de los datos estructurados, de la versión más nueva de
+`web/_i18n/releases.json`.
 
 **Tras publicar.** En Search Console, *Inspección de URLs → Solicitar indexación* con las cinco direcciones
 en español (las demás las descubre por el sitemap y el `hreflang`), y `python web/_i18n/ping-indexnow.py`
