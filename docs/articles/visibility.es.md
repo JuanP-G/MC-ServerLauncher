@@ -60,12 +60,10 @@ parte de la cuenta. Mira cuánto crece, no el total.
 - **AlternativeTo**: la ficha aún muestra capturas del diseño antiguo. Sustitúyelas por las de
   `docs/screenshots/` y actualiza la descripción con las novedades. Los cambios exigen una cuenta con
   sesión iniciada (*Suggest changes*), así que no se pueden automatizar.
-- **Gestores de paquetes**: poder instalar con `winget install` es descubrimiento gratis y de confianza. El
-  manifiesto de la versión actual está en `installer/winget/` (validado con `winget validate`). Para
-  publicarlo, copia `manifests/` en un fork de [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs)
-  y abre un PR; cuando se acepte el primero, cada release es un comando:
-  `wingetcreate update JuanP-G.MC-ServerLauncher --version X --urls <url-del-instalador> --submit`.
-  Scoop y Chocolatey funcionan de forma parecida.
+- **Gestores de paquetes**: poder instalar con `winget install` es descubrimiento gratis y de confianza. La app
+  está ahí desde la 1.24.1 como `JuanP-G.MC-ServerLauncher`; el README y la web dan el comando. Hay que volver a
+  mandar cada versión, o winget seguirá ofreciendo la anterior: paso 9 de *Sacar una versión nueva* en
+  [Contribuir](contributing.es.md). Scoop y Chocolatey funcionan de forma parecida y siguen pendientes.
 - **Listados con tráfico propio**: Softpedia, MajorGeeks, SourceForge, Flathub (para el AppImage).
 - **Comunidades**: r/admincraft, r/Minecraft (con las normas de autopromoción de cada una), Modrinth.
 

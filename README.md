@@ -57,6 +57,15 @@ Open each one to see it in action.
 
 <img src="docs/media/en/install.gif" width="612" alt="The installer: destination folder, shortcut, ready to install and done">
 
+**Prefer the terminal?** On Windows, [winget](https://learn.microsoft.com/windows/package-manager/winget/) installs it too:
+
+```powershell
+winget install JuanP-G.MC-ServerLauncher
+```
+
+To update it that way, `winget upgrade JuanP-G.MC-ServerLauncher`. Coming from 1.24.2 or older, stop your servers first:
+those versions may not stop them cleanly when winget closes the app.
+
 > The first time, Windows SmartScreen may warn (new app, no Windows code-signing certificate yet): click *More info → Run anyway*.
 >
 > **Linux:** grab the `.AppImage` from the same release. **macOS:** the `.dmg`; it isn't Apple-signed yet, so

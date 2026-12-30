@@ -662,6 +662,18 @@ publishing a new `main.png`, run `python web/_tools/app_screenshot.py`, `python 
 8. **Renew the notices file**: run `tools\signing\sign-news.ps1` (raise `seq` first) and publish
    `web/news.json` with its `.sig`, so it never expires (see *Publish an announcement*). Even with nothing to
    announce.
+9. **Send the version to winget** (stable releases only). It goes last because winget downloads the installer
+   from the release, so the release has to be public:
+   - Copy the newest folder of `installer/winget/manifests/j/JuanP-G/MC-ServerLauncher/` to one named `X.Y.Z` and
+     change, in its three files, `PackageVersion`, `InstallerUrl`, `InstallerSha256` (the installer's line in
+     `SHA256SUMS.txt`), `ReleaseNotesUrl` and `PrivacyUrl`. That last one points at **line numbers** of the README
+     of that tag: find where the **Privacy** paragraph starts and ends there, because they move with every edit.
+   - Leave `ProductCode` as it is, with its two closing braces: it is the key the installer registers, and
+     `InstallerScriptTests` checks it.
+   - Check it with `winget validate --manifest <folder>`, and commit the folder here in a pull request.
+   - Copy the same folder into a branch of your fork of
+     [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs), at the same path, and open a pull request there.
+   - Once it is merged and published, `winget show JuanP-G.MC-ServerLauncher` must say `X.Y.Z`.
 
 ### Publish an announcement
 A notice for every installed app (an outage of Playit, a security matter, a tip) goes in `web/news.json`,
