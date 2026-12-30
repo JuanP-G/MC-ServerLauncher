@@ -627,6 +627,23 @@
     new ResizeObserver(mark).observe(bar);
   }
 
+  // --- the winget command: copied with one click ---
+  function copyWinget(){
+    var button = document.getElementById('wgCopy'), command = document.getElementById('wgCmd');
+    if (!button || !command) return;
+    var label = button.textContent, timer;
+    button.addEventListener('click', function(){
+      // Without permission for the clipboard, the command is left selected, ready for Ctrl+C.
+      function select(){ getSelection().selectAllChildren(command); }
+      if (!navigator.clipboard) { select(); return; }
+      navigator.clipboard.writeText(command.textContent).then(function(){
+        button.textContent = button.dataset.done;
+        clearTimeout(timer);
+        timer = setTimeout(function(){ button.textContent = label; }, 2000);
+      }, select);
+    });
+  }
+
   // --- menus of the bar ---
   // With a mouse, being over it is enough and a click pins it: it stays until you go to another, click
   // outside or press Escape. With a finger or the keyboard, it opens and closes. One at a time.
@@ -1066,7 +1083,7 @@
   narrowMenu();
   languagePicker();
   fittingBar();
-  [function(){ scrollEffects(clouds()); }, landscape, grounds, simulation, whereYouAre, inventories, systemTabs,
+  [function(){ scrollEffects(clouds()); }, landscape, grounds, simulation, whereYouAre, inventories, systemTabs, copyWinget,
    phoneDock, releases, movement, stars].reduce(function(before, step){
     return before.then(function(){
       return new Promise(function(next){

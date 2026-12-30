@@ -808,7 +808,8 @@ def llms_text(guides):
     for code in LANGS:
         out.append("- [Website in %s](%s/%s): what the app does, downloads and FAQ"
                    % (LANG_NAMES[code], BASE_URL, landing_path(code)))
-    out += ["- [Downloads](%s/releases/latest): Windows installer, Linux AppImage and macOS DMG" % REPO_URL,
+    out += ["- [Downloads](%s/releases/latest): Windows installer (also `winget install JuanP-G.MC-ServerLauncher`), "
+            "Linux AppImage and macOS DMG" % REPO_URL,
             "- [Source code](%s): GitHub repository, issues and release notes" % REPO_URL,
             "- [Documentation](https://juanp-g.github.io/MC-ServerLauncher/docs/): user guide, architecture and API",
             ""]
