@@ -9,6 +9,11 @@
 <a href="https://deepwiki.com/JuanP-G/MC-ServerLauncher"><img src="docs/media/buttons/badge-ask-en.svg" alt="Ask the code on DeepWiki"></a>
 <a href="https://gitdiagram.com/juanp-g/mc-serverlauncher"><img src="docs/media/buttons/badge-map-en.svg" alt="Architecture map on GitDiagram"></a>
 
+<!-- DeepWiki promises a weekly refresh to wikis featured in the README; its badge may be what it looks for. It is in a
+comment because GitHub cannot load the image (deepwiki.com answers 429 to its proxy) and would show it broken.
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/JuanP-G/MC-ServerLauncher)
+-->
+
 Create, configure and share **Minecraft servers** on **Windows, Linux and macOS** from one app — **no `.bat`
 files, black console windows or editing config files by hand**.
 
