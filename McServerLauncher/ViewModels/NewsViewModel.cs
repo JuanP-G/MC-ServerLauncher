@@ -392,6 +392,10 @@ public partial class NewsViewModel : ObservableObject
     /// <summary>"Mark all as read": the entries lose their mark without leaving the section.</summary>
     public bool HasMarks => OfferMarked || Notices.Any(n => n.Marked);
 
+    /// <summary>Opens the repository, which is where a star is given.</summary>
+    [RelayCommand]
+    private void GiveStar() => OpenLink(AppLinks.Repository);
+
     [RelayCommand]
     private void MarkAllRead()
     {

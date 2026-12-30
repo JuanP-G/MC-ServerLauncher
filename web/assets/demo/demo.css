@@ -36,7 +36,7 @@ dm-h2,dm-h3,dm-h4,dm-h5{display:block; font-weight:700}
 .dm em{font-style:normal}
 .dm s{flex:1}
 .dm img{image-rendering:pixelated}
-.dm .ic{width:18px; height:18px; flex:none; fill:currentColor; stroke:currentColor; stroke-width:.35}
+.dm .ic{width:18px; height:18px; flex:none; fill:currentColor; stroke:currentColor; stroke-width:.35} .dm .ic.gold{color:var(--warn)}
 .dm .ok{color:var(--ok)} .dm .bad{color:var(--bad)} .dm .warn{color:var(--warn)}
 .dm .scr{overflow:hidden; scrollbar-width:thin; scrollbar-color:#8a8a8a transparent}
 .dm.live .scr{overflow-y:auto}
