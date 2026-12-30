@@ -57,6 +57,15 @@ Pulsa cada apartado para verlo en marcha.
 
 <img src="docs/media/es/install.gif" width="612" alt="El instalador: carpeta de destino, acceso directo, listo para instalar y terminado">
 
+**¿Prefieres la terminal?** En Windows también se instala con [winget](https://learn.microsoft.com/es-es/windows/package-manager/winget/):
+
+```powershell
+winget install JuanP-G.MC-ServerLauncher
+```
+
+Para actualizarla así, `winget upgrade JuanP-G.MC-ServerLauncher`. Si tienes la 1.24.2 o una anterior, apaga antes tus servidores:
+esas versiones pueden no pararlos bien cuando winget cierra la app.
+
 > La primera vez, Windows puede mostrar un aviso de SmartScreen (app nueva, aún sin certificado de firma de Windows): pulsa
 > *Más información → Ejecutar de todas formas*.
 >

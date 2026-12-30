@@ -107,15 +107,16 @@ SAME_TEXT = {
           "Windows · Linux · macOS", "AppImage · x86_64", "Discord", "GitHub", "YouTube",
           "Vanilla", "Paper", "Purpur", "Fabric", "Forge", "NeoForge", "Pumpkin", "Horizon",
           "Alex", "Kai", "Steve", "survival-friends.gl.joinmc.link", "0 GB", "1 GB", "2,1 GB", "4,2 GB",
+          "winget install", "JuanP-G.MC-ServerLauncher",
           "Español", "English", "Deutsch", "Français", "Português (BR)", "ES", "EN", "DE", "FR", "PT"},
     "pt": {"Idioma", "Principal", "Temporada 3", "Domingo, 12:15", "MC Server Launcher para Windows",
-           "MC Server Launcher para Linux", "MC Server Launcher para macOS"},
+           "MC Server Launcher para Linux", "MC Server Launcher para macOS", "Copiar", "Copiado"},
 }
 
 
 class VisibleTexts(HTMLParser):
     """Todo lo que una página enseña o lee en voz alta: los textos y los atributos que llevan texto."""
-    ATTRIBUTES = ("alt", "aria-label", "title", "placeholder", "data-n", "data-d", "data-version")
+    ATTRIBUTES = ("alt", "aria-label", "title", "placeholder", "data-n", "data-d", "data-version", "data-done")
 
     def __init__(self, html):
         super().__init__()

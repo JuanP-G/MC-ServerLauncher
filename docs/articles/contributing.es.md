@@ -695,6 +695,18 @@ compartido. Después de publicar un `main.png` nuevo, ejecuta `python web/_tools
 8. **Renueva el archivo de avisos**: ejecuta `tools\signing\sign-news.ps1` (sube antes `seq`) y publica
    `web/news.json` con su `.sig`, para que nunca caduque (ver *Publicar un anuncio*). Aunque no haya nada
    que anunciar.
+9. **Manda la versión a winget** (solo las estables). Va lo último porque winget descarga el instalador de la
+   release, así que tiene que estar ya publicada:
+   - Copia la carpeta más nueva de `installer/winget/manifests/j/JuanP-G/MC-ServerLauncher/` a otra llamada `X.Y.Z` y
+     cambia, en sus tres archivos, `PackageVersion`, `InstallerUrl`, `InstallerSha256` (la línea del instalador en
+     `SHA256SUMS.txt`), `ReleaseNotesUrl` y `PrivacyUrl`. Esta última apunta a **números de línea** del README de esa
+     etiqueta: mira dónde empieza y acaba allí el párrafo **Privacy**, porque se mueven con cada cambio.
+   - Deja `ProductCode` como está, con sus dos llaves de cierre: es la clave que registra el instalador, y lo
+     comprueba `InstallerScriptTests`.
+   - Compruébalo con `winget validate --manifest <carpeta>`, y haz commit de la carpeta aquí en un pull request.
+   - Copia la misma carpeta a una rama de tu fork de
+     [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs), en la misma ruta, y abre allí un pull request.
+   - Cuando se fusione y se publique, `winget show JuanP-G.MC-ServerLauncher` tiene que decir `X.Y.Z`.
 
 ### Publicar un anuncio
 Un aviso para todas las apps instaladas (una caída de Playit, un asunto de seguridad, un consejo) va en

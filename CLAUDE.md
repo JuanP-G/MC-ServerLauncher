@@ -85,6 +85,9 @@ The GitHub release is written from the same file, so the app and GitHub say the 
 - `web/news.json` **expires** (60 days, written by `tools\signing\sign-news.ps1`): renew it, raising `seq`,
   at every release and before its date, even with nothing to announce, or every app shows "the list has
   expired". Only the maintainer can sign it; never edit the file without signing it again (a test checks).
+- **Each stable release is also sent to winget**, last, once the release is public: new manifests in
+  `installer/winget/` and a pull request in `microsoft/winget-pkgs` (step 9 of "Release a new version" in contributing).
+  `PrivacyUrl` points at line numbers of the README of that tag, so look them up again each time.
 - A notice's link must be on the hosts built into the app: for any other destination add a jump page
   `web/go/<name>/index.html` and link to it, never a new host and never a page that takes the address
   from its URL (`docs/articles/announcements.md`, *Linking somewhere else*).

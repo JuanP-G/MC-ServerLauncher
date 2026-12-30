@@ -11,7 +11,7 @@ Desktop app for Windows, Linux and macOS, in English, Spanish, Portuguese, Frenc
 - [Website in German](https://mc-server-launcher.vercel.app/de/): what the app does, downloads and FAQ
 - [Website in French](https://mc-server-launcher.vercel.app/fr/): what the app does, downloads and FAQ
 - [Website in Brazilian Portuguese](https://mc-server-launcher.vercel.app/pt/): what the app does, downloads and FAQ
-- [Downloads](https://github.com/JuanP-G/MC-ServerLauncher/releases/latest): Windows installer, Linux AppImage and macOS DMG
+- [Downloads](https://github.com/JuanP-G/MC-ServerLauncher/releases/latest): Windows installer (also `winget install JuanP-G.MC-ServerLauncher`), Linux AppImage and macOS DMG
 - [Source code](https://github.com/JuanP-G/MC-ServerLauncher): GitHub repository, issues and release notes
 - [Documentation](https://juanp-g.github.io/MC-ServerLauncher/docs/): user guide, architecture and API
 

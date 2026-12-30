@@ -59,12 +59,10 @@ the count. Look at how it grows rather than at the total.
 - **AlternativeTo**: the listing still shows screenshots of the old design. Replace them with the ones in
   `docs/screenshots/` and refresh the description with what is new. Changes need a signed-in account
   (*Suggest changes*), so they cannot be automated.
-- **Package managers**: being installable with `winget install` is free, trusted discovery. The manifest for
-  the current version lives in `installer/winget/` (validated with `winget validate`). To publish it, copy
-  `manifests/` into a fork of [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) and open a PR;
-  after the first one is accepted, each release is one command:
-  `wingetcreate update JuanP-G.MC-ServerLauncher --version X --urls <installer-url> --submit`. Scoop and
-  Chocolatey work along the same lines.
+- **Package managers**: being installable with `winget install` is free, trusted discovery. The app has been
+  there since 1.24.1 as `JuanP-G.MC-ServerLauncher`; the README and the website give the command. Every release has
+  to be sent again, or winget keeps offering the previous one: step 9 of *Release a new version* in
+  [Contributing](contributing.md). Scoop and Chocolatey work along the same lines and are still to do.
 - **Listings with their own traffic**: Softpedia, MajorGeeks, SourceForge, Flathub (for the AppImage).
 - **Communities**: r/admincraft, r/Minecraft (mind each one's self-promotion rules), Modrinth.
 
