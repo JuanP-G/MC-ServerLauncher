@@ -101,6 +101,40 @@ about this app. That file is the regular logo and does not change with the seaso
 so search engines always see the same image. None of this guarantees winning the joined name; links and mentions from
 other sites, and an own domain carrying the brand, weigh more.
 
+In Google's results the site was still labelled **Vercel** on 2026-12-30, instead of the brand. Google picks that
+name by itself; what it recommends when it does not use the preferred one is to give the domain as an alternative,
+so `mc-server-launcher.vercel.app` is in the `alternateName` of the `WebSite` block. It can take weeks to show, and
+a subdomain of `vercel.app` may never get rid of it: an own domain would.
+
+## How each search engine sees the site
+
+Measured on 2026-12-30, three months:
+
+| | Google | Bing |
+| --- | --- | --- |
+| Pages indexed | 8 of the 30 it knew (the report runs a few days late) | 30 |
+| Clicks / impressions | 62 / 1,640 | 65 / 3,000 |
+| Links from other sites | 4 (GitHub and AlternativeTo) | none listed |
+| Cited by its assistant | not measured | 1,100 times |
+
+Google reports no errors, only "Discovered" and "Crawled - currently not indexed": it knows the pages and does not
+think them worth it yet. What changes that is links from other sites, not more pages. **Do not add guides while
+most of the existing ones are out of the index.** Brave has the site too, and DuckDuckGo uses Bing's results.
+The documentation on GitHub Pages gave no results in Google.
+
+**One address per page.** Every page ends in `/`, and `"trailingSlash": true` in `web/vercel.json` sends the address
+without it to the right one. Until 2026-12-30 both answered, and since the links between pages are relative, the
+guides linked from `/en` or `/guias/<slug>` led to addresses that do not exist; Bing had collected several. Do not
+turn on `cleanUrls`: it would redirect the file that proves to Google who owns the site.
+
+**`x-default` is English.** It is the page offered to whoever speaks none of the five languages, and the site shows
+up in 98 countries.
+
+**Titles of up to 60 characters and descriptions of up to 155**, which is about what fits in a result; `build.py`
+only rejects what is far too long. A guide's title leaves the brand out so that all its room goes to what people
+search for: the description carries it. Do not count on the engine showing the name apart (Google still says
+"Vercel", see *The brand name in search engines*). The landing pages do keep it, because people search for the brand.
+
 ## Stars on GitHub
 
 They are asked for with a plain link: under the downloads and at the end of the landing page
@@ -199,9 +233,10 @@ and an average position of 16.8. The queries with clicks are brand ones (`mc ser
 launcher`); long-tail queries already appear but without clicks yet (`minecraft server mods download`,
 `minecraft server descargar`, `how to add mods to minecraft server`). As a result:
 
-- `mods`: the title, H1 and description carry "how to add mods to a Minecraft server", there is a "Where to
-  download Minecraft server mods" section and a "How do I add mods...?" FAQ entry. The URL is unchanged so
-  what is already indexed is not lost.
+- `mods`: the H1 carries "how to add mods to a Minecraft server", there is a "Where to download Minecraft server
+  mods" section and a "How do I add mods...?" FAQ entry. The URL is unchanged so what is already indexed is not
+  lost. Since 2026-12-30 the title says "how to make a Minecraft server with mods" instead: on Bing the Spanish
+  guide was shown around position 7 with a CTR of 0.74%, for searches that ask how to create the server.
 - `descargar`: new, for "minecraft server descargar" and "download minecraft server jar".
 - `comparativa`: new, for "best Minecraft server manager / launcher for Windows". Every fact in the table
   comes from each project's official website, read on October 22, 2026 (Crafty Controller, Pterodactyl, AMP
@@ -224,8 +259,9 @@ the Spanish slug's path as link, and run `python web/_i18n/build.py`. The page t
 `ping-indexnow.py` picks it up by itself. The available blocks are `h2`, `p`, `ul`, `tip`, `steps` and `table`
 (four columns at most; it stacks on mobile). With `"howto": false` the guide generates no `HowTo`; otherwise it
 uses its last `steps` block. Change `modified` only when you really edit it: the sitemap shows it.
-The five landing entries sit outside the generated block, so when the landing's content changes, set
-their `<lastmod>` in `web/sitemap.xml` by hand.
+The date of the five landing pages takes care of itself: `build.py` keeps a hash of each one's text in
+`web/_i18n/landing.json` and, when the text changes, writes today's date there and in `web/sitemap.xml`. It also
+takes `softwareVersion`, in the structured data, from the newest version in `web/_i18n/releases.json`.
 
 **After publishing.** In Search Console, *URL Inspection → Request indexing* with the five Spanish
 addresses (it finds the rest through the sitemap and `hreflang`), and `python web/_i18n/ping-indexnow.py` for

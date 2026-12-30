@@ -10,14 +10,14 @@
   "order": 1,
   "need": {"es": "Empezar desde cero", "en": "Start from scratch", "de": "Bei null anfangen", "fr": "Partir de zéro", "pt": "Começar do zero"},
   "published": "2026-10-22",
-  "modified": "2026-10-22",
+  "modified": "2026-12-30",
   "minutes": 6,
   "howto_minutes": 10,
   "icon": "hopper.png",
 
   "es": {
-    "title": "Descargar el servidor de Minecraft (jar oficial) | MC-ServerLauncher",
-    "description": "Dónde descargar el servidor de Minecraft (el server.jar oficial de Mojang), cómo ejecutarlo a mano y cómo hacerlo en unos clics con MC Server Launcher, sin comandos.",
+    "title": "Descargar servidor de Minecraft para PC: server.jar oficial",
+    "description": "El enlace oficial de Mojang al server.jar, qué Java pide cada versión y cómo arrancarlo. O deja que MC Server Launcher, gratis, lo haga por ti.",
     "h1": "Descargar el servidor de Minecraft (jar oficial) y una forma más fácil",
     "crumb": "Descargar el servidor",
     "lead": "Mojang publica gratis el servidor de Minecraft Java en un único archivo, el <code>server.jar</code>. Descargarlo es lo fácil; lo que cuesta es lo de después: elegir el Java correcto, aceptar el EULA, escribir comandos y mantenerlo en marcha. Aquí tienes las dos formas, a mano y con una app.",
@@ -26,17 +26,26 @@
     "card_desc": "Dónde bajar el server.jar oficial de Mojang, cómo ejecutarlo a mano y una forma más fácil, sin comandos.",
     "blocks": [
       { "h2": "Dónde se descarga el servidor oficial" },
-      { "p": "El sitio oficial es la página del servidor de Minecraft en minecraft.net (<code>minecraft.net/download/server</code>), que ofrece el <code>server.jar</code> de la última versión. Para una versión anterior, Mojang publica un manifiesto con todas ellas y la huella (SHA-1) de cada archivo, que es lo que usa MC-ServerLauncher. Desconfía de las webs que ofrecen un «servidor de Minecraft gratis» con instalador: el servidor de Mojang es un .jar y no necesita instalarse." },
+      { "p": "El sitio oficial es la página del servidor de Minecraft en minecraft.net (<a href='https://www.minecraft.net/es-es/download/server' rel='noopener'>minecraft.net/download/server</a>), que ofrece el <code>server.jar</code> de la última versión. Para una versión anterior, Mojang publica un manifiesto con todas ellas y la huella (SHA-1) de cada archivo, que es lo que usa MC-ServerLauncher. Desconfía de las webs que ofrecen un «servidor de Minecraft gratis» con instalador: el servidor de Mojang es un .jar y no necesita instalarse." },
       { "p": "Es el servidor <em>vanilla</em>: sin mods ni plugins. Si los quieres, necesitas un servidor de Fabric, Forge o NeoForge (mods) o de Paper o Purpur (plugins). Lo explicamos en <a href='{guide:mods}'>cómo añadir mods a un servidor de Minecraft</a>." },
       { "h2": "A mano: ejecutar el server.jar" },
       { "steps": [
-        { "name": "Instala Java", "text": "Cada versión de Minecraft pide un Java mínimo, y las recientes piden Java 21 o superior. Descarga uno compatible e instálalo." },
+        { "name": "Instala Java", "text": "Cada versión de Minecraft pide un Java mínimo: desde la 26.1 hace falta Java 25. Mira cuál te toca en la tabla de más abajo, descárgalo e instálalo." },
         { "name": "Descarga el server.jar", "text": "Guárdalo en una carpeta vacía solo para el servidor, por ejemplo <code>MiServidor</code>." },
         { "name": "Ejecútalo la primera vez", "text": "Abre una terminal en esa carpeta y ejecuta <code>java -Xmx2G -jar server.jar nogui</code>. Crea sus archivos y se detiene pidiendo que aceptes el EULA." },
         { "name": "Acepta el EULA", "text": "Abre <code>eula.txt</code>, cambia <code>eula=false</code> por <code>eula=true</code> y guarda. Con eso aceptas el EULA de Minecraft." },
         { "name": "Vuelve a ejecutarlo", "text": "Lanza el mismo comando. Genera el mundo y, cuando la consola dice «Done», ya puedes entrar desde ese mismo PC con la dirección <code>localhost</code>." }
       ] },
       { "p": "Funciona, pero cada paso es tuyo: para que entren tus amigos tendrías que abrir el puerto 25565 en el router, no hay copias de seguridad automáticas y para cambiar de versión repites el proceso con otro archivo." },
+      { "h2": "Qué Java necesita cada versión" },
+      { "table": { "head": ["Versión de Minecraft", "Java mínimo"], "rows": [
+        ["26.1 y posteriores", "Java 25"],
+        ["De la 1.20.5 a la 1.21.11", "Java 21"],
+        ["De la 1.18 a la 1.20.4", "Java 17"],
+        ["De la 1.17 a la 1.17.1", "Java 16"],
+        ["1.16.5 y anteriores", "Java 8"]
+      ] } },
+      { "p": "Son los que declara Mojang en los datos de cada versión. Con uno más antiguo, el servidor no arranca y la consola muestra <code>UnsupportedClassVersionError</code>." },
       { "h2": "Una forma más fácil: MC Server Launcher" },
       { "p": "MC-ServerLauncher descarga ese mismo servidor oficial, comprueba su huella, detecta el Java adecuado o lo descarga, te pide aceptar el EULA y deja el servidor listo. Además trae consola, copias de seguridad, mods de Modrinth y un túnel para que entren tus amigos." },
       { "steps": [
@@ -55,7 +64,7 @@
     ],
     "faq": [
       { "q": "¿Dónde descargo el servidor de Minecraft de forma gratuita y segura?", "a": "Solo en la página oficial del servidor en minecraft.net, o con una app que lo descargue de ahí y compruebe su huella, como MC-ServerLauncher. Evita los instaladores de webs desconocidas: el servidor oficial es un archivo .jar." },
-      { "q": "¿Qué versión de Java necesito para el server.jar?", "a": "Depende de la versión de Minecraft: las recientes piden Java 21 o superior. MC-ServerLauncher detecta el Java adecuado o lo descarga por ti." },
+      { "q": "¿Qué versión de Java necesito para el server.jar?", "a": "Depende de la versión de Minecraft: desde la 26.1, Java 25; de la 1.20.5 a la 1.21.11, Java 21; de la 1.18 a la 1.20.4, Java 17. MC-ServerLauncher detecta el Java adecuado o lo descarga por ti." },
       { "q": "¿Puedo descargar una versión antigua del servidor?", "a": "Sí. Mojang publica todas las versiones en su manifiesto. En MC-ServerLauncher eliges la versión al crear el servidor y la app descarga el archivo oficial correspondiente." },
       { "q": "¿El server.jar sirve para Bedrock?", "a": "No. El server.jar es el servidor de Minecraft Java. Bedrock tiene su propio servidor. En MC-ServerLauncher los jugadores de Bedrock entran a un servidor Paper o Purpur con Geyser, como se explica en <a href='{guide:gratis}'>la guía del servidor gratis</a>." },
       { "q": "¿Puedo poner mods en el server.jar de Mojang?", "a": "No directamente: el servidor vanilla no carga mods. Necesitas un servidor de Fabric, Forge o NeoForge; los pasos están en <a href='{guide:mods}'>la guía del servidor con mods</a>." },
@@ -64,8 +73,8 @@
   },
 
   "en": {
-    "title": "Download the Minecraft server (official jar) | MC-ServerLauncher",
-    "description": "Where to download the Minecraft server (Mojang's official server.jar), how to run it by hand, and how to do it in a few clicks with MC Server Launcher, with no commands.",
+    "title": "Minecraft server download: the official server.jar for PC",
+    "description": "Mojang's official server.jar link, the Java each version needs and how to run it. Or let MC Server Launcher, free, download and set it up for you.",
     "h1": "Download the Minecraft server (official jar) and an easier way",
     "crumb": "Download the server",
     "lead": "Mojang publishes the Minecraft Java server for free as a single file, <code>server.jar</code>. Downloading it is the easy part; what takes effort is everything after: picking the right Java, accepting the EULA, typing commands and keeping it running. Here are both ways, by hand and with an app.",
@@ -74,17 +83,26 @@
     "card_desc": "Where to get Mojang's official server.jar, how to run it by hand, and an easier way with no commands.",
     "blocks": [
       { "h2": "Where the official server is downloaded from" },
-      { "p": "The official place is the Minecraft server page on minecraft.net (<code>minecraft.net/download/server</code>), which offers the <code>server.jar</code> of the latest version. For an older version, Mojang publishes a manifest listing all of them with each file's checksum (SHA-1), which is what MC-ServerLauncher uses. Be wary of sites that offer a “free Minecraft server” with an installer: Mojang's server is a .jar and needs no installation." },
+      { "p": "The official place is the Minecraft server page on minecraft.net (<a href='https://www.minecraft.net/en-us/download/server' rel='noopener'>minecraft.net/download/server</a>), which offers the <code>server.jar</code> of the latest version. For an older version, Mojang publishes a manifest listing all of them with each file's checksum (SHA-1), which is what MC-ServerLauncher uses. Be wary of sites that offer a “free Minecraft server” with an installer: Mojang's server is a .jar and needs no installation." },
       { "p": "This is the <em>vanilla</em> server: no mods and no plugins. If you want them, you need a Fabric, Forge or NeoForge server (mods) or a Paper or Purpur one (plugins). We cover it in <a href='{guide:mods}'>how to add mods to a Minecraft server</a>." },
       { "h2": "By hand: run the server.jar" },
       { "steps": [
-        { "name": "Install Java", "text": "Each Minecraft version asks for a minimum Java, and recent ones need Java 21 or newer. Download a compatible one and install it." },
+        { "name": "Install Java", "text": "Each Minecraft version asks for a minimum Java: from 26.1 on it is Java 25. Check yours in the table below, download it and install it." },
         { "name": "Download the server.jar", "text": "Save it in an empty folder just for the server, for example <code>MyServer</code>." },
         { "name": "Run it the first time", "text": "Open a terminal in that folder and run <code>java -Xmx2G -jar server.jar nogui</code>. It creates its files and stops, asking you to accept the EULA." },
         { "name": "Accept the EULA", "text": "Open <code>eula.txt</code>, change <code>eula=false</code> to <code>eula=true</code> and save. That accepts the Minecraft EULA." },
         { "name": "Run it again", "text": "Run the same command. It generates the world and, when the console says “Done”, you can join from that same PC using the address <code>localhost</code>." }
       ] },
       { "p": "It works, but every step is yours: for friends to join you would have to forward port 25565 on your router, there are no automatic backups, and to change version you repeat the process with another file." },
+      { "h2": "Which Java each version needs" },
+      { "table": { "head": ["Minecraft version", "Minimum Java"], "rows": [
+        ["26.1 and later", "Java 25"],
+        ["1.20.5 to 1.21.11", "Java 21"],
+        ["1.18 to 1.20.4", "Java 17"],
+        ["1.17 to 1.17.1", "Java 16"],
+        ["1.16.5 and earlier", "Java 8"]
+      ] } },
+      { "p": "These are the ones Mojang states in the data of each version. With an older one the server does not start and the console shows <code>UnsupportedClassVersionError</code>." },
       { "h2": "An easier way: MC Server Launcher" },
       { "p": "MC-ServerLauncher downloads that same official server, checks its checksum, detects the right Java or downloads it, asks you to accept the EULA and leaves the server ready. It also brings a console, backups, Modrinth mods and a tunnel so your friends can join." },
       { "steps": [
@@ -103,7 +121,7 @@
     ],
     "faq": [
       { "q": "Where do I download the Minecraft server safely and for free?", "a": "Only from the official server page on minecraft.net, or with an app that downloads it from there and checks its checksum, like MC-ServerLauncher. Avoid installers from unknown sites: the official server is a .jar file." },
-      { "q": "Which Java version do I need for the server.jar?", "a": "It depends on the Minecraft version: recent ones need Java 21 or newer. MC-ServerLauncher detects the right Java or downloads it for you." },
+      { "q": "Which Java version do I need for the server.jar?", "a": "It depends on the Minecraft version: from 26.1 on, Java 25; from 1.20.5 to 1.21.11, Java 21; from 1.18 to 1.20.4, Java 17. MC-ServerLauncher detects the right Java or downloads it for you." },
       { "q": "Can I download an older version of the server?", "a": "Yes. Mojang publishes every version in its manifest. In MC-ServerLauncher you pick the version when you create the server and the app downloads the matching official file." },
       { "q": "Does the server.jar work for Bedrock?", "a": "No. The server.jar is the Minecraft Java server. Bedrock has its own server. In MC-ServerLauncher, Bedrock players join a Paper or Purpur server with Geyser, as explained in <a href='{guide:gratis}'>the free server guide</a>." },
       { "q": "Can I put mods on Mojang's server.jar?", "a": "Not directly: the vanilla server doesn't load mods. You need a Fabric, Forge or NeoForge server; the steps are in <a href='{guide:mods}'>the modded server guide</a>." },
@@ -112,8 +130,8 @@
   },
 
   "de": {
-    "title": "Minecraft-Server herunterladen (offizielle Jar) | MC-ServerLauncher",
-    "description": "Wo du den Minecraft-Server (Mojangs offizielle server.jar) herunterlädst, wie du ihn von Hand startest und wie es mit MC Server Launcher in wenigen Klicks ohne Befehle geht.",
+    "title": "Minecraft-Server herunterladen: offizielle server.jar für PC",
+    "description": "Mojangs offizieller Link zur server.jar, welches Java jede Version braucht und wie du sie startest. Oder MC Server Launcher erledigt es kostenlos.",
     "h1": "Minecraft-Server herunterladen (offizielle Jar) und ein einfacherer Weg",
     "crumb": "Server herunterladen",
     "lead": "Mojang veröffentlicht den Minecraft-Java-Server kostenlos als einzelne Datei, die <code>server.jar</code>. Das Herunterladen ist der leichte Teil; mühsam ist alles danach: das richtige Java wählen, die EULA akzeptieren, Befehle tippen und den Server am Laufen halten. Hier sind beide Wege, von Hand und mit einer App.",
@@ -122,17 +140,26 @@
     "card_desc": "Wo du Mojangs offizielle server.jar bekommst, wie du sie von Hand startest und ein einfacherer Weg ohne Befehle.",
     "blocks": [
       { "h2": "Woher du den offiziellen Server lädst" },
-      { "p": "Die offizielle Quelle ist die Minecraft-Server-Seite auf minecraft.net (<code>minecraft.net/download/server</code>), die die <code>server.jar</code> der neuesten Version anbietet. Für eine ältere Version veröffentlicht Mojang ein Manifest mit allen Versionen und der Prüfsumme (SHA-1) jeder Datei; genau das nutzt MC-ServerLauncher. Sei misstrauisch bei Seiten, die einen „kostenlosen Minecraft-Server“ mit Installer anbieten: Mojangs Server ist eine .jar und muss nicht installiert werden." },
+      { "p": "Die offizielle Quelle ist die Minecraft-Server-Seite auf minecraft.net (<a href='https://www.minecraft.net/de-de/download/server' rel='noopener'>minecraft.net/download/server</a>), die die <code>server.jar</code> der neuesten Version anbietet. Für eine ältere Version veröffentlicht Mojang ein Manifest mit allen Versionen und der Prüfsumme (SHA-1) jeder Datei; genau das nutzt MC-ServerLauncher. Sei misstrauisch bei Seiten, die einen „kostenlosen Minecraft-Server“ mit Installer anbieten: Mojangs Server ist eine .jar und muss nicht installiert werden." },
       { "p": "Das ist der <em>Vanilla</em>-Server: ohne Mods und ohne Plugins. Willst du sie, brauchst du einen Fabric-, Forge- oder NeoForge-Server (Mods) oder einen Paper- oder Purpur-Server (Plugins). Das erklären wir unter <a href='{guide:mods}'>Mods zu einem Minecraft-Server hinzufügen</a>." },
       { "h2": "Von Hand: die server.jar starten" },
       { "steps": [
-        { "name": "Java installieren", "text": "Jede Minecraft-Version verlangt ein Mindest-Java, und neuere brauchen Java 21 oder höher. Lade ein passendes herunter und installiere es." },
+        { "name": "Java installieren", "text": "Jede Minecraft-Version verlangt ein Mindest-Java: Ab 26.1 ist es Java 25. Sieh in der Tabelle weiter unten nach, lade es herunter und installiere es." },
         { "name": "Die server.jar herunterladen", "text": "Speichere sie in einem leeren Ordner nur für den Server, zum Beispiel <code>MeinServer</code>." },
         { "name": "Beim ersten Mal starten", "text": "Öffne ein Terminal in diesem Ordner und führe <code>java -Xmx2G -jar server.jar nogui</code> aus. Der Server legt seine Dateien an und hält an, weil du die EULA akzeptieren sollst." },
         { "name": "Die EULA akzeptieren", "text": "Öffne <code>eula.txt</code>, ändere <code>eula=false</code> in <code>eula=true</code> und speichere. Damit akzeptierst du die Minecraft-EULA." },
         { "name": "Noch einmal starten", "text": "Führe denselben Befehl aus. Er erzeugt die Welt, und sobald die Konsole „Done“ meldet, kannst du von demselben PC aus mit der Adresse <code>localhost</code> beitreten." }
       ] },
       { "p": "Das funktioniert, aber jeder Schritt liegt bei dir: Damit Freunde beitreten können, müsstest du den Port 25565 im Router freigeben, es gibt keine automatischen Backups, und für eine andere Version wiederholst du alles mit einer anderen Datei." },
+      { "h2": "Welches Java jede Version braucht" },
+      { "table": { "head": ["Minecraft-Version", "Mindest-Java"], "rows": [
+        ["26.1 und neuer", "Java 25"],
+        ["1.20.5 bis 1.21.11", "Java 21"],
+        ["1.18 bis 1.20.4", "Java 17"],
+        ["1.17 bis 1.17.1", "Java 16"],
+        ["1.16.5 und älter", "Java 8"]
+      ] } },
+      { "p": "Das sind die Angaben von Mojang in den Daten jeder Version. Mit einem älteren startet der Server nicht und die Konsole zeigt <code>UnsupportedClassVersionError</code>." },
       { "h2": "Ein einfacherer Weg: MC Server Launcher" },
       { "p": "MC-ServerLauncher lädt genau diesen offiziellen Server herunter, prüft seine Prüfsumme, erkennt das passende Java oder lädt es herunter, bittet dich, die EULA zu akzeptieren, und macht den Server startklar. Dazu kommen eine Konsole, Backups, Mods von Modrinth und ein Tunnel, damit deine Freunde beitreten können." },
       { "steps": [
@@ -151,7 +178,7 @@
     ],
     "faq": [
       { "q": "Wo lade ich den Minecraft-Server sicher und kostenlos herunter?", "a": "Nur auf der offiziellen Server-Seite von minecraft.net oder mit einer App, die ihn von dort lädt und seine Prüfsumme prüft, wie MC-ServerLauncher. Meide Installer von unbekannten Seiten: Der offizielle Server ist eine .jar-Datei." },
-      { "q": "Welche Java-Version brauche ich für die server.jar?", "a": "Das hängt von der Minecraft-Version ab: Neuere brauchen Java 21 oder höher. MC-ServerLauncher erkennt das passende Java oder lädt es für dich herunter." },
+      { "q": "Welche Java-Version brauche ich für die server.jar?", "a": "Das hängt von der Minecraft-Version ab: ab 26.1 Java 25, von 1.20.5 bis 1.21.11 Java 21, von 1.18 bis 1.20.4 Java 17. MC-ServerLauncher erkennt das passende Java oder lädt es für dich herunter." },
       { "q": "Kann ich eine ältere Version des Servers herunterladen?", "a": "Ja. Mojang veröffentlicht alle Versionen in seinem Manifest. In MC-ServerLauncher wählst du die Version beim Erstellen des Servers, und die App lädt die passende offizielle Datei." },
       { "q": "Funktioniert die server.jar für Bedrock?", "a": "Nein. Die server.jar ist der Minecraft-Java-Server. Bedrock hat einen eigenen Server. In MC-ServerLauncher treten Bedrock-Spieler einem Paper- oder Purpur-Server mit Geyser bei, wie es in <a href='{guide:gratis}'>der Anleitung zum kostenlosen Server</a> steht." },
       { "q": "Kann ich Mods auf Mojangs server.jar nutzen?", "a": "Nicht direkt: Der Vanilla-Server lädt keine Mods. Du brauchst einen Fabric-, Forge- oder NeoForge-Server; die Schritte stehen in <a href='{guide:mods}'>der Anleitung zum Server mit Mods</a>." },
@@ -160,8 +187,8 @@
   },
 
   "fr": {
-    "title": "Télécharger le serveur Minecraft (jar officiel) | MC-ServerLauncher",
-    "description": "Où télécharger le serveur Minecraft (server.jar officiel de Mojang), comment le lancer à la main et comment le faire en quelques clics avec MC Server Launcher.",
+    "title": "Télécharger le serveur Minecraft sur PC : server.jar officiel",
+    "description": "Le lien officiel de Mojang vers le server.jar, le Java qu'il faut pour chaque version et comment le lancer. Ou laisse faire MC Server Launcher, gratuit.",
     "h1": "Télécharger le serveur Minecraft (jar officiel) et une façon plus simple",
     "crumb": "Télécharger le serveur",
     "lead": "Mojang publie gratuitement le serveur Minecraft Java dans un seul fichier, le <code>server.jar</code>. Le télécharger est la partie facile ; le plus long, c'est ce qui suit : choisir le bon Java, accepter l'EULA, taper des commandes et le garder en marche. Voici les deux façons, à la main et avec une appli.",
@@ -170,17 +197,26 @@
     "card_desc": "Où récupérer le server.jar officiel de Mojang, comment le lancer à la main et une façon plus simple, sans commandes.",
     "blocks": [
       { "h2": "Où télécharger le serveur officiel" },
-      { "p": "Le site officiel est la page du serveur Minecraft sur minecraft.net (<code>minecraft.net/download/server</code>), qui propose le <code>server.jar</code> de la dernière version. Pour une version plus ancienne, Mojang publie un manifeste qui les liste toutes avec l'empreinte (SHA-1) de chaque fichier, et c'est ce qu'utilise MC-ServerLauncher. Méfie-toi des sites qui proposent un « serveur Minecraft gratuit » avec installateur : le serveur de Mojang est un .jar et n'a pas besoin d'être installé." },
+      { "p": "Le site officiel est la page du serveur Minecraft sur minecraft.net (<a href='https://www.minecraft.net/fr-fr/download/server' rel='noopener'>minecraft.net/download/server</a>), qui propose le <code>server.jar</code> de la dernière version. Pour une version plus ancienne, Mojang publie un manifeste qui les liste toutes avec l'empreinte (SHA-1) de chaque fichier, et c'est ce qu'utilise MC-ServerLauncher. Méfie-toi des sites qui proposent un « serveur Minecraft gratuit » avec installateur : le serveur de Mojang est un .jar et n'a pas besoin d'être installé." },
       { "p": "C'est le serveur <em>vanilla</em> : sans mods ni plugins. Si tu en veux, il te faut un serveur Fabric, Forge ou NeoForge (mods) ou Paper ou Purpur (plugins). On l'explique dans <a href='{guide:mods}'>comment ajouter des mods à un serveur Minecraft</a>." },
       { "h2": "À la main : lancer le server.jar" },
       { "steps": [
-        { "name": "Installe Java", "text": "Chaque version de Minecraft demande un Java minimum, et les récentes demandent Java 21 ou plus. Télécharge-en un compatible et installe-le." },
+        { "name": "Installe Java", "text": "Chaque version de Minecraft demande un Java minimum : à partir de la 26.1, c'est Java 25. Repère le tien dans le tableau plus bas, télécharge-le et installe-le." },
         { "name": "Télécharge le server.jar", "text": "Enregistre-le dans un dossier vide réservé au serveur, par exemple <code>MonServeur</code>." },
         { "name": "Lance-le une première fois", "text": "Ouvre un terminal dans ce dossier et exécute <code>java -Xmx2G -jar server.jar nogui</code>. Il crée ses fichiers et s'arrête en te demandant d'accepter l'EULA." },
         { "name": "Accepte l'EULA", "text": "Ouvre <code>eula.txt</code>, remplace <code>eula=false</code> par <code>eula=true</code> et enregistre. Tu acceptes ainsi l'EULA de Minecraft." },
         { "name": "Relance-le", "text": "Exécute la même commande. Il génère le monde et, quand la console affiche « Done », tu peux te connecter depuis ce même PC avec l'adresse <code>localhost</code>." }
       ] },
       { "p": "Ça marche, mais chaque étape est pour toi : pour que tes amis entrent, il faudrait ouvrir le port 25565 sur ta box, il n'y a pas de sauvegardes automatiques et, pour changer de version, tu refais tout avec un autre fichier." },
+      { "h2": "Quel Java pour chaque version" },
+      { "table": { "head": ["Version de Minecraft", "Java minimum"], "rows": [
+        ["26.1 et suivantes", "Java 25"],
+        ["De la 1.20.5 à la 1.21.11", "Java 21"],
+        ["De la 1.18 à la 1.20.4", "Java 17"],
+        ["De la 1.17 à la 1.17.1", "Java 16"],
+        ["1.16.5 et antérieures", "Java 8"]
+      ] } },
+      { "p": "Ce sont ceux que Mojang indique dans les données de chaque version. Avec un plus ancien, le serveur ne démarre pas et la console affiche <code>UnsupportedClassVersionError</code>." },
       { "h2": "Une façon plus simple : MC Server Launcher" },
       { "p": "MC-ServerLauncher télécharge ce même serveur officiel, vérifie son empreinte, détecte le bon Java ou le télécharge, te demande d'accepter l'EULA et prépare le serveur. Il apporte aussi une console, des sauvegardes, les mods de Modrinth et un tunnel pour que tes amis puissent entrer." },
       { "steps": [
@@ -199,7 +235,7 @@
     ],
     "faq": [
       { "q": "Où télécharger le serveur Minecraft gratuitement et en sécurité ?", "a": "Uniquement sur la page officielle du serveur sur minecraft.net, ou avec une appli qui le télécharge de là et vérifie son empreinte, comme MC-ServerLauncher. Évite les installateurs de sites inconnus : le serveur officiel est un fichier .jar." },
-      { "q": "Quelle version de Java faut-il pour le server.jar ?", "a": "Ça dépend de la version de Minecraft : les récentes demandent Java 21 ou plus. MC-ServerLauncher détecte le bon Java ou le télécharge pour toi." },
+      { "q": "Quelle version de Java faut-il pour le server.jar ?", "a": "Ça dépend de la version de Minecraft : à partir de la 26.1, Java 25 ; de la 1.20.5 à la 1.21.11, Java 21 ; de la 1.18 à la 1.20.4, Java 17. MC-ServerLauncher détecte le bon Java ou le télécharge pour toi." },
       { "q": "Puis-je télécharger une ancienne version du serveur ?", "a": "Oui. Mojang publie toutes les versions dans son manifeste. Dans MC-ServerLauncher, tu choisis la version en créant le serveur et l'appli télécharge le fichier officiel correspondant." },
       { "q": "Le server.jar fonctionne-t-il pour Bedrock ?", "a": "Non. Le server.jar est le serveur Minecraft Java. Bedrock a son propre serveur. Dans MC-ServerLauncher, les joueurs Bedrock rejoignent un serveur Paper ou Purpur avec Geyser, comme expliqué dans <a href='{guide:gratis}'>le guide du serveur gratuit</a>." },
       { "q": "Puis-je mettre des mods sur le server.jar de Mojang ?", "a": "Pas directement : le serveur vanilla ne charge pas de mods. Il te faut un serveur Fabric, Forge ou NeoForge ; les étapes sont dans <a href='{guide:mods}'>le guide du serveur avec mods</a>." },
@@ -208,8 +244,8 @@
   },
 
   "pt": {
-    "title": "Baixar o servidor de Minecraft (jar oficial) | MC-ServerLauncher",
-    "description": "Onde baixar o servidor de Minecraft (o server.jar oficial da Mojang), como executá-lo manualmente e como fazer tudo em poucos cliques com o MC Server Launcher, sem comandos.",
+    "title": "Baixar servidor de Minecraft para PC: server.jar oficial",
+    "description": "O link oficial da Mojang para o server.jar, qual Java cada versão pede e como executá-lo. Ou deixe o MC Server Launcher, grátis, fazer tudo por você.",
     "h1": "Baixar o servidor de Minecraft (jar oficial) e uma forma mais fácil",
     "crumb": "Baixar o servidor",
     "lead": "A Mojang publica de graça o servidor de Minecraft Java em um único arquivo, o <code>server.jar</code>. Baixar é a parte fácil; o que dá trabalho é o que vem depois: escolher o Java certo, aceitar o EULA, digitar comandos e manter tudo funcionando. Aqui estão as duas formas, manual e com um aplicativo.",
@@ -218,17 +254,26 @@
     "card_desc": "Onde conseguir o server.jar oficial da Mojang, como executá-lo manualmente e uma forma mais fácil, sem comandos.",
     "blocks": [
       { "h2": "Onde baixar o servidor oficial" },
-      { "p": "O site oficial é a página do servidor de Minecraft em minecraft.net (<code>minecraft.net/download/server</code>), que oferece o <code>server.jar</code> da versão mais recente. Para uma versão anterior, a Mojang publica um manifesto com todas elas e o hash (SHA-1) de cada arquivo, que é o que o MC-ServerLauncher usa. Desconfie de sites que oferecem um «servidor de Minecraft grátis» com instalador: o servidor da Mojang é um .jar e não precisa ser instalado." },
+      { "p": "O site oficial é a página do servidor de Minecraft em minecraft.net (<a href='https://www.minecraft.net/pt-br/download/server' rel='noopener'>minecraft.net/download/server</a>), que oferece o <code>server.jar</code> da versão mais recente. Para uma versão anterior, a Mojang publica um manifesto com todas elas e o hash (SHA-1) de cada arquivo, que é o que o MC-ServerLauncher usa. Desconfie de sites que oferecem um «servidor de Minecraft grátis» com instalador: o servidor da Mojang é um .jar e não precisa ser instalado." },
       { "p": "Esse é o servidor <em>vanilla</em>: sem mods nem plugins. Se você quer algum deles, precisa de um servidor Fabric, Forge ou NeoForge (mods) ou Paper ou Purpur (plugins). Explicamos em <a href='{guide:mods}'>como adicionar mods a um servidor de Minecraft</a>." },
       { "h2": "Manualmente: executar o server.jar" },
       { "steps": [
-        { "name": "Instale o Java", "text": "Cada versão do Minecraft pede um Java mínimo, e as recentes pedem Java 21 ou superior. Baixe um compatível e instale." },
+        { "name": "Instale o Java", "text": "Cada versão do Minecraft pede um Java mínimo: a partir da 26.1, é o Java 25. Veja qual é o seu na tabela mais abaixo, baixe e instale." },
         { "name": "Baixe o server.jar", "text": "Salve em uma pasta vazia só para o servidor, por exemplo <code>MeuServidor</code>." },
         { "name": "Execute pela primeira vez", "text": "Abra um terminal nessa pasta e execute <code>java -Xmx2G -jar server.jar nogui</code>. Ele cria os arquivos e para, pedindo que você aceite o EULA." },
         { "name": "Aceite o EULA", "text": "Abra o <code>eula.txt</code>, troque <code>eula=false</code> por <code>eula=true</code> e salve. Com isso você aceita o EULA do Minecraft." },
         { "name": "Execute de novo", "text": "Rode o mesmo comando. Ele gera o mundo e, quando o console mostrar «Done», você já pode entrar a partir desse mesmo PC com o endereço <code>localhost</code>." }
       ] },
       { "p": "Funciona, mas cada passo fica por sua conta: para os seus amigos entrarem você teria que abrir a porta 25565 no roteador, não há backups automáticos e, para trocar de versão, você repete o processo com outro arquivo." },
+      { "h2": "Qual Java cada versão precisa" },
+      { "table": { "head": ["Versão do Minecraft", "Java mínimo"], "rows": [
+        ["26.1 e posteriores", "Java 25"],
+        ["Da 1.20.5 à 1.21.11", "Java 21"],
+        ["Da 1.18 à 1.20.4", "Java 17"],
+        ["Da 1.17 à 1.17.1", "Java 16"],
+        ["1.16.5 e anteriores", "Java 8"]
+      ] } },
+      { "p": "São os que a Mojang declara nos dados de cada versão. Com um mais antigo, o servidor não inicia e o console mostra <code>UnsupportedClassVersionError</code>." },
       { "h2": "Uma forma mais fácil: MC Server Launcher" },
       { "p": "O MC-ServerLauncher baixa esse mesmo servidor oficial, confere o hash, detecta o Java certo ou baixa para você, pede que você aceite o EULA e deixa o servidor pronto. Ele traz ainda console, backups, mods do Modrinth e um túnel para os seus amigos entrarem." },
       { "steps": [
@@ -247,7 +292,7 @@
     ],
     "faq": [
       { "q": "Onde baixar o servidor de Minecraft de graça e com segurança?", "a": "Somente na página oficial do servidor em minecraft.net, ou com um aplicativo que baixe de lá e confira o hash, como o MC-ServerLauncher. Evite instaladores de sites desconhecidos: o servidor oficial é um arquivo .jar." },
-      { "q": "Qual versão do Java preciso para o server.jar?", "a": "Depende da versão do Minecraft: as recentes pedem Java 21 ou superior. O MC-ServerLauncher detecta o Java certo ou baixa para você." },
+      { "q": "Qual versão do Java preciso para o server.jar?", "a": "Depende da versão do Minecraft: a partir da 26.1, Java 25; da 1.20.5 à 1.21.11, Java 21; da 1.18 à 1.20.4, Java 17. O MC-ServerLauncher detecta o Java certo ou baixa para você." },
       { "q": "Posso baixar uma versão antiga do servidor?", "a": "Sim. A Mojang publica todas as versões no manifesto dela. No MC-ServerLauncher você escolhe a versão ao criar o servidor e o aplicativo baixa o arquivo oficial correspondente." },
       { "q": "O server.jar serve para Bedrock?", "a": "Não. O server.jar é o servidor de Minecraft Java. O Bedrock tem o próprio servidor. No MC-ServerLauncher, os jogadores de Bedrock entram em um servidor Paper ou Purpur com o Geyser, como explicado no <a href='{guide:gratis}'>guia do servidor grátis</a>." },
       { "q": "Posso colocar mods no server.jar da Mojang?", "a": "Não diretamente: o servidor vanilla não carrega mods. Você precisa de um servidor Fabric, Forge ou NeoForge; os passos estão no <a href='{guide:mods}'>guia do servidor com mods</a>." },

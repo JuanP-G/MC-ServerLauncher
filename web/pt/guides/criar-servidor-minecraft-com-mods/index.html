@@ -6,15 +6,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Página generada por web/_i18n/guides.py a partir de web/_i18n/guides/mods.json.
      No se edita a mano: se cambia la fuente y se vuelve a ejecutar python web/_i18n/build.py. -->
-<title>Adicionar mods ao servidor de Minecraft, passo a passo | MC-ServerLauncher</title>
-<meta name="description" content="Como adicionar mods a um servidor de Minecraft: escolha Fabric, Forge ou NeoForge, instale mods do Modrinth e compartilhe com os amigos. Grátis, com o MC Server Launcher.">
+<title>Como criar um servidor de Minecraft com mods, sem comandos</title>
+<meta name="description" content="Escolha Fabric, Forge ou NeoForge, instale mods ou um modpack do Modrinth com as dependências e jogue com amigos. Grátis, com o MC Server Launcher.">
 <link rel="canonical" href="https://mc-server-launcher.vercel.app/pt/guides/criar-servidor-minecraft-com-mods/">
 <link rel="alternate" hreflang="es" href="https://mc-server-launcher.vercel.app/guias/crear-servidor-minecraft-con-mods/">
 <link rel="alternate" hreflang="en" href="https://mc-server-launcher.vercel.app/en/guides/make-minecraft-server-with-mods/">
 <link rel="alternate" hreflang="de" href="https://mc-server-launcher.vercel.app/de/guides/minecraft-server-mit-mods-erstellen/">
 <link rel="alternate" hreflang="fr" href="https://mc-server-launcher.vercel.app/fr/guides/creer-serveur-minecraft-avec-mods/">
 <link rel="alternate" hreflang="pt-BR" href="https://mc-server-launcher.vercel.app/pt/guides/criar-servidor-minecraft-com-mods/">
-<link rel="alternate" hreflang="x-default" href="https://mc-server-launcher.vercel.app/guias/crear-servidor-minecraft-con-mods/">
+<link rel="alternate" hreflang="x-default" href="https://mc-server-launcher.vercel.app/en/guides/make-minecraft-server-with-mods/">
 <meta name="theme-color" content="#070B14">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="icon" href="../../../assets/icons/favicon-32.png" type="image/png" sizes="32x32">
@@ -27,17 +27,17 @@
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="MC-ServerLauncher">
 <meta property="og:title" content="Como adicionar mods a um servidor de Minecraft (ou criar um com mods do zero)">
-<meta property="og:description" content="Como adicionar mods a um servidor de Minecraft: escolha Fabric, Forge ou NeoForge, instale mods do Modrinth e compartilhe com os amigos. Grátis, com o MC Server Launcher.">
+<meta property="og:description" content="Escolha Fabric, Forge ou NeoForge, instale mods ou um modpack do Modrinth com as dependências e jogue com amigos. Grátis, com o MC Server Launcher.">
 <meta property="og:url" content="https://mc-server-launcher.vercel.app/pt/guides/criar-servidor-minecraft-com-mods/">
 <meta property="og:image" content="https://mc-server-launcher.vercel.app/assets/og/pt.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="article:published_time" content="2026-10-17">
-<meta property="article:modified_time" content="2026-10-24">
+<meta property="article:modified_time" content="2026-12-30">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Como adicionar mods a um servidor de Minecraft (ou criar um com mods do zero)">
-<meta name="twitter:description" content="Como adicionar mods a um servidor de Minecraft: escolha Fabric, Forge ou NeoForge, instale mods do Modrinth e compartilhe com os amigos. Grátis, com o MC Server Launcher.">
+<meta name="twitter:description" content="Escolha Fabric, Forge ou NeoForge, instale mods ou um modpack do Modrinth com as dependências e jogue com amigos. Grátis, com o MC Server Launcher.">
 <meta name="twitter:image" content="https://mc-server-launcher.vercel.app/assets/og/pt.jpg">
 
 <link rel="preload" as="font" type="font/woff2" href="../../../assets/fonts/inter-latin.woff2" crossorigin>
@@ -48,13 +48,13 @@
   "@context": "https://schema.org",
   "@type": "Article",
   "headline": "Como adicionar mods a um servidor de Minecraft (ou criar um com mods do zero)",
-  "description": "Como adicionar mods a um servidor de Minecraft: escolha Fabric, Forge ou NeoForge, instale mods do Modrinth e compartilhe com os amigos. Grátis, com o MC Server Launcher.",
+  "description": "Escolha Fabric, Forge ou NeoForge, instale mods ou um modpack do Modrinth com as dependências e jogue com amigos. Grátis, com o MC Server Launcher.",
   "inLanguage": "pt-BR",
   "url": "https://mc-server-launcher.vercel.app/pt/guides/criar-servidor-minecraft-com-mods/",
   "mainEntityOfPage": "https://mc-server-launcher.vercel.app/pt/guides/criar-servidor-minecraft-com-mods/",
   "image": "https://mc-server-launcher.vercel.app/assets/og/pt.jpg",
   "datePublished": "2026-10-17",
-  "dateModified": "2026-10-24",
+  "dateModified": "2026-12-30",
   "author": {
     "@type": "Person",
     "name": "JuanP-G",
@@ -83,7 +83,7 @@
   "@context": "https://schema.org",
   "@type": "HowTo",
   "name": "Como adicionar mods a um servidor de Minecraft (ou criar um com mods do zero)",
-  "description": "Como adicionar mods a um servidor de Minecraft: escolha Fabric, Forge ou NeoForge, instale mods do Modrinth e compartilhe com os amigos. Grátis, com o MC Server Launcher.",
+  "description": "Escolha Fabric, Forge ou NeoForge, instale mods ou um modpack do Modrinth com as dependências e jogue com amigos. Grátis, com o MC Server Launcher.",
   "inLanguage": "pt-BR",
   "totalTime": "PT15M",
   "estimatedCost": {
@@ -332,7 +332,7 @@
       </nav>
       <h1 class="g-title">Como adicionar mods a um servidor de Minecraft (ou criar um com mods do zero)</h1>
       <p class="lead">Um servidor com mods se resume a quatro decisões: que tipo de servidor, que versão, que mods e como passá-los para os seus amigos. Este guia percorre cada uma com o MC-ServerLauncher, sem editar arquivos nem digitar comandos.</p>
-      <p class="g-meta">Atualizado em 24 de outubro de 2026 · 7 min de leitura</p>
+      <p class="g-meta">Atualizado em 30 de dezembro de 2026 · 7 min de leitura</p>
       <a class="btn btn-primary btn-lg" data-goatcounter-click="guia-mods-cta" data-goatcounter-title="Guía mods: descargar" href="#descargas">Baixar o MC-ServerLauncher grátis</a>
     </div>
     <div class="land" id="land" aria-hidden="true"></div>
@@ -348,6 +348,7 @@
           <li><a href="#primeiro-escolha-o-tipo-de-servidor">Primeiro, escolha o tipo de servidor</a></li>
           <li><a href="#crie-o-servidor-com-o-aplicativo">Crie o servidor com o aplicativo</a></li>
           <li><a href="#onde-baixar-mods-para-um-servidor-de-minecraft">Onde baixar mods para um servidor de Minecraft</a></li>
+          <li><a href="#instale-um-modpack-inteiro">Instale um modpack inteiro</a></li>
           <li><a href="#passe-os-mods-para-os-seus-amigos">Passe os mods para os seus amigos</a></li>
           <li><a href="#deixe-os-amigos-entrarem-pela-internet">Deixe os amigos entrarem pela Internet</a></li>
           </ol>
@@ -361,6 +362,9 @@
 <h2 class="g-h2" id="onde-baixar-mods-para-um-servidor-de-minecraft">Onde baixar mods para um servidor de Minecraft</h2>
 <p>A fonte mais segura é o <strong>Modrinth</strong>, e é a que o aplicativo usa: cada mod informa para qual loader e versão do Minecraft foi feito, o aplicativo só mostra os que servem para o seu servidor e confere cada download pelo hash. Se você baixa mods manualmente de um site, preste atenção em três coisas: que sejam do loader do seu servidor (Fabric, Forge ou NeoForge), da mesma versão do Minecraft e que venham com as dependências. Um mod é código que roda no seu computador, então evite arquivos .jar que chegam pelo Discord ou de sites desconhecidos.</p>
 <p>Para adicioná-los a um servidor que você já tem, abra-o no aplicativo, entre na aba «Mods» e instale por lá: não precisa copiar arquivos. Como em qualquer servidor, você também pode colocar um .jar manualmente na pasta <code>mods</code> do servidor e reiniciá-lo. Se o seu servidor for do tipo Vanilla ou Paper, troque antes o tipo nas configurações (a última pergunta abaixo explica como).</p>
+<h2 class="g-h2" id="instale-um-modpack-inteiro">Instale um modpack inteiro</h2>
+<p>Se preferir um pacote pronto, o aplicativo instala modpacks do Modrinth (<code>.mrpack</code>) de Fabric, Forge e NeoForge. Para um servidor novo, clique em «Novo», escolha «A partir de um modpack» e procure o que quiser ou abra o arquivo: o tipo de servidor e a versão do Minecraft vêm do modpack.</p>
+<p>Em um servidor que você já tem, desligue-o, entre na aba «Mods» e mude para «Modpacks»: só aparecem os que combinam com o loader e a versão dele. Seus mods e seu mundo ficam, e se o modpack fosse substituir algo seu, o aplicativo avisa antes.</p>
 <h2 class="g-h2" id="passe-os-mods-para-os-seus-amigos">Passe os mods para os seus amigos</h2>
 <p>Em um servidor Fabric, Forge ou NeoForge, quem entra costuma precisar dos mesmos mods que o servidor, com o mesmo loader e a mesma versão do Minecraft. O aplicativo avisa em cada mod se ele também precisa ser instalado no cliente e pode gerar um <strong>pacote de mods</strong> para os seus amigos: um zip com os mods que eles precisam e um script para Windows, Linux e macOS que copia tudo para a pasta de mods sem apagar nada. Os mods que só atuam no servidor ficam de fora automaticamente.</p>
 <aside class="tip"><strong>Dica</strong><p>Antes de adicionar muitos mods de uma vez, faça um backup manual pela aba de backups. O aplicativo já copia o mundo antes de iniciar e ao parar, mas assim você consegue voltar a este ponto exato se um mod estragar alguma coisa.</p></aside>

@@ -20,6 +20,7 @@ pantalla) es igual que en español y no está en SAME_TEXT: así, uno nuevo que 
 publicarse sin traducir. El CI regenera las páginas y falla si lo generado no coincide con lo publicado.
 """
 
+import datetime
 import hashlib
 from html import escape
 from html.parser import HTMLParser
@@ -36,6 +37,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent      # web/
 SOURCE = ROOT / "index.html"
 STRINGS = pathlib.Path(__file__).resolve().parent / "strings.json"
 RELEASES = pathlib.Path(__file__).resolve().parent / "releases.json"
+LANDING_DATES = pathlib.Path(__file__).resolve().parent / "landing.json"
 
 SPANISH = {"lang": "es", "locale": "es_ES", "label": "Español"}
 
@@ -74,8 +76,8 @@ def hreflang_block(languages):
     lines = ['<link rel="alternate" hreflang="es" href="%s/">' % BASE_URL]
     for code in languages:
         lines.append('<link rel="alternate" hreflang="%s" href="%s/%s/">' % (hreflang_for(code), BASE_URL, code))
-    # x-default: la que se sirve a quien no encaje en ningún idioma.
-    lines.append('<link rel="alternate" hreflang="x-default" href="%s/">' % BASE_URL)
+    # x-default: la que se sirve a quien no encaje en ningún idioma. Es la inglesa, no la española.
+    lines.append('<link rel="alternate" hreflang="x-default" href="%s/en/">' % BASE_URL)
     return "\n".join(lines)
 
 
@@ -158,6 +160,43 @@ def add_release_titles(html, code):
         sys.exit("ERROR: no se encontró dónde poner los títulos de las versiones en la página")
     value = escape(json.dumps(titles, ensure_ascii=False), quote=True)
     return html.replace(marker, ' data-titles="%s"%s' % (value, marker))
+
+
+def stamp_version(html):
+    """La versión que dicen los datos para buscadores es la última de releases.json, que se rellena en cada release."""
+    tags = [t[1:] for t in json.loads(RELEASES.read_text(encoding="utf-8")) if re.fullmatch(r"v\d+(\.\d+)+", t)]
+    latest = max(tags, key=lambda t: [int(n) for n in t.split(".")])
+    html, count = re.subn(r'("softwareVersion": ")[^"]*"', r'\g<1>%s"' % latest, html)
+    if count != 1:
+        sys.exit("ERROR: la portada tiene %d «softwareVersion» en sus datos estructurados, y debe tener una" % count)
+    return html
+
+
+def text_hash(html):
+    """Resumen de lo que lee una persona o un buscador en la portada: título, descripción y textos visibles."""
+    description = re.search(r'<meta name="description" content="([^"]*)"', html).group(1)
+    texts = sorted(VisibleTexts(html).found | {description})
+    return hashlib.sha256("\n".join(texts).encode("utf-8")).hexdigest()[:16]
+
+
+def date_landings():
+    """Pone en el sitemap la fecha del último cambio de texto de cada portada.
+
+    landing.json guarda el resumen de cada una: si coincide, la fecha se queda como estaba (así el CI
+    genera lo mismo cualquier día); si no, es la de hoy. A mano se olvidaba una y otra vez."""
+    state = json.loads(LANDING_DATES.read_text(encoding="utf-8")) if LANDING_DATES.exists() else {}
+    sitemap = guides.SITEMAP.read_text(encoding="utf-8")
+    for code in guides.LANGS:
+        path = guides.landing_path(code)
+        now = text_hash((ROOT / path / "index.html").read_text(encoding="utf-8"))
+        if state.get(code, {}).get("text") != now:
+            state[code] = {"modified": datetime.date.today().isoformat(), "text": now}
+        entry = re.compile(r"(<loc>%s</loc>\s*<lastmod>)[^<]*" % re.escape("%s/%s" % (BASE_URL, path)))
+        sitemap, count = entry.subn(lambda m: m.group(1) + state[code]["modified"], sitemap)
+        if count != 1:
+            sys.exit("ERROR: sitemap.xml no tiene la entrada de la portada «%s»" % code)
+    guides.SITEMAP.write_text(sitemap, encoding="utf-8")
+    LANDING_DATES.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
 
 
 def localize(html, code, meta, mapping):
@@ -329,6 +368,7 @@ def main():
     if canonical not in source:
         sys.exit("ERROR: no se encontró la etiqueta canonical en index.html")
     source = source.replace(canonical, canonical + "\n" + hreflang_block(languages), 1)
+    source = stamp_version(source)
 
     problems = []
 
@@ -392,6 +432,7 @@ def main():
 
     # Las guías cortan su estilo y su barra de la landing recién generada, así que van después.
     guides.main()
+    date_landings()
 
     # Lo último: la política y la versión de los archivos, con las páginas ya definitivas.
     apply_csp_everywhere()
