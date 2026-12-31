@@ -36,7 +36,10 @@ public enum TunnelAddressState
     /// <summary>
     /// None found, but the installed Playit did not answer and may hold it: not a reason to make another.
     /// </summary>
-    InstalledSilent
+    InstalledSilent,
+
+    /// <summary>Playit is off for this server: there is no address to wait for.</summary>
+    Off
 }
 
 /// <summary>The line of explanation each state shows.</summary>
@@ -55,6 +58,7 @@ public static class TunnelAddressStates
         TunnelAddressState.Failed => "Tunnel_StateFailed",
         TunnelAddressState.NoKey => "Tunnel_StateNoKey",
         TunnelAddressState.InstalledSilent => "Tunnel_StateInstalledSilent",
+        TunnelAddressState.Off => "Tunnel_StateOff",
         _ => "Tunnel_StateWaiting"
     };
 }

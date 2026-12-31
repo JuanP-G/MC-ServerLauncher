@@ -1462,14 +1462,24 @@ un túnel en cualquiera de los dos es el del servidor, crear uno mira primero lo
 en el mismo puerto, y un agente al que no se llega convierte toda la respuesta en «no se pudo preguntar» en
 vez de «no hay túnel». La caja de la dirección es de solo lectura — enseña lo que Playit ha
 asignado, no una preferencia — y la línea de debajo es `TunnelAddressState` (`Waiting` / `NoTunnel` /
-`Ready` / `Failed` / `NoKey` / `InstalledSilent`), la hermana de `BedrockAddressState`: tres situaciones distintas se dibujaban
+`Ready` / `Failed` / `NoKey` / `InstalledSilent` / `Off`), la hermana de `BedrockAddressState`: tres situaciones distintas se dibujaban
 como una sola caja vacía.
 Sin ninguna clave con la que preguntar, la línea es `NoKey` en vez de `Failed`: no promete un reintento
 que no puede funcionar. `InstalledSilent` es la lista incompleta de arriba: puede que el túnel lo tenga el
 Playit instalado, y la dirección guardada se conserva. Cuando la cuenta responde y el túnel no está, la dirección se vacía en vez
 de conservarse (`TunnelAddressSync`): un servidor con crossplay cuyo puerto Bedrock se había movido
 seguía enseñando la dirección del túnel que había dejado, que para entonces llevaba a otro servidor.
-Solo una petición que falla conserva la última dirección. Una clave leída del `playit.toml` de un
+Solo una petición que falla conserva la última dirección. Con Playit apagado en el servidor el estado es
+`Off`, no una espera que no terminaría nunca.
+
+**La dirección propia del dueño.** Quien abrió el puerto en el router escribe `ServerConfig.OwnAddress` en la
+página de red de la configuración, y desde entonces es `ServerTunnelViewModel.PublicAddress`: lo que enseña la
+caja, copia Copiar, manda `InviteViewModel` y prueba la prueba de conexión. Va antes que la de Playit, esté
+Playit encendido o no, y es un campo aparte porque el seguimiento de arriba escribe encima de `TunnelAddress`.
+Las barras de señal no piden entonces un túnel. La app ni averigua la dirección ni abre el puerto, y Bedrock
+sigue con la de Playit.
+
+Una clave leída del `playit.toml` de un
 agente instalado puede leer la cuenta pero no cambiarla —renombrar y borrar responden
 `NotAllowedWithReadOnly` con cualquier esquema de autenticación—, así que
 `PlayitApiService.CanManageTunnelsAsync` lo averigua sin cambiar nada (renombra un id que no
@@ -1526,7 +1536,11 @@ veredicto:
   `_minecraft._tcp` preguntado al DNS sobre HTTPS de Cloudflare, porque .NET no resuelve SRV. La dirección
   se parte como `host`, `host:puerto`, `[v6]:puerto` o una IPv6 sola, un puerto fuera de 1–65535 no es un
   puerto, una dirección sin nombre se salta la consulta, y una cadena de la respuesta no puede ser más
-  larga que el paquete que la trae (`MinecraftWire.ReadString`);
+  larga que el paquete que la trae (`MinecraftWire.ReadString`).
+  Con una dirección propia del dueño (`OwnAddress`) el paso hace el ping a esa. Que no responda es un aviso,
+  no un fallo: muchos routers no dejan que un equipo llegue a su propia dirección pública desde dentro, con el
+  puerto abierto. Tampoco se califica cuánto tarda, porque la respuesta no llegó a salir de casa. Esa dirección
+  se ve en la página pero no va en el informe que se copia, porque suele ser la IP de una casa;
 - **Bedrock** — con crossplay, una conexión TCP a la señalización NetherNet de Geyser en este equipo. No
   por el túnel: con túnel pero señalización integrada, Geyser no está preparado para él, así que el paso
   avisa en vez de aprobar. Con `signaling.mode: nxs` no escucha nada en local y el paso
@@ -1546,7 +1560,7 @@ nombre. El informe que copia va en el idioma de la app.
 
 La prueba solo se ejecuta cuando se pide, y la parte de velocidad mueve datos de verdad: hasta 25 MB de
 bajada y 10 MB de subida (cada sentido se corta además a los 6 segundos), sin comprobar si la conexión es de
-datos medidos. El registro SRV solo se consulta para la dirección del túnel del servidor, y se sigue como
+datos medidos. El registro SRV solo se consulta para la dirección del túnel del servidor, o la propia del dueño si es un dominio, y se sigue como
 lo seguiría el propio juego.
 
 ### Actualización in-app + novedades

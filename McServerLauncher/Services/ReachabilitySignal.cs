@@ -31,7 +31,10 @@ public readonly record struct ReachabilitySignal(SignalKind Kind, string HintKey
     /// Computes the "signal" (real reachability): green only if the server is running and, when
     /// using Playit, the tunnel is active. If running without a tunnel, red + warning.
     /// </summary>
-    public static ReachabilitySignal For(ServerState state, bool playitEnabled, PlayitState playit)
+    /// <param name="state">What the server is doing.</param>
+    /// <param name="needsPlayit">Whether friends come in through Playit, and not by the owner's own address.</param>
+    /// <param name="playit">How Playit is.</param>
+    public static ReachabilitySignal For(ServerState state, bool needsPlayit, PlayitState playit)
     {
         if (state != ServerState.Running)
         {
@@ -41,7 +44,7 @@ public readonly record struct ReachabilitySignal(SignalKind Kind, string HintKey
                 : new(SignalKind.Off, "Signal_Off", false);
         }
 
-        return playitEnabled && playit != PlayitState.Running
+        return needsPlayit && playit != PlayitState.Running
             ? new(SignalKind.NoTunnel, "Signal_NoTunnel", true)
             : new(SignalKind.Accessible, "Signal_Accessible", false);
     }

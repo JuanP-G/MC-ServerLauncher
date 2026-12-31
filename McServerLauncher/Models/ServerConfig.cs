@@ -190,6 +190,13 @@ public partial class ServerConfig : ObservableObject
     [ObservableProperty]
     private string? _tunnelAddress;
 
+    /// <summary>
+    /// The address the owner opened to the internet without Playit: an IP or a domain, with its port when it
+    /// is not 25565. Null when there is none; when there is one, it is the one friends are given.
+    /// </summary>
+    [ObservableProperty]
+    private string? _ownAddress;
+
     // --- World backups ---
 
     /// <summary>

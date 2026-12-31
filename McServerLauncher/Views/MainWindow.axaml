@@ -564,16 +564,20 @@
                         </StackPanel.Styles>
                         <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" Classes.longstatus="{Binding Tunnel.HasLongStatus}">
                             <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                <TextBlock Text="Playit.gg" FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding Tunnel.PlayitStatusText}" FontSize="12" Opacity="0.7" />
+                                <TextBlock Text="Playit.gg" FontWeight="SemiBold" IsVisible="{Binding !Tunnel.UsesOwnAddress}" />
+                                <TextBlock Text="{Binding Tunnel.PlayitStatusText}" FontSize="12" Opacity="0.7"
+                                           IsVisible="{Binding !Tunnel.UsesOwnAddress}" />
+                                <TextBlock Text="{loc:Loc Cfg_OwnAddress}" FontWeight="SemiBold"
+                                           IsVisible="{Binding Tunnel.UsesOwnAddress}" />
                             </StackPanel>
-                            <!-- Read-only: this is what playit assigned, not a preference. Typing
+                            <!-- Read-only: this is what playit assigned, or the owner's own address, which
+                                 is written in the settings' Network page. Typing
                                  over it used to be allowed and never did anything useful — the
                                  tunnel keeps its name whatever the box says, and the next refresh
                                  overwrote whatever had been typed. -->
-                            <TextBox Grid.Column="1" Margin="16,0" Text="{Binding Tunnel.TunnelAddress}" IsReadOnly="True"
+                            <TextBox Grid.Column="1" Margin="16,0" Text="{Binding Tunnel.PublicAddress}" IsReadOnly="True"
                                      PlaceholderText="{loc:Loc Tunnel_Placeholder}" VerticalAlignment="Center" />
-                            <Button Grid.Column="2" Command="{Binding Tunnel.CopyTunnelAddressCommand}" ToolTip.Tip="{loc:Loc Copy}" Margin="0,0,8,0">
+                            <Button Grid.Column="2" Command="{Binding Tunnel.CopyPublicAddressCommand}" ToolTip.Tip="{loc:Loc Copy}" Margin="0,0,8,0">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <ic:FluentIcon Icon="Copy" />
                                     <TextBlock Classes="wide" Text="{loc:Loc Copy}" />

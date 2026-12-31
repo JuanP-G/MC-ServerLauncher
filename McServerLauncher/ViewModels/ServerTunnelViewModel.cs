@@ -105,10 +105,28 @@ public sealed partial class ServerTunnelViewModel : ObservableObject
     /// Whether what Playit says is a sentence and not a word: "Active (background service)" is wide
     /// enough to leave the address beside it without room, so the buttons give up theirs.
     /// </summary>
-    public bool HasLongStatus => PlayitStatusText.Length > 16;
+    public bool HasLongStatus => !UsesOwnAddress && PlayitStatusText.Length > 16;
 
+    /// <summary>The address Playit gave this server, whether or not it is the one friends are given.</summary>
     [ObservableProperty]
     private string? _tunnelAddress;
+
+    /// <summary>Whether the owner wrote an address of their own, which goes before Playit's.</summary>
+    public bool UsesOwnAddress => !string.IsNullOrWhiteSpace(Config.OwnAddress);
+
+    /// <summary>The address friends are given: the owner's own when there is one, or else Playit's.</summary>
+    public string? PublicAddress => UsesOwnAddress ? Config.OwnAddress!.Trim() : TunnelAddress;
+
+    /// <summary>The owner wrote, changed or erased their own address.</summary>
+    internal void OwnAddressChanged()
+    {
+        OnPropertyChanged(nameof(UsesOwnAddress));
+        OnPropertyChanged(nameof(PublicAddress));
+        OnPropertyChanged(nameof(HasLongStatus));
+        OnPropertyChanged(nameof(TunnelStateText));
+        CopyPublicAddressCommand.NotifyCanExecuteChanged();
+        UpdateSignal();
+    }
 
     /// <summary>How far along the public address is. Drives the line under the Playit row.</summary>
     [ObservableProperty]
@@ -119,6 +137,7 @@ public sealed partial class ServerTunnelViewModel : ObservableObject
 
     /// <summary>One line saying what is happening, so the box is never blank without a reason.</summary>
     public string TunnelStateText => Localizer.Get(
+        UsesOwnAddress ? "Tunnel_StateOwn" :
         // A tunnel Playit is not serving has no address to wait for: say why instead.
         PlayitStatus.BlockedKey(_tunnelBlocked) ??
         (TunnelState == TunnelAddressState.Ready
@@ -176,7 +195,7 @@ public sealed partial class ServerTunnelViewModel : ObservableObject
     /// <summary>Shows how reachable the server is: see <see cref="ReachabilitySignal"/>.</summary>
     internal void UpdateSignal()
     {
-        var signal = ReachabilitySignal.For(_host.State(), Config.PlayitEnabled, PlayitState);
+        var signal = ReachabilitySignal.For(_host.State(), Config.PlayitEnabled && !UsesOwnAddress, PlayitState);
 
         SignalBrush = signal.Kind switch
         {
@@ -189,14 +208,13 @@ public sealed partial class ServerTunnelViewModel : ObservableObject
         ShowTunnelWarning = signal.ShowTunnelWarning;
     }
 
-    [RelayCommand(CanExecute = nameof(HasTunnelAddress))]
-    private async Task CopyTunnelAddress()
+    [RelayCommand(CanExecute = nameof(HasPublicAddress))]
+    private async Task CopyPublicAddress()
     {
-        if (string.IsNullOrEmpty(TunnelAddress)) return;
-        await Shell.Window.CopyAsync(TunnelAddress);
+        if (PublicAddress is { Length: > 0 } address) await Shell.Window.CopyAsync(address);
     }
 
-    private bool HasTunnelAddress => !string.IsNullOrEmpty(TunnelAddress);
+    private bool HasPublicAddress => !string.IsNullOrEmpty(PublicAddress);
 
     partial void OnTunnelAddressChanged(string? value)
     {
@@ -206,7 +224,8 @@ public sealed partial class ServerTunnelViewModel : ObservableObject
             Config.TunnelAddress = normalized;
             _host.Save();
         }
-        CopyTunnelAddressCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(PublicAddress));
+        CopyPublicAddressCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>

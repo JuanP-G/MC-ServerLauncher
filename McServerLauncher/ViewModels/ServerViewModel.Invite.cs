@@ -21,7 +21,7 @@ public partial class ServerViewModel
     private void CreateInvite()
     {
         Invite = new InviteViewModel(Config, new InviteHost(
-            JavaAddress: () => Tunnel.TunnelAddress,
+            JavaAddress: () => Tunnel.PublicAddress,
             BedrockHost: () => Crossplay.BedrockHost,
             BedrockPort: () => Crossplay.BedrockPortText,
             BuildPack: (path, ct) => Mods.Export.BuildModpackAsync(path, includeEverything: false, ct)));
@@ -41,7 +41,7 @@ public partial class ServerViewModel
 
     private void OnAddressChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(ServerTunnelViewModel.TunnelAddress) or nameof(CrossplayViewModel.BedrockHost)
+        if (e.PropertyName is nameof(ServerTunnelViewModel.PublicAddress) or nameof(CrossplayViewModel.BedrockHost)
             or nameof(CrossplayViewModel.BedrockPortText))
             UiThread.Run(Invite.AddressesChanged);
     }

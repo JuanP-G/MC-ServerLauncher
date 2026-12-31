@@ -51,6 +51,10 @@ public static class JavaAddress
         return (host, 25565);
     }
 
+    /// <summary>Whether somebody could type <paramref name="text"/> in the game: not a link, no spaces.</summary>
+    public static bool IsAddress(string text) =>
+        !text.Any(ch => char.IsWhiteSpace(ch) || ch is '/' or '\\' or '@') && TrySplitAddress(text, out _, out _);
+
     /// <summary>
     /// Splits <c>host</c>, <c>host:port</c>, <c>[v6]</c>, <c>[v6]:port</c> or a bare IPv6 address (which
     /// has no port: its colons are part of it). False when what follows a colon is not a port.

@@ -337,7 +337,7 @@ void SceneInternet()
     survival.Tunnel.TunnelAddress = "survival-friends.gl.joinmc.link";
     survival.Tunnel.TunnelState = TunnelAddressState.Ready;
     rec.Hold(900);
-    var copy = rec.Find<Button>(b => b.Command == survival.Tunnel.CopyTunnelAddressCommand);
+    var copy = rec.Find<Button>(b => b.Command == survival.Tunnel.CopyPublicAddressCommand);
     rec.ClickOn(copy);
     rec.Hold(700);
     var copyAt = rec.Center(copy);

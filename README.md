@@ -414,12 +414,15 @@ stays where it is, also when you come from an earlier version (installers up to 
   Playit versions keep their key to themselves: the app then asks Playit's own service for its tunnels and shows them, and
   changing them is done on playit.gg. That service does not tell their names: **Show names** reads them with
   administrator permission, only if you want. On Linux your user has to be in the `playit` group; the card gives the command if it is not.
+- **Your own address** — if you opened the port on your router, write your IP or domain on the server's *Network and
+  access* page: the app shows it, copies it, puts it in the invitations and tests it instead of Playit's. It does not
+  open the port for you, and it is for Java players.
 - **Playit network** — a line in **Tunnels** says whether Playit's network is healthy and where you
   connect through; **View Playit network** opens all 22 regions with your ping to each, the datacenter that
   answers, and which ones are rerouted (served from another datacenter) or not answering. Your region is
   marked, and **Copy ping test** gives you a link to send a friend who lags. No account needed.
 - **Connection test** — **Test connection** on the Playit card measures each stretch on its own — your
-  server, your internet (latency, download and upload, via Cloudflare), the Java tunnel and, with crossplay,
+  server, your internet (latency, download and upload, via Cloudflare), the Java tunnel (or your own address) and, with crossplay,
   whether Geyser is taking Bedrock connections on this PC — and says in one sentence whether lag comes from your PC,
   your line or the tunnel. The technical details
   (min/avg/max, jitter, loss, peak throughput, samples) are one click away, with a report to copy. The speed
@@ -643,7 +646,8 @@ project's own proxy, a Cloudflare Worker that adds the partner key and stores ne
 website (`mc-server-launcher.vercel.app`, with `juanp-g.github.io` as a fallback), which serves the signed
 file of [announcements](https://juanp-g.github.io/MC-ServerLauncher/docs/articles/announcements.html):
 a request without your version, language or any identifier, once after start and every 5 minutes (a few hundred bytes when nothing changed), and none at all
-if you turn **Show announcements** off in Settings. Which notices apply to you is decided on your computer.
+if you turn **Show announcements** off in Settings. Which notices apply to you is decided on your computer. **Cloudflare** is only asked when you run the
+connection test: for the speed, and for the port behind the name of your tunnel or of your own domain.
 
 **Extra Java flags:** there is no field for them in the app, but each server in `servers.json` has an
 `ExtraJvmArgs` entry (empty by default) that is added to the Java command line after the memory flags, for

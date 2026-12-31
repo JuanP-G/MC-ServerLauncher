@@ -53,7 +53,10 @@ public enum ConfigEffect
     RecheckFirewall = 1 << 11,
 
     /// <summary>Ask again which tunnel address goes with the server, Java and Bedrock.</summary>
-    RefreshTunnels = 1 << 12
+    RefreshTunnels = 1 << 12,
+
+    /// <summary>Show, copy and send the owner's own address, or Playit's again.</summary>
+    RefreshOwnAddress = 1 << 13
 }
 
 /// <summary>
@@ -219,6 +222,7 @@ public static class ServerConfigEffects
             ConfigEffect.RefreshSignal | ConfigEffect.RefreshTunnels),
 
         new(nameof(ServerConfig.TunnelAddress), None, None, ConfigEffect.MirrorTunnelAddress),
+        new(nameof(ServerConfig.OwnAddress), None, None, ConfigEffect.RefreshOwnAddress),
 
         // The backups tab shows each limit against what is there, and when the next one is due.
         // Read when a backup is made or pruned, and by the timer on its next tick, so none of them

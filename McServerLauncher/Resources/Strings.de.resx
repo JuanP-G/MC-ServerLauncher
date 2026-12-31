@@ -1363,7 +1363,7 @@ Die Dateien befinden sich im Ordner "{4}" dieses Pakets.</value></data>
   <data name="Net_LocalOffDetail" xml:space="preserve"><value>Starte ihn, um ihn zu testen.</value></data>
   <data name="Net_NeedsServer" xml:space="preserve"><value>Braucht einen laufenden Server.</value></data>
   <data name="Net_NoTunnel" xml:space="preserve"><value>Kein Playit-Tunnel</value></data>
-  <data name="Net_NoTunnelDetail" xml:space="preserve"><value>Dieser Server hat keine Playit-Adresse: Man kommt nur aus deinem Netzwerk hinein.</value></data>
+  <data name="Net_NoTunnelDetail" xml:space="preserve"><value>Dieser Server hat weder eine Playit-Adresse noch eine eigene: Man kommt nur aus deinem Netzwerk hinein.</value></data>
   <data name="Net_LocalGood" xml:space="preserve"><value>Der Server antwortet</value></data>
   <data name="Net_LocalGoodDetail" xml:space="preserve"><value>Dein PC antwortet Minecraft sofort.</value></data>
   <data name="Net_LocalFair" xml:space="preserve"><value>Der Server antwortet langsam</value></data>
@@ -1996,7 +1996,7 @@ Bitte darum, Esc zu drücken und in „Weltoptionen“ „Lokales Netzwerk“ ei
   <data name="Uptime_MsFmt" xml:space="preserve"><value>{0} min {1} s</value></data>
   <data name="Invite_Button" xml:space="preserve"><value>Einladen</value></data>
   <data name="Tip_Invite" xml:space="preserve"><value>Schick einem Freund Adresse, Version und Mods in einer einzigen Nachricht</value></data>
-  <data name="Tip_InviteNoAddress" xml:space="preserve"><value>Es gibt noch keine Adresse zum Verschicken: Dieser Server hat keinen Tunnel</value></data>
+  <data name="Tip_InviteNoAddress" xml:space="preserve"><value>Es gibt noch keine Adresse zum Verschicken: Dieser Server hat weder Tunnel noch eigene Adresse</value></data>
   <data name="Invite_Title" xml:space="preserve"><value>Einen Freund einladen</value></data>
   <data name="Invite_Who" xml:space="preserve"><value>Womit spielt er oder sie?</value></data>
   <data name="Invite_ForJava" xml:space="preserve"><value>Minecraft am PC (Java)</value></data>
@@ -2071,4 +2071,15 @@ Bitte darum, Esc zu drücken und in „Weltoptionen“ „Lokales Netzwerk“ ei
   <data name="Chat_Online" xml:space="preserve"><value>Gerade online</value></data>
   <data name="Chat_Nobody" xml:space="preserve"><value>Gerade ist niemand online.</value></data>
   <data name="Chat_PersonTip" xml:space="preserve"><value>Profil ansehen</value></data>
+  <data name="Cfg_OwnAddress" xml:space="preserve"><value>Eigene Adresse</value></data>
+  <data name="Cfg_OwnAddressDesc" xml:space="preserve"><value>Wenn deine Freunde über deine IP oder Domain beitreten, trag sie hier ein: Die App nutzt sie statt der Playit-Adresse. Der Port muss am Router offen sein; ist es nicht 25565, häng ihn an: 203.0.113.5:25570.</value></data>
+  <data name="Cfg_OwnAddressBad" xml:space="preserve"><value>Das ist keine Adresse. Gib eine IP oder Domain ein, ohne http:// und ohne Leerzeichen.</value></data>
+  <data name="Tunnel_StateOwn" xml:space="preserve"><value>Deine eigene Adresse: Freunde können beitreten, wenn der Port am Router offen ist.</value></data>
+  <data name="Tunnel_StateOff" xml:space="preserve"><value>Playit ist für diesen Server aus. Wenn deine Freunde über deine IP beitreten, trag sie in den Servereinstellungen unter „Netzwerk und Zugang“ ein.</value></data>
+  <data name="Net_StepOwn" xml:space="preserve"><value>Deine Adresse (Java)</value></data>
+  <data name="Net_RowOwn" xml:space="preserve"><value>Deine Adresse (SLP)</value></data>
+  <data name="Net_OwnGood" xml:space="preserve"><value>Deine Adresse antwortet</value></data>
+  <data name="Net_OwnGoodDetail" xml:space="preserve"><value>Sie führt zu einem Minecraft-Server. Um sicherzugehen, bitte einen Freund, von zu Hause aus beizutreten.</value></data>
+  <data name="Net_OwnNoReply" xml:space="preserve"><value>Deine Adresse antwortet von hier aus nicht</value></data>
+  <data name="Net_OwnNoReplyDetail" xml:space="preserve"><value>Viele Router lassen dich deine eigene IP nicht aus deinem Netzwerk testen. Bitte einen Freund beizutreten; klappt es nicht, prüf den Port am Router.</value></data>
 </root>

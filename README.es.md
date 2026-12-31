@@ -417,12 +417,15 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   muestra, y los cambios se hacen en playit.gg. Ese servicio no dice sus nombres:
   **Ver nombres** los lee con permiso de administrador, solo si tú quieres. En Linux tu usuario tiene que estar en el grupo `playit`; si no lo está, la
   tarjeta te da el comando.
+- **Tu propia dirección** — si abriste el puerto en tu router, escribe tu IP o tu dominio en la página *Red y acceso*
+  del servidor: la app la enseña, la copia, la pone en las invitaciones y la prueba en lugar de la de Playit. No abre
+  el puerto por ti, y es para jugadores de Java.
 - **Red de Playit** — una línea en **Túneles** dice si la red de Playit va bien y por dónde sales;
   **Ver red de Playit** abre las 22 regiones con tu ping a cada una, el centro de datos que responde y cuáles
   van redirigidas (las atiende otro centro de datos) o no responden. Tu región va marcada y **Copiar prueba
   de ping** te da un enlace para pasárselo a un amigo con lag. No hace falta cuenta.
 - **Prueba de conexión** — **Probar conexión** en la tarjeta de Playit mide cada tramo por separado —tu
-  servidor, tu internet (latencia, bajada y subida, con Cloudflare), el túnel de Java y, con crossplay, si
+  servidor, tu internet (latencia, bajada y subida, con Cloudflare), el túnel de Java (o tu propia dirección) y, con crossplay, si
   Geyser acepta conexiones de Bedrock en este PC— y dice en una frase si el retraso viene de tu PC, de tu línea
   o del túnel. Los detalles técnicos (mín/media/máx,
   jitter, pérdida, pico de transmisión, muestras) están a un clic, con un informe para copiar. La parte de
@@ -649,7 +652,8 @@ proxy propio del proyecto, un Worker de Cloudflare que añade la clave de socio 
 propia web del proyecto (`mc-server-launcher.vercel.app`, con `juanp-g.github.io` de respaldo), que sirve el
 archivo firmado de [anuncios](https://juanp-g.github.io/MC-ServerLauncher/docs/articles/announcements.es.html):
 una petición sin tu versión, tu idioma ni ningún identificador, una vez al arrancar y cada 5 minutos (unos cientos de bytes si nada cambió), y ninguna
-si desactivas **Mostrar anuncios** en Ajustes. Qué avisos te tocan se decide en tu equipo.
+si desactivas **Mostrar anuncios** en Ajustes. Qué avisos te tocan se decide en tu equipo. A **Cloudflare** solo se le pregunta cuando haces la prueba
+de conexión: por la velocidad, y por el puerto que hay tras el nombre de tu túnel o de tu propio dominio.
 
 **Flags de Java extra:** la app no tiene un campo para ellos, pero cada servidor de `servers.json` tiene
 una entrada `ExtraJvmArgs` (vacía por defecto) que se añade a la línea de comandos de Java tras los flags

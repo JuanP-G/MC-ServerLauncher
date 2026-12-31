@@ -379,6 +379,12 @@ void SceneViews()
         var status = creative.Tunnel.PlayitStatusText;
         creative.Tunnel.PlayitStatusText = L.Get("Playit_ActiveBg"); rec.Settle(300); Shot($"server-long-{width}");
         creative.Tunnel.PlayitStatusText = status;
+        creative.Config.OwnAddress = "play.example.net"; rec.Settle(300); Shot($"server-own-{width}");
+        Hidden.Call(main.Detail, "OpenSettings", creative, ServerSettingsPage.Network); rec.Settle(800);
+        w.GetVisualDescendants().OfType<TextBox>().Single(t => t.Name == "OwnAddressBox").BringIntoView();
+        rec.Settle(400); Shot($"settings-own-{width}");
+        Hidden.Call(main.Detail, "CloseSettings"); rec.Settle(300);   // the tabs are not there under the settings
+        Reset(creative); creative.Config.OwnAddress = null; rec.Settle(300);
         TurnedAway(creative, "lost connection: You are not white-listed on this server!");
         rec.Settle(300); Shot($"notice-{width}");
         creative.Invite.OpenCommand.Execute(null);
@@ -486,7 +492,7 @@ void SceneInternet()
     survival.Tunnel.TunnelAddress = "survival-friends.gl.joinmc.link";
     survival.Tunnel.TunnelState = TunnelAddressState.Ready;
     rec.Hold(900);
-    var copy = rec.Find<Button>(b => b.Command == survival.Tunnel.CopyTunnelAddressCommand);
+    var copy = rec.Find<Button>(b => b.Command == survival.Tunnel.CopyPublicAddressCommand);
     rec.ClickOn(copy);
     rec.Hold(700);
     var copyAt = rec.Center(copy);

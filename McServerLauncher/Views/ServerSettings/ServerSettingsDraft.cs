@@ -189,6 +189,11 @@ public sealed class ServerSettingsDraft
             problems.Add(new(ServerSettingsPage.Network,
                 Localizer.Format("Cfg_JavaPortTakenFmt", javaOwner), "server-port"));
 
+        if (!Same(Config, _baseline, nameof(ServerConfig.OwnAddress))
+            && Config.OwnAddress is { } address && !JavaAddress.IsAddress(address))
+            problems.Add(new(ServerSettingsPage.Network, Localizer.Get("Cfg_OwnAddressBad"),
+                nameof(ServerConfig.OwnAddress)));
+
         if (!Same(Config, _baseline, nameof(ServerConfig.FolderPath)) && !Directory.Exists(Config.FolderPath))
             problems.Add(new(ServerSettingsPage.Advanced, Localizer.Get("Msg_FolderNotExist")));
 

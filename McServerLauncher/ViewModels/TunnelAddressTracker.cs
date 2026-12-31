@@ -51,6 +51,14 @@ public sealed class TunnelAddressTracker
     {
         try
         {
+            if (!_config.PlayitEnabled)
+            {
+                // It used to leave the state as it was, which on a server that never had Playit is
+                // "waiting for Playit to publish the address", for ever.
+                _host.RunOnUi(() => _host.SetState(TunnelAddressState.Off));
+                return;
+            }
+
             var port = _properties.GetServerPort(_config.PropertiesPath);
             if (!port.HasValue)
             {
@@ -59,8 +67,6 @@ public sealed class TunnelAddressTracker
                 _host.RunOnUi(() => _host.SetState(TunnelAddressState.NoTunnel));
                 return;
             }
-            if (!_config.PlayitEnabled) return;
-
             // Asked as a list, not for one tunnel, so "could not ask" and "the account has no tunnel
             // on this port" stay apart. The second clears the address: kept on screen after a port
             // move, the old one was as often as not another server's tunnel.
