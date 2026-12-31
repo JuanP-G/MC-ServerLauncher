@@ -1759,7 +1759,7 @@
           "kind": "ipc",
           "tech": {"en": "stdout, one JSON object per line (IPC v3)", "es": "stdout, un objeto JSON por línea (IPC v3)"},
           "simple": {"en": "The agent says what state it is in", "es": "El agente dice en qué estado está"},
-          "ref": {"path": "McServerLauncher/Services/PlayitAgentRunner.cs", "needle": "channel.Receive(line)"},
+          "ref": {"path": "McServerLauncher/Services/PlayitAgentRunner.cs", "needle": "channel?.Receive(line)"},
           "data": {
             "en": "hello → the app subscribes → lifecycle events: running, waiting_for_secret, has_invalid_secret, disabled_over_limit, error",
             "es": "hello → la app se suscribe → eventos de estado: running, waiting_for_secret, has_invalid_secret, disabled_over_limit, error"
