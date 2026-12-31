@@ -46,18 +46,26 @@ public class ProcessLifecycleTests : IDisposable
     }
 
     /// <summary>A program that runs for a minute and never reads its input.</summary>
-    private string DeafServer()
+    private string DeafServer() => Script("deaf", "@ping -n 60 127.0.0.1 >nul", "sleep 60");
+
+    /// <summary>
+    /// A program that ends at once by itself. Killing one that has only just started can leave behind
+    /// the child it was creating, suspended and holding the output of whoever runs the tests.
+    /// </summary>
+    private string ShortServer() => Script("short", "@exit /b 0", "exit 0");
+
+    private string Script(string name, string windows, string unix)
     {
         if (OperatingSystem.IsWindows())
         {
-            File.WriteAllText(Path.Combine(_dir, "deaf.cmd"), "@ping -n 60 127.0.0.1 >nul\r\n");
-            return "deaf.cmd";
+            File.WriteAllText(Path.Combine(_dir, name + ".cmd"), windows + "\r\n");
+            return name + ".cmd";
         }
 
-        var script = Path.Combine(_dir, "deaf.sh");
-        File.WriteAllText(script, "#!/bin/sh\nsleep 60\n");
+        var script = Path.Combine(_dir, name + ".sh");
+        File.WriteAllText(script, $"#!/bin/sh\n{unix}\n");
         File.SetUnixFileMode(script, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        return "deaf.sh";
+        return name + ".sh";
     }
 
     [Fact]
@@ -80,6 +88,30 @@ public class ProcessLifecycleTests : IDisposable
         {
             try { Process.GetProcessById(pid).Kill(entireProcessTree: true); } catch { /* gone */ }
         }
+    }
+
+    /// <remarks>
+    /// The line that marks a server as running looks at the state and changes it under the lock. The end
+    /// of the process wrote Stopped without it, so it could land between the two and be overwritten: a
+    /// server that no longer existed stayed as running. Here somebody else asks for the lock while
+    /// Stopped is being announced, and has to wait.
+    /// </remarks>
+    [Fact]
+    public async Task NobodyChangesTheStateWhileTheEndOfAServerIsWrittenDown()
+    {
+        using var manager = new ServerProcessManager();
+        var gotIn = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        manager.StateChanged += state =>
+        {
+            if (state != ServerState.Stopped) return;
+            var other = Task.Factory.StartNew(() => manager.CurrentProcess, TaskCreationOptions.LongRunning);
+            gotIn.TrySetResult(other.Wait(TimeSpan.FromMilliseconds(300)));
+        };
+
+        manager.Start(new ServerConfig { Name = "short", FolderPath = _dir, Type = ServerType.Pumpkin, JarFile = ShortServer() });
+
+        Assert.False(await gotIn.Task.WaitAsync(TimeSpan.FromSeconds(30)));
+        Assert.Equal(ServerState.Stopped, manager.State);
     }
 
     [Theory]

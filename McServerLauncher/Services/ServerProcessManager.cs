@@ -275,24 +275,32 @@ public sealed partial class ServerProcessManager : IDisposable
         OutputReceived?.Invoke(line, notice ? ConsoleSource.Stdout : ConsoleSource.Stderr);
     }
 
+    /// <summary>The process is gone: whatever the state was, it is Stopped now.</summary>
+    /// <remarks>
+    /// Looked at and set under the lock, like <see cref="PromoteToRunning"/> and <see cref="StopAsync"/>
+    /// do. Set outside it, Stopped could land between the look and the change of a server that printed
+    /// its "Done" line as it died, and be overwritten: it stayed as Running with no process behind.
+    /// Announced under it too, so the next start cannot say Starting before this has said Stopped.
+    /// </remarks>
     private void OnProcessExited(object? sender, EventArgs e)
     {
-        // Capture BEFORE resetting to Stopped: State == Stopping means WE asked it to stop (either
-        // the graceful "stop" command worked, or we killed it ourselves after a timeout); anything
-        // else (Running, or Starting if it dies mid-boot) means it exited on its own — a crash.
-        var wasRequested = State == ServerState.Stopping;
         int? exitCode = null;
         try { exitCode = (sender as Process)?.ExitCode; }
         catch { /* not always available; best-effort */ }
 
         OutputReceived?.Invoke(Localizer.Get("Msg_ServerStopped"), ConsoleSource.Launcher);
+        bool wasRequested;
         lock (_lock)
         {
+            // Capture BEFORE resetting to Stopped: State == Stopping means WE asked it to stop (either
+            // the graceful "stop" command worked, or we killed it ourselves after a timeout); anything
+            // else (Running, or Starting if it dies mid-boot) means it exited on its own — a crash.
+            wasRequested = State == ServerState.Stopping;
             CloseCommandPipe();
             _process?.Dispose();
             _process = null;
+            State = ServerState.Stopped;
         }
-        State = ServerState.Stopped;
 
         if (!wasRequested)
             UnexpectedExit?.Invoke(exitCode);
