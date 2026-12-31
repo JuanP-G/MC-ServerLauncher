@@ -247,29 +247,107 @@ public class MemoryProfileTests
     }
 }
 
-/// <summary>The memory set aside by the servers already running.</summary>
-public class MemoryBudgetTests
+/// <summary>The memory set aside by the servers running or getting ready to.</summary>
+/// <remarks>
+/// The budget is the app's, and other tests start servers meanwhile: nothing here counts on being
+/// alone in it. The ceilings that have to be told apart are single bits far above any real one.
+/// </remarks>
+public sealed class MemoryBudgetTests : IDisposable
 {
+    private const long BitA = 1L << 40, BitB = 1L << 41;
+
+    private readonly string _a = "budget-a-" + Guid.NewGuid().ToString("N");
+    private readonly string _b = "budget-b-" + Guid.NewGuid().ToString("N");
+
+    public void Dispose()
+    {
+        MemoryBudget.Release(_a);
+        MemoryBudget.Release(_b);
+    }
+
+    private static MemoryPlan Ceiling(long mb) => new(MemoryMode.Manual, mb, [], MemoryCeilingReason.Manual, false);
+
+    private static bool Has(long total, long bit) => (total & bit) != 0;
+
     [Fact]
     public void AServerDoesNotCountAgainstItself()
     {
-        var a = "budget-a-" + Guid.NewGuid().ToString("N");
-        var b = "budget-b-" + Guid.NewGuid().ToString("N");
-        try
+        MemoryBudget.PlanAndReserve(_a, _ => Ceiling(BitA));
+        long seenByB = 0, seenByAAgain = 0;
+        MemoryBudget.PlanAndReserve(_b, others => { seenByB = others; return Ceiling(BitB); });
+        MemoryBudget.PlanAndReserve(_a, others => { seenByAAgain = others; return Ceiling(BitA); });
+
+        Assert.True(Has(seenByB, BitA));
+        Assert.True(Has(seenByAAgain, BitB));
+        Assert.False(Has(seenByAAgain, BitA));
+
+        MemoryBudget.Release(_b);
+        Assert.False(Has(MemoryBudget.ReservedByOthersMb(_a), BitB));
+        Assert.Null(MemoryBudget.ReservedMb(_b));
+    }
+
+    /// <remarks>B asks while A is still working its plan out, which is when both used to see the same memory.</remarks>
+    [Fact]
+    public async Task ASecondServerWaitsForTheFirstOnesPlan()
+    {
+        using var asked = new ManualResetEventSlim();
+        long seenByB = 0;
+        Task? b = null;
+
+        MemoryBudget.PlanAndReserve(_a, _ =>
         {
-            MemoryBudget.Reserve(a, 4096);
-            MemoryBudget.Reserve(b, 2048);
+            b = Task.Factory.StartNew(() =>
+            {
+                asked.Set();
+                MemoryBudget.PlanAndReserve(_b, others => { seenByB = others; return Ceiling(BitB); });
+            }, TaskCreationOptions.LongRunning);
+            asked.Wait();
+            Assert.False(b.Wait(TimeSpan.FromMilliseconds(200)), "B planned its memory in the middle of A's plan");
+            return Ceiling(BitA);
+        });
+        await b!.WaitAsync(TimeSpan.FromSeconds(20));
 
-            Assert.True(MemoryBudget.ReservedByOthersMb(a) >= 2048);
-            Assert.Equal(MemoryBudget.ReservedByOthersMb(a) - 2048 + 4096, MemoryBudget.ReservedByOthersMb(b));
+        Assert.True(Has(seenByB, BitA));
+    }
 
-            MemoryBudget.Release(b);
-            Assert.Equal(MemoryBudget.ReservedByOthersMb(b) - 4096, MemoryBudget.ReservedByOthersMb(a));
+    [Fact]
+    public void APlanThatFailsSetsNothingAside()
+    {
+        Assert.Throws<InvalidOperationException>(() =>
+            MemoryBudget.PlanAndReserve(_a, _ => throw new InvalidOperationException()));
+
+        Assert.Null(MemoryBudget.ReservedMb(_a));
+    }
+
+    /// <summary>
+    /// Two servers with 150 mods on a 16 GB machine want 8 GB each and there are 8 to share: whoever
+    /// comes second gets the floor, however close together they start.
+    /// </summary>
+    [Fact]
+    public void TwoServersStartedAtOnceDoNotGetTheSameMemory()
+    {
+        var config = new ServerConfig { MemoryMode = MemoryMode.Automatic };
+        MemoryPlan Start(string id, Barrier together)
+        {
+            together.SignalAndWait();
+            return MemoryBudget.PlanAndReserve(id, others => MemoryProfile.Plan(new MemoryInputs(config,
+                new JavaService.JavaRuntime(25, false, true), 150, 16384, others, false)));
         }
-        finally
+
+        for (var i = 0; i < 200; i++)
         {
-            MemoryBudget.Release(a);
-            MemoryBudget.Release(b);
+            using var together = new Barrier(2);
+            MemoryPlan? first = null;
+            var other = new Thread(() => first = Start(_a, together));
+            other.Start();
+            var second = Start(_b, together);
+            other.Join();
+
+            // At most: a server of another test can only leave less to share.
+            Assert.True(first!.CeilingMb + second.CeilingMb <= 8192 + 2560,
+                $"{first.CeilingMb} + {second.CeilingMb} MB");
+            MemoryBudget.Release(_a);
+            MemoryBudget.Release(_b);
         }
     }
 }

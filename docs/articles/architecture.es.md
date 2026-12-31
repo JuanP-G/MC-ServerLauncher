@@ -367,7 +367,7 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   los bits de cada Java junto a su archivo, y `AcceptsFlags` si acepta un juego de flags.
 - **`MemoryProfile`**, **`JvmArgs`**, **`MemoryBudget`** — la memoria con la que arranca un servidor: el
   modo que rige, el techo y los flags para su Java, qué argumentos extra le quitan la decisión a la app, y
-  los techos de los servidores que ya están en marcha (ver *Memoria: automática o manual*).
+  los techos de los servidores en marcha o preparándose (ver *Memoria: automática o manual*).
 - **`GcLogging`**, **`GcLogLine`**, **`GcLogTail`**, **`MemorySessionTracker`**, **`MemoryHistoryStore`**,
   **`ProcessMemory`** — lo que la app mide de un servidor en marcha (ver *Medir la memoria de un servidor*).
 - **`PerformanceParsers`**, **`PerformanceProbe`**, **`PerformanceMonitor`**, **`PerformanceAdvice`**,
@@ -1041,11 +1041,11 @@ primero suelta el listener del encendido bajo demanda (tiene el puerto del servi
 5. **Java** — `EnsureCompatibleJavaAsync` (usa `JavaService` para leer el Java requerido del jar e
    instalarlo si hace falta).
 6. **Memoria, copia y lanzamiento** — fuera del hilo de la interfaz, `PlanMemory` le pregunta a la
-   Java qué es y decide los flags de memoria (ver *Memoria: automática o manual* más abajo); después
-   `BackupCoordinator.StartAsync` toma el mundo (esperando a cualquier copia que siga leyéndolo), hace
-   la copia de arranque si las copias están activadas y el mundo ya no es el de la última copia, reserva
-   el techo en `MemoryBudget` y llama a `ServerProcessManager.Start` **sin soltarlo**, para que ninguna
-   copia se cuele entre medias. Si la copia falla, se dice en la consola y el servidor arranca
+   Java qué es y decide los flags de memoria, y en el mismo paso aparta el techo en `MemoryBudget` (ver
+   *Memoria: automática o manual* más abajo); después `BackupCoordinator.StartAsync` toma el mundo
+   (esperando a cualquier copia que siga leyéndolo), hace la copia de arranque si las copias están
+   activadas y el mundo ya no es el de la última copia, y llama a `ServerProcessManager.Start` **sin
+   soltarlo**, para que ninguna copia se cuele entre medias. Si la copia falla, se dice en la consola y el servidor arranca
    igualmente. La línea de comandos es los flags de memoria, los flags que añade la propia app
    (`ImpliedJvmFlags`), los `ExtraJvmArgs` del servidor y el jar (o el fichero de argumentos de
    Forge/NeoForge modernos); los argumentos extra van detrás de los de la app, así que los valores del
@@ -1058,7 +1058,7 @@ tanto, así que `IsPreparing` está activo del primer paso al último: la lista 
 *Preparando…* en ámbar, Iniciar y Restaurar no están
 disponibles, y un segundo arranque (otro intento de entrar con el servidor dormido, un auto-reinicio)
 no hace nada (`StartPreparationTests`). Si algún paso para el arranque, el listener del encendido bajo
-demanda se vuelve a levantar
+demanda se vuelve a levantar y la memoria apartada se devuelve
 (`finally`). La salida de la
 consola llega de vuelta por el evento `OutputReceived` hacia `ConsoleLines`, **por lotes**: las líneas de
 los hilos del proceso se encolan y una sola tarea del dispatcher se lleva todas las que llegaron antes de
@@ -1098,11 +1098,13 @@ una función pura, y `ServerResourcesViewModel.PlanMemory` reúne lo que necesit
   (con 768 MB el servidor de prueba se quedó sin memoria, con 1 GB el tick sufrió): 4 GB hasta 30 mods
   (Vanilla, Paper y Purpur cuentan como ninguno), 6 GB hasta 100 y 8 GB por encima. Un servidor pasado por
   la actualización conserva su `MaxRamGb` antiguo si es mayor.
-- **El presupuesto.** `MemoryBudget` guarda los techos de los servidores en marcha; entre todos pueden usar
+- **El presupuesto.** `MemoryBudget` guarda los techos de los servidores en marcha o preparándose; entre todos pueden usar
   la mitad del equipo (`SystemMemory.TotalMb`), o todo menos 2 GB con *Este PC es solo para servidores* en
   Ajustes (`MemoryPreferences.DedicatedMachine`). Un servidor que no cabe recibe lo que queda, nunca menos
   de un suelo (1,5 GB, 2,5 GB con mods), y nunca se le impide arrancar. Los servidores en Manual reservan su
-  `MaxRamGb`.
+  `MaxRamGb`. Mirar lo que queda y cogerlo es un solo paso, `MemoryBudget.PlanAndReserve`: por separado, dos
+  servidores arrancados casi a la vez veían la misma memoria libre y recibían los dos toda. Un arranque que
+  acaba sin proceso devuelve su parte (`MemoryReservationTests`).
 - **Migración.** `MemoryMode` admite null: null es un servidor guardado antes de que existiera la elección.
   Funciona en Automática y enseña una banda de una línea en su cabecera (`ShowMemoryNotice`) con
   *Entendido* y *Volver a manual (mín–máx GB)*; Automática nunca escribe `MinRamGb`/`MaxRamGb`, así que la

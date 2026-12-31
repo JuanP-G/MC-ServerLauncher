@@ -278,9 +278,8 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>Starts the servers marked to start with the app, one after another.</summary>
     /// <remarks>
-    /// In turn, not together: each start decides its memory from what is free and takes a backup
-    /// first, and two of them doing that at the same moment would size against the same free memory
-    /// and read the disk twice over.
+    /// In turn, not together: each start takes a backup first, and two of them at the same moment
+    /// would read the disk twice over. It also gives the memory out in the order of the list.
     /// </remarks>
     private async Task StartMarkedServersAsync()
     {

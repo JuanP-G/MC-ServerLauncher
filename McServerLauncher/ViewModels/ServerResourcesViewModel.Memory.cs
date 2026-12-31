@@ -51,6 +51,11 @@ public sealed partial class ServerResourcesViewModel
     /// Decides what this start gets, and the console lines that say so. Off the UI thread: it may
     /// start a JVM twice, once to read what it is and once to check it takes the flags.
     /// </summary>
+    /// <remarks>
+    /// The ceiling is set aside in <see cref="MemoryBudget"/> from here on; whoever asked gives it back
+    /// if the server does not start. Everything slow is worked out before taking the budget, or after
+    /// letting go of it: dropping flags does not change the ceiling.
+    /// </remarks>
     private (MemoryPlan Plan, List<string> Notes) PlanMemory()
     {
         var config = Config;
@@ -70,8 +75,10 @@ public sealed partial class ServerResourcesViewModel
         var boost = history.TakeNextStartBoost();
         var learned = MemoryLearner.Next(history.Sessions, MemoryProfile.FloorMb(mods),
             MemoryProfile.EstimateCeilingMb(mods));
-        var plan = MemoryProfile.Plan(new MemoryInputs(config, java, mods, SystemMemory.TotalMb(),
-            MemoryBudget.ReservedByOthersMb(config.Id), MemoryPreferences.DedicatedMachine, boost, learned));
+        var inputs = new MemoryInputs(config, java, mods, SystemMemory.TotalMb(), 0,
+            MemoryPreferences.DedicatedMachine, boost, learned);
+        var plan = MemoryBudget.PlanAndReserve(config.Id,
+            others => MemoryProfile.Plan(inputs with { ReservedByOthersMb = others }));
 
         _runJavaMajor = java.Major;
         _runModCount = mods;

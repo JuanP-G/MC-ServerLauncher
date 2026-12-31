@@ -36,7 +36,7 @@ public enum MemoryCeilingReason
 /// <param name="Java">The Java it starts on.</param>
 /// <param name="ModCount">Jars in its <c>mods</c> folder; 0 for servers without mods.</param>
 /// <param name="TotalRamMb">The machine's memory. 0 when unknown, which disables the budget.</param>
-/// <param name="ReservedByOthersMb">Ceilings of the other servers running right now.</param>
+/// <param name="ReservedByOthersMb">Ceilings of the other servers running or getting ready to.</param>
 /// <param name="Dedicated">The machine is only for servers ("Este PC es solo para servidores").</param>
 /// <param name="BoostMb">A one-off raise for this start, asked for from the Performance page. Never saved as the server's ceiling.</param>
 /// <param name="Learned">What the server's history says it needs, or null while it says nothing.</param>
