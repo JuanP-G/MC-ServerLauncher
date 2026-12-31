@@ -101,6 +101,9 @@ public sealed partial class ServerPlayersViewModel : ObservableObject, IPlayerAd
     /// <summary>Players connected right now (live, read from the console).</summary>
     public BulkObservableCollection<string> ConnectedPlayers { get; } = new();
 
+    /// <summary>How many of them are people: <see cref="PlayitProbe"/> is on the list and is not one.</summary>
+    internal int PeopleOnline => PlayitProbe.PeopleIn(ConnectedPlayers);
+
     /// <summary>Operators (ops.json).</summary>
     public BulkObservableCollection<string> OpPlayers { get; } = new();
 
@@ -149,8 +152,8 @@ public sealed partial class ServerPlayersViewModel : ObservableObject, IPlayerAd
             SnapshotOnline();
             _host.CountChanged();
             _host.Joined(joined);
-            _host.Notify(NotificationKind.PlayerJoined,
-                Localizer.Format("Notif_PlayerJoinedFmt", joined));
+            if (!PlayitProbe.Is(joined))
+                _host.Notify(NotificationKind.PlayerJoined, Localizer.Format("Notif_PlayerJoinedFmt", joined));
             return;
         }
 
@@ -160,7 +163,8 @@ public sealed partial class ServerPlayersViewModel : ObservableObject, IPlayerAd
             ConnectedPlayers.Remove(left);
             SnapshotOnline();
             _host.CountChanged();
-            _host.Notify(NotificationKind.PlayerLeft, Localizer.Format("Notif_PlayerLeftFmt", left));
+            if (!PlayitProbe.Is(left))
+                _host.Notify(NotificationKind.PlayerLeft, Localizer.Format("Notif_PlayerLeftFmt", left));
             return;
         }
 

@@ -1943,6 +1943,15 @@ vuelve a empezar. Si dice que no hay nadie, se para. **No contestar no es una re
 consola, como antes, y una respuesta sin número de jugadores es «sin respuesta», nunca cero
 (`SlpReply.PlayersKnown`). Lo fijan `IdleShutdownControllerTests` e `IdleAsksTheServerTests`.
 
+**El visitante de Playit no es una persona.** Una cuenta llamada `PlayitProbe` entra cada pocas horas en
+los servidores con túnel para buscar malware en sus paquetes de recursos. `PlayitProbe` (la clase) la
+distingue por el nombre: no lanza aviso al entrar ni al salir, ni cuando la lista blanca la rechaza; no
+cuenta para el reloj de inactividad (también se descuenta de lo que responde el servidor, pero solo
+mientras la consola la muestra dentro), y no despierta un servidor dormido, haya lista blanca o no. La
+lista de jugadores, el historial y la consola la siguen mostrando, porque en un servidor con
+`online-mode=false` cualquiera puede usar ese nombre, y no se le impide entrar, porque no se sabe qué
+hace Playit con un servidor que la rechaza.
+
 **Despertar** es `WakeOnDemandListener`, que ocupa el puerto del servidor mientras este está parado y
 habla la parte pequeña y estable del protocolo de Minecraft necesaria para ser honesto al respecto:
 el handshake, el estado de la lista de servidores (para que la lista muestre *"Apagado · entra para
