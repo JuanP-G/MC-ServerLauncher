@@ -303,6 +303,12 @@ are no hard-coded machine paths.
 
 ## Key services
 
+- **`ProgramOutput`** — reads what a program that stays open prints (each server and the Playit agent), line by
+  line, on two background threads of its own. Not with `Process.BeginOutputReadLine`: on Windows it keeps two
+  threads of the pool while the program runs, and the pool starts with one per processor. With four processors
+  a new job of the app waited 2.5 s for its turn after starting three servers, and 0.5 s each time the pool
+  shrank back; now it does not wait (`ProgramOutputTests`). Installers, which end soon and whose output has to
+  be waited for, still use the framework's.
 - **`ServerProcessManager`** — owns the `java` process lifecycle: starts it (no console window),
   redirects stdin/stdout/stderr, re-emits each output line via an event, and stops it cleanly by
   sending `stop` (with a kill fallback). The kill waits `ServerViewModel.StopTimeout` (60 s), one

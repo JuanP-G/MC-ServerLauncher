@@ -149,8 +149,6 @@ public sealed partial class ServerProcessManager : IDisposable
             foreach (var arg in args) psi.ArgumentList.Add(arg);
 
             _process = new Process { StartInfo = psi, EnableRaisingEvents = true };
-            _process.OutputDataReceived += OnStandardOutput;
-            _process.ErrorDataReceived += OnStandardError;
             _process.Exited += OnProcessExited;
 
             // "Native" here means Pumpkin's console. Horizon logs the way a Java server does.
@@ -166,8 +164,7 @@ public sealed partial class ServerProcessManager : IDisposable
             try
             {
                 _process.Start();
-                _process.BeginOutputReadLine();
-                _process.BeginErrorReadLine();
+                ReadOutput(_process);
                 _commands = new ServerCommandPipe(_process);
                 // The server stays "Starting" until it reports it finished loading;
                 // OnStandardOutput promotes it to Running when it sees the "Done (...)!" line.
@@ -182,11 +179,27 @@ public sealed partial class ServerProcessManager : IDisposable
         }
     }
 
-    private void OnStandardOutput(object sender, DataReceivedEventArgs e)
+    /// <summary>Reads both streams of the server that has just started (see <see cref="ProgramOutput"/>).</summary>
+    /// <remarks>
+    /// Each line is taken only while that process is still the current one: what is left to read of a run
+    /// that ended must not speak for the next, whose "Done" line it could be taken for.
+    /// </remarks>
+    private void ReadOutput(Process process)
     {
-        if (e.Data is null) return;
+        void Read(StreamReader stream, string threadName, Action<string> onLine) =>
+            ProgramOutput.Read(stream, threadName, line =>
+            {
+                if (ReferenceEquals(Volatile.Read(ref _process), process)) onLine(line);
+            });
+
+        Read(process.StandardOutput, "Server output", OnStandardOutput);
+        Read(process.StandardError, "Server errors", OnStandardError);
+    }
+
+    private void OnStandardOutput(string raw)
+    {
         // Paper colours its output with ANSI sequences, which hide a player's name from every detector.
-        var line = AnsiEscapes.Strip(e.Data);
+        var line = AnsiEscapes.Strip(raw);
         if (_native)
         {
             OnNativeOutput(line);
@@ -267,10 +280,9 @@ public sealed partial class ServerProcessManager : IDisposable
     /// Deliberately does not promote the state to Running: "Done (" belongs on standard output, and
     /// a server that printed it on the error stream would not be a server that finished starting.
     /// </remarks>
-    private void OnStandardError(object sender, DataReceivedEventArgs e)
+    private void OnStandardError(string raw)
     {
-        if (e.Data is null) return;
-        var line = AnsiEscapes.Strip(e.Data);
+        var line = AnsiEscapes.Strip(raw);
         var notice = _horizon && HorizonConsole.IsNotice(line);
         OutputReceived?.Invoke(line, notice ? ConsoleSource.Stdout : ConsoleSource.Stderr);
     }

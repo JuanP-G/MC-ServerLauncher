@@ -319,6 +319,12 @@ mundo. No hay rutas fijas del equipo en el código.
 
 ## Servicios clave
 
+- **`ProgramOutput`** — lee lo que imprime un programa que se queda abierto (cada servidor y el agente de Playit),
+  línea a línea, en dos hilos propios en segundo plano. No con `Process.BeginOutputReadLine`: en Windows se
+  queda con dos hilos del pool mientras el programa funciona, y el pool empieza con uno por procesador. Con
+  cuatro procesadores, un trabajo nuevo de la app esperaba 2,5 s su turno tras arrancar tres servidores, y
+  0,5 s cada vez que el pool volvía a encoger; ahora no espera (`ProgramOutputTests`). Los instaladores, que
+  acaban pronto y cuya salida hay que esperar, siguen usando lo del framework.
 - **`ServerProcessManager`** — gestiona el ciclo de vida del proceso `java`: lo arranca (sin ventana
   de consola), redirige stdin/stdout/stderr, reemite cada línea por un evento y lo detiene de forma
   limpia enviando `stop` (con kill de respaldo). El kill espera `ServerViewModel.StopTimeout` (60 s),
