@@ -657,7 +657,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         };
     }
 
-    private void OnServerStateChanged(ServerState state) => UiThread.Run(() =>
+    internal void OnServerStateChanged(ServerState state) => UiThread.Run(() =>
     {
         var previous = State;
         State = state;
@@ -683,7 +683,11 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             _statsTimer.Stop();
             _autoBackupTimer.Stop();
             Resources.EndPerformanceWatch();
-            MemoryBudget.Release(Config.Id);
+
+            // Queued from the process's thread, so on a Restart it can get here once the next start
+            // has already set its own memory aside, which is not this run's to give back. That start
+            // gives it back itself if it does not end in a process.
+            if (!IsPreparing) MemoryBudget.Release(Config.Id);
 
             // From Stopping, the app or the console asked for it; from anything else, it ended by itself.
             Resources.FinishRun(previous == ServerState.Stopping ? SessionEnd.Stopped : SessionEnd.Crashed);
@@ -1020,6 +1024,11 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             // go of on purpose then, and taking the port again would answer for a server that is gone.
             if (!_process.IsRunning && shutdowns == _shutdowns) _wake.Start();
 
+            // However the start was given up (a refused step, an error, the app closing), here and
+            // nowhere else: memory left set aside would be missing for the other servers until the
+            // app was restarted.
+            if (!_process.IsRunning) MemoryBudget.Release(Config.Id);
+
             IsPreparing = false;
         }
     }
@@ -1127,14 +1136,13 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     /// world, skipped when the world is still the last backup's, and the JVM launched before
     /// anything else may read it: see <see cref="BackupCoordinator.StartAsync"/>.
     /// </remarks>
-    /// <param name="plan">The memory the run was given.</param>
+    /// <param name="plan">The memory the run was given, already set aside for it.</param>
     /// <param name="shutdowns">The shutdown count seen when the start began; a changed one means the app is closing.</param>
     private Task LaunchAsync(MemoryPlan plan, int shutdowns) =>
         BackupCoordinator.StartAsync(() =>
         {
             if (shutdowns != _shutdowns) return;
             SharedWorld.HandOver(Config);
-            MemoryBudget.Reserve(Config.Id, plan.CeilingMb);
             Resources.BeginMemoryRun(plan);
             try
             {
@@ -1142,7 +1150,6 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             }
             catch
             {
-                MemoryBudget.Release(Config.Id);
                 Resources.AbandonMemoryRun();
                 throw;
             }

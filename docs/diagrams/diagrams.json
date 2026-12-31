@@ -1117,7 +1117,10 @@
             "path": "McServerLauncher/ViewModels/ServerResourcesViewModel.Memory.cs",
             "needle": "internal async Task<MemoryPlan> DecideMemoryAsync"
           },
-          "data": {"en": "Returns MemoryPlan { Flags, CeilingMb }", "es": "Devuelve MemoryPlan { Flags, CeilingMb }"}
+          "data": {
+            "en": "Returns MemoryPlan { Flags, CeilingMb }, with the ceiling already set aside: MemoryBudget.PlanAndReserve(id, plan)",
+            "es": "Devuelve MemoryPlan { Flags, CeilingMb }, con el techo ya apartado: MemoryBudget.PlanAndReserve(id, plan)"
+          }
         },
         {
           "from": "vm",
@@ -1157,11 +1160,7 @@
           "kind": "call",
           "tech": "_process.Start(Config, plan.Flags)",
           "simple": {"en": "Asks for the server to be launched", "es": "Pide lanzar el servidor"},
-          "ref": {"path": "McServerLauncher/ViewModels/ServerViewModel.cs", "needle": "_process.Start(Config, plan.Flags);"},
-          "data": {
-            "en": "First: MemoryBudget.Reserve(Config.Id, plan.CeilingMb)",
-            "es": "Antes: MemoryBudget.Reserve(Config.Id, plan.CeilingMb)"
-          }
+          "ref": {"path": "McServerLauncher/ViewModels/ServerViewModel.cs", "needle": "_process.Start(Config, plan.Flags);"}
         },
         {
           "from": "svc",
