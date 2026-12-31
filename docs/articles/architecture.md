@@ -357,7 +357,7 @@ are no hard-coded machine paths.
   Java's version, VM and word size against its file, and `AcceptsFlags` whether it takes a set of flags.
 - **`MemoryProfile`**, **`JvmArgs`**, **`MemoryBudget`** — the memory a server starts with: the mode in
   effect, the ceiling and the flags for its Java, which extra arguments take the decision away from the
-  app, and the ceilings of the servers already running (see *Memory: automatic or manual*).
+  app, and the ceilings of the servers running or getting ready to (see *Memory: automatic or manual*).
 - **`GcLogging`**, **`GcLogLine`**, **`GcLogTail`**, **`MemorySessionTracker`**, **`MemoryHistoryStore`**,
   **`ProcessMemory`** — what the app measures of a running server (see *Measuring a server's memory*).
 - **`PerformanceParsers`**, **`PerformanceProbe`**, **`PerformanceMonitor`**, **`PerformanceAdvice`**,
@@ -1003,10 +1003,10 @@ otherwise lets go of the wake-on-demand listener first (it holds the server's po
 5. **Java** — `EnsureCompatibleJavaAsync` (uses `JavaService` to read the required Java from the jar
    and install it if needed).
 6. **Memory, backup and launch** — off the UI thread, `PlanMemory` asks the Java what it is and
-   decides the memory flags (see *Memory: automatic or manual* below), then
-   `BackupCoordinator.StartAsync` takes the world (waiting for any copy still reading it), makes the
-   start backup when backups are on and the world is not the last backup's, reserves the ceiling in
-   `MemoryBudget` and calls `ServerProcessManager.Start` **while still holding it**, so no copy slips
+   decides the memory flags, setting the ceiling aside in `MemoryBudget` in the same step (see
+   *Memory: automatic or manual* below), then `BackupCoordinator.StartAsync` takes the world (waiting
+   for any copy still reading it), makes the start backup when backups are on and the world is not the
+   last backup's, and calls `ServerProcessManager.Start` **while still holding it**, so no copy slips
    in between. A backup that fails is said in the console and the server starts anyway. The command
    line is the memory flags, the flags the app adds itself (`ImpliedJvmFlags`), the server's
    `ExtraJvmArgs` and the jar (or a modern Forge/NeoForge args file); the extra arguments come after
@@ -1019,7 +1019,8 @@ All of it can take minutes with a big world to back up, and the state is still S
 `IsPreparing` is on from the first step to the last: the list and the header say *Preparing…* in
 amber, Start and Restore are unavailable, and a second
 start (another knock while waking on demand, an auto-restart) does nothing (`StartPreparationTests`).
-If any step stops the start, the wake-on-demand listener is put back up (`finally`). Console output
+If any step stops the start, the wake-on-demand listener is put back up and the memory set aside is
+given back (`finally`). Console output
 streams back through the `OutputReceived` event into `ConsoleLines`, **in batches**: lines from the
 process's threads are queued and one dispatcher job takes all that arrived before it ran, appending them
 with a single `AddRange` (a loading modpack prints thousands, and one job per line made the window
@@ -1056,10 +1057,13 @@ Each server has a `MemoryMode`. **Automatic** (the default) lets the app size th
   purpose (at 768 MB the test server ran out of memory, at 1 GB its tick suffered): 4 GB for up to 30 mods
   (Vanilla, Paper and Purpur count as none), 6 GB up to 100, 8 GB beyond. A server moved over by the update
   keeps its old `MaxRamGb` when that is larger.
-- **The budget.** `MemoryBudget` holds the ceilings of the servers running now; together they may use half
+- **The budget.** `MemoryBudget` holds the ceilings of the servers running or getting ready to; together they may use half
   the machine (`SystemMemory.TotalMb`), or all but 2 GB with *This PC is only for servers* in Settings
   (`MemoryPreferences.DedicatedMachine`). A server that does not fit gets what is left, never less than a
   floor (1.5 GB, 2.5 GB with mods), and is never refused. Manual servers reserve their `MaxRamGb`.
+  Looking at what is left and taking it are one step, `MemoryBudget.PlanAndReserve`: apart, two servers
+  started close together saw the same free memory and were both given all of it. A start that ends
+  without a process gives its part back (`MemoryReservationTests`).
 - **Migration.** `MemoryMode` is nullable: null is a server saved before the choice existed. It runs
   Automatic and shows a one-line band in its header (`ShowMemoryNotice`) with *Got it* and *Back to manual
   (min–max GB)*; Automatic never writes `MinRamGb`/`MaxRamGb`, so the way back is just the mode. A native
