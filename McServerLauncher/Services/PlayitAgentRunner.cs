@@ -305,12 +305,12 @@ public sealed class PlayitAgentRunner : IDisposable
         WriteSecretFile(secretKey);
 
         var proc = new Process { StartInfo = BuildStartInfo(exe, SecretPath) };
-        proc.ErrorDataReceived += OnAgentLog;
         proc.Exited += (_, _) => OnAgentExited(proc.ExitCode, myGen);
 
+        PlayitAgentChannel? channel = null;
         StartProcess(proc, secretKey, DeleteSecretFile, started =>
         {
-            var channel = new PlayitAgentChannel(started.StandardInput);
+            channel = new PlayitAgentChannel(started.StandardInput);
             channel.Received += message => OnAgentMessage(message, myGen);
             channel.WrongVersion += version =>
             {
@@ -318,9 +318,8 @@ public sealed class PlayitAgentRunner : IDisposable
                     $"The agent speaks IPC version {version}; this app speaks {PlayitAgentIpc.Version}.");
                 GiveUp(myGen, Localizer.Get("Pk_Agent_NoAnswer"));
             };
-            started.OutputDataReceived += (_, e) => { if (e.Data is { } line) channel.Receive(line); };
             lock (_lock) { if (myGen == _generation) _channel = channel; }
-        });
+        }, line => channel?.Receive(line));
 
         GiveUpUnlessItAnswers(myGen);
     }
@@ -332,6 +331,7 @@ public sealed class PlayitAgentRunner : IDisposable
     /// <param name="started">
     /// Runs once the process exists and before its output is read, so no line it writes is missed.
     /// </param>
+    /// <param name="onOutput">Gets each line of its standard output. Its errors go to the log.</param>
     /// <remarks>
     /// <para>
     /// A process that never started cannot be asked whether it has exited: keeping it made every
@@ -344,7 +344,8 @@ public sealed class PlayitAgentRunner : IDisposable
     /// </para>
     /// </remarks>
     internal void StartProcess(
-        Process proc, string secretKey, Action deleteSecret, Action<Process>? started = null)
+        Process proc, string secretKey, Action deleteSecret, Action<Process>? started = null,
+        Action<string>? onOutput = null)
     {
         lock (_lock)
         {
@@ -358,8 +359,8 @@ public sealed class PlayitAgentRunner : IDisposable
         {
             proc.Start();
             started?.Invoke(proc);
-            proc.BeginOutputReadLine();
-            proc.BeginErrorReadLine();
+            ProgramOutput.Read(proc.StandardOutput, "Playit agent output", line => onOutput?.Invoke(line));
+            ProgramOutput.Read(proc.StandardError, "Playit agent log", OnAgentLog);
             proc.EnableRaisingEvents = true;
         }
         catch
@@ -637,8 +638,8 @@ public sealed class PlayitAgentRunner : IDisposable
 
     /// <summary>Frees a process the runner has no more use for, and its handles with it.</summary>
     /// <remarks>
-    /// Disposed only once it has exited and its output has been read to the end: disposing at once
-    /// lost the last lines the agent printed, which the launcher's log keeps.
+    /// Disposed only once it has exited. The last lines it printed are not lost with it: whoever reads
+    /// them (<see cref="ProgramOutput"/>) goes on to the end by itself, and the launcher's log keeps them.
     /// </remarks>
     private static void LetGo(Process gone) =>
         _ = gone.WaitForExitAsync().ContinueWith(_ => gone.Dispose(), TaskScheduler.Default);
@@ -731,10 +732,10 @@ public sealed class PlayitAgentRunner : IDisposable
     /// <summary>
     /// The agent's log: it writes it on stderr, and the same lines over IPC, which are not used.
     /// </summary>
-    private void OnAgentLog(object? sender, DataReceivedEventArgs e)
+    private static void OnAgentLog(string line)
     {
-        if (string.IsNullOrWhiteSpace(e.Data)) return;
-        ConsoleLogService.Shared.Log("Playit", e.Data);
+        if (string.IsNullOrWhiteSpace(line)) return;
+        ConsoleLogService.Shared.Log("Playit", line);
     }
 
     /// <summary>
