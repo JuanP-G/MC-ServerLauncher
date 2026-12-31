@@ -182,7 +182,7 @@ public class IdleAsksTheServerTests : IDisposable
             new WhitelistService(), new PlayersService());
     }
 
-    private void Knock()
+    private void Knock(string player = "Alice")
     {
         var port = new ServerPropertiesService().GetServerPort(Path.Combine(_folder, "server.properties"))!.Value;
         using var client = new TcpClient();
@@ -201,8 +201,7 @@ public class IdleAsksTheServerTests : IDisposable
 
         var login = new MemoryStream();
         MinecraftWire.WriteVarInt(login, 0x00);
-        MinecraftWire.WriteVarInt(login, 5);
-        login.Write(Encoding.UTF8.GetBytes("Alice"));
+        MinecraftWire.WriteString(login, player);
         WritePacket(stream, login.ToArray());
 
         ReadPacket(stream);   // the disconnect: by now the wake has been asked for
@@ -230,6 +229,21 @@ public class IdleAsksTheServerTests : IDisposable
 
         Assert.True(controller.WokeAtUtc > knockedAt);
         Assert.True(IdlePolicy.IsWithinWakeGrace(controller.WokeAtUtc, DateTime.UtcNow));
+    }
+
+    /// <summary>Playit's own visitor finds it asleep and leaves it so, with no whitelist to stop it.</summary>
+    [Fact]
+    public void PlayitsProbeWakesNothing()
+    {
+        var starts = 0;
+        using var controller = Controller(() => starts++);
+        controller.Start();
+
+        Knock(PlayitProbe.Name);
+        Assert.Equal(0, starts);
+
+        Knock();
+        Assert.Equal(1, starts);
     }
 
     [Fact]

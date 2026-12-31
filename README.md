@@ -338,7 +338,8 @@ stays where it is, also when you come from an earlier version (installers up to 
   presses Join gets a message while it boots. There's a **countdown** to the shutdown and a grace period after
   waking. **Before stopping, the app asks the server itself how many players it has**, so a server with people
   on it is not stopped even if their joining never showed in the console. If the server has a whitelist, only names on it (or ops) wake it, so internet scanners don't — the
-  name isn't verified until the server is up, which then turns away anyone borrowing one. With crossplay, a
+  name isn't verified until the server is up, which then turns away anyone borrowing one. **PlayitProbe**, the
+  player Playit sends to look for malware, neither wakes the server nor keeps it up. With crossplay, a
   Bedrock player trying to join wakes it too, whitelist or not (their name can't be read at that point),
   whether their client connects the new way (NetherNet) or the old one (RakNet, which only gets in if you keep
   it in Geyser's config; neither is expected to work through the NetherNet tunnel); the first attempt is refused and they join a few seconds later. Per server and

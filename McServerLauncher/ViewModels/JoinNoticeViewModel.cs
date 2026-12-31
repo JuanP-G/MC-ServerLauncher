@@ -114,6 +114,9 @@ public sealed partial class JoinNoticeViewModel : ObservableObject
     {
         if (JoinRejectionParser.Parse(line, _host.FloodgatePrefix()) is not { } who) return;
 
+        // Playit's own visitor, turned away by the whitelist: there is nobody to let in.
+        if (PlayitProbe.Is(who.Player)) return;
+
         // A connection that just ended is nobody's news on a server without mods: they closed the game.
         if (who.Reason == JoinRejectionReason.Dropped && (!_host.HasMods() || IsBedrock(who))) return;
 

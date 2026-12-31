@@ -1864,6 +1864,14 @@ starts again. If it says nobody, the server is stopped. **No answer is not an an
 as before, and a reply without a player count is "no answer", never zero (`SlpReply.PlayersKnown`).
 `IdleShutdownControllerTests` and `IdleAsksTheServerTests` hold this down.
 
+**Playit's own visitor is not a person.** An account called `PlayitProbe` joins the servers behind a
+tunnel every few hours to look for malware in their resource packs. `PlayitProbe` (the class) tells it
+apart by its name: it raises no join or leave notification, no notice when the whitelist turns it away,
+does not count for the idle clock (it is taken off the server's own answer too, but only while the
+console shows it on), and does not wake a sleeping server, whitelist or not. The player list, the
+history and the console still show it, because on a server with `online-mode=false` anybody can use that
+name, and it is not kept out, because what Playit does about a server that refuses it is not known.
+
 **Waking** is `WakeOnDemandListener`, which takes over the server's port while the server is stopped
 and speaks the small, stable part of the Minecraft protocol needed to be honest about it: the
 handshake, the server-list status (so the list shows *"Off · join to start it"* with the real icon

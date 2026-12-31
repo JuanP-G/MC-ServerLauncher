@@ -136,6 +136,24 @@ public sealed class ShellTests(AvaloniaFixture ui) : IDisposable
         Assert.Equal(inactive ? [false] : [], popups.Shown.Where(p => p.Source == ServerName).Select(p => p.Preview));
     });
 
+    /// <summary>It is not hidden, since anybody may use its name on a server that checks none.</summary>
+    [Fact]
+    public void PlayitsProbeIsOnTheListAndPopsNothingUp() => ui.Run(() =>
+    {
+        var popups = new FakePopups();
+        Shell.Popups = popups;
+        Shell.Window = new FakeWindow { IsInactive = true };
+        using var server = Server();
+
+        server.Players.TrackPlayers("[12:00:00] [Server thread/INFO]: PlayitProbe joined the game");
+        Assert.Equal([PlayitProbe.Name], server.Players.ConnectedPlayers);
+        Assert.Equal(0, server.Players.PeopleOnline);
+
+        server.Players.TrackPlayers("[12:00:05] [Server thread/INFO]: PlayitProbe left the game");
+        Assert.Empty(server.Players.ConnectedPlayers);
+        Assert.DoesNotContain(popups.Shown, p => p.Source == ServerName);
+    });
+
     [Fact]
     public void NothingRealIsMadeByConnectingIt()
     {

@@ -377,8 +377,8 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             // Not "running" for this purpose while the console cannot be trusted to show every join:
             // an empty player list would then mean nothing. See ServerProcessManager.
             IsRunning: () => State == ServerState.Running && _process.PlayerTrackingReliable,
-            PlayerCount: () => Players.ConnectedPlayers.Count,
-            AskServer: AskServerHowManyAsync,
+            PlayerCount: () => Players.PeopleOnline,
+            AskServer: async () => PlayitProbe.PeopleIn(await AskServerHowManyAsync(), Players.ConnectedPlayers),
             WokeAtUtc: () => _wake.WokeAtUtc,
             ShowCountdown: text => IdleCountdownText = text,
             AnnounceStop: minutes =>

@@ -340,7 +340,8 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   un margen tras despertar. **Antes de apagar, la app pregunta al propio servidor cuántos jugadores tiene**, así
   que un servidor con gente dentro no se apaga aunque su entrada no haya salido en la consola. Si el servidor tiene lista blanca, solo lo despiertan los nombres de la lista (u ops),
   así que los escáneres de Internet no; el nombre no se verifica hasta que el servidor arranca, y entonces este
-  echa a quien use uno prestado. Con crossplay, un jugador de Bedrock que intente entrar también lo despierta,
+  echa a quien use uno prestado. **PlayitProbe**, el jugador que manda Playit para buscar malware, ni despierta
+  el servidor ni lo mantiene encendido. Con crossplay, un jugador de Bedrock que intente entrar también lo despierta,
   tenga lista blanca o no (su nombre no se puede leer en ese momento), se conecte su cliente de la forma
   nueva (NetherNet) o de la antigua (RakNet, que solo entra si la mantienes en la configuración de Geyser; no se espera que funcione por el túnel NetherNet); el
   primer intento se rechaza y entra unos segundos después. Por servidor y **desactivado de serie**.

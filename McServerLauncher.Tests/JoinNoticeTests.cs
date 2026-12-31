@@ -64,6 +64,16 @@ public class JoinNoticeTests
         Assert.False(notice.HasFix);
     }
 
+    /// <summary>It comes back every few hours, and there is nobody to let in.</summary>
+    [Fact]
+    public void PlayitsProbeTurnedAwayIsNoNews()
+    {
+        var notice = Notice();
+        notice.Read(Line(PlayitProbe.Name, NotListed));
+
+        Assert.False(notice.IsShown);
+    }
+
     [Fact]
     public async Task ItTurnsIntoGoodNewsAndGoesWhenThePlayerGetsIn()
     {

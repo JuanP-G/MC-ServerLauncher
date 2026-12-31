@@ -337,6 +337,9 @@ public sealed class WakeOnDemandController : IDisposable
     /// </remarks>
     private bool MayWake(string? player)
     {
+        // Playit's own visitor, whatever the whitelist says: nobody would be there once it is up.
+        if (PlayitProbe.Is(player)) return false;
+
         // The owner opened it to anyone: no file can change the answer.
         if (!_config.WakeOnlyForWhitelist) return true;
 
