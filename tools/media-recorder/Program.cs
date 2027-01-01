@@ -385,6 +385,14 @@ void SceneViews()
         rec.Settle(400); Shot($"settings-own-{width}");
         Hidden.Call(main.Detail, "CloseSettings"); rec.Settle(300);   // the tabs are not there under the settings
         Reset(creative); creative.Config.OwnAddress = null; rec.Settle(300);
+        // By hand, because these servers were not added the way the app adds its own.
+        creative.PcShutdown.IsArmed = true; Hidden.Call(main.PcShutdown, "ArmedChanged");
+        rec.Settle(300); Shot($"server-pc-{width}");
+        creative.PcShutdown.IsArmed = false; Hidden.Call(main.PcShutdown, "ArmedChanged");
+        main.PcShutdown.LastCallText = L.Format("Pc_LastCallFmt", "1:47");
+        main.PcShutdown.LastCallDetail = L.Format("Pc_LastCallDetailFmt", creative.Name);
+        main.PcShutdown.IsLastCall = true; rec.Settle(300); Shot($"pc-last-call-{width}");
+        main.PcShutdown.IsLastCall = false; rec.Settle(300);
         TurnedAway(creative, "lost connection: You are not white-listed on this server!");
         rec.Settle(300); Shot($"notice-{width}");
         creative.Invite.OpenCommand.Execute(null);

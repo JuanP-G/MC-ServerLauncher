@@ -2082,4 +2082,22 @@ Demandez-lui d’appuyer sur Échap et d’activer « Réseau local » dans « O
   <data name="Net_OwnGoodDetail" xml:space="preserve"><value>Elle mène à un serveur Minecraft. Pour en être sûr, demandez à un ami de se connecter de chez lui.</value></data>
   <data name="Net_OwnNoReply" xml:space="preserve"><value>Votre adresse ne répond pas d'ici</value></data>
   <data name="Net_OwnNoReplyDetail" xml:space="preserve"><value>Beaucoup de box ne laissent pas tester votre propre IP depuis votre réseau. Demandez à un ami de se connecter ; s'il n'y arrive pas, vérifiez le port sur la box.</value></data>
+  <data name="Pc_Arm" xml:space="preserve"><value>Éteindre le PC une fois vide</value></data>
+  <data name="Pc_ArmTip" xml:space="preserve"><value>Quand il ne reste plus personne sur le serveur, le serveur et le PC s’éteignent. Cette fois seulement. Tant que le PC est éteint, personne ne peut entrer.</value></data>
+  <data name="Pc_ArmTipSave" xml:space="preserve"><value>Le système n’attend pas les programmes ouverts : enregistrez d’abord votre travail.</value></data>
+  <data name="Pc_BandWaitingFmt" xml:space="preserve"><value>Le PC s’éteindra quand quelqu’un aura joué et que le serveur sera resté vide {0} min. Cette fois seulement.</value></data>
+  <data name="Pc_BandPlayingFmt" xml:space="preserve"><value>Le PC s’éteindra quand il n’y aura plus personne sur le serveur pendant {0} min. Cette fois seulement.</value></data>
+  <data name="Pc_BandCountingFmt" xml:space="preserve"><value>Il ne reste personne. Si personne n’entre, le serveur s’éteindra dans {0}, puis le PC.</value></data>
+  <data name="Pc_BandStopping" xml:space="preserve"><value>Enregistrement du monde et arrêt du serveur. Le PC s’éteindra ensuite.</value></data>
+  <data name="Pc_BandCannotSee" xml:space="preserve"><value>L’application ne peut pas voir qui entre sur ce serveur, elle n’éteindra donc pas le PC.</value></data>
+  <data name="Pc_BandOtherOnFmt" xml:space="preserve"><value>Il ne reste personne ici, mais « {0} » est encore allumé. Le PC s’éteindra quand il s’arrêtera aussi.</value></data>
+  <data name="Pc_BandOtherWaitingFmt" xml:space="preserve"><value>Il ne reste personne ici, mais « {0} » doit aussi éteindre le PC et ne s’est pas encore vidé.</value></data>
+  <data name="Pc_BandBackupFmt" xml:space="preserve"><value>Il ne reste personne. Le PC s’éteindra quand la sauvegarde de « {0} » sera terminée.</value></data>
+  <data name="Pc_LastCallFmt" xml:space="preserve"><value>Le PC s’éteindra dans {0}.</value></data>
+  <data name="Pc_LastCallDetailFmt" xml:space="preserve"><value>Il ne reste personne sur {0}. Tant que vous n’aurez pas rallumé le PC, personne ne pourra entrer.</value></data>
+  <data name="Pc_PopupHead" xml:space="preserve"><value>Le PC va s’éteindre</value></data>
+  <data name="Pc_FailedTitle" xml:space="preserve"><value>Le PC ne s’est pas éteint</value></data>
+  <data name="Pc_ServerStillOn" xml:space="preserve"><value>un des serveurs est encore allumé</value></data>
+  <data name="Msg_PcTurningOff" xml:space="preserve"><value>Il ne reste personne : extinction du PC.</value></data>
+  <data name="Msg_PcNotTurnedOffFmt" xml:space="preserve"><value>Impossible d’éteindre le PC : {0}</value></data>
 </root>

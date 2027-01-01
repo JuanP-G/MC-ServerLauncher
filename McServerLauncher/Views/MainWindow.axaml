@@ -27,6 +27,13 @@
         </Style>
         <!-- Off looks clearly off: a filter you cannot see is a filter that makes you think the
              server has stopped saying anything. -->
+        <!-- "Shut down the PC when empty": a quiet switch beside the server's state, blue while it is on. -->
+        <Style Selector="ToggleButton.pcoff">
+            <Setter Property="Padding" Value="10,3" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
         <Style Selector="ToggleButton.kindchip:not(:checked)">
             <Setter Property="Opacity" Value="0.45" />
         </Style>
@@ -121,7 +128,7 @@
         </Style>
     </Window.Styles>
 
-    <Grid RowDefinitions="Auto,Auto,Auto,*">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
 
         <!-- Update-available banner -->
         <!-- A dark strip like the toasts: the icon in a ring is the one touch of colour, so it reads
@@ -188,7 +195,26 @@
              any section instead of stopping the person with a window. -->
         <controls:NoticeStrip Grid.Row="2" Classes="top" Title="{loc:Loc Pk_Title}" DataContext="{Binding PlayitNotice}" />
 
-        <Grid Grid.Row="3" ColumnDefinitions="72,*">
+        <!-- The last two minutes before the PC goes off: over every section, because whoever wants to
+             call it off may be in any of them. -->
+        <Border Grid.Row="3" x:Name="PcLastCall" Background="{StaticResource SemanticWarnPanel}" BorderBrush="{StaticResource SemanticWarnEdge}"
+                BorderThickness="0,0,0,1" Padding="14,8" IsVisible="{Binding PcShutdown.IsLastCall}">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border Grid.Column="0" Classes="ring warn" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <ic:FluentIcon Icon="Power" FontSize="16" Foreground="{StaticResource SemanticWarn}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding PcShutdown.LastCallText}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding PcShutdown.LastCallDetail}" Classes="desc" Margin="0" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="2" Content="{loc:Loc Cancel}" Margin="12,0,0,0" VerticalAlignment="Center"
+                        Command="{Binding PcShutdown.CancelCommand}" />
+            </Grid>
+        </Border>
+        <controls:NoticeStrip Grid.Row="3" Classes="top" Title="{loc:Loc Pc_FailedTitle}" DataContext="{Binding PcShutdown.Failure}" />
+
+        <Grid Grid.Row="4" ColumnDefinitions="72,*">
 
             <!-- Rail: which part of the app is on screen. One accent bar for the whole rail, sliding
                  to the section on screen (Controls/SelectionMarker, over the buttons in the same cell). -->
@@ -351,7 +377,7 @@
                       IsVisible="{Binding DataContext.Detail.ShowServerDetail, RelativeSource={RelativeSource AncestorType=Window}}">
 
                     <!-- Header: name + control buttons -->
-                    <Grid Grid.Row="0" Margin="0,0,0,12" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto">
+                    <Grid Grid.Row="0" Margin="0,0,0,12" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto">
                         <!-- Minecraft server-list style view (the same control the appearance editor previews with) -->
                         <views:ServerCardView Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center"
                                               IsEditable="True"
@@ -367,13 +393,23 @@
                                               SignalHint="{Binding Tunnel.SignalHint}" />
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <Border HorizontalAlignment="Right" Margin="0,0,0,8" CornerRadius="10" Padding="10,3" Background="{StaticResource SurfaceChip}">
-                                <StackPanel Orientation="Horizontal">
-                                    <Ellipse Width="10" Height="10" Fill="{Binding StatusBrush}" VerticalAlignment="Center" Margin="0,0,7,0" />
-                                    <TextBlock Text="{Binding StatusText}" FontSize="14" FontWeight="SemiBold"
-                                               Foreground="{Binding StatusBrush}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Border>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8" Spacing="8">
+                                <ToggleButton Classes="pcoff" VerticalAlignment="Stretch" IsVisible="{Binding PcShutdown.IsAvailable}"
+                                              IsChecked="{Binding PcShutdown.IsArmed, Mode=TwoWay}"
+                                              ToolTip.Tip="{Binding PcShutdown.ArmTip}">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <ic:FluentIcon Icon="Power" FontSize="13" VerticalAlignment="Center" />
+                                        <TextBlock Text="{loc:Loc Pc_Arm}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </ToggleButton>
+                                <Border CornerRadius="10" Padding="10,3" Background="{StaticResource SurfaceChip}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="10" Height="10" Fill="{Binding StatusBrush}" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                        <TextBlock Text="{Binding StatusText}" FontSize="14" FontWeight="SemiBold"
+                                                   Foreground="{Binding StatusBrush}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
 
                             <!-- Only while the empty-server clock is actually running (HasIdleCountdown). -->
                             <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right"
@@ -489,6 +525,18 @@
 
                         <!-- Who was turned away and why, with the way to let them in. -->
                         <views:JoinNoticeView Grid.Row="5" Grid.ColumnSpan="2" DataContext="{Binding JoinNotice}" />
+
+                        <!-- Where "shut down the PC when empty" stands, for as long as it is on. -->
+                        <Border Grid.Row="6" Grid.ColumnSpan="2" Classes="band"
+                                Background="{StaticResource SemanticInfoPanel}" BorderBrush="{StaticResource SemanticInfo}"
+                                IsVisible="{Binding PcShutdown.HasBand}">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <ic:FluentIcon Grid.Column="0" Icon="Power" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{Binding PcShutdown.BandText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <Button Grid.Column="2" Margin="8,0,0,0" Content="{loc:Loc Cancel}"
+                                        Command="{Binding PcShutdown.DisarmCommand}" />
+                            </Grid>
+                        </Border>
                     </Grid>
 
                     <!-- Status cards -->

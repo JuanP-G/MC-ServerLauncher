@@ -211,6 +211,7 @@ public partial class MainViewModel : ObservableObject
     {
         _storage = new ServerStorageService(dataDir);
         _settings = new AppSettingsService(dataDir);
+        PcShutdown = new PcShutdownViewModel(() => Servers.Select(s => s.PcShutdown), TurnOffPcAsync);
         // Before the list is loaded: loading it picks a server, which the detail area follows.
         Detail = new DetailAreaViewModel(new DetailHost(
             Servers: Servers,
@@ -241,7 +242,7 @@ public partial class MainViewModel : ObservableObject
             Offer: (version, isBeta) => News!.SetOffer(version, isBeta),
             AnyServerRunning: () => AnyServerRunning,
             ShutdownAll: ShutdownAllAsync,
-            ResumeAfterShutdown: ResumeAfterFailedUpdate,
+            ResumeAfterShutdown: ResumeAfterShutdown,
             ReacquireInstance: () => ReacquireInstance()));
         NewsFeed = new NewsFeedWatcher(_appSettings,
             newsFeed ?? new NewsFeedService(dataDir is null ? null : Path.Combine(dataDir, "cache")),
@@ -472,11 +473,11 @@ public partial class MainViewModel : ObservableObject
     }
 
     /// <summary>
-    /// What a failed update had already stopped. The servers stay stopped: starting them is the
-    /// user's call. Watching them again is not (wake-on-demand, the Playit state, the tunnel
+    /// What was stopped for an update that failed, or for a computer that would not switch off. The
+    /// servers stay stopped: starting them is the user's call. Watching them again is not (wake-on-demand, the Playit state, the tunnel
     /// addresses), and neither are the tunnels: without the agent every one of them is down.
     /// </summary>
-    private void ResumeAfterFailedUpdate()
+    private void ResumeAfterShutdown()
     {
         ResumeServers();
         if (!string.IsNullOrWhiteSpace(_appSettings.PlayitAgentSecretKey))
@@ -573,6 +574,7 @@ public partial class MainViewModel : ObservableObject
         var vm = new ServerViewModel(config);
         vm.ConfigChanged += Save;
         vm.OpenPlayerLimit = () => Detail.OpenPlayerLimit(vm);
+        vm.PcShutdown.ArmedChanged += PcShutdown.ArmedChanged;
         vm.Crossplay.BedrockPortsInUse = () => BedrockPortsOf(vm);
         vm.BedrockPortOwners = () =>
             CrossplayService.BedrockPortOwners(Servers.Select(s => s.Config), vm.Config);
@@ -690,6 +692,7 @@ public partial class MainViewModel : ObservableObject
     /// </remarks>
     internal async Task ForgetServerAsync(ServerViewModel server)
     {
+        server.PcShutdown.IsArmed = false;
         await server.ShutdownAsync();
         // Its settings go with it, saved or not: there is nothing left to save them into.
         Detail.CloseSettingsOf(server);
@@ -728,6 +731,7 @@ public partial class MainViewModel : ObservableObject
     /// </remarks>
     public async Task<bool> ShutdownAllAsync()
     {
+        PcShutdown.Cancel();   // closing the app, or updating it, is the user being here
         var servers = Task.WhenAll(Servers.ToList().Select(server =>
             TryShutdownStep($"server '{server.Name}'", () => ShutDownServer(server))));
         // Stop the embedded Playit agent along with the servers.
@@ -753,6 +757,34 @@ public partial class MainViewModel : ObservableObject
             action();
             return Task.CompletedTask;
         }
+    }
+
+    /// <summary>"Switch off the PC when the servers are empty": the last two minutes, and the end.</summary>
+    public PcShutdownViewModel PcShutdown { get; }
+
+    /// <summary>
+    /// Switches the computer off; null until the app, as it starts, puts the real one in. Nothing that
+    /// builds this view model without being the app can switch off the computer it runs on.
+    /// </summary>
+    internal Func<Task<string?>>? PowerOff { get; set; }
+
+    /// <summary>Ends the process; replaced by the tests.</summary>
+    internal Action EndProcess { get; set; } = () => Environment.Exit(0);
+
+    /// <summary>Closes everything as leaving the app does, and then the computer.</summary>
+    /// <remarks>
+    /// The app goes first and leaves by itself as soon as the system accepts. Waiting to be closed would
+    /// have it asked like any other program, and it answers "not yet" (see <c>App.ExitWhenWindowsAsks</c>).
+    /// </remarks>
+    /// <returns>Why the computer stays on, with the app watching its servers again.</returns>
+    private async Task<string?> TurnOffPcAsync()
+    {
+        var powerOff = PowerOff ?? throw new InvalidOperationException("MainViewModel.PowerOff was not set");
+
+        var refusal = await ShutdownAllAsync() ? await powerOff() : Localizer.Get("Pc_ServerStillOn");
+        if (refusal is null) EndProcess();
+        else ResumeAfterShutdown();
+        return refusal;
     }
 
     private static async Task TryShutdownStep(string what, Func<Task> step)

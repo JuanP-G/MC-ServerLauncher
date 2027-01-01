@@ -219,7 +219,7 @@ El proyecto (`McServerLauncher/`) está organizado por responsabilidad:
 > - **Un view model por zona de la página del servidor.** `Disk` (`ServerDiskViewModel`),
 > `Firewall` (`FirewallNoticeViewModel`), `Console` (`ServerConsoleViewModel`), `Chat` (`ServerChatViewModel`), `Crossplay`
 > (`CrossplayViewModel`), `Players` (`ServerPlayersViewModel`), `Tunnel` (`ServerTunnelViewModel`),
-> `Invite` (`InviteViewModel`), `JoinNotice` (`JoinNoticeViewModel`) y `Resources`
+> `Invite` (`InviteViewModel`), `JoinNotice` (`JoinNoticeViewModel`), `PcShutdown` (`ServerPcShutdownViewModel`) y `Resources`
 > (`ServerResourcesViewModel`: memoria, CPU y velocidad) son propiedades de
 > `ServerViewModel` a las que el XAML llega por la ruta (`{Binding Tunnel.TunnelAddress}`). Cada
 > uno le pregunta a su servidor solo por medio de su propio record de host; en `ServerViewModel`
@@ -824,7 +824,9 @@ entrada línea a línea, así que un salto era un segundo comando) y solo encola
   soporte notificaciones. Una tarjeta lleva un icono en un anillo, lo ocurrido como cabecera de color, el
   nombre del servidor en pequeño junto a la hora y una barra en la base que se vacía según se acaba el
   tiempo. **`ToastLifetime`** es su reloj, sin ventana: cuánto dura (más si es un error), la pausa mientras
-  el puntero está sobre la tarjeta y el fundido de cada extremo. Una prueba lo comprueba sin interfaz.
+  el puntero está sobre la tarjeta y el fundido de cada extremo. Una prueba lo comprueba sin interfaz. Una
+  tarjeta es distinta, `ShowCountdown`: lleva un botón, sigue el reloj de otro, se queda hasta que le dicen que
+  se vaya y sale también con el sistema silenciado.
 - **`SystemNotificationState`** — si Windows quiere que se le enseñe ahora un aviso emergente; lo pregunta
   `ToastService` antes de cada uno, porque el sistema no puede retener las ventanas propias de la app. Lee el
   interruptor de notificaciones (`ToastEnabled` en el registro), `SHQueryUserNotificationState` (pantalla
@@ -1964,6 +1966,25 @@ vuelve a empezar. Si dice que no hay nadie, se para. **No contestar no es una re
 (`enable-status=false`, un proxy que espera antes una cabecera PROXY): entonces vale la cuenta de la
 consola, como antes, y una respuesta sin número de jugadores es «sin respuesta», nunca cero
 (`SlpReply.PlayersKnown`). Lo fijan `IdleShutdownControllerTests` e `IdleAsksTheServerTests`.
+
+**Apagar también el PC** («Apagar el PC al vaciarse», `Pc_*`) es ese mismo reloj más alguien que mira todos los
+servidores. `ServerPcShutdownViewModel` es el interruptor de un servidor. Vive solo en memoria, así que es para
+una vez, y cambia cuánto espera el reloj (`IdleMinutes`): nada hasta que alguien haya jugado (`PlayitProbe` no
+cuenta; un servidor que despierta solo puede seguir durmiéndose), y después los minutos del servidor, o 10. La
+parada es la de siempre, con su copia. `PcShutdownViewModel`, uno para toda la app, pregunta una vez por segundo
+si todos los servidores con el interruptor puesto han terminado y no hay nada más en marcha: ningún servidor
+encendido, arrancando o parándose, y ningún mundo ocupado por una copia (`BackupCoordinator.IsWorldInUse`).
+Entonces cuenta dos minutos en una franja sobre todas las secciones y en una tarjeta (`IPopups.Countdown`), y
+vuelve a esperar en cuanto algo de eso deja de cumplirse: basta con que alguien despierte el servidor. Más de 15
+segundos entre dos miradas es un ordenador que estaba dormido, y los dos minutos empiezan de nuevo.
+
+Al final la app se cierra primero, como al actualizarse (`MainViewModel.TurnOffPcAsync`): `ShutdownAllAsync`, luego
+la orden, y después el proceso termina solo. Si siguiera abierta le pedirían cerrarse como a cualquier programa, y
+contesta «todavía no» (`App.ExitWhenWindowsAsks`). Si la orden se rechaza, se vuelve a vigilar los servidores y una
+franja dice por qué. La orden es `PcPower`: `shutdown /s /t 0` en Windows, donde cualquier otro tiempo implicaría
+`/f` y cerraría los programas sin dejarles guardar, y `systemctl poweroff` en Linux. **Solo la conecta
+`App.StartApp`** (si no, `MainViewModel.PowerOff` es nulo), así que ninguna prueba ni grabación puede apagar el
+ordenador en el que corre. `PcShutdownTests` fija las reglas con un reloj y un interruptor propios.
 
 **El visitante de Playit no es una persona.** Una cuenta llamada `PlayitProbe` entra cada pocas horas en
 los servidores con túnel para buscar malware en sus paquetes de recursos. `PlayitProbe` (la clase) la

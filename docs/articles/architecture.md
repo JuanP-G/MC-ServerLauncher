@@ -212,7 +212,7 @@ The project (`McServerLauncher/`) is organized by responsibility:
 > - **One view model per area of the server's page.** `Disk` (`ServerDiskViewModel`), `Firewall`
 > (`FirewallNoticeViewModel`), `Console` (`ServerConsoleViewModel`), `Chat` (`ServerChatViewModel`), `Crossplay`
 > (`CrossplayViewModel`), `Players` (`ServerPlayersViewModel`), `Tunnel` (`ServerTunnelViewModel`),
-> `Invite` (`InviteViewModel`), `JoinNotice` (`JoinNoticeViewModel`) and `Resources`
+> `Invite` (`InviteViewModel`), `JoinNotice` (`JoinNoticeViewModel`), `PcShutdown` (`ServerPcShutdownViewModel`) and `Resources`
 > (`ServerResourcesViewModel`: memory, CPU and speed) are properties of
 > `ServerViewModel` that the XAML reaches by path (`{Binding Tunnel.TunnelAddress}`). Each asks its
 > server only through its own host record; what stays in `ServerViewModel` is what the server is
@@ -794,7 +794,8 @@ are no hard-coded machine paths.
   support. A card has an icon in a ring, what happened as a coloured heading, the server's name in small print
   beside the time, and a bar along the bottom that empties as the toast runs out. **`ToastLifetime`** is its
   clock, with no window in it: how long it stays (longer for errors), the pause while the pointer is on the
-  card, and the fade at each end. A test checks it without a UI.
+  card, and the fade at each end. A test checks it without a UI. One card is different, `ShowCountdown`: it has a
+  button, follows somebody else's clock, stays until it is told to go and is shown on a silenced system too.
 - **`SystemNotificationState`** — whether Windows wants to be shown a pop-up now, asked by `ToastService`
   before each one, since the system cannot hold back the app's own windows. It reads the notifications switch
   (`ToastEnabled` in the registry), `SHQueryUserNotificationState` (full screen, presentation, locked) and the
@@ -1875,6 +1876,25 @@ starts again. If it says nobody, the server is stopped. **No answer is not an an
 (`enable-status=false`, a proxy that wants a PROXY header first): then the console's count stands,
 as before, and a reply without a player count is "no answer", never zero (`SlpReply.PlayersKnown`).
 `IdleShutdownControllerTests` and `IdleAsksTheServerTests` hold this down.
+
+**Shutting down the PC too** ("Shut down the PC when empty", `Pc_*`) is that same clock plus somebody who
+looks at every server. `ServerPcShutdownViewModel` is the switch of one server. It lives in memory only, so
+it is for one time, and it changes how long the clock waits (`IdleMinutes`): nothing until somebody has
+played (`PlayitProbe` does not count; a server that wakes on demand may still sleep), then the server's own
+minutes, or 10. The stop is the ordinary one, with its backup. `PcShutdownViewModel`, one for the app, asks
+once a second whether every server with the switch on is done and nothing else is going: no server on,
+starting or stopping, and no world held by a backup (`BackupCoordinator.IsWorldInUse`). Then it counts two
+minutes down in a strip over every section and in a card (`IPopups.Countdown`), and goes back to waiting as
+soon as any of that stops being true: a knock that wakes the server is enough. A gap of more than 15 seconds
+between two looks is a computer that was asleep, and the two minutes start over.
+
+At the end the app closes first, like for an update (`MainViewModel.TurnOffPcAsync`): `ShutdownAllAsync`, then the
+command, then the process ends by itself. Left running it would be asked to close like any other program, and
+it answers "not yet" (`App.ExitWhenWindowsAsks`). If the command is refused, the servers are watched again and a
+strip says why. The command is `PcPower`: `shutdown /s /t 0` on Windows, where any other time would imply `/f` and
+close programs without letting them save, and `systemctl poweroff` on Linux. **Only `App.StartApp` connects it**
+(`MainViewModel.PowerOff` is null otherwise), so no test or recording can switch off the computer it runs on.
+`PcShutdownTests` holds the rules down with a clock and a switch of its own.
 
 **Playit's own visitor is not a person.** An account called `PlayitProbe` joins the servers behind a
 tunnel every few hours to look for malware in their resource packs. `PlayitProbe` (the class) tells it

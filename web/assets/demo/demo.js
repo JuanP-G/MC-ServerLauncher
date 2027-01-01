@@ -214,7 +214,7 @@
   }
   function stop(s, then){
     if (s.state !== 'on') return;
-    s.state = 'stopping'; s.no = 0; log(s, 'Stopping the server'); render();
+    s.state = 'stopping'; s.no = s.pcOff = 0; log(s, 'Stopping the server'); render();
     later(500, () => { s.players.slice().forEach(p => leave(s, p)); log(s, 'Saving worlds'); render(); });
     later(1500, () => {
       log(s, 'All dimensions are saved'); s.state = 'off'; s.cpu = s.ram = s.up = 0;
@@ -228,6 +228,7 @@
     if (s.whiteOn && !s.white.includes(p)) return refuse(s, p, 'white', 'You are not white-listed on this server!');
     if (s.players.length >= s.max) return refuse(s, p, 'full', 'The server is full!');
     if (s.no && s.no.who === p) s.no = 0;
+    if (s.pcOff) s.pcOff = 2;   // somebody has played
     s.players.push(p); if (!s.known.includes(p)) s.known.push(p);
     log(s, p + ' joined the game', 'players'); render();
   }
@@ -376,6 +377,10 @@
   const notice = s => s.no ? '<div class="band no' + (s.no.ok ? ' good' : '') + '" role="status">' + ic(s.no.ok ? 'checkmark_circle' : 'warning') + '<span><b>' + esc(s.no.who) + '</b> ' + t(NO[s.no.why][s.no.ok ? 2 : 0]) + '</span>' +
     (s.no.ok ? '' : btn(t(NO[s.no.why][1]), 'nofix', 0, 'low')) + '<button type="button" class="b sq low" data-a="nohide" ' + tip(t('Tip_Hide')) + '>\u00d7</button></div>' : '';
 
+  // "Shut down the PC when empty", beside the state, and where it stands while it is on.
+  const pcOff = s => '<button type="button" class="pcoff' + (s.pcOff ? ' on' : '') + '" aria-pressed="' + !!s.pcOff + '" data-a="pcoff" title="' + esc(t('Pc_ArmTip')) + '">' + ic('power') + '<span>' + t('Pc_Arm') + '</span></button>';
+  const pcBand = s => s.pcOff ? '<div class="band pco" role="status">' + ic('power') + '<span>' + esc(t(s.players.length || s.pcOff > 1 ? 'Pc_BandPlayingFmt' : 'Pc_BandWaitingFmt', 10)) + '</span>' + btn(t('Cancel'), 'pcoff', 0, 'low') + '</div>' : '';
+
   function detail(s){
     const busy = s.state === 'starting' || s.state === 'stopping';
     if (ui.tab === 'chat') s.unread = 0;
@@ -385,9 +390,9 @@
     return (ui.del ? '<div class="band bad">' + '<span>' + esc(t('Del_ConfirmFmt', s.name)) + '</span>' + btn(t('Del_Delete'), 'delyes', 0, 'danger') + btn(t('Cancel'), 'delno') + '</div>' : '') +
       '<div class="head"><div class="mcl"><div class="face">' + face(s) + '</div><div class="mct"><b>' + esc(s.name) + '</b><span>' + badge(s.type) + '<small>' + s.ver + '</small></span><p>' + motd(s.motd[0]) + '<br>' + motd(s.motd[1]) + '</p></div>' +
       '<div class="ping">' + '<button type="button" class="ghost" data-a="cfg:look" ' + tip(t('Sset_Appearance')) + '>' + ic('edit') + '</button>' + '<em>' + s.players.length + '/' + s.max + '</em><span class="bars ' + (s.state === 'on' ? 'on' : '') + '"><i></i><i></i><i></i><i></i><i></i></span></div></div>' +
-      '<div class="ops"><span class="pill">' + dot(s) + stateOf(s) + '</span><small>' + ic('hard_drive') + t('Disk_OnDiskFmt', dec(total, 1) + ' GB') + '</small><div>' +
+      '<div class="ops"><span class="st2">' + pcOff(s) + '<span class="pill">' + dot(s) + stateOf(s) + '</span></span><small>' + ic('hard_drive') + t('Disk_OnDiskFmt', dec(total, 1) + ' GB') + '</small><div>' +
       btn(t('Start'), 'start', 'play', s.state === 'off' ? 'pri' : '', s.state !== 'off' ? 'disabled' : '') + btn(t('Stop'), 'stop', 'stop', '', s.state !== 'on' ? 'disabled' : '') + btn(t('Restart'), 'restart', 'arrow_clockwise', '', s.state !== 'on' ? 'disabled' : '') + btn(t('Configure'), 'cfg:look', 'settings') + '</div></div></div>' +
-      notice(s) + (ui.inv && pub(s) ? inviteView(s) :
+      notice(s) + pcBand(s) + (ui.inv && pub(s) ? inviteView(s) :
       '<div class="stats"><div class="c" data-live="cpu">' + cpuBox(s) + '</div><div class="c" data-live="ram">' + ramBox(s) + '</div><div class="c" data-live="up">' + upBox(s) + '</div><div class="c"><small>' + t('Port') + '</small><b>' + s.port + '</b></div><div class="c" data-live="tps">' + tpsBox(s) + '</div></div>' +
       '<div class="c play"><div class="adr"><div>' + (own(s) ? '<b>' + t('Cfg_OwnAddress') + '</b>' : '<b>Playit.gg</b><small>' + t(s.addr && S.linked ? 'Playit_Active' : 'Playit_Stopped') + '</small>') + '</div><input class="in" readonly aria-label="' + (own(s) ? t('Cfg_OwnAddress') : 'Playit.gg') + '" value="' + esc(pub(s) || '') + '" placeholder="' + esc(t('Tunnel_Placeholder')) + '">' +
       (pub(s) ? btn(t('Copy'), 'copy:' + pub(s), 'copy') : btn(t('Tun_Fix_Create'), 'mktun:' + s.id, 'add')) + btn(t('Nav_Tunnels'), 'sec:tunnels', 'globe') + btn(t('Net_TestButton'), 'nettest', 'pulse') + '<p>' + t(own(s) ? 'Tunnel_StateOwn' : s.addr ? 'Tunnel_StateReady' : 'Tunnel_StateNoTunnel') + '</p>' +
@@ -899,7 +904,7 @@
     fill: v => { ui.cmd = v + ' '; ui.noSuggest = 0; render(); const e = root.querySelector('[data-k=cmd]'); if (e && !e.disabled) { e.focus({ preventScroll: true }); e.setSelectionRange(99, 99); } return 1; },
     inv: v => { const s = cur(); ui.inv = v; ui.step = ''; if (!s.zip) { ui.zip = 0; later(1100, () => { ui.zip = s.zip = 1; render(); }); } else ui.zip = 1; },
     invno: () => { ui.inv = ''; ui.step = ''; }, invfor: v => { ui.inv = v; ui.step = ''; }, invby: v => { ui.step = v; },
-    nohide: () => { cur().no = 0; },
+    nohide: () => { cur().no = 0; }, pcoff: () => { const s = cur(); s.pcOff = s.pcOff ? 0 : s.players.length ? 2 : 1; },
     nofix: () => {
       const s = cur(), n = s.no; if (!n) return;
       if (n.why === 'mods') return ACT.inv('java');

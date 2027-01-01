@@ -94,6 +94,9 @@ public sealed class IdleShutdownController : IDisposable
     /// <summary>Whether the clock is running, i.e. the server is empty and being counted down.</summary>
     public bool IsCounting => _emptySinceUtc is not null;
 
+    /// <summary>What is left of the clock, or null while it is not running.</summary>
+    public TimeSpan? Left => _emptySinceUtc is { } since ? IdlePolicy.IdleRemaining(_host.Minutes(), since, _utcNow()) : null;
+
     /// <summary>Decides whether the clock runs, and stops the server when it has run out.</summary>
     public void Check()
     {

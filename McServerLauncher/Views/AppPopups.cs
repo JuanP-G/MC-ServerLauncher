@@ -16,4 +16,8 @@ internal sealed class AppPopups : IPopups
     public void Notify(string heading, string source, string message, Icon icon, NotificationLevel level,
         NotificationSettings colours, bool preview = false) =>
         ToastService.Shared.Notify(heading, source, message, icon, level, colours, preview);
+
+    public ICountdownPopup Countdown(string heading, string source, string cancelText, Icon icon, Action cancel,
+        NotificationSettings colours) =>
+        ToastService.Shared.ShowCountdown(heading, source, cancelText, icon, cancel, colours);
 }

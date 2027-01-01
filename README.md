@@ -344,6 +344,14 @@ stays where it is, also when you come from an earlier version (installers up to 
   whether their client connects the new way (NetherNet) or the old one (RakNet, which only gets in if you keep
   it in Geyser's config; neither is expected to work through the NetherNet tunnel); the first attempt is refused and they join a few seconds later. Per server and
   **off by default**.
+- **Shuts down the PC when everybody has left** — for the night your friends are in another time zone. Press
+  **Shut down the PC when empty** beside the server's state: once somebody has played and the server has been
+  empty for its own idle minutes (10 if it has none), the server stops, its world is saved and the PC goes off.
+  Two minutes before, a **countdown with Cancel** shows in the app and in the corner of the screen, even with
+  notifications silenced. It waits while another server is on or a backup is being made, and a friend who wakes
+  the server in those two minutes calls it off until they leave. It is **for one time**: it is never remembered.
+  On Windows, programs with unsaved work are not forced to close, so one of them can keep the PC on; on Linux
+  the system does not ask them, so save your work first. Not on macOS. While the PC is off, nobody can wake a server.
 - **Starts with the app, and the app with the computer** — mark a server **Start when the app opens** and it
   comes up every time the launcher does; turn on **Open with Windows** in Settings (sign-in on Linux and
   macOS) and the launcher opens by itself, hidden in the tray if you like, so after a restart those servers
@@ -500,6 +508,7 @@ stays where it is, also when you come from an earlier version (installers up to 
   gives up, a server stops or starts by itself, or you open in the game a world a
   server shares. Per kind, globally and **per server**. On Windows they keep
   quiet when the system does: Do not disturb, notifications switched off, a full-screen game or a presentation.
+  Only the countdown to shutting down the PC shows regardless.
 - **Every notification tells itself apart at a glance** — a muted colour and an icon per kind, with what
   happened in the heading and the server in small print beside the time. A bar along the bottom shows how long
   is left; resting the pointer on the card pauses it. Colours are changed in Settings, from a palette made for

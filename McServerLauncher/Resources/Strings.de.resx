@@ -2082,4 +2082,22 @@ Bitte darum, Esc zu drücken und in „Weltoptionen“ „Lokales Netzwerk“ ei
   <data name="Net_OwnGoodDetail" xml:space="preserve"><value>Sie führt zu einem Minecraft-Server. Um sicherzugehen, bitte einen Freund, von zu Hause aus beizutreten.</value></data>
   <data name="Net_OwnNoReply" xml:space="preserve"><value>Deine Adresse antwortet von hier aus nicht</value></data>
   <data name="Net_OwnNoReplyDetail" xml:space="preserve"><value>Viele Router lassen dich deine eigene IP nicht aus deinem Netzwerk testen. Bitte einen Freund beizutreten; klappt es nicht, prüf den Port am Router.</value></data>
+  <data name="Pc_Arm" xml:space="preserve"><value>PC ausschalten, wenn leer</value></data>
+  <data name="Pc_ArmTip" xml:space="preserve"><value>Wenn niemand mehr auf dem Server ist, schalten sich Server und PC aus. Nur dieses eine Mal. Solange der PC aus ist, kann niemand beitreten.</value></data>
+  <data name="Pc_ArmTipSave" xml:space="preserve"><value>Das System wartet nicht auf offene Programme: Speichere vorher deine Arbeit.</value></data>
+  <data name="Pc_BandWaitingFmt" xml:space="preserve"><value>Der PC schaltet sich aus, wenn jemand gespielt hat und der Server danach {0} Min. leer war. Nur dieses eine Mal.</value></data>
+  <data name="Pc_BandPlayingFmt" xml:space="preserve"><value>Der PC schaltet sich aus, wenn {0} Min. lang niemand auf dem Server ist. Nur dieses eine Mal.</value></data>
+  <data name="Pc_BandCountingFmt" xml:space="preserve"><value>Niemand ist mehr da. Tritt niemand bei, stoppt der Server in {0} und danach schaltet sich der PC aus.</value></data>
+  <data name="Pc_BandStopping" xml:space="preserve"><value>Die Welt wird gespeichert und der Server gestoppt. Danach schaltet sich der PC aus.</value></data>
+  <data name="Pc_BandCannotSee" xml:space="preserve"><value>Die App sieht nicht, wer diesem Server beitritt, und schaltet den PC deshalb nicht aus.</value></data>
+  <data name="Pc_BandOtherOnFmt" xml:space="preserve"><value>Hier ist niemand mehr, aber „{0}“ läuft noch. Der PC schaltet sich aus, wenn auch er stoppt.</value></data>
+  <data name="Pc_BandOtherWaitingFmt" xml:space="preserve"><value>Hier ist niemand mehr, aber auch „{0}“ soll den PC ausschalten und ist noch nicht leer geworden.</value></data>
+  <data name="Pc_BandBackupFmt" xml:space="preserve"><value>Niemand ist mehr da. Der PC schaltet sich aus, wenn die Sicherung von „{0}“ fertig ist.</value></data>
+  <data name="Pc_LastCallFmt" xml:space="preserve"><value>Der PC schaltet sich in {0} aus.</value></data>
+  <data name="Pc_LastCallDetailFmt" xml:space="preserve"><value>Niemand ist mehr auf {0}. Bis du den PC wieder einschaltest, kann niemand beitreten.</value></data>
+  <data name="Pc_PopupHead" xml:space="preserve"><value>Der PC schaltet sich gleich aus</value></data>
+  <data name="Pc_FailedTitle" xml:space="preserve"><value>Der PC wurde nicht ausgeschaltet</value></data>
+  <data name="Pc_ServerStillOn" xml:space="preserve"><value>einer der Server läuft noch</value></data>
+  <data name="Msg_PcTurningOff" xml:space="preserve"><value>Niemand ist mehr da: Der PC wird ausgeschaltet.</value></data>
+  <data name="Msg_PcNotTurnedOffFmt" xml:space="preserve"><value>Der PC konnte nicht ausgeschaltet werden: {0}</value></data>
 </root>

@@ -92,6 +92,8 @@ public partial class App : Application
     private void StartApp(IClassicDesktopStyleApplicationLifetime desktop, bool shownByLifetime)
     {
         var window = new MainWindow();
+        // Here and nowhere else: see PcPower.
+        ((MainViewModel)window.DataContext!).PowerOff = PcPower.TurnOffAsync;
         SetupTrayIcon(desktop);
         ExitWhenWindowsAsks(desktop, window);
         if (StartsHidden(desktop.Args))

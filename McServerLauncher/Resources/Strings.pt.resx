@@ -2082,4 +2082,22 @@ Peça que aperte Esc e ative «LAN» em «Opções do mundo», ou que aperte «A
   <data name="Net_OwnGoodDetail" xml:space="preserve"><value>Leva a um servidor de Minecraft. Para teres a certeza, pede a um amigo que entre a partir de casa.</value></data>
   <data name="Net_OwnNoReply" xml:space="preserve"><value>O teu endereço não responde a partir daqui</value></data>
   <data name="Net_OwnNoReplyDetail" xml:space="preserve"><value>Muitos routers não deixam testar o teu próprio IP a partir da tua rede. Pede a um amigo que entre; se não conseguir, verifica a porta no router.</value></data>
+  <data name="Pc_Arm" xml:space="preserve"><value>Desligar o PC ao ficar vazio</value></data>
+  <data name="Pc_ArmTip" xml:space="preserve"><value>Quando não restar ninguém no servidor, desligam-se o servidor e o PC. Só desta vez. Enquanto o PC estiver desligado, ninguém poderá entrar.</value></data>
+  <data name="Pc_ArmTipSave" xml:space="preserve"><value>O sistema não espera pelos programas abertos: guarda primeiro o teu trabalho.</value></data>
+  <data name="Pc_BandWaitingFmt" xml:space="preserve"><value>O PC vai desligar-se depois de alguém jogar e de o servidor ficar {0} min vazio. Só desta vez.</value></data>
+  <data name="Pc_BandPlayingFmt" xml:space="preserve"><value>O PC vai desligar-se quando não houver ninguém no servidor durante {0} min. Só desta vez.</value></data>
+  <data name="Pc_BandCountingFmt" xml:space="preserve"><value>Não resta ninguém. Se ninguém entrar, o servidor desliga-se em {0} e depois o PC.</value></data>
+  <data name="Pc_BandStopping" xml:space="preserve"><value>A guardar o mundo e a desligar o servidor. Depois desliga-se o PC.</value></data>
+  <data name="Pc_BandCannotSee" xml:space="preserve"><value>A app não consegue ver quem entra neste servidor, por isso não vai desligar o PC.</value></data>
+  <data name="Pc_BandOtherOnFmt" xml:space="preserve"><value>Não resta ninguém aqui, mas «{0}» continua ligado. O PC vai desligar-se quando ele também se desligar.</value></data>
+  <data name="Pc_BandOtherWaitingFmt" xml:space="preserve"><value>Não resta ninguém aqui, mas «{0}» também está definido para desligar o PC e ainda não ficou vazio.</value></data>
+  <data name="Pc_BandBackupFmt" xml:space="preserve"><value>Não resta ninguém. O PC vai desligar-se quando terminar a cópia de segurança de «{0}».</value></data>
+  <data name="Pc_LastCallFmt" xml:space="preserve"><value>O PC vai desligar-se em {0}.</value></data>
+  <data name="Pc_LastCallDetailFmt" xml:space="preserve"><value>Não resta ninguém em {0}. Até voltares a ligar o PC, ninguém poderá entrar.</value></data>
+  <data name="Pc_PopupHead" xml:space="preserve"><value>O PC vai desligar-se</value></data>
+  <data name="Pc_FailedTitle" xml:space="preserve"><value>O PC não se desligou</value></data>
+  <data name="Pc_ServerStillOn" xml:space="preserve"><value>um dos servidores continua ligado</value></data>
+  <data name="Msg_PcTurningOff" xml:space="preserve"><value>Não resta ninguém: a desligar o PC.</value></data>
+  <data name="Msg_PcNotTurnedOffFmt" xml:space="preserve"><value>Não foi possível desligar o PC: {0}</value></data>
 </root>
