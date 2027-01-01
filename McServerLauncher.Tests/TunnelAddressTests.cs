@@ -94,7 +94,7 @@ public class TunnelAddressTests(AvaloniaFixture ui)
     {
         var box = Regex.Matches(PlayitRowMarkup(), @"<TextBox\b[\s\S]*?/>")
             .Select(m => m.Value)
-            .Single(v => v.Contains("{Binding Tunnel.TunnelAddress}", StringComparison.Ordinal));
+            .Single(v => v.Contains("{Binding Tunnel.PublicAddress}", StringComparison.Ordinal));
 
         Assert.Contains("IsReadOnly=\"True\"", box);
     }

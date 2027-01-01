@@ -131,6 +131,7 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
 
     private void Reset()
     {
+        TunnelStep.Name = Localizer.Get(_server.Tunnel.UsesOwnAddress ? "Net_StepOwn" : "Net_StepTunnel");
         foreach (var step in Steps)
             step.Reset(Localizer.Get("Net_Waiting"));
         Verdict = string.Empty;
@@ -194,7 +195,7 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
     }
 
     /// <summary>What the stretches of one run hand on to the next and to the report.</summary>
-    private sealed class RunState
+    internal sealed class RunState
     {
         public bool ServerRunning;
         public int Port;
@@ -204,6 +205,12 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
         public Throughput Down = Throughput.None;
         public Throughput Up = Throughput.None;
         public readonly List<string> Addresses = new();
+
+        /// <summary>
+        /// The owner's own address and where it leads, apart because it is only for the screen: the report
+        /// is copied to be pasted to whoever helps, and this one is usually the IP of their home.
+        /// </summary>
+        public string? OwnAddress;
     }
 
     /// <summary>Runs every stretch in turn.</summary>
@@ -308,6 +315,12 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
     /// <summary>The Java tunnel: pings the public address the way a player's game would.</summary>
     private async Task TestJavaTunnelAsync(RunState run, CancellationToken ct)
     {
+        if (_server.Tunnel.UsesOwnAddress)
+        {
+            await TestOwnAddressAsync(run, _server.Tunnel.PublicAddress!, ct);
+            return;
+        }
+
         var address = _server.Config.PlayitEnabled ? _server.Tunnel.TunnelAddress : null;
         if (string.IsNullOrWhiteSpace(address))
         {
@@ -331,6 +344,47 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
             Samples, Gap, Live(TunnelStep), ct);
         Judge(TunnelStep, run.Tunnel, good: 80, fair: 180, "Net_Tunnel");
         Rows.Add(ProbeRow.From(Localizer.Get("Net_RowTunnel"), run.Tunnel));
+    }
+
+    /// <summary>The owner's own address: whether a ping to it comes back to this server.</summary>
+    /// <remarks>
+    /// Silence proves nothing: many routers do not let a computer reach its own public address from
+    /// inside, with the port perfectly open. Nor is the time of a reply graded, because it never left the
+    /// house. Only somebody outside can tell for certain, and the texts say so.
+    /// </remarks>
+    internal async Task TestOwnAddressAsync(RunState run, string address, CancellationToken ct)
+    {
+        if (!run.ServerRunning)
+        {
+            TunnelStep.Set(StepState.Skipped, Localizer.Get("Net_StepOwn"), Localizer.Get("Net_NeedsServer"));
+            return;
+        }
+
+        TunnelStep.Set(StepState.Running, Localizer.Get("Net_StepOwn"), Localizer.Get("Net_Measuring"));
+        var (host, port) = await JavaAddress.ResolveJavaAsync(address, ct);
+        run.OwnAddress = $"{Localizer.Get("Net_RowOwn")}: {address} → {host}:{port}";
+
+        var protocol = run.Status?.Protocol is > 0 and var known ? known : ConnectionProbe.FallbackProtocol;
+        Task<LatencyStats> Sample(int count) => ConnectionProbe.SampleAsync(async c =>
+            (await ConnectionProbe.PingJavaAsync(host, port, Wait, protocol, c))?.LatencyMs,
+            count, Gap, Live(TunnelStep), ct);
+
+        // Two tries first: a router that says nothing from inside is common, and waiting out all of them
+        // kept the page busy for 25 seconds.
+        var stats = await Sample(2);
+        if (stats.AnyReply) stats = await Sample(Samples);
+        JudgeOwnAddress(stats);
+        Rows.Add(ProbeRow.From(Localizer.Get("Net_RowOwn"), stats));
+    }
+
+    internal void JudgeOwnAddress(LatencyStats stats)
+    {
+        if (stats.AnyReply)
+            TunnelStep.Set(StepState.Good, Localizer.Get("Net_OwnGood"), Localizer.Get("Net_OwnGoodDetail"),
+                Ms(stats.Average));
+        else
+            TunnelStep.Set(StepState.Fair, Localizer.Get("Net_OwnNoReply"), Localizer.Get("Net_OwnNoReplyDetail"),
+                Localizer.Get("Net_NoAnswer"));
     }
 
     /// <summary>
@@ -400,7 +454,7 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
     }
 
     /// <summary>The chart of round trips, and the one line saying what the server is.</summary>
-    private void ShowSamples(RunState run)
+    internal void ShowSamples(RunState run)
     {
         var series = run.Tunnel.AnyReply ? run.Tunnel : run.Local;
         SamplesSeries = series.Samples.ToList();
@@ -412,7 +466,8 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
             // Not its protocol number: some servers report back whatever the ping asked with.
             run.Addresses.Add(Localizer.Format("Net_ServerInfoFmt", run.Status.Version,
                 run.Status.Online, run.Status.Max));
-        AddressesText = string.Join("   ·   ", run.Addresses);
+        var shown = run.OwnAddress is { } own ? run.Addresses.Append(own) : run.Addresses;
+        AddressesText = string.Join("   ·   ", shown);
     }
 
     /// <summary>Stops a test in progress: the page is going away.</summary>
@@ -501,7 +556,7 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
             up.Mbps > 0 ? "↑ " + Mbps(up) + " · " + Ms(latency.Average) : Ms(latency.Average));
     }
 
-    private void Conclude()
+    internal void Conclude()
     {
         var measured = Steps.Where(s => s.State is StepState.Good or StepState.Fair or StepState.Bad)
             .ToList();
@@ -509,7 +564,9 @@ public sealed partial class ConnectionTestViewModel : ObservableObject, IDisposa
         if (worst is null || worst.State == StepState.Good)
         {
             VerdictState = StepState.Good;
-            Verdict = Localizer.Get(ServerWasOff ? "Net_VerdictPartial" : "Net_VerdictGood");
+            // An address of their own answered from inside, which is not yet a friend getting in.
+            Verdict = Localizer.Get(ServerWasOff || _server.Tunnel.UsesOwnAddress
+                ? "Net_VerdictPartial" : "Net_VerdictGood");
             return;
         }
         VerdictState = worst.State;

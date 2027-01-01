@@ -243,6 +243,20 @@
             </DockPanel>
         </Border>
 
+        <Border Classes="card">
+            <StackPanel>
+                <DockPanel Classes="setting">
+                    <TextBox x:Name="OwnAddressBox" Classes="ctl" Width="220" MaxLength="255"
+                             PlaceholderText="203.0.113.5" />
+                    <StackPanel>
+                        <TextBlock Text="{loc:Loc Cfg_OwnAddress}" Classes="title" />
+                        <TextBlock Classes="desc" Text="{loc:Loc Cfg_OwnAddressDesc}" />
+                    </StackPanel>
+                </DockPanel>
+                <TextBlock x:Name="OwnAddressWarning" Classes="desc error" IsVisible="False" />
+            </StackPanel>
+        </Border>
+
         <Border x:Name="OnlineModeCard" Classes="card">
             <DockPanel Classes="setting">
                 <ToggleSwitch x:Name="OnlineModeToggle" Classes="ctl" />

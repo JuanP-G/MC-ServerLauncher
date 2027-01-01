@@ -1409,7 +1409,7 @@ Los archivos están en la carpeta «{4}» de este paquete.</value></data>
   <data name="Net_LocalOffDetail" xml:space="preserve"><value>Enciéndelo para probarlo.</value></data>
   <data name="Net_NeedsServer" xml:space="preserve"><value>Necesita el servidor encendido.</value></data>
   <data name="Net_NoTunnel" xml:space="preserve"><value>Sin túnel de Playit</value></data>
-  <data name="Net_NoTunnelDetail" xml:space="preserve"><value>Este servidor no tiene dirección de Playit: solo se puede entrar desde tu red.</value></data>
+  <data name="Net_NoTunnelDetail" xml:space="preserve"><value>Este servidor no tiene dirección de Playit ni una propia: solo se puede entrar desde tu red.</value></data>
   <data name="Net_LocalGood" xml:space="preserve"><value>El servidor responde</value></data>
   <data name="Net_LocalGoodDetail" xml:space="preserve"><value>Tu PC contesta a Minecraft al instante.</value></data>
   <data name="Net_LocalFair" xml:space="preserve"><value>El servidor tarda en responder</value></data>
@@ -2042,7 +2042,7 @@ Pídele que pulse Esc y active «LAN» en «Opciones del mundo», o que pulse «
   <data name="Uptime_MsFmt" xml:space="preserve"><value>{0} min {1} s</value></data>
   <data name="Invite_Button" xml:space="preserve"><value>Invitar</value></data>
   <data name="Tip_Invite" xml:space="preserve"><value>Manda a un amigo la dirección, la versión y los mods en un solo mensaje</value></data>
-  <data name="Tip_InviteNoAddress" xml:space="preserve"><value>Todavía no hay una dirección que mandar: este servidor no tiene túnel</value></data>
+  <data name="Tip_InviteNoAddress" xml:space="preserve"><value>Todavía no hay una dirección que mandar: este servidor no tiene túnel ni dirección propia</value></data>
   <data name="Invite_Title" xml:space="preserve"><value>Invitar a un amigo</value></data>
   <data name="Invite_Who" xml:space="preserve"><value>¿Con qué juega?</value></data>
   <data name="Invite_ForJava" xml:space="preserve"><value>Minecraft de PC (Java)</value></data>
@@ -2117,4 +2117,15 @@ Pídele que pulse Esc y active «LAN» en «Opciones del mundo», o que pulse «
   <data name="Chat_Online" xml:space="preserve"><value>Dentro ahora</value></data>
   <data name="Chat_Nobody" xml:space="preserve"><value>No hay nadie ahora mismo.</value></data>
   <data name="Chat_PersonTip" xml:space="preserve"><value>Ver su ficha</value></data>
+  <data name="Cfg_OwnAddress" xml:space="preserve"><value>Dirección propia</value></data>
+  <data name="Cfg_OwnAddressDesc" xml:space="preserve"><value>Si tus amigos entran por tu IP o tu dominio, escríbelo aquí y la app lo usará en lugar de la dirección de Playit. El puerto tiene que estar abierto en el router; si no es el 25565, añádelo: 203.0.113.5:25570.</value></data>
+  <data name="Cfg_OwnAddressBad" xml:space="preserve"><value>Eso no es una dirección. Escribe una IP o un dominio, sin http:// ni espacios.</value></data>
+  <data name="Tunnel_StateOwn" xml:space="preserve"><value>Tu propia dirección: tus amigos pueden entrar si el puerto está abierto en el router.</value></data>
+  <data name="Tunnel_StateOff" xml:space="preserve"><value>Playit está apagado en este servidor. Si tus amigos entran por tu IP, escríbela en «Red y acceso», en la configuración del servidor.</value></data>
+  <data name="Net_StepOwn" xml:space="preserve"><value>Tu dirección (Java)</value></data>
+  <data name="Net_RowOwn" xml:space="preserve"><value>Tu dirección (SLP)</value></data>
+  <data name="Net_OwnGood" xml:space="preserve"><value>Tu dirección responde</value></data>
+  <data name="Net_OwnGoodDetail" xml:space="preserve"><value>Lleva hasta un servidor de Minecraft. Para estar seguro, pide a un amigo que entre desde su casa.</value></data>
+  <data name="Net_OwnNoReply" xml:space="preserve"><value>Tu dirección no responde desde aquí</value></data>
+  <data name="Net_OwnNoReplyDetail" xml:space="preserve"><value>Muchos routers no dejan probar tu propia IP desde tu red. Pide a un amigo que entre; si no puede, revisa el puerto en el router.</value></data>
 </root>

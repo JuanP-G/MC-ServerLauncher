@@ -123,7 +123,7 @@ public class ConnectionProbeTests
     }
 
     /// <summary>Answers one status ping the way a Minecraft server does.</summary>
-    private static async Task ServeOneStatusAsync(TcpListener listener, bool refuseMinusOne = false)
+    internal static async Task ServeOneStatusAsync(TcpListener listener, bool refuseMinusOne = false)
     {
         using var client = await listener.AcceptTcpClientAsync();
         var stream = client.GetStream();

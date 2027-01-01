@@ -103,7 +103,7 @@ public sealed class ShellTests(AvaloniaFixture ui) : IDisposable
         using var server = Server();
         server.Tunnel.TunnelAddress = "friends.example.net";
 
-        server.Tunnel.CopyTunnelAddressCommand.Execute(null);
+        server.Tunnel.CopyPublicAddressCommand.Execute(null);
 
         Assert.Equal(["friends.example.net"], window.Copied);
     });

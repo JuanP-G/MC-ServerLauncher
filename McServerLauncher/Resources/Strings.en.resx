@@ -1363,7 +1363,7 @@ The files are in the "{4}" folder of this pack.</value></data>
   <data name="Net_LocalOffDetail" xml:space="preserve"><value>Start it to test it.</value></data>
   <data name="Net_NeedsServer" xml:space="preserve"><value>Needs the server running.</value></data>
   <data name="Net_NoTunnel" xml:space="preserve"><value>No Playit tunnel</value></data>
-  <data name="Net_NoTunnelDetail" xml:space="preserve"><value>This server has no Playit address: it can only be joined from your network.</value></data>
+  <data name="Net_NoTunnelDetail" xml:space="preserve"><value>This server has no Playit address and none of your own: it can only be joined from your network.</value></data>
   <data name="Net_LocalGood" xml:space="preserve"><value>The server answers</value></data>
   <data name="Net_LocalGoodDetail" xml:space="preserve"><value>Your PC answers Minecraft straight away.</value></data>
   <data name="Net_LocalFair" xml:space="preserve"><value>The server is slow to answer</value></data>
@@ -1996,7 +1996,7 @@ Ask them to press Esc and turn on “LAN” in “World Options”, or to press 
   <data name="Uptime_MsFmt" xml:space="preserve"><value>{0}m {1}s</value></data>
   <data name="Invite_Button" xml:space="preserve"><value>Invite</value></data>
   <data name="Tip_Invite" xml:space="preserve"><value>Send a friend the address, the version and the mods in one message</value></data>
-  <data name="Tip_InviteNoAddress" xml:space="preserve"><value>There is no address to send yet: this server has no tunnel</value></data>
+  <data name="Tip_InviteNoAddress" xml:space="preserve"><value>There is no address to send yet: this server has no tunnel and no address of its own</value></data>
   <data name="Invite_Title" xml:space="preserve"><value>Invite a friend</value></data>
   <data name="Invite_Who" xml:space="preserve"><value>What do they play on?</value></data>
   <data name="Invite_ForJava" xml:space="preserve"><value>Minecraft on PC (Java)</value></data>
@@ -2071,4 +2071,15 @@ Ask them to press Esc and turn on “LAN” in “World Options”, or to press 
   <data name="Chat_Online" xml:space="preserve"><value>Online now</value></data>
   <data name="Chat_Nobody" xml:space="preserve"><value>Nobody is on right now.</value></data>
   <data name="Chat_PersonTip" xml:space="preserve"><value>See their profile</value></data>
+  <data name="Cfg_OwnAddress" xml:space="preserve"><value>Your own address</value></data>
+  <data name="Cfg_OwnAddressDesc" xml:space="preserve"><value>If your friends join through your IP or your domain, write it here and the app will use it instead of Playit's address. The port has to be open on the router; if it is not 25565, add it: 203.0.113.5:25570.</value></data>
+  <data name="Cfg_OwnAddressBad" xml:space="preserve"><value>That is not an address. Write an IP or a domain, without http:// or spaces.</value></data>
+  <data name="Tunnel_StateOwn" xml:space="preserve"><value>Your own address: friends can join if the port is open on the router.</value></data>
+  <data name="Tunnel_StateOff" xml:space="preserve"><value>Playit is off for this server. If your friends join through your IP, write it in “Network and access”, in the server's settings.</value></data>
+  <data name="Net_StepOwn" xml:space="preserve"><value>Your address (Java)</value></data>
+  <data name="Net_RowOwn" xml:space="preserve"><value>Your address (SLP)</value></data>
+  <data name="Net_OwnGood" xml:space="preserve"><value>Your address answers</value></data>
+  <data name="Net_OwnGoodDetail" xml:space="preserve"><value>It leads to a Minecraft server. To be sure, ask a friend to join from their home.</value></data>
+  <data name="Net_OwnNoReply" xml:space="preserve"><value>Your address does not answer from here</value></data>
+  <data name="Net_OwnNoReplyDetail" xml:space="preserve"><value>Many routers do not let you test your own IP from your network. Ask a friend to join; if they cannot, check the port on the router.</value></data>
 </root>

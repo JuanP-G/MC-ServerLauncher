@@ -93,7 +93,7 @@
     loader: { g: 'Sset_GroupServer', ic: 'cube', n: 'Sset_Loader', h: 'Sset_LoaderHint' },
     perf: { ic: 'gauge', n: 'Sset_Performance', h: 'Sset_PerformanceHint' },
     net: { ic: 'plug_connected', n: 'Sset_Network', h: 'Sset_NetworkHint', cards: [
-      [['num', 'Port', 'Cfg_PortDesc', 25565]], [['tog', 'Sset_PlayitTitle', 'Sset_PlayitDesc', 1]], [['tog', 'Cfg_OnlineMode', 'Cfg_OnlineModeDesc', 1]],
+      [['num', 'Port', 'Cfg_PortDesc', 25565]], [['tog', 'Sset_PlayitTitle', 'Sset_PlayitDesc', 1]], [['txt', 'Cfg_OwnAddress', 'Cfg_OwnAddressDesc', '']], [['tog', 'Cfg_OnlineMode', 'Cfg_OnlineModeDesc', 1]],
       [['tog', 'Players_Whitelist', 'Cfg_WhitelistDesc', 0]]] },
     cross: { ic: 'phone', n: 'Sset_Crossplay', h: 'Sset_CrossplayHint', cards: [
       [['under', 'Crossplay_Check', 'Crossplay_HintSettings', 0]], [['under', 'NetherNet_Check', 'NetherNet_Hint', 0, 'Crossplay_Check', 'NetherNet_Warning']],
@@ -152,6 +152,8 @@
   const cur = () => S.servers.find(s => s.id === ui.sel);
   const family = s => TYPES[s.type].fam;
   const say = (k, d) => d === undefined ? k : d;
+  // The owner's own address goes before Playit's, as in the app.
+  const own = s => (s.cfg.Cfg_OwnAddress || '').trim(), pub = s => own(s) || s.addr;
   const cfgOf = (s, k, d) => k in ui.draft ? ui.draft[k] : k === 'Cfg_MaxPlayers' ? s.max : k === 'Port' ? s.port : k === 'Players_Whitelist' ? +s.whiteOn
     : k === 'Ae_Folder' && !s.cfg[k] ? 'D:\\Minecraft\\' + s.name : k === 'Ae_Jar' && !s.cfg[k] ? jar(s) || s.type.toLowerCase() + '.exe' : k === 'Ae_Java' && !s.cfg[k] ? 'java' : say(s.cfg[k], undefined) === undefined ? d : s.cfg[k];
 
@@ -349,7 +351,7 @@
 
   function inviteText(s){
     const who = bed(s) ? ui.inv : 'java', b = bed(s), out = [t('Invite_MsgHello')];
-    if (who !== 'bedrock') out.push([t(who === 'any' ? 'Invite_MsgIfJava' : 'Invite_MsgJava'), t('Invite_MsgAddressFmt', s.addr), t('Invite_MsgVersionFmt', s.ver, s.type), t(modsOf(s) ? 'Invite_MsgModsNeeded' : 'Invite_MsgModsNone')].join('\n'));
+    if (who !== 'bedrock') out.push([t(who === 'any' ? 'Invite_MsgIfJava' : 'Invite_MsgJava'), t('Invite_MsgAddressFmt', pub(s)), t('Invite_MsgVersionFmt', s.ver, s.type), t(modsOf(s) ? 'Invite_MsgModsNeeded' : 'Invite_MsgModsNone')].join('\n'));
     if (who !== 'java') out.push([t(who === 'any' ? 'Invite_MsgIfBedrock' : 'Invite_MsgBedrock'), t('Invite_MsgAddressFmt', b.host), t('Invite_MsgPortFmt', b.port)].join('\n'));
     return out.concat(t('Invite_MsgGuide') + '\n' + guide()).join('\n\n');
   }
@@ -385,12 +387,12 @@
       '<div class="ping">' + '<button type="button" class="ghost" data-a="cfg:look" ' + tip(t('Sset_Appearance')) + '>' + ic('edit') + '</button>' + '<em>' + s.players.length + '/' + s.max + '</em><span class="bars ' + (s.state === 'on' ? 'on' : '') + '"><i></i><i></i><i></i><i></i><i></i></span></div></div>' +
       '<div class="ops"><span class="pill">' + dot(s) + stateOf(s) + '</span><small>' + ic('hard_drive') + t('Disk_OnDiskFmt', dec(total, 1) + ' GB') + '</small><div>' +
       btn(t('Start'), 'start', 'play', s.state === 'off' ? 'pri' : '', s.state !== 'off' ? 'disabled' : '') + btn(t('Stop'), 'stop', 'stop', '', s.state !== 'on' ? 'disabled' : '') + btn(t('Restart'), 'restart', 'arrow_clockwise', '', s.state !== 'on' ? 'disabled' : '') + btn(t('Configure'), 'cfg:look', 'settings') + '</div></div></div>' +
-      notice(s) + (ui.inv && s.addr ? inviteView(s) :
+      notice(s) + (ui.inv && pub(s) ? inviteView(s) :
       '<div class="stats"><div class="c" data-live="cpu">' + cpuBox(s) + '</div><div class="c" data-live="ram">' + ramBox(s) + '</div><div class="c" data-live="up">' + upBox(s) + '</div><div class="c"><small>' + t('Port') + '</small><b>' + s.port + '</b></div><div class="c" data-live="tps">' + tpsBox(s) + '</div></div>' +
-      '<div class="c play"><div class="adr"><div><b>Playit.gg</b><small>' + (s.addr && S.linked ? t('Playit_Active') : t('Playit_Stopped')) + '</small></div><input class="in" readonly aria-label="Playit.gg" value="' + esc(s.addr || '') + '" placeholder="' + esc(t('Tunnel_Placeholder')) + '">' +
-      (s.addr ? btn(t('Copy'), 'copy:' + s.addr, 'copy') : btn(t('Tun_Fix_Create'), 'mktun:' + s.id, 'add')) + btn(t('Nav_Tunnels'), 'sec:tunnels', 'globe') + btn(t('Net_TestButton'), 'nettest', 'pulse') + '<p>' + (s.addr ? t('Tunnel_StateReady') : t('Tunnel_StateNoTunnel')) + '</p>' +
+      '<div class="c play"><div class="adr"><div>' + (own(s) ? '<b>' + t('Cfg_OwnAddress') + '</b>' : '<b>Playit.gg</b><small>' + t(s.addr && S.linked ? 'Playit_Active' : 'Playit_Stopped') + '</small>') + '</div><input class="in" readonly aria-label="' + (own(s) ? t('Cfg_OwnAddress') : 'Playit.gg') + '" value="' + esc(pub(s) || '') + '" placeholder="' + esc(t('Tunnel_Placeholder')) + '">' +
+      (pub(s) ? btn(t('Copy'), 'copy:' + pub(s), 'copy') : btn(t('Tun_Fix_Create'), 'mktun:' + s.id, 'add')) + btn(t('Nav_Tunnels'), 'sec:tunnels', 'globe') + btn(t('Net_TestButton'), 'nettest', 'pulse') + '<p>' + t(own(s) ? 'Tunnel_StateOwn' : s.addr ? 'Tunnel_StateReady' : 'Tunnel_StateNoTunnel') + '</p>' +
       (bed(s) ? '<div><b>Bedrock</b></div><input class="in" readonly aria-label="Bedrock" value="' + esc(bed(s).host + ' : ' + bed(s).port) + '">' + btn(t('Copy'), 'copy:' + s.bed, 'copy') : '') + '</div>' +
-      '<div class="iv">' + btn(t('Invite_Button'), 'inv:any', 'arrow_forward', 'pri', (s.addr ? '' : 'disabled ') + 'title="' + esc(t(s.addr ? 'Tip_Invite' : 'Tip_InviteNoAddress')) + '"') + '</div></div>' +
+      '<div class="iv">' + btn(t('Invite_Button'), 'inv:any', 'arrow_forward', 'pri', (pub(s) ? '' : 'disabled ') + 'title="' + esc(t(pub(s) ? 'Tip_Invite' : 'Tip_InviteNoAddress')) + '"') + '</div></div>' +
       '<div class="tabs" role="tablist">' + tab('console', t('Console')) + tab('chat', t('Chat_Tab'), '<em data-unread ' + tip(t('Chat_UnreadTip')) + '>' + unread(s) + '</em>') + tab('players', t('Players')) + (f ? tab('mods', t(f === 'Mods' ? 'Mods' : 'Plugins')) : '') + tab('backups', t('Backups')) + '</div>' +
       '<div class="tab">' + { console: consoleTab, chat: chatTab, players: playersTab, mods: modsTab, backups: backupsTab }[ui.tab](s, busy) + '</div>');
   }
@@ -718,7 +720,7 @@
     const needs = typeof r[4] === 'string' ? r[4] : '', off = needs && (TYPES[needs] ? s.type !== needs : !+cfgOf(s, needs, 0));
     const tg = () => toggle(+v && !(off && TYPES[needs]), 'cset:' + k + ':' + r[3], t(k), off);
     if (r[0] === 'under') return '<div class="set">' + text + tg() + '</div>' + (off && TYPES[needs] ? '' : '<small>' + t(r[2]) + '</small>') + (r[5] && (off || !TYPES[needs]) ? '<small class="warn">' + t(r[5]) + '</small>' : '');
-    return '<div class="set">' + text + (r[0] === 'tog' ? tg() : r[0] === 'sel' ? select('c.' + k, r[4].map((x, i) => [i, t(x)]), v) : num('c.' + k, v, t(k), 'step:' + k + ':' + r[3])) + '</div>';
+    return '<div class="set">' + text + (r[0] === 'tog' ? tg() : r[0] === 'sel' ? select('c.' + k, r[4].map((x, i) => [i, t(x)]), v) : r[0] === 'txt' ? input('c.' + k, v, '203.0.113.5') : num('c.' + k, v, t(k), 'step:' + k + ':' + r[3])) + '</div>';
   }
 
   // The two lines of the server list as they stand in the draft, with their colour and formats.
@@ -761,7 +763,7 @@
   }
 
   function netTest(s){
-    const n = ui.net || 0, up = s.state === 'on', st = [['Net_StepLocal', up ? 'Net_LocalGood' : 'Net_LocalOff', up ? 'Net_LocalGoodDetail' : 'Net_LocalOffDetail', 1, up], ['Net_StepInternet', 'Net_InternetGood', '', 12, 1], ['Net_StepTunnel', s.addr ? 'Net_TunnelGood' : 'Net_NoTunnel', s.addr ? 'Net_TunnelGoodDetail' : 'Net_NoTunnelDetail', 44, s.addr]];
+    const n = ui.net || 0, up = s.state === 'on', st = [['Net_StepLocal', up ? 'Net_LocalGood' : 'Net_LocalOff', up ? 'Net_LocalGoodDetail' : 'Net_LocalOffDetail', 1, up], ['Net_StepInternet', 'Net_InternetGood', '', 12, 1], own(s) ? ['Net_StepOwn', 'Net_OwnGood', 'Net_OwnGoodDetail', 1, 1] : ['Net_StepTunnel', s.addr ? 'Net_TunnelGood' : 'Net_NoTunnel', s.addr ? 'Net_TunnelGoodDetail' : 'Net_NoTunnelDetail', 44, s.addr]];
     return '<div class="c"><div class="set"><div><b>' + t('Net_Title') + '</b><small>' + t('Net_Intro') + '</small></div>' + btn(t(n > 0 && n < 4 ? 'Net_Testing' : n ? 'Net_Repeat' : 'Net_Run'), 'nettest', 'play', 'pri', n > 0 && n < 4 ? 'disabled' : '') + '</div>' +
       st.map((x, i) => { const done = n > i + 1; return '<div class="stp"><i class="' + (done ? x[4] ? 'ok' : 'warn' : n === i + 1 ? 'spin' : '') + '">' + ic(done ? x[4] ? 'checkmark_circle' : 'warning' : n === i + 1 ? 'arrow_sync' : 'circle') + '</i><span><b>' + t(x[0]) + '</b><small>' + (done ? t(x[1]) + (x[2] ? '. ' + t(x[2]) : '') : t(n === i + 1 ? 'Net_Measuring' : 'Net_Waiting')) + '</small></span>' + (done && x[4] ? '<b class="ok">' + x[3] + ' ms</b>' : '') + '</div>'; }).join('') + '</div>';
   }

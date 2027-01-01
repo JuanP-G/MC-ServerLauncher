@@ -468,6 +468,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
         if (row.Effects.HasFlag(ConfigEffect.RereadPort)) RefreshPort();
         if (row.Effects.HasFlag(ConfigEffect.RereadInfo)) RefreshInfo();
         if (row.Effects.HasFlag(ConfigEffect.RefreshSignal)) Tunnel.UpdateSignal();
+        if (row.Effects.HasFlag(ConfigEffect.RefreshOwnAddress)) Tunnel.OwnAddressChanged();
         // The listener holds a real socket on the server's port, so switching it on has to open one
         // now. It used to wait for the next stop, i.e. until the server had been run once. Through
         // FollowPortChange so that a running server is left alone: its ports are already busy, and

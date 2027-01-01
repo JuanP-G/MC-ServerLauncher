@@ -1363,7 +1363,7 @@ Les fichiers se trouvent dans le dossier « {4} » de ce pack.</value></data>
   <data name="Net_LocalOffDetail" xml:space="preserve"><value>Démarrez-le pour le tester.</value></data>
   <data name="Net_NeedsServer" xml:space="preserve"><value>Il faut que le serveur soit allumé.</value></data>
   <data name="Net_NoTunnel" xml:space="preserve"><value>Pas de tunnel Playit</value></data>
-  <data name="Net_NoTunnelDetail" xml:space="preserve"><value>Ce serveur n'a pas d'adresse Playit : on ne peut s'y connecter que depuis votre réseau.</value></data>
+  <data name="Net_NoTunnelDetail" xml:space="preserve"><value>Ce serveur n'a ni adresse Playit ni adresse à vous : on ne peut s'y connecter que depuis votre réseau.</value></data>
   <data name="Net_LocalGood" xml:space="preserve"><value>Le serveur répond</value></data>
   <data name="Net_LocalGoodDetail" xml:space="preserve"><value>Votre PC répond à Minecraft immédiatement.</value></data>
   <data name="Net_LocalFair" xml:space="preserve"><value>Le serveur met du temps à répondre</value></data>
@@ -1996,7 +1996,7 @@ Demandez-lui d’appuyer sur Échap et d’activer « Réseau local » dans « O
   <data name="Uptime_MsFmt" xml:space="preserve"><value>{0} min {1} s</value></data>
   <data name="Invite_Button" xml:space="preserve"><value>Inviter</value></data>
   <data name="Tip_Invite" xml:space="preserve"><value>Envoie à un ami l'adresse, la version et les mods en un seul message</value></data>
-  <data name="Tip_InviteNoAddress" xml:space="preserve"><value>Pas encore d'adresse à envoyer : ce serveur n'a pas de tunnel</value></data>
+  <data name="Tip_InviteNoAddress" xml:space="preserve"><value>Pas encore d'adresse à envoyer : ce serveur n'a ni tunnel ni adresse à vous</value></data>
   <data name="Invite_Title" xml:space="preserve"><value>Inviter un ami</value></data>
   <data name="Invite_Who" xml:space="preserve"><value>Sur quoi joue-t-il ?</value></data>
   <data name="Invite_ForJava" xml:space="preserve"><value>Minecraft sur PC (Java)</value></data>
@@ -2071,4 +2071,15 @@ Demandez-lui d’appuyer sur Échap et d’activer « Réseau local » dans « O
   <data name="Chat_Online" xml:space="preserve"><value>En ligne</value></data>
   <data name="Chat_Nobody" xml:space="preserve"><value>Personne pour le moment.</value></data>
   <data name="Chat_PersonTip" xml:space="preserve"><value>Voir sa fiche</value></data>
+  <data name="Cfg_OwnAddress" xml:space="preserve"><value>Votre propre adresse</value></data>
+  <data name="Cfg_OwnAddressDesc" xml:space="preserve"><value>Si vos amis se connectent par votre IP ou votre domaine, écrivez-le ici : l'application l'utilisera à la place de l'adresse de Playit. Le port doit être ouvert sur la box ; si ce n'est pas le 25565, ajoutez-le : 203.0.113.5:25570.</value></data>
+  <data name="Cfg_OwnAddressBad" xml:space="preserve"><value>Ce n'est pas une adresse. Écrivez une IP ou un domaine, sans http:// ni espaces.</value></data>
+  <data name="Tunnel_StateOwn" xml:space="preserve"><value>Votre propre adresse : vos amis peuvent se connecter si le port est ouvert sur la box.</value></data>
+  <data name="Tunnel_StateOff" xml:space="preserve"><value>Playit est désactivé pour ce serveur. Si vos amis se connectent par votre IP, écrivez-la dans « Réseau et accès », dans les réglages du serveur.</value></data>
+  <data name="Net_StepOwn" xml:space="preserve"><value>Votre adresse (Java)</value></data>
+  <data name="Net_RowOwn" xml:space="preserve"><value>Votre adresse (SLP)</value></data>
+  <data name="Net_OwnGood" xml:space="preserve"><value>Votre adresse répond</value></data>
+  <data name="Net_OwnGoodDetail" xml:space="preserve"><value>Elle mène à un serveur Minecraft. Pour en être sûr, demandez à un ami de se connecter de chez lui.</value></data>
+  <data name="Net_OwnNoReply" xml:space="preserve"><value>Votre adresse ne répond pas d'ici</value></data>
+  <data name="Net_OwnNoReplyDetail" xml:space="preserve"><value>Beaucoup de box ne laissent pas tester votre propre IP depuis votre réseau. Demandez à un ami de se connecter ; s'il n'y arrive pas, vérifiez le port sur la box.</value></data>
 </root>

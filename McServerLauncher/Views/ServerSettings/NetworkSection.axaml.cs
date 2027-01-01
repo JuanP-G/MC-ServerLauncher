@@ -50,6 +50,7 @@ public partial class NetworkSection : UserControl, IServerSettingsSection
         }
 
         BedrockPortBox.ValueChanged += (_, _) => OnBedrockPortChanged();
+        OwnAddressBox.TextChanged += (_, _) => OnOwnAddressChanged();
 
         Reload();
     }
@@ -74,6 +75,7 @@ public partial class NetworkSection : UserControl, IServerSettingsSection
         _loading = true;
         BedrockPortBox.Value = CrossplayService.EffectiveBedrockPort(_draft.Config)
             ?? CrossplayService.DefaultBedrockPort;
+        OwnAddressBox.Text = _draft.Config.OwnAddress;
         _loading = false;
     }
 
@@ -82,16 +84,30 @@ public partial class NetworkSection : UserControl, IServerSettingsSection
 
     /// <inheritdoc />
     /// <remarks>
-    /// Each port's problem under its own box: the Bedrock card is hidden without crossplay, and a
+    /// Each problem under its own box: the Bedrock card is hidden without crossplay, and a
     /// problem with the server's own port shown there would not be seen at all.
     /// </remarks>
     public void ShowError(string? message, string? field)
     {
-        var onJavaPort = field == "server-port";
-        PortWarning.Text = onJavaPort ? message : null;
-        PortWarning.IsVisible = onJavaPort && message is not null;
-        BedrockPortWarning.Text = onJavaPort ? null : message;
-        BedrockPortWarning.IsVisible = !onJavaPort && message is not null;
+        var under = field switch
+        {
+            "server-port" => PortWarning,
+            nameof(ServerConfig.OwnAddress) => OwnAddressWarning,
+            _ => BedrockPortWarning
+        };
+        foreach (var warning in new[] { PortWarning, OwnAddressWarning, BedrockPortWarning })
+        {
+            warning.Text = warning == under ? message : null;
+            warning.IsVisible = warning == under && message is not null;
+        }
+    }
+
+    /// <remarks>Null when it is empty, as it is saved, so that writing one and erasing it is not a change.</remarks>
+    private void OnOwnAddressChanged()
+    {
+        if (_loading) return;
+        ShowError(null);
+        _draft.Config.OwnAddress = string.IsNullOrWhiteSpace(OwnAddressBox.Text) ? null : OwnAddressBox.Text.Trim();
     }
 
     /// <remarks>

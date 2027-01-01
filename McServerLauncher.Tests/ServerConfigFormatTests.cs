@@ -35,7 +35,7 @@ public class ServerConfigFormatTests : IDisposable
     {
         "Id", "Name", "FolderPath", "JarFile", "Type", "GameVersion", "ModLoaderVersion",
         "PreviousModLoaderVersion", "SharedWorldFolder", "ModpackName", "ModpackVersion", "ForgeArgs",
-        "JavaPath", "MemoryMode", "MinRamGb", "MaxRamGb", "ExtraJvmArgs", "PlayitEnabled", "TunnelAddress",
+        "JavaPath", "MemoryMode", "MinRamGb", "MaxRamGb", "ExtraJvmArgs", "PlayitEnabled", "TunnelAddress", "OwnAddress",
         "BackupsEnabled", "BackupRetention", "AutoBackupEnabled", "BackupIntervalMinutes",
         "ManualBackupRetention", "IdleShutdownMinutes", "WakeOnDemand", "WakeOnlyForWhitelist",
         "StartWithApp", "AutoUpdateLibraries", "CrossplayEnabled", "BedrockNetherNet",
@@ -68,6 +68,7 @@ public class ServerConfigFormatTests : IDisposable
         ExtraJvmArgs = "-XX:+UseG1GC",
         PlayitEnabled = true,
         TunnelAddress = "algo.gl.joinmc.link",
+        OwnAddress = "play.example.net:25570",
         BackupsEnabled = false,
         BackupRetention = 9,
         AutoBackupEnabled = false,

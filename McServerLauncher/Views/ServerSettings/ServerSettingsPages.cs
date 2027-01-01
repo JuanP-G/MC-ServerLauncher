@@ -55,7 +55,7 @@ internal static class ServerSettingsPages
              nameof(ServerConfig.JavaPath)],
             [.. HorizonConfig.EngineKeys.Select(k => HorizonConfig.TomlPrefix + k)]),
         new(ServerSettingsPage.Network, Icon.PlugConnected, "Sset_Network", "Sset_NetworkHint", null,
-            [nameof(ServerConfig.BedrockPort), nameof(ServerConfig.PlayitEnabled)],
+            [nameof(ServerConfig.BedrockPort), nameof(ServerConfig.PlayitEnabled), nameof(ServerConfig.OwnAddress)],
             ["server-port", "online-mode", "white-list"]),
         new(ServerSettingsPage.Crossplay, Icon.Phone, "Sset_Crossplay", "Sset_CrossplayHint", null,
             [nameof(ServerConfig.CrossplayEnabled), nameof(ServerConfig.BedrockNetherNet),

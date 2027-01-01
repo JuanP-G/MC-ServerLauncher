@@ -1399,7 +1399,7 @@ retries; creating a tunnel starts the same burst on the Java side, which used to
 this machine has (the app's agent and the one the user installed; `FetchFromEveryKeyAsync`): a tunnel on
 either is the server's, creating one looks at both first so it does not make a second on the same port, and
 an agent that cannot be reached turns the whole answer into "could not ask" instead of "no tunnel". The address box is read-only — it shows what playit assigned, not a preference —
-and the line under it is `TunnelAddressState` (`Waiting` / `NoTunnel` / `Ready` / `Failed` / `NoKey` / `InstalledSilent`), the
+and the line under it is `TunnelAddressState` (`Waiting` / `NoTunnel` / `Ready` / `Failed` / `NoKey` / `InstalledSilent` / `Off`), the
 sibling of `BedrockAddressState`: three different situations used to render as one empty box.
 With no key at all to ask with, the line is `NoKey` instead of `Failed`: it does not promise a retry that
 cannot work. `InstalledSilent` is the partial list above: the installed Playit may have the tunnel, and the
@@ -1407,7 +1407,15 @@ address on record is kept.
 When the account answers and the tunnel is not in it, the address is cleared rather than kept
 (`TunnelAddressSync`): a crossplay server whose Bedrock port had moved went on showing the address
 of the tunnel it had left, which by then led to another server. Only a request that failed keeps the
-last address. A key read from an installed agent's `playit.toml` can read the account but not change
+last address. With Playit off for the server the state is `Off`, not a wait that would never end.
+
+**The owner's own address.** Whoever opened the port on the router writes `ServerConfig.OwnAddress` on the
+settings' network page, and from then on it is `ServerTunnelViewModel.PublicAddress`: what the box shows, Copy
+copies, `InviteViewModel` sends and the connection test pings. It goes before Playit's whether or not Playit is
+on, and it is a field of its own because the tracker above writes over `TunnelAddress`. The signal bars do not
+ask for a tunnel then. The app neither finds the address out nor opens the port, and Bedrock keeps Playit's.
+
+A key read from an installed agent's `playit.toml` can read the account but not change
 it — rename and delete answer `NotAllowedWithReadOnly` whatever the authentication scheme — so
 `PlayitApiService.CanManageTunnelsAsync` finds out without changing anything (it renames an id that
 does not exist), and Tunnels sends those changes to playit.gg instead of failing at them.
@@ -1461,7 +1469,11 @@ verdict:
   record asked of Cloudflare's DNS over HTTPS, since .NET has no SRV lookup. The address is split as
   `host`, `host:port`, `[v6]:port` or a bare IPv6 address, a port outside 1–65535 is not a port, an
   address with no name skips the lookup, and a string inside the reply cannot be longer than the packet
-  that carries it (`MinecraftWire.ReadString`);
+  that carries it (`MinecraftWire.ReadString`).
+  With an address of the owner's own (`OwnAddress`) the step pings that one instead. No answer is a warning,
+  not a failure: many routers do not let a computer reach its own public address from inside, with the port
+  open. The time of an answer is not graded either, since it never left the house. That address is shown on
+  the page but left out of the report that is copied, because it is usually the IP of a home;
 - **Bedrock** — with crossplay on, a TCP connect to Geyser's NetherNet signalling on this machine. Not
   through the tunnel: with a tunnel but built-in signaling, Geyser is not set up for it, so the step warns
   instead of passing. With `signaling.mode: nxs` nothing listens
@@ -1481,7 +1493,7 @@ report it copies is in the app's language.
 
 The test only runs when asked, and the speed part moves real data: up to 25 MB down and 10 MB up (each
 direction also stops after 6 seconds), with no check for a metered connection. The SRV record is only looked
-up for the server's tunnel address, and is followed as the game itself would follow it.
+up for the server's tunnel address, or the owner's own when it is a domain, and is followed as the game itself would follow it.
 
 ### In-app update + what's-new
 On startup `AppUpdateViewModel.CheckForUpdatesAsync` asks `UpdateService` for the newest release and the
