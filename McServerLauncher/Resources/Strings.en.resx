@@ -2082,4 +2082,22 @@ Ask them to press Esc and turn on “LAN” in “World Options”, or to press 
   <data name="Net_OwnGoodDetail" xml:space="preserve"><value>It leads to a Minecraft server. To be sure, ask a friend to join from their home.</value></data>
   <data name="Net_OwnNoReply" xml:space="preserve"><value>Your address does not answer from here</value></data>
   <data name="Net_OwnNoReplyDetail" xml:space="preserve"><value>Many routers do not let you test your own IP from your network. Ask a friend to join; if they cannot, check the port on the router.</value></data>
+  <data name="Pc_Arm" xml:space="preserve"><value>Shut down the PC when empty</value></data>
+  <data name="Pc_ArmTip" xml:space="preserve"><value>When nobody is left on the server, the server and the PC shut down. Just this once. While the PC is off, nobody can join.</value></data>
+  <data name="Pc_ArmTipSave" xml:space="preserve"><value>The system does not wait for open programs: save your work first.</value></data>
+  <data name="Pc_BandWaitingFmt" xml:space="preserve"><value>The PC will shut down after somebody has played and the server has been empty for {0} min. Just this once.</value></data>
+  <data name="Pc_BandPlayingFmt" xml:space="preserve"><value>The PC will shut down once nobody has been on the server for {0} min. Just this once.</value></data>
+  <data name="Pc_BandCountingFmt" xml:space="preserve"><value>Nobody is left. If nobody joins, the server will stop in {0} and then the PC will shut down.</value></data>
+  <data name="Pc_BandStopping" xml:space="preserve"><value>Saving the world and stopping the server. Then the PC will shut down.</value></data>
+  <data name="Pc_BandCannotSee" xml:space="preserve"><value>The app cannot see who joins this server, so it will not shut down the PC.</value></data>
+  <data name="Pc_BandOtherOnFmt" xml:space="preserve"><value>Nobody is left here, but “{0}” is still on. The PC will shut down when it stops too.</value></data>
+  <data name="Pc_BandOtherWaitingFmt" xml:space="preserve"><value>Nobody is left here, but “{0}” is also set to shut down the PC and has not emptied yet.</value></data>
+  <data name="Pc_BandBackupFmt" xml:space="preserve"><value>Nobody is left. The PC will shut down when the backup of “{0}” is done.</value></data>
+  <data name="Pc_LastCallFmt" xml:space="preserve"><value>The PC will shut down in {0}.</value></data>
+  <data name="Pc_LastCallDetailFmt" xml:space="preserve"><value>Nobody is left on {0}. Until you turn the PC on again, nobody can join.</value></data>
+  <data name="Pc_PopupHead" xml:space="preserve"><value>The PC is about to shut down</value></data>
+  <data name="Pc_FailedTitle" xml:space="preserve"><value>The PC did not shut down</value></data>
+  <data name="Pc_ServerStillOn" xml:space="preserve"><value>one of the servers is still on</value></data>
+  <data name="Msg_PcTurningOff" xml:space="preserve"><value>Nobody is left: shutting down the PC.</value></data>
+  <data name="Msg_PcNotTurnedOffFmt" xml:space="preserve"><value>The PC could not be shut down: {0}</value></data>
 </root>

@@ -121,6 +121,9 @@ internal sealed class BackupCoordinator : IDisposable
     /// <summary>True while a backup is being put back in place of the world.</summary>
     internal bool IsRestoring { get; private set; }
 
+    /// <summary>Whether something has hold of the world now: a backup, a restore, a start or a stop.</summary>
+    internal bool IsWorldInUse => _world.CurrentCount == 0;
+
     /// <summary>Raised, synchronously, when <see cref="IsRestoring"/> changes.</summary>
     internal event Action? RestoringChanged;
 

@@ -345,6 +345,15 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   tenga lista blanca o no (su nombre no se puede leer en ese momento), se conecte su cliente de la forma
   nueva (NetherNet) o de la antigua (RakNet, que solo entra si la mantienes en la configuración de Geyser; no se espera que funcione por el túnel NetherNet); el
   primer intento se rechaza y entra unos segundos después. Por servidor y **desactivado de serie**.
+- **Apaga el PC cuando se ha ido todo el mundo** — para la noche en que tus amigos están en otra zona horaria.
+  Pulsa **Apagar el PC al vaciarse** junto al estado del servidor: cuando alguien haya jugado y el servidor pase
+  vacío sus minutos sin jugadores (10 si no tiene), se apaga, se guarda su mundo y después se apaga el PC. Dos
+  minutos antes sale una **cuenta atrás con Cancelar** en la app y en la esquina de la pantalla, aunque los avisos
+  estén silenciados. Espera si hay otro servidor encendido o se está haciendo una copia de seguridad, y si un amigo
+  despierta el servidor en esos dos minutos, se anula hasta que se vaya. Es **para una sola vez**: nunca se
+  recuerda. En Windows no se fuerza el cierre de los programas con algo sin guardar, así que uno de ellos puede
+  dejar el PC encendido; en Linux el sistema no les pregunta, así que guarda antes tu trabajo. No está en macOS.
+  Con el PC apagado, nadie puede despertar un servidor.
 - **Se enciende con la app, y la app con el ordenador** — marca un servidor con **Encender al abrir la app**
   y arranca cada vez que se abre el launcher; activa **Abrir con Windows** en los ajustes (al iniciar sesión
   en Linux y macOS) y el launcher se abre solo, escondido en la bandeja si quieres, así que después de
@@ -505,7 +514,7 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   automático se rinde, un servidor se apaga o se enciende solo, o abres en el juego un
   mundo que comparte un servidor. Por tipo, de forma global y **por servidor**.
   En Windows callan cuando calla el sistema: No molestar, notificaciones apagadas, un juego a pantalla completa o
-  una presentación.
+  una presentación. Solo la cuenta atrás para apagar el PC sale de todas formas.
 - **Cada aviso se distingue de un vistazo** — un color apagado y un icono por tipo, con lo ocurrido en la
   cabecera y el servidor en pequeño junto a la hora. Una barra en la base marca lo que queda; si dejas el
   puntero sobre la tarjeta, se detiene. Los colores se cambian en Ajustes, de una paleta pensada para el fondo

@@ -22,7 +22,7 @@ namespace McServerLauncher.Views;
 /// <see cref="SystemNotificationState"/>. They never steal focus and close by themselves after a few
 /// seconds — a bar along the bottom shows how many are left, and the pointer resting on a card stops
 /// the clock — and clicking one restores the main window. Used for "player joined" / "server crashed"
-/// style events.
+/// style events. One kind is different: <see cref="ShowCountdown"/>, which has a button and stays.
 /// </summary>
 public sealed class ToastService
 {
@@ -31,6 +31,7 @@ public sealed class ToastService
     private const int MaxVisible = 4;
     private const double ToastWidth = 360;
     private const double ToastHeight = 88;
+    private const double CountdownHeight = 128;
     private const double Spacing = 10;
     private const double BarHeight = 2;
     private const double RingSize = 38;
@@ -44,6 +45,9 @@ public sealed class ToastService
     private static readonly IBrush QuietText = new SolidColorBrush(Color.Parse("#85858C"));
 
     private readonly List<Window> _visible = new();
+
+    /// <summary>The ones that stay until they are told to go: not pushed out by newer ones.</summary>
+    private readonly HashSet<Window> _staying = new();
 
     private ToastService() { }
 
@@ -92,10 +96,9 @@ public sealed class ToastService
         Window? shown = null;
         try
         {
-            if (_visible.Count >= MaxVisible)
+            if (_visible.Count >= MaxVisible && _visible.Find(w => !_staying.Contains(w)) is { } oldest)
             {
-                var oldest = _visible[0];
-                _visible.RemoveAt(0);
+                _visible.Remove(oldest);
                 oldest.Close();
             }
 
@@ -108,7 +111,15 @@ public sealed class ToastService
                 Background = NotificationBrushes.BrushFor(colours, level)
             };
 
-            var toast = BuildWindow(heading, source, message, icon, level, colours, bar);
+            var accent = NotificationBrushes.BrushFor(colours, level);
+            var toast = BuildWindow(ToastHeight, BuildBody(BuildRing(icon, colours, level, accent),
+                BuildText(heading, source, BuildMessage(message), accent)), bar);
+            // Clicking a toast opens the app on the server that produced the event's console.
+            toast.PointerPressed += (_, _) =>
+            {
+                App.RestoreMainWindow();
+                toast.Close();
+            };
             toast.Opacity = 0;
             shown = toast;
             _visible.Add(toast);
@@ -156,14 +167,81 @@ public sealed class ToastService
         }
     }
 
+    /// <summary>
+    /// Shows a card that counts down to something and can call it off. See <see cref="IPopups.Countdown"/>.
+    /// </summary>
+    /// <remarks>
+    /// Not on a clock of its own, nor held by the pointer over it: what it shows is somebody else's time,
+    /// and a card that stopped while the thing it announces went on would lie. Clicking it outside the
+    /// button opens the app and leaves the card where it is.
+    /// </remarks>
+    internal ICountdownPopup ShowCountdown(string heading, string source, string cancelText, Icon icon,
+        Action cancel, NotificationSettings colours)
+    {
+        const NotificationLevel level = NotificationLevel.Warning;
+        var accent = NotificationBrushes.BrushFor(colours, level);
+        var bar = new Border
+        {
+            Height = BarHeight,
+            Width = ToastWidth - 2,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Bottom,
+            Background = accent
+        };
+        var message = BuildMessage(string.Empty);
+        var text = BuildText(heading, source, message, accent);
+        var button = new Button { Content = cancelText, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 6, 0, 0) };
+        button.Click += (_, _) => cancel();
+        text.Children.Add(button);
+
+        var card = BuildWindow(CountdownHeight, BuildBody(BuildRing(icon, colours, level, accent), text), bar);
+        card.PointerPressed += (_, _) => App.RestoreMainWindow();   // the button keeps its own clicks
+        card.Closed += (_, _) => Forget(card);
+
+        _staying.Add(card);
+        _visible.Add(card);
+        try
+        {
+            ShowWindow(card);
+            Reposition();
+        }
+        catch (Exception ex)
+        {
+            Safe.Note("toast", "show the countdown", ex);
+            Forget(card);
+        }
+
+        return new CountdownCard(message, bar, () =>
+        {
+            Forget(card);
+            try { card.Close(); } catch (InvalidOperationException) { /* it never opened */ }
+        });
+    }
+
+    private void Forget(Window toast)
+    {
+        _staying.Remove(toast);
+        if (_visible.Remove(toast)) Reposition();
+    }
+
+    private sealed class CountdownCard(TextBlock text, Border bar, Action close) : ICountdownPopup
+    {
+        public void Update(string message, double left)
+        {
+            text.Text = message;
+            bar.Width = (ToastWidth - 2) * Math.Clamp(left, 0, 1);
+        }
+
+        public void Dispose() => close();
+    }
+
     /// <summary>The toast's window: borderless, on top, and never taking focus.</summary>
-    private static Window BuildWindow(string heading, string source, string message, Icon icon,
-        NotificationLevel level, NotificationSettings? colours, Border bar)
+    private static Window BuildWindow(double height, Control body, Border bar)
     {
         var toast = new Window
         {
             Width = ToastWidth,
-            Height = ToastHeight,
+            Height = height,
             WindowDecorations = WindowDecorations.None,
             CanResize = false,
             Topmost = true,
@@ -173,9 +251,6 @@ public sealed class ToastService
             TransparencyLevelHint = new[] { WindowTransparencyLevel.Transparent }
         };
 
-        var accent = NotificationBrushes.BrushFor(colours, level);
-        var body = BuildBody(BuildRing(icon, colours, level, accent), BuildText(heading, source, message, accent));
-
         toast.Content = new Border
         {
             Background = CardBackground,
@@ -184,13 +259,6 @@ public sealed class ToastService
             CornerRadius = new CornerRadius(8),
             ClipToBounds = true,
             Child = new Grid { Children = { body, bar } }
-        };
-
-        // Clicking a toast opens the app on the server that produced the event's console.
-        toast.PointerPressed += (_, _) =>
-        {
-            App.RestoreMainWindow();
-            toast.Close();
         };
 
         return toast;
@@ -203,22 +271,22 @@ public sealed class ToastService
     /// </summary>
     private static Border BuildRing(Icon icon, NotificationSettings? colours, NotificationLevel level,
         IBrush accent) => new()
-    {
-        Width = RingSize,
-        Height = RingSize,
-        CornerRadius = new CornerRadius(RingSize / 2),
-        BorderThickness = new Thickness(1.5),
-        BorderBrush = NotificationBrushes.FadedBrushFor(colours, level, 0x88),
-        VerticalAlignment = VerticalAlignment.Center,
-        Child = new FluentIcon
         {
-            Icon = icon,
-            FontSize = 19,
-            Foreground = accent,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center
-        }
-    };
+            Width = RingSize,
+            Height = RingSize,
+            CornerRadius = new CornerRadius(RingSize / 2),
+            BorderThickness = new Thickness(1.5),
+            BorderBrush = NotificationBrushes.FadedBrushFor(colours, level, 0x88),
+            VerticalAlignment = VerticalAlignment.Center,
+            Child = new FluentIcon
+            {
+                Icon = icon,
+                FontSize = 19,
+                Foreground = accent,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            }
+        };
 
     /// <summary>
     /// What happened leads and carries the colour; where it happened is small and grey on the
@@ -273,23 +341,26 @@ public sealed class ToastService
         return header;
     }
 
-    /// <summary>The heading line over the message, which is cut at two lines.</summary>
-    private static StackPanel BuildText(string heading, string source, string message, IBrush accent) => new()
+    /// <summary>What the toast has to say, cut at two lines.</summary>
+    private static TextBlock BuildMessage(string message) => new()
+    {
+        Text = message,
+        FontSize = 14,
+        Foreground = MessageText,
+        TextWrapping = TextWrapping.Wrap,
+        MaxLines = 2,
+        TextTrimming = TextTrimming.CharacterEllipsis
+    };
+
+    /// <summary>The heading line over the message.</summary>
+    private static StackPanel BuildText(string heading, string source, TextBlock message, IBrush accent) => new()
     {
         Spacing = 3,
         VerticalAlignment = VerticalAlignment.Center,
         Children =
         {
             BuildHeader(heading, source, accent),
-            new TextBlock
-            {
-                Text = message,
-                FontSize = 14,
-                Foreground = MessageText,
-                TextWrapping = TextWrapping.Wrap,
-                MaxLines = 2,
-                TextTrimming = TextTrimming.CharacterEllipsis
-            }
+            message
         }
     };
 
@@ -310,7 +381,9 @@ public sealed class ToastService
     /// <summary>Stacks the visible toasts upwards from the bottom-right corner of the work area.</summary>
     private void Reposition()
     {
-        for (var i = 0; i < _visible.Count; i++)
+        var below = 0;   // what the newer ones take, in this screen's pixels
+        // Newest at the bottom; older ones pushed up.
+        for (var i = _visible.Count - 1; i >= 0; i--)
         {
             var toast = _visible[i];
             var screen = toast.Screens.ScreenFromWindow(toast) ?? toast.Screens.Primary;
@@ -319,15 +392,14 @@ public sealed class ToastService
             var area = screen.WorkingArea;
             var scale = screen.Scaling;
             var w = (int)(ToastWidth * scale);
-            var h = (int)(ToastHeight * scale);
+            var h = (int)(toast.Height * scale);
             var m = (int)(12 * scale);
             var s = (int)(Spacing * scale);
 
-            // Newest at the bottom; older ones pushed up.
-            var slot = _visible.Count - 1 - i;
             toast.Position = new PixelPoint(
                 area.Right - w - m,
-                area.Bottom - h - m - slot * (h + s));
+                area.Bottom - h - m - below);
+            below += h + s;
         }
     }
 }

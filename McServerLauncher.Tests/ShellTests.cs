@@ -50,6 +50,9 @@ public sealed class ShellTests(AvaloniaFixture ui) : IDisposable
         public void Notify(string heading, string source, string message, FluentIcons.Common.Icon icon,
             NotificationLevel level, NotificationSettings colours, bool preview = false) =>
             Shown.Enqueue((source, level, preview));
+
+        public ICountdownPopup Countdown(string heading, string source, string cancelText,
+            FluentIcons.Common.Icon icon, Action cancel, NotificationSettings colours) => throw new NotSupportedException();
     }
 
     /// <summary>A name no other test's server has, to tell its notices from theirs.</summary>

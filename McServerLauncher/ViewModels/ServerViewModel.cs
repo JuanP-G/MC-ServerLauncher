@@ -163,6 +163,9 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     [ObservableProperty]
     private string? _idleCountdownText;
 
+    /// <summary>"Switch off the PC when this is empty", for this server.</summary>
+    public ServerPcShutdownViewModel PcShutdown { get; }
+
     /// <summary>True while there is a countdown to show.</summary>
     public bool HasIdleCountdown => IdleCountdownText is not null;
 
@@ -302,6 +305,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
             OpenPlayer: name => Players.History.OpenCommand.Execute(Players.List.RowOf(name)),
             Picture: () => ServerIcon ?? ServerTypeLogos.For(config.Type),
             Start: StartCommand));
+        PcShutdown = CreatePcShutdown();
         _idle = CreateIdleShutdown();
         Firewall = new FirewallNoticeViewModel(config, () => State, () => Crossplay.IsCrossplayOn, () => ConfigChanged?.Invoke());
 
@@ -373,7 +377,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
 
     private IdleShutdownController CreateIdleShutdown() =>
         new(new IdleHost(
-            Minutes: () => Config.IdleShutdownMinutes,
+            Minutes: PcShutdown.IdleMinutes,
             // Not "running" for this purpose while the console cannot be trusted to show every join:
             // an empty player list would then mean nothing. See ServerProcessManager.
             IsRunning: () => State == ServerState.Running && _process.PlayerTrackingReliable,
@@ -388,8 +392,21 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
                     Localizer.Format("Notif_IdleStopped", minutes));
             },
             AnnounceHeld: online => OnConsoleLine(Localizer.Format("Msg_IdleHeldFmt", online)),
-            StopAsync: Stop,
+            StopAsync: () => PcShutdown.StopForBeingEmptyAsync(StopAndBackUpAsync),
             ReportError: line => OnConsoleLine(line)));
+
+    private ServerPcShutdownViewModel CreatePcShutdown() =>
+        new(new ServerPcShutdownHost(
+            Name: () => Name,
+            IsRunning: () => State == ServerState.Running,
+            IsOn: () => State != ServerState.Stopped || IsProcessAlive || IsPreparing || IsConverting,
+            WorldInUse: () => BackupCoordinator!.IsWorldInUse,     // built further down; this runs later
+            People: () => Players.PeopleOnline,
+            CanSeePlayers: () => _process.PlayerTrackingReliable,
+            ConfiguredMinutes: () => Config.IdleShutdownMinutes,
+            WakesOnDemand: () => Config.WakeOnDemand,
+            IdleLeft: () => _idle!.Left,                           // likewise
+            Say: line => OnConsoleLine(line)));
 
     /// <summary>
     /// How many players the running server says it has; null when it does not say.
@@ -531,6 +548,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     {
         // Before the throttle below, on purpose: the whole point of stopping an empty server is to
         // stop it while nobody is watching, which is exactly when the window is in the tray.
+        PcShutdown.Look();
         _idle.Check();
         Resources.ProbePerformance();
 
@@ -695,6 +713,7 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
 
             // Explicitly, not just by waiting for the next check: see IdleShutdownController.Reset.
             _idle.Reset();
+            PcShutdown.ServerStopped();
 
             Resources.ClearFigures();
             Players.ConnectedPlayers.Clear();
@@ -1220,7 +1239,13 @@ public sealed partial class ServerViewModel : ObservableObject, IBackupHost, IDi
     }
 
     [RelayCommand(CanExecute = nameof(CanStop))]
-    private async Task Stop()
+    private Task Stop()
+    {
+        PcShutdown.StoppedByHand();
+        return StopAndBackUpAsync();
+    }
+
+    private async Task StopAndBackUpAsync()
     {
         _stopRequested = true;
         try

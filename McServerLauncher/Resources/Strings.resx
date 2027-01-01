@@ -2128,4 +2128,22 @@ Pídele que pulse Esc y active «LAN» en «Opciones del mundo», o que pulse «
   <data name="Net_OwnGoodDetail" xml:space="preserve"><value>Lleva hasta un servidor de Minecraft. Para estar seguro, pide a un amigo que entre desde su casa.</value></data>
   <data name="Net_OwnNoReply" xml:space="preserve"><value>Tu dirección no responde desde aquí</value></data>
   <data name="Net_OwnNoReplyDetail" xml:space="preserve"><value>Muchos routers no dejan probar tu propia IP desde tu red. Pide a un amigo que entre; si no puede, revisa el puerto en el router.</value></data>
+  <data name="Pc_Arm" xml:space="preserve"><value>Apagar el PC al vaciarse</value></data>
+  <data name="Pc_ArmTip" xml:space="preserve"><value>Cuando no quede nadie en el servidor, se apagan el servidor y el PC. Solo esta vez. Mientras el PC esté apagado, nadie podrá entrar.</value></data>
+  <data name="Pc_ArmTipSave" xml:space="preserve"><value>El sistema no espera a los programas abiertos: guarda antes lo que tengas a medias.</value></data>
+  <data name="Pc_BandWaitingFmt" xml:space="preserve"><value>El PC se apagará después de que alguien entre a jugar y el servidor pase {0} min vacío. Solo esta vez.</value></data>
+  <data name="Pc_BandPlayingFmt" xml:space="preserve"><value>El PC se apagará cuando no quede nadie en el servidor durante {0} min. Solo esta vez.</value></data>
+  <data name="Pc_BandCountingFmt" xml:space="preserve"><value>No queda nadie. Si no entra nadie, en {0} se apagará el servidor y después el PC.</value></data>
+  <data name="Pc_BandStopping" xml:space="preserve"><value>Guardando el mundo y apagando el servidor. Después se apagará el PC.</value></data>
+  <data name="Pc_BandCannotSee" xml:space="preserve"><value>La app no puede ver quién entra en este servidor, así que no apagará el PC.</value></data>
+  <data name="Pc_BandOtherOnFmt" xml:space="preserve"><value>No queda nadie aquí, pero «{0}» sigue encendido. El PC se apagará cuando se apague también.</value></data>
+  <data name="Pc_BandOtherWaitingFmt" xml:space="preserve"><value>No queda nadie aquí, pero «{0}» también tiene puesto apagar el PC y aún no se ha vaciado.</value></data>
+  <data name="Pc_BandBackupFmt" xml:space="preserve"><value>No queda nadie. El PC se apagará cuando termine la copia de seguridad de «{0}».</value></data>
+  <data name="Pc_LastCallFmt" xml:space="preserve"><value>El PC se apagará en {0}.</value></data>
+  <data name="Pc_LastCallDetailFmt" xml:space="preserve"><value>No queda nadie en {0}. Hasta que vuelvas a encender el PC, nadie podrá entrar.</value></data>
+  <data name="Pc_PopupHead" xml:space="preserve"><value>El PC se va a apagar</value></data>
+  <data name="Pc_FailedTitle" xml:space="preserve"><value>El PC no se ha apagado</value></data>
+  <data name="Pc_ServerStillOn" xml:space="preserve"><value>uno de los servidores sigue encendido</value></data>
+  <data name="Msg_PcTurningOff" xml:space="preserve"><value>No queda nadie: apagando el PC.</value></data>
+  <data name="Msg_PcNotTurnedOffFmt" xml:space="preserve"><value>No se ha podido apagar el PC: {0}</value></data>
 </root>
