@@ -45,10 +45,15 @@ public class SystemNotificationTests(AvaloniaFixture ui)
     public void TheCountdownIsShownOnASilencedSystemAndNewerToastsDoNotPushItOut() => ui.Run(() =>
     {
         var toasts = ToastService.Shared;
-        var before = toasts.VisibleCount;
         var allows = toasts.SystemAllowsPopups;
         var shown = new List<Avalonia.Controls.Window>();
         var show = toasts.ShowWindow;
+
+        // One that was there already, as the other tests leave on a system that takes pop-ups.
+        toasts.SystemAllowsPopups = () => true;
+        toasts.Notify("heading", "server", "older", FluentIcons.Common.Icon.Alert, NotificationLevel.Info);
+        AvaloniaFixture.Pump();
+        Assert.NotEqual(0, toasts.VisibleCount);
         toasts.SystemAllowsPopups = () => false;
         toasts.ShowWindow = window => { shown.Add(window); window.Show(); };
         try
@@ -79,7 +84,7 @@ public class SystemNotificationTests(AvaloniaFixture ui)
             toasts.SystemAllowsPopups = allows;
             toasts.ShowWindow = show;
         }
-        Assert.Equal(before, toasts.VisibleCount);
+        Assert.Equal(0, toasts.VisibleCount);   // the newer ones did push out what was there before
     });
 
     [Fact]
