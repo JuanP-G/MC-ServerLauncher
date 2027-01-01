@@ -119,6 +119,8 @@ dm-h2,dm-h3,dm-h4,dm-h5{display:block; font-weight:700}
 .dm .ops{display:flex; flex-direction:column; align-items:flex-end; gap:5px}
 .dm .ops>div{display:flex; gap:8px; margin-top:auto} .dm .ops small{display:flex; align-items:center; gap:4px; color:#B8B8B8} .dm .ops small .ic{width:14px; height:14px}
 .dm .pill{display:inline-flex; align-items:center; gap:7px; padding:3px 11px; border-radius:13px; background:#222} .dm .pill .dot{width:9px; height:9px}
+.dm .st2{display:flex; align-items:center; gap:8px} .dm .pcoff{display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border:1px solid #FFFFFF18; border-radius:13px; background:#FFFFFF12; color:#fff; font:inherit; font-size:12px; line-height:18px; white-space:nowrap; cursor:pointer} .dm .pcoff .ic{width:13px; height:13px} .dm .pcoff:hover{background:#FFFFFF1E} .dm .pcoff.on{background:var(--pri)}
+.dm .band.pco{margin:8px 4px 0; padding:5px 10px; border-color:#7BA6CE66; background:#7BA6CE26} .dm .band.pco>.ic{color:#7BA6CE}
 .dm .stats{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin:16px 4px 16px}
 .dm .stats .c{position:relative; height:90px; padding:9px 12px; overflow:hidden} .dm .stats small{color:#A6A6A6} .dm .stats b{font-size:17px; line-height:24px} .dm .stats em{font-size:12px}
 .dm .sp{position:absolute; left:12px; bottom:9px; width:calc(100% - 24px); height:26px}
