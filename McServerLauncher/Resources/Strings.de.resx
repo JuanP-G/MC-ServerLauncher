@@ -2098,6 +2098,10 @@ Bitte darum, Esc zu drücken und in „Weltoptionen“ „Lokales Netzwerk“ ei
   <data name="Pc_PopupHead" xml:space="preserve"><value>Der PC schaltet sich gleich aus</value></data>
   <data name="Pc_FailedTitle" xml:space="preserve"><value>Der PC wurde nicht ausgeschaltet</value></data>
   <data name="Pc_ServerStillOn" xml:space="preserve"><value>einer der Server läuft noch</value></data>
+  <data name="Pc_ArmTipMac" xml:space="preserve"><value>macOS fragt, ob die App „System Events“ steuern darf: Erlaube es, denn das schaltet den Mac aus.</value></data>
+  <data name="Pc_BandAsking" xml:space="preserve"><value>Beantworte das Fenster von macOS: Ohne die Erlaubnis kann die App den Mac nicht ausschalten.</value></data>
+  <data name="Pc_NotAllowedTitle" xml:space="preserve"><value>macOS lässt den Mac nicht ausschalten</value></data>
+  <data name="Pc_NotAllowed" xml:space="preserve"><value>Die App hat keine Erlaubnis und hat die Option deshalb wieder ausgeschaltet. Drück noch einmal darauf und erlaube es. Kommt keine Frage, aktiviere „System Events“ für MC Server Launcher unter Systemeinstellungen &gt; Datenschutz &amp; Sicherheit &gt; Automation.</value></data>
   <data name="Msg_PcTurningOff" xml:space="preserve"><value>Niemand ist mehr da: Der PC wird ausgeschaltet.</value></data>
   <data name="Msg_PcNotTurnedOffFmt" xml:space="preserve"><value>Der PC konnte nicht ausgeschaltet werden: {0}</value></data>
 </root>

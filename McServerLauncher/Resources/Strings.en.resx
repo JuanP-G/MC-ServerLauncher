@@ -2098,6 +2098,10 @@ Ask them to press Esc and turn on “LAN” in “World Options”, or to press 
   <data name="Pc_PopupHead" xml:space="preserve"><value>The PC is about to shut down</value></data>
   <data name="Pc_FailedTitle" xml:space="preserve"><value>The PC did not shut down</value></data>
   <data name="Pc_ServerStillOn" xml:space="preserve"><value>one of the servers is still on</value></data>
+  <data name="Pc_ArmTipMac" xml:space="preserve"><value>macOS will ask whether the app may control “System Events”: allow it, that is what shuts down the Mac.</value></data>
+  <data name="Pc_BandAsking" xml:space="preserve"><value>Answer the macOS window: without its permission, the app cannot shut down the Mac.</value></data>
+  <data name="Pc_NotAllowedTitle" xml:space="preserve"><value>macOS will not let the Mac be shut down</value></data>
+  <data name="Pc_NotAllowed" xml:space="preserve"><value>The app does not have permission, so it has switched this off. Press it again and allow it when asked. If nothing asks, turn on “System Events” for MC Server Launcher in System Settings &gt; Privacy &amp; Security &gt; Automation.</value></data>
   <data name="Msg_PcTurningOff" xml:space="preserve"><value>Nobody is left: shutting down the PC.</value></data>
   <data name="Msg_PcNotTurnedOffFmt" xml:space="preserve"><value>The PC could not be shut down: {0}</value></data>
 </root>

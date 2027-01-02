@@ -90,6 +90,10 @@ public class PcShutdownTests : IDisposable
         public DateTime Now = new(2027, 1, 1, 3, 0, 0, DateTimeKind.Utc);
         public int TurnedOff;
         public string? Refusal;
+
+        /// <summary>The system's question, on the computers that have one; null for none.</summary>
+        public TaskCompletionSource<string?>? Permission;
+        public int Asked;
         public PcShutdownViewModel Shutdown { get; }
 
         public Pc(params FakeServer[] servers)
@@ -99,7 +103,12 @@ public class PcShutdownTests : IDisposable
             {
                 TurnedOff++;
                 return Task.FromResult(Refusal);
-            }, () => Now);
+            }, () => Now, () =>
+            {
+                if (Permission is null) return null;
+                Asked++;
+                return Permission.Task;
+            });
             foreach (var server in servers) server.Option.ArmedChanged += Shutdown.ArmedChanged;
         }
 
@@ -460,13 +469,85 @@ public class PcShutdownTests : IDisposable
     [Fact]
     public void WindowsIsAskedWithoutForcingTheOtherPrograms()
     {
-        var (file, arguments) = PcPower.Command(windows: true, @"C:\Windows\System32");
+        var (file, arguments) = PcPower.Command(windows: true, mac: false, @"C:\Windows\System32");
 
         Assert.EndsWith("shutdown.exe", file);
         // Any time but zero implies /f, which closes them without letting them save.
         Assert.Equal(["/s", "/t", "0"], arguments);
-        Assert.Equal(["poweroff", "--no-ask-password"], PcPower.Command(windows: false, "").Arguments);
+        Assert.Equal(["poweroff", "--no-ask-password"], PcPower.Command(windows: false, mac: false, "").Arguments);
     }
+
+    [Fact]
+    public void TheMacIsAskedThroughTheSameProgramItsPermissionIsFor()
+    {
+        var (file, arguments) = PcPower.Command(windows: false, mac: true, "");
+        var (asks, harmless) = PcPower.PermissionCommand();
+
+        Assert.Equal(["-e", "tell application \"System Events\" to shut down"], arguments);
+        Assert.Equal(file, asks);
+        Assert.StartsWith("tell application \"System Events\" to ", harmless[1]);
+        Assert.DoesNotContain("shut", harmless[1]);
+    }
+
+    [Fact]
+    public void WhereTheSystemAsksNothingCountsUntilItIsAllowed() => _ui.Run(() =>
+    {
+        var server = new FakeServer();
+        var pc = new Pc(server) { Permission = new TaskCompletionSource<string?>() };
+
+        server.Option.IsArmed = true;
+        Assert.Equal(Localizer.Get("Pc_BandAsking"), server.Option.BandText);
+        server.Play();
+        server.StopForBeingEmpty();
+        pc.Pass(1);
+        Assert.False(pc.Shutdown.IsLastCall);
+
+        pc.Permission.SetResult(null);
+        AvaloniaFixture.Pump();
+        Assert.True(pc.Shutdown.IsLastCall);
+        Assert.Equal(1, pc.Asked);
+        pc.Shutdown.Cancel();
+    });
+
+    [Fact]
+    public void ARefusedPermissionSwitchesItOffAndTheNextTimeItIsAskedAgain() => _ui.Run(() =>
+    {
+        var server = new FakeServer();
+        var pc = new Pc(server) { Permission = new TaskCompletionSource<string?>() };
+
+        server.Option.IsArmed = true;
+        pc.Permission.SetResult("Not authorized to send Apple events to System Events. (-1743)");
+        AvaloniaFixture.Pump();
+
+        Assert.False(server.Option.IsArmed);
+        Assert.False(server.Option.HasBand);
+        Assert.Equal(Localizer.Get("Pc_NotAllowed"), pc.Shutdown.Failure.Text);
+        Assert.Contains("-1743", Assert.Single(server.Said));
+
+        pc.Permission = new TaskCompletionSource<string?>();
+        server.Option.IsArmed = true;
+        Assert.Equal(2, pc.Asked);
+        Assert.False(pc.Shutdown.Failure.IsShown);   // the old answer goes as the question comes back
+        pc.Permission.SetResult(null);
+        AvaloniaFixture.Pump();
+        Assert.Equal(Band("Pc_BandWaitingFmt", 10), server.Option.BandText);
+        pc.Shutdown.Cancel();
+    });
+
+    [Fact]
+    public void AnAnswerThatComesAfterItWasCalledOffChangesNothing() => _ui.Run(() =>
+    {
+        var server = new FakeServer();
+        var pc = new Pc(server) { Permission = new TaskCompletionSource<string?>() };
+
+        server.Option.IsArmed = true;
+        server.Option.DisarmCommand.Execute(null);
+        pc.Permission.SetResult("no");
+        AvaloniaFixture.Pump();
+
+        Assert.False(pc.Shutdown.Failure.IsShown);
+        Assert.Empty(server.Said);
+    });
 
     [Theory]
     [InlineData(0, "", null)]

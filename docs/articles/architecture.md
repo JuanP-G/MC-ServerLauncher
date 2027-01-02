@@ -1892,9 +1892,17 @@ At the end the app closes first, like for an update (`MainViewModel.TurnOffPcAsy
 command, then the process ends by itself. Left running it would be asked to close like any other program, and
 it answers "not yet" (`App.ExitWhenWindowsAsks`). If the command is refused, the servers are watched again and a
 strip says why. The command is `PcPower`: `shutdown /s /t 0` on Windows, where any other time would imply `/f` and
-close programs without letting them save, and `systemctl poweroff` on Linux. **Only `App.StartApp` connects it**
-(`MainViewModel.PowerOff` is null otherwise), so no test or recording can switch off the computer it runs on.
+close programs without letting them save, `systemctl poweroff` on Linux, and System Events' `shut down`, through
+`osascript`, on macOS. **Only `App.StartApp` connects it** (`MainViewModel.PowerOff` is null otherwise), so no test
+or recording can switch off the computer it runs on.
 `PcShutdownTests` holds the rules down with a clock and a switch of its own.
+
+macOS only lets an app talk to System Events once the user has allowed it, so the question
+(`PcPower.AskPermissionAsync`) goes out as the switch is turned on, with somebody there to answer, and not when the
+two minutes are over. Until it is answered nothing counts; if the answer is no, the switch goes off and a strip says
+where to change it. `NSAppleEventsUsageDescription` in the bundle's `Info.plist` (`release-macos.yml`) is what lets
+macOS ask at all: without it the app is refused in silence. The app is only signed ad hoc, so an update can make
+macOS forget the answer and ask again.
 
 **Playit's own visitor is not a person.** An account called `PlayitProbe` joins the servers behind a
 tunnel every few hours to look for malware in their resource packs. `PlayitProbe` (the class) tells it

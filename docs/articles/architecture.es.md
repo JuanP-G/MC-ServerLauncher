@@ -1982,9 +1982,16 @@ Al final la app se cierra primero, como al actualizarse (`MainViewModel.TurnOffP
 la orden, y después el proceso termina solo. Si siguiera abierta le pedirían cerrarse como a cualquier programa, y
 contesta «todavía no» (`App.ExitWhenWindowsAsks`). Si la orden se rechaza, se vuelve a vigilar los servidores y una
 franja dice por qué. La orden es `PcPower`: `shutdown /s /t 0` en Windows, donde cualquier otro tiempo implicaría
-`/f` y cerraría los programas sin dejarles guardar, y `systemctl poweroff` en Linux. **Solo la conecta
-`App.StartApp`** (si no, `MainViewModel.PowerOff` es nulo), así que ninguna prueba ni grabación puede apagar el
-ordenador en el que corre. `PcShutdownTests` fija las reglas con un reloj y un interruptor propios.
+`/f` y cerraría los programas sin dejarles guardar, `systemctl poweroff` en Linux y el `shut down` de System
+Events, con `osascript`, en macOS. **Solo la conecta `App.StartApp`** (si no, `MainViewModel.PowerOff` es nulo), así
+que ninguna prueba ni grabación puede apagar el ordenador en el que corre. `PcShutdownTests` fija las reglas con un reloj y un interruptor propios.
+
+macOS solo deja que una app hable con System Events si el usuario lo ha permitido, así que la pregunta
+(`PcPower.AskPermissionAsync`) sale al activar el interruptor, con alguien delante para contestar, y no al acabar los
+dos minutos. Hasta que se contesta no cuenta nada; si la respuesta es no, el interruptor se quita y una franja dice
+dónde cambiarlo. `NSAppleEventsUsageDescription`, en el `Info.plist` del paquete (`release-macos.yml`), es lo que
+permite a macOS preguntar: sin él rechaza a la app en silencio. La app solo lleva firma ad hoc, así que una
+actualización puede hacer que macOS olvide la respuesta y vuelva a preguntar.
 
 **El visitante de Playit no es una persona.** Una cuenta llamada `PlayitProbe` entra cada pocas horas en
 los servidores con túnel para buscar malware en sus paquetes de recursos. `PlayitProbe` (la clase) la
