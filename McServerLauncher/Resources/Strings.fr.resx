@@ -2098,6 +2098,10 @@ Demandez-lui d’appuyer sur Échap et d’activer « Réseau local » dans « O
   <data name="Pc_PopupHead" xml:space="preserve"><value>Le PC va s’éteindre</value></data>
   <data name="Pc_FailedTitle" xml:space="preserve"><value>Le PC ne s’est pas éteint</value></data>
   <data name="Pc_ServerStillOn" xml:space="preserve"><value>un des serveurs est encore allumé</value></data>
+  <data name="Pc_ArmTipMac" xml:space="preserve"><value>macOS va demander si l’application peut contrôler « System Events » : acceptez, c’est ce qui éteint le Mac.</value></data>
+  <data name="Pc_BandAsking" xml:space="preserve"><value>Répondez à la fenêtre de macOS : sans son autorisation, l’application ne peut pas éteindre le Mac.</value></data>
+  <data name="Pc_NotAllowedTitle" xml:space="preserve"><value>macOS ne permet pas d’éteindre le Mac</value></data>
+  <data name="Pc_NotAllowed" xml:space="preserve"><value>L’application n’a pas l’autorisation, elle a donc désactivé l’option. Cliquez de nouveau et acceptez la demande. Si rien ne s’affiche, activez « System Events » pour MC Server Launcher dans Réglages Système &gt; Confidentialité et sécurité &gt; Automatisation.</value></data>
   <data name="Msg_PcTurningOff" xml:space="preserve"><value>Il ne reste personne : extinction du PC.</value></data>
   <data name="Msg_PcNotTurnedOffFmt" xml:space="preserve"><value>Impossible d’éteindre le PC : {0}</value></data>
 </root>

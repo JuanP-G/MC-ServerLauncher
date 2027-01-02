@@ -2144,6 +2144,10 @@ Pídele que pulse Esc y active «LAN» en «Opciones del mundo», o que pulse «
   <data name="Pc_PopupHead" xml:space="preserve"><value>El PC se va a apagar</value></data>
   <data name="Pc_FailedTitle" xml:space="preserve"><value>El PC no se ha apagado</value></data>
   <data name="Pc_ServerStillOn" xml:space="preserve"><value>uno de los servidores sigue encendido</value></data>
+  <data name="Pc_ArmTipMac" xml:space="preserve"><value>macOS te preguntará si la app puede controlar «System Events»: acéptalo, es lo que apaga el Mac.</value></data>
+  <data name="Pc_BandAsking" xml:space="preserve"><value>Responde a la ventana de macOS: sin su permiso, la app no puede apagar el Mac.</value></data>
+  <data name="Pc_NotAllowedTitle" xml:space="preserve"><value>macOS no deja apagar el Mac</value></data>
+  <data name="Pc_NotAllowed" xml:space="preserve"><value>La app no tiene permiso, así que lo ha quitado. Púlsalo otra vez y acepta la pregunta. Si no aparece, activa «System Events» para MC Server Launcher en Ajustes del Sistema &gt; Privacidad y seguridad &gt; Automatización.</value></data>
   <data name="Msg_PcTurningOff" xml:space="preserve"><value>No queda nadie: apagando el PC.</value></data>
   <data name="Msg_PcNotTurnedOffFmt" xml:space="preserve"><value>No se ha podido apagar el PC: {0}</value></data>
 </root>

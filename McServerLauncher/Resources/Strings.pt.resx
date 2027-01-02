@@ -2098,6 +2098,10 @@ Peça que aperte Esc e ative «LAN» em «Opções do mundo», ou que aperte «A
   <data name="Pc_PopupHead" xml:space="preserve"><value>O PC vai desligar-se</value></data>
   <data name="Pc_FailedTitle" xml:space="preserve"><value>O PC não se desligou</value></data>
   <data name="Pc_ServerStillOn" xml:space="preserve"><value>um dos servidores continua ligado</value></data>
+  <data name="Pc_ArmTipMac" xml:space="preserve"><value>O macOS vai perguntar se a app pode controlar o «System Events»: aceita, é o que desliga o Mac.</value></data>
+  <data name="Pc_BandAsking" xml:space="preserve"><value>Responde à janela do macOS: sem a sua permissão, a app não pode desligar o Mac.</value></data>
+  <data name="Pc_NotAllowedTitle" xml:space="preserve"><value>O macOS não deixa desligar o Mac</value></data>
+  <data name="Pc_NotAllowed" xml:space="preserve"><value>A app não tem permissão, por isso desativou a opção. Carrega outra vez e aceita a pergunta. Se não aparecer, ativa «System Events» para MC Server Launcher em Definições do Sistema &gt; Privacidade e segurança &gt; Automatização.</value></data>
   <data name="Msg_PcTurningOff" xml:space="preserve"><value>Não resta ninguém: a desligar o PC.</value></data>
   <data name="Msg_PcNotTurnedOffFmt" xml:space="preserve"><value>Não foi possível desligar o PC: {0}</value></data>
 </root>

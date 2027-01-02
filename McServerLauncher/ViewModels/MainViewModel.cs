@@ -211,7 +211,8 @@ public partial class MainViewModel : ObservableObject
     {
         _storage = new ServerStorageService(dataDir);
         _settings = new AppSettingsService(dataDir);
-        PcShutdown = new PcShutdownViewModel(() => Servers.Select(s => s.PcShutdown), TurnOffPcAsync);
+        PcShutdown = new PcShutdownViewModel(() => Servers.Select(s => s.PcShutdown), TurnOffPcAsync,
+            permission: () => AskToPowerOff?.Invoke());
         // Before the list is loaded: loading it picks a server, which the detail area follows.
         Detail = new DetailAreaViewModel(new DetailHost(
             Servers: Servers,
@@ -767,6 +768,9 @@ public partial class MainViewModel : ObservableObject
     /// builds this view model without being the app can switch off the computer it runs on.
     /// </summary>
     internal Func<Task<string?>>? PowerOff { get; set; }
+
+    /// <summary>Asks the system whether it will allow it; null where there is nothing to ask for.</summary>
+    internal Func<Task<string?>>? AskToPowerOff { get; set; }
 
     /// <summary>Ends the process; replaced by the tests.</summary>
     internal Action EndProcess { get; set; } = () => Environment.Exit(0);

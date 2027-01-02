@@ -103,6 +103,8 @@ jobs:
             <key>CFBundlePackageType</key><string>APPL</string>
             <key>LSMinimumSystemVersion</key><string>15.0</string>
             <key>NSHighResolutionCapable</key><true/>
+            <!-- Without this, macOS refuses the permission to shut down the Mac without asking (PcPower). -->
+            <key>NSAppleEventsUsageDescription</key><string>This is how the app shuts down your Mac once your server is empty, and only when you turn that on.</string>
           </dict>
           </plist>
           EOF

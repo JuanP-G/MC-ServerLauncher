@@ -351,7 +351,8 @@ stays where it is, also when you come from an earlier version (installers up to 
   notifications silenced. It waits while another server is on or a backup is being made, and a friend who wakes
   the server in those two minutes calls it off until they leave. It is **for one time**: it is never remembered.
   On Windows, programs with unsaved work are not forced to close, so one of them can keep the PC on; on Linux
-  the system does not ask them, so save your work first. Not on macOS. While the PC is off, nobody can wake a server.
+  the system does not ask them, so save your work first. macOS behaves like Windows, and asks for a permission
+  when you switch it on: allow the app to control **System Events**. While the PC is off, nobody can wake a server.
 - **Starts with the app, and the app with the computer** — mark a server **Start when the app opens** and it
   comes up every time the launcher does; turn on **Open with Windows** in Settings (sign-in on Linux and
   macOS) and the launcher opens by itself, hidden in the tray if you like, so after a restart those servers

@@ -76,10 +76,13 @@ public sealed partial class ServerPcShutdownViewModel(ServerPcShutdownHost host)
     /// <summary>Whether to offer it at all: see <see cref="PcPower.IsSupported"/>.</summary>
     public bool IsAvailable { get; } = PcPower.IsSupported;
 
-    /// <summary>What it does; on Linux, also that nothing asks the open programs first.</summary>
-    public string ArmTip { get; } = OperatingSystem.IsLinux()
-        ? Localizer.Get("Pc_ArmTip") + Environment.NewLine + Localizer.Get("Pc_ArmTipSave")
-        : Localizer.Get("Pc_ArmTip");
+    /// <summary>
+    /// What it does; on Linux, also that nothing asks the open programs first, and on macOS, that the
+    /// system is about to ask for a permission.
+    /// </summary>
+    public string ArmTip { get; } = Localizer.Get("Pc_ArmTip")
+        + (OperatingSystem.IsLinux() ? Environment.NewLine + Localizer.Get("Pc_ArmTipSave") : string.Empty)
+        + (OperatingSystem.IsMacOS() ? Environment.NewLine + Localizer.Get("Pc_ArmTipMac") : string.Empty);
 
     /// <summary>It was switched on or off.</summary>
     internal event Action? ArmedChanged;

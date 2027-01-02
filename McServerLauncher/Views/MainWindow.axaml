@@ -212,7 +212,7 @@
                         Command="{Binding PcShutdown.CancelCommand}" />
             </Grid>
         </Border>
-        <controls:NoticeStrip Grid.Row="3" Classes="top" Title="{loc:Loc Pc_FailedTitle}" DataContext="{Binding PcShutdown.Failure}" />
+        <controls:NoticeStrip Grid.Row="3" Classes="top" DataContext="{Binding PcShutdown.Failure}" />
 
         <Grid Grid.Row="4" ColumnDefinitions="72,*">
 

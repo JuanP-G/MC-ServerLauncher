@@ -352,8 +352,9 @@ carpeta de instalación se queda donde está, también al pasar desde una versi�
   estén silenciados. Espera si hay otro servidor encendido o se está haciendo una copia de seguridad, y si un amigo
   despierta el servidor en esos dos minutos, se anula hasta que se vaya. Es **para una sola vez**: nunca se
   recuerda. En Windows no se fuerza el cierre de los programas con algo sin guardar, así que uno de ellos puede
-  dejar el PC encendido; en Linux el sistema no les pregunta, así que guarda antes tu trabajo. No está en macOS.
-  Con el PC apagado, nadie puede despertar un servidor.
+  dejar el PC encendido; en Linux el sistema no les pregunta, así que guarda antes tu trabajo. macOS hace como
+  Windows, y al activarlo te pide un permiso: deja que la app controle **System Events**. Con el PC apagado, nadie
+  puede despertar un servidor.
 - **Se enciende con la app, y la app con el ordenador** — marca un servidor con **Encender al abrir la app**
   y arranca cada vez que se abre el launcher; activa **Abrir con Windows** en los ajustes (al iniciar sesión
   en Linux y macOS) y el launcher se abre solo, escondido en la bandeja si quieres, así que después de

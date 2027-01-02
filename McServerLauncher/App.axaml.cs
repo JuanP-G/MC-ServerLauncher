@@ -93,7 +93,9 @@ public partial class App : Application
     {
         var window = new MainWindow();
         // Here and nowhere else: see PcPower.
-        ((MainViewModel)window.DataContext!).PowerOff = PcPower.TurnOffAsync;
+        var main = (MainViewModel)window.DataContext!;
+        main.PowerOff = PcPower.TurnOffAsync;
+        if (OperatingSystem.IsMacOS()) main.AskToPowerOff = PcPower.AskPermissionAsync;
         SetupTrayIcon(desktop);
         ExitWhenWindowsAsks(desktop, window);
         if (StartsHidden(desktop.Args))
